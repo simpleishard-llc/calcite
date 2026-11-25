@@ -799,6 +799,14 @@ SELECT 'econ_reference', 'ppi_commodity_series', 'T8_pk_duplicates',
   n, 0, 'Duplicate series rows'
 FROM (SELECT COUNT(*) - COUNT(DISTINCT series) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ_reference/ppi_commodity_series', allow_moved_paths := true));
 
+-- T10: expected_values: the typical-worker pay series are described (fred_indicators_enriched inner-joins here)
+INSERT INTO dq_results
+SELECT 'econ_reference', 'fred_curated_series', 'T10_cps_earnings_series',
+  CASE WHEN n = 4 THEN 'pass' ELSE 'fail' END,
+  n, 4, 'CPS usual weekly earnings median and percentile series present'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ_reference/fred_curated_series', allow_moved_paths := true)
+  WHERE series IN ('LES1252881500Q', 'LES1252881600Q', 'LEU0252911200Q', 'LEU0252911500Q'));
+
 -- ─────────────────────────────────────────────────────────────
 -- SUMMARY
 -- ─────────────────────────────────────────────────────────────
