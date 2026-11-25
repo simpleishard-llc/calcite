@@ -23,6 +23,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
+import org.junit.jupiter.api.parallel.ResourceLock;
+import org.junit.jupiter.api.parallel.Resources;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -45,6 +47,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 // The methods set and clear JVM-wide system properties, so they run one at a time.
 @Execution(ExecutionMode.SAME_THREAD)
 @Tag("unit")
+@ResourceLock(Resources.SYSTEM_PROPERTIES)
 class ReparseCacheTablesTest {
   private static final String TABLE = "reparse_test_pipeline";
   private static final String REPARSE = "GOVDATA_REPARSE_CACHE_TABLES";
