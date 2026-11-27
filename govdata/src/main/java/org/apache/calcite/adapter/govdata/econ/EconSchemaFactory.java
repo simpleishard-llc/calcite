@@ -50,7 +50,8 @@ public class EconSchemaFactory implements GovDataSubSchemaFactory {
       "county_qcew", "county_wages", "jolts_regional", "jolts_state", "jolts_industry",
       "wage_growth", "employment_cost_index", "regional_employment", "consumer_expenditures",
       "labor_force_nativity", "ces_payroll_employment",
-      "ppi_industry", "ppi_commodity"));
+      "ppi_industry", "ppi_commodity",
+      "county_unemployment", "metro_unemployment", "laus_areas"));
 
   private static final Set<String> TREASURY_TABLES =
       new HashSet<>(Arrays.asList("treasury_yields", "federal_debt"));
