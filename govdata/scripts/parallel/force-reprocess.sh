@@ -236,7 +236,7 @@ echo ""
 # dataLag scoping check — advisory only, never blocks. --start/--end are PIPELINE years; a table
 # with dataLag>0 maps pipeline year to effective/data year as (pipeline_year - dataLag), so a
 # caller who means "data years X-Y" and passes them directly silently rewrites the wrong
-# partition. Confirmed twice live (kenstott/govdata-ops#232, #233): the run completes with exit 0
+# partition. Confirmed twice live (simpleishard-llc/govdata-ops#232, #233): the run completes with exit 0
 # and an advanced tracker either way, so this is the only signal short of a post-hoc partition
 # check. Runs once per --tables entry since dataLag is a per-table property.
 if [[ -n "$START_YEAR" && -n "$END_YEAR" ]]; then

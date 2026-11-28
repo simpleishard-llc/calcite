@@ -7,8 +7,8 @@
         GitHub issues</h2>
     <p style="margin:0;color:var(--ink-2);font-size:13.5px;line-height:1.55;max-width:92ch;">
       Every unit on this page was migrated to
-      <a href="https://github.com/kenstott/govdata-ops" rel="noopener" target="_blank"
-         style="color:var(--accent);"><strong>kenstott/govdata-ops</strong></a>
+      <a href="https://github.com/simpleishard-llc/govdata-ops" rel="noopener" target="_blank"
+         style="color:var(--accent);"><strong>simpleishard-llc/govdata-ops</strong></a>
       on 10 September 2026, and that private repo is the store of record from now on. Remediation
       units became <code>type:remediation</code> issues, each filed as a sub-issue of the defect it
       serves; the infrastructure table below became <code>type:infra</code> issues.
@@ -18,7 +18,7 @@
     </p>
     <p style="margin:0;color:var(--ink-2);font-size:13.5px;line-height:1.55;max-width:92ch;">
       The ledger-runner's queue is now a query rather than this table:
-      <code>gh issue list -R kenstott/govdata-ops --label type:remediation --label status:ready-to-run</code>.
+      <code>gh issue list -R simpleishard-llc/govdata-ops --label type:remediation --label status:ready-to-run</code>.
       The prerequisite that used to live in an evidence paragraph &mdash; &ldquo;do not run this against
       production yet&rdquo; &mdash; is now the <code>status:needs-dq</code> label, which that query excludes,
       so an unvalidated job cannot be picked up by accident. Label vocabulary and the issue shapes are in

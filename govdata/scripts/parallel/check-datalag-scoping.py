@@ -8,7 +8,7 @@ block) and prints the mapping between the pipeline years a caller passes to forc
 --start/--end and the effective/data years those combos actually fetch and write
 (effective_year = pipeline_year - dataLag).
 
-Confirmed live 2026-09-12 (kenstott/govdata-ops#232, #233): a caller who thinks in terms of the
+Confirmed live 2026-09-12 (simpleishard-llc/govdata-ops#232, #233): a caller who thinks in terms of the
 data years they want (e.g. "I want years 2017-2018") and passes them directly as --start/--end
 silently rewrites the WRONG partition whenever dataLag > 0 — force-reprocess.sh completes with
 exit 0 and an advanced tracker, giving no other signal that the intended partition was untouched.

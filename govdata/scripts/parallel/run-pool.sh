@@ -281,7 +281,7 @@ for arg in "$@"; do
       # own YEAR_MODE_GROUPS/ONCE_MODE_GROUPS arrays and `once` MODE case — without this slot,
       # ONCE_MODE_GROUPS (fda_ndc_products and 10 other no-year-column tables) got refetched and
       # recommitted on EVERY year slot below, 5+ processes racing to prune the same Iceberg
-      # table's metadata concurrently; confirmed live 2026-09-30 (kenstott/govdata-ops#836).
+      # table's metadata concurrently; confirmed live 2026-09-30 (simpleishard-llc/govdata-ops#836).
       for _s in ag disasters housing transport environment fiscal census banking health; do
         hcy_enqueue "$_s" once
       done

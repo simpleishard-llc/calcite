@@ -634,7 +634,7 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--register", required=True, help="saved Defect Register HTML")
     ap.add_argument("--ledger", required=True, help="saved Remediation Ledger HTML")
-    ap.add_argument("--repo", default=os.environ.get("GH_OPS_REPO", "kenstott/govdata-ops"))
+    ap.add_argument("--repo", default=os.environ.get("GH_OPS_REPO", "simpleishard-llc/govdata-ops"))
     ap.add_argument("--out", default="/tmp/govdata-issue-migration",
                     help="directory for the reviewable plan (default mode)")
     ap.add_argument("--create", action="store_true",

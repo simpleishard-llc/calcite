@@ -19,7 +19,7 @@
 # missing, one at a time and slowly.
 #
 # FFIEC's flat-files host sits behind a Cloudflare challenge that trips on request VOLUME
-# (kenstott/govdata-ops#241). Production's 2009-2020 years went in during one sequential overnight
+# (simpleishard-llc/govdata-ops#241). Production's 2009-2020 years went in during one sequential overnight
 # pass on 2026-09-21/22 at about one zip request per 45 minutes and the gate never fired; from
 # 2026-10-04 the daily plus 16 per-year workers asked for the same host repeatedly (138 attempts
 # at 25exp_aggr.zip alone) and it has been shut since. This script repeats what worked: one year

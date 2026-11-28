@@ -9,7 +9,7 @@ RUNS_DIR="$SCRIPTS/runs"
 PIDS_DIR="$RUNS_DIR/pids"
 
 LOG_FILE="/tmp/monitor-240-v2.log"
-GH_ISSUE="kenstott/govdata-ops:240"
+GH_ISSUE="simpleishard-llc/govdata-ops:240"
 
 log() {
   echo "[$(date +'%Y-%m-%d %H:%M:%S UTC')] $*" | tee -a "$LOG_FILE"
@@ -76,7 +76,7 @@ main() {
 
   if [ $failed -eq 1 ]; then
     log "One or more jobs failed - posting error and exiting"
-    gh issue comment "$GH_ISSUE" -R kenstott/govdata-ops --body "**ERROR:** One or more workers failed. Check govdata/scripts/parallel/runs/worker-sec_primary-*/etl_*.log for details." 2>/dev/null || true
+    gh issue comment "$GH_ISSUE" -R simpleishard-llc/govdata-ops --body "**ERROR:** One or more workers failed. Check govdata/scripts/parallel/runs/worker-sec_primary-*/etl_*.log for details." 2>/dev/null || true
     exit 1
   fi
 
@@ -87,7 +87,7 @@ main() {
 
   log "Posting completion status and closing issue..."
 
-  gh issue comment "$GH_ISSUE" -R kenstott/govdata-ops --body "## ✅ COMPLETION (2026-09-26)
+  gh issue comment "$GH_ISSUE" -R simpleishard-llc/govdata-ops --body "## ✅ COMPLETION (2026-09-26)
 
 **Both 2019 and 2020 financial_line_items jobs completed successfully.**
 
@@ -106,8 +106,8 @@ GROUP BY year ORDER BY year;
 \`\`\`
 " 2>/dev/null || true
 
-  gh issue close "$GH_ISSUE" -R kenstott/govdata-ops --reason completed 2>/dev/null || true
-  gh issue edit "$GH_ISSUE" -R kenstott/govdata-ops --add-label resolution:fixed --remove-label status:running 2>/dev/null || true
+  gh issue close "$GH_ISSUE" -R simpleishard-llc/govdata-ops --reason completed 2>/dev/null || true
+  gh issue edit "$GH_ISSUE" -R simpleishard-llc/govdata-ops --add-label resolution:fixed --remove-label status:running 2>/dev/null || true
 
   log "Issue closed successfully"
 }
