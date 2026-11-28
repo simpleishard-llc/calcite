@@ -4021,7 +4021,7 @@ FROM (SELECT COUNT(*) AS d FROM (
         GROUP BY "group", subgroup, year_of_death, month_of_death HAVING COUNT(*) > 1));
 
 -- ─────────────────────────────────────────────────────────────
--- TABLE: life_table_national (new 18 Nov 2026, kenstott/govdata-ops#1331)
+-- TABLE: life_table_national (new 18 Nov 2026, simpleishard-llc/govdata-ops#1331)
 -- ─────────────────────────────────────────────────────────────
 
 INSERT INTO dq_results
@@ -4090,7 +4090,7 @@ FROM (SELECT COUNT(*) AS bad FROM (
   WHERE population_group = 'Total population' GROUP BY report HAVING COUNT(DISTINCT sex) <> 3));
 
 -- ─────────────────────────────────────────────────────────────
--- TABLE: life_table_state (new 18 Nov 2026, kenstott/govdata-ops#1331)
+-- TABLE: life_table_state (new 18 Nov 2026, simpleishard-llc/govdata-ops#1331)
 -- ─────────────────────────────────────────────────────────────
 
 INSERT INTO dq_results

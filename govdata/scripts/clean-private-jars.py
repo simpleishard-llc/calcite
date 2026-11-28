@@ -112,7 +112,7 @@ def main(argv):
     ap.add_argument("dirs", nargs="*", default=default_dirs())
     ap.add_argument("--delete", action="store_true", help="delete; without it only report")
     ap.add_argument("--min-age-hours", type=float, default=24)
-    ap.add_argument("--repo", default="kenstott/govdata-ops")
+    ap.add_argument("--repo", default="simpleishard-llc/govdata-ops")
     args = ap.parse_args(argv)
 
     files = {}

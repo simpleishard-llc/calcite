@@ -90,7 +90,7 @@ def main(argv=None):
     ap.add_argument("--state-dir", required=True)
     ap.add_argument("--threshold", type=int, default=DEFAULT_THRESHOLD)
     ap.add_argument("--no-issue", action="store_true")
-    ap.add_argument("--repo", default=os.environ.get("GH_OPS_REPO", "kenstott/govdata-ops"))
+    ap.add_argument("--repo", default=os.environ.get("GH_OPS_REPO", "simpleishard-llc/govdata-ops"))
     a = ap.parse_args(argv)
 
     with open(a.log, encoding="utf-8", errors="replace") as f:

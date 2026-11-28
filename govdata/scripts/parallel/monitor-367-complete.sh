@@ -3,7 +3,7 @@
 set -e
 
 LOG_DIR="/home/kstott/calcite/govdata/scripts/parallel/runs"
-ISSUE_URL="https://github.com/kenstott/govdata-ops/issues/367"
+ISSUE_URL="https://github.com/simpleishard-llc/govdata-ops/issues/367"
 
 echo "[$(date -u +%H:%M:%S)] Starting monitor for issue #367..."
 echo ""

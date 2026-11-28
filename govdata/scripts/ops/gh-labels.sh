@@ -4,14 +4,14 @@
 # description, so re-running after editing this file reconciles the repo to it.
 #
 # Usage:
-#   GH_OPS_REPO=kenstott/govdata-ops ./gh-labels.sh
+#   GH_OPS_REPO=simpleishard-llc/govdata-ops ./gh-labels.sh
 #   ./gh-labels.sh --dry-run          # print what would be created
 #
 # See docs/ops/defect-tracking.md for what each label means.
 
 set -euo pipefail
 
-REPO="${GH_OPS_REPO:-kenstott/govdata-ops}"
+REPO="${GH_OPS_REPO:-simpleishard-llc/govdata-ops}"
 DRY_RUN=0
 [ "${1:-}" = "--dry-run" ] && DRY_RUN=1
 

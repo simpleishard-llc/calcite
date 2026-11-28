@@ -9,7 +9,7 @@ are linked from the issues that came out of them. Nothing writes to them any mor
 ## Repo
 
 ```bash
-export GH_OPS_REPO="${GH_OPS_REPO:-kenstott/govdata-ops}"
+export GH_OPS_REPO="${GH_OPS_REPO:-simpleishard-llc/govdata-ops}"
 ```
 
 A **private** repo, separate from `kenstott/calcite`, which is public. Defect entries carry

@@ -5,7 +5,7 @@
     runners-dashboard.py --watch 30   redraw every 30 seconds (Ctrl-C to stop)
 
 Sources: the runner daemon (process table + its own log), the live `claude -p` agents, the
-kenstott/govdata-ops issues (gh), the fix branches and merged commits (git), the ETL pool
+simpleishard-llc/govdata-ops issues (gh), the fix branches and merged commits (git), the ETL pool
 and scheduled-window logs, and /proc/meminfo. A source that cannot be read is shown as an
 error in its own section, never left out, and a row that depends on it reads "unreadable"
 rather than a result; the next redraw reads it again.
@@ -21,7 +21,7 @@ import tempfile
 import time
 from datetime import datetime, timezone
 
-OPS_REPO = "kenstott/govdata-ops"
+OPS_REPO = "simpleishard-llc/govdata-ops"
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 RUNS = os.path.join(REPO, "govdata", "scripts", "parallel", "runs")
 JOURNAL_WINDOW = "-6h"

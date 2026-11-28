@@ -9,7 +9,7 @@ RUNS_DIR="$SCRIPTS/runs"
 PIDS_DIR="$RUNS_DIR/pids"
 
 LOG_FILE="/tmp/monitor-240-complete.log"
-GH_ISSUE="kenstott/govdata-ops:240"
+GH_ISSUE="simpleishard-llc/govdata-ops:240"
 
 # Helper functions
 log() {
