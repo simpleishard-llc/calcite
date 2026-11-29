@@ -2702,10 +2702,10 @@ partitionedTables:
       checkedAt: "2026-11-29T20:34:00Z"
     partitions: *standard_partitions
     comment: >
-      Employed civilian population counts by broad occupation category (management/business/
-      science/arts, service, sales/office, natural resources/construction/maintenance,
-      production/transportation/moving), from the ACS 5-Year survey, at state and county
-      levels.
+      Employed civilian population 16 and over (both sexes) by broad occupation category
+      (management/business/science/arts, service, sales/office, natural resources/construction/
+      maintenance, production/transportation/moving), from the ACS 5-Year survey, at state and
+      county levels. The five categories sum to total_employed.
 
     dimensions:
       type:
@@ -2731,57 +2731,56 @@ partitionedTables:
       - name: management_business_science_arts
         type: long
         nullable: true
-        expression: 'TRY_CAST(src."C24010_003E" AS BIGINT)'
-        comment: Management, business, science, and arts occupations
+        expression: 'TRY_CAST(src."management_business_science_arts" AS BIGINT)'
+        comment: "Management, business, science, and arts occupations, both sexes (2009: management, professional, and related occupations)"
       - name: management_business_science_arts_moe
         type: bigint
         nullable: true
-        expression: 'CASE WHEN TRY_CAST(src."C24010_003M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."C24010_003M" AS BIGINT) END'
-        comment: 90% CI margin of error for management_business_science_arts (Census variable C24010_003M; negative sentinels normalized to null)
+        expression: 'TRY_CAST(src."management_business_science_arts_moe" AS BIGINT)'
+        comment: 90% CI margin of error for management_business_science_arts, approximated from the male and female C24010 cell margins (root sum of squares); null when a component is suppressed
       - name: service_occupations
         type: long
         nullable: true
-        expression: 'TRY_CAST(src."C24010_019E" AS BIGINT)'
-        comment: Service occupations
+        expression: 'TRY_CAST(src."service_occupations" AS BIGINT)'
+        comment: "Service occupations, both sexes"
       - name: service_occupations_moe
         type: bigint
         nullable: true
-        expression: 'CASE WHEN TRY_CAST(src."C24010_019M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."C24010_019M" AS BIGINT) END'
-        comment: 90% CI margin of error for service_occupations (Census variable C24010_019M; negative sentinels normalized to null)
+        expression: 'TRY_CAST(src."service_occupations_moe" AS BIGINT)'
+        comment: 90% CI margin of error for service_occupations, approximated from the male and female C24010 cell margins (root sum of squares); null when a component is suppressed
       - name: sales_office
         type: long
         nullable: true
-        expression: 'TRY_CAST(src."C24010_027E" AS BIGINT)'
-        comment: Sales and office occupations
+        expression: 'TRY_CAST(src."sales_office" AS BIGINT)'
+        comment: "Sales and office occupations, both sexes"
       - name: sales_office_moe
         type: bigint
         nullable: true
-        expression: 'CASE WHEN TRY_CAST(src."C24010_027M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."C24010_027M" AS BIGINT) END'
-        comment: 90% CI margin of error for sales_office (Census variable C24010_027M; negative sentinels normalized to null)
+        expression: 'TRY_CAST(src."sales_office_moe" AS BIGINT)'
+        comment: 90% CI margin of error for sales_office, approximated from the male and female C24010 cell margins (root sum of squares); null when a component is suppressed
       - name: natural_resources_construction_maintenance
         type: long
         nullable: true
-        expression: 'TRY_CAST(src."C24010_030E" AS BIGINT)'
-        comment: Natural resources, construction, and maintenance occupations
+        expression: 'TRY_CAST(src."natural_resources_construction_maintenance" AS BIGINT)'
+        comment: "Natural resources, construction, and maintenance occupations, both sexes (2009: farming, fishing, and forestry plus construction, extraction, maintenance, and repair)"
       - name: natural_resources_construction_maintenance_moe
         type: bigint
         nullable: true
-        expression: 'CASE WHEN TRY_CAST(src."C24010_030M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."C24010_030M" AS BIGINT) END'
-        comment: 90% CI margin of error for natural_resources_construction_maintenance (Census variable C24010_030M; negative sentinels normalized to null)
+        expression: 'TRY_CAST(src."natural_resources_construction_maintenance_moe" AS BIGINT)'
+        comment: 90% CI margin of error for natural_resources_construction_maintenance, approximated from the male and female C24010 cell margins (root sum of squares); null when a component is suppressed
       - name: production_transportation_moving
         type: long
         nullable: true
-        expression: 'TRY_CAST(src."C24010_037E" AS BIGINT)'
-        comment: Production, transportation, and material moving occupations
-
+        expression: 'TRY_CAST(src."production_transportation_moving" AS BIGINT)'
+        comment: "Production, transportation, and material moving occupations, both sexes"
       - name: production_transportation_moving_moe
         type: bigint
         nullable: true
-        expression: 'CASE WHEN TRY_CAST(src."C24010_037M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."C24010_037M" AS BIGINT) END'
-        comment: 90% CI margin of error for production_transportation_moving (Census variable C24010_037M; negative sentinels normalized to null)
+        expression: 'TRY_CAST(src."production_transportation_moving_moe" AS BIGINT)'
+        comment: 90% CI margin of error for production_transportation_moving, approximated from the male and female C24010 cell margins (root sum of squares); null when a component is suppressed
     source:
       type: http
-      url: "https://api.census.gov/data/{effective_year}/acs/acs5?get=NAME,C24010_001E,C24010_001M,C24010_003E,C24010_003M,C24010_019E,C24010_019M,C24010_027E,C24010_027M,C24010_030E,C24010_030M,C24010_037E,C24010_037M&for={geography}:*&key={env:CENSUS_API_KEY}"
+      url: "https://api.census.gov/data/{effective_year}/acs/acs5?get=NAME,C24010_001E,C24010_001M,C24010_003E,C24010_003M,C24010_018E,C24010_018M,C24010_019E,C24010_019M,C24010_026E,C24010_026M,C24010_027E,C24010_027M,C24010_029E,C24010_029M,C24010_030E,C24010_030M,C24010_033E,C24010_033M,C24010_034E,C24010_034M,C24010_039E,C24010_039M,C24010_040E,C24010_040M,C24010_055E,C24010_055M,C24010_063E,C24010_063M,C24010_066E,C24010_066M,C24010_067E,C24010_067M,C24010_070E,C24010_070M&for={geography}:*&key={env:CENSUS_API_KEY}"
       method: GET
       response:
         format: json
@@ -2792,7 +2791,7 @@ partitionedTables:
         enabled: true
 
     hooks:
-      responseTransformer: "org.apache.calcite.adapter.govdata.geo.CensusResponseTransformer"
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.AcsOccupationTransformer"
 
     materialize:
       format: iceberg
