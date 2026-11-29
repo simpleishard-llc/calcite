@@ -170,10 +170,6 @@ public class ChunkOrganizer {
           Arrays.asList("county_fips", "year"),
           Arrays.asList("county_fips", "state_fips", "county_name", "rucc_description",
               "metro_nonmetro"), null),
-      // tract_fips_20 (NOT tract_fips) -- the schema's own constraints block declares this
-      // table's PK/FK as "tract_fips", but no column by that name exists on the table; the real
-      // column is tract_fips_20 (confirmed against the table's own columns: block; a separate
-      // schema-authoring bug worth fixing independently, not something to replicate here).
       new RowConcatSource("geo", "ruca_codes",
           Arrays.asList("tract_fips_20", "year"),
           Arrays.asList("tract_fips_20", "state_fips_20", "county_fips_20",
