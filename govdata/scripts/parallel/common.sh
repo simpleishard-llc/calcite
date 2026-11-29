@@ -46,6 +46,10 @@ export MALLOC_ARENA_MAX="${MALLOC_ARENA_MAX:-2}"
 # but missing feedDir fails the sec schema and with it the whole data server (release 0.124.5,
 # 2026-11-08). Set SEC_FEED_DIR to empty to run the worker without the feed.
 export SEC_FEED_DIR="${SEC_FEED_DIR-/mnt/wsltmp/govdata/edgar-feed}"
+# Staging directory of the Wikidata JSON dump (fetch-wikidata-dump.sh) the ref worker reads the
+# wikidata tables from. Local disk, outside every bucket. ref-schema.yaml defaults it to empty,
+# which disables those tables, for the same reason as SEC_FEED_DIR. Set it to empty to skip them.
+export WIKIDATA_DUMP_DIR="${WIKIDATA_DUMP_DIR-/mnt/wsltmp/govdata/wikidata-dump}"
 # Column statistics are ON for ETL runs. The adapter default is off, because publishing costs
 # a full scan the first time a table is seen and no library caller should pay that
 # unasked — but the ETL is exactly the place where it is worth paying: the run already

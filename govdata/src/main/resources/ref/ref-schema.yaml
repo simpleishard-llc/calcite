@@ -6,6 +6,7 @@
 #   - GLEIF CIK mapping (LEI <-> SEC CIK bridge)
 #   - GLEIF relationships (LEI -> LEI parent/child consolidation and fund edges)
 #   - OpenFIGI instruments (ticker -> FIGI mapping)
+#   - Wikidata items, aliases and external identifiers (entity resolution, community-edited)
 #
 # This is a standalone reference schema with no dependencies.
 #
@@ -106,6 +107,11 @@ column_templates:
 
 dimension_values:
 
+  wikidata_week: &wikidata_week
+    type: custom
+    properties:
+      dumpDir: "${WIKIDATA_DUMP_DIR:}"
+
   ref_year_range: &ref_year_range
     type: yearRange
     start: "${GOVDATA_START_YEAR:2010}"
@@ -119,6 +125,9 @@ dimension_values:
 # Compaction settings shared by every table below, merged in via `<<: *compaction_defaults`. A table may
 # override any key by restating it after the merge (YAML merge-key semantics). Kept as an anchor
 # rather than repeated per table so the schema's compaction policy is stated in exactly one place.
+wikidata_parameters: &wikidata_parameters
+  dumpDir: "${WIKIDATA_DUMP_DIR:}"
+
 compaction_defaults: &compaction_defaults
   runCompaction: true
   compactionTargetFileSizeBytes: 134217728  # 128MB
@@ -2718,6 +2727,220 @@ partitionedTables:
         # leads; canonical_entity_id follows as the exact-identifier lookup.
         sortOrder: [canonical_name, canonical_entity_id]
 
+  # ==========================================================================
+  # WIKIDATA — entity-resolution reference from the weekly JSON dump (CC0)
+  # ==========================================================================
+  # govdata/scripts/fetch-wikidata-dump.sh stages the dump on local disk (WIKIDATA_DUMP_DIR),
+  # outside every bucket. WikidataDataProvider filters it once per dump and the three tables read
+  # that result. The `week` dimension is the dump date, so each dump is loaded exactly once. The
+  # item filter and identifier property list are in /ref/wikidata-filter.json.
+  - name: wikidata_items
+    pattern: "wikidata_items.parquet"
+    enabled: "${WIKIDATA_DUMP_DIR:}"
+    comment: >
+      Wikidata items used for entity resolution: one row per item (qid) with its English label,
+      English description and instance-of classes. Scope: only items that carry an identifier
+      joining a column held in this warehouse (LEI, CIK, ticker, ISO country code, FIPS, EIN,
+      IPEDS, NCES, Bioguide, FEC, EIA plant or utility, FDIC certificate, EPA FRS, IATA), plus
+      United States agencies, universities, colleges, public companies, states, counties,
+      cities, towns and census-designated places. Join to wikidata_aliases and
+      wikidata_external_ids on qid. Wikidata is community-edited and released under CC0. It is
+      here for entity resolution and enrichment (matching names, aliases and identifiers across
+      sources) and is NOT an authoritative source for any figure or fact: take facts from the
+      primary government tables. Coverage is partial and uneven. Refreshed from the weekly
+      Wikidata JSON dump (dumps.wikimedia.org); each load replaces the table with the newest
+      staged dump.
+
+    columns:
+      - name: qid
+        type: string
+        nullable: false
+        comment: >
+          Wikidata item id, e.g. Q312
+      - name: label_en
+        type: string
+        nullable: true
+        comment: >
+          English label; null when the item has no English label
+      - name: description_en
+        type: string
+        nullable: true
+        comment: >
+          English short description
+      - name: instance_of_qids
+        type: string
+        nullable: true
+        comment: >
+          Comma-separated item ids of the classes the item is a current instance of (Wikidata
+          property P31)
+
+    source:
+      type: http
+      url: "${WIKIDATA_DUMP_BASE_URL:https://dumps.wikimedia.org/wikidatawiki/entities}"
+      parameters: *wikidata_parameters
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.ref.WikidataDataProvider"
+      dimensionResolver: "org.apache.calcite.adapter.govdata.ref.WikidataDumpDimensionResolver"
+
+    dimensions:
+      week: *wikidata_week
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: []
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        # Unpartitioned whole-table snapshot of one dump: each load replaces it.
+        overwritePartitions: true
+  - name: wikidata_aliases
+    pattern: "wikidata_aliases.parquet"
+    enabled: "${WIKIDATA_DUMP_DIR:}"
+    comment: >
+      English also-known-as names of the items in wikidata_items: one row per (qid, alias_en),
+      e.g. former names, abbreviations and nicknames. The main label is in
+      wikidata_items.label_en and is not repeated here unless Wikidata also lists it as an
+      alias, so search both. Wikidata is community-edited and released under CC0. It is here for
+      entity resolution and enrichment (matching names, aliases and identifiers across sources)
+      and is NOT an authoritative source for any figure or fact: take facts from the primary
+      government tables. Coverage is partial and uneven. Refreshed from the weekly Wikidata JSON
+      dump (dumps.wikimedia.org); each load replaces the table with the newest staged dump.
+
+    columns:
+      - name: qid
+        type: string
+        nullable: false
+        comment: >
+          Wikidata item id (joins wikidata_items.qid)
+      - name: alias_en
+        type: string
+        nullable: false
+        comment: >
+          English alias exactly as Wikidata holds it
+
+    source:
+      type: http
+      url: "${WIKIDATA_DUMP_BASE_URL:https://dumps.wikimedia.org/wikidatawiki/entities}"
+      parameters: *wikidata_parameters
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.ref.WikidataDataProvider"
+      dimensionResolver: "org.apache.calcite.adapter.govdata.ref.WikidataDumpDimensionResolver"
+
+    dimensions:
+      week: *wikidata_week
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: []
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        # Unpartitioned whole-table snapshot of one dump: each load replaces it.
+        overwritePartitions: true
+  - name: wikidata_external_ids
+    pattern: "wikidata_external_ids.parquet"
+    enabled: "${WIKIDATA_DUMP_DIR:}"
+    comment: >
+      External identifiers of the items in wikidata_items: one row per (qid, property_id,
+      value). This is the bridge from a Wikidata item to keys held elsewhere. Values are stored
+      as Wikidata writes them; join recipes: P1278 LEI = ref.gleif_entities.lei; P5531 CIK
+      lpad(value, 10, '0') = ref.sec_company_tickers.cik or ref.canonical_org_entity.sec_cik;
+      P249 ticker = ref.sec_company_tickers.ticker (the symbol carries no exchange, so a match
+      can be a foreign company with the same symbol: confirm by name or CIK); P297/P298 =
+      ref.countries.iso_alpha2/iso_alpha3; P1157 =
+      ref.canonical_person_entity.officials_member_bioguide_id; P1839 =
+      ref.canonical_person_entity.fec_candidate_id or ref.canonical_org_entity.fec_committee_id;
+      P1297 EIN replace(value, '-', '') = ref.canonical_org_entity.exempt_org_ein; P882 =
+      geo.counties.county_fips or geo.states.state_fips; P774 replace(value, '-', '') =
+      geo.gazetteer_places.place_fips; P2483 = edu.ccd_districts.leaid; P2484 =
+      edu.ccd_schools.ncessch; P10682 = energy.eia_power_plants.plant_id; P11175 =
+      banking.institutions.cert; P238 = transport.airline_ontime.origin. Wikidata is
+      community-edited and released under CC0. It is here for entity resolution and enrichment
+      (matching names, aliases and identifiers across sources) and is NOT an authoritative
+      source for any figure or fact: take facts from the primary government tables. Coverage is
+      partial and uneven. Refreshed from the weekly Wikidata JSON dump (dumps.wikimedia.org);
+      each load replaces the table with the newest staged dump.
+
+    columns:
+      - name: qid
+        type: string
+        nullable: false
+        comment: >
+          Wikidata item id (joins wikidata_items.qid)
+      - name: property_id
+        type: string
+        nullable: false
+        comment: >
+          Wikidata property id of the identifier, e.g. P5531
+      - name: property_label
+        type: string
+        nullable: false
+        comment: >
+          English name of the property, e.g. Central Index Key
+      - name: value
+        type: string
+        nullable: false
+        comment: >
+          Identifier value as Wikidata holds it
+      - name: is_ended
+        type: boolean
+        nullable: false
+        comment: >
+          True when every Wikidata statement of this value has an end date (a former ticker or
+          code)
+
+    source:
+      type: http
+      url: "${WIKIDATA_DUMP_BASE_URL:https://dumps.wikimedia.org/wikidatawiki/entities}"
+      parameters: *wikidata_parameters
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.ref.WikidataDataProvider"
+      dimensionResolver: "org.apache.calcite.adapter.govdata.ref.WikidataDumpDimensionResolver"
+
+    dimensions:
+      week: *wikidata_week
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: []
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        # Unpartitioned whole-table snapshot of one dump: each load replaces it.
+        overwritePartitions: true
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -2882,6 +3105,23 @@ constraints:
 
   figi_instruments:
     primaryKey: [type, figi]
+
+  wikidata_items:
+    primaryKey: [qid]
+
+  wikidata_aliases:
+    primaryKey: [qid, alias_en]
+    foreignKeys:
+      - columns: [qid]
+        targetTable: wikidata_items
+        targetColumns: [qid]
+
+  wikidata_external_ids:
+    primaryKey: [qid, property_id, value]
+    foreignKeys:
+      - columns: [qid]
+        targetTable: wikidata_items
+        targetColumns: [qid]
 
 
 # ============================================================================

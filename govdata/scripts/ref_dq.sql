@@ -1,7 +1,8 @@
 -- dq-lookback: 1
 -- Reference Data Quality Checks
 -- Schema: ref
--- Tables: gleif_entities, gleif_relationships, gleif_cik_mapping, sec_company_tickers, figi_instruments
+-- Tables: gleif_entities, gleif_relationships, gleif_cik_mapping, sec_company_tickers, figi_instruments,
+--         wikidata_items, wikidata_aliases, wikidata_external_ids
 -- All tables are Iceberg; reads via iceberg_scan.
 -- T4/T5 exclude partition column 'type' for all tables.
 
@@ -520,6 +521,216 @@ FROM (
     HAVING COUNT(*) > 1
   )
 );
+
+-- ============================================================================
+-- Wikidata entity-resolution tables (weekly dump; community-edited reference)
+-- ============================================================================
+
+-- T1/T2: existence and bounded row count
+INSERT INTO dq_results
+SELECT 'ref', 'wikidata_items', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_items', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'ref', 'wikidata_items', 'T2_row_count',
+  CASE WHEN n BETWEEN 150000 AND 400000 THEN 'pass' ELSE 'fail' END,
+  n, 150000, 'Expected 150000-400000 rows (outside means the item filter or the dump changed)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_items', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_items', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'ref', 'wikidata_items', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'fail' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_items', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+);
+
+INSERT INTO dq_results
+SELECT 'ref', 'wikidata_items', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_items', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+);
+
+-- T1/T2: existence and bounded row count
+INSERT INTO dq_results
+SELECT 'ref', 'wikidata_aliases', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_aliases', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'ref', 'wikidata_aliases', 'T2_row_count',
+  CASE WHEN n BETWEEN 130000 AND 400000 THEN 'pass' ELSE 'fail' END,
+  n, 130000, 'Expected 130000-400000 rows (outside means the item filter or the dump changed)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_aliases', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_aliases', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'ref', 'wikidata_aliases', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'fail' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_aliases', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+);
+
+INSERT INTO dq_results
+SELECT 'ref', 'wikidata_aliases', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_aliases', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+);
+
+-- T1/T2: existence and bounded row count
+INSERT INTO dq_results
+SELECT 'ref', 'wikidata_external_ids', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_external_ids', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'ref', 'wikidata_external_ids', 'T2_row_count',
+  CASE WHEN n BETWEEN 300000 AND 800000 THEN 'pass' ELSE 'fail' END,
+  n, 300000, 'Expected 300000-800000 rows (outside means the item filter or the dump changed)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_external_ids', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_external_ids', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'ref', 'wikidata_external_ids', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'fail' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_external_ids', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+);
+
+INSERT INTO dq_results
+SELECT 'ref', 'wikidata_external_ids', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_external_ids', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+);
+
+INSERT INTO dq_results
+SELECT 'ref', 'wikidata_items', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows with a NULL key column'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_items', allow_moved_paths := true)
+      WHERE qid IS NULL);
+
+INSERT INTO dq_results
+SELECT 'ref', 'wikidata_items', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (qid) keys'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT qid FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_items', allow_moved_paths := true) GROUP BY qid HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'ref', 'wikidata_aliases', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows with a NULL key column'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_aliases', allow_moved_paths := true)
+      WHERE qid IS NULL OR alias_en IS NULL);
+
+INSERT INTO dq_results
+SELECT 'ref', 'wikidata_aliases', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (qid, alias_en) keys'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT qid, alias_en FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_aliases', allow_moved_paths := true) GROUP BY qid, alias_en HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'ref', 'wikidata_external_ids', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows with a NULL key column'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_external_ids', allow_moved_paths := true)
+      WHERE qid IS NULL OR property_id IS NULL OR value IS NULL OR property_label IS NULL OR is_ended IS NULL);
+
+INSERT INTO dq_results
+SELECT 'ref', 'wikidata_external_ids', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (qid, property_id, value) keys'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT qid, property_id, value FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_external_ids', allow_moved_paths := true) GROUP BY qid, property_id, value HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'ref', 'wikidata_aliases', 'T7_qid_in_items',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows whose qid is not in wikidata_items'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_aliases', allow_moved_paths := true) c
+      WHERE NOT EXISTS (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_items', allow_moved_paths := true) i WHERE i.qid = c.qid));
+
+INSERT INTO dq_results
+SELECT 'ref', 'wikidata_external_ids', 'T7_qid_in_items',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows whose qid is not in wikidata_items'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_external_ids', allow_moved_paths := true) c
+      WHERE NOT EXISTS (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_items', allow_moved_paths := true) i WHERE i.qid = c.qid));
+
+-- Known entities: S&P 500 companies by CIK, counties by FIPS, members of Congress by Bioguide id.
+-- CIKs are compared with leading zeros stripped; each value must resolve to exactly the expected item.
+INSERT INTO dq_results
+SELECT 'ref', 'wikidata_external_ids', 'T7_known_entities',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0,
+  CASE WHEN bad = 0 THEN 'All known identifiers resolve' ELSE 'Unresolved or wrong: ' || detail END
+FROM (
+  SELECT COUNT(*) AS bad, STRING_AGG(property_id || ' ' || value, ', ') AS detail
+  FROM (
+    SELECT k.property_id, k.value
+    FROM (VALUES
+    ('P5531', '320193', 'Q312'),
+    ('P5531', '789019', 'Q2283'),
+    ('P5531', '51143', 'Q37156'),
+    ('P5531', '19617', 'Q192314'),
+    ('P5531', '34088', 'Q156238'),
+    ('P882', '06037', 'Q104994'),
+    ('P882', '17031', 'Q108418'),
+    ('P882', '48201', 'Q26676'),
+    ('P1157', 'P000197', 'Q170581'),
+    ('P1157', 'S000148', 'Q380900'),
+    ('P1157', 'M000355', 'Q355522')) AS k(property_id, value, qid)
+    LEFT JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_external_ids', allow_moved_paths := true) e
+      ON e.property_id = k.property_id AND ltrim(e.value, '0') = ltrim(k.value, '0')
+    GROUP BY k.property_id, k.value, k.qid
+    HAVING COUNT(e.qid) FILTER (WHERE e.qid = k.qid) = 0
+        OR COUNT(e.qid) FILTER (WHERE e.qid <> k.qid) > 0
+  )
+);
+
+-- Every listed known item has an English label.
+INSERT INTO dq_results
+SELECT 'ref', 'wikidata_items', 'T7_known_labels',
+  CASE WHEN n = 11 THEN 'pass' ELSE 'fail' END,
+  n, 11, 'Known items present with an English label'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_items', allow_moved_paths := true)
+      WHERE label_en IS NOT NULL AND qid IN ('Q312', 'Q2283', 'Q37156', 'Q192314', 'Q156238', 'Q104994', 'Q108418', 'Q26676', 'Q170581', 'Q380900', 'Q355522'));
 
 -- ============================================================================
 -- T1/T2 — tables previously absent from this file entirely.

@@ -301,6 +301,25 @@ run_orphan_dryrun_check() {
   disown 2>/dev/null || true
 }
 
+# Stages the newest weekly Wikidata JSON dump for the ref wikidata tables. Detached: a download
+# takes hours, resumes where it stopped, and its outcome never delays the window. A fetch still
+# running from an earlier window holds the lock, so no second one starts.
+run_wikidata_dump_fetch() {
+  local window_log="$1" dir="$WIKIDATA_DUMP_DIR"
+  if [ -z "$dir" ]; then
+    echo "[$(ts)] wikidata dump fetch: off (WIKIDATA_DUMP_DIR is empty)" >> "$window_log"
+    return 0
+  fi
+  if [ -e "$dir/.fetch.lock" ] && ! flock -n "$dir/.fetch.lock" true; then
+    echo "[$(ts)] wikidata dump fetch: already running" >> "$window_log"
+    return 0
+  fi
+  echo "[$(ts)] wikidata dump fetch: launching detached (log $LOG_DIR/wikidata-dump.log)" >> "$window_log"
+  ( "$SCRIPT_DIR/../fetch-wikidata-dump.sh" "$dir" >> "$LOG_DIR/wikidata-dump.log" 2>&1 \
+      || log_error "WARNING: wikidata dump fetch failed - see $LOG_DIR/wikidata-dump.log" ) &
+  disown 2>/dev/null || true
+}
+
 run_daily_window_embedding() {
   local window_log="$1" window_end="$2"
   local margin="${EMBED_YIELD_MARGIN_SECS:-600}" complete=false decision secs
@@ -431,6 +450,8 @@ run_window() {
     [ "$FORCE" = "true" ] && echo "[$(ts)] --force: release-window checks bypassed for this window"
     true
   } | tee -a "$window_log"
+
+  [ "$mode" = "daily" ] && run_wikidata_dump_fetch "$window_log"
 
   # Daily windows start on the code merged since the last window: phase 1 pushes, gates on CI and
   # stages the jar (no seed, no release; those are phase 2, run_pre_daily_release_phase2, after the
