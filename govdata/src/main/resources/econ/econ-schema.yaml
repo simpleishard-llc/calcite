@@ -13045,13 +13045,6 @@ constraints:
       - type
       - frequency
       - year
-    foreignKeys:
-      - columns:
-          - area_code
-        targetSchema: "${SCHEMA_NAME:econ}"
-        targetTable: regional_employment
-        targetColumns:
-          - area_code
 
   regional_cpi:
     primaryKey:
@@ -13128,21 +13121,6 @@ constraints:
       - type
       - frequency
       - year
-    foreignKeys:
-      - columns:
-          - state_fips
-        targetSchema: "${GEO_SCHEMA_NAME:geo}"
-        targetTable: states
-        targetColumns:
-          - state_fips
-        comment: Links state industry employment to geographic and demographic data for state-level analysis
-      - columns:
-          - industry_code
-        targetSchema: "${ECON_REFERENCE_SCHEMA_NAME:econ_reference}"
-        targetTable: naics_sectors
-        targetColumns:
-          - supersector_code
-        comment: Links to NAICS supersector reference for industry name lookups
 
   cfoi_state_industry_rates:
     primaryKey:
@@ -13214,21 +13192,6 @@ constraints:
       - type
       - frequency
       - year
-    foreignKeys:
-      - columns:
-          - metro_code
-        targetSchema: "${ECON_REFERENCE_SCHEMA_NAME:econ_reference}"
-        targetTable: bls_geographies
-        targetColumns:
-          - metro_bls_area_code
-        comment: Links metro industry employment to BLS geography reference for CBSA lookups and geographic analysis
-      - columns:
-          - industry_code
-        targetSchema: "${ECON_REFERENCE_SCHEMA_NAME:econ_reference}"
-        targetTable: naics_sectors
-        targetColumns:
-          - supersector_code
-        comment: Links to NAICS supersector reference for industry name lookups
 
   metro_wages:
     primaryKey:
@@ -13326,12 +13289,12 @@ constraints:
       - state_fips
     foreignKeys:
       - columns:
-          - area_code
+          - state_fips
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
         targetTable: states
         targetColumns:
           - state_fips
-        comment: Links regional employment to state geography when area_code represents state-level data (state FIPS codes)
+        comment: Links regional employment to state geography
 
   treasury_yields:
     primaryKey:
@@ -13425,11 +13388,12 @@ constraints:
     # baseline row) — a single FK to geo.state_ref would misrepresent the MARPP and national rows.
 
   regional_income:
+    # time_period ('2024', '2024Q1') distinguishes the quarters that share a year.
     primaryKey:
       - geo_fips
-      - table_name
+      - tablename
       - line_code
-      - year
+      - time_period
     foreignKeys:
       - columns:
           - geo_fips
@@ -13439,13 +13403,13 @@ constraints:
           - state_fips
         comment: Links regional income to state geography for spatial analysis and demographic correlation (when geo_fips is state-level)
       - columns:
-          - table_name
+          - tablename
           - line_code
         targetSchema: "${ECON_REFERENCE_SCHEMA_NAME:econ_reference}"
         targetTable: regional_linecodes
         targetColumns:
           - tablename
-          - LineCode
+          - key
         comment: Links BEA income data to line code descriptions and metadata
 
   state_gdp:
@@ -13469,7 +13433,7 @@ constraints:
         targetTable: regional_linecodes
         targetColumns:
           - tablename
-          - LineCode
+          - key
         comment: Links BEA GDP data to line code descriptions and metadata
 
   state_personal_income:
@@ -13487,31 +13451,14 @@ constraints:
           - state_fips
         comment: Links state personal income to geographic and demographic data (when geo_fips is state-level)
 
-  quarterly_income:
+  state_quarterly_income:
     primaryKey:
       - geo_fips
       - table_name
       - line_code
       - year
-    foreignKeys:
-      - columns:
-          - table_name
-          - line_code
-        targetSchema: "${ECON_REFERENCE_SCHEMA_NAME:econ_reference}"
-        targetTable: regional_linecodes
-        targetColumns:
-          - tablename
-          - LineCode
-        comment: Links BEA quarterly income data to line code descriptions
-      - columns:
-          - geo_fips
-        targetSchema: "${GEO_SCHEMA_NAME:geo}"
-        targetTable: states
-        targetColumns:
-          - state_fips
-        comment: Links quarterly income to geographic and demographic data (when geo_fips is state-level)
 
-  quarterly_gdp:
+  state_quarterly_gdp:
     primaryKey:
       - geo_fips
       - table_name
@@ -13525,15 +13472,8 @@ constraints:
         targetTable: regional_linecodes
         targetColumns:
           - tablename
-          - LineCode
+          - key
         comment: Links BEA quarterly GDP data to line code descriptions
-      - columns:
-          - geo_fips
-        targetSchema: "${GEO_SCHEMA_NAME:geo}"
-        targetTable: states
-        targetColumns:
-          - state_fips
-        comment: Links quarterly GDP to geographic and demographic data (when geo_fips is state-level)
 
   state_consumption:
     primaryKey:
@@ -13542,15 +13482,6 @@ constraints:
       - line_code
       - year
     foreignKeys:
-      - columns:
-          - table_name
-          - line_code
-        targetSchema: "${ECON_REFERENCE_SCHEMA_NAME:econ_reference}"
-        targetTable: regional_linecodes
-        targetColumns:
-          - tablename
-          - LineCode
-        comment: Links BEA consumption data to line code descriptions
       - columns:
           - geo_fips
         targetSchema: "${GEO_SCHEMA_NAME:geo}"

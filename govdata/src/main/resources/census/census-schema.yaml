@@ -9086,10 +9086,6 @@ constraints:
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
         targetTable: state_ref
         targetColumns: [state_fips]
-      - columns: [county_fips]
-        targetSchema: "${GEO_SCHEMA_NAME:geo}"
-        targetTable: counties
-        targetColumns: [county_fips]
 
   acs_household_type:
     primaryKey: [year, geography, state, county]
@@ -9247,7 +9243,7 @@ constraints:
 
   # Economic Census
   economic_census:
-    primaryKey: [year, geography, state, county, naics_code]
+    primaryKey: [year, state, county, naics_code]
     foreignKeys:
       - columns: [naics_code]
         targetSchema: "${REF_SCHEMA_NAME:ref}"
@@ -9258,10 +9254,6 @@ constraints:
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
         targetTable: state_ref
         targetColumns: [state_fips]
-      - columns: [county_fips]
-        targetSchema: "${GEO_SCHEMA_NAME:geo}"
-        targetTable: counties
-        targetColumns: [county_fips]
 
   # SAIPE/SAHIE
   saipe_poverty:
@@ -9306,7 +9298,7 @@ constraints:
         targetColumns: [state_fips]
 
   nonemployer_statistics:
-    primaryKey: [year, geography, state, county, naics_code]
+    primaryKey: [year, state, county, naics_code]
     foreignKeys:
       - columns: [naics_code]
         targetSchema: "${REF_SCHEMA_NAME:ref}"
@@ -9342,7 +9334,8 @@ constraints:
 
   # QWI Employment
   qwi_employment:
-    primaryKey: [time, state]
+    primaryKey: [state, year, quarter, periodicity, seasonadj, geo_level, geography, ind_level,
+                 industry, ownercode, sex, agegrp, race, ethnicity, education, firmage, firmsize]
     foreignKeys:
       - columns: [state]
         targetSchema: "${GEO_SCHEMA_NAME:geo}"

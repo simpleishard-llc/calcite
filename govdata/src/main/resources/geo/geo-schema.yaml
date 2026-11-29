@@ -3747,14 +3747,14 @@ constraints:
       - [metro_nonmetro]
 
   ruca_codes:
-    primaryKey: [tract_fips, year]
+    primaryKey: [tract_fips_20, year]
     foreignKeys:
-      - columns: [tract_fips]
+      - columns: [tract_fips_20]
         targetTable: census_tracts
         targetColumns: [tract_fips]
     indexes:
-      - [ruca_primary]
-      - [county_fips]
+      - [primary_ruca]
+      - [county_fips_20]
 
   # --- Census Gazetteer Reference Tables ---
 
