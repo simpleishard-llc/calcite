@@ -1305,11 +1305,11 @@ SELECT 'health', 'fda_adverse_events', 'T1_existence',
   n, 1, 'Row count from iceberg_scan'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_adverse_events', allow_moved_paths := true));
 
--- T2: row_count (windowed to recent years; default 2023-01-01 onward)
+-- T2: row_count (the full published export, whatever the run's year window)
 INSERT INTO dq_results
 SELECT 'health', 'fda_adverse_events', 'T2_row_count',
-  CASE WHEN n >= 25000 THEN 'pass' ELSE 'fail' END,
-  n, 25000, 'Expected at least 25000 FAERS adverse event records (openFDA 26k cap applies)'
+  CASE WHEN n >= 21000000 THEN 'pass' ELSE 'fail' END,
+  n, 21000000, 'Expected every published FAERS partition (21M+ reports); fewer means a partial file set'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_adverse_events', allow_moved_paths := true));
 
 -- T3: sample
