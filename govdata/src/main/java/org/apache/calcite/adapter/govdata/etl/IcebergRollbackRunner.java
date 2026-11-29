@@ -10,16 +10,22 @@
  */
 package org.apache.calcite.adapter.govdata.etl;
 
+import org.apache.calcite.adapter.file.iceberg.CrossProcessCommitLock;
 import org.apache.calcite.adapter.file.iceberg.IcebergCatalogManager;
 import org.apache.calcite.adapter.file.storage.StorageProvider;
 import org.apache.calcite.adapter.file.storage.StorageProviderFactory;
 
 import org.apache.iceberg.FileScanTask;
+import org.apache.iceberg.HasTableOperations;
 import org.apache.iceberg.Snapshot;
+import org.apache.iceberg.SnapshotRef;
 import org.apache.iceberg.SnapshotSummary;
 import org.apache.iceberg.Table;
+import org.apache.iceberg.TableMetadata;
+import org.apache.iceberg.TableOperations;
 import org.apache.iceberg.io.CloseableIterable;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -211,24 +217,68 @@ public class IcebergRollbackRunner {
       System.out.println("NEEDS_REINGEST: the named snapshot has missing data files.");
       return 3;
     }
-    if (config.tagName != null && !table.refs().containsKey(config.tagName)) {
-      if (config.dryRun) {
-        System.out.println("[DRY RUN] Would tag " + targetId + " as " + config.tagName
-            + " for " + config.tagDays + " days");
-      } else {
-        table.manageSnapshots()
-            .createTag(config.tagName, targetId)
-            .setMaxRefAgeMs(config.tagName, TimeUnit.DAYS.toMillis(config.tagDays))
-            .commit();
-        table.refresh();
-        System.out.println("  Tagged " + targetId + " as " + config.tagName);
-      }
-    }
-    if (table.currentSnapshot().snapshotId() == targetId) {
+    boolean needsTag = config.tagName != null && !table.refs().containsKey(config.tagName);
+    boolean needsRollback = table.currentSnapshot().snapshotId() != targetId;
+    if (!needsTag && !needsRollback) {
       System.out.println("Current snapshot is already the target — no rollback needed.");
       return 0;
     }
-    return rollback(config, table, targetId);
+    if (config.dryRun) {
+      if (needsTag) {
+        System.out.println("[DRY RUN] Would tag " + targetId + " as " + config.tagName
+            + " for " + config.tagDays + " days");
+      }
+      if (needsRollback) {
+        System.out.println("[DRY RUN] Would roll back current pointer to " + targetId);
+      }
+      return 0;
+    }
+    commitRefs(config, table, targetId, needsTag, needsRollback);
+    table.refresh();
+
+    boolean current = table.currentSnapshot().snapshotId() == targetId;
+    boolean tagged = config.tagName == null || table.refs().containsKey(config.tagName);
+    System.out.println("  Current snapshot now: " + table.currentSnapshot().snapshotId());
+    System.out.println("  Refs: " + table.refs().keySet());
+    if (!current || !tagged) {
+      System.err.println("  WARNING: the commit did not leave the target current and tagged.");
+      return 2;
+    }
+    System.out.println("Rollback complete");
+    return 0;
+  }
+
+  /**
+   * Moves {@code main} to the target and adds the tag in one metadata commit. The commit goes
+   * through {@link TableOperations} because {@code manageSnapshots()} ref updates run in a
+   * transaction that requires {@code refresh()} to return the instance it was built on, which the
+   * S3 table operations do not do.
+   */
+  private void commitRefs(Config config, Table table, long targetId, boolean needsTag,
+      boolean needsRollback) throws IOException {
+    CrossProcessCommitLock.Handle lock = CrossProcessCommitLock.tryAcquire(table.location());
+    if (lock == null) {
+      throw new IllegalStateException("A commit is in flight on " + table.name()
+          + "; rerun when it has finished");
+    }
+    try {
+      TableOperations ops = ((HasTableOperations) table).operations();
+      TableMetadata base = ops.refresh();
+      TableMetadata.Builder update = TableMetadata.buildFrom(base);
+      if (needsTag) {
+        update.setRef(config.tagName, SnapshotRef.tagBuilder(targetId)
+            .maxRefAgeMs(TimeUnit.DAYS.toMillis(config.tagDays))
+            .build());
+      }
+      if (needsRollback) {
+        SnapshotRef main = base.ref(SnapshotRef.MAIN_BRANCH);
+        update.setRef(SnapshotRef.MAIN_BRANCH,
+            SnapshotRef.builderFrom(main, targetId).build());
+      }
+      ops.commit(base, update.build());
+    } finally {
+      lock.close();
+    }
   }
 
   private int rollback(Config config, Table table, long targetSnapshotId) {
