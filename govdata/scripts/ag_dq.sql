@@ -644,7 +644,7 @@ FROM (SELECT COUNT(*) AS n FROM (
     GROUP BY 1, 2, 3, 4 HAVING COUNT(*) > 1
   ));
 -- T7: China (5700) soybean (801) rows exist and carry non-null weekly_exports --
--- the exact slice kenstott/govdata-ops#655 needs. A fail here means the table
+-- the exact slice simpleishard-llc/govdata-ops#655 needs. A fail here means the table
 -- is populated but not with the commodity/country combination it exists for.
 INSERT INTO dq_results
 SELECT 'ag', 'fas_export_sales', 'T7_china_soybeans_present',

@@ -13,7 +13,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-REPO="${GH_OPS_REPO:-kenstott/govdata-ops}"
+REPO="${GH_OPS_REPO:-simpleishard-llc/govdata-ops}"
 REGISTER="$SCRIPT_DIR/artifacts/defect-register.html"
 LEDGER="$SCRIPT_DIR/artifacts/remediation-ledger.html"
 OUT="${TMPDIR:-/tmp}/govdata-issue-migration"
@@ -30,7 +30,7 @@ usage() {
 
 Options:
   --apply               Perform the changes. Without it, nothing is created.
-  --repo OWNER/NAME     Ops repo (default: $GH_OPS_REPO, else kenstott/govdata-ops)
+  --repo OWNER/NAME     Ops repo (default: $GH_OPS_REPO, else simpleishard-llc/govdata-ops)
   --register PATH       Defect Register HTML   (default: ops/artifacts/defect-register.html)
   --ledger PATH         Remediation Ledger HTML (default: ops/artifacts/remediation-ledger.html)
   --out DIR             Where the reviewable plan is written

@@ -154,7 +154,7 @@ INCREMENTAL_YEAR=${GOVDATA_INCREMENTAL_START_YEAR:-$(date +%Y)}
 # each year, but for ONCE_MODE_GROUPS (freshness-gated snapshots with no year dimension at all)
 # every one of those per-year invocations does the identical fetch+write+commit, redundantly.
 # Confirmed live 2026-09-30: 5 concurrent worker-health-<year> processes all racing to write and
-# prune the same fda_ndc_products Iceberg table at once (kenstott/govdata-ops#836). ag, disasters,
+# prune the same fda_ndc_products Iceberg table at once (simpleishard-llc/govdata-ops#836). ag, disasters,
 # housing, transport, environment, fiscal, census and banking already avoid this exact trap via
 # their own `hcy_enqueue "$_s" once` slot in run-pool.sh; ONCE_MODE_GROUPS + the `once` MODE below
 # give health the same treatment instead of inventing a new mechanism.

@@ -437,7 +437,7 @@ bucket, was made by a scratch script against the venues' public history (Kalshi
   task transcript.
 - `code-reviewer` pass over the whole package; `test-strategist` pass for edge cases
   (empty book, one-sided quotes, unsettled history, series ending before settlement).
-- File any catalog gap found on the way to `kenstott/govdata-ops`, verified live.
+- File any catalog gap found on the way to `simpleishard-llc/govdata-ops`, verified live.
 
 ## Order and dependencies
 
