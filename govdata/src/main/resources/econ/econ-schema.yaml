@@ -332,21 +332,24 @@ dimension_values:
 
   year_range_from_2020: &year_range_from_2020
     type: yearRange
-    # start was 2010, though the loaded floor for every current consumer (national_accounts,
-    # ita_data, gdp_statistics) is 2008 - itself short of what BEA actually publishes. Verified
-    # live 2026-09-10 against the exact API call these tables use: national_accounts'
-    # T40205B (the table D-258 was filed against) returns data back to 1999, not the 1967 the
-    # issue assumed from browsing BEA's site (that date likely describes the standard NIPA
-    # table 4.2.5, a different table number from the underlying-detail 4.2.5B this schema
-    # fetches). ita_data's BalGds indicator reaches 1960; gdp_statistics' T10101 reaches 1930
-    # - both real floors deeper than the 1999 set here, left for a future pass rather than
-    # fully mapped per-tablename now. A GetData call for a year before a given tablename's
-    # own start returns BEAAPI.Error (code 201, "No data exists"), which the BEA response
-    # check treats as an empty result, so a too-early request costs a wasted round trip, not a
-    # failure. Any other BEAAPI.Error fails the batch.
+    # Annual-only BEA tables (ita_data). BalGds reaches 1960, so the 1999 start is not the
+    # source floor.
     start: "${GOVDATA_START_YEAR:1999}"
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 1
+
+  year_range_nipa: &year_range_nipa
+    type: yearRange
+    # NIPA tables fetched at both A and Q frequency. Quarters of the current year are published
+    # within that year, so the range carries no lag. A year/frequency BEA has not published (the
+    # current year's annual figure, or the current year before its first advance estimate) answers
+    # error 201 "No data exists", which the BEA response check treats as an empty result; the same
+    # applies to a year before a table's own start. Any other BEAAPI.Error fails the batch.
+    # BEA publishes T10101 from 1930 and T40205B from 1999, so the 1998 start is not the source
+    # floor of every table.
+    start: "${GOVDATA_START_YEAR:1998}"
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
 
   year_range_from_2000: &year_range_from_2000
     type: yearRange
@@ -8817,7 +8820,7 @@ partitionedTables:
       type:
         - national_accounts
       frequency: *bea_frequencies  # Use anchor: A, Q
-      year: *year_range_from_2020  # Use anchor for year range
+      year: *year_range_nipa
       tablename:
         # Section 1: Domestic Product and Income (Core GDP)
         - T10101   # Percent Change From Preceding Period in Real GDP
@@ -10798,7 +10801,7 @@ partitionedTables:
       type:
         - gdp_statistics
       frequency: *bea_frequencies     # Use anchor: A, Q
-      year: *year_range_from_2020     # Use anchor for year range
+      year: *year_range_nipa
 
     # Materialization configuration
     materialize:
@@ -10851,9 +10854,6 @@ partitionedTables:
     dimensions:
       type:
         - industry_gdp
-      frequency:
-        - "A"  # Annual
-        - "Q"  # Quarterly
       # BEA GDPbyIndustry summary level. Previously only 31G/52/53/54/GSLG were loaded, which
       # forced any question outside those five to be answered with a wrong-scale proxy or left
       # the warehouse entirely -- a 2026-08-17 analysis had to stand in all-Manufacturing (31G)
@@ -10884,12 +10884,13 @@ partitionedTables:
         - "GSLG"   # State and local general government
       year:
         type: yearRange
-        start: "{env:GOVDATA_START_YEAR:2000}"
+        start: "{env:GOVDATA_START_YEAR:1999}"
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
-        # BEA GDP-by-industry publishes the current year in arrears (tracker frontier = 2025;
-        # 2026 not yet released). Request param Year already uses {effective_year}, so a 1-year
-        # lag caps the request at the latest published vintage instead of fetching an empty 2026.
-        dataLag: 1
+        # BEA publishes a year's first quarter about six months after the year starts and answers
+        # a year with nothing published with error 204 "Invalid year", so the current year is
+        # requested from July. Each request asks for both frequencies (Frequency=A,Q) and BEA
+        # returns whichever are published, so the annual figure arrives once it is released.
+        dataMonthLag: 6
     partitions:
       style: hive
       columnDefinitions:
@@ -10952,8 +10953,8 @@ partitionedTables:
         source: note_ref
         nullable: true
         comment: Reference to footnotes or data quality notes
-      # Fetch-dimension columns. Not part of the Iceberg partition spec (see materialize.partition
-      # below) — they resolve from the request's dimension values, the same as year already does.
+      # Not part of the Iceberg partition spec (see materialize.partition below). frequency comes
+      # from the response row; industry resolves from the request's dimension value.
       - name: frequency
         type: string
         source: frequency
@@ -10987,8 +10988,8 @@ partitionedTables:
           type: expression
           value: "{industry}"
         Frequency:
-          type: expression
-          value: "{frequency}"
+          type: constant
+          value: "A,Q"
         Year:
           type: expression
           value: "{year}"
@@ -11017,7 +11018,7 @@ partitionedTables:
         method: "GetData"
         DataSetName: "GDPbyIndustry"
         Industry: "{industry}"
-        Frequency: "{frequency}"
+        Frequency: "A,Q"
         Year: "{effective_year}"
         TableID: "ALL"
         ResultFormat: "JSON"
@@ -11043,7 +11044,7 @@ partitionedTables:
       output:
         pattern: "type=industry_gdp/year=*/"
       partition:
-        # Deliberately coarser than the fetch dimensions above: frequency and industry stay as
+        # Deliberately coarser than the data grain: frequency and industry stay as
         # regular (non-partitioning) columns — see the columns list. Every fetch request returns
         # ALL 39 BEA table_ids and every quarter in one response, so table_id/quarter — the
         # columns most queries filter on — are never partition-prunable no matter how finely this

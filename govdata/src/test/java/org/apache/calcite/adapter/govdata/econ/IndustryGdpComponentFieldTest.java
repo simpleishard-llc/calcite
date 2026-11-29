@@ -130,4 +130,14 @@ public class IndustryGdpComponentFieldTest {
     assertEquals(2229.2, rows.get(0).path("value").asDouble(), 0.001);
     assertNull(rows.get(0).get("units").textValue());
   }
+
+  @Test void takesFrequencyFromTheRowBecauseOneRequestReturnsBoth() throws Exception {
+    String mixed = "[{\"TableID\":\"1\",\"Frequency\":\"A\",\"Year\":\"2025\","
+        + "\"Quarter\":\"2025\",\"Industry\":\"11\",\"DataValue\":\"1.0\"},"
+        + "{\"TableID\":\"1\",\"Frequency\":\"Q\",\"Year\":\"2025\","
+        + "\"Quarter\":\"I\",\"Industry\":\"11\",\"DataValue\":\"2.0\"}]";
+    List<JsonNode> rows = transformAll(mixed);
+    assertEquals("A", rows.get(0).path("frequency").asText(null));
+    assertEquals("Q", rows.get(1).path("frequency").asText(null));
+  }
 }
