@@ -3634,7 +3634,8 @@ constraints:
         targetColumns: [state_fips]
 
   tribal_areas:
-    primaryKey: [aiannhce, year]
+    # A reservation and its off-reservation trust land share aiannhce; namelsad tells them apart.
+    primaryKey: [aiannhce, namelsad, year]
 
   urban_areas:
     primaryKey: [uace, year]

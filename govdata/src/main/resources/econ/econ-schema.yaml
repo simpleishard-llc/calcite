@@ -12864,7 +12864,7 @@ partitionedTables:
 # CONSTRAINTS
 # ============================================================================
 # Table constraints (metadata only - not enforced).
-# Primary keys document unique row identifiers based on partition columns.
+# Primary keys name the columns that identify one row of a table.
 # Foreign keys document relationships between tables across schemas (econ, geo)
 # to guide analysts and query optimizers on potential joins and correlations.
 # Used for query optimization hints and documentation, not data validation.
@@ -13017,7 +13017,7 @@ constraints:
           HTS-8 list membership links to the statutory rate line. Metadata only.
 
   usitc_tariff_schedule:
-    primaryKey: [type, year, hts8]
+    # No primary key: several rows share one hts8 (one per statistical line under it).
     foreignKeys:
       - columns:
           - hs6
@@ -13036,9 +13036,9 @@ constraints:
 
   employment_statistics:
     primaryKey:
-      - type
-      - frequency
+      - series
       - year
+      - period
     foreignKeys:
       - columns:
           - series
@@ -13066,57 +13066,54 @@ constraints:
 
   inflation_metrics:
     primaryKey:
-      - type
-      - frequency
+      - series
       - year
+      - period
 
   regional_cpi:
     primaryKey:
-      - type
-      - frequency
-      - year
+      - series
+      - date
 
   food_cpi:
     primaryKey:
-      - type
-      - frequency
+      - series
       - year
+      - period
 
   average_prices:
     primaryKey:
-      - type
-      - frequency
+      - series
       - year
+      - period
 
   apparel_cpi:
     primaryKey:
-      - type
-      - frequency
+      - series
       - year
+      - period
 
   household_furnishings_cpi:
     primaryKey:
-      - type
-      - frequency
+      - series
       - year
+      - period
 
   new_vehicles_cpi:
     primaryKey:
-      - type
-      - frequency
+      - series
       - year
+      - period
 
   regional_food_cpi:
     primaryKey:
-      - type
-      - frequency
-      - year
+      - series
+      - date
 
   metro_cpi:
     primaryKey:
-      - type
-      - frequency
-      - year
+      - series
+      - date
     foreignKeys:
       - columns:
           - area_code
@@ -13128,9 +13125,8 @@ constraints:
 
   metro_food_cpi:
     primaryKey:
-      - type
-      - frequency
-      - year
+      - series
+      - date
     foreignKeys:
       - columns:
           - area_code
@@ -13142,9 +13138,9 @@ constraints:
 
   state_industry:
     primaryKey:
-      - type
-      - frequency
+      - series
       - year
+      - period
 
   cfoi_state_industry_rates:
     primaryKey:
@@ -13199,8 +13195,10 @@ constraints:
 
   state_wages:
     primaryKey:
-      - type
-      - frequency
+      - area_fips
+      - own_code
+      - industry_code
+      - agglvl_code
       - year
     foreignKeys:
       - columns:
@@ -13213,14 +13211,16 @@ constraints:
 
   metro_industry:
     primaryKey:
-      - type
-      - frequency
+      - series
       - year
+      - period
 
   metro_wages:
     primaryKey:
-      - type
-      - frequency
+      - area_fips
+      - own_code
+      - industry_code
+      - agglvl_code
       - year
     foreignKeys:
       - columns:
@@ -13233,8 +13233,10 @@ constraints:
 
   county_qcew:
     primaryKey:
-      - type
-      - frequency
+      - area_fips
+      - own_code
+      - industry_code
+      - agglvl_code
       - year
     foreignKeys:
       - columns:
@@ -13247,8 +13249,10 @@ constraints:
 
   county_wages:
     primaryKey:
-      - type
-      - frequency
+      - area_fips
+      - own_code
+      - industry_code
+      - agglvl_code
       - year
     foreignKeys:
       - columns:
@@ -13268,21 +13272,21 @@ constraints:
 
   jolts_regional:
     primaryKey:
-      - type
-      - frequency
-      - year
+      - series
+      - date
 
   jolts_industry:
+    # date holds the BLS period code (M01-M12), so year is part of the key.
     primaryKey:
-      - type
-      - frequency
+      - series
       - year
+      - date
 
   jolts_state:
     primaryKey:
-      - type
-      - frequency
+      - series
       - year
+      - date
     foreignKeys:
       - columns:
           - state_fips
@@ -13294,9 +13298,8 @@ constraints:
 
   wage_growth:
     primaryKey:
-      - type
-      - frequency
-      - year
+      - series
+      - date
 
   labor_productivity:
     # series is required here (unlike wage_growth's PK above) — this table's own comment
@@ -13308,9 +13311,9 @@ constraints:
 
   regional_employment:
     primaryKey:
-      - type
+      - series
       - year
-      - state_fips
+      - period
     foreignKeys:
       - columns:
           - state_fips
@@ -13322,15 +13325,12 @@ constraints:
 
   treasury_yields:
     primaryKey:
-      - type
-      - frequency
-      - year
+      - record_date
+      - security_desc
 
   federal_debt:
     primaryKey:
-      - type
-      - frequency
-      - year
+      - record_date
 
   treasury_foreign_holdings:
     primaryKey: [year, month, holder]
@@ -13369,9 +13369,8 @@ constraints:
 
   fred_indicators:
     primaryKey:
-      - type
       - series
-      - year
+      - date
     foreignKeys:
       - columns:
           - series
@@ -13518,39 +13517,47 @@ constraints:
 
   trade_statistics:
     primaryKey:
-      - type
-      - frequency
-      - year
+      - table_id
+      - line_number
+      - time_period
 
   ita_data:
     primaryKey:
-      - type
+      - indicator
+      - area_or_country
       - frequency
-      - year
+      - time_period
 
   industry_gdp:
+    # One industry code carries several components (e.g. value added, intermediate inputs),
+    # told apart by industry_description.
     primaryKey:
-      - type
+      - table_id
+      - industry_code
+      - industry_description
       - frequency
       - year
+      - quarter
 
   fdi_direct_investment:
+    # row_code is shared by several areas/industries and is null on heading rows; row_label
+    # tells them apart.
     primaryKey:
-      - type
       - direction
       - classification
       - year
       - series_id
-      - row_code
+      - row_label
+      - column_code
 
   fdi_activities:
     primaryKey:
-      - type
       - direction
       - classification
       - year
       - series_id
-      - row_code
+      - row_label
+      - column_code
 
 tables:
   - name: fred_indicators_enriched
