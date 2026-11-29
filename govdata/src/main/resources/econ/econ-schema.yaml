@@ -8676,7 +8676,7 @@ partitionedTables:
         - name: tablename
           type: VARCHAR
     comment: >
-      National Income and Product Accounts (NIPA) data from BEA for a curated set of 18 tables, listed in the tablename dimension (query national_accounts_tables for the description of each table_id): GDP and its real/chained forms (T10101, T10105, T10301, T10303), personal income and consumption (T20100, T20305), government receipts and expenditures (T30100, T30200), foreign transactions (T40100, T40205B), national income by type of income including corporate profits with IVA and CCAdj and profits after tax (T11200), corporate-business gross value added and unit profit (T11400, T11500), corporate profits by industry (T61600D before/after adjustments, T61700D before tax, T61900D after tax, T62100D undistributed) and the NIPA-to-IRS profits reconciliation (T71600). T61700D, T61900D, T62100D and T71600 are annual only (frequency A). Other NIPA tables are not loaded.
+      National Income and Product Accounts (NIPA) data from BEA for a curated set of 17 tables, listed in the tablename dimension (query national_accounts_tables for the title of each table_id). Units differ between tables and, in T20100, between lines: value is a percent change, an index, dollars, thousands of persons or millions of dollars, so read units and unit_mult before comparing or summing values; T11400 lines 41-43 and T20100 lines 36, 37 and 39 are chained dollars. GDP and gross value added: percent change in real GDP (T10101), current-dollar GDP (T10105), percent change in real gross value added by sector (T10301) and quantity indexes of real gross value added by sector (T10303); real GDP levels in chained dollars (table 1.1.6) are not loaded. Also personal income and consumption (T20100, T20305), government receipts and expenditures (T30100, T30200), foreign transactions (T40100, T40205B), national income by type of income including corporate profits with IVA and CCAdj and profits after tax (T11200), corporate-business gross value added and unit profit (T11400, T11500), corporate profits by industry (T61600D before/after adjustments, T61700D before tax, T61900D after tax, T62100D undistributed). T61700D, T61900D and T62100D are annual only (frequency A). Other NIPA tables are not loaded.
     columns:
       # Source columns from NationalAccountsTransformer output (snake_case)
       - name: table_name
@@ -8693,7 +8693,7 @@ partitionedTables:
         type: string
         source: line_description
         nullable: true
-        comment: Description of the GDP component
+        comment: Description of the table line (row label as BEA publishes it)
       - name: series_code
         type: string
         source: series_code
@@ -8713,12 +8713,12 @@ partitionedTables:
         type: string
         source: cl_unit
         nullable: true
-        comment: Units of measurement (e.g., 'Millions of Dollars')
+        comment: "BEA measure type: 'Level' or 'Percent change, annual rate'. 'Level' covers dollar amounts, indexes, per-unit and per-capita figures, ratios and counts; unit_mult and the table and line titles say which"
       - name: unit_mult
         type: string
         source: unit_mult
         nullable: true
-        comment: Unit multiplier
+        comment: "Power of ten that scales value: '6' = millions, '3' = thousands, '0' = value is as printed"
       - name: note_ref
         type: string
         source: note_ref
@@ -8727,7 +8727,7 @@ partitionedTables:
       # Computed columns derived from source columns
       - name: table_id
         expression: "table_name"
-        comment: BEA table identifier for GDP components
+        comment: BEA NIPA table identifier (e.g., 'T10105')
       - name: line_number
         expression: "CAST(line_number_raw AS INTEGER)"
         comment: Line number within the BEA table
@@ -8737,10 +8737,10 @@ partitionedTables:
         comment: Year extracted from time period
       - name: value
         expression: "CASE WHEN data_value IN ('(NA)', '(D)', '(NM)', '---') THEN NULL ELSE CAST(REPLACE(data_value, ',', '') AS DOUBLE) END"
-        comment: Component value in millions of dollars (NULL for unavailable data)
+        comment: "Published figure for the line and period, in the unit given by units and unit_mult, which differ by table_id and, in T20100, by line_number (NULL for unavailable data)"
       - name: units
         expression: "cl_unit"
-        comment: Units of measurement
+        comment: "Same as cl_unit: 'Level' or 'Percent change, annual rate'; read with unit_mult"
       - name: frequency
         expression: "CASE WHEN time_period LIKE '%Q%' THEN 'Q' WHEN LENGTH(time_period) = 4 THEN 'A' ELSE NULL END"
         comment: Data frequency (A=Annual, Q=Quarterly)
@@ -8822,8 +8822,8 @@ partitionedTables:
         # Section 1: Domestic Product and Income (Core GDP)
         - T10101   # Percent Change From Preceding Period in Real GDP
         - T10105   # Gross Domestic Product
-        - T10301   # Real Gross Domestic Product, Quantity Indexes
-        - T10303   # Real Gross Domestic Product, Chained Dollars
+        - T10301   # Percent Change From Preceding Period in Real Gross Value Added by Sector
+        - T10303   # Real Gross Value Added by Sector, Quantity Indexes
         # Section 2: Personal Income and Outlays
         - T20100   # Personal Income and Its Disposition
         - T20305   # Personal Consumption Expenditures by Major Type of Product
@@ -8831,7 +8831,7 @@ partitionedTables:
         - T30100   # Government Current Receipts and Expenditures (combined federal+state+local)
         - T30200   # Federal Government Current Receipts and Expenditures (federal only)
         # Section 4: Foreign Transactions
-        - T40100   # Foreign Transactions in GDP
+        - T40100   # Foreign Transactions in the National Income and Product Accounts
         - T40205B  # Exports and Imports of Goods and Services
         # Corporate profits and national income by type of income
         - T11200   # National Income by Type of Income (corporate profits with IVA and CCAdj, profits after tax)
@@ -13609,7 +13609,7 @@ tables:
     type: view
     sql: "SELECT na.table_id, na.line_number, na.line_description, na.series_code, na.year, na.value, na.units, na.frequency, r.description AS table_description FROM ${ECON_SCHEMA_NAME:econ}.national_accounts na LEFT JOIN ${ECON_REFERENCE_SCHEMA_NAME:econ_reference}.nipa_tables r ON na.table_id = r.table_name"
     comment: >
-      National accounts (NIPA) data enriched with table metadata. Columns: table_id (BEA table code), line_number (line within table), line_description (component description), series_code (BEA series code), year, value (millions of dollars), units, frequency (A=Annual/Q=Quarterly), table_description (full table description from BEA). Enables semantic queries without manual joins. (The nipa_tables reference catalog exposes only table_name/description from the BEA API; its former section categorization was never populated — the partition was changed section->type in commit a2c400aaa — so no section column is emitted.) To discover available table_id values, query national_accounts_tables instead of `SELECT DISTINCT table_id FROM national_accounts_enriched` — the latter forces a full scan of the (large) national_accounts fact table plus this join before the DISTINCT can apply.
+      National accounts (NIPA) data enriched with table metadata. Columns: table_id (BEA table code), line_number (line within table), line_description (component description), series_code (BEA series code), year, value (unit differs by table_id and, in T20100, by line: percent change, index, dollars, thousands of persons or millions of dollars), units (BEA measure type, 'Level' or 'Percent change, annual rate'; the power-of-ten multiplier is national_accounts.unit_mult, not carried in this view), frequency (A=Annual/Q=Quarterly), table_description (full table description from BEA). Enables semantic queries without manual joins. (The nipa_tables reference catalog exposes only table_name/description from the BEA API; its former section categorization was never populated — the partition was changed section->type in commit a2c400aaa — so no section column is emitted.) To discover available table_id values, query national_accounts_tables instead of `SELECT DISTINCT table_id FROM national_accounts_enriched` — the latter forces a full scan of the (large) national_accounts fact table plus this join before the DISTINCT can apply.
 
   - name: national_accounts_tables
     type: view
