@@ -73,6 +73,11 @@ rm -rf "$work/out/.dl-20260103"
 
 : > "$work/out/wikidata-20251220-all.json.gz"
 : > "$work/out/wikidata-20251227-all.json.gz"
+: > "$work/out/wikidata-20251220-filtered-abc.jsonl.gz"
+: > "$work/out/wikidata-20251227-filtered-abc.jsonl.gz"
+mkdir -p "$work/out/.dl-20251213" "$work/out/.dl-20260110"
 run 20260103; rc=$?
 check "keeps the newest two dumps" '[ $rc -eq 0 ] && [ -f "$dst" ] && [ -f "$work/out/wikidata-20251227-all.json.gz" ] && [ ! -f "$work/out/wikidata-20251220-all.json.gz" ]'
+check "filtered output goes with its dump" '[ ! -f "$work/out/wikidata-20251220-filtered-abc.jsonl.gz" ] && [ -f "$work/out/wikidata-20251227-filtered-abc.jsonl.gz" ]'
+check "older abandoned download removed, newer kept" '[ ! -d "$work/out/.dl-20251213" ] && [ -d "$work/out/.dl-20260110" ]'
 exit $fail

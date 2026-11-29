@@ -64,13 +64,22 @@ url="$BASE_URL/$DATE/$name"
 final="$DUMP_DIR/$name"
 
 prune() {
-  local old
-  # Names carry the dump date, so a reverse name sort is newest first.
+  local old date_part
+  # Names carry the dump date, so a reverse name sort is newest first. A dump takes its filtered
+  # output (wikidata-<date>-filtered-*) with it.
   find "$DUMP_DIR" -maxdepth 1 -name 'wikidata-????????-all.json.gz' | sort -r \
     | tail -n +"$((KEEP + 1))" | while read -r old; do
       log "removing old dump $old"
-      rm -f -- "$old"
+      date_part="${old%-all.json.gz}"
+      rm -f -- "$old" "$date_part"-filtered-*
     done
+  # Partial downloads of an earlier dump are never resumed once a newer one is complete.
+  find "$DUMP_DIR" -maxdepth 1 -type d -name '.dl-????????' | while read -r old; do
+    if [[ "${old##*/.dl-}" < "$DATE" ]]; then
+      log "removing abandoned download $old"
+      rm -rf -- "$old"
+    fi
+  done
 }
 
 if [ -f "$final" ]; then
