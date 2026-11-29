@@ -3229,6 +3229,21 @@ SELECT 'econ', 'usitc_additional_duty_lists', 'all_lists_present', 'fail', 'chap
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_additional_duty_lists', allow_moved_paths := true)
 HAVING COUNT(DISTINCT chapter99_heading) <> 4;
 
+-- usitc_tariff_schedule: primary key (year, hts8) is unique, so statistical lines are not separate rows
+INSERT INTO dq_results
+SELECT 'econ', 'usitc_tariff_schedule', 'pk_duplicates', 'fail', 'year, hts8', '0 duplicates',
+  CAST(COUNT(*) AS VARCHAR) || ' duplicated keys'
+FROM (SELECT year, hts8 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_tariff_schedule', allow_moved_paths := true) GROUP BY year, hts8 HAVING COUNT(*) > 1)
+HAVING COUNT(*) > 0;
+
+-- usitc_tariff_schedule: spot check — the 8-digit line 0101.21.00 carries its rate and the units of its statistical lines
+INSERT INTO dq_results
+SELECT 'econ', 'usitc_tariff_schedule', 'known_values', 'fail', 'hts8', '01012100: one row, general_rate Free, unit No.',
+  'rows=' || CAST(COUNT(*) AS VARCHAR) || ' rate=' || COALESCE(MIN(general_rate), 'null') || ' unit=' || COALESCE(MIN(unit_of_quantity), 'null')
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_tariff_schedule', allow_moved_paths := true)
+WHERE hts8 = '01012100'
+HAVING COUNT(*) <> 1 OR MIN(general_rate) IS DISTINCT FROM 'Free' OR MIN(unit_of_quantity) IS DISTINCT FROM 'No.';
+
 -- usitc_additional_duty_lists: hts8 is 8 digits and is a real tariff line in usitc_tariff_schedule (a mis-parsed code would not join)
 INSERT INTO dq_results
 SELECT 'econ', 'usitc_additional_duty_lists', 'hts8_valid', 'fail', 'hts8', 'every hts8 = 8 digits and present in usitc_tariff_schedule',
