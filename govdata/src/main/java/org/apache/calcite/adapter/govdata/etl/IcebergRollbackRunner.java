@@ -16,6 +16,7 @@ import org.apache.calcite.adapter.file.storage.StorageProviderFactory;
 
 import org.apache.iceberg.FileScanTask;
 import org.apache.iceberg.Snapshot;
+import org.apache.iceberg.SnapshotSummary;
 import org.apache.iceberg.Table;
 import org.apache.iceberg.io.CloseableIterable;
 
@@ -26,11 +27,19 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Repairs an Iceberg table whose current snapshot references data files that no longer exist in
  * the object store (a dangling reference that 404s on read) by rolling the table's current pointer
  * back to the newest ancestor snapshot whose every data file is physically present.
+ *
+ * <p>With {@code --to-snapshot} the operator names the target instead, which recovers a table whose
+ * current snapshot is fully present but holds the wrong contents (an overwrite that dropped rows).
+ * The named snapshot must still be in the table metadata and have every data file present; it
+ * need not be an ancestor of the current one, since expiry can remove the snapshots between them.
+ * {@code --tag} also tags the target, so snapshot expiry keeps it and its files even after a later
+ * overwrite makes it non-current again; the tag lapses after {@code --tag-days}.
  *
  * <p>This is a non-destructive recovery: it writes a new metadata version whose current snapshot is
  * a prior, fully-present one. No data files are deleted. If no snapshot in the lineage is fully
@@ -48,14 +57,14 @@ import java.util.Set;
  *   org.apache.calcite.adapter.govdata.etl.IcebergRollbackRunner \
  *   --warehouse s3a://govdata-parquet-v1/econ --table state_personal_income \
  *   --s3-credentials-from-env \
- *   --s3-endpoint $AWS_ENDPOINT_OVERRIDE [--dry-run]
+ *   --s3-endpoint $AWS_ENDPOINT_OVERRIDE [--to-snapshot ID [--tag NAME --tag-days N]] [--dry-run]
  * </pre>
  *
  * <p>Exit codes:
  * <ul>
- *   <li>0 - OK: current snapshot already fully present, or rolled back to one that is</li>
+ *   <li>0 - OK: current snapshot already the target (or fully present), or rolled back</li>
  *   <li>2 - FAILED (bad args / could not load table / commit failed)</li>
- *   <li>3 - NEEDS_REINGEST: no snapshot in the lineage is fully present</li>
+ *   <li>3 - NEEDS_REINGEST: no snapshot in the lineage (or the named one) is fully present</li>
  * </ul>
  */
 public class IcebergRollbackRunner {
@@ -136,6 +145,10 @@ public class IcebergRollbackRunner {
     Set<String> presentBasenames = listPresentBasenames(storageProvider, table.location());
     System.out.println("  Physical parquet files present in /data: " + presentBasenames.size());
 
+    if (config.toSnapshotId != null) {
+      return rollbackToNamed(config, table, presentBasenames);
+    }
+
     // Walk snapshots newest -> oldest; the first fully-present one is the recovery target.
     List<Snapshot> snapshots = new ArrayList<>();
     for (Snapshot s : table.snapshots()) {
@@ -176,13 +189,56 @@ public class IcebergRollbackRunner {
 
     System.out.println();
     System.out.println("Newest fully-present snapshot: " + targetSnapshotId);
+    return rollback(config, table, targetSnapshotId);
+  }
+
+  /** Makes the operator-named snapshot current, after checking all its files are present. */
+  private int rollbackToNamed(Config config, Table table, Set<String> presentBasenames)
+      throws Exception {
+    long targetId = config.toSnapshotId;
+    Snapshot target = table.snapshot(targetId);
+    if (target == null) {
+      throw new IllegalArgumentException("Snapshot " + targetId + " is not in the metadata of "
+          + table.name() + " (expired, or never existed)");
+    }
+    MissingReport report = missingFilesForSnapshot(table, target, presentBasenames);
+    System.out.println("  Target snapshot " + targetId + ": files=" + report.total
+        + " missing=" + report.missing.size()
+        + " total-records=" + target.summary().get(SnapshotSummary.TOTAL_RECORDS_PROP));
+    System.out.println("  Current total-records="
+        + table.currentSnapshot().summary().get(SnapshotSummary.TOTAL_RECORDS_PROP));
+    if (!report.missing.isEmpty()) {
+      System.out.println("NEEDS_REINGEST: the named snapshot has missing data files.");
+      return 3;
+    }
+    if (config.tagName != null && !table.refs().containsKey(config.tagName)) {
+      if (config.dryRun) {
+        System.out.println("[DRY RUN] Would tag " + targetId + " as " + config.tagName
+            + " for " + config.tagDays + " days");
+      } else {
+        table.manageSnapshots()
+            .createTag(config.tagName, targetId)
+            .setMaxRefAgeMs(config.tagName, TimeUnit.DAYS.toMillis(config.tagDays))
+            .commit();
+        table.refresh();
+        System.out.println("  Tagged " + targetId + " as " + config.tagName);
+      }
+    }
+    if (table.currentSnapshot().snapshotId() == targetId) {
+      System.out.println("Current snapshot is already the target — no rollback needed.");
+      return 0;
+    }
+    return rollback(config, table, targetId);
+  }
+
+  private int rollback(Config config, Table table, long targetSnapshotId) {
     if (config.dryRun) {
       System.out.println("[DRY RUN] Would roll back current pointer to " + targetSnapshotId);
       return 0;
     }
 
     System.out.println("Rolling back current pointer to " + targetSnapshotId + "...");
-    table.manageSnapshots().rollbackTo(targetSnapshotId).commit();
+    table.manageSnapshots().setCurrentSnapshot(targetSnapshotId).commit();
     table.refresh();
 
     Snapshot now = table.currentSnapshot();
@@ -252,6 +308,9 @@ public class IcebergRollbackRunner {
     System.err.println("  --s3-credentials-from-env  read AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY");
     System.err.println("  --s3-endpoint URL    S3 endpoint (for R2/MinIO)");
     System.err.println();
+    System.err.println("  --to-snapshot ID     Make this snapshot current");
+    System.err.println("  --tag NAME           Tag the --to-snapshot target against expiry");
+    System.err.println("  --tag-days N         Lifetime of that tag (required with --tag)");
     System.err.println("  --dry-run            Report the target snapshot, commit nothing");
   }
 
@@ -262,6 +321,9 @@ public class IcebergRollbackRunner {
     String s3SecretKey;
     String s3Endpoint;
     boolean dryRun = false;
+    Long toSnapshotId;
+    String tagName;
+    Integer tagDays;
 
     static Config fromArgs(String[] args) {
       Config config = new Config();
@@ -281,6 +343,15 @@ public class IcebergRollbackRunner {
         case "--s3-endpoint":
           config.s3Endpoint = args[++i];
           break;
+        case "--to-snapshot":
+          config.toSnapshotId = Long.valueOf(args[++i]);
+          break;
+        case "--tag":
+          config.tagName = args[++i];
+          break;
+        case "--tag-days":
+          config.tagDays = Integer.valueOf(args[++i]);
+          break;
         case "--dry-run":
           config.dryRun = true;
           break;
@@ -297,6 +368,12 @@ public class IcebergRollbackRunner {
       }
       if (config.tableName == null) {
         throw new IllegalArgumentException("--table is required");
+      }
+      if ((config.tagName == null) != (config.tagDays == null)) {
+        throw new IllegalArgumentException("--tag and --tag-days go together");
+      }
+      if (config.tagName != null && config.toSnapshotId == null) {
+        throw new IllegalArgumentException("--tag requires --to-snapshot");
       }
       return config;
     }

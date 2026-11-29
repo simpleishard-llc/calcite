@@ -30,12 +30,14 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Resolves the {@code partition_file} dimension for openFDA bulk ingestion to the list of
- * partition ZIP URLs published in {@code download.json}, filtered by {@code GOVDATA_START_YEAR}.
+ * partition ZIP URLs published in {@code download.json}.
+ *
+ * <p>Every published partition is returned, whatever the run's year window. Each openFDA table is
+ * a full snapshot that replaces its single partition on commit, so a run handed a subset of the
+ * files would replace the table with that subset.
  *
  * <p>openFDA splits each endpoint into pre-built JSON ZIP partitions on the unthrottled
  * {@code download.open.fda.gov} host (no API key, no 25k skip cap). The file count per
@@ -43,54 +45,24 @@ import java.util.regex.Pattern;
  * templated — they must be read from {@code download.json}.
  *
  * <p>Endpoint defaults to {@code drug.event} (FAERS); override with the dimension's
- * {@code endpoint} property (e.g. {@code drug.ndc}). Year is parsed from the
- * {@code /YYYYqN/} path segment; partitions for endpoints without a year segment are all
- * retained. Newest partitions are returned first so recent data processes first.
+ * {@code endpoint} property (e.g. {@code drug.ndc}). Newest partitions are returned first so
+ * recent data processes first.
  */
 public class OpenFdaPartitionResolver implements DimensionResolver {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(OpenFdaPartitionResolver.class);
   private static final ObjectMapper MAPPER = new ObjectMapper();
   private static final String DOWNLOAD_JSON = "https://api.fda.gov/download.json";
-  private static final Pattern YEAR_QUARTER = Pattern.compile("/(\\d{4})q[1-4]/");
 
   @Override
   public List<String> resolve(String dimensionName, DimensionConfig config,
       Map<String, String> context, StorageProvider storageProvider) {
     String endpoint = endpointFor(config);
-    int startYear = startYear(config);
     try {
-      JsonNode node = MAPPER.readTree(downloadBytes(DOWNLOAD_JSON));
-      for (String segment : endpoint.split("\\.")) {
-        node = node.path(segment);
-      }
-      JsonNode partitions = node.path("partitions");
-      if (!partitions.isArray() || partitions.size() == 0) {
-        LOGGER.warn("OpenFdaPartitionResolver: no partitions for endpoint '{}' in {}",
-            endpoint, DOWNLOAD_JSON);
-        return new ArrayList<String>();
-      }
-
-      List<String> files = new ArrayList<String>();
-      int skipped = 0;
-      for (JsonNode part : partitions) {
-        String file = part.path("file").asText(null);
-        if (file == null || file.isEmpty()) {
-          continue;
-        }
-        Matcher m = YEAR_QUARTER.matcher(file);
-        if (m.find()) {
-          if (Integer.parseInt(m.group(1)) < startYear) {
-            skipped++;
-            continue;
-          }
-        }
-        files.add(file);
-      }
-      // Newest first (descending file path sorts quarters/sequence in chronological order).
-      Collections.sort(files, Collections.reverseOrder());
-      LOGGER.info("OpenFdaPartitionResolver: endpoint={} startYear={} -> {} partition files "
-          + "({} skipped before startYear)", endpoint, startYear, files.size(), skipped);
+      List<String> files =
+          partitionFiles(MAPPER.readTree(downloadBytes(DOWNLOAD_JSON)), endpoint);
+      LOGGER.info("OpenFdaPartitionResolver: endpoint={} -> {} partition files",
+          endpoint, files.size());
       return files;
     } catch (Exception e) {
       // A download.json fetch/parse failure is not "this endpoint has no partitions" -- it
@@ -103,6 +75,31 @@ public class OpenFdaPartitionResolver implements DimensionResolver {
     }
   }
 
+  /** The endpoint's partition file URLs from a parsed {@code download.json}, newest first. */
+  static List<String> partitionFiles(JsonNode downloadJson, String endpoint) {
+    JsonNode node = downloadJson;
+    for (String segment : endpoint.split("\\.")) {
+      node = node.path(segment);
+    }
+    JsonNode partitions = node.path("partitions");
+    if (!partitions.isArray() || partitions.size() == 0) {
+      LOGGER.warn("OpenFdaPartitionResolver: no partitions for endpoint '{}' in {}",
+          endpoint, DOWNLOAD_JSON);
+      return new ArrayList<String>();
+    }
+    List<String> files = new ArrayList<String>();
+    for (JsonNode part : partitions) {
+      String file = part.path("file").asText(null);
+      if (file == null || file.isEmpty()) {
+        continue;
+      }
+      files.add(file);
+    }
+    // Newest first (descending file path sorts quarters/sequence in chronological order).
+    Collections.sort(files, Collections.reverseOrder());
+    return files;
+  }
+
   private static String endpointFor(DimensionConfig config) {
     if (config != null && config.getProperties() != null) {
       Object ep = config.getProperties().get("endpoint");
@@ -111,21 +108,6 @@ public class OpenFdaPartitionResolver implements DimensionResolver {
       }
     }
     return "results.drug.event";
-  }
-
-  private static int startYear(DimensionConfig config) {
-    // Bound strictly by the dimension's startYear property, which the model sets to
-    // ${GOVDATA_START_YEAR:2010} and VariableResolver resolves at load (the one sanctioned place
-    // that reads the environment). No env var, no system property, no computed fallback in code —
-    // a missing value is a model-config error, surfaced loudly.
-    if (config != null && config.getProperties() != null) {
-      Object v = config.getProperties().get("startYear");
-      if (v != null && !v.toString().trim().isEmpty()) {
-        return Integer.parseInt(v.toString().trim());
-      }
-    }
-    throw new IllegalStateException("OpenFDA partition dimension is missing the startYear property "
-        + "(expected ${GOVDATA_START_YEAR:2010} in the model)");
   }
 
   private static byte[] downloadBytes(String url) throws IOException {
