@@ -107,6 +107,11 @@ public class IcebergRollbackRunnerTest {
     return rows;
   }
 
+  @Test void basenameHandlesBothSeparators() {
+    assertEquals("f.parquet", IcebergRollbackRunner.basename("s3a://b/t/data/f.parquet"));
+    assertEquals("f.parquet", IcebergRollbackRunner.basename("C:\\t\\data\\f.parquet"));
+  }
+
   @Test void dryRunCommitsNothing() throws Exception {
     assertEquals(0, run("--to-snapshot", String.valueOf(fullSnapshot),
         "--tag", "keep", "--tag-days", "30", "--dry-run"));
