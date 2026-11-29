@@ -10765,8 +10765,10 @@ partitionedTables:
       - name: seasonally_adjusted
         type: boolean
         nullable: true
-        expression: "CASE WHEN NoteRef IS NOT NULL AND NoteRef LIKE '%SA%' THEN TRUE ELSE FALSE END"
-        comment: Whether the data is seasonally adjusted
+        expression: "CASE WHEN TimePeriod LIKE '%Q%' THEN TRUE ELSE FALSE END"
+        comment: >-
+          True for quarterly rows, which BEA publishes seasonally adjusted at annual rates;
+          false for annual rows, which are not seasonally adjusted
 
     # HTTP Source configuration for EtlPipeline
     source:
