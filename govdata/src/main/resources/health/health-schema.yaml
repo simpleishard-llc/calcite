@@ -201,7 +201,6 @@ partitionedTables:
         resolver: "org.apache.calcite.adapter.govdata.health.OpenFdaPartitionResolver"
         properties:
           endpoint: "results.drug.ndc"
-          startYear: "${GOVDATA_START_YEAR:2010}"
 
     materialize:
       enabled: true
@@ -347,7 +346,6 @@ partitionedTables:
         resolver: "org.apache.calcite.adapter.govdata.health.OpenFdaPartitionResolver"
         properties:
           endpoint: "results.drug.drugsfda"
-          startYear: "${GOVDATA_START_YEAR:2010}"
 
     materialize:
       enabled: true
@@ -459,7 +457,6 @@ partitionedTables:
         resolver: "org.apache.calcite.adapter.govdata.health.OpenFdaPartitionResolver"
         properties:
           endpoint: "results.drug.drugsfda"
-          startYear: "${GOVDATA_START_YEAR:2010}"
 
     materialize:
       enabled: true
@@ -616,7 +613,6 @@ partitionedTables:
         resolver: "org.apache.calcite.adapter.govdata.health.OpenFdaPartitionResolver"
         properties:
           endpoint: "results.drug.enforcement"
-          startYear: "${GOVDATA_START_YEAR:2010}"
 
     materialize:
       enabled: true
@@ -786,7 +782,6 @@ partitionedTables:
         resolver: "org.apache.calcite.adapter.govdata.health.OpenFdaPartitionResolver"
         properties:
           endpoint: "results.drug.shortages"
-          startYear: "${GOVDATA_START_YEAR:2010}"
 
     materialize:
       enabled: true
@@ -1293,7 +1288,7 @@ partitionedTables:
 
   # ==========================================================================
   # FDA ADVERSE EVENTS — FAERS reports, bulk partition ZIPs (download.open.fda.gov)
-  # Year filter: GOVDATA_START_YEAR (default 2010); partitions enumerated from download.json
+  # Full snapshot: every partition listed in download.json is loaded on each reload
   # ==========================================================================
   - name: fda_adverse_events
     timeColumn: receive_year  # observation time; this table has no column named 'year'
@@ -1312,18 +1307,20 @@ partitionedTables:
         - name: type
           type: VARCHAR
 
-    # Freshness: skip the whole pipeline when openFDA's drug.event export_date is unchanged.
+    # Freshness: skip the whole pipeline while openFDA's drug.event record count is unchanged.
+    # A reload reads every published partition file (over 100 GB zipped), and export_date moves
+    # on each regeneration of the export, so the count is the signal that the data itself moved.
     freshness:
       type: version
       probe_url: "https://api.fda.gov/download.json"
-      version_field: "results.drug.event.export_date"
+      version_field: "results.drug.event.total_records"
 
     comment: >
       FDA Adverse Event Reporting System (FAERS). One row per report; reactions
       are comma-joined from the MedDRA reaction list. Ingested from openFDA bulk
       partition ZIPs on download.open.fda.gov (no API key, no pagination cap) — one
-      quarter-partition file per request, enumerated from download.json and filtered
-      by GOVDATA_START_YEAR. Joins to fda_ndc_products on primary_drug name (text).
+      quarter-partition file per request, every file listed in download.json (reports
+      from 2004 onward by publication quarter), independent of the run's year window. Joins to fda_ndc_products on primary_drug name (text).
 
     columns:
       - name: safety_report_id
@@ -1382,8 +1379,8 @@ partitionedTables:
     source:
       type: http
       # Bulk partition ZIPs from openFDA's unthrottled download host (no API key, no 26k skip
-      # cap). OpenFdaPartitionResolver enumerates drug/event partition files from download.json
-      # (filtered by GOVDATA_START_YEAR) into the partition_file dimension; the transformer
+      # cap). OpenFdaPartitionResolver enumerates every drug/event partition file in
+      # download.json into the partition_file dimension; the transformer
       # downloads + unzips + streams each file's results[]. {partition_file} is the full URL,
       # so the pipeline's own TEXT fetch is ignored (the transformer re-reads the bytes).
       url: "{partition_file}"
@@ -1412,7 +1409,6 @@ partitionedTables:
         resolver: "org.apache.calcite.adapter.govdata.health.OpenFdaPartitionResolver"
         properties:
           endpoint: "results.drug.event"
-          startYear: "${GOVDATA_START_YEAR:2010}"
 
     materialize:
       enabled: true
@@ -1429,6 +1425,8 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
         runCompaction: true
+        # A reload that would leave the table smaller is refused before it commits.
+        failOnPartitionShrink: true
 
   # ==========================================================================
   # FDA DEVICE RECALLS — medical device enforcement actions
@@ -1571,7 +1569,6 @@ partitionedTables:
         resolver: "org.apache.calcite.adapter.govdata.health.OpenFdaPartitionResolver"
         properties:
           endpoint: "results.device.recall"
-          startYear: "${GOVDATA_START_YEAR:2010}"
 
     materialize:
       enabled: true
