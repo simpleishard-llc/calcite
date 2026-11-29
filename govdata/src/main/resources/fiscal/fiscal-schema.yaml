@@ -1512,7 +1512,12 @@ partitionedTables:
       tax year (coarser than ZIP, longer history). Joins directly to geo.counties
       via county_fips. Amounts in $1000s. county_fips ending in 000 (COUNTYFIPS
       = 000) is the state total (kept; exclude in views that sum counties).
-      Source: irs.gov/pub/irs-soi/{YY}incyallagi.csv.
+      Annual from tax year 2011. IRS changes the published fields between tax
+      years, so a column is NULL in years whose file does not carry it (for
+      example, the residential energy credit is n07260/a07260 through 2022 and
+      n07262/a07262 plus n07265/a07265 from 2023).
+      Source: irs.gov/pub/irs-soi/{YY}incyallagi.csv (tax year 2012:
+      12cyallagi.csv).
     dqRowLimit: 30000
 
     dimensions:
@@ -2149,12 +2154,40 @@ partitionedTables:
         type: long
         nullable: true
         expression: 'TRY_CAST(src."N07260" AS BIGINT)'
-        comment: IRS SOI field N07260, as published
+        comment: >-
+          Number of returns with residential energy tax credit (N07260); published for tax years 2011-2022,
+          then reported as the N07262 and N07265 parts
       - name: a07260
         type: double
         nullable: true
         expression: 'TRY_CAST(src."A07260" AS DOUBLE)'
-        comment: IRS SOI field A07260, as published
+        comment: >-
+          Amount, $1000s, of the residential energy tax credit (A07260); published for tax years 2011-2022,
+          then reported as the A07262 and A07265 parts
+      - name: n07262
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."N07262" AS BIGINT)'
+        comment: >-
+          Number of returns with residential clean energy tax credit (N07262); published from tax year 2023
+      - name: a07262
+        type: double
+        nullable: true
+        expression: 'TRY_CAST(src."A07262" AS DOUBLE)'
+        comment: >-
+          Residential clean energy tax credit amount, $1000s (A07262); published from tax year 2023
+      - name: n07265
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."N07265" AS BIGINT)'
+        comment: >-
+          Number of returns with energy efficient home improvement tax credit (N07265); published from tax year 2023
+      - name: a07265
+        type: double
+        nullable: true
+        expression: 'TRY_CAST(src."A07265" AS DOUBLE)'
+        comment: >-
+          Energy efficient home improvement tax credit amount, $1000s (A07265); published from tax year 2023
       - name: n09400
         type: long
         nullable: true
@@ -2355,6 +2388,210 @@ partitionedTables:
         nullable: true
         expression: 'TRY_CAST(src."A12000" AS DOUBLE)'
         comment: IRS SOI field A12000, as published
+      - name: numdep
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."NUMDEP" AS BIGINT)'
+        comment: >-
+          Number of dependents (NUMDEP); published for tax years 2011-2018
+      - name: ral
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."RAL" AS BIGINT)'
+        comment: >-
+          Number of refund anticipation loan returns (RAL); published for tax years 2015-2016
+      - name: n01750
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."N01750" AS BIGINT)'
+        comment: >-
+          Number of returns with taxable individual retirement arrangement (IRA), pension and annuity income (N01750); published for tax year 2018
+      - name: a01750
+        type: double
+        nullable: true
+        expression: 'TRY_CAST(src."A01750" AS DOUBLE)'
+        comment: >-
+          Taxable individual retirement arrangement (IRA), pension and annuity income amount, $1000s (A01750); published for tax year 2018
+      - name: n02910
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."N02910" AS BIGINT)'
+        comment: >-
+          Number of returns with charitable contributions claimed with the standard deduction (N02910); published for tax years 2020-2021
+      - name: a02910
+        type: double
+        nullable: true
+        expression: 'TRY_CAST(src."A02910" AS DOUBLE)'
+        comment: >-
+          Charitable contributions claimed with the standard deduction amount, $1000s (A02910); published for tax years 2020-2021
+      - name: n03230
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."N03230" AS BIGINT)'
+        comment: >-
+          Number of returns with tuition and fees deduction (N03230); published for tax years 2013-2017
+      - name: a03230
+        type: double
+        nullable: true
+        expression: 'TRY_CAST(src."A03230" AS DOUBLE)'
+        comment: >-
+          Tuition and fees deduction amount, $1000s (A03230); published for tax years 2013-2017
+      - name: n03240
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."N03240" AS BIGINT)'
+        comment: >-
+          Number of returns with domestic production activities deduction (N03240); published for tax years 2013-2017
+      - name: a03240
+        type: double
+        nullable: true
+        expression: 'TRY_CAST(src."A03240" AS DOUBLE)'
+        comment: >-
+          Domestic production activities deduction amount, $1000s (A03240); published for tax years 2013-2017
+      - name: n07220
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."N07220" AS BIGINT)'
+        comment: >-
+          Number of returns with child tax credit (N07220); published for tax years 2011-2017
+      - name: a07220
+        type: double
+        nullable: true
+        expression: 'TRY_CAST(src."A07220" AS DOUBLE)'
+        comment: >-
+          Child tax credit amount, $1000s (A07220); published for tax years 2011-2017
+      - name: n09750
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."N09750" AS BIGINT)'
+        comment: >-
+          Number of returns with health care individual responsibility payment (N09750); published for tax years 2014-2018
+      - name: a09750
+        type: double
+        nullable: true
+        expression: 'TRY_CAST(src."A09750" AS DOUBLE)'
+        comment: >-
+          Health care individual responsibility payment amount, $1000s (A09750); published for tax years 2014-2018
+      - name: n10970
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."N10970" AS BIGINT)'
+        comment: >-
+          Number of returns with recovery rebate credit (N10970); published for tax years 2020-2021
+      - name: a10970
+        type: double
+        nullable: true
+        expression: 'TRY_CAST(src."A10970" AS DOUBLE)'
+        comment: >-
+          Recovery rebate credit amount, $1000s (A10970); published for tax years 2020-2021
+      - name: n10971
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."N10971" AS BIGINT)'
+        comment: >-
+          Number of returns with economic impact payment (first round in tax year 2020, third round in 2021) (N10971); published for tax years 2020-2021
+      - name: a10971
+        type: double
+        nullable: true
+        expression: 'TRY_CAST(src."A10971" AS DOUBLE)'
+        comment: >-
+          Economic impact payment (first round in tax year 2020, third round in 2021) amount, $1000s (A10971); published for tax years 2020-2021
+      - name: n10973
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."N10973" AS BIGINT)'
+        comment: >-
+          Number of returns with second-round economic impact payment (N10973); published for tax years 2020
+      - name: a10973
+        type: double
+        nullable: true
+        expression: 'TRY_CAST(src."A10973" AS DOUBLE)'
+        comment: >-
+          Second-round economic impact payment amount, $1000s (A10973); published for tax years 2020
+      - name: n11450
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."N11450" AS BIGINT)'
+        comment: >-
+          Number of returns with qualified sick and family leave credit (in tax year 2021, leave taken before April 1) (N11450); published for tax years 2020-2021
+      - name: a11450
+        type: double
+        nullable: true
+        expression: 'TRY_CAST(src."A11450" AS DOUBLE)'
+        comment: >-
+          Qualified sick and family leave credit (in tax year 2021, leave taken before April 1) amount, $1000s (A11450); published for tax years 2020-2021
+      - name: n11520
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."N11520" AS BIGINT)'
+        comment: >-
+          Number of returns with refundable child and dependent care credit (N11520); published for tax years 2021
+      - name: a11520
+        type: double
+        nullable: true
+        expression: 'TRY_CAST(src."A11520" AS DOUBLE)'
+        comment: >-
+          Refundable child and dependent care credit amount, $1000s (A11520); published for tax years 2021
+      - name: n11530
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."N11530" AS BIGINT)'
+        comment: >-
+          Number of returns with qualified sick and family leave credit for leave taken after March 31, 2021 (N11530); published for tax years 2021
+      - name: a11530
+        type: double
+        nullable: true
+        expression: 'TRY_CAST(src."A11530" AS DOUBLE)'
+        comment: >-
+          Qualified sick and family leave credit for leave taken after March 31, 2021 amount, $1000s (A11530); published for tax years 2021
+      - name: n19550
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."N19550" AS BIGINT)'
+        comment: >-
+          Number of returns with qualified mortgage insurance premiums (N19550); published for tax years 2016-2017, 2020-2021
+      - name: a19550
+        type: double
+        nullable: true
+        expression: 'TRY_CAST(src."A19550" AS DOUBLE)'
+        comment: >-
+          Qualified mortgage insurance premiums amount, $1000s (A19550); published for tax years 2016-2017, 2020-2021
+      - name: n20800
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."N20800" AS BIGINT)'
+        comment: >-
+          Number of returns with net limited miscellaneous deductions (N20800); published for tax years 2016-2017
+      - name: a20800
+        type: double
+        nullable: true
+        expression: 'TRY_CAST(src."A20800" AS DOUBLE)'
+        comment: >-
+          Net limited miscellaneous deductions amount, $1000s (A20800); published for tax years 2016-2017
+      - name: n21020
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."N21020" AS BIGINT)'
+        comment: >-
+          Number of returns with other non-limited miscellaneous deductions (N21020); published for tax years 2016
+      - name: a21020
+        type: double
+        nullable: true
+        expression: 'TRY_CAST(src."A21020" AS DOUBLE)'
+        comment: >-
+          Other non-limited miscellaneous deductions amount, $1000s (A21020); published for tax years 2016
+      - name: n85330
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."N85330" AS BIGINT)'
+        comment: >-
+          Number of returns with Additional Medicare Tax (N85330); published for tax years 2013
+      - name: a85330
+        type: double
+        nullable: true
+        expression: 'TRY_CAST(src."A85330" AS DOUBLE)'
+        comment: >-
+          Additional Medicare Tax amount, $1000s (A85330); published for tax years 2013
     source:
       type: http
       url: "https://www.irs.gov/pub/irs-soi/{year_short}incyallagi.csv"
@@ -2378,6 +2615,12 @@ partitionedTables:
         maxRetries: 3
       rawCache:
         enabled: true
+
+    hooks:
+      # The annual file can repeat a row verbatim; the table's key holds it once.
+      rowTransformers:
+        - type: class
+          class: "org.apache.calcite.adapter.govdata.fiscal.SoiCountyRepeatedRowTransformer"
 
     materialize:
       format: iceberg

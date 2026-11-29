@@ -139,6 +139,39 @@ SELECT 'fiscal', 'soi_income_by_county', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL county_fips rows'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/soi_income_by_county', allow_moved_paths := true) WHERE county_fips IS NULL);
 
+-- Annual coverage from tax year 2011, the key and core fields in every year, and the
+-- residential energy credit in the column set each year's file carries.
+INSERT INTO dq_results
+SELECT 'fiscal', 'soi_income_by_county', 'T6_pk_dupes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Duplicate (year, county_fips, agi_bracket) rows'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/soi_income_by_county', allow_moved_paths := true)
+      GROUP BY year, county_fips, agi_bracket HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'soi_income_by_county', 'T7_years_2011_2023',
+  CASE WHEN n = 13 THEN 'pass' ELSE 'fail' END, n, 13,
+  'Distinct years among 2011-2023'
+FROM (SELECT COUNT(DISTINCT year) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/soi_income_by_county', allow_moved_paths := true)
+      WHERE CAST(year AS INTEGER) BETWEEN 2011 AND 2023);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'soi_income_by_county', 'T7_core_fields_by_year',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Years where num_returns, adjusted_gross_income or num_individuals is entirely null'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/soi_income_by_county', allow_moved_paths := true)
+      GROUP BY year HAVING COUNT(num_returns) = 0 OR COUNT(adjusted_gross_income) = 0 OR COUNT(num_individuals) = 0));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'soi_income_by_county', 'T7_energy_credit_columns',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Years whose populated energy credit columns do not match the published file'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/soi_income_by_county', allow_moved_paths := true)
+      GROUP BY year HAVING
+        CASE WHEN CAST(year AS INTEGER) <= 2022
+          THEN COUNT(a07260) = 0 OR COUNT(a07262) > 0 OR COUNT(a07265) > 0
+          ELSE COUNT(a07260) > 0 OR COUNT(a07262) = 0 OR COUNT(a07265) = 0 END));
+
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: irs_gross_collections_by_state_year (IRS SOI Table 1-5; new 13 Sep 2026)
 -- ─────────────────────────────────────────────────────────────
