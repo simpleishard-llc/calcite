@@ -10,32 +10,80 @@
  */
 package org.apache.calcite.adapter.govdata.health;
 
+import org.apache.calcite.adapter.file.etl.DimensionConfig;
+
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** The resolver hands a full-snapshot table every published partition file. */
+/** The resolver's file list depends on the coverage floor and DQ mode, not the run window. */
 @Tag("unit")
 class OpenFdaPartitionResolverTest {
 
-  @Test void returnsEveryPublishedPartitionNewestFirst() throws IOException {
-    String json = "{\"results\":{\"drug\":{\"event\":{\"partitions\":["
-        + "{\"file\":\"https://h/drug/event/2004q1/a.json.zip\"},"
-        + "{\"file\":\"https://h/drug/event/all_other/c.json.zip\"},"
-        + "{\"file\":\"https://h/drug/event/2026q3/b.json.zip\"}]}}}}";
+  private static final String BASE = "https://h/drug/event/";
+  private static final String UNDATED = BASE + "all_other/u.json.zip";
 
+  private static JsonNode downloadJson() throws IOException {
+    ObjectMapper mapper = new ObjectMapper();
+    ObjectNode root = mapper.createObjectNode();
+    ArrayNode partitions = root.putObject("results").putObject("drug").putObject("event")
+        .putArray("partitions");
+    partitions.addObject().put("file", UNDATED);
+    for (int year = 2008; year <= 2026; year++) {
+      for (int quarter = 1; quarter <= 2; quarter++) {
+        partitions.addObject().put("file", file(year, quarter));
+      }
+    }
+    return root;
+  }
+
+  private static String file(int year, int quarter) {
+    return BASE + year + "q" + quarter + "/f.json.zip";
+  }
+
+  private static DimensionConfig config(String dqMode) {
+    Map<String, String> properties = new HashMap<String, String>();
+    properties.put("minYear", "2010");
+    properties.put("dqMode", dqMode);
+    properties.put("dqSampleYears", "4");
+    return DimensionConfig.builder()
+        .name("partition_file")
+        .properties(properties)
+        .build();
+  }
+
+  @Test void keepsEveryFileFromTheFloorOnNewestFirst() throws IOException {
+    List<String> files = OpenFdaPartitionResolver.resolveFiles(downloadJson(),
+        "results.drug.event", config("false"));
+
+    assertEquals(35, files.size());
+    assertEquals(UNDATED, files.get(0));
+    assertEquals(file(2026, 2), files.get(1));
+    assertEquals(file(2010, 1), files.get(34));
+  }
+
+  @Test void keepsEveryFileWithoutAFloor() throws IOException {
+    assertEquals(39,
+        OpenFdaPartitionResolver.partitionFiles(downloadJson(), "results.drug.event", null)
+            .size());
+  }
+
+  @Test void dqModeSamplesYearsAcrossTheCoveredSpan() throws IOException {
     assertEquals(
-        Arrays.asList(
-            "https://h/drug/event/all_other/c.json.zip",
-            "https://h/drug/event/2026q3/b.json.zip",
-            "https://h/drug/event/2004q1/a.json.zip"),
-        OpenFdaPartitionResolver.partitionFiles(new ObjectMapper().readTree(json),
-            "results.drug.event"));
+        Arrays.asList(file(2026, 2), file(2020, 2), file(2015, 2), file(2010, 2)),
+        OpenFdaPartitionResolver.resolveFiles(downloadJson(), "results.drug.event",
+            config("true")));
   }
 }

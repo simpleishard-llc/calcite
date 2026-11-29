@@ -1305,12 +1305,22 @@ SELECT 'health', 'fda_adverse_events', 'T1_existence',
   n, 1, 'Row count from iceberg_scan'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_adverse_events', allow_moved_paths := true));
 
--- T2: row_count (the full published export, whatever the run's year window)
+-- T2: row_count (DQ sample: one capped partition file from each of several publication years)
 INSERT INTO dq_results
 SELECT 'health', 'fda_adverse_events', 'T2_row_count',
-  CASE WHEN n >= 21000000 THEN 'pass' ELSE 'fail' END,
-  n, 21000000, 'Expected every published FAERS partition (21M+ reports); fewer means a partial file set'
+  CASE WHEN n >= 8000 THEN 'pass' ELSE 'fail' END,
+  n, 8000, 'Expected 2000 reports from each of 4 sampled partition files'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_adverse_events', allow_moved_paths := true));
+
+-- T7: history_retained (a current-year run window must still load the older partition files)
+INSERT INTO dq_results
+SELECT 'health', 'fda_adverse_events', 'T7_history_retained',
+  CASE WHEN older > 0 AND recent > 0 THEN 'pass' ELSE 'fail' END,
+  older, 1, 'Reports received 2012 or earlier, alongside ' || recent || ' from the last two years'
+FROM (SELECT
+    COUNT(*) FILTER (WHERE TRY_CAST(receive_year AS INTEGER) <= 2012) AS older,
+    COUNT(*) FILTER (WHERE TRY_CAST(receive_year AS INTEGER) >= year(current_date) - 1) AS recent
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_adverse_events', allow_moved_paths := true));
 
 -- T3: sample
 SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_adverse_events', allow_moved_paths := true) LIMIT 3;
