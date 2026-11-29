@@ -24,8 +24,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Base for response transformers of ACS "Sex by ..." tables, which publish each category only per
- * sex, so a category total is the sum of its male and female cells.
+ * Base for response transformers of ACS tables in which a column's total is the sum of several
+ * cells, such as the male and female cells of a "Sex by ..." table, and in which the cells making
+ * up a column depend on the vintage.
  *
  * <p>The transformer runs the standard {@link CensusResponseTransformer} and adds, to each row,
  * one estimate field and one margin-of-error field per category, named after the table column
@@ -36,7 +37,7 @@ import java.util.regex.Pattern;
  */
 abstract class AcsSexTotalTransformer implements ResponseTransformer {
 
-  private static final Pattern YEAR_IN_URL = Pattern.compile("/data/(\\d{4})/acs/acs5\\?");
+  private static final Pattern YEAR_IN_URL = Pattern.compile("/data/(\\d{4})/acs/acs5(?:/subject)?\\?");
   private static final ObjectMapper MAPPER = new ObjectMapper();
 
   private final CensusResponseTransformer census = new CensusResponseTransformer();
