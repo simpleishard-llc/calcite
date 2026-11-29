@@ -19,9 +19,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.BufferedReader;
+import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.PushbackInputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -52,6 +56,8 @@ public class SoiMigrationProvider implements CachingDataProvider {
   private static final String[] LEGACY_HEADERS = {
       "state_code_origin", "county_code_origin", "state_code_dest", "county_code_dest",
       "state_abbrv", "county_name", "return_num", "exmpt_num", "aggr_agi"};
+
+  private static final byte[] UTF8_BOM = {(byte) 0xEF, (byte) 0xBB, (byte) 0xBF};
 
   /** Legacy header, canonical name pairs. */
   private static final String[] LEGACY_ALIASES = {
@@ -91,10 +97,7 @@ public class SoiMigrationProvider implements CachingDataProvider {
     // still has to exist -- it drops foreign and summary buckets, suppressed cells and
     // non-migrant rows, which no declarative filter can express -- but none of that is a reason
     // to re-download the file on every run.
-    // The 2009-2014 files carry county names in ISO-8859-1 ("Dona Ana" with a tilde n, one byte
-    // 0xF1), which is not valid UTF-8 and not ASCII, so the stream is decoded as ISO-8859-1.
-    final BufferedReader reader = new BufferedReader(
-        new InputStreamReader(rawCache.openStream(url), StandardCharsets.ISO_8859_1));
+    final BufferedReader reader = decode(open(rawCache, url));
     String headerRecord = CsvRecordReader.readRecord(reader);
     if (headerRecord == null) {
       reader.close();
@@ -178,6 +181,34 @@ public class SoiMigrationProvider implements CachingDataProvider {
         return row;
       }
     };
+  }
+
+  /**
+   * Opens the yearly file. A pair the IRS has not posted yet is reported as HTTP 404 so the
+   * pipeline applies its not-found handling (skip, retry later) to it.
+   */
+  private static InputStream open(RawCache rawCache, String url) throws IOException {
+    try {
+      return rawCache.openStream(url);
+    } catch (FileNotFoundException e) {
+      throw new IOException("county_migration_flows: HTTP 404 for " + url, e);
+    }
+  }
+
+  /**
+   * Decodes by byte order mark. A file that starts with the UTF-8 mark (2023-24) is UTF-8 and the
+   * mark is consumed; the others carry county names in ISO-8859-1 ("Dona Ana" with a tilde n is
+   * the single byte 0xF1).
+   */
+  private static BufferedReader decode(InputStream raw) throws IOException {
+    PushbackInputStream in = new PushbackInputStream(raw, UTF8_BOM.length);
+    byte[] head = new byte[UTF8_BOM.length];
+    int n = in.readNBytes(head, 0, head.length);
+    if (n == UTF8_BOM.length && Arrays.equals(head, UTF8_BOM)) {
+      return new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
+    }
+    in.unread(head, 0, n);
+    return new BufferedReader(new InputStreamReader(in, StandardCharsets.ISO_8859_1));
   }
 
   /**
