@@ -46,7 +46,7 @@ public class WfigsIncidentStateYearTransformer implements ResponseTransformer {
     "WI", "55", "WY", "56", "AS", "60", "GU", "66", "MP", "69", "PR", "72", "VI", "78"
   };
 
-  private static final Map<String, String> STATE_FIPS = new HashMap<>();
+  static final Map<String, String> STATE_FIPS = new HashMap<>();
   static {
     for (int i = 0; i < STATE_FIPS_PAIRS.length; i += 2) {
       STATE_FIPS.put(STATE_FIPS_PAIRS[i], STATE_FIPS_PAIRS[i + 1]);

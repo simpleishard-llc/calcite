@@ -24,6 +24,7 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -54,6 +55,7 @@ final class FemaDeclaredCountyFips {
   private static final ObjectMapper MAPPER = new ObjectMapper();
 
   private static Map<String, Set<String>> byKey;
+  private static Map<String, Set<String>> byAreaName;
 
   private FemaDeclaredCountyFips() {
   }
@@ -77,6 +79,49 @@ final class FemaDeclaredCountyFips {
       return null;
     }
     return codes.iterator().next();
+  }
+
+  /**
+   * Returns the 5-digit county FIPS the declarations give for a state or territory and a bare
+   * area name ({@code "St. Croix"} for {@code "St. Croix (Island) (County-equivalent)"}), or
+   * {@code null} when the name does not correspond to exactly one county code.
+   */
+  static synchronized String lookupByAreaName(String state, String name) throws IOException {
+    if (byKey == null) {
+      byKey = load();
+    }
+    if (byAreaName == null) {
+      byAreaName = indexByAreaName(byKey);
+    }
+    Set<String> codes = byAreaName.get(areaNameKey(state, name));
+    return codes == null || codes.size() != 1 ? null : codes.iterator().next();
+  }
+
+  /** Re-keys a disaster/state/area map to state and bare area name, dropping county 000. */
+  static Map<String, Set<String>> indexByAreaName(Map<String, Set<String>> declared) {
+    Map<String, Set<String>> index = new HashMap<String, Set<String>>();
+    for (Map.Entry<String, Set<String>> e : declared.entrySet()) {
+      String[] parts = e.getKey().split("\\|", 3);
+      String bare = parts[2].replaceAll("(\\s*\\([^)]*\\))+$", "");
+      String k = areaNameKey(parts[1], bare);
+      for (String code : e.getValue()) {
+        if (countyFips(code) == null) {
+          continue;
+        }
+        Set<String> codes = index.get(k);
+        if (codes == null) {
+          codes = new HashSet<String>();
+          index.put(k, codes);
+        }
+        codes.add(code);
+      }
+    }
+    return index;
+  }
+
+  static String areaNameKey(String state, String name) {
+    return state.trim() + "|"
+        + name.trim().toUpperCase(Locale.ROOT).replace(".", "").replace("'", "");
   }
 
   /** The county FIPS of a code from {@link #lookup}, or null for a statewide/tribal {@code 000}. */

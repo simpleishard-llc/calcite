@@ -138,6 +138,13 @@ SELECT 'disasters', 'hazard_mitigation_projects', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL project_identifier rows'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/hazard_mitigation_projects', allow_moved_paths := true) WHERE project_identifier IS NULL);
 
+INSERT INTO dq_results
+SELECT 'disasters', 'hazard_mitigation_projects', 'T7_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicated project_identifier values'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT project_identifier FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/hazard_mitigation_projects', allow_moved_paths := true)
+  GROUP BY 1 HAVING COUNT(*) > 1));
+
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: nfip_claims
 -- ─────────────────────────────────────────────────────────────

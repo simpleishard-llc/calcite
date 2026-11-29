@@ -431,7 +431,7 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
-  # HAZARD MITIGATION PROJECTS — FEMA HazardMitigationAssistanceProjects (v4)
+  # HAZARD MITIGATION PROJECTS — FEMA HmaSubapplications (v2)
   # ---------------------------------------------------------------------------
   - name: hazard_mitigation_projects
     pattern: "type=hazard_mitigation_projects/year=*/*.parquet"
@@ -444,14 +444,15 @@ partitionedTables:
       checkedAt: "2026-11-29T20:39:38Z"
     partitions: *standard_partitions
     comment: >
-      FEMA Hazard Mitigation Assistance projects (program_area: HMGP, BRIC,
-      FMA, PDM, LPDM) — pre- and post-disaster resilience investment with
-      project_amount, federal_share_obligated, and cost_share_percentage per
-      project. One row per project, partitioned by program fiscal year
-      (programFy). Joins to geo.counties via county_fips and to
-      disaster_declarations by disaster_number (nullable for non-disaster
-      BRIC/FMA programs). Source (API v4):
-      fema.gov/api/open/v4/HazardMitigationAssistanceProjects.
+      FEMA Hazard Mitigation Assistance subapplications/subgrants (program_area:
+      HMGP, BRIC, FMA, PDM, LPDM, SRL, RFC) — pre- and post-disaster resilience
+      investment with project_amount, federal_share_obligated, and
+      cost_share_percentage. One row per subapplication, whatever its status:
+      filter on status before treating a row as a funded project (rows include
+      pending, denied, ineligible, not-selected and withdrawn subapplications).
+      Partitioned by program fiscal year (fiscalYear). Joins to geo.counties via
+      county_fips and to disaster_declarations by disaster_number (null for
+      most non-disaster program rows). Source: fema.gov/api/open/v2/HmaSubapplications.
 
     dimensions:
       type:
@@ -462,11 +463,18 @@ partitionedTables:
       - name: project_identifier
         type: string
         nullable: false
-        comment: HMA project identifier (PK; e.g., 'DR-1980-0019-F')
+        comment: HMA subapplication identifier (PK; e.g., 'DR-4827-0012-R', 'FM-5552-0045')
       - name: program_area
         type: string
         nullable: true
-        comment: HMGP / BRIC / FMA / PDM / LPDM
+        comment: >
+          Program family: HMGP / BRIC / FMA / PDM / LPDM / SRL / RFC. HMGP includes
+          the Post Fire and Fire Management Assistance Grant variants, FMA includes
+          Swift Current, LPDM includes Congressionally Directed Spending
+      - name: program_name
+        type: string
+        nullable: true
+        comment: Full FEMA program name (e.g., 'Hazard Mitigation Grant Program Post Fire')
       - <<: *disaster_number_column
       - name: region
         type: integer
@@ -477,19 +485,26 @@ partitionedTables:
       - name: state_name
         type: string
         nullable: true
-        comment: State name
+        comment: Subapplicant state or territory name
       - name: county_name
         type: string
         nullable: true
-        comment: County name
+        comment: >
+          Benefiting county or counties as FEMA reports them, ';'-delimited when
+          several; 'Statewide' for statewide activities. county_fips is set for a
+          single county or 'Statewide' and null for several or unresolved names
       - name: project_type
         type: string
         nullable: true
-        comment: Mitigation project type description
+        comment: Primary mitigation activity
+      - name: project_subtype
+        type: string
+        nullable: true
+        comment: Primary mitigation subactivity (null for activities without one)
       - name: status
         type: string
         nullable: true
-        comment: Project status (Approved / Closed / etc.)
+        comment: Subapplication status (Approved / Closed / Pending / Not Selected / etc.)
       - name: recipient
         type: string
         nullable: true
@@ -498,22 +513,14 @@ partitionedTables:
         type: string
         nullable: true
         comment: Subrecipient (local government/entity)
-      - name: date_approved
-        type: date
-        nullable: true
-        comment: Date approved
-      - name: date_closed
-        type: date
-        nullable: true
-        comment: Date closed (null if open)
       - name: project_amount
         type: double
         nullable: true
-        comment: Total project cost (USD)
+        comment: Total subapplication amount, federal plus non-federal (USD)
       - name: federal_share_obligated
         type: double
         nullable: true
-        comment: Federal share obligated (USD)
+        comment: Total federal amount obligated (USD); null when none is recorded
       - name: cost_share_percentage
         type: double
         nullable: true
@@ -521,15 +528,15 @@ partitionedTables:
 
     source:
       type: http
-      url: "https://www.fema.gov/api/open/v4/HazardMitigationAssistanceProjects"
+      url: "https://www.fema.gov/api/open/v2/HmaSubapplications"
       method: GET
       parameters:
-        $filter: "programFy eq {year}"
+        $filter: "fiscalYear eq {year}"
         $orderby: "id"
         $inlinecount: "allpages"
       response:
         format: json
-        dataPath: "HazardMitigationAssistanceProjects"
+        dataPath: "HmaSubapplications"
         pagination:
           type: OFFSET
           pageSize: 1000
