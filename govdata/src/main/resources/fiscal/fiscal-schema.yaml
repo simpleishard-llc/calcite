@@ -1463,6 +1463,12 @@ partitionedTables:
       rawCache:
         enabled: true
 
+    hooks:
+      # The annual file can repeat a row verbatim; the table's key holds it once.
+      rowTransformers:
+        - type: class
+          class: "org.apache.calcite.adapter.govdata.fiscal.SoiZipRepeatedRowTransformer"
+
     materialize:
       format: iceberg
       output:
