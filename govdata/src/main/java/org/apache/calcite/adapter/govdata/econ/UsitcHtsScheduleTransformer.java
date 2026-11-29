@@ -29,11 +29,14 @@ import java.net.URI;
 import java.time.Year;
 import java.time.ZoneOffset;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Set;
 
 /**
  * Streaming transformer for {@code econ.usitc_tariff_schedule} (USITC statutory Harmonized
@@ -53,9 +56,16 @@ import java.util.NoSuchElementException;
  * <p>The export carries no {@code year} or {@code hs6} field. Each row is stamped with the current
  * HTS revision year (UTC calendar year — the export always serves the current revision) so the
  * writer can partition on {@code [type, year]}, and {@code hs6} is derived as the first 6 digits of
- * the HTS number. Only 8-digit-or-longer tariff lines are emitted; shorter heading/chapter rows
- * carry no tariff line. {@code general_ave} (ad-valorem equivalent) and {@code effective_date} are
- * not present in the export and are left {@code null} rather than fabricated.
+ * the HTS number. {@code general_ave} (ad-valorem equivalent) and {@code effective_date} are not
+ * present in the export and are left {@code null} rather than fabricated.
+ *
+ * <p>One row is emitted per HTS-8 code, from its rate line: the 8-digit line, or the single
+ * 10-digit line (such as {@code 0101.30.00.00}) when the export lists no 8-digit line for the code.
+ * The 10-digit statistical lines that follow an 8-digit line subdivide it for reporting; they
+ * contribute only their units of quantity to the row. Shorter heading/chapter rows carry no tariff
+ * line. An export that breaks this layout (a statistical line with a rate differing from its rate
+ * line, a second line under a 10-digit rate line, or a code whose lines are not contiguous) fails
+ * the read.
  */
 public class UsitcHtsScheduleTransformer implements StreamingResponseTransformer {
 
@@ -66,6 +76,7 @@ public class UsitcHtsScheduleTransformer implements StreamingResponseTransformer
   private static final int CONNECT_TIMEOUT_MS = 60_000;
   private static final int READ_TIMEOUT_MS = 900_000;
   private static final int MAX_RETRIES = 4;
+  private static final String[] RATE_FIELDS = {"general", "special", "other"};
 
   @Override public Iterator<Map<String, Object>> fetchAndTransform(RequestContext context)
       throws IOException {
@@ -170,15 +181,75 @@ public class UsitcHtsScheduleTransformer implements StreamingResponseTransformer
     return sb.toString();
   }
 
-  /** Lazy iterator over the HTS export array; maps each 8-digit tariff line to a clean row. */
+  /** One HTS-8 tariff line being assembled from its rate line and statistical lines. */
+  private static final class TariffLine {
+    private final String hts8;
+    private final int rateLineDigits;
+    private final Map<String, Object> rateLine;
+    private final Set<String> units = new LinkedHashSet<String>();
+
+    TariffLine(String hts8, int rateLineDigits, Map<String, Object> rateLine) {
+      this.hts8 = hts8;
+      this.rateLineDigits = rateLineDigits;
+      this.rateLine = rateLine;
+      addUnits(rateLine.get("units"));
+    }
+
+    void addStatisticalLine(Map<String, Object> rec, int lineDigits) {
+      if (rateLineDigits != 8 || lineDigits != 10) {
+        throw new IllegalStateException("usitc_tariff_schedule: HTS " + rec.get("htsno")
+            + " repeats code " + hts8 + " without being a statistical line of an 8-digit line");
+      }
+      for (String field : RATE_FIELDS) {
+        String rate = toStr(rec.get(field));
+        if (rate != null && !rate.equals(toStr(rateLine.get(field)))) {
+          throw new IllegalStateException("usitc_tariff_schedule: statistical line "
+              + rec.get("htsno") + " carries its own " + field + " rate '" + rate + "'");
+        }
+      }
+      addUnits(rec.get("units"));
+    }
+
+    private void addUnits(Object v) {
+      if (v == null) {
+        return;
+      }
+      for (Object o : (List<?>) v) {
+        String s = toStr(o);
+        if (s != null) {
+          units.add(s);
+        }
+      }
+    }
+
+    Map<String, Object> toRow(int revisionYear) {
+      Map<String, Object> row = new LinkedHashMap<String, Object>();
+      row.put("hts8", hts8);
+      row.put("hs6", hts8.substring(0, 6));
+      row.put("description", toStr(rateLine.get("description")));
+      row.put("unit_of_quantity", units.isEmpty() ? null : String.join(", ", units));
+      row.put("general_rate", toStr(rateLine.get("general")));
+      // AVE is not published in the export; leave null rather than fabricate (rule #6).
+      row.put("general_ave", null);
+      row.put("special_rate", toStr(rateLine.get("special")));
+      row.put("column2_rate", toStr(rateLine.get("other")));
+      // effective_date is not carried by the export — null, not fabricated.
+      row.put("effective_date", null);
+      row.put("year", revisionYear);
+      return row;
+    }
+  }
+
+  /** Lazy iterator over the HTS export array; yields one row per HTS-8 tariff line. */
   private static final class HtsRowIterator implements Iterator<Map<String, Object>> {
     private final JsonParser parser;
     private final HttpURLConnection conn;
     private final String url;
     private final int revisionYear;
+    private final Set<String> seenCodes = new HashSet<String>();
+    private TariffLine open;
     private Map<String, Object> pending;
     private boolean closed;
-    private long rowCount;
 
     HtsRowIterator(JsonParser parser, HttpURLConnection conn, String url, int revisionYear) {
       this.parser = parser;
@@ -190,71 +261,57 @@ public class UsitcHtsScheduleTransformer implements StreamingResponseTransformer
 
     @SuppressWarnings("unchecked")
     private void advance() {
+      if (closed) {
+        pending = null;
+        return;
+      }
       try {
         JsonToken t;
         while ((t = parser.nextToken()) != null && t != JsonToken.END_ARRAY) {
           if (t != JsonToken.START_OBJECT) {
             continue;
           }
-          Map<String, Object> rec = MAPPER.readValue(parser, Map.class);
-          Map<String, Object> row = map(rec);
-          if (row != null) {
-            pending = row;
+          TariffLine completed = accept(MAPPER.readValue(parser, Map.class));
+          if (completed != null) {
+            pending = completed.toRow(revisionYear);
             return;
           }
         }
-        pending = null;
+        if (t == null) {
+          throw new IOException("export ended before the closing bracket of the array");
+        }
+        // End of the array: the line still open is the last row.
+        pending = open == null ? null : open.toRow(revisionYear);
+        open = null;
         finish();
       } catch (IOException e) {
         finish();
         throw new RuntimeException("usitc_tariff_schedule: read failed for " + url, e);
+      } catch (IllegalStateException e) {
+        finish();
+        throw e;
       }
     }
 
-    private Map<String, Object> map(Map<String, Object> rec) {
-      String htsno = toStr(rec.get("htsno"));
-      String d = digits(htsno);
+    /** Folds one export line in; returns the previous tariff line when this line starts a new one. */
+    private TariffLine accept(Map<String, Object> rec) {
+      String d = digits(toStr(rec.get("htsno")));
       if (d == null || d.length() < 8) {
         // Chapter/heading/subheading structural rows carry no 8-digit tariff line — skip.
         return null;
       }
       String hts8 = d.substring(0, 8);
-      String hs6 = d.substring(0, 6);
-
-      Map<String, Object> row = new LinkedHashMap<String, Object>();
-      row.put("hts8", hts8);
-      row.put("hs6", hs6);
-      row.put("description", toStr(rec.get("description")));
-      row.put("unit_of_quantity", units(rec.get("units")));
-      row.put("general_rate", toStr(rec.get("general")));
-      // AVE is not published in the export; leave null rather than fabricate (rule #6).
-      row.put("general_ave", null);
-      row.put("special_rate", toStr(rec.get("special")));
-      row.put("column2_rate", toStr(rec.get("other")));
-      // effective_date is not carried by the export — null, not fabricated.
-      row.put("effective_date", null);
-      row.put("year", revisionYear);
-      return row;
-    }
-
-    @SuppressWarnings("unchecked")
-    private static String units(Object v) {
-      if (!(v instanceof List)) {
-        return toStr(v);
+      if (open != null && open.hts8.equals(hts8)) {
+        open.addStatisticalLine(rec, d.length());
+        return null;
       }
-      List<Object> list = (List<Object>) v;
-      StringBuilder sb = new StringBuilder();
-      for (Object o : list) {
-        String s = toStr(o);
-        if (s == null) {
-          continue;
-        }
-        if (sb.length() > 0) {
-          sb.append(", ");
-        }
-        sb.append(s);
+      if (!seenCodes.add(hts8)) {
+        throw new IllegalStateException("usitc_tariff_schedule: lines of code " + hts8
+            + " are not contiguous in the export");
       }
-      return sb.length() == 0 ? null : sb.toString();
+      TariffLine completed = open;
+      open = new TariffLine(hts8, d.length(), rec);
+      return completed;
     }
 
     private void finish() {
@@ -263,7 +320,7 @@ public class UsitcHtsScheduleTransformer implements StreamingResponseTransformer
       }
       closed = true;
       close(parser, conn);
-      LOGGER.debug("usitc_tariff_schedule: streamed {} tariff lines from {}", rowCount, url);
+      LOGGER.debug("usitc_tariff_schedule: read {} tariff lines from {}", seenCodes.size(), url);
     }
 
     @Override public boolean hasNext() {
@@ -275,7 +332,6 @@ public class UsitcHtsScheduleTransformer implements StreamingResponseTransformer
         throw new NoSuchElementException();
       }
       Map<String, Object> row = pending;
-      rowCount++;
       advance();
       return row;
     }

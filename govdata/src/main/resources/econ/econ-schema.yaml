@@ -12500,7 +12500,9 @@ partitionedTables:
       USITC statutory Harmonized Tariff Schedule rate lines (the published
       general/special/column-2 rates, as opposed to duties actually collected in
       usitc_tariffs): one row per HTS-8 tariff line of the current HTS revision.
-      hs6 is the first 6 digits of hts8 (join key). general_ave (ad-valorem
+      Rates are those of the HTS-8 rate line; the 10-digit statistical reporting
+      lines under it are not separate rows, and their units of quantity are listed
+      on the HTS-8 row. hs6 is the first 6 digits of hts8 (join key). general_ave (ad-valorem
       equivalent) and effective_date are left null when not derivable from the
       export — never fabricated. Slowly-changing; the whole schedule is one fetch,
       stamped with the current revision year and overwritten each January.
@@ -12511,7 +12513,7 @@ partitionedTables:
       - name: hts8
         type: string
         nullable: true
-        comment: HTS 8-digit commodity code
+        comment: HTS 8-digit commodity code; one row per code and revision year
       - name: hs6
         type: string
         nullable: true
@@ -12523,7 +12525,9 @@ partitionedTables:
       - name: unit_of_quantity
         type: string
         nullable: true
-        comment: Statutory unit(s) of quantity (comma-joined when multiple)
+        comment: >
+          Unit(s) of quantity of the HTS-8 line and its statistical reporting lines
+          (distinct values, comma-joined when multiple)
       - name: general_rate
         type: string
         nullable: true
@@ -12553,7 +12557,7 @@ partitionedTables:
     source:
       type: http
       # Full current HTS export as a JSON array. UsitcHtsScheduleTransformer streams
-      # the array and emits one row per 8-digit tariff line.
+      # the array and emits one row per HTS-8 rate line.
       url: "https://hts.usitc.gov/reststop/exportList?from=0101&to=9999&format=JSON&styles=false"
       method: GET
       response:
@@ -13019,7 +13023,7 @@ constraints:
           HTS-8 list membership links to the statutory rate line. Metadata only.
 
   usitc_tariff_schedule:
-    # No primary key: several rows share one hts8 (one per statistical line under it).
+    primaryKey: [type, year, hts8]
     foreignKeys:
       - columns:
           - hs6
