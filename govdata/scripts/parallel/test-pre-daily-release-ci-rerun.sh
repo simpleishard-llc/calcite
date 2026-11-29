@@ -31,7 +31,7 @@ G
   echo x > govdata/src/main/java/A.java
   git add -A; git commit -qm base; git remote add origin "$tmp/origin.git"; git push -q origin main
   git tag engine-v0.1.0; git push -q origin --tags
-  : > "$tmp/gh.log"; rm -f "$tmp/rerun-fail" "$tmp/log-fail" "$tmp/net-fail" "$tmp/hard-fail"
+  : > "$tmp/gh.log"; rm -f "$tmp/rerun-fail" "$tmp/log-fail" "$tmp/net-fail" "$tmp/dns-fail" "$tmp/hard-fail"
   echo "$SETUP_LOG" > "$tmp/failed.log"
   # run list pops the first queued file while more than one remains, then keeps returning the last
   cat > "$tmp/bin/gh" <<G
@@ -40,6 +40,7 @@ echo "\$*" >> "$tmp/gh.log"
 case "\${1:-} \${2:-}" in
   "run list")
     if [ -s "$tmp/net-fail" ]; then c=\$(cat "$tmp/net-fail"); echo \$((c-1)) > "$tmp/net-fail"; [ "\$c" -gt 0 ] && { echo "Get \"https://api.github.com/x\": dial tcp 140.82.114.5:443: connect: network is unreachable" >&2; exit 1; }; fi
+    if [ -s "$tmp/dns-fail" ]; then c=\$(cat "$tmp/dns-fail"); echo \$((c-1)) > "$tmp/dns-fail"; [ "\$c" -gt 0 ] && { printf '%s\\n' "error connecting to api.github.com" "check your internet connection or https://githubstatus.com" >&2; exit 1; }; fi
     [ -e "$tmp/hard-fail" ] && { echo "HTTP 401: Bad credentials" >&2; exit 1; }
     f=\$(ls "$tmp/q" | head -1); n=\$(ls "$tmp/q" | wc -l)
     cat "$tmp/q/\$f"; [ "\$n" -gt 1 ] && rm "$tmp/q/\$f"; exit 0 ;;
@@ -108,5 +109,10 @@ setup; echo 1000 > "$tmp/net-fail"; queue "$GREEN"; run --build-only
 setup; touch "$tmp/hard-fail"; queue "$GREEN"; run --build-only
 [ "$(cat "$tmp/rc")" -ne 0 ] && ! staged && ! grep -q "transport error reading CI" "$tmp/out.log" \
   && ok "non-transport error: no retry" || bad "hard error: rc=$(cat "$tmp/rc") $(tail -3 "$tmp/out.log")"
+
+# 12. gh's own message for a failed host lookup is a transport error: retried, then green
+setup; echo 2 > "$tmp/dns-fail"; queue "$GREEN"; run --build-only
+[ "$(cat "$tmp/rc")" -eq 0 ] && staged && [ "$(grep -c 'transport error reading CI' "$tmp/out.log")" -eq 2 ] \
+  && ok "gh connection error retried, then green" || bad "gh connection error: rc=$(cat "$tmp/rc") $(tail -5 "$tmp/out.log")"
 
 exit $fail

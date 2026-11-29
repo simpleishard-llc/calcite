@@ -241,7 +241,7 @@ GENERATED_SUBJECTS='^(chore\(govdata\): rebuild the DuckDB seed for changed sche
 # ci_query <sha>: prints "<status>\t<conclusion>\t<url>" for the newest CI run of <sha>
 # ("none" when it has no run); non-zero with the reason on stdout when it cannot be read: 2 for a
 # transport error (no verdict, retry), 1 for any other failure.
-CI_TRANSPORT_ERR='network is unreachable|no route to host|could not resolve|no such host|temporary failure in name resolution|unexpected EOF|connection (reset|refused|timed out)|i/o timeout|timeout|timed out|TLS handshake|HTTP 5[0-9][0-9]|50[0-4] '
+CI_TRANSPORT_ERR='network is unreachable|error connecting to|no route to host|could not resolve|no such host|temporary failure in name resolution|unexpected EOF|connection (reset|refused|timed out)|i/o timeout|timeout|timed out|TLS handshake|HTTP 5[0-9][0-9]|50[0-4] '
 ci_query() {
   local runs
   if ! runs="$(gh run list --repo "$FORK" --workflow "$CI_WORKFLOW" --commit "$1" \
