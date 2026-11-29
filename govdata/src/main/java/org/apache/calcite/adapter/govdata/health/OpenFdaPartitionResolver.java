@@ -30,14 +30,23 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Resolves the {@code partition_file} dimension for openFDA bulk ingestion to the list of
  * partition ZIP URLs published in {@code download.json}.
  *
- * <p>Every published partition is returned, whatever the run's year window. Each openFDA table is
- * a full snapshot that replaces its single partition on commit, so a run handed a subset of the
- * files would replace the table with that subset.
+ * <p>The file list does not depend on the run's year window. Each openFDA table is a full
+ * snapshot that replaces its single partition on commit, so the table holds exactly the files
+ * resolved here. The only bound is the dimension's {@code minYear} property, a fixed coverage
+ * floor on the {@code /YYYYqN/} publication quarter; files without a year segment are always
+ * kept.
+ *
+ * <p>When the {@code dqMode} property is {@code true}, the list is reduced to the newest file of
+ * {@code dqSampleYears} publication years spread evenly from the oldest to the newest, so a DQ
+ * run covers the whole span without downloading the full export.
  *
  * <p>openFDA splits each endpoint into pre-built JSON ZIP partitions on the unthrottled
  * {@code download.open.fda.gov} host (no API key, no 25k skip cap). The file count per
@@ -53,14 +62,15 @@ public class OpenFdaPartitionResolver implements DimensionResolver {
   private static final Logger LOGGER = LoggerFactory.getLogger(OpenFdaPartitionResolver.class);
   private static final ObjectMapper MAPPER = new ObjectMapper();
   private static final String DOWNLOAD_JSON = "https://api.fda.gov/download.json";
+  private static final Pattern YEAR_QUARTER = Pattern.compile("/(\\d{4})q[1-4]/");
 
   @Override
   public List<String> resolve(String dimensionName, DimensionConfig config,
       Map<String, String> context, StorageProvider storageProvider) {
     String endpoint = endpointFor(config);
     try {
-      List<String> files =
-          partitionFiles(MAPPER.readTree(downloadBytes(DOWNLOAD_JSON)), endpoint);
+      List<String> files = resolveFiles(MAPPER.readTree(downloadBytes(DOWNLOAD_JSON)),
+          endpoint, config);
       LOGGER.info("OpenFdaPartitionResolver: endpoint={} -> {} partition files",
           endpoint, files.size());
       return files;
@@ -75,8 +85,28 @@ public class OpenFdaPartitionResolver implements DimensionResolver {
     }
   }
 
-  /** The endpoint's partition file URLs from a parsed {@code download.json}, newest first. */
-  static List<String> partitionFiles(JsonNode downloadJson, String endpoint) {
+  /** The files to load for a dimension: floor applied, then the DQ sample when active. */
+  static List<String> resolveFiles(JsonNode downloadJson, String endpoint,
+      DimensionConfig config) {
+    String minYear = property(config, "minYear");
+    List<String> files = partitionFiles(downloadJson, endpoint,
+        minYear == null ? null : Integer.valueOf(minYear));
+    if (!"true".equalsIgnoreCase(property(config, "dqMode"))) {
+      return files;
+    }
+    String sampleYears = property(config, "dqSampleYears");
+    if (sampleYears == null) {
+      throw new IllegalStateException(
+          "OpenFDA partition dimension sets dqMode without dqSampleYears");
+    }
+    return sampleAcrossYears(files, Integer.parseInt(sampleYears));
+  }
+
+  /**
+   * The endpoint's partition file URLs from a parsed {@code download.json}, newest first,
+   * without those published in a quarter before {@code minYear} (null keeps every file).
+   */
+  static List<String> partitionFiles(JsonNode downloadJson, String endpoint, Integer minYear) {
     JsonNode node = downloadJson;
     for (String segment : endpoint.split("\\.")) {
       node = node.path(segment);
@@ -93,6 +123,10 @@ public class OpenFdaPartitionResolver implements DimensionResolver {
       if (file == null || file.isEmpty()) {
         continue;
       }
+      Integer year = publicationYear(file);
+      if (minYear != null && year != null && year < minYear) {
+        continue;
+      }
       files.add(file);
     }
     // Newest first (descending file path sorts quarters/sequence in chronological order).
@@ -100,14 +134,52 @@ public class OpenFdaPartitionResolver implements DimensionResolver {
     return files;
   }
 
-  private static String endpointFor(DimensionConfig config) {
-    if (config != null && config.getProperties() != null) {
-      Object ep = config.getProperties().get("endpoint");
-      if (ep != null && !ep.toString().isEmpty()) {
-        return ep.toString();
+  /**
+   * The newest file of each of {@code count} publication years, evenly spaced over the years
+   * present and including the oldest and the newest, newest first. {@code newestFirst} is in
+   * resolver order.
+   */
+  private static List<String> sampleAcrossYears(List<String> newestFirst, int count) {
+    if (count < 2) {
+      throw new IllegalArgumentException("dqSampleYears must be at least 2, got " + count);
+    }
+    TreeMap<Integer, String> newestOfYear = new TreeMap<Integer, String>();
+    for (String file : newestFirst) {
+      Integer year = publicationYear(file);
+      if (year != null && !newestOfYear.containsKey(year)) {
+        newestOfYear.put(year, file);
       }
     }
-    return "results.drug.event";
+    List<String> perYear = new ArrayList<String>(newestOfYear.values());
+    if (perYear.size() <= count) {
+      Collections.reverse(perYear);
+      return perYear;
+    }
+    List<String> sample = new ArrayList<String>();
+    for (int i = count - 1; i >= 0; i--) {
+      sample.add(perYear.get(i * (perYear.size() - 1) / (count - 1)));
+    }
+    return sample;
+  }
+
+  private static Integer publicationYear(String file) {
+    Matcher m = YEAR_QUARTER.matcher(file);
+    return m.find() ? Integer.valueOf(m.group(1)) : null;
+  }
+
+  private static String property(DimensionConfig config, String name) {
+    if (config != null && config.getProperties() != null) {
+      String value = config.getProperties().get(name);
+      if (value != null && !value.trim().isEmpty()) {
+        return value.trim();
+      }
+    }
+    return null;
+  }
+
+  private static String endpointFor(DimensionConfig config) {
+    String endpoint = property(config, "endpoint");
+    return endpoint == null ? "results.drug.event" : endpoint;
   }
 
   private static byte[] downloadBytes(String url) throws IOException {
