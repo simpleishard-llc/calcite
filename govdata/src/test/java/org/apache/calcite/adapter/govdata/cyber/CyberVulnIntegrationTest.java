@@ -34,6 +34,8 @@ import java.net.HttpURLConnection;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
+import java.util.Iterator;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -195,37 +197,23 @@ class CyberVulnIntegrationTest {
   // ── Phase 2: OSV ─────────────────────────────────────────────────────────
 
   @Test void testOsvFetchAndTransform() throws Exception {
-    // Requires CYBER_OSV_ECOSYSTEMS=<small ecosystem> to keep the test fast.
-    // Default 10 ecosystems would take several minutes; Hex (~200 entries) is ideal.
-    String ecosystems = System.getenv("CYBER_OSV_ECOSYSTEMS");
-    Assumptions.assumeTrue(ecosystems != null && !ecosystems.isEmpty(),
-        "Set CYBER_OSV_ECOSYSTEMS=Hex (or similar) to run OSV smoke test");
-
-    LOGGER.info("OSV: smoke test for ecosystems={}", ecosystems);
-
-    OsvResponseTransformer transformer = new OsvResponseTransformer();
+    String ecosystem = "Hex";
     RequestContext ctx = RequestContext.builder()
         .url("https://osv-vulnerabilities.storage.googleapis.com")
-        .headers(Collections.<String, String>emptyMap())
-        .parameters(Collections.<String, String>emptyMap())
-        .dimensionValues(Collections.<String, String>emptyMap())
+        .dimensionValues(Collections.singletonMap("ecosystem", ecosystem))
         .build();
 
-    String result = transformer.transform("", ctx);
-    assertNotNull(result, "OSV result should not be null");
-
-    JsonNode rows = MAPPER.readTree(result);
-    assertTrue(rows.isArray(), "OSV result should be JSON array");
-    LOGGER.info("OSV: got {} rows for ecosystems={}", rows.size(), ecosystems);
-
-    // Spot-check first row has required fields
-    if (rows.size() > 0) {
-      JsonNode first = rows.get(0);
-      assertNotNull(first.path("osv_id").asText(null), "osv_id should be present");
-      assertNotNull(first.path("modified").asText(null), "modified should be present");
-      assertNotNull(first.path("ecosystem").asText(null), "ecosystem should be present");
+    Iterator<Map<String, Object>> rows = new OsvResponseTransformer().fetchAndTransform(ctx);
+    int count = 0;
+    while (rows.hasNext()) {
+      Map<String, Object> row = rows.next();
+      assertNotNull(row.get("osv_id"), "osv_id should be present");
+      assertNotNull(row.get("modified"), "modified should be present");
+      assertEquals(ecosystem, row.get("ecosystem"));
+      count++;
     }
-    assertTrue(rows.size() > 0, "Expected at least one OSV row for ecosystem: " + ecosystems);
+    LOGGER.info("OSV: got {} rows for ecosystem={}", count, ecosystem);
+    assertTrue(count > 0, "Expected at least one OSV row for ecosystem: " + ecosystem);
   }
 
   // ── Phase 2: GitHub Security Advisories ──────────────────────────────────

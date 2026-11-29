@@ -11,115 +11,151 @@
 package org.apache.calcite.adapter.govdata.cyber.vuln;
 
 import org.apache.calcite.adapter.file.etl.RequestContext;
-import org.apache.calcite.adapter.file.etl.ResponseTransformer;
+import org.apache.calcite.adapter.file.etl.RetryableHttp;
+import org.apache.calcite.adapter.file.etl.SharedHttpClient;
+import org.apache.calcite.adapter.file.etl.StreamingResponseTransformer;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
+import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URI;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Enumeration;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
+import java.util.zip.ZipFile;
 
 /**
- * Transforms OSV (Open Source Vulnerabilities) per-ecosystem ZIP responses.
+ * Streams OSV (Open Source Vulnerabilities) per-ecosystem ZIP archives.
  *
- * <p>Fetches ecosystem ZIPs from {@code https://osv-vulnerabilities.storage.googleapis.com/
- * {ecosystem}/all.zip}. Each ZIP contains one JSON file per vulnerability record.
- * The {@code ecosystem} is a dimension: the engine fans out one combination per
- * ecosystem and this transformer standardizes exactly one ecosystem per invocation,
- * read from {@code context.getDimensionValues().get("ecosystem")}.
+ * <p>Fetches {@code {source url}/{ecosystem}/all.zip}. Each ZIP contains one JSON file per
+ * vulnerability record. The {@code ecosystem} is a dimension: the engine fans out one
+ * combination per ecosystem and this transformer standardizes exactly one ecosystem per
+ * invocation, read from {@code context.getDimensionValues().get("ecosystem")}.
  *
- * <p>Produces rows for two logical tables depending on the dimension:
- * <ul>
- *   <li>{@code osv_vulnerabilities} — OSV-native records with full detail</li>
- *   <li>{@code vuln_cross_refs} — alias mappings where an alias is a CVE-YYYY-NNNNN ID</li>
- * </ul>
- *
- * <p>The {@code response} parameter is ignored; the ecosystem data is fetched directly
- * from the OSV GCS bucket. This is consistent with how {@link NvdResponseTransformer}
- * handles multi-page pagination.
+ * <p>The archive is staged in a temporary file and read one entry per row, so heap use does not
+ * grow with the number of records in an ecosystem. The returned iterator is {@link Closeable};
+ * closing or exhausting it removes the temporary file.
  */
-public class OsvResponseTransformer implements ResponseTransformer {
+public class OsvResponseTransformer implements StreamingResponseTransformer {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(OsvResponseTransformer.class);
   private static final ObjectMapper MAPPER = new ObjectMapper();
+  private static final TypeReference<Map<String, Object>> ROW_TYPE =
+      new TypeReference<Map<String, Object>>() { };
 
-  private static final String OSV_BASE_URL =
-      "https://osv-vulnerabilities.storage.googleapis.com";
-  private static final int TIMEOUT_MS = 120_000;
-
-  @Override public String transform(String response, RequestContext context) {
+  @Override public Iterator<Map<String, Object>> fetchAndTransform(RequestContext context)
+      throws IOException {
     String ecosystem = context.getDimensionValues().get("ecosystem");
     if (ecosystem == null || ecosystem.trim().isEmpty()) {
       throw new IllegalStateException(
           "OSV: missing required dimension value 'ecosystem'; "
           + "the engine must fan out one combination per ecosystem");
     }
-
     String eco = ecosystem.trim();
-    ArrayNode allRows = MAPPER.createArrayNode();
-    try {
-      processEcosystem(eco, allRows);
-    } catch (IOException e) {
-      throw new RuntimeException(
-          "OSV: failed to process ecosystem " + eco + ": " + e.getMessage(), e);
-    }
-
-    LOGGER.info("OSV: returning {} rows for ecosystem {}", allRows.size(), eco);
-    return allRows.toString();
+    String url = context.getUrl() + "/" + eco + "/all.zip";
+    return new RecordIterator(download(url, context), eco);
   }
 
-  private void processEcosystem(String ecosystem, ArrayNode accumulator) throws IOException {
-    String url = OSV_BASE_URL + "/" + ecosystem + "/all.zip";
-    LOGGER.info("OSV: fetching ecosystem {} from {}", ecosystem, url);
-
-    byte[] zipBytes = fetchBytes(url);
-    if (zipBytes.length == 0) {
-      LOGGER.warn("OSV: empty response body for ecosystem {}", ecosystem);
-      return;
-    }
-
-    int count = 0;
-    try (ZipInputStream zis = new ZipInputStream(new ByteArrayInputStream(zipBytes))) {
-      ZipEntry entry;
-      while ((entry = zis.getNextEntry()) != null) {
-        String name = entry.getName();
-        if (name.endsWith(".json") && !entry.isDirectory()) {
-          byte[] entryBytes = readEntry(zis);
-          try {
-            JsonNode record = MAPPER.readTree(entryBytes);
-            ObjectNode row = flattenRecord(record, ecosystem);
-            if (row != null) {
-              accumulator.add(row);
-              count++;
-            }
-          } catch (Exception e) {
-            LOGGER.debug("OSV: skipping malformed entry {} in {}: {}", name, ecosystem,
-                e.getMessage());
-          }
-        }
-        zis.closeEntry();
+  /** Downloads the archive to a temporary file and opens it for deletion on close. */
+  private ZipFile download(String url, RequestContext context) throws IOException {
+    LOGGER.info("OSV: fetching {}", url);
+    Path file = Files.createTempFile("osv-", ".zip");
+    boolean opened = false;
+    try {
+      SharedHttpClient.Response conn =
+          RetryableHttp.openWithRetry(url, null, context.getRateLimit(), true);
+      try (InputStream in = conn.getInputStream()) {
+        Files.copy(in, file, StandardCopyOption.REPLACE_EXISTING);
+      } finally {
+        conn.disconnect();
+      }
+      ZipFile zip = new ZipFile(file.toFile(), ZipFile.OPEN_READ | ZipFile.OPEN_DELETE);
+      opened = true;
+      return zip;
+    } finally {
+      if (!opened) {
+        Files.delete(file);
       }
     }
-    LOGGER.info("OSV: processed {} records for ecosystem {}", count, ecosystem);
+  }
+
+  /** One row per {@code .json} entry of the archive, parsed on demand. */
+  private final class RecordIterator implements Iterator<Map<String, Object>>, Closeable {
+    private final ZipFile zip;
+    private final Enumeration<? extends ZipEntry> entries;
+    private final String ecosystem;
+    private ZipEntry pending;
+    private boolean closed;
+    private int count;
+
+    RecordIterator(ZipFile zip, String ecosystem) {
+      this.zip = zip;
+      this.entries = zip.entries();
+      this.ecosystem = ecosystem;
+    }
+
+    @Override public boolean hasNext() {
+      while (pending == null && !closed && entries.hasMoreElements()) {
+        ZipEntry entry = entries.nextElement();
+        if (!entry.isDirectory() && entry.getName().endsWith(".json")) {
+          pending = entry;
+        }
+      }
+      if (pending == null && !closed) {
+        LOGGER.info("OSV: processed {} records for ecosystem {}", count, ecosystem);
+        try {
+          close();
+        } catch (IOException e) {
+          throw new UncheckedIOException("OSV: failed to close archive for " + ecosystem, e);
+        }
+      }
+      return pending != null;
+    }
+
+    @Override public Map<String, Object> next() {
+      if (!hasNext()) {
+        throw new NoSuchElementException();
+      }
+      ZipEntry entry = pending;
+      pending = null;
+      try (InputStream in = zip.getInputStream(entry)) {
+        ObjectNode row = flattenRecord(MAPPER.readTree(in), ecosystem);
+        count++;
+        return MAPPER.convertValue(row, ROW_TYPE);
+      } catch (IOException e) {
+        throw new UncheckedIOException("OSV: unreadable entry " + entry.getName()
+            + " in ecosystem " + ecosystem, e);
+      }
+    }
+
+    @Override public void close() throws IOException {
+      if (!closed) {
+        closed = true;
+        pending = null;
+        zip.close();
+      }
+    }
   }
 
   private ObjectNode flattenRecord(JsonNode record, String ecosystem) {
     String osvId = textOrNull(record, "id");
     if (osvId == null) {
-      return null;
+      throw new IllegalStateException("OSV: record without 'id' in ecosystem " + ecosystem);
     }
 
     ObjectNode row = MAPPER.createObjectNode();
@@ -199,48 +235,6 @@ public class OsvResponseTransformer implements ResponseTransformer {
       sb.append(items.get(i));
     }
     return sb.toString();
-  }
-
-  private byte[] fetchBytes(String url) {
-    try {
-      HttpURLConnection conn =
-          (HttpURLConnection) URI.create(url).toURL().openConnection();
-      conn.setRequestMethod("GET");
-      conn.setConnectTimeout(TIMEOUT_MS);
-      conn.setReadTimeout(TIMEOUT_MS);
-
-      int status = conn.getResponseCode();
-      if (status != 200) {
-        conn.disconnect();
-        throw new RuntimeException("OSV: HTTP " + status + " for " + url);
-      }
-
-      ByteArrayOutputStream baos = new ByteArrayOutputStream();
-      try (InputStream in = conn.getInputStream()) {
-        byte[] buf = new byte[65536];
-        int len;
-        while ((len = in.read(buf)) > 0) {
-          baos.write(buf, 0, len);
-        }
-      }
-      conn.disconnect();
-      return baos.toByteArray();
-    } catch (IOException e) {
-      // A network/HTTP failure here previously became a masked "[]" success one call up
-      // (processEcosystem checked for a null zipBytes and silently returned with nothing added) —
-      // indistinguishable from "OSV genuinely published zero vulnerabilities for this ecosystem."
-      throw new RuntimeException("OSV: error fetching " + url + ": " + e.getMessage(), e);
-    }
-  }
-
-  private byte[] readEntry(ZipInputStream zis) throws IOException {
-    ByteArrayOutputStream baos = new ByteArrayOutputStream();
-    byte[] buf = new byte[8192];
-    int len;
-    while ((len = zis.read(buf)) > 0) {
-      baos.write(buf, 0, len);
-    }
-    return baos.toByteArray();
   }
 
   private static String textOrNull(JsonNode node, String field) {

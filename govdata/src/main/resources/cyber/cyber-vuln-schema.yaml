@@ -771,9 +771,9 @@ partitionedTables:
       dow: [0]              # Weekly refresh; OSV updates continuously but Sunday run is sufficient
     pattern: "type=osv_vulnerabilities/ecosystem=*/*.parquet"
     dataset_type: snapshot          # per-ecosystem full replace
-    # DQ sample cap (GOVDATA_DQ mode): each ecosystem's all.zip holds up to tens of thousands of
-    # entries; cap per-ecosystem so DQ still samples every ecosystem fast. Cache-safe — the zip
-    # body is cached in full during fetch (before the iterator), so the cap only trims materialization.
+    # DQ sample cap (GOVDATA_DQ mode): an ecosystem's all.zip holds up to hundreds of thousands of
+    # entries; cap per-ecosystem so DQ still samples every ecosystem fast. The cap trims
+    # materialization only; each archive is still downloaded in full.
     dqRowLimit: 5000
     partitions:
       style: hive
@@ -853,17 +853,12 @@ partitionedTables:
 
     source:
       type: http
+      # Bucket base; the streaming transformer downloads {url}/{ecosystem}/all.zip itself.
       url: "https://osv-vulnerabilities.storage.googleapis.com"
       method: GET
-      # The bucket listing this URL returns is XML and is not read; the transformer
-      # downloads each ecosystem's all.zip itself, so the body must not be parsed as JSON.
-      response:
-        format: text
       rateLimit:
         requestsPerSecond: 2.0
         maxRetries: 3
-      rawCache:
-        enabled: true
 
     hooks:
       responseTransformer: "org.apache.calcite.adapter.govdata.cyber.vuln.OsvResponseTransformer"
