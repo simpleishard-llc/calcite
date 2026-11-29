@@ -44,9 +44,10 @@ import java.util.regex.Pattern;
  * floor on the {@code /YYYYqN/} publication quarter; files without a year segment are always
  * kept.
  *
- * <p>When the {@code dqMode} property is {@code true}, the list is reduced to the newest file of
+ * <p>When the {@code dqMode} property is {@code true}, the list is reduced to the first file of
  * {@code dqSampleYears} publication years spread evenly from the oldest to the newest, so a DQ
- * run covers the whole span without downloading the full export.
+ * run covers the whole span without downloading the full export. A year's first file is a full
+ * one; its last holds only the remainder.
  *
  * <p>openFDA splits each endpoint into pre-built JSON ZIP partitions on the unthrottled
  * {@code download.open.fda.gov} host (no API key, no 25k skip cap). The file count per
@@ -135,7 +136,7 @@ public class OpenFdaPartitionResolver implements DimensionResolver {
   }
 
   /**
-   * The newest file of each of {@code count} publication years, evenly spaced over the years
+   * The first file of each of {@code count} publication years, evenly spaced over the years
    * present and including the oldest and the newest, newest first. {@code newestFirst} is in
    * resolver order.
    */
@@ -143,14 +144,15 @@ public class OpenFdaPartitionResolver implements DimensionResolver {
     if (count < 2) {
       throw new IllegalArgumentException("dqSampleYears must be at least 2, got " + count);
     }
-    TreeMap<Integer, String> newestOfYear = new TreeMap<Integer, String>();
+    TreeMap<Integer, String> firstOfYear = new TreeMap<Integer, String>();
     for (String file : newestFirst) {
       Integer year = publicationYear(file);
-      if (year != null && !newestOfYear.containsKey(year)) {
-        newestOfYear.put(year, file);
+      if (year != null) {
+        // Newest-first order, so the last put for a year is that year's first file.
+        firstOfYear.put(year, file);
       }
     }
-    List<String> perYear = new ArrayList<String>(newestOfYear.values());
+    List<String> perYear = new ArrayList<String>(firstOfYear.values());
     if (perYear.size() <= count) {
       Collections.reverse(perYear);
       return perYear;

@@ -82,7 +82,7 @@ class OpenFdaPartitionResolverTest {
 
   @Test void dqModeSamplesYearsAcrossTheCoveredSpan() throws IOException {
     assertEquals(
-        Arrays.asList(file(2026, 2), file(2020, 2), file(2015, 2), file(2010, 2)),
+        Arrays.asList(file(2026, 1), file(2020, 1), file(2015, 1), file(2010, 1)),
         OpenFdaPartitionResolver.resolveFiles(downloadJson(), "results.drug.event",
             config("true")));
   }
