@@ -5684,3 +5684,56 @@ FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health
 INSERT INTO dq_results
 SELECT 'health', 'hospital_obstetric_status_county', 'T7_share_with_ob', CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Years where the share of counties with obstetric services is outside 30-60 percent'
 FROM (SELECT COUNT(*) AS bad FROM (SELECT year, AVG(CASE WHEN has_obstetric_services THEN 1.0 ELSE 0.0 END) AS s FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_obstetric_status_county', allow_moved_paths := true) GROUP BY year HAVING AVG(CASE WHEN has_obstetric_services THEN 1.0 ELSE 0.0 END) NOT BETWEEN 0.30 AND 0.60));
+
+-- ============================================================
+-- TABLES: cdc_wonder_cause_of_death_2018_2024, cdc_wonder_multiple_cause_of_death_2018_2024
+-- ============================================================
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_cause_of_death_2018_2024', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_cause_of_death_2018_2024', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_cause_of_death_2018_2024', 'T2_row_count',
+  CASE WHEN n >= 900 THEN 'pass' ELSE 'fail' END,
+  n, 900, 'Seven data years 2018-2024'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_cause_of_death_2018_2024', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_cause_of_death_2018_2024', 'T7_year_format',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows whose year is not exactly four digits'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_cause_of_death_2018_2024', allow_moved_paths := true) WHERE year IS NULL OR NOT regexp_full_match(year, '[0-9]{4}'));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_cause_of_death_2018_2024', 'T7_year_coverage',
+  CASE WHEN n = 7 THEN 'pass' ELSE 'fail' END,
+  n, 7, 'Distinct years from 2018 through 2024 matched by equality'
+FROM (SELECT COUNT(DISTINCT year) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_cause_of_death_2018_2024', allow_moved_paths := true) WHERE year IN ('2018','2019','2020','2021','2022','2023','2024'));
+
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_multiple_cause_of_death_2018_2024', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_multiple_cause_of_death_2018_2024', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_multiple_cause_of_death_2018_2024', 'T2_row_count',
+  CASE WHEN n >= 50 THEN 'pass' ELSE 'fail' END,
+  n, 50, 'Seven data years 2018-2024'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_multiple_cause_of_death_2018_2024', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_multiple_cause_of_death_2018_2024', 'T7_year_format',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows whose year is not exactly four digits'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_multiple_cause_of_death_2018_2024', allow_moved_paths := true) WHERE year IS NULL OR NOT regexp_full_match(year, '[0-9]{4}'));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_multiple_cause_of_death_2018_2024', 'T7_year_coverage',
+  CASE WHEN n = 7 THEN 'pass' ELSE 'fail' END,
+  n, 7, 'Distinct years from 2018 through 2024 matched by equality'
+FROM (SELECT COUNT(DISTINCT year) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_multiple_cause_of_death_2018_2024', allow_moved_paths := true) WHERE year IN ('2018','2019','2020','2021','2022','2023','2024'));
