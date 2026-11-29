@@ -50,7 +50,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * storeTableMetadata, getTableLocation with s3a prefix, flushLargestPartition,
  * flushAllPartitions, intermediateCommit, uploadLocalStagingToRemote,
  * buildDataFileFromPath, coercePartitionValue, getRemoteParentPath edge cases,
- * and processBatchWithRetry with CommitFailedException and InterruptedException.
+ * and a failing processChunk.
  */
 @Tag("unit")
 @Execution(ExecutionMode.SAME_THREAD)
@@ -600,30 +600,19 @@ public class IcebergMaterializationWriterDeepCoverageTest4 {
   }
 
   // ====================================================================
-  // processBatchWithRetry via reflection
+  // processChunk failure
   // ====================================================================
 
-  @Test void testProcessBatchWithRetryFailsAllAttempts() throws Exception {
-    writer = createInitializedWriter("retry_fail_table");
-
-    // Set maxRetries to 1 for fast test
-    Field maxRetriesField = IcebergMaterializationWriter.class.getDeclaredField("maxRetries");
-    maxRetriesField.setAccessible(true);
-    maxRetriesField.set(writer, 1);
-
-    Field retryDelayField = IcebergMaterializationWriter.class.getDeclaredField("retryDelayMs");
-    retryDelayField.setAccessible(true);
-    retryDelayField.set(writer, 1L);
+  @Test void testProcessChunkFailureSurfacesAsIoException() throws Exception {
+    writer = createInitializedWriter("chunk_fail_table");
 
     Method method =
         IcebergMaterializationWriter.class.getDeclaredMethod(
-            "processBatchWithRetry", List.class, Map.class, int.class);
+            "processChunk", List.class, Map.class, int.class);
     method.setAccessible(true);
 
     // Setting config to null causes NPE in processBatch -> transformRows
-    // (which calls config.getColumns()). This ensures the batch actually fails.
-    // Note: setting tableWriter to null is not enough because processBatch
-    // only buffers rows without flushing (tableWriter is only used during flush).
+    // (which calls config.getColumns()).
     Field configField = IcebergMaterializationWriter.class.getDeclaredField("config");
     configField.setAccessible(true);
     configField.set(writer, null);
@@ -633,14 +622,11 @@ public class IcebergMaterializationWriterDeepCoverageTest4 {
     row.put("data", "test");
     rows.add(row);
 
-    // Exhausting the retries no longer returns a false success flag — it throws, carrying the
-    // last attempt's exception as the cause, so a caller cannot mistake a failed batch for an
-    // empty one. Assert the throw rather than a return value that no longer exists.
     java.lang.reflect.InvocationTargetException thrown =
         assertThrows(java.lang.reflect.InvocationTargetException.class,
-            () -> method.invoke(writer, rows, new HashMap<String, String>(), 0));
+            () -> method.invoke(writer, rows, new HashMap<String, String>(), 1));
     assertTrue(thrown.getCause() instanceof IOException,
-        "expected the exhausted retry to surface as IOException, got " + thrown.getCause());
+        "expected the failed chunk to surface as IOException, got " + thrown.getCause());
   }
 
   // ====================================================================
