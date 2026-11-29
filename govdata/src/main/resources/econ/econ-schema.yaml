@@ -13394,19 +13394,19 @@ constraints:
           - series
 
   national_accounts:
+    # time_period ('2023', '2023Q1') distinguishes the quarters that share a year and frequency.
     primaryKey:
       - table_id
       - line_number
-      - year
-      - frequency
+      - time_period
     foreignKeys:
       - columns:
           - table_id
         targetSchema: "${ECON_REFERENCE_SCHEMA_NAME:econ_reference}"
         targetTable: nipa_tables
         targetColumns:
-          - TableName
-        comment: Links national accounts data to NIPA table metadata catalog for section categorization and descriptions
+          - table_name
+        comment: Links national accounts data to the NIPA table catalog for table descriptions
 
   gdp_statistics:
     primaryKey:
