@@ -47,6 +47,9 @@ import javax.xml.parsers.DocumentBuilderFactory;
  * {@code dt=} instead) is a subtotal/grand-total row and is dropped — it is redundant with
  * {@code SUM()} over the detail rows and would double-count if included.
  *
+ * <p>WONDER pads some label values with whitespace (e.g. {@code l="2024 "}), so labels and
+ * codes are trimmed before they become column values.
+ *
  * <p>Subclasses declare the table's group levels (outermost first, matching {@code B_1},
  * {@code B_2}, ...) and measure columns (matching {@code M_1}, {@code M_2}, ... in request
  * order); this class owns the carry-forward parsing shared by every WONDER table.
@@ -126,8 +129,8 @@ public abstract class AbstractCdcWonderResponseTransformer implements ResponseTr
         for (int lvl = 0; lvl < labelCellCount; lvl++) {
           Element cell = (Element) cells.item(lvl);
           int level = startLevel + lvl;
-          currentLabels[level] = cell.getAttribute("l");
-          currentCodes[level] = cell.hasAttribute("cd") ? cell.getAttribute("cd") : null;
+          currentLabels[level] = cell.getAttribute("l").trim();
+          currentCodes[level] = cell.hasAttribute("cd") ? cell.getAttribute("cd").trim() : null;
           currentExtras[level] = extraColumnName(level) != null ? extraAttribute(level, cell) : null;
         }
 
