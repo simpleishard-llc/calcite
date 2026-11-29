@@ -148,19 +148,21 @@ dimension_values:
     dataLag: 4
     descending: true
 
-  # SOI migration is published as a year pair (e.g. 2021->2022 == "2122"); the
+  # SOI migration is published as a year pair (e.g. 2023->2024 == "2324"); the
   # provider derives the pair token from effective_year (year - dataLag), and minYear
-  # bounds the dimension `year`, not effective_year. Same lag as the income files
-  # (newest pair is 2021-2022). minYear 2012 with dataLag 4 reaches effective year 2008,
+  # bounds the dimension `year`, not effective_year. The newest pair posts between November
+  # two years after its second year and the following spring (2223 March 2026, 2324 November
+  # 2026), so releaseMonth 11 first requests a pair in that November; a pair not yet posted
+  # answers HTTP 404 and is retried. minYear 2010 with dataLag 2 reaches effective year 2008,
   # the pair 2007-2008 ("0708"), the oldest file the provider reads. Pairs 0708..1011 carry a
-  # different header set that the provider aliases (verified HTTP 200 and column
-  # semantics 2026-10-16); start 2012 reaches them in a default run.
+  # different header set that the provider aliases.
   migration_year_range: &migration_year_range
     type: yearRange
     start: "${GOVDATA_START_YEAR:2010}"
-    minYear: 2012
+    minYear: 2010
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
-    dataLag: 4
+    dataLag: 2
+    releaseMonth: 11
     descending: true
 
   # Form 990 index is keyed by IRS receipt year; index_2025.csv is live and

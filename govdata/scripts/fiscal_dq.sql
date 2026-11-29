@@ -276,6 +276,22 @@ SELECT 'fiscal', 'county_migration_flows', 'T7_years_2008_2011',
 FROM (SELECT COUNT(DISTINCT year) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_flows', allow_moved_paths := true)
       WHERE CAST(year AS INTEGER) BETWEEN 2008 AND 2011);
 
+-- The newest posted pairs: 2023 and 2024 (pairs 2223, 2324), and county names decoded in the
+-- file's own encoding (a UTF-8 file read as ISO-8859-1 shows U+00C3 in place of accented letters).
+INSERT INTO dq_results
+SELECT 'fiscal', 'county_migration_flows', 'T7_years_2023_2024',
+  CASE WHEN n = 2 THEN 'pass' ELSE 'fail' END, n, 2,
+  'Distinct years among 2023-2024'
+FROM (SELECT COUNT(DISTINCT year) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_flows', allow_moved_paths := true)
+      WHERE CAST(year AS INTEGER) BETWEEN 2023 AND 2024);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'county_migration_flows', 'T7_county_name_encoding',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Destination county names carrying mis-decoded UTF-8'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_flows', allow_moved_paths := true)
+      WHERE POSITION(CHR(195) IN dest_county_name) > 0 OR POSITION(CHR(65533) IN dest_county_name) > 0);
+
 -- Row-level invariants of the provider's filters: both endpoints are 5-digit real-county
 -- FIPS (state < 57), origin differs from destination, at least 10 returns (the IRS listing
 -- threshold in 2008-2013, about 20 from 2014), exemptions >= returns, AGI present.

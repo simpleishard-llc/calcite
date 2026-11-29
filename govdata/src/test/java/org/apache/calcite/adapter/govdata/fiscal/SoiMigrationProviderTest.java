@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -86,8 +87,11 @@ class SoiMigrationProviderTest {
       + "\"Return_Num\",\"Exmpt_Num\",\"Aggr_AGI\"\n";
 
   private static List<Map<String, Object>> fetch(String csv) throws IOException {
-    final byte[] bytes = csv.getBytes(StandardCharsets.ISO_8859_1);
-    RawCache cache = new RawCache() {
+    return fetch(csv.getBytes(StandardCharsets.ISO_8859_1));
+  }
+
+  private static List<Map<String, Object>> fetch(final byte[] bytes) throws IOException {
+    return fetch(new RawCache() {
       @Override public InputStream openStream(String url) {
         return new ByteArrayInputStream(bytes);
       }
@@ -100,7 +104,10 @@ class SoiMigrationProviderTest {
       @Override public boolean isEnabled() {
         return true;
       }
-    };
+    });
+  }
+
+  private static List<Map<String, Object>> fetch(RawCache cache) throws IOException {
     Map<String, String> vars = new HashMap<String, String>();
     vars.put("effective_year", "2008");
     Iterator<Map<String, Object>> it = new SoiMigrationProvider().fetch(null, vars, cache);
@@ -128,6 +135,35 @@ class SoiMigrationProviderTest {
     assertEquals(58L, rows.get(0).get("num_individuals"));
     assertEquals(1267.0, (Double) rows.get(0).get("agi"), 0.0);
     assertEquals("Do\u00f1a Ana County", rows.get(1).get("dest_county_name"));
+  }
+
+  @Test void utf8FileWithByteOrderMarkIsDecoded() throws IOException {
+    // countyoutflow2324.csv starts with the UTF-8 byte order mark and encodes names in UTF-8.
+    String csv = "\uFEFFy1_statefips,y1_countyfips,y2_statefips,y2_countyfips,y2_state,"
+        + "y2_countyname,n1,n2,agi\n"
+        + "04,013,35,013,NM,Do\u00f1a Ana County,172,305,8075\n";
+    List<Map<String, Object>> rows = fetch(csv.getBytes(StandardCharsets.UTF_8));
+    assertEquals(1, rows.size());
+    assertEquals("04013", rows.get(0).get("origin_county_fips"));
+    assertEquals("Do\u00f1a Ana County", rows.get(0).get("dest_county_name"));
+  }
+
+  @Test void unpostedPairIsReportedAsNotFound() {
+    IOException e = assertThrows(IOException.class, () -> fetch(new RawCache() {
+      @Override public InputStream openStream(String url) throws IOException {
+        throw new FileNotFoundException(url);
+      }
+
+      @Override public InputStream openStream(String key, ContentSupplier onMiss)
+          throws IOException {
+        return onMiss.open();
+      }
+
+      @Override public boolean isEnabled() {
+        return true;
+      }
+    }));
+    assertTrue(e.getMessage().contains("HTTP 404"), e.getMessage());
   }
 
   @Test void identicalRepeatedCountyPairIsEmittedOnce() throws IOException {
