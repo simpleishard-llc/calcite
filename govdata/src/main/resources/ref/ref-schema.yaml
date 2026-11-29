@@ -764,7 +764,7 @@ partitionedTables:
     dimensions:
       type:
         - sec_company_tickers
-      month: ["${GOVDATA_CURRENT_MONTH:12}"]
+      refresh_month: ["${GOVDATA_CURRENT_MONTH_TOKEN}"]
 
     materialize:
       enabled: true
@@ -1685,8 +1685,8 @@ partitionedTables:
       maxYear: 2026
       distinctYears: 17
       contiguous: true
-      rowCount: 44881
-      checkedAt: "2026-11-28T20:26:12Z"
+      rowCount: 44891
+      checkedAt: "2026-11-29T20:56:41Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -2731,11 +2731,6 @@ constraints:
         targetTable: gleif_entities
         targetColumns: [lei]
         comment: GLEIF-path matches (nullable — many bridge rows have no LEI match)
-      - columns: [sec_cik]
-        targetSchema: "${SEC_SCHEMA_NAME:sec}"
-        targetTable: filings
-        targetColumns: [cik]
-        comment: EIN-path matches (nullable — most bridge rows have no EIN match)
 
   entity_person_bridge:
     primaryKey: [source_a_schema, source_a_table, source_a_key, source_b_schema, source_b_table, source_b_key]
@@ -2825,11 +2820,6 @@ constraints:
   gleif_entities:
     primaryKey: [type, lei]
     foreignKeys:
-      - columns: [registration_authority_entity_id]
-        targetSchema: "${SEC_SCHEMA_NAME:sec}"
-        targetTable: filings
-        targetColumns: [cik]
-        comment: Links GLEIF entities registered with SEC (RA000665) to SEC filings
       - columns: [headquarters_country]
         targetTable: countries
         targetColumns: [iso_alpha2]
@@ -2846,10 +2836,6 @@ constraints:
         targetTable: gleif_entities
         targetColumns: [lei]
         comment: Links CIK-LEI bridge record to full GLEIF entity record
-      - columns: [cik]
-        targetSchema: "${SEC_SCHEMA_NAME:sec}"
-        targetTable: filings
-        targetColumns: [cik]
 
   gleif_relationships:
     # registration_last_update is part of the key because the table is an append-only changelog: a

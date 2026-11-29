@@ -197,6 +197,9 @@ public class IndustryGdpTransformer implements ResponseTransformer {
     // TableID: Direct mapping
     result.put("table_id", getTextValue(record, "TableID"));
 
+    // Frequency: one request returns annual and quarterly rows, so it is a property of the row
+    result.put("frequency", getTextValue(record, "Frequency"));
+
     // Quarter: Direct mapping (may be null for annual data)
     result.put("quarter", getTextValue(record, "Quarter"));
 

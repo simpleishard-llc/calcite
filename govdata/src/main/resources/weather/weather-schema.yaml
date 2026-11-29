@@ -630,7 +630,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 58282672
-      checkedAt: "2026-11-28T20:31:11Z"
+      checkedAt: "2026-11-29T21:02:25Z"
     partitions: *standard_partitions
     comment: >
       NOAA CDO Global Summary of the Month (GSOM) data. Includes temperature
@@ -723,7 +723,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 3758208
-      checkedAt: "2026-11-28T20:31:12Z"
+      checkedAt: "2026-11-29T21:02:45Z"
     partitions: *standard_partitions
     comment: >
       NOAA CDO Global Summary of the Year (GSOY) data — annual temperature,
@@ -915,7 +915,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 131720857
-      checkedAt: "2026-11-28T20:31:17Z"
+      checkedAt: "2026-11-29T21:03:09Z"
     partitions: *standard_partitions
     comment: >
       NOAA GHCN-Daily station observations from NCEI annual bulk files
@@ -1038,7 +1038,7 @@ partitionedTables:
       distinctYears: 18
       contiguous: true
       rowCount: 2820168
-      checkedAt: "2026-11-28T20:31:18Z"
+      checkedAt: "2026-11-29T21:03:55Z"
     partitions: *drought_partitions
     comment: >
       National Drought Monitor weekly county-level drought severity from the USDM API
@@ -1160,8 +1160,8 @@ partitionedTables:
       maxYear: 2026
       distinctYears: 17
       contiguous: true
-      rowCount: 4021212
-      checkedAt: "2026-11-28T20:31:27Z"
+      rowCount: 4021438
+      checkedAt: "2026-11-29T21:04:05Z"
     partitions: *hms_partitions
     comment: >
       NOAA Hazard Mapping System (HMS) satellite smoke detection aggregated to county
@@ -1265,8 +1265,8 @@ partitionedTables:
       maxYear: 2026
       distinctYears: 17
       contiguous: true
-      rowCount: 470390
-      checkedAt: "2026-11-28T20:31:37Z"
+      rowCount: 470474
+      checkedAt: "2026-11-29T21:04:14Z"
     comment: >
       Raw NOAA HMS smoke plume polygon geometries retained for spatial re-analysis.
       One row per smoke polygon per day. Geometry stored as WKT for direct use with
@@ -1454,8 +1454,8 @@ partitionedTables:
       maxYear: 2026
       distinctYears: 17
       contiguous: true
-      rowCount: 16557079
-      checkedAt: "2026-11-28T20:31:40Z"
+      rowCount: 16565113
+      checkedAt: "2026-11-29T21:04:17Z"
     partitions: *standard_partitions
     comment: >
       Sub-daily surface observations (one row per METAR report) for the 15 US airport
@@ -1801,7 +1801,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 4419461
-      checkedAt: "2026-11-28T20:31:44Z"
+      checkedAt: "2026-11-29T21:04:20Z"
     partitions: *standard_partitions
     comment: >
       Observed high and low water events (tide extremes) from NOAA CO-OPS NWLON tide gauges,
@@ -1895,7 +1895,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 5121080
-      checkedAt: "2026-11-28T20:31:46Z"
+      checkedAt: "2026-11-29T21:04:29Z"
     partitions: *standard_partitions
     comment: >
       Predicted high and low tide times and heights from NOAA CO-OPS harmonic prediction
@@ -1997,7 +1997,7 @@ partitionedTables:
         - gistemp_global
       # cache-busters only (not partition columns): the file grows monthly, so a new calendar
       # month changes the raw-cache key and forces a fresh fetch
-      fetch_month: ["${GOVDATA_CURRENT_MONTH}"]
+      fetch_month: ["${GOVDATA_CURRENT_MONTH_TOKEN}"]
 
     columns:
       - name: year
@@ -2072,7 +2072,7 @@ partitionedTables:
       # cache-busters only (not partition columns): the file grows monthly, so a new calendar
       # month changes the raw-cache key and forces a fresh fetch
       end_year: ["${GOVDATA_CURRENT_YEAR}"]
-      fetch_month: ["${GOVDATA_CURRENT_MONTH}"]
+      fetch_month: ["${GOVDATA_CURRENT_MONTH_TOKEN}"]
 
     columns:
       - name: year
@@ -2246,7 +2246,7 @@ partitionedTables:
         - enso_oni
       # cache-buster only (not a partition column): a new calendar month changes the raw-cache
       # key and forces a fresh fetch
-      fetch_month: ["${GOVDATA_CURRENT_MONTH}"]
+      fetch_month: ["${GOVDATA_CURRENT_MONTH_TOKEN}"]
 
     columns:
       - name: year
@@ -2327,7 +2327,7 @@ partitionedTables:
         - enso_roni
       # cache-buster only (not a partition column): a new calendar month changes the raw-cache
       # key and forces a fresh fetch
-      fetch_month: ["${GOVDATA_CURRENT_MONTH}"]
+      fetch_month: ["${GOVDATA_CURRENT_MONTH_TOKEN}"]
 
     columns:
       - name: year
@@ -2403,7 +2403,7 @@ partitionedTables:
         - enso_nino_monthly
       # cache-buster only (not a partition column): a new calendar month changes the raw-cache
       # key and forces a fresh fetch
-      fetch_month: ["${GOVDATA_CURRENT_MONTH}"]
+      fetch_month: ["${GOVDATA_CURRENT_MONTH_TOKEN}"]
 
     columns:
       - name: year
@@ -2503,7 +2503,7 @@ partitionedTables:
         - enso_nino_weekly
       # cache-buster only (not a partition column): a new calendar month changes the raw-cache
       # key and forces a fresh fetch
-      fetch_month: ["${GOVDATA_CURRENT_MONTH}"]
+      fetch_month: ["${GOVDATA_CURRENT_MONTH_TOKEN}"]
 
     columns:
       - name: week_center_date
@@ -2878,8 +2878,8 @@ partitionedTables:
       maxYear: 2026
       distinctYears: 17
       contiguous: true
-      rowCount: 5297156
-      checkedAt: "2026-11-28T20:31:58Z"
+      rowCount: 5298279
+      checkedAt: "2026-11-29T21:04:43Z"
     partitions: *drought_partitions
     comment: >
       Daily SNOTEL readings per NRCS snow station from the National Water and Climate Center

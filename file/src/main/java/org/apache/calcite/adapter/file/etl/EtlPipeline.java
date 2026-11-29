@@ -352,6 +352,8 @@ public class EtlPipeline {
             System.getProperty("calcite.etl.maxConsecutiveFailures",
             System.getenv("ETL_MAX_CONSECUTIVE_FAILURES") != null
                 ? System.getenv("ETL_MAX_CONSECUTIVE_FAILURES") : "10"));
+    // The same count for the parallel batch paths, in completion order across threads.
+    final AtomicInteger parallelConsecutiveFailures = new AtomicInteger();
     List<String> errors = new ArrayList<String>();
 
     MemorySnapshot startSnap = MemorySnapshot.capture("pipeline_start");
@@ -1154,6 +1156,7 @@ public class EtlPipeline {
 
             final AtomicReference<SourceExhaustedException> partExhausted =
                 new AtomicReference<SourceExhaustedException>();
+            final AtomicReference<Exception> partUnreachable = new AtomicReference<Exception>();
             final AtomicInteger partNotAttempted = new AtomicInteger();
             ExecutorService partExecutor = Executors.newFixedThreadPool(partThreadCount);
             List<Future<Void>> partFutures = new ArrayList<Future<Void>>();
@@ -1164,7 +1167,7 @@ public class EtlPipeline {
               partFutures.add(
                   partExecutor.submit(new Callable<Void>() {
                 @Override public Void call() {
-                  if (partExhausted.get() != null) {
+                  if (partExhausted.get() != null || partUnreachable.get() != null) {
                     partNotAttempted.incrementAndGet();
                     return null;
                   }
@@ -1183,6 +1186,7 @@ public class EtlPipeline {
                         processSingleBatch(cfgFinal, variables, dsFinal, writerFinal, currentBatch, pipelineNameFinal);
                     partRows.addAndGet(batchRows);
                     partSucceeded.incrementAndGet();
+                    parallelConsecutiveFailures.set(0);
 
                     if (progressListener != null) {
                       synchronized (writeLock) {
@@ -1195,6 +1199,7 @@ public class EtlPipeline {
                     }
                   } catch (SkippedBatchException e) {
                     partSkipped.incrementAndGet();
+                    parallelConsecutiveFailures.set(0);
                     if (e instanceof CircuitOpenSkipException) {
                       partErrors.add(PartialPartitionGuard.circuitOpenError(
                           String.valueOf(currentBatch), (CircuitOpenSkipException) e, variables));
@@ -1216,6 +1221,12 @@ public class EtlPipeline {
                         String.format("Batch %d (partition %d/%d) failed: %s (fetch=%s)", currentBatch, piFinal + 1, partCountFinal, e.getMessage(), variables);
                     LOGGER.error(errorMsg, e);
                     partErrors.add(errorMsg);
+                    if (reachesFailureLimit(parallelConsecutiveFailures, e, maxConsecutiveFailures)
+                        && partUnreachable.compareAndSet(null, e)) {
+                      LOGGER.error("Aborting table '{}': {} consecutive failures — "
+                          + "data source appears unreachable (last error: {})",
+                          pipelineNameFinal, maxConsecutiveFailures, e.getMessage());
+                    }
                     if (progressListener != null) {
                       synchronized (writeLock) {
                         progressListener.onBatchComplete(currentBatch, neededCountFinal, 0, e);
@@ -1284,6 +1295,10 @@ public class EtlPipeline {
             partExecutor.shutdown();
             if (partExhausted.get() != null) {
               throw exhaustedFailure(pipelineName, partExhausted.get(), partNotAttempted.get());
+            }
+            if (partUnreachable.get() != null) {
+              throw unreachableFailure(maxConsecutiveFailures, partUnreachable.get(),
+                  partNotAttempted.get());
             }
 
             totalRows += partRows.get();
@@ -1463,6 +1478,7 @@ public class EtlPipeline {
 
           final AtomicReference<SourceExhaustedException> unitExhausted =
               new AtomicReference<SourceExhaustedException>();
+          final AtomicReference<Exception> unitUnreachable = new AtomicReference<Exception>();
           final AtomicInteger unitNotAttempted = new AtomicInteger();
 
           ExecutorService executor = Executors.newFixedThreadPool(threadCount);
@@ -1474,7 +1490,7 @@ public class EtlPipeline {
             futures.add(
                 executor.submit(new Callable<Void>() {
               @Override public Void call() {
-                if (unitExhausted.get() != null) {
+                if (unitExhausted.get() != null || unitUnreachable.get() != null) {
                   unitNotAttempted.incrementAndGet();
                   return null;
                 }
@@ -1493,6 +1509,7 @@ public class EtlPipeline {
                           currentBatch, pipelineNameFinal);
                   parallelTotalRows.addAndGet(batchRows);
                   parallelSucceeded.incrementAndGet();
+                  parallelConsecutiveFailures.set(0);
 
                   if (progressListener != null) {
                     synchronized (writeLock) {
@@ -1505,6 +1522,7 @@ public class EtlPipeline {
                   }
                 } catch (SkippedBatchException e) {
                   parallelSkipped.incrementAndGet();
+                  parallelConsecutiveFailures.set(0);
                   if (e instanceof CircuitOpenSkipException) {
                     parallelErrors.add(PartialPartitionGuard.circuitOpenError(
                         String.valueOf(currentBatch), (CircuitOpenSkipException) e,
@@ -1528,6 +1546,12 @@ public class EtlPipeline {
                       String.format("Batch %d/%d failed: %s (fetch=%s)", currentBatch, unitCountFinal, e.getMessage(), unit.getFetchVariables());
                   LOGGER.error(errorMsg, e);
                   parallelErrors.add(errorMsg);
+                  if (reachesFailureLimit(parallelConsecutiveFailures, e, maxConsecutiveFailures)
+                      && unitUnreachable.compareAndSet(null, e)) {
+                    LOGGER.error("Aborting table '{}': {} consecutive failures — "
+                        + "data source appears unreachable (last error: {})",
+                        pipelineNameFinal, maxConsecutiveFailures, e.getMessage());
+                  }
                   if (progressListener != null) {
                     synchronized (writeLock) {
                       progressListener.onBatchComplete(currentBatch, unitCountFinal, 0, e);
@@ -1622,6 +1646,10 @@ public class EtlPipeline {
           executor.shutdown();
           if (unitExhausted.get() != null) {
             throw exhaustedFailure(pipelineName, unitExhausted.get(), unitNotAttempted.get());
+          }
+          if (unitUnreachable.get() != null) {
+            throw unreachableFailure(maxConsecutiveFailures, unitUnreachable.get(),
+                unitNotAttempted.get());
           }
 
           totalRows += parallelTotalRows.get();
@@ -3004,6 +3032,26 @@ public class EtlPipeline {
       int notAttempted) {
     return new IOException("Table '" + table + "' stopped on its first source refusal: "
         + cause.getMessage() + "; " + notAttempted + " batches not attempted", cause);
+  }
+
+  /**
+   * Counts a failed parallel batch and tells whether the run of failures has reached
+   * {@code limit}. An HTTP 404 is an answer from the source about one unit, so it restarts the
+   * count instead.
+   */
+  private static boolean reachesFailureLimit(AtomicInteger consecutive, Exception error,
+      int limit) {
+    if (error.getMessage() != null && error.getMessage().contains("HTTP 404")) {
+      consecutive.set(0);
+      return false;
+    }
+    return consecutive.incrementAndGet() >= limit;
+  }
+
+  private static IOException unreachableFailure(int failures, Exception lastError,
+      int notAttempted) {
+    return new IOException("Aborting after " + failures + " consecutive failures; "
+        + notAttempted + " batches not attempted", lastError);
   }
 
   /**

@@ -30,9 +30,9 @@ import java.net.HttpURLConnection;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Enumeration;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -48,9 +48,11 @@ import java.util.zip.ZipFile;
  * locates the CSV entry, and streams rows lazily one at a time. Memory usage is
  * O(one CSV row), regardless of ZIP size.
  *
- * <p>Column names are NCES-coded (e.g. F1B01); this class maps them to canonical
- * schema names per form_type (F1A/F2/F3). Injected columns: {@code year},
- * {@code form_type}, {@code is_provisional}.
+ * <p>Column names are NCES-coded (e.g. F1B01); each canonical schema column is one NCES
+ * variable or a sum of variables, defined per form_type (F1A/F2/F3) from the NCES data
+ * dictionary of that form. A column the form does not report is null. Imputation flags
+ * (X-prefixed) are not read. Injected columns: {@code year}, {@code form_type},
+ * {@code is_provisional}.
  */
 public class IpedsFinancialsResponseTransformer implements StreamingResponseTransformer {
 
@@ -62,106 +64,164 @@ public class IpedsFinancialsResponseTransformer implements StreamingResponseTran
 
   private static final int PROVISIONAL_YEAR_THRESHOLD = 2023;
 
-  private static final Map<String, String> F1A_MAP;
-  private static final Map<String, String> F2_MAP;
-  private static final Map<String, String> F3_MAP;
+  /** Total-expenses column that identifies the F3 layout published through FY2012-13. */
+  private static final String F3_LEGACY_MARKER = "F3E07";
 
-  static {
-    Map<String, String> f1a = new HashMap<String, String>();
-    f1a.put("UNITID",   "unitid");
-    f1a.put("F1B02",    "rev_tuition_fees_gross");
-    f1a.put("F1B01",    "rev_tuition_fees_net");
-    f1a.put("F1B06",    "rev_appropriations_fed");
-    f1a.put("F1B07",    "rev_appropriations_state");
-    f1a.put("F1B04",    "rev_grants_contracts_federal");
-    f1a.put("F1B05",    "rev_grants_contracts_state");
-    f1a.put("F1B08",    "rev_gifts_grants_contracts");
-    f1a.put("F1B09",    "rev_investment_return");
-    f1a.put("F1B11",    "rev_auxiliary_enterprises_net");
-    f1a.put("F1D01",    "rev_operating");
-    f1a.put("F1D02",    "rev_nonoperating");
-    f1a.put("F1D04",    "rev_total_current");
-    f1a.put("F1E05",    "sch_pell_grant");
-    f1a.put("F1E06",    "sch_grants_institutional");
-    f1a.put("F1E01",    "sch_total_student_aid");
-    f1a.put("F1E02",    "sch_allowances_tuition_fees");
-    f1a.put("F1C011",   "exp_instruc_total");
-    f1a.put("F1C021",   "exp_research_total");
-    f1a.put("F1C031",   "exp_pub_serv_total");
-    f1a.put("F1C041",   "exp_acad_supp_total");
-    f1a.put("F1C051",   "exp_student_serv_total");
-    f1a.put("F1C061",   "exp_inst_supp_total");
-    f1a.put("F1C091",   "exp_aux_ent_total");
-    f1a.put("F1C101",   "exp_net_grant_aid_total");
-    f1a.put("F1C141",   "exp_total_current");
-    f1a.put("F1C192",   "exp_total_salaries");
-    f1a.put("F1H01",    "endowment_beg");
-    f1a.put("F1H02",    "endowment_end");
-    f1a.put("F1A01",    "assets");
-    f1a.put("F1A02",    "liabilities");
-    f1a.put("F1A19",    "net_position_end");
-    f1a.put("F1A06",    "longterm_debt");
-    F1A_MAP = Collections.unmodifiableMap(f1a);
+  private static final List<Column> F1A_COLUMNS = columns(
+      "rev_tuition_fees_gross", "F1B01+F1E08",
+      "rev_tuition_fees_net", "F1B01",
+      "rev_appropriations_fed", "F1B10",
+      "rev_appropriations_state", "F1B11",
+      "rev_grants_contracts_federal", "F1B02+F1B13",
+      "rev_grants_contracts_state", "F1B03+F1B14",
+      "rev_fed_approps_grants", "F1B10+F1B02+F1B13",
+      "rev_state_local_approps_grants", "F1B11+F1B12+F1B03+F1B04A+F1B14+F1B15",
+      "rev_gifts_grants_contracts", "F1B04B+F1B16",
+      "rev_investment_return", "F1B17",
+      "rev_auxiliary_enterprises_net", "F1B05",
+      "rev_operating", "F1B09",
+      "rev_nonoperating", "F1B19",
+      "rev_total_current", "F1B25",
+      "sch_pell_grant", "F1E01",
+      "sch_grants_institutional", "F1E05+F1E06",
+      "sch_total_student_aid", "F1E07",
+      "sch_allowances_tuition_fees", "F1E08",
+      "exp_instruc_total", "F1C011",
+      "exp_research_total", "F1C021",
+      "exp_pub_serv_total", "F1C031",
+      "exp_acad_supp_total", "F1C051",
+      "exp_student_serv_total", "F1C061",
+      "exp_inst_supp_total", "F1C071",
+      "exp_aux_ent_total", "F1C111",
+      "exp_net_grant_aid_total", "F1C101",
+      "exp_total_current", "F1C191",
+      "exp_total_salaries", "F1C192",
+      "endowment_beg", "F1H01",
+      "endowment_end", "F1H02",
+      "assets", "F1A06",
+      "liabilities", "F1A13",
+      "net_position_end", "F1D06",
+      "longterm_debt", "F1A10");
 
-    Map<String, String> f2 = new HashMap<String, String>();
-    f2.put("UNITID",    "unitid");
-    f2.put("F2B02",     "rev_tuition_fees_gross");
-    f2.put("F2B01",     "rev_tuition_fees_net");
-    f2.put("F2B04",     "rev_fed_approps_grants");
-    f2.put("F2B05",     "rev_state_local_approps_grants");
-    f2.put("F2B03",     "rev_gifts_grants_contracts");
-    f2.put("F2B06",     "rev_investment_return");
-    f2.put("F2B07",     "rev_auxiliary_enterprises_net");
-    f2.put("F2D01",     "rev_operating");
-    f2.put("F2D02",     "rev_nonoperating");
-    f2.put("F2D04",     "rev_total_current");
-    f2.put("F2E05",     "sch_pell_grant");
-    f2.put("F2E01",     "sch_total_student_aid");
-    f2.put("F2E02",     "sch_allowances_tuition_fees");
-    f2.put("F2C01",     "exp_instruc_total");
-    f2.put("F2C02",     "exp_research_total");
-    f2.put("F2C03",     "exp_pub_serv_total");
-    f2.put("F2C04",     "exp_acad_supp_total");
-    f2.put("F2C05",     "exp_student_serv_total");
-    f2.put("F2C06",     "exp_inst_supp_total");
-    f2.put("F2C08",     "exp_aux_ent_total");
-    f2.put("F2C09",     "exp_net_grant_aid_total");
-    f2.put("F2C19",     "exp_total_current");
-    f2.put("F2E132",    "exp_total_salaries");
-    f2.put("F2H01",     "endowment_beg");
-    f2.put("F2H02",     "endowment_end");
-    f2.put("F2A01",     "assets");
-    f2.put("F2A02",     "liabilities");
-    f2.put("F2A19",     "net_position_end");
-    f2.put("F2A06",     "longterm_debt");
-    F2_MAP = Collections.unmodifiableMap(f2);
+  private static final List<Column> F2_COLUMNS = columns(
+      "rev_tuition_fees_gross", "F2D01+F2C08",
+      "rev_tuition_fees_net", "F2D01",
+      "rev_appropriations_fed", "F2D02",
+      "rev_appropriations_state", "F2D03",
+      "rev_grants_contracts_federal", "F2D05",
+      "rev_grants_contracts_state", "F2D06",
+      "rev_fed_approps_grants", "F2D02+F2D05",
+      "rev_state_local_approps_grants", "F2D03+F2D04+F2D06+F2D07",
+      "rev_gifts_grants_contracts", "F2D08",
+      "rev_investment_return", "F2D10",
+      "rev_auxiliary_enterprises_net", "F2D12",
+      "rev_total_current", "F2D16",
+      "sch_pell_grant", "F2C01",
+      "sch_grants_institutional", "F2C05+F2C06",
+      "sch_total_student_aid", "F2C07",
+      "sch_allowances_tuition_fees", "F2C08",
+      "exp_instruc_total", "F2E011",
+      "exp_research_total", "F2E021",
+      "exp_pub_serv_total", "F2E031",
+      "exp_acad_supp_total", "F2E041",
+      "exp_student_serv_total", "F2E051",
+      "exp_inst_supp_total", "F2E061",
+      "exp_aux_ent_total", "F2E071",
+      "exp_net_grant_aid_total", "F2E081",
+      "exp_total_current", "F2E131",
+      "exp_total_salaries", "F2E132",
+      "endowment_beg", "F2H01",
+      "endowment_end", "F2H02",
+      "assets", "F2A02",
+      "liabilities", "F2A03",
+      "net_position_end", "F2A06");
 
-    Map<String, String> f3 = new HashMap<String, String>();
-    f3.put("UNITID",    "unitid");
-    f3.put("F3B01",     "rev_tuition_fees_net");
-    f3.put("F3B04",     "rev_fed_approps_grants");
-    f3.put("F3B05",     "rev_state_local_approps_grants");
-    f3.put("F3B03",     "rev_gifts_grants_contracts");
-    f3.put("F3B06",     "rev_investment_return");
-    f3.put("F3B07",     "rev_auxiliary_enterprises_net");
-    f3.put("F3D01",     "rev_total_current");
-    f3.put("F3E01",     "sch_total_student_aid");
-    f3.put("F3C01",     "exp_instruc_total");
-    f3.put("F3C02",     "exp_research_total");
-    f3.put("F3C03",     "exp_pub_serv_total");
-    f3.put("F3C04",     "exp_acad_supp_total");
-    f3.put("F3C05",     "exp_student_serv_total");
-    f3.put("F3C06",     "exp_inst_supp_total");
-    f3.put("F3C08",     "exp_aux_ent_total");
-    f3.put("F3C09",     "exp_net_grant_aid_total");
-    f3.put("F3C19",     "exp_total_current");
-    f3.put("F3E072",    "exp_total_salaries");
-    f3.put("F3G01",     "endowment_beg");
-    f3.put("F3G02",     "endowment_end");
-    f3.put("F3A01",     "assets");
-    f3.put("F3A02",     "liabilities");
-    f3.put("F3A06",     "longterm_debt");
-    F3_MAP = Collections.unmodifiableMap(f3);
+  private static final List<Column> F3_COLUMNS = columns(
+      "rev_tuition_fees_gross", "F3D01+F3C06",
+      "rev_tuition_fees_net", "F3D01",
+      "rev_fed_approps_grants", "F3D02",
+      "rev_state_local_approps_grants", "F3D03",
+      "rev_gifts_grants_contracts", "F3D04",
+      "rev_investment_return", "F3D05",
+      "rev_auxiliary_enterprises_net", "F3D07",
+      "rev_total_current", "F3D09",
+      "sch_pell_grant", "F3C01",
+      "sch_grants_institutional", "F3C04",
+      "sch_total_student_aid", "F3C05",
+      "sch_allowances_tuition_fees", "F3C06",
+      "assets", "F3A01",
+      "liabilities", "F3A02",
+      "net_position_end", "F3A03",
+      "rev_appropriations_fed", "F3D02A",
+      "rev_appropriations_state", "F3D03A",
+      "rev_grants_contracts_federal", "F3D02B",
+      "rev_grants_contracts_state", "F3D03B",
+      "exp_instruc_total", "F3E011",
+      "exp_research_total", "F3E02A1",
+      "exp_pub_serv_total", "F3E02B1",
+      "exp_acad_supp_total", "F3E03A1",
+      "exp_student_serv_total", "F3E03B1",
+      "exp_inst_supp_total", "F3E03C1",
+      "exp_aux_ent_total", "F3E041",
+      "exp_net_grant_aid_total", "F3E051",
+      "exp_total_current", "F3E071",
+      "exp_total_salaries", "F3E072");
+
+  /**
+   * F3 through FY2012-13: research, public service, academic support, student services,
+   * institutional support, salaries and the federal/state appropriation-versus-grant split are
+   * not reported separately, so those columns are null.
+   */
+  private static final List<Column> F3_LEGACY_COLUMNS = columns(
+      "rev_tuition_fees_gross", "F3D01+F3C06",
+      "rev_tuition_fees_net", "F3D01",
+      "rev_fed_approps_grants", "F3D02",
+      "rev_state_local_approps_grants", "F3D03",
+      "rev_gifts_grants_contracts", "F3D04",
+      "rev_investment_return", "F3D05",
+      "rev_auxiliary_enterprises_net", "F3D07",
+      "rev_total_current", "F3D09",
+      "sch_pell_grant", "F3C01",
+      "sch_grants_institutional", "F3C04",
+      "sch_total_student_aid", "F3C05",
+      "sch_allowances_tuition_fees", "F3C06",
+      "assets", "F3A01",
+      "liabilities", "F3A02",
+      "net_position_end", "F3A03",
+      "exp_instruc_total", "F3E01",
+      "exp_aux_ent_total", "F3E04",
+      "exp_net_grant_aid_total", "F3E05",
+      "exp_total_current", "F3E07");
+
+  private static List<Column> columns(String... namesAndCodes) {
+    List<Column> result = new ArrayList<Column>();
+    for (int i = 0; i < namesAndCodes.length; i += 2) {
+      result.add(new Column(namesAndCodes[i], namesAndCodes[i + 1].split("\\+")));
+    }
+    return Collections.unmodifiableList(result);
+  }
+
+  /** A canonical schema column and the NCES variables whose sum is its value. */
+  static final class Column {
+    final String name;
+    private final String[] codes;
+
+    Column(String name, String[] codes) {
+      this.name = name;
+      this.codes = codes;
+    }
+
+    private int[] positions(List<String> header) {
+      int[] positions = new int[codes.length];
+      for (int i = 0; i < codes.length; i++) {
+        positions[i] = header.indexOf(codes[i]);
+        if (positions[i] < 0) {
+          throw new IllegalStateException("IPEDS Finance file has no column " + codes[i]
+              + " (needed for " + name + ")");
+        }
+      }
+      return positions;
+    }
   }
 
   @Override public Iterator<Map<String, Object>> fetchAndTransform(RequestContext context)
@@ -174,7 +234,6 @@ public class IpedsFinancialsResponseTransformer implements StreamingResponseTran
     if (yearStr == null || yearStr.isEmpty()) {
       yearStr = context.getDimensionValues().get("year");
     }
-    Map<String, String> columnMap = columnMapFor(formType);
     int isProvisional = isProvisional(yearStr) ? 1 : 0;
 
     File tempZip = downloadToTemp(context.getUrl());
@@ -189,7 +248,7 @@ public class IpedsFinancialsResponseTransformer implements StreamingResponseTran
     BufferedReader reader = new BufferedReader(
         new InputStreamReader(zf.getInputStream(zf.getEntry(entry.getName())),
             StandardCharsets.UTF_8));
-    return new LazyFinancialsIterator(reader, zf, tempZip, columnMap,
+    return new LazyFinancialsIterator(reader, zf, tempZip,
         formType, yearStr, isProvisional);
   }
 
@@ -213,16 +272,48 @@ public class IpedsFinancialsResponseTransformer implements StreamingResponseTran
     return preferred != null ? preferred : fallback;
   }
 
-  private static Map<String, String> columnMapFor(String formType) {
+  static List<Column> columnsFor(String formType, List<String> header) {
     if ("F1A".equalsIgnoreCase(formType)) {
-      return F1A_MAP;
+      return F1A_COLUMNS;
     } else if ("F2".equalsIgnoreCase(formType)) {
-      return F2_MAP;
+      return F2_COLUMNS;
     } else if ("F3".equalsIgnoreCase(formType)) {
-      return F3_MAP;
+      return header.contains(F3_LEGACY_MARKER) ? F3_LEGACY_COLUMNS : F3_COLUMNS;
     }
-    LOGGER.warn("IpedsFinancials: unknown form_type '{}', returning empty map", formType);
-    return Collections.emptyMap();
+    throw new IllegalArgumentException("Unknown IPEDS Finance form_type: " + formType);
+  }
+
+  /**
+   * Binds each column to its positions in {@code header} (upper-case NCES variable names),
+   * failing when the file lacks a variable the form requires.
+   */
+  static Map<Column, int[]> bind(String formType, List<String> header) {
+    Map<Column, int[]> bound = new LinkedHashMap<Column, int[]>();
+    for (Column column : columnsFor(formType, header)) {
+      bound.put(column, column.positions(header));
+    }
+    return bound;
+  }
+
+  /** Sum of the column's variables; null when any of them is not reported. */
+  static Double value(int[] positions, String[] values) {
+    double sum = 0;
+    for (int position : positions) {
+      if (position >= values.length) {
+        return null;
+      }
+      String raw = values[position].trim();
+      if (raw.isEmpty()) {
+        return null;
+      }
+      try {
+        sum += Double.parseDouble(raw);
+      // fallback-guard: allow NCES marks a not-reported cell with a non-numeric token; the column is nullable and null is its value
+      } catch (NumberFormatException e) {
+        return null;
+      }
+    }
+    return sum;
   }
 
   private static boolean isProvisional(String yearStr) {
@@ -268,28 +359,26 @@ public class IpedsFinancialsResponseTransformer implements StreamingResponseTran
     private final BufferedReader reader;
     private final ZipFile zipFile;
     private final File tempZip;
-    private final Map<String, String> columnMap;
     private final String formType;
     private final String yearStr;
     private final int isProvisional;
-    private final String[] header;
+    private Map<Column, int[]> columns;
+    private int unitidPosition;
     private Map<String, Object> next;
     private boolean closed;
 
     LazyFinancialsIterator(BufferedReader reader, ZipFile zipFile, File tempZip,
-        Map<String, String> columnMap, String formType, String yearStr, int isProvisional)
+        String formType, String yearStr, int isProvisional)
         throws IOException {
       this.reader = reader;
       this.zipFile = zipFile;
       this.tempZip = tempZip;
-      this.columnMap = columnMap;
       this.formType = formType;
       this.yearStr = yearStr;
       this.isProvisional = isProvisional;
 
       String headerLine = CsvRecordReader.readRecord(reader);
       if (headerLine == null) {
-        this.header = new String[0];
         close();
       } else {
         if (!headerLine.isEmpty() && headerLine.charAt(0) == '﻿') {
@@ -299,7 +388,12 @@ public class IpedsFinancialsResponseTransformer implements StreamingResponseTran
         for (int i = 0; i < raw.length; i++) {
           raw[i] = raw[i].trim().toUpperCase();
         }
-        this.header = raw;
+        List<String> header = Arrays.asList(raw);
+        this.unitidPosition = header.indexOf("UNITID");
+        if (unitidPosition < 0) {
+          throw new IllegalStateException("IPEDS Finance file has no UNITID column");
+        }
+        this.columns = bind(formType, header);
         advance();
       }
     }
@@ -323,19 +417,18 @@ public class IpedsFinancialsResponseTransformer implements StreamingResponseTran
         if (yearStr != null) {
           try { row.put("year", Integer.parseInt(yearStr)); } catch (NumberFormatException e) { /**/ }
         }
-        for (int c = 0; c < header.length && c < values.length; c++) {
-          String col = header[c];
-          if (col.startsWith("X")) continue;
-          String canonical = columnMap.get(col);
-          if (canonical == null) continue;
-          String raw = values[c].trim();
-          if (raw.isEmpty()) {
-            row.put(canonical, null);
-          } else if ("unitid".equals(canonical)) {
-            try { row.put(canonical, Integer.parseInt(raw)); } catch (NumberFormatException e) { row.put(canonical, null); }
-          } else {
-            try { row.put(canonical, Double.parseDouble(raw)); } catch (NumberFormatException e) { row.put(canonical, null); }
+        Integer unitid = null;
+        if (unitidPosition < values.length) {
+          try {
+            unitid = Integer.parseInt(values[unitidPosition].trim());
+          // fallback-guard: allow a record without a numeric UNITID is not an institution row and is skipped below
+          } catch (NumberFormatException e) {
+            unitid = null;
           }
+        }
+        row.put("unitid", unitid);
+        for (Map.Entry<Column, int[]> column : columns.entrySet()) {
+          row.put(column.getKey().name, value(column.getValue(), values));
         }
         if (row.get("unitid") != null) {
           next = row;

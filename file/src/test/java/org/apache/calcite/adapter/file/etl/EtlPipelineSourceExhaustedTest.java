@@ -20,6 +20,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.SocketTimeoutException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -33,13 +34,15 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * A source that refuses every further call ({@link SourceExhaustedException}, e.g. a spent daily
  * quota) stops the table at the first refusal on every batch path, instead of failing each
- * remaining batch. A generic batch failure keeps the sequential consecutive-failure abort.
+ * remaining batch. Generic batch failures stop the table at the consecutive-failure limit on the
+ * sequential, parallel and partitioned parallel paths; a success in between restarts the count.
  */
 @Tag("unit")
 class EtlPipelineSourceExhaustedTest {
@@ -91,6 +94,18 @@ class EtlPipelineSourceExhaustedTest {
   }
 
   private EtlPipelineConfig config(int parallel) {
+    return config(parallel, false);
+  }
+
+  /** Four values per year, so each partition holds fewer batches than the failure limit. */
+  public static final class FourItemResolver implements DimensionResolver {
+    @Override public List<String> resolve(String dimensionName, DimensionConfig config,
+        Map<String, String> context, StorageProvider storageProvider) {
+      return Arrays.asList("a", "b", "c", "d");
+    }
+  }
+
+  private EtlPipelineConfig config(int parallel, boolean partitioned) {
     File warehouseDir = new File(tempDir, "warehouse" + parallel);
     warehouseDir.mkdirs();
     Map<String, DimensionConfig> dims = new LinkedHashMap<String, DimensionConfig>();
@@ -100,6 +115,12 @@ class EtlPipelineSourceExhaustedTest {
         .start(2000)
         .end(2000 + BATCHES - 1)
         .build());
+    if (partitioned) {
+      dims.put("item", DimensionConfig.builder()
+          .name("item")
+          .type(DimensionType.CUSTOM)
+          .build());
+    }
     List<ColumnConfig> columns = Arrays.asList(
         ColumnConfig.builder().name("id").type("INTEGER").build(),
         ColumnConfig.builder().name("year").type("INTEGER").build());
@@ -108,6 +129,10 @@ class EtlPipelineSourceExhaustedTest {
         .source(HttpSourceConfig.builder()
             .url("https://example.invalid/api").parallel(parallel).build())
         .dimensions(dims)
+        .hooks(partitioned
+            ? HooksConfig.builder()
+                .dimensionResolverClass(FourItemResolver.class.getName()).build()
+            : null)
         .materialize(MaterializeConfig.builder()
             .enabled(true)
             .format(MaterializeConfig.Format.ICEBERG)
@@ -145,10 +170,27 @@ class EtlPipelineSourceExhaustedTest {
   }
 
   private EtlResult run(int parallel, DataProvider provider) throws IOException {
+    return run(config(parallel), parallel, provider);
+  }
+
+  private EtlResult run(EtlPipelineConfig config, int parallel, DataProvider provider)
+      throws IOException {
     File warehouseDir = new File(tempDir, "warehouse" + parallel);
     StorageProvider sp = new LocalFileStorageProvider();
-    return new EtlPipeline(config(parallel), sp, warehouseDir.getAbsolutePath(), null,
+    return new EtlPipeline(config, sp, warehouseDir.getAbsolutePath(), null,
         new InertTracker(), provider, null).execute();
+  }
+
+  private static void assertAbortedAsUnreachable(EtlResult result, AtomicInteger calls,
+      int threads) {
+    assertTrue(result.isFailed(), "the table must fail, not report a clean run");
+    String message = result.getFailureMessage();
+    assertNotNull(message);
+    assertTrue(message.contains("Aborting after 10 consecutive failures"), message);
+    assertTrue(message.contains("batches not attempted"), message);
+    assertTrue(calls.get() <= 10 + threads - 1,
+        "no batch may be issued after the limit beyond those already in flight; calls="
+            + calls.get() + " of " + BATCHES);
   }
 
   private static void assertStoppedOnFirstRefusal(EtlResult result, AtomicInteger calls,
@@ -188,5 +230,50 @@ class EtlPipelineSourceExhaustedTest {
     assertTrue(result.getFailureMessage().contains("Aborting after 10 consecutive failures"),
         result.getFailureMessage());
     assertEquals(OK_CALLS + 10, calls.get());
+  }
+
+  @Test void parallelGenericFailuresAbortAfterConsecutiveLimit() throws IOException {
+    AtomicInteger calls = new AtomicInteger();
+    EtlResult result = run(4, failingAfter(0, calls,
+        new SocketTimeoutException("Timed out waiting for response headers")));
+    assertAbortedAsUnreachable(result, calls, 4);
+  }
+
+  @Test void partitionedParallelGenericFailuresAbortAcrossPartitions() throws IOException {
+    AtomicInteger calls = new AtomicInteger();
+    EtlResult result = run(config(4, true), 4, failingAfter(0, calls,
+        new SocketTimeoutException("Timed out waiting for response headers")));
+    assertAbortedAsUnreachable(result, calls, 4);
+  }
+
+  @Test void parallelSuccessesRestartTheConsecutiveCount() throws IOException {
+    final AtomicInteger calls = new AtomicInteger();
+    // Every fifth fetch answers: 80% of batches fail but no run of failures reaches the limit,
+    // even with the other threads' results interleaved.
+    DataProvider intermittent = new DataProvider() {
+      @Override public synchronized Iterator<Map<String, Object>> fetch(
+          EtlPipelineConfig config, Map<String, String> variables) throws IOException {
+        if (calls.incrementAndGet() % 5 != 0) {
+          throw new SocketTimeoutException("Timed out waiting for response headers");
+        }
+        Map<String, Object> row = new HashMap<String, Object>();
+        row.put("id", 1);
+        row.put("year", Integer.parseInt(variables.get("year")));
+        return Collections.singletonList(row).iterator();
+      }
+    };
+    EtlResult result = run(2, intermittent);
+    String message = String.valueOf(result.getFailureMessage());
+    assertFalse(message.contains("consecutive failures"), message);
+    // The year range stops at the current year, so there are at least the years 2000-2026.
+    assertTrue(calls.get() >= 27, "every batch is attempted; calls=" + calls.get());
+  }
+
+  @Test void parallelNotFoundAnswersDoNotAbort() throws IOException {
+    AtomicInteger calls = new AtomicInteger();
+    EtlResult result = run(4, failingAfter(0, calls, new IOException("HTTP 404: no such unit")));
+    assertFalse(String.valueOf(result.getFailureMessage()).contains("consecutive failures"),
+        result.getFailureMessage());
+    assertTrue(calls.get() >= 27, "every batch is attempted; calls=" + calls.get());
   }
 }

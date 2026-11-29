@@ -68,6 +68,39 @@ SELECT 'fiscal', 'soi_income_by_zip', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL zip_code rows'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/soi_income_by_zip', allow_moved_paths := true) WHERE zip_code IS NULL);
 
+-- Annual coverage from tax year 2011, the key and core fields in every year, and the
+-- residential energy credit in the column set each year's file carries.
+INSERT INTO dq_results
+SELECT 'fiscal', 'soi_income_by_zip', 'T6_pk_dupes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Duplicate (year, state_fips, zip_code, agi_bracket) rows'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/soi_income_by_zip', allow_moved_paths := true)
+      GROUP BY year, state_fips, zip_code, agi_bracket HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'soi_income_by_zip', 'T7_years_2011_2023',
+  CASE WHEN n = 13 THEN 'pass' ELSE 'fail' END, n, 13,
+  'Distinct years among 2011-2023'
+FROM (SELECT COUNT(DISTINCT year) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/soi_income_by_zip', allow_moved_paths := true)
+      WHERE CAST(year AS INTEGER) BETWEEN 2011 AND 2023);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'soi_income_by_zip', 'T7_core_fields_by_year',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Years where num_returns, adjusted_gross_income or num_individuals is entirely null'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/soi_income_by_zip', allow_moved_paths := true)
+      GROUP BY year HAVING COUNT(num_returns) = 0 OR COUNT(adjusted_gross_income) = 0 OR COUNT(num_individuals) = 0));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'soi_income_by_zip', 'T7_energy_credit_columns',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Years whose populated energy credit columns do not match the published file'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/soi_income_by_zip', allow_moved_paths := true)
+      GROUP BY year HAVING
+        CASE WHEN CAST(year AS INTEGER) <= 2022
+          THEN COUNT(a07260) = 0 OR COUNT(a07262) > 0 OR COUNT(a07265) > 0
+          ELSE COUNT(a07260) > 0 OR COUNT(a07262) = 0 OR COUNT(a07265) = 0 END));
+
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: soi_income_by_county (IRS SOI; partition cols: type, year)
 -- ─────────────────────────────────────────────────────────────
@@ -105,6 +138,39 @@ INSERT INTO dq_results
 SELECT 'fiscal', 'soi_income_by_county', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL county_fips rows'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/soi_income_by_county', allow_moved_paths := true) WHERE county_fips IS NULL);
+
+-- Annual coverage from tax year 2011, the key and core fields in every year, and the
+-- residential energy credit in the column set each year's file carries.
+INSERT INTO dq_results
+SELECT 'fiscal', 'soi_income_by_county', 'T6_pk_dupes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Duplicate (year, county_fips, agi_bracket) rows'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/soi_income_by_county', allow_moved_paths := true)
+      GROUP BY year, county_fips, agi_bracket HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'soi_income_by_county', 'T7_years_2011_2023',
+  CASE WHEN n = 13 THEN 'pass' ELSE 'fail' END, n, 13,
+  'Distinct years among 2011-2023'
+FROM (SELECT COUNT(DISTINCT year) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/soi_income_by_county', allow_moved_paths := true)
+      WHERE CAST(year AS INTEGER) BETWEEN 2011 AND 2023);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'soi_income_by_county', 'T7_core_fields_by_year',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Years where num_returns, adjusted_gross_income or num_individuals is entirely null'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/soi_income_by_county', allow_moved_paths := true)
+      GROUP BY year HAVING COUNT(num_returns) = 0 OR COUNT(adjusted_gross_income) = 0 OR COUNT(num_individuals) = 0));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'soi_income_by_county', 'T7_energy_credit_columns',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Years whose populated energy credit columns do not match the published file'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/soi_income_by_county', allow_moved_paths := true)
+      GROUP BY year HAVING
+        CASE WHEN CAST(year AS INTEGER) <= 2022
+          THEN COUNT(a07260) = 0 OR COUNT(a07262) > 0 OR COUNT(a07265) > 0
+          ELSE COUNT(a07260) > 0 OR COUNT(a07262) = 0 OR COUNT(a07265) = 0 END));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: irs_gross_collections_by_state_year (IRS SOI Table 1-5; new 13 Sep 2026)
@@ -275,6 +341,22 @@ SELECT 'fiscal', 'county_migration_flows', 'T7_years_2008_2011',
   'Distinct years among 2008-2011 (pairs 0708..1011, legacy header set)'
 FROM (SELECT COUNT(DISTINCT year) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_flows', allow_moved_paths := true)
       WHERE CAST(year AS INTEGER) BETWEEN 2008 AND 2011);
+
+-- The newest posted pairs: 2023 and 2024 (pairs 2223, 2324), and county names decoded in the
+-- file's own encoding (a UTF-8 file read as ISO-8859-1 shows U+00C3 in place of accented letters).
+INSERT INTO dq_results
+SELECT 'fiscal', 'county_migration_flows', 'T7_years_2023_2024',
+  CASE WHEN n = 2 THEN 'pass' ELSE 'fail' END, n, 2,
+  'Distinct years among 2023-2024'
+FROM (SELECT COUNT(DISTINCT year) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_flows', allow_moved_paths := true)
+      WHERE CAST(year AS INTEGER) BETWEEN 2023 AND 2024);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'county_migration_flows', 'T7_county_name_encoding',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Destination county names carrying mis-decoded UTF-8'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_flows', allow_moved_paths := true)
+      WHERE POSITION(CHR(195) IN dest_county_name) > 0 OR POSITION(CHR(65533) IN dest_county_name) > 0);
 
 -- Row-level invariants of the provider's filters: both endpoints are 5-digit real-county
 -- FIPS (state < 57), origin differs from destination, at least 10 returns (the IRS listing

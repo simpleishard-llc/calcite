@@ -334,7 +334,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-11-28T19:55:11Z"
+      checkedAt: "2026-11-29T20:33:00Z"
     partitions: *standard_partitions
     comment: >
       American Community Survey population demographics including total population,
@@ -419,7 +419,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-11-28T19:55:13Z"
+      checkedAt: "2026-11-29T20:33:03Z"
     partitions: *standard_partitions
     comment: >
       Household median income and per capita income from the ACS 5-Year survey,
@@ -498,7 +498,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-11-28T19:55:15Z"
+      checkedAt: "2026-11-29T20:33:06Z"
     partitions: *standard_partitions
     comment: >
       Housing unit counts, occupancy status (occupied/vacant), median home value, and
@@ -590,7 +590,7 @@ partitionedTables:
       distinctYears: 13
       contiguous: true
       rowCount: 42546
-      checkedAt: "2026-11-28T19:55:17Z"
+      checkedAt: "2026-11-29T20:33:08Z"
     partitions: *standard_partitions
     comment: >
       Educational attainment counts for population 25 and over from the ACS 5-Year survey,
@@ -692,7 +692,7 @@ partitionedTables:
       distinctYears: 14
       contiguous: true
       rowCount: 45819
-      checkedAt: "2026-11-28T19:55:21Z"
+      checkedAt: "2026-11-29T20:33:11Z"
     partitions: *standard_partitions
     comment: >
       Labor force status counts (civilian labor force, employed, unemployed, not in labor
@@ -783,7 +783,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-11-28T19:55:23Z"
+      checkedAt: "2026-11-29T20:33:14Z"
     partitions: *standard_partitions
     comment: >
       Poverty universe (population for whom poverty status is determined) and count below
@@ -869,7 +869,7 @@ partitionedTables:
       contiguous: false
       years: [2000, 2010, 2020]
       rowCount: 9817
-      checkedAt: "2026-11-28T19:55:24Z"
+      checkedAt: "2026-11-29T20:33:16Z"
     partitions: *standard_partitions
     comment: >
       Decennial Census total population plus White/Black/Asian-alone race counts, at state
@@ -964,7 +964,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-11-28T19:55:27Z"
+      checkedAt: "2026-11-29T20:33:22Z"
     partitions: *standard_partitions
     comment: >
       Population counts by race (White, Black, American Indian/Alaska Native, Asian, Pacific
@@ -1115,7 +1115,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-11-28T19:55:29Z"
+      checkedAt: "2026-11-29T20:33:25Z"
     partitions: *standard_partitions
     comment: >
       Median age and population counts by age bracket (under 5, 5-17, 18-64, 65+) from the
@@ -1205,7 +1205,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-11-28T19:55:31Z"
+      checkedAt: "2026-11-29T20:33:30Z"
     partitions: *standard_partitions
     comment: >
       Commute mode counts (drove alone, carpooled, public transit, walked, bicycled, worked
@@ -1346,7 +1346,7 @@ partitionedTables:
       distinctYears: 13
       contiguous: true
       rowCount: 42546
-      checkedAt: "2026-11-28T19:55:33Z"
+      checkedAt: "2026-11-29T20:33:34Z"
     partitions: *standard_partitions
     comment: >
       Health insurance coverage counts (with/without coverage, public, private) from the ACS
@@ -1454,7 +1454,7 @@ partitionedTables:
       distinctYears: 10
       contiguous: true
       rowCount: 32728
-      checkedAt: "2026-11-28T19:55:34Z"
+      checkedAt: "2026-11-29T20:33:36Z"
     partitions: *standard_partitions
     comment: >
       People with health insurance by coverage type, from the ACS 5-Year subject
@@ -1589,7 +1589,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-11-28T19:55:36Z"
+      checkedAt: "2026-11-29T20:33:39Z"
     partitions: *standard_partitions
     comment: >
       Population 5+ counts by language spoken at home (English only, Spanish, Spanish with
@@ -1720,7 +1720,7 @@ partitionedTables:
       distinctYears: 13
       contiguous: true
       rowCount: 42546
-      checkedAt: "2026-11-28T19:55:37Z"
+      checkedAt: "2026-11-29T20:33:41Z"
     partitions: *standard_partitions
     comment: >
       Population counts with any disability and by disability type (hearing, vision,
@@ -1837,12 +1837,17 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-11-28T19:55:39Z"
+      checkedAt: "2026-11-29T20:33:45Z"
     partitions: *standard_partitions
     comment: >
-      Veteran and nonveteran population counts, with a male/female veteran breakdown, from
-      the ACS 5-Year survey, at state and county levels. No breakdown by period of service
-      or employment status — see acs_veterans_by_period and acs_veterans_employment.
+      Veteran and nonveteran civilian population counts (18 and over) from ACS table B21001,
+      ACS 5-Year survey, at state and county levels, with veterans broken down by sex and by
+      sex within age band (18-34, 35-54, 55-64, 65-74, 75 and over). Veterans in an age band,
+      for example 18 to 34, are the male column plus the female column for that band. No
+      breakdown by period of service or employment status — see acs_veterans_by_period and
+      acs_veterans_employment. For the 2009 vintage the survey publishes only the sex-by-age
+      cells, so veterans, nonveterans, male_veterans and female_veterans are their sums and
+      their margins of error are null.
 
     dimensions:
       type:
@@ -1906,9 +1911,115 @@ partitionedTables:
         nullable: true
         expression: 'CASE WHEN TRY_CAST(src."B21001_023M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B21001_023M" AS BIGINT) END'
         comment: 90% CI margin of error for female_veterans (Census variable B21001_023M; negative sentinels normalized to null)
+      - name: male_veterans_18_to_34
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B21001_008E" AS BIGINT)'
+        comment: Male veterans 18 to 34 years (Census variable B21001_008E)
+      - name: male_veterans_18_to_34_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B21001_008M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B21001_008M" AS BIGINT) END'
+        comment: 90% CI margin of error for male_veterans_18_to_34 (Census variable B21001_008M; negative sentinels normalized to null)
+      - name: male_veterans_35_to_54
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B21001_011E" AS BIGINT)'
+        comment: Male veterans 35 to 54 years (Census variable B21001_011E)
+      - name: male_veterans_35_to_54_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B21001_011M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B21001_011M" AS BIGINT) END'
+        comment: 90% CI margin of error for male_veterans_35_to_54 (Census variable B21001_011M; negative sentinels normalized to null)
+      - name: male_veterans_55_to_64
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B21001_014E" AS BIGINT)'
+        comment: Male veterans 55 to 64 years (Census variable B21001_014E)
+      - name: male_veterans_55_to_64_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B21001_014M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B21001_014M" AS BIGINT) END'
+        comment: 90% CI margin of error for male_veterans_55_to_64 (Census variable B21001_014M; negative sentinels normalized to null)
+      - name: male_veterans_65_to_74
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B21001_017E" AS BIGINT)'
+        comment: Male veterans 65 to 74 years (Census variable B21001_017E)
+      - name: male_veterans_65_to_74_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B21001_017M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B21001_017M" AS BIGINT) END'
+        comment: 90% CI margin of error for male_veterans_65_to_74 (Census variable B21001_017M; negative sentinels normalized to null)
+      - name: male_veterans_75_plus
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B21001_020E" AS BIGINT)'
+        comment: Male veterans 75 years and over (Census variable B21001_020E)
+      - name: male_veterans_75_plus_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B21001_020M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B21001_020M" AS BIGINT) END'
+        comment: 90% CI margin of error for male_veterans_75_plus (Census variable B21001_020M; negative sentinels normalized to null)
+      - name: female_veterans_18_to_34
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B21001_026E" AS BIGINT)'
+        comment: Female veterans 18 to 34 years (Census variable B21001_026E)
+      - name: female_veterans_18_to_34_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B21001_026M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B21001_026M" AS BIGINT) END'
+        comment: 90% CI margin of error for female_veterans_18_to_34 (Census variable B21001_026M; negative sentinels normalized to null)
+      - name: female_veterans_35_to_54
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B21001_029E" AS BIGINT)'
+        comment: Female veterans 35 to 54 years (Census variable B21001_029E)
+      - name: female_veterans_35_to_54_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B21001_029M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B21001_029M" AS BIGINT) END'
+        comment: 90% CI margin of error for female_veterans_35_to_54 (Census variable B21001_029M; negative sentinels normalized to null)
+      - name: female_veterans_55_to_64
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B21001_032E" AS BIGINT)'
+        comment: Female veterans 55 to 64 years (Census variable B21001_032E)
+      - name: female_veterans_55_to_64_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B21001_032M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B21001_032M" AS BIGINT) END'
+        comment: 90% CI margin of error for female_veterans_55_to_64 (Census variable B21001_032M; negative sentinels normalized to null)
+      - name: female_veterans_65_to_74
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B21001_035E" AS BIGINT)'
+        comment: Female veterans 65 to 74 years (Census variable B21001_035E)
+      - name: female_veterans_65_to_74_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B21001_035M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B21001_035M" AS BIGINT) END'
+        comment: 90% CI margin of error for female_veterans_65_to_74 (Census variable B21001_035M; negative sentinels normalized to null)
+      - name: female_veterans_75_plus
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B21001_038E" AS BIGINT)'
+        comment: Female veterans 75 years and over (Census variable B21001_038E)
+      - name: female_veterans_75_plus_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B21001_038M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B21001_038M" AS BIGINT) END'
+        comment: 90% CI margin of error for female_veterans_75_plus (Census variable B21001_038M; negative sentinels normalized to null)
     source:
       type: http
-      url: "https://api.census.gov/data/{effective_year}/acs/acs5?get=NAME,B21001_001E,B21001_001M,B21001_002E,B21001_002M,B21001_003E,B21001_003M,B21001_005E,B21001_005M,B21001_023E,B21001_023M&for={geography}:*&key={env:CENSUS_API_KEY}"
+      url: "https://api.census.gov/data/{effective_year}/acs/acs5?get=NAME,B21001_001E,B21001_001M,B21001_002E,B21001_002M,B21001_003E,B21001_003M,B21001_005E,B21001_005M,B21001_023E,B21001_023M,B21001_008E,B21001_008M,B21001_011E,B21001_011M,B21001_014E,B21001_014M,B21001_017E,B21001_017M,B21001_020E,B21001_020M,B21001_026E,B21001_026M,B21001_029E,B21001_029M,B21001_032E,B21001_032M,B21001_035E,B21001_035M,B21001_038E,B21001_038M&for={geography}:*&key={env:CENSUS_API_KEY}"
+      urlRules:
+        # The 2009 vintage numbers B21001 as sex by age with no sex or all-sex veteran
+        # subtotals; AcsVeteransResponseTransformer maps it onto the later variable codes.
+        - variableMatch:
+            effective_year: "2009"
+          url: "https://api.census.gov/data/{effective_year}/acs/acs5?get=NAME,B21001_001E,B21001_001M,B21001_004E,B21001_004M,B21001_007E,B21001_007M,B21001_010E,B21001_010M,B21001_013E,B21001_013M,B21001_016E,B21001_016M,B21001_020E,B21001_020M,B21001_023E,B21001_023M,B21001_026E,B21001_026M,B21001_029E,B21001_029M,B21001_032E,B21001_032M,B21001_005E,B21001_008E,B21001_011E,B21001_014E,B21001_017E,B21001_021E,B21001_024E,B21001_027E,B21001_030E,B21001_033E&for={geography}:*&key={env:CENSUS_API_KEY}"
       method: GET
       response:
         format: json
@@ -1919,7 +2030,7 @@ partitionedTables:
         enabled: true
 
     hooks:
-      responseTransformer: "org.apache.calcite.adapter.govdata.geo.CensusResponseTransformer"
+      responseTransformer: "org.apache.calcite.adapter.govdata.geo.AcsVeteransResponseTransformer"
 
     materialize:
       format: iceberg
@@ -1948,7 +2059,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-11-28T19:55:41Z"
+      checkedAt: "2026-11-29T20:33:48Z"
     partitions: *standard_partitions
     comment: >
       Civilian veterans 18 years and over broken down by period of military service
@@ -2169,7 +2280,7 @@ partitionedTables:
       distinctYears: 15
       contiguous: true
       rowCount: 49092
-      checkedAt: "2026-11-28T19:55:43Z"
+      checkedAt: "2026-11-29T20:33:51Z"
     partitions: *standard_partitions
     comment: >
       Civilian population 18 to 64 years by veteran status, age group (18-34, 35-54, 55-64)
@@ -2465,7 +2576,7 @@ partitionedTables:
       distinctYears: 15
       contiguous: true
       rowCount: 49092
-      checkedAt: "2026-11-28T19:55:45Z"
+      checkedAt: "2026-11-29T20:33:55Z"
     partitions: *standard_partitions
     comment: >
       Population counts by prior-year residence (same house, moved within county, moved
@@ -2588,7 +2699,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-11-28T19:55:48Z"
+      checkedAt: "2026-11-29T20:34:00Z"
     partitions: *standard_partitions
     comment: >
       Employed civilian population counts by broad occupation category (management/business/
@@ -2710,7 +2821,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-11-28T19:55:52Z"
+      checkedAt: "2026-11-29T20:34:07Z"
     partitions: *standard_partitions
     comment: >
       Employed civilian population counts across 13 broad industry sectors (agriculture,
@@ -2912,7 +3023,7 @@ partitionedTables:
       distinctYears: 8
       contiguous: true
       rowCount: 26184
-      checkedAt: "2026-11-28T19:55:54Z"
+      checkedAt: "2026-11-29T20:34:11Z"
     partitions: *standard_partitions
     comment: >
       Household counts with/without an internet subscription and with/without a computer,
@@ -3035,7 +3146,7 @@ partitionedTables:
       distinctYears: 15
       contiguous: true
       rowCount: 49092
-      checkedAt: "2026-11-28T19:55:55Z"
+      checkedAt: "2026-11-29T20:34:14Z"
     partitions: *standard_partitions
     comment: >
       Household counts by vehicle availability (no vehicle available vs. total
@@ -3120,7 +3231,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-11-28T19:55:57Z"
+      checkedAt: "2026-11-29T20:34:17Z"
     partitions: *standard_partitions
     comment: >
       Population counts by nativity and citizenship (native born, foreign born, naturalized
@@ -3269,7 +3380,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-11-28T19:55:59Z"
+      checkedAt: "2026-11-29T20:34:20Z"
     partitions: *standard_partitions
     comment: >
       Marital status counts (never married, married, separated, widowed, divorced) by sex,
@@ -3395,7 +3506,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-11-28T19:56:01Z"
+      checkedAt: "2026-11-29T20:34:23Z"
     partitions: *standard_partitions
     comment: >
       Household counts by type (family vs nonfamily, married-couple, single householder with
@@ -3536,7 +3647,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-11-28T19:56:03Z"
+      checkedAt: "2026-11-29T20:34:26Z"
     partitions: *standard_partitions
     comment: >
       Occupied housing unit counts by tenure (owner-occupied vs renter-occupied), plus
@@ -3657,7 +3768,7 @@ partitionedTables:
       distinctYears: 5
       contiguous: true
       rowCount: 16368
-      checkedAt: "2026-11-28T19:56:04Z"
+      checkedAt: "2026-11-29T20:34:29Z"
     partitions: *standard_partitions
     comment: >
       Owner-occupied housing units by mortgage status from ACS 5-year table B25081
@@ -3764,7 +3875,7 @@ partitionedTables:
       distinctYears: 15
       contiguous: true
       rowCount: 49092
-      checkedAt: "2026-11-27T05:39:19Z"
+      checkedAt: "2026-11-29T20:34:32Z"
     partitions: *standard_partitions
     comment: >
       Real estate (property) taxes paid by owner-occupied households from ACS 5-year
@@ -3941,7 +4052,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-11-28T19:56:09Z"
+      checkedAt: "2026-11-29T20:34:36Z"
     partitions: *standard_partitions
     comment: >
       Occupied housing unit counts split by tenure (owner-occupied vs renter-occupied)
@@ -4220,7 +4331,7 @@ partitionedTables:
       distinctYears: 11
       contiguous: true
       rowCount: 36011
-      checkedAt: "2026-11-28T19:56:11Z"
+      checkedAt: "2026-11-29T20:34:39Z"
     partitions: *standard_partitions
     comment: >
       Renter cost burden by household income band at national, state and county grain, from
@@ -4448,7 +4559,7 @@ partitionedTables:
       distinctYears: 10
       contiguous: true
       rowCount: 32728
-      checkedAt: "2026-11-28T19:56:13Z"
+      checkedAt: "2026-11-29T20:34:41Z"
     partitions: *standard_partitions
     comment: >
       Housing units bracketed by decade of structure built (ACS 5-Year table B25034),
@@ -4464,6 +4575,12 @@ partitionedTables:
       housing-stock-age geography. Tract-grain is NOT included — this codebase's
       declarative ACS infrastructure has no per-county tract fan-out mechanism; state
       and county grain only (see all_geographies).
+      Bin availability by vintage (year column): vintages 2021 onward publish all ten
+      brackets. Vintages through 2020 publish the newest units as "2014 or later" and
+      "2010 to 2013", so built_2020_or_later is null through 2020; built_2010_to_2019
+      is the sum of those two lines for 2015-2019 and null for 2020. Units built 2010
+      or later in any vintage = total_units minus the eight brackets from
+      built_2000_to_2009 through built_1939_or_earlier.
 
     dimensions:
       type:
@@ -4498,22 +4615,22 @@ partitionedTables:
         type: long
         nullable: true
         expression: 'TRY_CAST(src."B25034_002E" AS BIGINT)'
-        comment: Housing units built 2020 or later
+        comment: Housing units built 2020 or later; null in vintages through 2020, which publish no such bracket
       - name: built_2020_or_later_moe
         type: bigint
         nullable: true
         expression: 'CASE WHEN TRY_CAST(src."B25034_002M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B25034_002M" AS BIGINT) END'
-        comment: 90% CI margin of error for built_2020_or_later (Census variable B25034_002M; negative sentinels normalized to null)
+        comment: 90% CI margin of error for built_2020_or_later (Census variable B25034_002M; negative sentinels normalized to null; null in vintages through 2020)
       - name: built_2010_to_2019
         type: long
         nullable: true
         expression: 'TRY_CAST(src."B25034_003E" AS BIGINT)'
-        comment: Housing units built 2010 to 2019
+        comment: Housing units built 2010 to 2019; in vintages 2015-2019 the sum of Census lines B25034_002E (2014 or later) and B25034_003E (2010 to 2013); null in vintage 2020, whose newest line includes units built in 2020
       - name: built_2010_to_2019_moe
         type: bigint
         nullable: true
         expression: 'CASE WHEN TRY_CAST(src."B25034_003M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B25034_003M" AS BIGINT) END'
-        comment: 90% CI margin of error for built_2010_to_2019 (Census variable B25034_003M; negative sentinels normalized to null)
+        comment: 90% CI margin of error for built_2010_to_2019 (Census variable B25034_003M from vintage 2021; root sum of squares of B25034_002M and B25034_003M in vintages 2015-2019; null in vintage 2020 and for negative sentinels)
       - name: built_2000_to_2009
         type: long
         nullable: true
@@ -4609,6 +4726,9 @@ partitionedTables:
 
     hooks:
       responseTransformer: "org.apache.calcite.adapter.govdata.geo.CensusResponseTransformer"
+      rowTransformers:
+        - type: class
+          class: "org.apache.calcite.adapter.govdata.geo.AcsYearBuiltBinTransformer"
 
     materialize:
       format: iceberg
@@ -4637,7 +4757,7 @@ partitionedTables:
       distinctYears: 15
       contiguous: true
       rowCount: 49092
-      checkedAt: "2026-11-28T19:56:15Z"
+      checkedAt: "2026-11-29T20:34:45Z"
     partitions: *standard_partitions
     comment: >
       Household counts by ACS income bracket (under $10k through $200k+) plus
@@ -4761,7 +4881,7 @@ partitionedTables:
       contiguous: false
       years: [2000, 2010, 2020]
       rowCount: 9817
-      checkedAt: "2026-11-28T19:56:16Z"
+      checkedAt: "2026-11-29T20:34:47Z"
     partitions: *standard_partitions
     comment: >
       Total, occupied, and vacant housing unit counts from the Decennial Census, at state
@@ -4851,7 +4971,7 @@ partitionedTables:
       distinctYears: 5
       contiguous: true
       rowCount: 16368
-      checkedAt: "2026-11-28T19:56:17Z"
+      checkedAt: "2026-11-29T20:34:50Z"
     partitions: *standard_partitions
     comment: >
       Population Estimates Program (PEP) annual population estimate (July 1 reference date), at
@@ -4961,7 +5081,7 @@ partitionedTables:
       distinctYears: 1
       contiguous: true
       rowCount: 3195
-      checkedAt: "2026-11-28T19:56:18Z"
+      checkedAt: "2026-11-29T20:34:52Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -5080,7 +5200,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 50284
-      checkedAt: "2026-11-28T19:56:19Z"
+      checkedAt: "2026-11-29T20:34:55Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -5231,7 +5351,7 @@ partitionedTables:
       distinctYears: 11
       contiguous: true
       rowCount: 5552941
-      checkedAt: "2026-11-28T19:56:30Z"
+      checkedAt: "2026-11-29T20:35:07Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -5436,7 +5556,7 @@ partitionedTables:
       distinctYears: 13
       contiguous: true
       rowCount: 5681
-      checkedAt: "2026-11-28T19:56:32Z"
+      checkedAt: "2026-11-29T20:35:10Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -5720,7 +5840,7 @@ partitionedTables:
       distinctYears: 7
       contiguous: true
       rowCount: 8297538
-      checkedAt: "2026-11-28T19:56:35Z"
+      checkedAt: "2026-11-29T20:35:13Z"
     partitions: *standard_partitions
     comment: >
       County Business Patterns provides annual data on business establishments,
@@ -5819,7 +5939,7 @@ partitionedTables:
       contiguous: false
       years: [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025]
       rowCount: 1040
-      checkedAt: "2026-11-28T19:56:37Z"
+      checkedAt: "2026-11-29T20:35:16Z"
     partitions: *standard_partitions
     comment: >
       ACS 1-Year population estimates (total, male, female population, median
@@ -5921,7 +6041,7 @@ partitionedTables:
       contiguous: false
       years: [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025]
       rowCount: 1060
-      checkedAt: "2026-11-28T19:56:39Z"
+      checkedAt: "2026-11-29T20:35:19Z"
     partitions: *standard_partitions
     comment: >
       Household median income and per capita income from the ACS 1-Year survey,
@@ -6007,7 +6127,7 @@ partitionedTables:
       distinctYears: 1
       contiguous: true
       rowCount: 672
-      checkedAt: "2026-11-28T19:56:40Z"
+      checkedAt: "2026-11-29T20:35:21Z"
     partitions: *standard_partitions
     comment: >
       City-level (Census "place") median household income, per capita income and poverty status
@@ -6120,7 +6240,7 @@ partitionedTables:
       contiguous: false
       years: [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025]
       rowCount: 1060
-      checkedAt: "2026-11-28T19:56:42Z"
+      checkedAt: "2026-11-29T20:35:25Z"
     partitions: *standard_partitions
     comment: >
       Population counts by nativity and citizenship (native born, foreign born, naturalized
@@ -6281,7 +6401,7 @@ partitionedTables:
       contiguous: false
       years: [2017, 2022]
       rowCount: 1731888
-      checkedAt: "2026-11-28T19:56:43Z"
+      checkedAt: "2026-11-29T20:35:27Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -6410,7 +6530,7 @@ partitionedTables:
       contiguous: false
       years: [1995, 1996, 1997, 1998, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2015, 2019, 2020, 2023, 2024]
       rowCount: 73436
-      checkedAt: "2026-11-28T19:56:45Z"
+      checkedAt: "2026-11-29T20:35:30Z"
     partitions: *standard_partitions
     comment: >
       Small Area Income and Poverty Estimates (SAIPE) annual estimates of median household
@@ -6506,7 +6626,7 @@ partitionedTables:
       distinctYears: 18
       contiguous: true
       rowCount: 57483
-      checkedAt: "2026-11-28T19:56:46Z"
+      checkedAt: "2026-11-29T20:35:33Z"
     partitions: *standard_partitions
     comment: >
       Small Area Health Insurance Estimates (SAHIE) annual estimates of insured/uninsured
@@ -6596,7 +6716,7 @@ partitionedTables:
       distinctYears: 31
       contiguous: true
       rowCount: 1581
-      checkedAt: "2026-11-28T19:56:48Z"
+      checkedAt: "2026-11-29T20:35:36Z"
     partitions: *standard_partitions
     comment: >
       Business Dynamics Statistics annual job creation, job destruction, net job creation,
@@ -6697,7 +6817,7 @@ partitionedTables:
       contiguous: false
       years: [2017, 2021, 2022, 2023]
       rowCount: 204
-      checkedAt: "2026-11-28T19:56:49Z"
+      checkedAt: "2026-11-29T20:35:38Z"
     partitions: *standard_partitions
     comment: >
       Annual Business Survey (ABS) employer-firm counts, sales receipts, employee counts,
@@ -6789,7 +6909,7 @@ partitionedTables:
       contiguous: false
       years: [2012, 2013, 2014, 2015, 2016, 2017, 2021, 2022, 2023]
       rowCount: 8183108
-      checkedAt: "2026-11-28T19:56:51Z"
+      checkedAt: "2026-11-29T20:35:41Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -7190,7 +7310,7 @@ partitionedTables:
       contiguous: false
       years: [2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2019, 2020, 2021, 2022, 2023]
       rowCount: 40116256
-      checkedAt: "2026-11-28T19:57:24Z"
+      checkedAt: "2026-11-29T20:36:19Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -7353,7 +7473,7 @@ partitionedTables:
       distinctYears: 15
       contiguous: true
       rowCount: 780
-      checkedAt: "2026-11-28T19:57:25Z"
+      checkedAt: "2026-11-29T20:36:21Z"
     partitions: *standard_partitions
     comment: >
       Median earnings in the past 12 months by sex and educational attainment, for
@@ -7602,7 +7722,7 @@ partitionedTables:
       distinctYears: 15
       contiguous: true
       rowCount: 780
-      checkedAt: "2026-11-28T19:57:27Z"
+      checkedAt: "2026-11-29T20:36:24Z"
     partitions: *standard_partitions
     comment: >
       Joint nativity-by-education counts for the population 25 years and over,
@@ -7753,7 +7873,7 @@ partitionedTables:
       distinctYears: 15
       contiguous: true
       rowCount: 784
-      checkedAt: "2026-11-28T19:57:33Z"
+      checkedAt: "2026-11-29T20:36:26Z"
     partitions: *standard_partitions
     comment: >
       Median household income and household counts by nativity of the
@@ -7875,7 +7995,7 @@ partitionedTables:
       distinctYears: 15
       contiguous: true
       rowCount: 784
-      checkedAt: "2026-11-28T19:57:35Z"
+      checkedAt: "2026-11-29T20:36:28Z"
     partitions: *standard_partitions
     comment: >
       Industry mix of the civilian employed population 16 years and over by
@@ -8170,7 +8290,7 @@ partitionedTables:
       contiguous: false
       years: [1996, 1998, 2000, 2002, 2004, 2006, 2008, 2010, 2012, 2014, 2016, 2018, 2020, 2022, 2024]
       rowCount: 765
-      checkedAt: "2026-11-28T19:57:37Z"
+      checkedAt: "2026-11-29T20:36:31Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -8323,7 +8443,7 @@ partitionedTables:
       distinctYears: 2
       contiguous: true
       rowCount: 1756
-      checkedAt: "2026-11-28T19:57:39Z"
+      checkedAt: "2026-11-29T20:36:33Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -9086,10 +9206,6 @@ constraints:
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
         targetTable: state_ref
         targetColumns: [state_fips]
-      - columns: [county_fips]
-        targetSchema: "${GEO_SCHEMA_NAME:geo}"
-        targetTable: counties
-        targetColumns: [county_fips]
 
   acs_household_type:
     primaryKey: [year, geography, state, county]
@@ -9247,7 +9363,7 @@ constraints:
 
   # Economic Census
   economic_census:
-    primaryKey: [year, geography, state, county, naics_code]
+    primaryKey: [year, state, county, naics_code]
     foreignKeys:
       - columns: [naics_code]
         targetSchema: "${REF_SCHEMA_NAME:ref}"
@@ -9258,10 +9374,6 @@ constraints:
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
         targetTable: state_ref
         targetColumns: [state_fips]
-      - columns: [county_fips]
-        targetSchema: "${GEO_SCHEMA_NAME:geo}"
-        targetTable: counties
-        targetColumns: [county_fips]
 
   # SAIPE/SAHIE
   saipe_poverty:
@@ -9306,7 +9418,7 @@ constraints:
         targetColumns: [state_fips]
 
   nonemployer_statistics:
-    primaryKey: [year, geography, state, county, naics_code]
+    primaryKey: [year, state, county, naics_code]
     foreignKeys:
       - columns: [naics_code]
         targetSchema: "${REF_SCHEMA_NAME:ref}"
@@ -9342,7 +9454,8 @@ constraints:
 
   # QWI Employment
   qwi_employment:
-    primaryKey: [time, state]
+    primaryKey: [state, year, quarter, periodicity, seasonadj, geo_level, geography, ind_level,
+                 industry, ownercode, sex, agegrp, race, ethnicity, education, firmage, firmsize]
     foreignKeys:
       - columns: [state]
         targetSchema: "${GEO_SCHEMA_NAME:geo}"

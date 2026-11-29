@@ -40,10 +40,6 @@ import java.util.regex.Pattern;
  *       The NoteRef field format changed several times. Pre-2010 data uses numeric codes,
  *       post-2010 uses alphanumeric. Some years have inconsistent or missing note refs.
  *       This transformer normalizes to a consistent format.</li>
- *   <li><b>LineNumber changes from annual revisions</b>:
- *       BEA performs comprehensive revisions every 5 years (2018, 2023, etc.) that can
- *       change LineNumbers for specific components. This transformer maintains a mapping
- *       of line number changes for key GDP components to ensure time-series consistency.</li>
  *   <li><b>Table restructuring</b>:
  *       Some tables were split or merged in revisions. For example, detailed PCE tables
  *       were restructured in 2019.</li>
@@ -52,7 +48,8 @@ import java.util.regex.Pattern;
  * <h3>Canonical Output Schema</h3>
  * <pre>
  * - table_name: STRING - BEA table identifier (e.g., 'T10101')
- * - line_number_raw: STRING - Raw line number from API
+ * - line_number_raw: STRING - Line number as published; the API numbers every year of a table
+ *                             by the current vintage's layout, so it is passed through
  * - line_description: STRING - Description of the component
  * - series_code: STRING - BEA series code
  * - time_period: STRING - Time period (YYYY or YYYYQ#)
@@ -71,18 +68,6 @@ public class NationalAccountsTransformer implements ResponseTransformer {
   private static final ObjectMapper MAPPER = new ObjectMapper();
 
   /**
-   * Year of 2018 comprehensive revision.
-   * Major changes to deflators, seasonal adjustment, and some line numbers.
-   */
-  private static final int REVISION_YEAR_2018 = 2018;
-
-  /**
-   * Year of 2023 comprehensive revision.
-   * Updated base year, methodology changes for digital economy.
-   */
-  private static final int REVISION_YEAR_2023 = 2023;
-
-  /**
    * Year when NoteRef format changed from numeric to alphanumeric.
    */
   private static final int NOTE_REF_FORMAT_CHANGE_YEAR = 2010;
@@ -98,46 +83,11 @@ public class NationalAccountsTransformer implements ResponseTransformer {
   private static final Pattern NUMERIC_PATTERN = Pattern.compile("^-?[\\d,]+\\.?\\d*$");
 
   /**
-   * Mapping of line number changes from 2018 comprehensive revision.
-   * Format: "TableName:OldLineNumber" -> "NewLineNumber"
-   */
-  private static final Map<String, String> LINE_NUMBER_CHANGES_2018;
-
-  /**
-   * Mapping of line number changes from 2023 comprehensive revision.
-   */
-  private static final Map<String, String> LINE_NUMBER_CHANGES_2023;
-
-  /**
    * Mapping of legacy numeric NoteRef codes to alphanumeric format.
    */
   private static final Map<String, String> LEGACY_NOTE_REF_MAP;
 
   static {
-    // 2018 revision line number changes (selected key components)
-    LINE_NUMBER_CHANGES_2018 = new HashMap<String, String>();
-    // T10101 - Real GDP Percent Change
-    LINE_NUMBER_CHANGES_2018.put("T10101:2", "2");  // Goods stayed same
-    LINE_NUMBER_CHANGES_2018.put("T10101:3", "3");  // Services stayed same
-
-    // T10105 - GDP levels
-    LINE_NUMBER_CHANGES_2018.put("T10105:7", "8");  // Fixed investment line moved
-    LINE_NUMBER_CHANGES_2018.put("T10105:8", "9");  // Nonresidential moved
-
-    // T20200 - PCE by type (major restructuring)
-    LINE_NUMBER_CHANGES_2018.put("T20200:2", "3");  // Durable goods moved
-    LINE_NUMBER_CHANGES_2018.put("T20200:3", "4");  // Nondurable goods moved
-    LINE_NUMBER_CHANGES_2018.put("T20200:4", "2");  // Services moved up
-
-    // 2023 revision line number changes
-    LINE_NUMBER_CHANGES_2023 = new HashMap<String, String>();
-    // T10101 - Real GDP with digital economy adjustments
-    LINE_NUMBER_CHANGES_2023.put("T10101:4", "4");  // Gross private domestic investment
-    LINE_NUMBER_CHANGES_2023.put("T10101:5", "5");  // Fixed investment
-
-    // T10303 - Real GDP in chained dollars
-    LINE_NUMBER_CHANGES_2023.put("T10303:26", "27"); // Government consumption moved
-
     // Legacy numeric note references to alphanumeric
     LEGACY_NOTE_REF_MAP = new HashMap<String, String>();
     LEGACY_NOTE_REF_MAP.put("1", "T1");   // Standard footnote 1
@@ -210,10 +160,8 @@ public class NationalAccountsTransformer implements ResponseTransformer {
     String tableFromRecord = getTextValue(record, "TableName");
     result.put("table_name", tableFromRecord != null ? tableFromRecord : tableName);
 
-    // LineNumber: Apply revision mappings if needed
-    String lineNumber = getTextValue(record, "LineNumber");
-    lineNumber = normalizeLineNumber(lineNumber, tableFromRecord, year);
-    result.put("line_number_raw", lineNumber);
+    // LineNumber: Direct mapping
+    result.put("line_number_raw", getTextValue(record, "LineNumber"));
 
     // LineDescription: Direct mapping
     result.put("line_description", getTextValue(record, "LineDescription"));
@@ -241,48 +189,6 @@ public class NationalAccountsTransformer implements ResponseTransformer {
     result.put("note_ref", noteRef);
 
     return result;
-  }
-
-  /**
-   * Normalizes line numbers across BEA comprehensive revisions.
-   *
-   * <p>BEA performs comprehensive revisions every 5 years that can change
-   * line numbers for specific components. This method applies mappings
-   * to ensure time-series consistency.
-   *
-   * @param lineNumber Raw line number from API
-   * @param tableName Table name for context
-   * @param year Data year
-   * @return Normalized line number
-   */
-  private String normalizeLineNumber(String lineNumber, String tableName, int year) {
-    if (lineNumber == null || tableName == null) {
-      return lineNumber;
-    }
-
-    // For data from before 2018 revision, check if line numbers need mapping
-    if (year < REVISION_YEAR_2018) {
-      String key = tableName + ":" + lineNumber;
-      String mapped = LINE_NUMBER_CHANGES_2018.get(key);
-      if (mapped != null && !mapped.equals(lineNumber)) {
-        LOGGER.debug("NIPA: Mapped line {} to {} for table {} (2018 revision)",
-            lineNumber, mapped, tableName);
-        return mapped;
-      }
-    }
-
-    // For data between 2018 and 2023, check 2023 mappings
-    if (year >= REVISION_YEAR_2018 && year < REVISION_YEAR_2023) {
-      String key = tableName + ":" + lineNumber;
-      String mapped = LINE_NUMBER_CHANGES_2023.get(key);
-      if (mapped != null && !mapped.equals(lineNumber)) {
-        LOGGER.debug("NIPA: Mapped line {} to {} for table {} (2023 revision)",
-            lineNumber, mapped, tableName);
-        return mapped;
-      }
-    }
-
-    return lineNumber;
   }
 
   /**
