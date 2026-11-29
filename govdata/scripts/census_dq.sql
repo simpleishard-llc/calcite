@@ -524,25 +524,36 @@ FROM (
   WHERE total_units IS NOT NULL AND total_units < 0
 );
 
--- acs_housing_year_built_detail: the ten B25034 brackets are a partition of the table's
--- own total — they must sum to total_units exactly (verified live at onboard: Kings County
--- NY 2023 sums to the unit; ACS B25034_002E..011E == B25034_001E by construction)
+-- acs_housing_year_built_detail: the B25034 brackets partition the table's own total, so
+-- they sum to total_units exactly. built_2020_or_later is not published through vintage 2020;
+-- vintage 2020 also has no built_2010_to_2019, so its eight older brackets leave a remainder.
 INSERT INTO dq_results
 SELECT
   'census', 'acs_housing_year_built_detail', 'expected_values',
   CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
   CAST(bad AS VARCHAR), '0',
-  'rows where the ten built-brackets do not sum to total_units'
+  'rows where the built-brackets do not sum to total_units (vintage 2020 excluded)'
 FROM (
   SELECT COUNT(*) AS bad
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_housing_year_built_detail', allow_moved_paths := true)
-  WHERE total_units IS NOT NULL AND built_2020_or_later IS NOT NULL AND built_2010_to_2019 IS NOT NULL
-    AND built_2000_to_2009 IS NOT NULL AND built_1990_to_1999 IS NOT NULL AND built_1980_to_1989 IS NOT NULL
-    AND built_1970_to_1979 IS NOT NULL AND built_1960_to_1969 IS NOT NULL AND built_1950_to_1959 IS NOT NULL
-    AND built_1940_to_1949 IS NOT NULL AND built_1939_or_earlier IS NOT NULL
-    AND built_2020_or_later + built_2010_to_2019 + built_2000_to_2009 + built_1990_to_1999
-      + built_1980_to_1989 + built_1970_to_1979 + built_1960_to_1969 + built_1950_to_1959
-      + built_1940_to_1949 + built_1939_or_earlier <> total_units
+  WHERE CAST(year AS INTEGER) <> 2020
+    AND COALESCE(built_2020_or_later, 0) + built_2010_to_2019 + built_2000_to_2009
+      + built_1990_to_1999 + built_1980_to_1989 + built_1970_to_1979 + built_1960_to_1969
+      + built_1950_to_1959 + built_1940_to_1949 + built_1939_or_earlier <> total_units
+);
+
+-- acs_housing_year_built_detail: newest-bin nulls follow the vintage's published bins
+INSERT INTO dq_results
+SELECT
+  'census', 'acs_housing_year_built_detail', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'rows where built_2020_or_later or built_2010_to_2019 presence does not match the vintage'
+FROM (
+  SELECT COUNT(*) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_housing_year_built_detail', allow_moved_paths := true)
+  WHERE (built_2020_or_later IS NULL) <> (CAST(year AS INTEGER) <= 2020)
+     OR (built_2010_to_2019 IS NULL) <> (CAST(year AS INTEGER) = 2020)
 );
 
 -- acs_housing_year_built_detail: must cover all 51 US states+DC at state level
