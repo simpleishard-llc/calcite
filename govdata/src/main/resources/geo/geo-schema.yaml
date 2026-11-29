@@ -1446,8 +1446,10 @@ partitionedTables:
       American Indian reservations, Alaska Native village statistical areas, and Native
       Hawaiian home lands (area code, name, area type — federal reservation, state
       reservation, TDSA, etc., land/water area, WKT geometry) from Census TIGER/Line
-      AIANNH shapefiles, one row per area per TIGER vintage year (2010-present),
-      national file (not fanned out by state).
+      AIANNH shapefiles, one row per area component per TIGER vintage year
+      (2010-present): an area's reservation and its off-reservation trust land share
+      aiannhce and are separate rows, told apart by area_type. National file (not
+      fanned out by state).
 
     columns:
       - name: aiannhce
@@ -1465,7 +1467,12 @@ partitionedTables:
       - name: area_type
         type: string
         nullable: true
-        comment: Area type (federal reservation, state reservation, TDSA, etc.)
+        comment: >
+          Area type, from the TIGER feature class code (MTFCC) and the AIANNHR recognition
+          flag: 'Federal American Indian reservation', 'State American Indian reservation',
+          'Off-reservation trust land', 'Hawaiian home land', 'Alaska Native village
+          statistical area', 'Oklahoma tribal statistical area', 'State designated tribal
+          statistical area', 'Tribal designated statistical area', 'Joint-use area'
       - <<: *land_area_column
       - <<: *water_area_column
       - <<: *geometry_column
@@ -1476,7 +1483,9 @@ partitionedTables:
     dimensions:
       type:
         - boundary
-      year: *tiger_year_range
+      year:
+        <<: *tiger_year_range
+        minYear: 2011  # TIGER2010 AIANNH boundaries exist; minYear is the publish year (data year + dataLag)
 
     source:
       type: http
