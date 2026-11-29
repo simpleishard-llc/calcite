@@ -10731,10 +10731,14 @@ partitionedTables:
       checkedAt: "2026-11-29T20:43:17Z"
     partitions: *standard_partitions
     comment: >
-      National GDP growth rates, nominal and real GDP levels, and other line items from BEA NIPA
-      table T10101, annual and quarterly. Sources the same T10101 table that's also included in
-      the broader national_accounts table (which covers 8 additional NIPA sections); for
-      industry-level GDP breakdowns see industry_gdp.
+      Percent change from the preceding period in U.S. real gross domestic product and its
+      expenditure components, national, annual (frequency A, change from the preceding year) and
+      quarterly (frequency Q, change from the preceding quarter at an annual rate), from BEA NIPA
+      table 1.1.1 (T10101). One row per line_number and period; metric names repeat (Goods and
+      Services occur under consumption, exports and imports), so select a line by line_number or
+      series_code. One line is the percent change in current-dollar GDP, labelled in metric. The
+      table holds no dollar levels: for current-dollar GDP levels query national_accounts with
+      table_id T10105, and for real GDP in chained dollars the real_gdp_growth view.
     columns:
       # Map BEA API field names to our column names
       - name: year
@@ -10747,21 +10751,38 @@ partitionedTables:
         nullable: true
         expression: "CASE WHEN TimePeriod LIKE '%Q%' THEN CAST(SUBSTRING(TimePeriod, 6, 1) AS INTEGER) ELSE NULL END"
         comment: Quarter number (1-4) for quarterly data, null for annual data
+      - name: line_number
+        type: int
+        nullable: true
+        expression: "CAST(src.LineNumber AS INTEGER)"
+        comment: >-
+          Line number of the row in BEA table 1.1.1; identifies the component within a period
+          (line 1 is real gross domestic product)
+      - name: series_code
+        type: string
+        source: SeriesCode
+        nullable: true
+        comment: BEA series code of the line (e.g., 'A191RL' for real gross domestic product)
       - name: metric
         type: string
         source: LineDescription
         nullable: true
-        comment: GDP metric name (e.g., 'Nominal GDP', 'Real GDP', 'Personal Consumption')
+        comment: >-
+          BEA line description (e.g., 'Gross domestic product', 'Goods'). Not unique within a
+          period; use line_number or series_code to select one line
       - name: value
         type: double
         nullable: true
         expression: "CAST(REPLACE(src.DataValue, ',', '') AS DOUBLE)"
-        comment: GDP value in millions of dollars (BEA returns comma-formatted numbers)
+        comment: >-
+          Percent change from the preceding period, in percent (annual rate for quarterly rows);
+          not a dollar amount. Same figure as percent_change
       - name: percent_change
         type: double
         nullable: true
-        expression: "NULL"
-        comment: Percent change from previous period (not available in raw NIPA data)
+        expression: "CAST(REPLACE(src.DataValue, ',', '') AS DOUBLE)"
+        comment: >-
+          Percent change from the preceding period, in percent (annual rate for quarterly rows)
       - name: seasonally_adjusted
         type: boolean
         nullable: true
@@ -13416,6 +13437,8 @@ constraints:
       - type
       - frequency
       - year
+      - quarter
+      - line_number
 
   regional_price_parities:
     primaryKey:

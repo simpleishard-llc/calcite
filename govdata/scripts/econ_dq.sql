@@ -678,7 +678,7 @@ SELECT 'econ', 'gdp_statistics', 'all_null_cols', 'fail',
   column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
 FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/gdp_statistics', allow_moved_paths := true))
 WHERE null_percentage = 100.0
-  AND column_name NOT IN ('percent_change', 'quarter', 'value');
+  AND column_name NOT IN ('quarter');
 
 -- gdp_statistics: quarterly rows are seasonally adjusted at annual rates, annual rows are not
 INSERT INTO dq_results
@@ -686,6 +686,32 @@ SELECT 'econ', 'gdp_statistics', 'seasonally_adjusted_by_frequency', 'fail',
   CAST(COUNT(*) AS VARCHAR), '0', 'seasonally_adjusted does not match frequency (true for Q, false for A)'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/gdp_statistics', allow_moved_paths := true)
 WHERE seasonally_adjusted IS DISTINCT FROM (frequency = 'Q')
+HAVING COUNT(*) > 0;
+
+-- gdp_statistics: one row per table line and period, each identified by line number and series code
+INSERT INTO dq_results
+SELECT 'econ', 'gdp_statistics', 'line_identity_not_null', 'fail',
+  CAST(COUNT(*) AS VARCHAR), '0', 'rows without line_number or series_code'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/gdp_statistics', allow_moved_paths := true)
+WHERE line_number IS NULL OR series_code IS NULL
+HAVING COUNT(*) > 0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'gdp_statistics', 'line_per_period_unique', 'fail',
+  CAST(COUNT(*) AS VARCHAR), '0', 'duplicate (frequency, year, quarter, line_number)'
+FROM (
+  SELECT frequency, year, quarter, line_number
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/gdp_statistics', allow_moved_paths := true)
+  GROUP BY ALL
+  HAVING COUNT(*) > 1
+) d
+HAVING COUNT(*) > 0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'gdp_statistics', 'percent_change_matches_value', 'fail',
+  CAST(COUNT(*) AS VARCHAR), '0', 'percent_change differs from value (T10101 values are percent changes)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/gdp_statistics', allow_moved_paths := true)
+WHERE percent_change IS DISTINCT FROM value
 HAVING COUNT(*) > 0;
 
 -- industry_gdp
