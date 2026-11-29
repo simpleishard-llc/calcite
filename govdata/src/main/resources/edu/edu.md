@@ -237,8 +237,8 @@ F1A06: Total assets
 F1A13: Total liabilities
 F1A18: Net position
 ```
-Note: F2 (F2122_F2.zip) covers FASB private non-profit institutions with different
-variable names. A normalized `accounting_standard` flag is needed to distinguish them.
+Note: F2 (FASB reporting) and F3 (private for-profit) files use different variable codes;
+`form_type` distinguishes them. The column mapping is under `ipeds_financials` below.
 
 ### College Scorecard — Data Dictionary (CollegeScorecardDataDictionary.xlsx)
 The API uses dot-notation field names prefixed with `latest.` for current year.
@@ -625,56 +625,54 @@ Discrepancies from original plan:
 ---
 
 #### `ipeds_financials`
-Institution revenues and expenditures.
+Institution revenues, expenditures, student aid, endowment and balance sheet totals.
 
-**Source:** NCES IPEDS F survey:
-  - GASB (public institutions): `f{year1}{year2}_f1a.csv`
-  - FASB (private institutions): `f{year1}{year2}_f2.csv`
-**Primary key:** `(unitid, year)`
-**Note:** GASB and FASB have different variable naming schemes. The canonical schema
-uses human-readable aliases. An `accounting_standard` flag distinguishes them.
+**Source:** NCES IPEDS Finance survey bulk files `F{yy1}{yy2}_{form}.zip` (the `_rv` revised
+file is preferred), data dictionaries `F{yy1}{yy2}_{form}_Dict.zip`.
+**Forms:** `F1A` GASB reporting (mostly public), `F2` FASB reporting (private not-for-profit
+and some public), `F3` private for-profit.
+**Primary key:** `(unitid, year, form_type)`; `year` is the fiscal year end.
 
-Discrepancies from original plan:
-- All column names in the actual files are coded (F1A01, F1B01, etc.) not human-readable
-- `total_revenue` = F1D01 (GASB total revenues+additions), or F2D01 (FASB)
-- `tuition_revenue` = F1B01 (net of discounts), not gross tuition
-- `federal_grants` = F1B02 (operating) + F1B13 (nonoperating)
-- `state_grants` = F1B03 + F1B14
-- `endowment_revenue` does not map directly; F1H03B = endowment net investment return
-- `net_tuition_revenue` = F1B01 already (it is net of discounts per data dictionary)
-- `endowment_assets_eoy` = F1H02
-- Column name `student_services_expenditure` = F1C061
-- Column name `institutional_support_expenditure` = F1C071
+Each column is one NCES variable or a sum of variables; the sum is null when any part is not
+reported. A dash means the form does not report the column. F3 changed layout in fiscal 2014.
 
-| Column | Type | Source Field (GASB) | Source Field (FASB) | Description |
+| Column | F1A | F2 | F3 (fiscal 2014 on) | F3 (fiscal 2012-2013) |
 |---|---|---|---|---|
-| unitid | INTEGER | `UNITID` | `UNITID` | IPEDS unit ID |
-| year | INTEGER | — | — | Fiscal year end (derived from file name) |
-| accounting_standard | VARCHAR | 'GASB' | 'FASB' | GASB=public, FASB=private |
-| total_revenues | BIGINT | `F1D01` | `F2D01` | Total revenues and other additions |
-| tuition_revenue_net | BIGINT | `F1B01` | `F2B01` | Tuition/fees net of discounts and allowances |
-| federal_operating_grants | BIGINT | `F1B02` | `F2B02` | Federal operating grants and contracts |
-| state_operating_grants | BIGINT | `F1B03` | `F2B03` | State operating grants and contracts |
-| total_operating_revenues | BIGINT | `F1B09` | — | Total operating revenues (GASB only) |
-| federal_appropriations | BIGINT | `F1B10` | — | Federal appropriations (GASB only) |
-| state_appropriations | BIGINT | `F1B11` | `F2B11` | State appropriations |
-| federal_nonoperating_grants | BIGINT | `F1B13` | — | Federal nonoperating grants (Pell, etc.) |
-| state_nonoperating_grants | BIGINT | `F1B14` | — | State nonoperating grants |
-| total_all_revenues | BIGINT | `F1B25` | `F2D01` | Grand total all revenues |
-| instruction_expenditure | BIGINT | `F1C011` | `F2E011` | Instruction expenditures |
-| research_expenditure | BIGINT | `F1C021` | `F2E021` | Research expenditures |
-| public_service_expenditure | BIGINT | `F1C031` | `F2E031` | Public service expenditures |
-| academic_support_expenditure | BIGINT | `F1C051` | `F2E051` | Academic support |
-| student_services_expenditure | BIGINT | `F1C061` | `F2E061` | Student services |
-| institutional_support_expenditure | BIGINT | `F1C071` | `F2E071` | Institutional support |
-| scholarships_fellowships | BIGINT | `F1C101` | `F2E101` | Scholarships and fellowships |
-| total_expenditure | BIGINT | `F1C191` | `F2E191` | Total expenses and deductions |
-| endowment_assets_beg | BIGINT | `F1H01` | `F2H01` | Endowment assets beginning of year |
-| endowment_assets_eoy | BIGINT | `F1H02` | `F2H02` | Endowment assets end of year |
-| endowment_investment_return | BIGINT | `F1H03B` | `F2H03B` | Endowment net investment return |
-| total_assets | BIGINT | `F1A06` | `F2A06` | Total assets |
-| total_liabilities | BIGINT | `F1A13` | `F2A13` | Total liabilities |
-| net_position | BIGINT | `F1A18` | `F2A18` | Net position / net assets |
+| unitid | `UNITID` | `UNITID` | `UNITID` | `UNITID` |
+| rev_tuition_fees_gross | `F1B01` + `F1E08` | `F2D01` + `F2C08` | `F3D01` + `F3C06` | `F3D01` + `F3C06` |
+| rev_tuition_fees_net | `F1B01` | `F2D01` | `F3D01` | `F3D01` |
+| rev_appropriations_state | `F1B11` | `F2D03` | `F3D03A` | — |
+| rev_appropriations_fed | `F1B10` | `F2D02` | `F3D02A` | — |
+| rev_grants_contracts_federal | `F1B02` + `F1B13` | `F2D05` | `F3D02B` | — |
+| rev_grants_contracts_state | `F1B03` + `F1B14` | `F2D06` | `F3D03B` | — |
+| rev_fed_approps_grants | `F1B10` + `F1B02` + `F1B13` | `F2D02` + `F2D05` | `F3D02` | `F3D02` |
+| rev_state_local_approps_grants | `F1B11` + `F1B12` + `F1B03` + `F1B04A` + `F1B14` + `F1B15` | `F2D03` + `F2D04` + `F2D06` + `F2D07` | `F3D03` | `F3D03` |
+| rev_gifts_grants_contracts | `F1B04B` + `F1B16` | `F2D08` | `F3D04` | `F3D04` |
+| rev_investment_return | `F1B17` | `F2D10` | `F3D05` | `F3D05` |
+| rev_auxiliary_enterprises_net | `F1B05` | `F2D12` | `F3D07` | `F3D07` |
+| rev_operating | `F1B09` | — | — | — |
+| rev_nonoperating | `F1B19` | — | — | — |
+| rev_total_current | `F1B25` | `F2D16` | `F3D09` | `F3D09` |
+| sch_pell_grant | `F1E01` | `F2C01` | `F3C01` | `F3C01` |
+| sch_grants_institutional | `F1E05` + `F1E06` | `F2C05` + `F2C06` | `F3C04` | `F3C04` |
+| sch_total_student_aid | `F1E07` | `F2C07` | `F3C05` | `F3C05` |
+| sch_allowances_tuition_fees | `F1E08` | `F2C08` | `F3C06` | `F3C06` |
+| exp_instruc_total | `F1C011` | `F2E011` | `F3E011` | `F3E01` |
+| exp_research_total | `F1C021` | `F2E021` | `F3E02A1` | — |
+| exp_pub_serv_total | `F1C031` | `F2E031` | `F3E02B1` | — |
+| exp_acad_supp_total | `F1C051` | `F2E041` | `F3E03A1` | — |
+| exp_student_serv_total | `F1C061` | `F2E051` | `F3E03B1` | — |
+| exp_inst_supp_total | `F1C071` | `F2E061` | `F3E03C1` | — |
+| exp_aux_ent_total | `F1C111` | `F2E071` | `F3E041` | `F3E04` |
+| exp_net_grant_aid_total | `F1C101` | `F2E081` | `F3E051` | `F3E05` |
+| exp_total_current | `F1C191` | `F2E131` | `F3E071` | `F3E07` |
+| exp_total_salaries | `F1C192` | `F2E132` | `F3E072` | — |
+| endowment_beg | `F1H01` | `F2H01` | — | — |
+| endowment_end | `F1H02` | `F2H02` | — | — |
+| assets | `F1A06` | `F2A02` | `F3A01` | `F3A01` |
+| liabilities | `F1A13` | `F2A03` | `F3A02` | `F3A02` |
+| net_position_end | `F1D06` | `F2A06` | `F3A03` | `F3A03` |
+| longterm_debt | `F1A10` | — | — | — |
 
 ---
 
@@ -817,9 +815,9 @@ WHERE c.year = 2015;
   The Urban Institute splits it into: directory, chronic-absenteeism, offenses,
   teachers-staff, and additional topic endpoints. Confirmed working pattern:
   `GET https://educationdata.urban.org/api/v1/schools/crdc/{topic}/{year}/?limit=1000`
-- **IPEDS finance survey has two variants** (GASB for public, FASB for private).
-  File naming: `f{y1}{y2}_f1a.csv` = GASB, `f{y1}{y2}_f2.csv` = FASB. Both needed
-  to cover all institutions. Use `accounting_standard` flag to track provenance.
+- **IPEDS finance survey has three forms.** `f{y1}{y2}_f1a.csv` = GASB reporting,
+  `f{y1}{y2}_f2.csv` = FASB reporting, `f{y1}{y2}_f3.csv` = private for-profit. All three
+  are needed to cover all institutions; `form_type` records the form.
 - **IPEDS tuition is NOT in the HD file.** It is in IC_AY (`ic{year}_ay.csv`).
   Key columns: TUITION1 (in-district), TUITION2 (in-state), TUITION3 (out-of-state).
 - **IPEDS completions have imputation flags.** Every data column (e.g., CTOTALT) has

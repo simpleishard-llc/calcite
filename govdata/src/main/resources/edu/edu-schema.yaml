@@ -1482,13 +1482,14 @@ partitionedTables:
   # IPEDS FINANCIALS — NCES F survey, revenues and expenditures
   # Source: NCES bulk CSV ZIPs — nces.ed.gov/ipeds/datacenter/data/
   # Three form types per fiscal year (combined in one table via form_type column):
-  #   F1A = GASB (public institutions)           ~3,900 rows/year
-  #   F2  = FASB larger (private non-profit)     ~3,600 rows/year
-  #   F3  = FASB smaller (private non-profit)    ~4,200 rows/year
+  #   F1A = GASB reporting (mostly public institutions)
+  #   F2  = FASB reporting (private not-for-profit, and some public institutions)
+  #   F3  = private for-profit institutions
   # URL pattern: F{YY1}{YY2}_F{FORM}.zip  e.g. F2122_F1A.zip = FY2021-22 GASB
   # Available: FY1987-88 through FY2021-22 (final); FY2022-23 provisional (~half coverage)
   # NOTE: Urban Institute API stops at 2017 — use NCES bulk ZIP for all years.
-  # Column names use NCES coded names (F1B01, F1C011 etc.); transformer maps to canonical.
+  # Column names use NCES coded names (F1B01, F1C011 etc.); the transformer maps each
+  # canonical column to one variable or a sum of variables per form (see edu.md).
   # ==========================================================================
   - name: ipeds_financials
     releaseWindow:
@@ -1513,10 +1514,14 @@ partitionedTables:
     comment: >
       NCES IPEDS Finance survey (F survey). Revenues, expenditures, endowment, and
       net position per institution per fiscal year. Sourced from NCES bulk ZIP downloads
-      (nces.ed.gov/ipeds/datacenter/data/). Three form_type variants cover all institutions:
-      F1A=GASB public, F2=FASB larger private, F3=FASB smaller private non-profit.
-      All monetary values in dollars. Transformer maps NCES coded column names to canonical
-      names. FY2022-23 is provisional (flag with is_provisional=true); FY2021-22 is the
+      (nces.ed.gov/ipeds/datacenter/data/). Three form_type variants:
+      F1A=GASB reporting (mostly public institutions), F2=FASB reporting (private
+      not-for-profit and some public institutions), F3=private for-profit institutions.
+      Forms differ in what they collect; a column the form does not report is null, as is a
+      sum with an unreported part. For F3, research, public service, academic support,
+      student services, institutional support, salaries and the federal/state
+      appropriation and grant detail are null for fiscal 2012 and 2013. All monetary values
+      in dollars. FY2022-23 is provisional (flag with is_provisional=true); FY2021-22 is the
       most recent final release. Joins to ipeds_institutions via unitid.
 
     columns:
@@ -1531,7 +1536,7 @@ partitionedTables:
       - name: form_type
         type: string
         nullable: false
-        comment: NCES form variant — PK component; F1A=GASB public, F2=FASB larger private, F3=FASB smaller private
+        comment: NCES form variant — PK component; F1A=GASB reporting (mostly public), F2=FASB (private not-for-profit and some public), F3=private for-profit
       - name: is_provisional
         type: int
         nullable: false
@@ -1539,75 +1544,75 @@ partitionedTables:
       - name: rev_tuition_fees_gross
         type: double
         nullable: true
-        comment: Gross tuition and fees revenue before allowances
+        comment: Tuition and fees revenue plus the discounts and allowances applied to tuition and fees
       - name: rev_tuition_fees_net
         type: double
         nullable: true
-        comment: Net tuition and fees revenue after discounts/allowances
+        comment: Tuition and fees revenue after discounts and allowances
       - name: rev_appropriations_state
         type: double
         nullable: true
-        comment: State appropriations revenue
+        comment: State appropriations revenue; F3 from fiscal 2014
       - name: rev_appropriations_fed
         type: double
         nullable: true
-        comment: Federal appropriations revenue
+        comment: Federal appropriations revenue; F3 from fiscal 2014
       - name: rev_grants_contracts_federal
         type: double
         nullable: true
-        comment: Federal grants and contracts revenue
+        comment: Federal grants and contracts revenue (F1A operating plus nonoperating, which includes Pell); F3 from fiscal 2014
       - name: rev_grants_contracts_state
         type: double
         nullable: true
-        comment: State grants and contracts revenue
+        comment: State grants and contracts revenue (F1A operating plus nonoperating); F3 from fiscal 2014
       - name: rev_fed_approps_grants
         type: double
         nullable: true
-        comment: Combined federal appropriations + grants revenue
+        comment: Federal appropriations plus federal grants and contracts revenue
       - name: rev_state_local_approps_grants
         type: double
         nullable: true
-        comment: Combined state/local appropriations + grants revenue
+        comment: State and local appropriations plus state and local grants and contracts revenue
       - name: rev_gifts_grants_contracts
         type: double
         nullable: true
-        comment: Private gifts, grants, and contracts revenue
+        comment: Private gifts, grants, and contracts revenue (F1A private operating grants and contracts plus gifts; fiscal 2012-2013 F3 covers private grants and contracts)
       - name: rev_investment_return
         type: double
         nullable: true
-        comment: Return on investments and endowment
+        comment: Investment income or investment return
       - name: rev_auxiliary_enterprises_net
         type: double
         nullable: true
-        comment: Auxiliary enterprises net revenue (housing, dining, bookstore)
+        comment: Sales and services of auxiliary enterprises revenue (housing, dining, bookstore)
       - name: rev_operating
         type: double
         nullable: true
-        comment: Total operating revenues
+        comment: Total operating revenues; F1A only
       - name: rev_nonoperating
         type: double
         nullable: true
-        comment: Total nonoperating revenues
+        comment: Total nonoperating revenues; F1A only
       - name: rev_total_current
         type: double
         nullable: true
-        comment: Total all revenues and additions
+        comment: "Total all revenues and other additions (F2 and F3: total revenues and investment return)"
       - name: sch_pell_grant
         type: double
         nullable: true
-        comment: Pell grant scholarships/fellowships
+        comment: Federal Pell grants awarded
       - name: sch_grants_institutional
         type: double
         nullable: true
-        comment: Unrestricted institutional grants awarded
+        comment: Institutional grants awarded, restricted and unrestricted (F2 funded plus unfunded)
       - name: sch_total_student_aid
         type: double
         nullable: true
-        comment: Total student aid awarded
+        comment: Total gross scholarships and student grants from all sources
       - name: sch_allowances_tuition_fees
         type: double
         nullable: true
-        comment: Discount/allowance applied to tuition and fees
+        comment: Discounts and allowances applied to tuition and fees
       - name: exp_instruc_total
         type: double
         nullable: true
@@ -1615,23 +1620,23 @@ partitionedTables:
       - name: exp_research_total
         type: double
         nullable: true
-        comment: Research expenditures total
+        comment: Research expenditures total; F3 from fiscal 2014
       - name: exp_pub_serv_total
         type: double
         nullable: true
-        comment: Public service expenditures total
+        comment: Public service expenditures total; F3 from fiscal 2014
       - name: exp_acad_supp_total
         type: double
         nullable: true
-        comment: Academic support expenditures (libraries, computing, curriculum)
+        comment: Academic support expenditures (libraries, computing, curriculum); F3 from fiscal 2014
       - name: exp_student_serv_total
         type: double
         nullable: true
-        comment: Student services expenditures (admissions, registrar, athletics)
+        comment: Student services expenditures (admissions, registrar, athletics); F3 from fiscal 2014
       - name: exp_inst_supp_total
         type: double
         nullable: true
-        comment: Institutional support expenditures (executive management, finance, HR)
+        comment: Institutional support expenditures (executive management, finance, HR); F3 from fiscal 2014
       - name: exp_aux_ent_total
         type: double
         nullable: true
@@ -1639,7 +1644,7 @@ partitionedTables:
       - name: exp_net_grant_aid_total
         type: double
         nullable: true
-        comment: Net grant aid and fellowships expenditures
+        comment: Net grant aid to students / scholarships and fellowships expense
       - name: exp_total_current
         type: double
         nullable: true
@@ -1647,15 +1652,15 @@ partitionedTables:
       - name: exp_total_salaries
         type: double
         nullable: true
-        comment: Total salary expenditures across all functions
+        comment: Total salary and wage expenses across all functions; F3 from fiscal 2014
       - name: endowment_beg
         type: double
         nullable: true
-        comment: Endowment assets beginning of year
+        comment: Endowment assets beginning of year; null for F3
       - name: endowment_end
         type: double
         nullable: true
-        comment: Endowment assets end of year
+        comment: Endowment assets end of year; null for F3
       - name: assets
         type: double
         nullable: true
@@ -1667,11 +1672,11 @@ partitionedTables:
       - name: net_position_end
         type: double
         nullable: true
-        comment: Net position / net assets at end of year
+        comment: Net position (F1A), total net assets (F2) or total equity (F3) at end of year
       - name: longterm_debt
         type: double
         nullable: true
-        comment: Long-term debt outstanding
+        comment: Long-term debt, noncurrent portion; F1A only
 
     source:
       type: http
@@ -1682,11 +1687,8 @@ partitionedTables:
       extractPatternFallback: "f{fiscal_yy1}{fiscal_yy2}_{form_type_lower}.csv"
       response:
         format: csv
-        # X-prefixed columns are imputation flags — transformer must skip them.
-        # Column coding differs per form_type; transformer maps all three to canonical names:
-        #   F1A: F1B01=tuition_net, F1C011=instruction, F1H01/02=endowment_beg/end
-        #   F2:  F2B01=tuition_net, F2C01=instruction, F2H01/02=endowment_beg/end
-        #   F3:  F3B01=tuition_net, F3C01=instruction, F3G01/02=endowment_beg/end
+        # X-prefixed columns are imputation flags and are not read. Variable codes differ per
+        # form_type; the transformer maps all three to the canonical names.
       rateLimit:
         requestsPerSecond: 0.5
         maxRetries: 3
@@ -4984,7 +4986,8 @@ views:
       ipeds_institutions: tuition_dependency_ratio (net tuition / total current revenue;
       >0.70 signals heavy tuition reliance), salary_share_of_expenses (total salaries /
       total current expenses), and institutional_discount_rate (total student aid /
-      gross tuition and fees). form_type (F1A=GASB public, F2/F3=FASB private) is
+      gross tuition and fees). form_type (F1A=GASB reporting, mostly public; F2=FASB,
+      mostly private not-for-profit; F3=private for-profit) is
       preserved so institution types can be filtered or compared. One row per
       institution per fiscal year. year is the fiscal year end (2022 = FY2021-22). The
       directory attributes (inst_name, state_abbr, sector, inst_control, hbcu) come from
