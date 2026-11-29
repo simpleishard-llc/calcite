@@ -1724,14 +1724,17 @@ partitionedTables:
     partitions: *standard_partitions
     comment: >
       Population counts with any disability and by disability type (hearing, vision,
-      cognitive, ambulatory), from the ACS 5-Year survey, at state and county levels.
+      cognitive, ambulatory), both sexes and all ages, from the ACS 5-Year subject table
+      S1810 (Disability Characteristics), at state and county levels. A person can report
+      more than one disability type, so the type counts overlap and do not add up to
+      with_disability. Self-care and independent-living difficulties are not carried.
 
     dimensions:
       type:
         - acs
       year:
         <<: *acs_year_range
-        minYear: 2014  # B18101 (disability) undefined in ACS 5-year before 2014
+        minYear: 2014  # publish year 2014 = vintage 2012, the first loaded
       geography: *all_geographies
 
     columns:
@@ -1742,62 +1745,69 @@ partitionedTables:
       - name: total_population
         type: long
         nullable: true
-        expression: 'TRY_CAST(src."B18101_001E" AS BIGINT)'
+        expression: 'TRY_CAST(src."S1810_C01_001E" AS BIGINT)'
         comment: Total civilian noninstitutionalized population
       - name: total_population_moe
         type: bigint
         nullable: true
-        expression: 'CASE WHEN TRY_CAST(src."B18101_001M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B18101_001M" AS BIGINT) END'
-        comment: 90% CI margin of error for total_population (Census variable B18101_001M; negative sentinels normalized to null)
+        expression: 'CASE WHEN TRY_CAST(src."S1810_C01_001M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."S1810_C01_001M" AS BIGINT) END'
+        comment: 90% CI margin of error for total_population (Census variable S1810_C01_001M; negative sentinels normalized to null)
       - name: with_disability
         type: long
         nullable: true
-        expression: 'TRY_CAST(src."B18101_004E" AS BIGINT) + TRY_CAST(src."B18101_007E" AS BIGINT) + TRY_CAST(src."B18101_010E" AS BIGINT) + TRY_CAST(src."B18101_013E" AS BIGINT) + TRY_CAST(src."B18101_016E" AS BIGINT) + TRY_CAST(src."B18101_019E" AS BIGINT) + TRY_CAST(src."B18101_023E" AS BIGINT) + TRY_CAST(src."B18101_026E" AS BIGINT) + TRY_CAST(src."B18101_029E" AS BIGINT) + TRY_CAST(src."B18101_032E" AS BIGINT) + TRY_CAST(src."B18101_035E" AS BIGINT) + TRY_CAST(src."B18101_038E" AS BIGINT)'
-        comment: Population with a disability
+        expression: 'TRY_CAST(src."S1810_C02_001E" AS BIGINT)'
+        comment: Population with a disability of any type, both sexes, all ages
       - name: hearing_difficulty
         type: long
         nullable: true
-        expression: 'TRY_CAST(src."B18102_004E" AS BIGINT)'
-        comment: Population with hearing difficulty
+        expression: 'TRY_CAST(src."hearing_difficulty" AS BIGINT)'
+        comment: Population with hearing difficulty, both sexes, all ages
       - name: hearing_difficulty_moe
         type: bigint
         nullable: true
-        expression: 'CASE WHEN TRY_CAST(src."B18102_004M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B18102_004M" AS BIGINT) END'
-        comment: 90% CI margin of error for hearing_difficulty (Census variable B18102_004M; negative sentinels normalized to null)
+        expression: 'TRY_CAST(src."hearing_difficulty_moe" AS BIGINT)'
+        comment: 90% CI margin of error for hearing_difficulty; published by Census from the 2015 vintage on, derived for 2012-2014 as the root sum of squares of the age-group margins
       - name: vision_difficulty
         type: long
         nullable: true
-        expression: 'TRY_CAST(src."B18103_004E" AS BIGINT)'
-        comment: Population with vision difficulty
+        expression: 'TRY_CAST(src."vision_difficulty" AS BIGINT)'
+        comment: Population with vision difficulty, both sexes, all ages
       - name: vision_difficulty_moe
         type: bigint
         nullable: true
-        expression: 'CASE WHEN TRY_CAST(src."B18103_004M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B18103_004M" AS BIGINT) END'
-        comment: 90% CI margin of error for vision_difficulty (Census variable B18103_004M; negative sentinels normalized to null)
+        expression: 'TRY_CAST(src."vision_difficulty_moe" AS BIGINT)'
+        comment: 90% CI margin of error for vision_difficulty; published by Census from the 2015 vintage on, derived for 2012-2014 as the root sum of squares of the age-group margins
       - name: cognitive_difficulty
         type: long
         nullable: true
-        expression: 'TRY_CAST(src."B18104_004E" AS BIGINT)'
-        comment: Population with cognitive difficulty
+        expression: 'TRY_CAST(src."cognitive_difficulty" AS BIGINT)'
+        comment: Population with cognitive difficulty, both sexes, ages 5 and over
       - name: cognitive_difficulty_moe
         type: bigint
         nullable: true
-        expression: 'CASE WHEN TRY_CAST(src."B18104_004M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B18104_004M" AS BIGINT) END'
-        comment: 90% CI margin of error for cognitive_difficulty (Census variable B18104_004M; negative sentinels normalized to null)
+        expression: 'TRY_CAST(src."cognitive_difficulty_moe" AS BIGINT)'
+        comment: 90% CI margin of error for cognitive_difficulty; published by Census from the 2015 vintage on, derived for 2012-2014 as the root sum of squares of the age-group margins
       - name: ambulatory_difficulty
         type: long
         nullable: true
-        expression: 'TRY_CAST(src."B18105_004E" AS BIGINT)'
-        comment: Population with ambulatory difficulty
-
+        expression: 'TRY_CAST(src."ambulatory_difficulty" AS BIGINT)'
+        comment: Population with ambulatory difficulty, both sexes, ages 5 and over
       - name: ambulatory_difficulty_moe
         type: bigint
         nullable: true
-        expression: 'CASE WHEN TRY_CAST(src."B18105_004M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B18105_004M" AS BIGINT) END'
-        comment: 90% CI margin of error for ambulatory_difficulty (Census variable B18105_004M; negative sentinels normalized to null)
+        expression: 'TRY_CAST(src."ambulatory_difficulty_moe" AS BIGINT)'
+        comment: 90% CI margin of error for ambulatory_difficulty; published by Census from the 2015 vintage on, derived for 2012-2014 as the root sum of squares of the age-group margins
     source:
       type: http
-      url: "https://api.census.gov/data/{effective_year}/acs/acs5?get=NAME,B18101_001E,B18101_001M,B18101_004E,B18101_007E,B18101_010E,B18101_013E,B18101_016E,B18101_019E,B18101_023E,B18101_026E,B18101_029E,B18101_032E,B18101_035E,B18101_038E,B18102_004E,B18102_004M,B18103_004E,B18103_004M,B18104_004E,B18104_004M,B18105_004E,B18105_004M&for={geography}:*&key={env:CENSUS_API_KEY}"
+      url: "https://api.census.gov/data/{effective_year}/acs/acs5/subject?get=NAME,S1810_C01_001E,S1810_C01_001M,S1810_C02_001E,S1810_C02_019E,S1810_C02_019M,S1810_C02_029E,S1810_C02_029M,S1810_C02_039E,S1810_C02_039M,S1810_C02_047E,S1810_C02_047M&for={geography}:*&key={env:CENSUS_API_KEY}"
+      # Vintages 2012-2014 publish each disability type only by age group.
+      urlRules:
+        - variableMatch: {effective_year: "2012"}
+          url: &acs_disability_by_age_url "https://api.census.gov/data/{effective_year}/acs/acs5/subject?get=NAME,S1810_C01_001E,S1810_C01_001M,S1810_C02_001E,S1810_C02_003E,S1810_C02_003M,S1810_C02_004E,S1810_C02_004M,S1810_C02_006E,S1810_C02_006M,S1810_C02_007E,S1810_C02_007M,S1810_C02_008E,S1810_C02_008M,S1810_C02_009E,S1810_C02_009M,S1810_C02_012E,S1810_C02_012M,S1810_C02_013E,S1810_C02_013M,S1810_C02_014E,S1810_C02_014M,S1810_C02_015E,S1810_C02_015M,S1810_C02_019E,S1810_C02_019M,S1810_C02_020E,S1810_C02_020M,S1810_C02_021E,S1810_C02_021M,S1810_C02_022E,S1810_C02_022M&for={geography}:*&key={env:CENSUS_API_KEY}"
+        - variableMatch: {effective_year: "2013"}
+          url: *acs_disability_by_age_url
+        - variableMatch: {effective_year: "2014"}
+          url: *acs_disability_by_age_url
       method: GET
       response:
         format: json
@@ -1808,7 +1818,7 @@ partitionedTables:
         enabled: true
 
     hooks:
-      responseTransformer: "org.apache.calcite.adapter.govdata.geo.CensusResponseTransformer"
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.AcsDisabilityTransformer"
 
     materialize:
       format: iceberg
