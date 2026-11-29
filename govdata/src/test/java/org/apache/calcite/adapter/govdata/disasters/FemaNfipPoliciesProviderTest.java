@@ -56,8 +56,8 @@ class FemaNfipPoliciesProviderTest {
 
   private static Map<Object, Map<String, Object>> byId(File file, int year) throws Exception {
     Map<Object, Map<String, Object>> rows = new HashMap<Object, Map<String, Object>>();
-    try (FemaNfipPoliciesProvider.YearRows it =
-             new FemaNfipPoliciesProvider.YearRows(file, year)) {
+    try (AbstractOpenFemaBulkProvider.YearRows it =
+             new FemaNfipPoliciesProvider().openYear(file, year)) {
       while (it.hasNext()) {
         Map<String, Object> r = it.next();
         rows.put(r.get("id"), r);
