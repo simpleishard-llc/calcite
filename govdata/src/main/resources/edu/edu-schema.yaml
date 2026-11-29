@@ -63,7 +63,8 @@ partitionedTables:
       raw NCES CCD sentinel codes instead of a real count on some rows: -1 = Missing and
       -2 = Not Applicable are NCES's own official codes (numeric fields, all CCD surveys
       since 2002-03); -9 = does not meet NCES data quality standards is also an official
-      code, observed here on english_language_learners. These are meaningful metadata, not
+      code, observed here on english_language_learners; -3 also occurs, on
+      teachers_total_fte among other fields. These are meaningful metadata, not
       corrupted data, so this raw table keeps them as-is — but any view aggregating these
       fields (SUM/AVG/ratio) MUST exclude negative values first (value < 0), or the
       sentinel codes get silently summed in as if they were real counts.
@@ -144,7 +145,7 @@ partitionedTables:
       - name: spec_ed_students
         type: int
         nullable: true
-        comment: Students receiving special education services. Null for every LEA from year 2022 onward (the Urban Institute CCD directory API no longer publishes the field); populated 2013-2021. May carry a negative NCES CCD sentinel code (see table comment) instead of a real count.
+        comment: Students receiving special education services. Null for every LEA from year 2022 onward (the Urban Institute CCD directory API no longer publishes the field); populated 2010-2021. May carry a negative NCES CCD sentinel code (see table comment) instead of a real count.
       - name: english_language_learners
         type: int
         nullable: true
@@ -160,11 +161,11 @@ partitionedTables:
       - name: school_counselors_fte
         type: double
         nullable: true
-        comment: FTE school counselors
+        comment: FTE school counselors. Null before year 2016.
       - name: school_psychologists_fte
         type: double
         nullable: true
-        comment: FTE school psychologists
+        comment: FTE school psychologists. Null before year 2019.
       - name: librarian_specialists_fte
         type: double
         nullable: true
@@ -172,7 +173,7 @@ partitionedTables:
       - name: staff_total_fte
         type: double
         nullable: true
-        comment: Total FTE all staff categories. May carry a negative NCES CCD sentinel code (see table comment) instead of a real count.
+        comment: Total FTE all staff categories. Null before year 2014. May carry a negative NCES CCD sentinel code (see table comment) instead of a real count.
       - name: state_leg_district_lower
         type: string
         nullable: true
@@ -215,7 +216,7 @@ partitionedTables:
       year:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
-        minYear: 2015
+        minYear: 2012  # publish year; the data floor is year 2010 (minYear - dataLag), matching ccd_schools
         dataLag: 2
 
     materialize:
@@ -232,6 +233,7 @@ partitionedTables:
       iceberg:
         <<: *compaction_defaults
         catalogType: hadoop
+        overwritePartitions: true  # one fetch per year partition: a rewrite replaces that year
         runMaintenance: true
         snapshotRetentionDays: 7
         runCompaction: true
@@ -1082,7 +1084,7 @@ partitionedTables:
       - name: year
         type: int
         nullable: false
-        comment: Survey year — PK component
+        comment: IPEDS collection year, the fall that starts the academic year (2022 = 2022-23) — PK component. Equal-year ipeds_completions and ipeds_financials rows report the award year and fiscal year ending in that calendar year
       - name: inst_name
         type: string
         nullable: true
@@ -1293,7 +1295,7 @@ partitionedTables:
       - name: year
         type: int
         nullable: false
-        comment: Award year — PK component; injected from URL dimension
+        comment: Award year's ending calendar year (2022 = awards July 2021 through June 2022) — PK component; injected from URL dimension
       - name: cipcode
         type: string
         nullable: false
@@ -3850,13 +3852,23 @@ partitionedTables:
       Virginia's 2016-17 grade 5-8 math results are flagged by the source
       itself as erroneously low (users referred to VDOE's own reporting
       instead) — left as-is here since this table mirrors the source
-      verbatim. This endpoint's "all students" aggregate is fetched (race/
+      verbatim. School year 2021-22 (year=2021) comes instead from the U.S.
+      Department of Education's own ED Data Express district file (FS178 /
+      DG584, https://eddataexpress.ed.gov/download/data-library), because the
+      Urban endpoint carries nothing after year=2020. That year has
+      READING/LANGUAGE ARTS ONLY: ED publishes no district mathematics file for
+      it, so all four math_test_* columns are NULL for year=2021. It has grades
+      3-8 and high school (grade 9); an exact published percentage is stored as
+      low = high = midpt, and a bounded or ranged one (e.g. <50%, 30-34%) as
+      its low, high and midpoint, with S stored as -3. ED suppressed Utah and
+      Virginia reading for 2021-22 over data quality concerns. This endpoint's "all students" aggregate is fetched (race/
       sex/disability subgroup breakdowns live on separate sub-endpoints and
       are out of scope for this table — one table mirrors one source
-      endpoint). Years 2009-2018 and 2020 only; the source has not published
-      2019 (which errors, not just 404s, on this endpoint) or any year after
-      2020, so this table cannot track current-year district achievement —
-      only the historical window that overlaps f33_district_finance. All six
+      endpoint). Years 2009-2018, 2020 and 2021 (reading only); the Urban
+      endpoint has not published 2019 (which errors, not just 404s), and no
+      district file for 2022-23 or later was listed by ED Data Express as of
+      2026-11-27, so this table cannot track current-year district
+      achievement. All six
       numeric outcome fields (read/math _num_valid, _pct_prof_low/high/midpt)
       can carry the source's own negative sentinel codes instead of a real
       count or percentage — confirmed live via the source's own
@@ -3948,6 +3960,9 @@ partitionedTables:
           start: "${GOVDATA_START_YEAR:2009}"
 
     hooks:
+      # Returns rows only for the years ED Data Express supplies (2021); null for every other
+      # year, which leaves the Urban Institute source above in charge.
+      dataProvider: "org.apache.calcite.adapter.govdata.edu.DistrictAssessmentsEdDataExpressProvider"
       responseTransformer: "org.apache.calcite.adapter.govdata.edu.DistrictAssessmentsResponseTransformer"
 
     dimensions:
@@ -3955,7 +3970,7 @@ partitionedTables:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2009}"
         minYear: 2009
-        maxYear: 2020  # source has published nothing since 2020 (verified live 2026-09-14); bump if a newer cycle appears
+        maxYear: 2021  # 2021 = ED Data Express reading file; no district file for 2022 or later listed on 2026-11-27. A new year needs its file address in DistrictAssessmentsEdDataExpressProvider
         excludeYears: [2019]  # not published on this endpoint — a live request errors (HTTP 500), not 404
       grade:
         - "3"
@@ -4924,8 +4939,13 @@ views:
       Institution-level completions totals by award level per year.
       Collapses ipeds_completions (wide format) to one row per institution per
       year by summing ctotalt — the grand total of awards across all races and
-      both sexes — for majornum=1 (first-major) rows. Joins to ipeds_institutions
-      for institutional context.
+      both sexes — for majornum=1 (first-major) rows over the individual CIP codes
+      (the source's cipcode '99' all-fields total rows are excluded). year is the award
+      year's ending calendar year (2022 = awards from July 2021 through June 2022),
+      as in ipeds_completions; directory attributes come from the equal-year
+      ipeds_institutions row, the directory of the IPEDS collection cycle that gathered
+      those awards (it lists every reporting institution). Totals are null for an
+      institution-year with no first-major completions rows.
       award_level codes: 1/2=Certificate (<1yr/1-2yr), 3=Associate, 5=Bachelor,
       7=Master, 17/18/19=Doctoral. completions_total is the grand sum across all
       award levels, not just those broken out individually.
@@ -4940,20 +4960,20 @@ views:
         i.hbcu,
         i.tribal_college,
         SUM(CASE WHEN c.award_level = 3
-            THEN c.ctotalt ELSE 0 END)                                      AS associate_total,
+            THEN c.ctotalt WHEN c.award_level IS NOT NULL THEN 0 END)                                      AS associate_total,
         SUM(CASE WHEN c.award_level = 5
-            THEN c.ctotalt ELSE 0 END)                                      AS bachelor_total,
+            THEN c.ctotalt WHEN c.award_level IS NOT NULL THEN 0 END)                                      AS bachelor_total,
         SUM(CASE WHEN c.award_level = 7
-            THEN c.ctotalt ELSE 0 END)                                      AS masters_total,
+            THEN c.ctotalt WHEN c.award_level IS NOT NULL THEN 0 END)                                      AS masters_total,
         SUM(CASE WHEN c.award_level IN (17, 18, 19)
-            THEN c.ctotalt ELSE 0 END)                                      AS doctoral_total,
+            THEN c.ctotalt WHEN c.award_level IS NOT NULL THEN 0 END)                                      AS doctoral_total,
         SUM(CASE WHEN c.award_level IN (1, 2)
-            THEN c.ctotalt ELSE 0 END)                                      AS certificate_total,
+            THEN c.ctotalt WHEN c.award_level IS NOT NULL THEN 0 END)                                      AS certificate_total,
         SUM(c.ctotalt)                                                      AS completions_total
       FROM edu.ipeds_institutions i
       LEFT JOIN edu.ipeds_completions c
         ON i.unitid = c.unitid AND i.year = c.year
-        AND c.majornum = 1
+        AND c.majornum = 1 AND c.cipcode <> '99'
       GROUP BY
         i.unitid, i.inst_name, i.year, i.state_abbr, i.sector,
         i.inst_control, i.hbcu, i.tribal_college
@@ -4966,7 +4986,11 @@ views:
       total current expenses), and institutional_discount_rate (total student aid /
       gross tuition and fees). form_type (F1A=GASB public, F2/F3=FASB private) is
       preserved so institution types can be filtered or compared. One row per
-      institution per fiscal year.
+      institution per fiscal year. year is the fiscal year end (2022 = FY2021-22). The
+      directory attributes (inst_name, state_abbr, sector, inst_control, hbcu) come from
+      the equal-year ipeds_institutions row, the directory of the IPEDS collection cycle
+      that gathered that finance report (it lists every reporting institution); that row
+      describes the institution as of the fall after the fiscal year closed.
     sql: >
       SELECT
         f.unitid,
@@ -4997,7 +5021,11 @@ views:
       to the state level — total_enrollment (sum), avg_pupil_teacher_ratio (average of
       each district's enrollment/teachers_total_fte), avg_frpl_rate (state free/reduced
       lunch share), and district_count. Enables correlating per-pupil staffing and
-      poverty resources with NAEP outcomes. DESPITE THE NAME, this view carries NO dollar or
+      poverty resources with NAEP outcomes. year is the NAEP assessment year. NAEP is
+      assessed in the spring, so each score year Y carries the CCD resources of the school
+      year ending that spring (ccd_districts/ccd_schools year Y-1, e.g. 2019 scores with
+      2018-19 resources); resource columns are null where ccd_districts does not carry
+      year Y-1. DESPITE THE NAME, this view carries NO dollar or
       per-pupil expenditure figures — "spending" here is proxied only by staffing
       (avg_pupil_teacher_ratio) and poverty (avg_frpl_rate). For per-pupil dollars use
       f33_district_finance (Census F-33 district revenue/expenditure, joins on leaid).
@@ -5053,7 +5081,7 @@ views:
           FROM edu.ccd_schools GROUP BY leaid, year
         ) school_frpl ON d2.leaid = school_frpl.leaid AND d2.year = school_frpl.year
         GROUP BY d2.fips, d2.year
-      ) d ON n.jurisdiction = d.fips AND n.year = d.year
+      ) d ON n.jurisdiction = d.fips AND d.year = n.year - 1
       WHERE n.variable_type = 'TOTAL' AND n.subgroup_name = 'All students'
 
   # --------------------------------------------------------------------------
