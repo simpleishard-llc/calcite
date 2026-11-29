@@ -14,7 +14,7 @@ Verified against `disasters-schema.yaml` and `.../govdata/disasters/`.
 | `disaster_declarations` | `disaster_declarations` (FemaDisasterDeclarationsTransformer) | Built |
 | `public_assistance_projects` | `public_assistance_projects` (FemaPublicAssistanceTransformer) | Column renames |
 | `hazard_mitigation_projects` | `hazard_mitigation_projects` (FemaHazardMitigationTransformer) | Built |
-| `nfip_policies` | `nfip_policies` (FemaNfipPoliciesTransformer) | Per-transaction grain (not pre-aggregated) |
+| `nfip_policies` | `nfip_policies` (FemaNfipPoliciesProvider, v3 bulk Parquet) | Per-transaction grain (not pre-aggregated) |
 | `nfip_claims` | `nfip_claims` (FemaNfipClaimsTransformer) | Per-claim grain (not pre-aggregated) |
 | `wildfire_perimeters` | `wildfire_perimeters` (WfigsPerimeterStreamingTransformer) | `forest_id` NOT built; static snapshot |
 | `storm_events` | `storm_events` (StormEventsStreamingTransformer) | `narrative` NOT ingested |
