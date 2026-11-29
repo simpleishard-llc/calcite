@@ -21,7 +21,6 @@ import org.apache.calcite.adapter.file.util.LocalPaths;
 
 import org.apache.iceberg.Table;
 import org.apache.iceberg.UpdateSchema;
-import org.apache.iceberg.exceptions.CommitFailedException;
 import org.apache.iceberg.types.Type;
 import org.apache.iceberg.types.Types;
 
@@ -1072,8 +1071,13 @@ public class IcebergMaterializationWriter implements MaterializationWriter {
     LOGGER.info("Writing Iceberg chunk {}: {} rows with partitions: {}",
         chunkNumber, rows.size(), partitionVariables);
 
-    // Process with retry logic; the failure that ended the last attempt is the thrown cause.
-    processBatchWithRetry(rows, partitionVariables, chunkNumber);
+    // A chunk is buffered exactly once. Retries apply only to the file write in flushPartition,
+    // because re-running this step would append the chunk's rows to the buffers a second time.
+    try {
+      processBatch(rows, partitionVariables);
+    } catch (Exception e) {
+      throw new IOException("Failed to write chunk " + chunkNumber, e);
+    }
 
     totalRowsWritten += rows.size();
     totalFilesWritten++;
@@ -1186,45 +1190,6 @@ public class IcebergMaterializationWriter implements MaterializationWriter {
     pendingDataFiles.removeAll(forPartition);
     LOGGER.info("Committed partition [{}] with {} file(s) ({} partitions committed this run)",
         partitionKey, forPartition.size(), filesByPartition.size());
-  }
-
-  /**
-   * Processes a batch with retry logic.
-   */
-  private void processBatchWithRetry(List<Map<String, Object>> rows,
-      Map<String, String> partitionVariables, int chunkNumber) throws IOException {
-    int attempts = 0;
-    // The exception that ended the most recent attempt. Retrying discards everything but this
-    // one, and it becomes the cause of the failure thrown below: reporting only "failed after N
-    // attempts" leaves a caller -- in production as much as in a test -- with no way to tell a
-    // schema mismatch from a permissions error from a full disk.
-    Exception lastFailure = null;
-
-    while (attempts < maxRetries) {
-      attempts++;
-      try {
-        processBatch(rows, partitionVariables);
-        return;
-      } catch (CommitFailedException e) {
-        LOGGER.warn("Batch already committed by another writer, treating as success");
-        return;
-      } catch (Exception e) {
-        lastFailure = e;
-        LOGGER.warn("Batch failed (attempt {}/{})", attempts, maxRetries, e);
-
-        if (attempts < maxRetries) {
-          try {
-            Thread.sleep(retryDelayMs * attempts); // Exponential backoff
-          } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            throw new IOException("Interrupted while retrying chunk " + chunkNumber, ie);
-          }
-        }
-      }
-    }
-
-    throw new IOException("Failed to write chunk " + chunkNumber + " after " + maxRetries
-        + " attempts", lastFailure);
   }
 
   /**
@@ -1468,12 +1433,7 @@ public class IcebergMaterializationWriter implements MaterializationWriter {
     Map<String, String> partVars = partitionVarsMap.get(partitionKey);
     int rowCount = rows.size();
 
-    applyPendingRecreate();
-
-    // Deferred-schema materialize (FILE-186): first flush infers the schema and creates the table.
-    ensureTableCreated(rows, partVars);
-
-    org.apache.iceberg.DataFile dataFile = tableWriter.writeRecords(rows, partVars);
+    org.apache.iceberg.DataFile dataFile = writeDataFileWithRetry(partitionKey, rows, partVars);
     if (dataFile != null) {
       pendingDataFiles.add(dataFile);
       if (unitInFlight) {
@@ -1510,6 +1470,47 @@ public class IcebergMaterializationWriter implements MaterializationWriter {
         && !deferCommitsToRunEnd) {
       intermediateCommit();
     }
+  }
+
+  /**
+   * Writes one partition's buffered rows to a single data file, retrying a failed attempt.
+   *
+   * <p>Safe to repeat: the buffer is only read here, each attempt writes a new file name, and
+   * nothing is staged for commit until an attempt returns. A file left by a failed attempt is
+   * referenced by no snapshot.
+   */
+  private org.apache.iceberg.DataFile writeDataFileWithRetry(String partitionKey,
+      List<Map<String, Object>> rows, Map<String, String> partVars) throws IOException {
+    int attempts = 0;
+    Exception lastFailure = null;
+
+    while (attempts < maxRetries) {
+      attempts++;
+      try {
+        applyPendingRecreate();
+        // Deferred-schema materialize (FILE-186): first flush infers the schema and creates
+        // the table.
+        ensureTableCreated(rows, partVars);
+        return tableWriter.writeRecords(rows, partVars);
+      } catch (Exception e) {
+        lastFailure = e;
+        LOGGER.warn("Write of partition [{}] failed (attempt {}/{})", partitionKey, attempts,
+            maxRetries, e);
+
+        if (attempts < maxRetries) {
+          try {
+            Thread.sleep(retryDelayMs * attempts); // Linear backoff
+          } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Interrupted while retrying write of partition ["
+                + partitionKey + "]", ie);
+          }
+        }
+      }
+    }
+
+    throw new IOException("Failed to write partition [" + partitionKey + "] after " + maxRetries
+        + " attempts", lastFailure);
   }
 
   /**
