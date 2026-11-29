@@ -728,7 +728,7 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
-  # NFIP POLICIES — FEMA FimaNfipPolicies (v2) — LARGE (~74M rows)
+  # NFIP POLICIES — FEMA NfipPolicies (v3) bulk Parquet — LARGE (~75M rows)
   # ---------------------------------------------------------------------------
   - name: nfip_policies
     pattern: "type=nfip_policies/year=*/*.parquet"
@@ -743,19 +743,32 @@ partitionedTables:
     partitions: *standard_partitions
     dqRowLimit: 50000
     comment: >
-      NFIP flood-insurance policy transactions — policy_cost,
+      NFIP flood-insurance policy transactions — policy_count, policy_cost,
       total_insurance_premium, total_building_coverage, and
       total_contents_coverage per policy term. One row per policy term. VERY
-      LARGE (~74M rows all-history; several million per year). Partitioned by
-      policy effective year. dqRowLimit caps DQ sampling; prod loads everything.
-      Distinct from nfip_claims (realized paid losses, not premium/coverage).
-      Joins to geo.counties via county_fips and census_tract. Source:
-      fema.gov/api/open/v2/FimaNfipPolicies.
+      LARGE (~75M rows, 3.5-4.7M per year, from 2009). Partitioned by policy
+      effective year; a term lasts a year or more, so the policies in force on a
+      date span two or more partitions. Sum policy_count (a row can cover many
+      policies, e.g. a condominium association policy) over
+      policy_effective_date <= date < policy_termination_date. Cancellation
+      dates are not carried, so such a sum includes terms cancelled before the
+      date. state_fips, county_fips and census_tract come from the census block
+      group FEMA publishes and are null where it publishes none. Distinct from
+      nfip_claims (realized paid losses, not premium/coverage). Joins to
+      geo.counties via county_fips and census_tract. Source: OpenFEMA
+      NfipPolicies v3 bulk Parquet file
+      (fema.gov/about/reports-and-data/openfema/v3/NfipPoliciesV3.parquet).
 
     dimensions:
       type:
         - nfip_policies
-      year: *disasters_year_range
+      # Own floor: the source's earliest policy effective year is 2009.
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2009}"
+        minYear: 2009
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        dataLag: 0
 
     columns:
       - <<: *state_fips_column
@@ -823,34 +836,23 @@ partitionedTables:
       - name: id
         type: string
         nullable: false
-        comment: OpenFEMA row UUID (PK)
+        comment: OpenFEMA record identifier (PK)
 
     source:
       type: http
-      url: "https://www.fema.gov/api/open/v2/FimaNfipPolicies"
+      # FemaNfipPoliciesProvider fetches the bulk Parquet file through rawCache itself (about
+      # 2.5 GB, resumed if the connection drops); HttpSource's own fetch path is never used.
+      url: "https://www.fema.gov/about/reports-and-data/openfema/v3/NfipPoliciesV3.parquet"
       method: GET
-      parameters:
-        $filter: "policyEffectiveDate ge '{year}-01-01T00:00:00.000z' and policyEffectiveDate le '{year}-12-31T23:59:59.999z'"
-        $orderby: "id"
-        $inlinecount: "allpages"
       response:
-        format: json
-        dataPath: "FimaNfipPolicies"
-        pagination:
-          type: OFFSET
-          pageSize: 1000
-          limitParam: "$top"
-          offsetParam: "$skip"
-          countPath: "metadata.count"
-      rateLimit:
-        requestsPerSecond: 2.0
-        retryOn: [429, 500, 503]
-        maxRetries: 4
+        format: json  # ignored: FemaNfipPoliciesProvider returns rows directly
       rawCache:
         enabled: true
+        # One cached file serves every year batch.
+        keyVars: [type]
 
     hooks:
-      responseTransformer: "org.apache.calcite.adapter.govdata.disasters.FemaNfipPoliciesTransformer"
+      dataProvider: "org.apache.calcite.adapter.govdata.disasters.FemaNfipPoliciesProvider"
 
     materialize:
       format: iceberg
