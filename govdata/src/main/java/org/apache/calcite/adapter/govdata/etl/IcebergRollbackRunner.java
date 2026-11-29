@@ -337,8 +337,9 @@ public class IcebergRollbackRunner {
     return report;
   }
 
-  private static String basename(String path) {
-    int lastSlash = path.lastIndexOf('/');
+  /** The file name of an object-store key or a local path, whichever separator it uses. */
+  static String basename(String path) {
+    int lastSlash = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\'));
     return lastSlash >= 0 ? path.substring(lastSlash + 1) : path;
   }
 
