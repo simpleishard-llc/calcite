@@ -456,4 +456,51 @@ class HousePtrTextParserTest {
     assertEquals("KKPNY", rows.get(2).ticker);
     assertEquals("Royal KPN N.V.", rows.get(2).assetName);
   }
+
+  /** Filing 20015036: the font substitution lower-cases the transaction-type letter. */
+  @Test void lowerCasedTransactionTypeIsParsedAndNormalized() {
+    List<Row> rows = HousePtrTextParser.parse(Arrays.asList(
+        "$200?\nsP amgen Inc. (aMGN) [sT] s 01/09/2020 01/13/2020 $1,001 - $15,000 gfedc\n"
+        + "FIlING sTaTus: New\n"
+        + "salient MlP Fund [HN] s (partial) 01/28/2019 03/04/2019 $100,001 -\n$250,000\n"
+        + "gfedcb\nFIlING sTaTus: New"));
+    assertEquals(2, rows.size());
+    assertEquals("S", rows.get(0).transactionType);
+    assertEquals("AMGN", rows.get(0).ticker);
+    assertEquals("S (partial)", rows.get(1).transactionType);
+    assertEquals(Long.valueOf(250000L), rows.get(1).amountMax);
+  }
+
+  /**
+   * Filing 20019881: the data line ends a page and the name tail and bracket open the next one,
+   * with only the page footer between them.
+   */
+  @Test void rowSplitAtPageFooterWithoutRepeatedHeaderIsReattached() {
+    List<Row> rows = HousePtrTextParser.parse(Arrays.asList(
+        "$200?\nNGl ENERGY PARTNERS lP\nCommon units representing\n"
+        + "S 12/21/2021 12/27/2021 $15,001 -\n$50,000\ngfedc\nFiling ID #20019881\n\n"
+        + "limited Partner Interests (NGl)\n[ST]\nFIlING STATuS: New\n"
+        + "Royal KPN N.V. (KKPNY) [ST] P 11/17/2021 11/24/2021 $1,001 - $15,000\n"
+        + "FIlING STATuS: New"));
+    assertEquals(2, rows.size());
+    assertEquals("NGL", rows.get(0).ticker);
+    assertEquals("S", rows.get(0).transactionType);
+    assertEquals("2021-12-21", rows.get(0).transactionDate);
+    assertEquals("KKPNY", rows.get(1).ticker);
+  }
+
+  /** Filing 20002353: a pre-2018 row with a "Spouse/DC over" annotation before its amount. */
+  @Test void legacyAnnotatedOverBracketIsParsed() {
+    List<Row> rows = HousePtrTextParser.parse(Arrays.asList(
+        "amount\nHenderson Enterprises Inc. S 12/31/2014 12/31/2014 Spouse/DC over\n$1,000,000\n"
+        + "FIlINg STaTuS: New\n"
+        + "Sacramento County Ca Bonds S 12/1/2014 12/31/2014 $250,001 - $500,000\n"
+        + "FIlINg STaTuS: New"));
+    assertEquals(2, rows.size());
+    assertEquals("Henderson Enterprises Inc.", rows.get(0).assetName);
+    assertEquals("Over $1,000,000", rows.get(0).amountRange);
+    assertEquals(Long.valueOf(1000000L), rows.get(0).amountMin);
+    assertNull(rows.get(0).amountMax);
+    assertEquals("2014-12-01", rows.get(1).transactionDate);
+  }
 }
