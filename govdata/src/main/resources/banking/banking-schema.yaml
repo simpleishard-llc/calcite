@@ -120,12 +120,20 @@ column_templates:
 
 dimension_values:
 
-  # FDIC history/failures/financials/summary genuinely go back to 1934 (FDIC's founding
-  # year); no publish lag since past years are immutable and the current year is useful
-  # as-is.
+  # FDIC history/failures/summary go back to 1934 (FDIC's founding year); no publish lag
+  # since past years are immutable and the current year is useful as-is.
   banking_year_range: &banking_year_range
     type: yearRange
     start: "${GOVDATA_START_YEAR:1934}"
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
+  # FDIC /banks/financials call reports begin with report date 1984-03-31; same no-lag
+  # cadence as banking_year_range.
+  financials_year_range: &financials_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:1984}"
+    minYear: 1984  # earliest year the source has data; GOVDATA_START_YEAR cannot reach below it
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 0
 
@@ -972,7 +980,9 @@ partitionedTables:
       loan-to-deposit ratios and loans by bank size: group on total_assets_thousands,
       filter to one repdte (balances are point-in-time, so never sum across report dates),
       and compute SUM(net_loans_and_leases_thousands) / SUM(total_deposits_thousands). One row per (cert, repdte). VERY LARGE (millions of rows
-      all-history). Windowed by a REPDTE date range covering the calendar year. Joins
+      all-history). Quarterly report dates from 1984-03-31. net_income_thousands and
+      interest_expense_thousands are year-to-date, and total_risk_based_capital_thousands
+      is null before 1990. Windowed by a REPDTE date range covering the calendar year. Joins
       to institutions by cert. The CRE fields let a caller compute a standard
       CRE-concentration ratio (CRE loans / total risk-based capital) directly, joined
       against institutions' charter-city geography, without relaying a third-party
@@ -981,7 +991,7 @@ partitionedTables:
     dimensions:
       type:
         - financials
-      year: *banking_year_range
+      year: *financials_year_range
 
     columns:
       - name: cert
@@ -1003,7 +1013,9 @@ partitionedTables:
       - name: net_income_thousands
         type: long
         nullable: true
-        comment: Net income for the reporting period (USD thousands)
+        comment: >
+          Net income, year-to-date through the report date (USD thousands). Use the December
+          report for a full year; never sum across report dates.
       - name: total_liabilities_thousands
         type: long
         nullable: true
@@ -1023,7 +1035,9 @@ partitionedTables:
       - name: interest_expense_thousands
         type: long
         nullable: true
-        comment: Total interest expense (USD thousands)
+        comment: >
+          Total interest expense, year-to-date through the report date (USD thousands). Never
+          sum across report dates.
       - name: cre_nonfarm_nonresidential_thousands
         type: long
         nullable: true
@@ -1041,6 +1055,7 @@ partitionedTables:
         nullable: true
         comment: >
           Total risk-based capital (Tier 1 + Tier 2) — Call Report item RBC (USD thousands).
+          Null before 1990.
           Confirmed live against api.fdic.gov/banks/financials: 0 (not null, not missing) for
           roughly 39% of institutions in a typical quarter, stable across at least the last two
           years — these are institutions that elected the Community Bank Leverage Ratio (CBLR)
