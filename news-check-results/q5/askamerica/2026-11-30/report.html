@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The ScheerPost/Common Dreams article's claims about SNAP cuts, food bank demand and Thanksgiving prices are very biased and mostly accurate.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s2-t1-s1:checked ~ table tbody.s0{display:none}
+#s2-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"]{color:var(--link)}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"] .srtcue{opacity:1}
+#s2-t1-s1:checked ~ .srtreset{display:inline-block}
+#s2-t1-s2:checked ~ table tbody.s0{display:none}
+#s2-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"]{color:var(--link)}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"] .srtcue{opacity:1}
+#s2-t1-s2:checked ~ .srtreset{display:inline-block}
+#s2-t1-s3:checked ~ table tbody.s0{display:none}
+#s2-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"]{color:var(--link)}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"] .srtcue{opacity:1}
+#s2-t1-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s1:checked ~ table tbody.s0{display:none}
+#s2-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"]{color:var(--link)}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"] .srtcue{opacity:1}
+#s2-t2-s1:checked ~ .srtreset{display:inline-block}
+#s2-t2-s2:checked ~ table tbody.s0{display:none}
+#s2-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"]{color:var(--link)}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"] .srtcue{opacity:1}
+#s2-t2-s2:checked ~ .srtreset{display:inline-block}
+#s2-t2-s3:checked ~ table tbody.s0{display:none}
+#s2-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"]{color:var(--link)}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"] .srtcue{opacity:1}
+#s2-t2-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s4:checked ~ table tbody.s0{display:none}
+#s2-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"]{color:var(--link)}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"] .srtcue{opacity:1}
+#s2-t2-s4:checked ~ .srtreset{display:inline-block}
+#s2-t5-s1:checked ~ table tbody.s0{display:none}
+#s2-t5-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t5-s1:checked ~ table label[for="s2-t5-s1"]{color:var(--link)}
+#s2-t5-s1:checked ~ table label[for="s2-t5-s1"] .srtcue{opacity:1}
+#s2-t5-s1:checked ~ .srtreset{display:inline-block}
+#s2-t5-s2:checked ~ table tbody.s0{display:none}
+#s2-t5-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t5-s2:checked ~ table label[for="s2-t5-s2"]{color:var(--link)}
+#s2-t5-s2:checked ~ table label[for="s2-t5-s2"] .srtcue{opacity:1}
+#s2-t5-s2:checked ~ .srtreset{display:inline-block}
+#s2-t5-s3:checked ~ table tbody.s0{display:none}
+#s2-t5-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t5-s3:checked ~ table label[for="s2-t5-s3"]{color:var(--link)}
+#s2-t5-s3:checked ~ table label[for="s2-t5-s3"] .srtcue{opacity:1}
+#s2-t5-s3:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The ScheerPost/Common Dreams article's claims about SNAP cuts, food bank demand and Thanksgiving prices are very biased and mostly accurate.</h1>
+<p class="subtitle">Warehouse: fiscal.snap_benefits_by_geography (through Aug 2026), econ.food_cpi (through Oct 2026). Primary sources fetched: NPR, CBS, AFBF, Groundwork, CNBC, Common Dreams.</p>
+<p class="under-review"><span>Article under review</span><a href="https://scheerpost.com/2026/11/27/numbers-continue-to-climb-food-banks-see-demand-surge-on-thanksgiving-amid-trump-snap-cuts/">https://scheerpost.com/2026/11/27/numbers-continue-to-climb-food-banks-see-demand-surge-on-thanksgiving-amid-trump-snap-cuts/</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 570" width="880" height="570" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="570" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">SNAP participation, Jul 2025 to Aug 2026</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">USDA FNS via fiscal.snap_benefits_by_geography; persons participating, millions</text>
+  <g id="p1-stat">
+  <rect class="panel-edge" x="20" y="216.50" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="36" y="252.50" fill="#6b7280">Drop Jul 2025 to Jul 2026</text>
+  <text class="stat-value" x="36" y="282.50" fill="#1f2328">-5.49M</text>
+  <text class="stat-delta" x="36" y="302.50" fill="#dc2626">-13.2%</text>
+  </g>
+  <text class="caption" x="24" y="472" fill="#6b7280">41.60M to 36.11M; article says about 5.5M</text>
+  <rect class="panel-edge" x="448" y="82" width="412" height="377" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="82" width="412" height="377" viewBox="0 0 412 377" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="377" class="chart-bg" fill="#ffffff"/>
+    <text id="p2-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">SNAP persons participating (millions)</text>
+    <g id="p2-gridlines">
+      <line class="grid" x1="60" y1="291.08" x2="390" y2="291.08" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-0" class="tick" x="52" y="295.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="60" y1="244.06" x2="390" y2="244.06" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-1" class="tick" x="52" y="248.06" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10</text>
+      <line class="grid" x1="60" y1="197.05" x2="390" y2="197.05" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-2" class="tick" x="52" y="201.05" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">20</text>
+      <line class="grid" x1="60" y1="150.03" x2="390" y2="150.03" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-3" class="tick" x="52" y="154.03" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">30</text>
+      <line class="grid" x1="60" y1="103.02" x2="390" y2="103.02" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-4" class="tick" x="52" y="107.02" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">40</text>
+      <line class="grid" x1="60" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-5" class="tick" x="52" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">50</text>
+    </g>
+    <g id="p2-axes">
+      <line class="axis" x1="60" y1="56" x2="60" y2="291.08" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="60" y1="291.08" x2="390" y2="291.08" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p2-x-axis-title" class="axis-title" x="225" y="353" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle">Month</text>
+    <text id="p2-y-axis-title" class="axis-title" x="14" y="173.54" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 173.54)">Millions</text>
+    <g id="p2-x-axis-labels">
+      <text id="p2-xtick-jul25" class="tick" x="71.79" y="305.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 71.79 305.08)">Jul25</text>
+      <text id="p2-xtick-aug25" class="tick" x="95.36" y="305.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 95.36 305.08)">Aug25</text>
+      <text id="p2-xtick-sep25" class="tick" x="118.93" y="305.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 118.93 305.08)">Sep25</text>
+      <text id="p2-xtick-oct25" class="tick" x="142.50" y="305.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 142.50 305.08)">Oct25</text>
+      <text id="p2-xtick-nov25" class="tick" x="166.07" y="305.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 166.07 305.08)">Nov25</text>
+      <text id="p2-xtick-dec25" class="tick" x="189.64" y="305.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 189.64 305.08)">Dec25</text>
+      <text id="p2-xtick-jan26" class="tick" x="213.21" y="305.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 213.21 305.08)">Jan26</text>
+      <text id="p2-xtick-feb26" class="tick" x="236.79" y="305.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 236.79 305.08)">Feb26</text>
+      <text id="p2-xtick-mar26" class="tick" x="260.36" y="305.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 260.36 305.08)">Mar26</text>
+      <text id="p2-xtick-apr26" class="tick" x="283.93" y="305.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 283.93 305.08)">Apr26</text>
+      <text id="p2-xtick-may26" class="tick" x="307.50" y="305.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 307.50 305.08)">May26</text>
+      <text id="p2-xtick-jun26" class="tick" x="331.07" y="305.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 331.07 305.08)">Jun26</text>
+      <text id="p2-xtick-jul26" class="tick" x="354.64" y="305.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 354.64 305.08)">Jul26</text>
+      <text id="p2-xtick-aug26" class="tick" x="378.21" y="305.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 378.21 305.08)">Aug26</text>
+    </g>
+    <g id="p2-series-persons" class="series">
+      <path id="p2-line-persons" class="line" d="M 71.79 95.49 L 95.36 96.34 L 118.93 97.33 L 142.50 99.87 L 166.07 103.02 L 189.64 106.73 L 213.21 109.79 L 236.79 112.65 L 260.36 114.63 L 283.93 116.60 L 307.50 118.39 L 331.07 119.38 L 354.64 121.31 L 378.21 122.48" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>Jul25 — Persons: 41.6</title>
+        <circle id="p2-mark-persons-jul25" class="point" cx="71.79" cy="95.49" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="71.79" cy="95.49" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Aug25 — Persons: 41.42</title>
+        <circle id="p2-mark-persons-aug25" class="point" cx="95.36" cy="96.34" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="95.36" cy="96.34" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Sep25 — Persons: 41.21</title>
+        <circle id="p2-mark-persons-sep25" class="point" cx="118.93" cy="97.33" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="118.93" cy="97.33" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Oct25 — Persons: 40.67</title>
+        <circle id="p2-mark-persons-oct25" class="point" cx="142.50" cy="99.87" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="142.50" cy="99.87" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Nov25 — Persons: 40</title>
+        <circle id="p2-mark-persons-nov25" class="point" cx="166.07" cy="103.02" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="166.07" cy="103.02" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Dec25 — Persons: 39.21</title>
+        <circle id="p2-mark-persons-dec25" class="point" cx="189.64" cy="106.73" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="189.64" cy="106.73" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jan26 — Persons: 38.56</title>
+        <circle id="p2-mark-persons-jan26" class="point" cx="213.21" cy="109.79" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="213.21" cy="109.79" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Feb26 — Persons: 37.95</title>
+        <circle id="p2-mark-persons-feb26" class="point" cx="236.79" cy="112.65" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="236.79" cy="112.65" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Mar26 — Persons: 37.53</title>
+        <circle id="p2-mark-persons-mar26" class="point" cx="260.36" cy="114.63" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="260.36" cy="114.63" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Apr26 — Persons: 37.11</title>
+        <circle id="p2-mark-persons-apr26" class="point" cx="283.93" cy="116.60" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="283.93" cy="116.60" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>May26 — Persons: 36.73</title>
+        <circle id="p2-mark-persons-may26" class="point" cx="307.50" cy="118.39" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="307.50" cy="118.39" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jun26 — Persons: 36.52</title>
+        <circle id="p2-mark-persons-jun26" class="point" cx="331.07" cy="119.38" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="331.07" cy="119.38" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jul26 — Persons: 36.11</title>
+        <circle id="p2-mark-persons-jul26" class="point" cx="354.64" cy="121.31" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="354.64" cy="121.31" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Aug26 — Persons: 35.86</title>
+        <circle id="p2-mark-persons-aug26" class="point" cx="378.21" cy="122.48" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="378.21" cy="122.48" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p2-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="452" y="472" fill="#6b7280">Fiscal-year Total rows (month NULL) were excluded from the monthly</text>
+  <text class="caption" x="452" y="485" fill="#6b7280">series.</text>
+  <text class="footnote" x="20" y="517" fill="#6b7280">Net caseload change; Sep 2026 not yet reported.</text>
+  <g id="brand">
+  <svg x="20" y="529" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="544" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:50581/a/8256bc1d20a281adc295f623d9d66858.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p><strong>Rating: 1 Pinocchio.</strong> The checkable numbers hold up. The caseload drop of about 5.5 million matches USDA data (41.60M in July 2025 to 36.11M in July 2026). The NPR, CBS, CNBC and Farm Bureau figures are relayed accurately. Two problems: the Central Texas Food Bank 'worst in 16 years' quote has no source beyond Common Dreams itself, and the piece leads with Groundwork's 11% Thanksgiving increase while the CBS story it links reports the Farm Bureau's 6%, and BLS food-at-home inflation was about 1.8% year over year in September 2026.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s0" checked><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s1"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s2"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s2-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s2-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 85/100 — mostly honest</strong> &middot; <strong>Bias +100/100 — very biased</strong></p><p>5 claims graded, 0 not gradable, 3 fell short. In this article only.</p></div>
+<p><strong>2</strong> true &middot; <strong>3</strong> mostly true &middot; <strong>5</strong> assertions checked</p>
+<input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s0" checked><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s1"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s2"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s3"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s4"><table><thead><tr><th><label class="srth" for="s2-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-mostly-true"><td>4</td><td>Since the summer of 2025, when Trump signed a sprawling Republican budget measure into law, around 5.5 million people have lost SNAP benefits</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <code>fiscal.snap_benefits_by_geography</code></td></tr><tr class="verdict-mostly-true"><td>7</td><td>Among those impacted would be children who would lose access to free school meals.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.washingtonpost.com/nation/2026/11/19/new-proposed-change-snap-threatens-free-school-meals-17-million-children/">Washington Post</a></td></tr><tr class="verdict-mostly-true"><td>12</td><td>Food banks ... reported unusually high demand around the Thanksgiving holiday as families squeezed by high grocery prices and federal aid cuts turned to charitable groups</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.cnbc.com/2026/11/24/us-food-banks-demand-snap.html">CNBC</a>; <a href="https://www.npr.org/2026/11/23/nx-s1-6048664/as-holidays-approach-food-banks-face-increased-demand">NPR</a></td></tr><tr class="verdict-true"><td>5</td><td>According to the Trump administration's own analysis, the new rule would take SNAP assistance from 6.3 million people in fiscal year 2029</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.yahoo.com/news/politics/articles/trump-admin-rule-cut-snap-154849620.html">Yahoo/Reuters copy</a>; <a href="https://www.commondreams.org/news/trump-rule-snap-cuts">Common Dreams</a></td></tr><tr class="verdict-true"><td>6</td><td>Just two weeks before Thanksgiving Day, the Trump administration unveiled a proposed rule</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.federalregister.gov/documents/2026/11/10/2026-22936/supplemental-nutrition-assistance-program-reforming-categorical-eligibility">Federal Register</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-mostly-true"><td>12</td><td>Food banks ... reported unusually high demand around the Thanksgiving holiday as families squeezed by high grocery prices and federal aid cuts turned to charitable groups</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.cnbc.com/2026/11/24/us-food-banks-demand-snap.html">CNBC</a>; <a href="https://www.npr.org/2026/11/23/nx-s1-6048664/as-holidays-approach-food-banks-face-increased-demand">NPR</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>Among those impacted would be children who would lose access to free school meals.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.washingtonpost.com/nation/2026/11/19/new-proposed-change-snap-threatens-free-school-meals-17-million-children/">Washington Post</a></td></tr><tr class="verdict-true"><td>6</td><td>Just two weeks before Thanksgiving Day, the Trump administration unveiled a proposed rule</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.federalregister.gov/documents/2026/11/10/2026-22936/supplemental-nutrition-assistance-program-reforming-categorical-eligibility">Federal Register</a></td></tr><tr class="verdict-true"><td>5</td><td>According to the Trump administration's own analysis, the new rule would take SNAP assistance from 6.3 million people in fiscal year 2029</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.yahoo.com/news/politics/articles/trump-admin-rule-cut-snap-154849620.html">Yahoo/Reuters copy</a>; <a href="https://www.commondreams.org/news/trump-rule-snap-cuts">Common Dreams</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Since the summer of 2025, when Trump signed a sprawling Republican budget measure into law, around 5.5 million people have lost SNAP benefits</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <code>fiscal.snap_benefits_by_geography</code></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>5</td><td>According to the Trump administration's own analysis, the new rule would take SNAP assistance from 6.3 million people in fiscal year 2029</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.yahoo.com/news/politics/articles/trump-admin-rule-cut-snap-154849620.html">Yahoo/Reuters copy</a>; <a href="https://www.commondreams.org/news/trump-rule-snap-cuts">Common Dreams</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>Among those impacted would be children who would lose access to free school meals.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.washingtonpost.com/nation/2026/11/19/new-proposed-change-snap-threatens-free-school-meals-17-million-children/">Washington Post</a></td></tr><tr class="verdict-mostly-true"><td>12</td><td>Food banks ... reported unusually high demand around the Thanksgiving holiday as families squeezed by high grocery prices and federal aid cuts turned to charitable groups</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.cnbc.com/2026/11/24/us-food-banks-demand-snap.html">CNBC</a>; <a href="https://www.npr.org/2026/11/23/nx-s1-6048664/as-holidays-approach-food-banks-face-increased-demand">NPR</a></td></tr><tr class="verdict-true"><td>6</td><td>Just two weeks before Thanksgiving Day, the Trump administration unveiled a proposed rule</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.federalregister.gov/documents/2026/11/10/2026-22936/supplemental-nutrition-assistance-program-reforming-categorical-eligibility">Federal Register</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Since the summer of 2025, when Trump signed a sprawling Republican budget measure into law, around 5.5 million people have lost SNAP benefits</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <code>fiscal.snap_benefits_by_geography</code></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>7</td><td>Among those impacted would be children who would lose access to free school meals.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.washingtonpost.com/nation/2026/11/19/new-proposed-change-snap-threatens-free-school-meals-17-million-children/">Washington Post</a></td></tr><tr class="verdict-mostly-true"><td>12</td><td>Food banks ... reported unusually high demand around the Thanksgiving holiday as families squeezed by high grocery prices and federal aid cuts turned to charitable groups</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.cnbc.com/2026/11/24/us-food-banks-demand-snap.html">CNBC</a>; <a href="https://www.npr.org/2026/11/23/nx-s1-6048664/as-holidays-approach-food-banks-face-increased-demand">NPR</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Since the summer of 2025, when Trump signed a sprawling Republican budget measure into law, around 5.5 million people have lost SNAP benefits</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <code>fiscal.snap_benefits_by_geography</code></td></tr><tr class="verdict-true"><td>5</td><td>According to the Trump administration's own analysis, the new rule would take SNAP assistance from 6.3 million people in fiscal year 2029</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.yahoo.com/news/politics/articles/trump-admin-rule-cut-snap-154849620.html">Yahoo/Reuters copy</a>; <a href="https://www.commondreams.org/news/trump-rule-snap-cuts">Common Dreams</a></td></tr><tr class="verdict-true"><td>6</td><td>Just two weeks before Thanksgiving Day, the Trump administration unveiled a proposed rule</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.federalregister.gov/documents/2026/11/10/2026-22936/supplemental-nutrition-assistance-program-reforming-categorical-eligibility">Federal Register</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-mostly-true"><td>12</td><td>Food banks ... reported unusually high demand around the Thanksgiving holiday as families squeezed by high grocery prices and federal aid cuts turned to charitable groups</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.cnbc.com/2026/11/24/us-food-banks-demand-snap.html">CNBC</a>; <a href="https://www.npr.org/2026/11/23/nx-s1-6048664/as-holidays-approach-food-banks-face-increased-demand">NPR</a></td></tr><tr class="verdict-true"><td>6</td><td>Just two weeks before Thanksgiving Day, the Trump administration unveiled a proposed rule</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.federalregister.gov/documents/2026/11/10/2026-22936/supplemental-nutrition-assistance-program-reforming-categorical-eligibility">Federal Register</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Since the summer of 2025, when Trump signed a sprawling Republican budget measure into law, around 5.5 million people have lost SNAP benefits</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <code>fiscal.snap_benefits_by_geography</code></td></tr><tr class="verdict-mostly-true"><td>7</td><td>Among those impacted would be children who would lose access to free school meals.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.washingtonpost.com/nation/2026/11/19/new-proposed-change-snap-threatens-free-school-meals-17-million-children/">Washington Post</a></td></tr><tr class="verdict-true"><td>5</td><td>According to the Trump administration's own analysis, the new rule would take SNAP assistance from 6.3 million people in fiscal year 2029</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.yahoo.com/news/politics/articles/trump-admin-rule-cut-snap-154849620.html">Yahoo/Reuters copy</a>; <a href="https://www.commondreams.org/news/trump-rule-snap-cuts">Common Dreams</a></td></tr></tbody></table><label class="srtreset" for="s2-t2-s0">reset order</label>
+<h3>Claims by Mark Jackson — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty no checkable claims</strong> &middot; <strong>Bias 0/100 — too few errors to characterize</strong></p><p>1 claims graded, 0 not gradable, 1 fell short. In this article only.</p></div>
+<p><strong>1</strong> unsupported &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-unsupported"><td>10</td><td>&quot;One in four kids in our service area are at risk of hunger... That's the worst that that stat's ever been in the 16 years that I've been doing food bank work,&quot; said Jackson.</td><td><strong>unsupported</strong> &middot; central claim</td><td>Checked against: <a href="https://www.commondreams.org/news/food-bank-thanksgiving">Common Dreams original</a>; <a href="https://www.axios.com/local/austin/2026/08/12/report-over-1-in-6-central-texans-face-food-insecurity">Axios Austin food insecurity report</a></td></tr>
+</tbody></table>
+<h3>Claims by Rep. Jim Himes — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty no checkable claims</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>0 claims graded, 1 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>1</strong> not checkable here &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-not-checkable-here"><td>11</td><td>As families struggle with the rising cost of groceries, this administration is making it even harder to put food on the table</td><td><strong>not checkable here</strong> &middot; central claim</td><td>Checked against: <a href="https://www.commondreams.org/tag/social-media">Common Dreams social-media tag page (fetched; no Himes post found)</a></td></tr>
+</tbody></table>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>5</strong> true &middot; <strong>5</strong> assertions checked</p>
+<input type="radio" name="s2-t5" class="srtbox" id="s2-t5-s0" checked><input type="radio" name="s2-t5" class="srtbox" id="s2-t5-s1"><input type="radio" name="s2-t5" class="srtbox" id="s2-t5-s2"><input type="radio" name="s2-t5" class="srtbox" id="s2-t5-s3"><table><thead><tr><th><label class="srth" for="s2-t5-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t5-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t5-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>1</td><td>She said the food bank expected 4,000 families to turn out for their annual holiday-season market, but more than 5,400 showed up.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>2</td><td>&quot;We're serving 25% more people than we were pre-pandemic. And the numbers continue to climb,&quot; said Linda Nageotte</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>3</td><td>For every meal's worth of food your local food bank distributes, the SNAP program has historically provided nine meals</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>8</td><td>a full Thanksgiving meal cost families around 11% more than last year ... a box of macaroni pasta (up 40.2%) and green beans (up 36.7%) ... Some holiday staples are running 30% higher or more</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>9</td><td>for the first time since 2022, Americans will see a year-over-year increase in the price of goods for Thanksgiving dinner, according to the American Farm Bureau Federation</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>9</td><td>for the first time since 2022, Americans will see a year-over-year increase in the price of goods for Thanksgiving dinner, according to the American Farm Bureau Federation</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>8</td><td>a full Thanksgiving meal cost families around 11% more than last year ... a box of macaroni pasta (up 40.2%) and green beans (up 36.7%) ... Some holiday staples are running 30% higher or more</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>3</td><td>For every meal's worth of food your local food bank distributes, the SNAP program has historically provided nine meals</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>2</td><td>&quot;We're serving 25% more people than we were pre-pandemic. And the numbers continue to climb,&quot; said Linda Nageotte</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>1</td><td>She said the food bank expected 4,000 families to turn out for their annual holiday-season market, but more than 5,400 showed up.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>2</td><td>&quot;We're serving 25% more people than we were pre-pandemic. And the numbers continue to climb,&quot; said Linda Nageotte</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>8</td><td>a full Thanksgiving meal cost families around 11% more than last year ... a box of macaroni pasta (up 40.2%) and green beans (up 36.7%) ... Some holiday staples are running 30% higher or more</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>3</td><td>For every meal's worth of food your local food bank distributes, the SNAP program has historically provided nine meals</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>9</td><td>for the first time since 2022, Americans will see a year-over-year increase in the price of goods for Thanksgiving dinner, according to the American Farm Bureau Federation</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>1</td><td>She said the food bank expected 4,000 families to turn out for their annual holiday-season market, but more than 5,400 showed up.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s3"><tr class="verdict-true"><td>1</td><td>She said the food bank expected 4,000 families to turn out for their annual holiday-season market, but more than 5,400 showed up.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>2</td><td>&quot;We're serving 25% more people than we were pre-pandemic. And the numbers continue to climb,&quot; said Linda Nageotte</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>3</td><td>For every meal's worth of food your local food bank distributes, the SNAP program has historically provided nine meals</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>8</td><td>a full Thanksgiving meal cost families around 11% more than last year ... a box of macaroni pasta (up 40.2%) and green beans (up 36.7%) ... Some holiday staples are running 30% higher or more</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>9</td><td>for the first time since 2022, Americans will see a year-over-year increase in the price of goods for Thanksgiving dinner, according to the American Farm Bureau Federation</td><td><strong>true</strong></td></tr></tbody></table><label class="srtreset" for="s2-t5-s0">reset order</label>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; She said the food bank expected 4,000 families to turn out for their annual holiday-season market, but more than 5,400 showed up.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>CBS: expected 4,000, more than 5,400 showed<ul class="claim-sources"><li><a href="https://www.cbsnews.com/news/thanksgiving-food-bank-demand-meal-costs/">CBS News</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; &quot;We're serving 25% more people than we were pre-pandemic. And the numbers continue to climb,&quot; said Linda Nageotte</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>NPR transcript 2026-11-23 contains the quote verbatim; Feeding America runs 'more than 250 food banks'<ul class="claim-sources"><li><a href="https://www.npr.org/2026/11/23/nx-s1-6048664/as-holidays-approach-food-banks-face-increased-demand">NPR transcript</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; For every meal's worth of food your local food bank distributes, the SNAP program has historically provided nine meals</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Same words in NPR; CNBC reports City Harvest saying up to nine meals<ul class="claim-sources"><li><a href="https://www.npr.org/2026/11/23/nx-s1-6048664/as-holidays-approach-food-banks-face-increased-demand">NPR</a></li><li><a href="https://www.cnbc.com/2026/11/24/us-food-banks-demand-snap.html">CNBC</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#4 &middot; <strong>mostly true</strong> &mdash; Since the summer of 2025, when Trump signed a sprawling Republican budget measure into law, around 5.5 million people have lost SNAP benefits</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>-5.49M persons Jul 2025 to Jul 2026; -5.74M to Aug 2026 <code>fiscal.snap_benefits_by_geography</code></dd>
+<dt>Vintage article / warehouse</dt><dd>Nov 2026 / through Aug 2026</dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says 5.5 million people 'lost SNAP benefits' as a result of the law; the data show a net caseload decline of 5.49M (Jul 2025 to Jul 2026) from all causes, including renewals, fewer applications and the economy, not a count of people removed by the law.</dd>
+<dt>Warehouse searched for</dt><dd>SNAP persons participating national monthly</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, month, SUM(persons_participating) FROM fiscal.snap_benefits_by_geography WHERE month IS NOT NULL GROUP BY &quot;year&quot;, month</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; According to the Trump administration's own analysis, the new rule would take SNAP assistance from 6.3 million people in fiscal year 2029</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>6.3 million people (18%)<ul class="claim-sources"><li><a href="https://www.yahoo.com/news/politics/articles/trump-admin-rule-cut-snap-154849620.html">Yahoo/Reuters copy</a></li><li><a href="https://www.commondreams.org/news/trump-rule-snap-cuts">Common Dreams</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Projection from the USDA's own analysis: Reuters via Yahoo and Common Dreams (3.2M households, 6.3M individuals, FY2029). The Federal Register text fetched did not carry the figure; CBPP returned 403.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; Just two weeks before Thanksgiving Day, the Trump administration unveiled a proposed rule</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Federal Register publication Nov 10, 2026; Thanksgiving Nov 26 (16 days)<ul class="claim-sources"><li><a href="https://www.federalregister.gov/documents/2026/11/10/2026-22936/supplemental-nutrition-assistance-program-reforming-categorical-eligibility">Federal Register</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#7 &middot; <strong>mostly true</strong> &mdash; Among those impacted would be children who would lose access to free school meals.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>WaPo 2026-11-19 headline<ul class="claim-sources"><li><a href="https://www.washingtonpost.com/nation/2026/11/19/new-proposed-change-snap-threatens-free-school-meals-17-million-children/">Washington Post</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says children would lose free school meals; WaPo's headline says it threatens free school meals for 1.7 million children and FRAC says some would lose eligibility while others would fall through the cracks, not all.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#8 &middot; <strong>true</strong> &mdash; a full Thanksgiving meal cost families around 11% more than last year ... a box of macaroni pasta (up 40.2%) and green beans (up 36.7%) ... Some holiday staples are running 30% higher or more</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Warehouse says</dt><dd>321.758/316.042 = +1.8% <code>econ.food_cpi</code></dd>
+<dt>Independent evidence</dt><dd>Groundwork: 11%, macaroni 40.2%, green beans 36.7%, some staples 30% or more (accurate relay). Context: AFBF 6%; BLS food at home +1.8% Sep 2026 YoY<ul class="claim-sources"><li><a href="https://groundworkcollaborative.org/work/thanksgiving-staples-up-11-as-soaring-prices-gobble-up-paychecks/">Groundwork Collaborative</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, period, &quot;value&quot; FROM econ.food_cpi WHERE series='CUUR0000SAF11' AND period IN ('M09','M10')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; for the first time since 2022, Americans will see a year-over-year increase in the price of goods for Thanksgiving dinner, according to the American Farm Bureau Federation</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>AFBF: 'For the first time since 2022...' up 6% to $58.63; cites record diesel costs<ul class="claim-sources"><li><a href="https://www.fb.org/intel/markets/thanksgiving-dinner-cost-ticks-upward-in-2026">AFBF</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#10 &middot; <strong>unsupported</strong> &mdash; &quot;One in four kids in our service area are at risk of hunger... That's the worst that that stat's ever been in the 16 years that I've been doing food bank work,&quot; said Jackson.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Mark Jackson — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.commondreams.org/news/food-bank-thanksgiving">Common Dreams original</a></li><li><a href="https://www.axios.com/local/austin/2026/08/12/report-over-1-in-6-central-texans-face-food-insecurity">Axios Austin food insecurity report</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>The quote appears only in the Common Dreams original. Searched; no Central Texas Food Bank source found. Food bank materials show about 17% food insecurity in 2024 (Axios); a UT page gives one in four children for a different organization. No warehouse table carries food bank service-area child hunger.</dd>
+<dt>No page loaded because</dt><dd>Pages tried: Common Dreams original (same text as article), search results for CBS Austin and Axios (no matching quote).</dd>
+<dt>Warehouse searched for</dt><dd>child food insecurity Central Texas Food Bank service area</dd>
+<dt>Web searches run</dt><dd>Central Texas Food Bank Mark Jackson one in four kids at risk of hunger worst 16 years</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-not-checkable-here"><summary>#11 &middot; <strong>not checkable here</strong> &mdash; As families struggle with the rising cost of groceries, this administration is making it even harder to put food on the table</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Rep. Jim Himes — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.commondreams.org/tag/social-media">Common Dreams social-media tag page (fetched; no Himes post found)</a></li></ul></dd>
+<dt>Asserts</dt><dd>an opinion — not checkable: A political characterization of an administration's intent and effect, which no data can test as phrased; the underlying facts (grocery prices, SNAP caseload) are graded in other claims.</dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>A political characterization of an administration's intent and effect, which no data can test as phrased; the underlying facts (grocery prices, SNAP caseload) are graded in other claims.</dd>
+<dt>Web searches run</dt><dd>Jim Himes social media post SNAP groceries Thanksgiving</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#12 &middot; <strong>mostly true</strong> &mdash; Food banks ... reported unusually high demand around the Thanksgiving holiday as families squeezed by high grocery prices and federal aid cuts turned to charitable groups</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>CNBC 2026-11-24; NPR 2026-11-23<ul class="claim-sources"><li><a href="https://www.cnbc.com/2026/11/24/us-food-banks-demand-snap.html">CNBC</a></li><li><a href="https://www.npr.org/2026/11/23/nx-s1-6048664/as-holidays-approach-food-banks-face-increased-demand">NPR</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim attributes demand to grocery prices and aid cuts together; NPR and CNBC also cite sustained affordability pressure, and an Atlanta food bank says over 60% of clients are above SNAP income limits, so SNAP cuts are one contributor, not the sole cause. The headline emphasizes SNAP.</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Misleading-framing flags</h2>
+<ul><li><strong>11% vs 6%.</strong> Groundwork/TCF (an advocacy analysis of branded items) says 11%. The Farm Bureau survey says 6% ($58.63 for ten, still 8% below the 2022 record). The article cites the Farm Bureau only for 'first increase since 2022'. BLS food at home was 321.758 in Sep 2026 vs 316.042 in Sep 2025 (+1.8%; Oct 2025 is null in the table).</li><li><strong>Causation.</strong> The headline ties demand to SNAP cuts. Nageotte stresses sustained affordability pressure and a 25% rise since 2019; CNBC reports the Atlanta food bank says over 60% of clients earn too much for SNAP. SNAP cuts are a contributing factor, not shown to be the cause of the Thanksgiving surge.</li><li><strong>'Lost SNAP benefits'.</strong> The 5.5M is a net caseload decline from all causes. Schanzenbach (via Common Dreams) attributes it to paperwork losses at renewal, fewer applications and enforcement fears as well as work requirements.</li><li>The Tarrant 4,000 vs 5,400 is one event, not a national measure.</li></ul>
+</section>
+<section>
+<h2>Exclusion disclosure</h2>
+<p>The warehouse query filtered <code>month IS NOT NULL</code>. This removed the per-state fiscal-year Total rows (month NULL), which average persons over the year and would double-count if summed with months. It excluded no state or month; the monthly national sums used in the headline figures are unchanged by it.</p>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>3 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 21 rows — 4967 ms</summary><pre><code>SELECT &quot;year&quot;, month, SUM(persons_participating) p FROM fiscal.snap_benefits_by_geography WHERE ((&quot;year&quot;=2025 AND month IN (6,7,8,9,10,11,12)) OR (&quot;year&quot;=2026 AND month IN (1,2,3,4,5,6,7,8,9,10,11,12)) OR (&quot;year&quot;=2024 AND month IN (10,11,12)) ) AND month IS NOT NULL GROUP BY &quot;year&quot;, month ORDER BY &quot;year&quot;, month</code></pre></details>
+<details class="sqltoggle"><summary>query — 23 rows — 690 ms</summary><pre><code>SELECT &quot;year&quot; fy, month, SUM(persons_participating) p FROM fiscal.snap_benefits_by_geography WHERE month IS NOT NULL AND &quot;year&quot; IN (2025,2026) GROUP BY &quot;year&quot;, month ORDER BY &quot;year&quot;, CASE WHEN month&gt;=10 THEN month-12 ELSE month END</code></pre></details>
+<details class="sqltoggle"><summary>query — 6 rows — 605 ms</summary><pre><code>SELECT &quot;year&quot;, period, &quot;value&quot; FROM econ.food_cpi WHERE series='CUUR0000SAF11' AND period IN ('M09','M10') AND &quot;year&quot; IN (2024,2025,2026) ORDER BY &quot;year&quot;, period</code></pre></details>
+
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>
