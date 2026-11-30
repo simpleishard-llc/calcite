@@ -14,10 +14,21 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -51,6 +62,25 @@ class DuckDbSpillTest {
       assertTrue(directory.isDirectory(), "expected a spill under a 100MB memory limit");
     }
     assertFalse(directory.exists());
+  }
+
+  @Test void etlSourcesOpenInMemoryInstancesOnlyThroughThisClass() throws IOException {
+    final Pattern bare = Pattern.compile("getConnection\\(\\s*\"jdbc:duckdb:\"\\s*[,)]");
+    final List<String> offenders = new ArrayList<String>();
+    for (String root : new String[] {"../src/main/java", "../../govdata/src/main/java"}) {
+      assertTrue(Files.isDirectory(Paths.get(root)), root);
+      try (Stream<Path> sources = Files.walk(Paths.get(root))) {
+        for (Path source : sources.filter(p -> p.toString().endsWith(".java"))
+            .collect(Collectors.<Path>toList())) {
+          String text = new String(Files.readAllBytes(source), StandardCharsets.UTF_8);
+          if (!source.endsWith("DuckDbSpill.java") && bare.matcher(text).find()) {
+            offenders.add(source.toString());
+          }
+        }
+      }
+    }
+    assertEquals(Collections.<String>emptyList(), offenders,
+        "open in-memory DuckDB instances with DuckDbSpill.openInMemory()");
   }
 
   private static String spillDirectory(Connection conn) throws SQLException {
