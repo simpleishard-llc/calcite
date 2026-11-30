@@ -67,7 +67,9 @@ comment: >
   from the FEC, 2024 from the Clerk of the House) and `senate_election_results` (1976-2024, MIT) hold
   candidate-level election returns, with the views
   `house_race_results`, `senate_race_results` and `election_seats_won` giving winner, two-party
-  margin and seats won per cycle. `governor_election_results` (2006-2024, Cha and Kuriwaki,
+  margin and seats won per cycle. The 3 November 2026 general election is not loaded in any of
+  them: House rows are expected after the Clerk's 2026 statistics volume (around March 2027) and
+  Senate rows later still, with the Lab's next release. `governor_election_results` (2006-2024, Cha and Kuriwaki,
   Harvard Dataverse) holds governor returns by state, year and candidate.
 
 # ============================================================================
@@ -1304,6 +1306,10 @@ partitionedTables:
     pattern: "type=house_election_results/*.parquet"
     partitions: *type_partition
     comment: >
+      The 3 November 2026 general election is NOT loaded (no rows for 2026). It is expected from
+      the Clerk of the House's 2026 statistics volume, which has to be published and then added to
+      this table: the 2022 volume came out 28 February 2023 and the 2024 volume 10 March 2025, so
+      around March 2027.
       U.S. House general-election returns by district and candidate for 25 cycles: 1976 to 2018
       from the MIT Election Data + Science Lab (CC0), as the Lab's GitHub repository
       MEDSL/constituency-returns publishes them (release dated 2019, commit cca36bc159),
@@ -1571,8 +1577,12 @@ partitionedTables:
     pattern: "type=senate_election_results/*.parquet"
     partitions: *type_partition
     comment: >
-      U.S. Senate statewide returns by candidate, every election 1976 to 2024 (25 even years plus the 2021 Georgia
-      runoffs, 3,945 rows), from the MIT Election Data + Science Lab (CC0; Harvard Dataverse
+      U.S. Senate statewide returns by candidate, every election 1976 to 2024. The 3 November 2026
+      general election is NOT loaded (no rows for 2026): the Lab's first release holding the 2022
+      and 2024 rows is dated 11 May 2026, so 2026 rows are not expected before 2027 and may come in
+      2028. Who sits in the Senate from 3 January 2027 is in officials.members once Congress.gov
+      lists the 120th Congress. Coverage is 25 even years plus the 2021 Georgia
+      runoffs (3,945 rows), from the MIT Election Data + Science Lab (CC0; Harvard Dataverse
       doi:10.7910/DVN/PEJ5QU, file 1976-2024-senate-state, found through the Dataverse API at
       each fetch so a new release is picked up; the dataset has no guestbook). One row per
       candidate per party line per election round: year, state, whether it is a special
@@ -2527,7 +2537,9 @@ views:
       only (regular primaries are left out): the leader and the leader's party, the leader's and
       runner-up's votes, D and R votes and the two-party margin
       (D - R) / (D + R) in [-1, 1] (positive favours the Democratic candidate), and is_decisive
-      marking the round that decides the district for that cycle. Votes are summed per candidate
+      marking the round that decides the district for that cycle. Cycles end at 2024: there are no
+      2026 rows until house_election_results loads the 2026 election (expected around March 2027).
+      Votes are summed per candidate
       across party lines (fusion tickets), then each candidate is put in a party group: D when
       the candidate's Democratic lines carry more votes than the Republican lines (or only
       Democratic lines exist), R likewise, OTHER when the candidate has only other known lines,
@@ -2680,7 +2692,8 @@ views:
       senate_election_results: the leader and the leader's party, the leader's and runner-up's
       votes, D and R votes, the two-party margin (D - R) / (D + R) (positive favours the
       Democratic candidate), cycle_year (the even election year: 2020 for the Georgia runoffs of
-      January 2021) and is_decisive. Candidate and party grouping rules are those of
+      January 2021) and is_decisive. Cycles end at 2024: there are no cycle_year 2026 rows until
+      senate_election_results loads the 2026 election (see its comment). Candidate and party grouping rules are those of
       house_race_results (a candidate's party lines are summed, the party group follows the larger
       of the D and R lines, null when no line has a published party: Murkowski 2010 and 2022 and
       Lummis 2020, whose party the Lab left blank, are Republicans in officials.members). is_decisive:
@@ -2767,7 +2780,9 @@ views:
 
   - name: election_seats_won
     comment: >
-      Seats won per cycle by party: for each chamber, cycle year and special-election flag, the
+      Seats won per cycle by party, 1976 to 2024 (the 2026 election is not loaded yet, so it
+      cannot answer 2026 seat counts or majority control; see senate_election_results and
+      house_election_results): for each chamber, cycle year and special-election flag, the
       count of decisive election rounds won by the Democratic candidate (D), the Republican (R),
       another party (OTHER) or a candidate whose party the Lab left blank (null). House rows are
       one per district: 435 seats with special=false in every cycle 1976 to 2024 (the Texas 1996
