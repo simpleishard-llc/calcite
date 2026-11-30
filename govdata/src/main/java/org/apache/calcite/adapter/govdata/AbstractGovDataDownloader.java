@@ -12,6 +12,7 @@ package org.apache.calcite.adapter.govdata;
 // storage-provider-guard:allow-scheme - storage-dispatch layer: inspecting a URI scheme here is the legitimate job (provider dispatch / S3 path handling / endpoint SSL config), not a consumer branching local-vs-remote.
 // storage-provider-guard:ignore-file - audited: all filesystem operations here target genuinely-local paths (temp / local cache / spill / local config), not object-store URIs.
 
+import org.apache.calcite.adapter.file.DuckDbSpill;
 import org.apache.calcite.adapter.file.etl.BulkDownloadConfig;
 import org.apache.calcite.adapter.file.etl.DateParseFormat;
 import org.apache.calcite.adapter.file.partition.PartitionedTableConfig;
@@ -2567,7 +2568,7 @@ public abstract class AbstractGovDataDownloader {
    */
   public static Connection getDuckDBConnection(StorageProvider storageProvider)
       throws java.sql.SQLException {
-    Connection conn = DriverManager.getConnection("jdbc:duckdb:");
+    Connection conn = DuckDbSpill.openInMemory();
     DuckDbExtensionInstaller.ensureInstalled(conn);
     loadConversionExtensions(conn);
     configureS3Access(conn, storageProvider);

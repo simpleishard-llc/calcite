@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.file.partition;
 // storage-provider-guard:ignore-file - audited: all filesystem operations here target genuinely-local paths (temp / local cache / spill / local config), not object-store URIs.
 
+import org.apache.calcite.adapter.file.DuckDbSpill;
 import org.apache.calcite.adapter.file.storage.StorageProvider;
 import org.apache.calcite.adapter.file.util.LocalPaths;
 
@@ -229,12 +230,11 @@ public class AlternatePartitionMaterializer {
 
       String targetDir = targetPath.toString();
 
-      try (java.sql.Connection conn = java.sql.DriverManager.getConnection("jdbc:duckdb:")) {
+      try (java.sql.Connection conn = DuckDbSpill.openInMemory()) {
         java.sql.Statement stmt = conn.createStatement();
 
         // Limit memory to avoid OOM on memory-constrained systems
         stmt.execute("SET memory_limit='" + DUCKDB_MEMORY_LIMIT + "'");
-        stmt.execute("SET temp_directory='" + baseDirectory + "/.duckdb_tmp'");
         stmt.execute("SET threads=2");
 
         // Load Iceberg extension if needed
