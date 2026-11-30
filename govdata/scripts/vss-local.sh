@@ -102,14 +102,16 @@ _vss_claim_exclusive_budget() {
     [ -f "$POOL_BUDGET_FILE" ] && _vss_prior_budget=$(cat "$POOL_BUDGET_FILE")
     _vss_restore_budget() {
       if [ -n "$_vss_prior_budget" ]; then
-        echo "$_vss_prior_budget" > "$POOL_BUDGET_FILE"
+        echo "$_vss_prior_budget" > "$POOL_BUDGET_FILE.tmp.$$"
+        mv -f "$POOL_BUDGET_FILE.tmp.$$" "$POOL_BUDGET_FILE"
       else
         rm -f "$POOL_BUDGET_FILE"
       fi
     }
     trap _vss_restore_budget EXIT
     _vss_total_mem_mb=$(free -m | awk '/^Mem:/{print $2}')
-    { echo "RESERVE_MB=$((_vss_total_mem_mb - 2000 - 5000))"; echo "MAX_WORKERS=1"; } > "$POOL_BUDGET_FILE"
+    { echo "RESERVE_MB=$((_vss_total_mem_mb - 2000 - 5000))"; echo "MAX_WORKERS=1"; } > "$POOL_BUDGET_FILE.tmp.$$"
+    mv -f "$POOL_BUDGET_FILE.tmp.$$" "$POOL_BUDGET_FILE"
     echo "[vss-local] claimed pool budget (MAX_WORKERS=1, minimal ETL kept) — restored on exit"
   fi
 
