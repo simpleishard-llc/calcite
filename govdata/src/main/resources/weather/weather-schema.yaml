@@ -531,8 +531,9 @@ partitionedTables:
       date range (min_date/max_date), and coverage fraction (datacoverage).
       One row per station. state_fips is the station's own state: from
       ghcnd-stations.txt for GHCND ids and from the state code in the station name
-      for the other networks; stations outside the 50 states and DC are not
-      included. Cross-references geo.state_ref via state_fips.
+      for the other networks (a name without one takes the single state CDO lists
+      it under); GHCND stations outside the 50 states and DC are not included.
+      Cross-references geo.state_ref via state_fips.
       Requires NOAA_CDO_TOKEN environment variable. Unlike
       ghcnd_stations_with_county (no auth required), this table carries no
       county_fips — use ghcnd_stations_with_county for county-level station
