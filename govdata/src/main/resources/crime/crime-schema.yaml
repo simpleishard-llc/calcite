@@ -2377,6 +2377,9 @@ partitionedTables:
         requestsPerSecond: 10.0
         retryOn: [429, 503]
         maxRetries: 3
+        # The server's time to the first byte grows with $offset and passes two minutes on the
+        # last pages of the largest endpoint.
+        readTimeoutMs: 600000
       rawCache:
         enabled: true
         # Keyed on the variables that select the paginated response; the cache holds the merged pages.
