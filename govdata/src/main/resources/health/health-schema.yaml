@@ -8881,9 +8881,10 @@ partitionedTables:
         requestsPerSecond: 3.0
         retryOn: [429, 500, 503]
         maxRetries: 4
-      # No raw cache: every day is a new read of a live query, and an earlier day is never refetched.
+      # The cache key includes snapshot_date, so each day is read from the source once. The kept
+      # responses are the only copy of an earlier day: the source cannot be asked for it again.
       rawCache:
-        enabled: false
+        enabled: true
 
     materialize:
       format: iceberg
