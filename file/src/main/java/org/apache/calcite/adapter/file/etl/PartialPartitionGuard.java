@@ -69,6 +69,19 @@ final class PartialPartitionGuard {
   }
 
   /**
+   * True when {@link #applies} and one write partition takes fetch units from several values of
+   * {@code contextKey}, so reopening within a single context value would leave siblings behind.
+   *
+   * @param config the pipeline config
+   * @param contextKey the dimension partitioned expansion iterates
+   * @return whether the pipeline's combinations must be expanded together
+   */
+  static boolean partitionsSpanContexts(EtlPipelineConfig config, String contextKey) {
+    return applies(config)
+        && PerUnitSkipSafety.dimensionsOutsidePartition(config).contains(contextKey);
+  }
+
+  /**
    * Adds to {@code pending} every combination that shares a partition with a pending one.
    *
    * @param config     the pipeline config
