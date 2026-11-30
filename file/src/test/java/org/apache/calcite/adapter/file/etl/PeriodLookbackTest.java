@@ -207,6 +207,28 @@ public class PeriodLookbackTest {
         Arrays.asList(got.get(0).get("year"), got.get(1).get("year")));
   }
 
+  /**
+   * In an odd year the walk starts at the cycle in progress and, floored at the prior year, reaches
+   * the cycle that just ended both before and after the new one is published.
+   */
+  @Test void oddYearWindowFromThePriorYearReopensTheEndedCycle() {
+    PipelineClock.setOverrideForTest(LocalDate.of(2027, 6, 15));
+    Map<String, DimensionConfig> dims = new LinkedHashMap<String, DimensionConfig>();
+    dims.put("year", DimensionConfig.builder().name("year").type(DimensionType.YEAR_RANGE)
+        .cadenceStart(2010).cadenceLength(2).cadenceYearEndsPeriod(true).build());
+
+    List<Map<String, String>> before = PeriodLookback.resolve(PIPE, dims, 2, 2026,
+        new StubTracker(yearKey(2026), yearKey(2024)));
+    List<Map<String, String>> after = PeriodLookback.resolve(PIPE, dims, 2, 2026,
+        new StubTracker(yearKey(2028), yearKey(2026), yearKey(2024)));
+
+    assertEquals(1, before.size());
+    assertEquals("2026", before.get(0).get("year"));
+    assertEquals(2, after.size());
+    assertEquals("2028", after.get(0).get("year"));
+    assertEquals("2026", after.get(1).get("year"));
+  }
+
   /** A month-grain table steps by month, rolling under the year boundary as ordinary arithmetic. */
   @Test void monthGrainWalksByMonthAcrossTheYearBoundary() {
     PipelineClock.setOverrideForTest(LocalDate.of(2026, 2, 10));
