@@ -50,7 +50,6 @@ import java.util.Map;
  * - time_period: STRING - Normalized time period (YYYY or YYYYQ#)
  * - cl_unit: STRING - Classification unit (e.g., 'USD')
  * - unit_mult: STRING - Unit multiplier
- * - metric_name: STRING - Type of metric
  * - frequency: STRING - Data frequency (A, QSA or QNSA)
  * - note_ref: STRING - Reference to explanatory notes
  * </pre>
@@ -182,7 +181,6 @@ public class ItaDataTransformer implements ResponseTransformer {
     result.put("series_code", getTextValue(record, "TimeSeriesId"));
     result.put("cl_unit", getTextValue(record, "CL_UNIT"));
     result.put("unit_mult", getTextValue(record, "UNIT_MULT"));
-    result.put("metric_name", getTextValue(record, "METRIC_NAME"));
     result.put("frequency", getTextValue(record, "Frequency"));
     result.put("note_ref", getTextValue(record, "NoteRef"));
 

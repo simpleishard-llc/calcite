@@ -669,8 +669,7 @@ INSERT INTO dq_results
 SELECT 'econ', 'ita_data', 'all_null_cols', 'fail',
   column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
 FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ita_data', allow_moved_paths := true))
-WHERE null_percentage = 100.0
-  AND column_name NOT IN ('metric_name');
+WHERE null_percentage = 100.0;
 
 -- ita_data: annual and both quarterly frequencies are loaded
 INSERT INTO dq_results
