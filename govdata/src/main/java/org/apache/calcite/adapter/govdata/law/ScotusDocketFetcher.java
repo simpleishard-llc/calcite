@@ -103,6 +103,10 @@ final class ScotusDocketFetcher {
         String url = pageUrl(number);
         try {
           return ScotusDocketPage.parse(SupremeCourtSite.DEFAULT.getHtml(url), url);
+        } catch (SupremeCourtSite.NotFoundException gone) {
+          throw new UncheckedIOException(
+              SupremeCourtSite.brokenLink("no docket page at " + url + " for a case in the term "
+                  + term + " listing", gone));
         } catch (IOException e) {
           throw new UncheckedIOException(e);
         }
