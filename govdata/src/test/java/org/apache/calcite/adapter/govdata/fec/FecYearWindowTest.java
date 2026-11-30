@@ -12,6 +12,7 @@ package org.apache.calcite.adapter.govdata.fec;
 
 import org.apache.calcite.adapter.file.etl.DimensionConfig;
 import org.apache.calcite.adapter.file.etl.DimensionIterator;
+import org.apache.calcite.adapter.file.etl.PipelineClock;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,6 +23,7 @@ import org.yaml.snakeyaml.Yaml;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -46,9 +48,11 @@ class FecYearWindowTest {
       saved.put(key, System.getProperty(key));
     }
     System.setProperty("GOVDATA_CURRENT_YEAR", "2026");
+    PipelineClock.setOverrideForTest(LocalDate.of(2026, 11, 30));
   }
 
   @AfterEach void restoreProperties() {
+    PipelineClock.clearOverride();
     for (Map.Entry<String, String> entry : saved.entrySet()) {
       if (entry.getValue() == null) {
         System.clearProperty(entry.getKey());
@@ -67,7 +71,23 @@ class FecYearWindowTest {
   @Test void rangeWindowSelectsTheCyclesInside() throws IOException {
     System.setProperty("GOVDATA_START_YEAR", "2019");
     System.setProperty("GOVDATA_END_YEAR", "2023");
-    assertEveryYearDimensionYields(Arrays.asList("2022", "2020"));
+    assertEveryYearDimensionYields(Arrays.asList("2024", "2022", "2020"));
+  }
+
+  @Test void oddYearSelectsTheCycleThatContainsIt() throws IOException {
+    PipelineClock.setOverrideForTest(LocalDate.of(2027, 1, 1));
+    System.setProperty("GOVDATA_CURRENT_YEAR", "2027");
+    System.setProperty("GOVDATA_START_YEAR", "2027");
+    System.clearProperty("GOVDATA_END_YEAR");
+    assertEveryYearDimensionYields(Collections.singletonList("2028"));
+  }
+
+  @Test void evenYearDailyWindowSelectsTheCurrentCycle() throws IOException {
+    PipelineClock.setOverrideForTest(LocalDate.of(2028, 6, 1));
+    System.setProperty("GOVDATA_CURRENT_YEAR", "2028");
+    System.setProperty("GOVDATA_START_YEAR", "2028");
+    System.clearProperty("GOVDATA_END_YEAR");
+    assertEveryYearDimensionYields(Collections.singletonList("2028"));
   }
 
   @Test void openWindowRunsThroughTheCurrentYear() throws IOException {

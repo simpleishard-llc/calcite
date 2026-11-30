@@ -853,6 +853,11 @@ public class DimensionIterator {
     LOGGER.debug("Year range dimension '{}': rangeCeiling={}, configuredEnd={}, effectiveEnd={}",
         config.getName(), rangeCeiling, configuredEnd, effectiveEnd);
 
+    // A period labelled by its last year is wanted as soon as the window reaches into it
+    if (config.isCadenceYearEndsPeriod()) {
+      effectiveEnd = config.periodEndYear(effectiveEnd);
+    }
+
     // Enforce hard data-availability bounds
     Integer minYear = config.getMinYear();
     if (minYear != null && start < minYear) {
