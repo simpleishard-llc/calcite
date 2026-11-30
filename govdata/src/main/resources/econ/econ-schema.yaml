@@ -10069,7 +10069,10 @@ partitionedTables:
       rateLimit:
         requestsPerSecond: 1.5
         retryOn: [429, 503]
-        maxRetries: 3
+        # BEA answers 503 in bursts lasting longer than a few seconds, and one failed request
+        # blocks the commit of every year in the run, so the backoff spans minutes.
+        maxRetries: 5
+        retryBackoffMs: 5000
       rawCache:
         enabled: true
 
