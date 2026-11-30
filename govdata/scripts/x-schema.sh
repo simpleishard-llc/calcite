@@ -64,14 +64,16 @@ _xschema_prior_budget=""
 [ -f "$POOL_BUDGET_FILE" ] && _xschema_prior_budget=$(cat "$POOL_BUDGET_FILE")
 _xschema_restore_budget() {
   if [ -n "$_xschema_prior_budget" ]; then
-    echo "$_xschema_prior_budget" > "$POOL_BUDGET_FILE"
+    echo "$_xschema_prior_budget" > "$POOL_BUDGET_FILE.tmp.$$"
+    mv -f "$POOL_BUDGET_FILE.tmp.$$" "$POOL_BUDGET_FILE"
   else
     rm -f "$POOL_BUDGET_FILE"
   fi
 }
 trap _xschema_restore_budget EXIT
 _xschema_total_mem_mb=$(free -m | awk '/^Mem:/{print $2}')
-{ echo "RESERVE_MB=$((_xschema_total_mem_mb - 2000 - 5000))"; echo "MAX_WORKERS=1"; } > "$POOL_BUDGET_FILE"
+{ echo "RESERVE_MB=$((_xschema_total_mem_mb - 2000 - 5000))"; echo "MAX_WORKERS=1"; } > "$POOL_BUDGET_FILE.tmp.$$"
+mv -f "$POOL_BUDGET_FILE.tmp.$$" "$POOL_BUDGET_FILE"
 echo "[x-schema] claimed pool budget (MAX_WORKERS=1, minimal ETL kept) — restored on exit"
 
 : "${CALCITE_TRACKER_PG_URL:?CALCITE_TRACKER_PG_URL not set -- required to reach vc_staging}"

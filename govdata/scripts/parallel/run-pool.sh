@@ -587,19 +587,30 @@ HOST_RESERVE_MB=$OS_RESERVE_MB
 # find it without knowing this process's PID.
 BUDGET_FILE="$POOL_LOG_DIR/pool-budget.conf"
 write_budget_file() {
-  { echo "RESERVE_MB=$OS_RESERVE_MB"; echo "MAX_WORKERS=$MAX_WORKERS"; } > "$BUDGET_FILE.tmp"
-  mv -f "$BUDGET_FILE.tmp" "$BUDGET_FILE"
+  # The temp name is per process: several pools on one host share BUDGET_FILE.
+  { echo "RESERVE_MB=$OS_RESERVE_MB"; echo "MAX_WORKERS=$MAX_WORKERS"; } > "$BUDGET_FILE.tmp.$$"
+  mv -f "$BUDGET_FILE.tmp.$$" "$BUDGET_FILE"
+}
+
+# Prints the value of KEY in BUDGET_FILE, or nothing when the file or the key is absent. Always
+# returns 0: the file is externally edited, and under set -e/pipefail a non-matching grep would
+# otherwise exit the pool and leave its workers running with no parent.
+read_budget_value() { # KEY
+  grep -m1 "^$1=" "$BUDGET_FILE" 2>/dev/null | cut -d= -f2 || true
 }
 
 # Re-reads BUDGET_FILE (if present) and updates OS_RESERVE_MB/MAX_WORKERS/budget_mb from it.
-# Malformed or missing values fall back to the current in-memory value rather than erroring —
-# a borrower's typo or a half-written file (unlikely given the atomic mv above, but cheap to
-# guard) should never wedge the pool. Called once per main-loop iteration (~10s cadence).
+# A malformed or missing value leaves the current in-memory value in force and is logged: a
+# borrower's typo or a file caught mid-rewrite must not stop the pool. Called once per main-loop
+# iteration (~10s cadence).
 refresh_budget() {
   [ -f "$BUDGET_FILE" ] || return 0
   local _reserve _workers
-  _reserve=$(grep -m1 '^RESERVE_MB=' "$BUDGET_FILE" 2>/dev/null | cut -d= -f2)
-  _workers=$(grep -m1 '^MAX_WORKERS=' "$BUDGET_FILE" 2>/dev/null | cut -d= -f2)
+  _reserve=$(read_budget_value RESERVE_MB)
+  _workers=$(read_budget_value MAX_WORKERS)
+  if ! [[ "$_reserve" =~ ^[0-9]+$ && "$_workers" =~ ^[0-9]+$ ]]; then
+    log_info "Budget file: unreadable value(s) RESERVE_MB='${_reserve}' MAX_WORKERS='${_workers}' — keeping the current value for each"
+  fi
   if [[ "$_reserve" =~ ^[0-9]+$ ]] && [ "$_reserve" != "$OS_RESERVE_MB" ]; then
     log_info "Budget file: OS_RESERVE_MB ${OS_RESERVE_MB}MB -> ${_reserve}MB"
     OS_RESERVE_MB=$_reserve
@@ -621,8 +632,8 @@ refresh_budget() {
 if $RESET_BUDGET_FILE || [ ! -f "$BUDGET_FILE" ]; then
   write_budget_file
 else
-  _od_reserve=$(grep -m1 '^RESERVE_MB=' "$BUDGET_FILE" 2>/dev/null | cut -d= -f2)
-  _od_workers=$(grep -m1 '^MAX_WORKERS=' "$BUDGET_FILE" 2>/dev/null | cut -d= -f2)
+  _od_reserve=$(read_budget_value RESERVE_MB)
+  _od_workers=$(read_budget_value MAX_WORKERS)
   if [ "$_od_reserve" != "$OS_RESERVE_MB" ] || [ "$_od_workers" != "$MAX_WORKERS" ]; then
     log_info "Budget file: preserving on-disk RESERVE_MB=${_od_reserve:-?}MB/MAX_WORKERS=${_od_workers:-?} over this invocation's -r ${OS_RESERVE_MB}MB/-j ${MAX_WORKERS} (pass --reset-budget to overwrite)"
   fi
