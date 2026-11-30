@@ -122,6 +122,7 @@ dimension_values:
   tiger_year_range: &tiger_year_range
     type: yearRange
     start: "${GOVDATA_START_YEAR:2010}"
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     minYear: 2021  # earliest year the source has data (observed); GOVDATA_START_YEAR cannot reach below it
     dataLag: 1
 
@@ -130,6 +131,7 @@ dimension_values:
   hud_year_range: &hud_year_range
     type: yearRange
     start: "${GOVDATA_START_YEAR:2010}"
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     minYear: 2013  # earliest year the source has data (observed); GOVDATA_START_YEAR cannot reach below it
     dataLag: 3
 
@@ -2469,7 +2471,8 @@ partitionedTables:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
         minYear: 2023  # earliest year the source has data (literal-start); GOVDATA_START_YEAR cannot reach below it
-        end: "2023"
+        maxYear: 2023  # the one published vintage
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
 
     source:
       type: http
@@ -2567,7 +2570,8 @@ partitionedTables:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
         minYear: 2020  # earliest year the source has data (literal-start); GOVDATA_START_YEAR cannot reach below it
-        end: "2020"
+        maxYear: 2020  # the one published vintage
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
 
     source:
       type: http
@@ -3290,7 +3294,7 @@ partitionedTables:
         # than a full historical backfill. No dataLag/minYear: the source is a single evergreen
         # file with no real per-year availability constraint to model.
         start: "${GOVDATA_START_YEAR:2010}"
-        end: "${GOVDATA_END_YEAR:2026}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
 
     materialize:
       format: iceberg

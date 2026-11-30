@@ -8256,6 +8256,7 @@ partitionedTables:
         # (empty/skipped before the July release). {effective_year} (= year - dataLag) is
         # the program year used in the URL and mapped to the `year` partition on write.
         start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2019
         dataLag: 1
         releaseMonth: 7
@@ -9942,7 +9943,8 @@ partitionedTables:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2008}"
         minYear: 2008
-        end: "2020"
+        maxYear: 2020
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
       table_id:
         type: list
         values: ["tiia1", "tiia2", "tiib1", "tiib2", "tiib3", "tiic1", "tiic2", "tiic3", "tiid1", "tiid2", "tiid3", "tiie1", "tiie2", "tiie3", "tiif1", "tiif2"]
