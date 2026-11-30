@@ -49,7 +49,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *       markProcessed/isProcessed semantics, mirroring {@code IncrementalTrackerTest}'s
  *       in-memory tracker construction.</li>
  *   <li>FILE-140 — {@link HttpSource} circuit-breaker / retry constants
- *       ({@code CIRCUIT_503_THRESHOLD == 5}, {@code RETRY_AFTER_CAP_MS == 300000}) read via
+ *       ({@code OriginCircuitBreaker.THRESHOLD == 5}, {@code RETRY_AFTER_CAP_MS == 300000}) read via
  *       reflection, plus {@code shouldRetry} treating 503 and 429 as retryable.</li>
  * </ul>
  */
@@ -267,9 +267,11 @@ public class EtlTrackerRequirementsTest {
   }
 
   @Test @Tag("FILE-140") void circuit503ThresholdConstantIsFive() throws Exception {
-    Field f = HttpSource.class.getDeclaredField("CIRCUIT_503_THRESHOLD");
+    Class<?> breaker =
+        Class.forName("org.apache.calcite.adapter.file.etl.OriginCircuitBreaker");
+    Field f = breaker.getDeclaredField("THRESHOLD");
     f.setAccessible(true);
-    assertEquals(5, f.getInt(null), "CIRCUIT_503_THRESHOLD must be 5");
+    assertEquals(5, f.getInt(null), "OriginCircuitBreaker.THRESHOLD must be 5");
   }
 
   @Test @Tag("FILE-140") void retryAfterCapConstantIsFiveMinutes() throws Exception {
