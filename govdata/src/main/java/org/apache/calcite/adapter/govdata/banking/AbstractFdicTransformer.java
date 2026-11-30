@@ -53,6 +53,10 @@ abstract class AbstractFdicTransformer implements ResponseTransformer {
   /** Maps one raw FDIC record (already unwrapped from its element-level {@code data} key) into the schema row. */
   protected abstract void mapRow(JsonNode record, ObjectNode row);
 
+  /** Adds rows the API response does not carry; {@code rows} holds the mapped API rows. */
+  protected void appendRows(ArrayNode rows, RequestContext context) {
+  }
+
   @Override public final String transform(String response, RequestContext context) {
     if (response == null || response.isEmpty()) {
       return "[]";
@@ -83,6 +87,7 @@ abstract class AbstractFdicTransformer implements ResponseTransformer {
         mapRow(record, row);
         out.add(row);
       }
+      appendRows(out, context);
       logger.debug("{}: transformed {} records", getClass().getSimpleName(), out.size());
       return MAPPER.writeValueAsString(out);
     } catch (RuntimeException e) {

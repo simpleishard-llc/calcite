@@ -611,8 +611,12 @@ partitionedTables:
       Use it to count failures in a period, rank them by size or by insurance-fund
       cost, and name acquirers. Fetched per failure year (FAILYR), so years with no
       failure have no rows. cert is nullable — some very old records have no CERT;
-      joins to banking.institutions by cert. Source: api.fdic.gov/banks/failures,
-      the same data as fdic.gov's Failed Bank List.
+      joins to banking.institutions by cert. Sources: api.fdic.gov/banks/failures,
+      plus fdic.gov's Failed Bank List CSV (failures since October 2000) for closings
+      the API does not yet publish. A row known only from the list has a null id and
+      carries institution_name, city, state_abbr, cert, fail_date and acquirer_name;
+      resolution type, deposits, assets, acquirer location and cost are null until the
+      API publishes the record.
 
     dimensions:
       type:
@@ -622,8 +626,10 @@ partitionedTables:
     columns:
       - name: id
         type: integer
-        nullable: false
-        comment: FDIC failure record id (PK)
+        nullable: true
+        comment: >
+          FDIC BankFind failure record id; null for a failure that is on FDIC's Failed
+          Bank List but not yet published by the failures API
       - name: cert
         type: long
         nullable: true
@@ -1836,7 +1842,7 @@ constraints:
         targetColumns: [state_abbr]
 
   failures:
-    primaryKey: [id]
+    primaryKey: [fail_date, institution_name, city, state_abbr]
     foreignKeys:
       - columns: [cert]
         targetSchema: banking
