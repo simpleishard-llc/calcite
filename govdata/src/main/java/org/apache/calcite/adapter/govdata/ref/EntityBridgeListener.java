@@ -10,6 +10,7 @@
  */
 package org.apache.calcite.adapter.govdata.ref;
 
+import org.apache.calcite.adapter.file.DuckDbSpill;
 import org.apache.calcite.adapter.file.etl.ColumnConfig;
 import org.apache.calcite.adapter.file.etl.EtlPipelineConfig;
 import org.apache.calcite.adapter.file.etl.EtlResult;
@@ -1298,14 +1299,11 @@ public class EntityBridgeListener implements TableLifecycleListener {
 
   /** Opens DuckDB for standalone orchestrator (no TableContext/StorageProvider). */
   private static Connection openDuckDb() throws SQLException {
-    Connection conn = DriverManager.getConnection("jdbc:duckdb:");
+    Connection conn = DuckDbSpill.openInMemory();
     try (Statement stmt = conn.createStatement()) {
       stmt.execute("SET threads=2");
       stmt.execute("SET preserve_insertion_order=false");
       stmt.execute("SET memory_limit='2GB'");
-      // DuckDB spill in the run's staging directory (REQ-1992), never the JVM temp directory
-      String tempDir = new java.io.File(org.apache.calcite.adapter.file.StagingDirectory.get(), "entity-bridge-duckdb").getPath();
-      stmt.execute("SET temp_directory='" + tempDir.replace("'", "''") + "'");
       stmt.execute("PRAGMA max_temp_directory_size='30GB'");
       try {
         stmt.execute("INSTALL parquet");

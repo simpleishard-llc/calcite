@@ -10,6 +10,7 @@
  */
 package org.apache.calcite.adapter.govdata.disasters;
 
+import org.apache.calcite.adapter.file.DuckDbSpill;
 import org.apache.calcite.adapter.file.StagingDirectory;
 import org.apache.calcite.adapter.file.etl.CachingDataProvider;
 import org.apache.calcite.adapter.file.etl.EtlPipelineConfig;
@@ -161,7 +162,7 @@ public abstract class AbstractOpenFemaBulkProvider implements CachingDataProvide
       this.parquet = parquet;
       Properties properties = new Properties();
       properties.setProperty("jdbc_stream_results", "true");
-      this.connection = DriverManager.getConnection("jdbc:duckdb:", properties);
+      this.connection = DuckDbSpill.openInMemory(properties);
       boolean opened = false;
       try {
         try (Statement init = connection.createStatement()) {

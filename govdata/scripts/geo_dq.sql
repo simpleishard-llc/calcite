@@ -273,15 +273,15 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/county_subdivisions', allow_mov
 WHERE year >= '2011'
 HAVING SUM(CASE WHEN cousub_fips IS NULL OR state_fips IS NULL OR county_fips IS NULL THEN 1 ELSE 0 END) > 0;
 
--- tribal_areas: aiannhce — column name mismatch fixed (TigerDataProvider used 'aiannh_fips' key);
--- pending re-ingest. Demoted to warn until re-ingest completes.
+-- tribal_areas: every vintage carries its identifying attributes, area type and land/water area
 INSERT INTO dq_results
-SELECT 'geo', 'tribal_areas', 'pk_nulls', 'warn',
-  SUM(CASE WHEN aiannhce IS NULL THEN 1 ELSE 0 END)::VARCHAR,
-  '0', 'aiannhce null — column name mismatch fixed in TigerDataProvider; pending re-ingest'
+SELECT 'geo', 'tribal_areas', 'pk_nulls', 'fail',
+  COUNT(*)::VARCHAR,
+  '0', 'rows with NULL aiannhce, name, namelsad, area_type, land_area or water_area'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/tribal_areas', allow_moved_paths := true)
-WHERE year >= '2011'
-HAVING SUM(CASE WHEN aiannhce IS NULL THEN 1 ELSE 0 END) > 0;
+WHERE aiannhce IS NULL OR name IS NULL OR namelsad IS NULL OR area_type IS NULL
+  OR land_area IS NULL OR water_area IS NULL
+HAVING COUNT(*) > 0;
 
 -- urban_areas: uace — column name mismatch fixed (TigerDataProvider used 'ua_code' key);
 -- pending re-ingest. Demoted to warn until re-ingest completes.

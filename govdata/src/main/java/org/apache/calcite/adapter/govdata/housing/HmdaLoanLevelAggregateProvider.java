@@ -10,6 +10,7 @@
  */
 package org.apache.calcite.adapter.govdata.housing;
 
+import org.apache.calcite.adapter.file.DuckDbSpill;
 import org.apache.calcite.adapter.file.etl.CachingDataProvider;
 import org.apache.calcite.adapter.file.etl.EtlPipelineConfig;
 import org.apache.calcite.adapter.file.etl.NetworkOutageWait;
@@ -340,7 +341,7 @@ public class HmdaLoanLevelAggregateProvider implements CachingDataProvider {
 
   List<Map<String, Object>> aggregate(File csvFile, String year) throws SQLException {
     List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
-    try (Connection conn = DriverManager.getConnection("jdbc:duckdb:");
+    try (Connection conn = DuckDbSpill.openInMemory();
          Statement init = conn.createStatement()) {
       init.execute("PRAGMA memory_limit='4GB'");
       java.sql.PreparedStatement ps = conn.prepareStatement(AGGREGATE_SQL);

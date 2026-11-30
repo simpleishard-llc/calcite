@@ -45,7 +45,9 @@ import java.util.NoSuchElementException;
  *
  * <p>Where a linked preliminary print has been superseded and now returns 404, the bound volume
  * {@code /opinions/boundvolumes/{volume}BV.pdf} of the cited United States Reports volume is used
- * instead, and each case is found by its printed page. If that is missing too the term fails.
+ * instead, and each case is found by its printed page. If that is missing too, or a linked
+ * per-opinion PDF is absent, the term fails: it is counted as a failed batch, the table keeps the
+ * term's committed rows, and the next run reads it again.
  *
  * <p>The docket numbers and disposition are read from the opinion text
  * ({@link ScotusDocketNumbers}, {@link ScotusDispositionParser}); the case name, date, author
@@ -100,7 +102,7 @@ public class ScotusSlipOpinionsProvider implements DataProvider {
     for (Map.Entry<String, List<ScotusSlipListing.Entry>> e : volumePdfs.entrySet()) {
       tasks.addLast(new Task(e.getKey(), e.getValue()));
     }
-    return new RowIterator(tasks);
+    return new RowIterator(term, tasks);
   }
 
   /** One PDF and the listed cases it holds; a per-opinion PDF holds one. */
@@ -116,10 +118,12 @@ public class ScotusSlipOpinionsProvider implements DataProvider {
 
   /** Works through the PDFs lazily, holding only the rows of the PDF being read. */
   private static final class RowIterator implements Iterator<Map<String, Object>> {
+    private final int term;
     private final Deque<Task> tasks;
     private final Deque<Map<String, Object>> rows = new ArrayDeque<Map<String, Object>>();
 
-    RowIterator(Deque<Task> tasks) {
+    RowIterator(int term, Deque<Task> tasks) {
+      this.term = term;
       this.tasks = tasks;
     }
 
@@ -127,7 +131,7 @@ public class ScotusSlipOpinionsProvider implements DataProvider {
       while (rows.isEmpty() && !tasks.isEmpty()) {
         Task task = tasks.removeFirst();
         try {
-          read(task, rows);
+          read(term, task, rows);
         } catch (IOException e) {
           throw new UncheckedIOException(e);
         }
@@ -143,21 +147,27 @@ public class ScotusSlipOpinionsProvider implements DataProvider {
     }
   }
 
-  private static void read(Task task, Deque<Map<String, Object>> out) throws IOException {
+  private static void read(int term, Task task, Deque<Map<String, Object>> out)
+      throws IOException {
     if (task.entries.size() == 1 && task.entries.get(0).pdfPage == null) {
-      readWholePdf(task.entries.get(0), out);
+      readWholePdf(term, task.entries.get(0), out);
     } else {
       readVolumePdf(task, out);
     }
   }
 
   /** A per-opinion PDF is one case from its first page to its last. */
-  private static void readWholePdf(final ScotusSlipListing.Entry entry,
+  private static void readWholePdf(int term, final ScotusSlipListing.Entry entry,
       Deque<Map<String, Object>> out) throws IOException {
     String url = SITE + entry.pdfPath();
     File pdf = org.apache.calcite.adapter.file.StagingDirectory.newTempFile("scotus-slip-", ".pdf");
     try {
-      SupremeCourtSite.DEFAULT.download(url, pdf);
+      try {
+        SupremeCourtSite.DEFAULT.download(url, pdf);
+      } catch (SupremeCourtSite.NotFoundException gone) {
+        throw SupremeCourtSite.brokenLink("the term " + term + " listing links " + url
+            + " for '" + entry.caseName + "'", gone);
+      }
       final List<String> pages = new ArrayList<String>();
       PdfPageTexts.forEachPage(pdf, new PdfPageTexts.PageSink() {
         @Override public void page(int pageNumber, String text) {
@@ -236,8 +246,8 @@ public class ScotusSlipOpinionsProvider implements DataProvider {
     try {
       SupremeCourtSite.DEFAULT.download(url, pdf);
     } catch (SupremeCourtSite.NotFoundException also) {
-      throw new IOException(goneUrl + " is gone (HTTP " + gone.status + ") and so is its bound "
-          + "volume " + url + " (HTTP " + also.status + ")", also);
+      throw SupremeCourtSite.brokenLink(goneUrl + " is gone and so is its bound volume " + url,
+          also);
     }
 
     final ScotusCasePages.PrintedPageRule rule = ScotusCasePages.printedPages(

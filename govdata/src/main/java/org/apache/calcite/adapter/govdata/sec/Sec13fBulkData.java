@@ -19,6 +19,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.apache.calcite.adapter.file.DuckDbSpill;
 
 /**
  * A local copy of SEC's Form 13F data sets, used instead of fetching each filing's information
@@ -132,7 +133,7 @@ final class Sec13fBulkData implements AutoCloseable {
           "no infotable_*.parquet in " + dir.getAbsolutePath()
               + " (produce them with govdata/scripts/fetch-13f-bulk.sh)");
     }
-    Connection conn = DriverManager.getConnection("jdbc:duckdb:");
+    Connection conn = DuckDbSpill.openInMemory();
     try {
       try (java.sql.Statement st = conn.createStatement()) {
         st.execute("CREATE VIEW infotable AS SELECT * FROM read_parquet(["

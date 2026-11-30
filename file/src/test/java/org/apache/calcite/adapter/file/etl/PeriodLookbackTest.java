@@ -256,4 +256,17 @@ public class PeriodLookbackTest {
     assertEquals(2021, PeriodLookback.oldestYear(
         PeriodLookback.resolve(PIPE, yearOnly(), 2, 2010, t)));
   }
+
+  @Test void periodLabelledByItsEndYearIsTheHeadWhileInProgress() {
+    PipelineClock.setOverrideForTest(LocalDate.of(2027, 3, 1));
+    Map<String, DimensionConfig> dims = new LinkedHashMap<String, DimensionConfig>();
+    dims.put("year", DimensionConfig.builder().name("year").type(DimensionType.YEAR_RANGE)
+        .cadenceStart(2010).cadenceLength(2).cadenceYearEndsPeriod(true).build());
+    StubTracker t = new StubTracker(yearKey(2028), yearKey(2026));
+
+    List<Map<String, String>> got = PeriodLookback.resolve(PIPE, dims, null, 2027, t);
+
+    assertEquals(1, got.size());
+    assertEquals("2028", got.get(0).get("year"));
+  }
 }

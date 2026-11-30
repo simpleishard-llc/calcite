@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.file.table;
 
 import org.apache.calcite.DataContext;
+import org.apache.calcite.adapter.file.DuckDbSpill;
 import org.apache.calcite.adapter.file.execution.ExecutionEngineConfig;
 import org.apache.calcite.adapter.file.metadata.TableConstraints;
 import org.apache.calcite.adapter.file.partition.PartitionDetector;
@@ -1241,7 +1242,7 @@ public class PartitionedParquetTable extends AbstractTable implements ScannableT
 
     LOGGER.debug("Computing statistics for partitioned table {} using pattern: {}", tableName, pattern);
 
-    try (java.sql.Connection conn = java.sql.DriverManager.getConnection("jdbc:duckdb:")) {
+    try (java.sql.Connection conn = DuckDbSpill.openInMemory()) {
       java.sql.Statement stmt = conn.createStatement();
 
       // Get column names from the first file or use stored column names
