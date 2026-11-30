@@ -413,10 +413,25 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "Hurd's House Clerk annual disclosure for 2025 and its amendment list only bank accounts, mutual funds and exchange-traded funds as assets and report no transactions. AskAmerica's law.member_stock_transactions, which holds House periodic transaction reports filed through Nov. 24, 2026, has no trade report from him. His 2024 filings, made before he took office, were not read.",
+      "evidence": [
+        {
+          "label": "law.member_stock_transactions (House periodic transaction reports by year, 2024-2026; none filed by Hurd)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#member_stock_transactions-table",
+          "askamerica": true,
+          "sql": "SELECT year, count(*) AS n, count(DISTINCT filer_last_name) AS filers, min(state) AS s1, max(state) AS s2, max(filing_date) AS latest FROM law.member_stock_transactions WHERE year>=2024 GROUP BY year ORDER BY year"
+        },
+        {
+          "label": "House Clerk: Hurd 2025 annual financial disclosure",
+          "url": "https://disclosures-clerk.house.gov/public_disc/financial-pdfs/2025/10076786.pdf"
+        },
+        {
+          "label": "House Clerk: Hurd 2025 annual disclosure amendment",
+          "url": "https://disclosures-clerk.house.gov/public_disc/financial-pdfs/2025/10079866.pdf"
+        }
+      ],
+      "check_run": "q204/askamerica/2026-11-30",
       "test": "True if Rep. Jeff Hurd's House financial disclosures show he held no individual stocks after taking office in January 2025. False if they show individual stock holdings or trades after he took office. Cannot be determined if the disclosures cannot be read. His call for clean government is not tested."
     },
     {
