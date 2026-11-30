@@ -49,6 +49,7 @@ dimension_templates:
   fec_year_dimension: &fec_year_dimension
     type: yearRange
     start: "${GOVDATA_START_YEAR:2010}"
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     cadenceStart: 2010
     cadenceLength: 2
     # A literal, not "${GOVDATA_START_YEAR:...}" - minYear is a floor describing what the
