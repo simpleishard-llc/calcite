@@ -466,6 +466,9 @@ dimension_values:
     # Federal budget (fiscal-year series; Treasury/OMB via FRED)
     - "FYFSGDA188S"   # Federal surplus or deficit as percent of GDP, annual by fiscal year (negative = deficit), from 1929
     - "FYFSD"         # Federal surplus or deficit, annual by fiscal year, millions of dollars (negative = deficit), from 1901
+    # Household balance sheet (Federal Reserve Z.1 Financial Accounts via FRED)
+    - "TNWBSHNO"           # Households and nonprofit organizations net worth, quarterly level, millions of dollars
+    - "BOGZ1FL192090005Q"  # Households (excluding nonprofits) net worth, quarterly level, millions of dollars, from 1987 Q4
 
 # ============================================================================
 # BULK DOWNLOADS
@@ -8405,7 +8408,13 @@ partitionedTables:
           negative = deficit, from 1929 (OMB Historical Table 1.2 via FRED, the latest fiscal year
           appears only after OMB/BEA publish GDP for it); FYFSD = federal budget surplus or deficit
           in millions of dollars (the dollar deficit), annual by fiscal year, dated the fiscal-year
-          end (June 30 through 1976, September 30 after), negative = deficit, from 1901.
+          end (June 30 through 1976, September 30 after), negative = deficit, from 1901; TNWBSHNO = net
+          worth of households and nonprofit organizations (U.S. household net worth, household wealth,
+          Federal Reserve Z.1 Financial Accounts table B.101), quarterly, end-of-period level dated the
+          first day of the quarter, millions of dollars, not seasonally adjusted; BOGZ1FL192090005Q =
+          net worth of households excluding nonprofit organizations (Federal Reserve Z.1 Financial
+          Accounts), quarterly, end-of-period level, millions of dollars, not seasonally adjusted,
+          from 1987 Q4.
       - *date_column
       - name: value
         type: double
@@ -8525,6 +8534,9 @@ partitionedTables:
         - "USREC"        # NBER recession indicator (1=recession, 0=expansion)
         - "FYFSGDA188S"  # Federal surplus or deficit as percent of GDP, fiscal year
         - "FYFSD"        # Federal surplus or deficit, fiscal year, millions of dollars
+        # Household balance sheet (Fed Z.1)
+        - "TNWBSHNO"          # Households and nonprofit organizations net worth, level
+        - "BOGZ1FL192090005Q" # Households net worth, level
       rateLimit:  # API rate limiting
         minIntervalMs: 500  # Milliseconds between requests
         maxRetries: 5

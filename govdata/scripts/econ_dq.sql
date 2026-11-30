@@ -1213,6 +1213,35 @@ FROM (
   WHERE series IN ('FYFSGDA188S', 'FYFSD', 'DFF')
 );
 
+-- TNWBSHNO (households and nonprofits) and BOGZ1FL192090005Q (households) net worth, millions of dollars:
+-- quarterly Z.1 levels, must be present, between $1 trillion and $1,000 trillion (observed from 1967:
+-- 3.0e6 to 2.0e8 million), and households alone never above households plus nonprofits for the same quarter.
+-- Row floor scales with the loaded span: a quarter is published about 10 weeks after it ends.
+INSERT INTO dq_results
+SELECT
+  'econ', 'fred_indicators', 'expected_values',
+  CASE WHEN n_hn >= min_rows AND n_h >= min_rows AND bad = 0 AND inverted = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n_hn AS VARCHAR) || ' TNWBSHNO rows, ' || CAST(n_h AS VARCHAR) || ' BOGZ1FL192090005Q rows, '
+    || CAST(bad AS VARCHAR) || ' out of range, ' || CAST(inverted AS VARCHAR) || ' quarters households > households+nonprofits',
+  '>=' || CAST(min_rows AS VARCHAR) || ' rows each (loaded years ' || CAST(loaded_years AS VARCHAR) || ' - 1, x4, max 40), 0 out of range, 0 inverted',
+  'Z.1 net worth series present with values in [1000000, 1000000000] million'
+FROM (
+  SELECT COUNT(*) FILTER (WHERE series = 'TNWBSHNO') AS n_hn,
+         COUNT(*) FILTER (WHERE series = 'BOGZ1FL192090005Q') AS n_h,
+         COUNT(*) FILTER (WHERE series <> 'DFF' AND value NOT BETWEEN 1000000 AND 1000000000) AS bad,
+         COUNT(DISTINCT year(date)) FILTER (WHERE series = 'DFF') AS loaded_years,
+         LEAST(40, GREATEST(1, (COUNT(DISTINCT year(date)) FILTER (WHERE series = 'DFF') - 1) * 4)) AS min_rows
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fred_indicators', allow_moved_paths := true)
+  WHERE series IN ('TNWBSHNO', 'BOGZ1FL192090005Q', 'DFF')
+) CROSS JOIN (
+  SELECT COUNT(*) AS inverted FROM (
+    SELECT date FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fred_indicators', allow_moved_paths := true)
+    WHERE series IN ('TNWBSHNO', 'BOGZ1FL192090005Q')
+    GROUP BY date
+    HAVING MAX(value) FILTER (WHERE series = 'BOGZ1FL192090005Q') > MAX(value) FILTER (WHERE series = 'TNWBSHNO')
+  )
+);
+
 -- employment_statistics: CPS rate/ratio series values in [0, 100]
 -- Headline unemployment rate and LFPR plus the by-educational-attainment breakouts
 -- (unemployment rate LNS140276xx, LFPR LNS113276xx, emp-pop ratio LNS123276xx).
