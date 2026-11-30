@@ -505,8 +505,10 @@ fi
 if target_is_dq_bucket; then
   log_info "fix-sec: target ${GOVDATA_PARQUET_DIR} is a DQ bucket; skipping the live-writer guard (production writers do not touch it)"
 else
+  PID_DIR="$(writer_pid_dir "$SCRIPT_DIR")" || exit 1
+  _LOCK_DIR="$(schema_lock_dir "$PID_DIR")"
   if [ "$WAIT_MINUTES" -eq 0 ]; then
-    _live=$(live_sec_workers "$SCRIPT_DIR/runs/pids")
+    _live=$(live_sec_workers "$PID_DIR")
     if [ -n "$_live" ]; then
       echo "fix-sec: REFUSING to reprocess — live SEC worker(s):${_live}" >&2
       echo "  These write the same sec/year=*/ partitions. Stop the pool" >&2
@@ -518,14 +520,14 @@ else
   # scheduler's pool may start sec workers at any point in a multi-hour pass (2026-11-03, #1064).
   _SEC_LOCKS="sec_primary sec_secondary sec_13f"
   # shellcheck disable=SC2086
-  acquire_schema_lock "$(schema_lock_dir "$SCRIPT_DIR/runs/pids")" "$$" fix-sec.sh $_SEC_LOCKS || exit 1
+  acquire_schema_lock "$_LOCK_DIR" "$$" fix-sec.sh $_SEC_LOCKS || exit 1
   # shellcheck disable=SC2064
-  trap "release_schema_lock '$(schema_lock_dir "$SCRIPT_DIR/runs/pids")' $$ $_SEC_LOCKS" EXIT
+  trap "release_schema_lock '$_LOCK_DIR' $$ $_SEC_LOCKS" EXIT
   export GOVDATA_SCHEMA_LOCK_OWNER=$$
   if [ "$WAIT_MINUTES" -gt 0 ]; then
     # Lock first: the pool starts no new sec workers, so the set of live ones can only shrink.
     log_info "fix-sec: holding the SEC write lock; waiting up to ${WAIT_MINUTES} min for live SEC workers to exit"
-    if ! wait_for_sec_workers "$SCRIPT_DIR/runs/pids" $(( WAIT_MINUTES * 60 )) "$WAIT_POLL_SECONDS"; then
+    if ! wait_for_sec_workers "$PID_DIR" $(( WAIT_MINUTES * 60 )) "$WAIT_POLL_SECONDS"; then
       echo "fix-sec: REFUSING to reprocess — live SEC worker(s) did not exit within ${WAIT_MINUTES} min; lock released" >&2
       exit 1
     fi

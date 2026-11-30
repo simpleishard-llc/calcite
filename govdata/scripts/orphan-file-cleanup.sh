@@ -34,7 +34,8 @@ source "$SCRIPT_DIR/parallel/common.sh"
 JAR="${GOVDATA_JAR:-$HOME/sih-govdata.jar}"
 [[ -f "$JAR" ]] || { echo "jar not found: $JAR" >&2; exit 2; }
 
-detect_active_schemas "$SCRIPT_DIR/parallel/runs/pids"
+PID_DIR="$(writer_pid_dir "$SCRIPT_DIR/parallel")"
+detect_active_schemas "$PID_DIR"
 
 # the schema directories named by --tables, so unrelated schemas are not walked
 TABLE_SCHEMAS=""

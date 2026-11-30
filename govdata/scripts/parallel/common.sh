@@ -442,6 +442,56 @@ assert_dq_target() {
   return 1
 }
 
+# ── Run guard directories ─────────────────────────────────────────────────────
+# Claims, writer pid files and schema locks only guard anything when every run that can collide reads
+# the same directory. Fix worktrees are separate checkouts, so the guards live under the main
+# checkout's runs/ directory, whichever checkout the script runs from.
+
+# host_runs_dir -> the main checkout's govdata/scripts/parallel/runs. Fails outside a git checkout.
+host_runs_dir() {
+  local here common
+  here=$(dirname "${BASH_SOURCE[0]}")
+  if ! common=$(env -u GIT_DIR -u GIT_COMMON_DIR -u GIT_WORK_TREE \
+       git -C "$here" rev-parse --path-format=absolute --git-common-dir); then
+    echo "ERROR: cannot locate the main checkout from '$here'; the run guards need a git checkout." >&2
+    return 1
+  fi
+  echo "$(dirname "$common")/govdata/scripts/parallel/runs"
+}
+
+# shared_claim_dir -> the run-claim directory (GOVDATA_CLAIM_DIR overrides)
+shared_claim_dir() {
+  local runs
+  if [ -n "${GOVDATA_CLAIM_DIR:-}" ]; then echo "$GOVDATA_CLAIM_DIR"; return 0; fi
+  runs=$(host_runs_dir) || return 1
+  echo "$runs/claims"
+}
+
+# writer_pid_dir <parallel_script_dir> -> where a run on the current target registers its writers.
+# Production targets share the host-wide directory. A -dq target stays in its own checkout: the
+# conflict check does not compare buckets, so a DQ pool registered host-wide would hold production
+# workers back; DQ runs exclude each other through the claim instead.
+writer_pid_dir() {
+  local runs
+  if target_is_dq_bucket; then echo "$1/runs/pids"; return 0; fi
+  runs=$(host_runs_dir) || return 1
+  echo "$runs/pids"
+}
+
+# pool_pid_dir <parallel_script_dir> <slot>... -> writer_pid_dir for a pool's queue. A queue made only
+# of <schema>:dq* slots writes -dq buckets whatever GOVDATA_PARQUET_DIR says, so it stays local too.
+pool_pid_dir() {
+  local dir=$1 slot; shift
+  for slot in "$@"; do
+    case "$slot" in
+      *:dq*) ;;
+      *) writer_pid_dir "$dir"; return ;;
+    esac
+  done
+  if [ $# -eq 0 ]; then writer_pid_dir "$dir"; return; fi
+  echo "$dir/runs/pids"
+}
+
 # ── Schema write lock ─────────────────────────────────────────────────────────
 # One owner per schema for writes, enforced where writers START. A remediation pass (fix-sec.sh,
 # force-reprocess.sh) holds <lock_dir>/<schema>.lock for its whole run; run-pool.sh (through

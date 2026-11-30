@@ -441,7 +441,7 @@ resolve_classpath > /dev/null
 POOL_JAR="$(resolve_classpath)"
 export GOVDATA_JAR="$POOL_JAR"
 
-PID_DIR="$SCRIPT_DIR/runs/pids"
+PID_DIR="$(pool_pid_dir "$SCRIPT_DIR" "${queue[@]+"${queue[@]}"}")"
 mkdir -p "$PID_DIR"
 
 # Every run-pool.sh instance on the host opens the same lock file. fill_pool holds it (fd 9)

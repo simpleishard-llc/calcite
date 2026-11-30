@@ -41,7 +41,7 @@ mkdir -p "$MODEL_DIR"
 # run directly (not only through run-pool.sh), so it registers its own PID per schema and
 # calls check_schema_year_conflict itself rather than relying on the pool's admission
 # check, which never runs for a direct invocation.
-PID_DIR="$SCRIPT_DIR/runs/pids"
+PID_DIR="$(writer_pid_dir "$SCRIPT_DIR")"
 mkdir -p "$PID_DIR"
 read -r _self_start_year _self_end_year <<< "$(_year_range_from_mode "$MODE")"
 # Check the suffixed (pool-launched) form first, same fix as worker.sh (#744): a
