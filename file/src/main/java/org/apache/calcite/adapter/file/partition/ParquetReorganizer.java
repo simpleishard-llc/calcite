@@ -10,6 +10,7 @@
  */
 package org.apache.calcite.adapter.file.partition;
 
+import org.apache.calcite.adapter.file.DuckDbSpill;
 import org.apache.calcite.adapter.file.storage.StorageProvider;
 import org.apache.calcite.adapter.file.util.LocalPaths;
 
@@ -327,7 +328,6 @@ public class ParquetReorganizer {
         setupStmt.execute("SET preserve_insertion_order=false");
         // Limit DuckDB native memory to avoid OOM on memory-constrained systems
         setupStmt.execute("SET memory_limit='" + DUCKDB_MEMORY_LIMIT + "'");
-        setupStmt.execute("SET temp_directory='" + baseDirectory + "/.duckdb_tmp'");
         LOGGER.debug("Applied DuckDB settings: threads={}, preserve_insertion_order=false, "
             + "memory_limit={}", config.getThreads(), DUCKDB_MEMORY_LIMIT);
       }
@@ -998,13 +998,12 @@ public class ParquetReorganizer {
    * Creates a DuckDB connection with S3 access configured.
    */
   private Connection getDuckDBConnection() throws java.sql.SQLException {
-    Connection conn = DriverManager.getConnection("jdbc:duckdb:");
+    Connection conn = DuckDbSpill.openInMemory();
     loadExtensions(conn);
     configureS3Access(conn);
     // Limit memory to avoid OOM on memory-constrained systems
     try (Statement stmt = conn.createStatement()) {
       stmt.execute("SET memory_limit='" + DUCKDB_MEMORY_LIMIT + "'");
-      stmt.execute("SET temp_directory='" + baseDirectory + "/.duckdb_tmp'");
     }
     return conn;
   }

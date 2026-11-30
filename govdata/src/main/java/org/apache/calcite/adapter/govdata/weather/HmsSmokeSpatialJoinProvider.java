@@ -12,6 +12,7 @@ package org.apache.calcite.adapter.govdata.weather;
 // storage-provider-guard:allow-scheme - storage-dispatch layer: inspecting a URI scheme here is the legitimate job (provider dispatch / S3 path handling / endpoint SSL config), not a consumer branching local-vs-remote.
 // storage-provider-guard:ignore-file - audited: all filesystem operations here target genuinely-local paths (temp / local cache / spill / local config), not object-store URIs.
 
+import org.apache.calcite.adapter.file.DuckDbSpill;
 import org.apache.calcite.adapter.file.etl.CachingDataProvider;
 import org.apache.calcite.adapter.file.etl.NetworkOutageWait;
 import org.apache.calcite.adapter.file.etl.RawCache;
@@ -307,7 +308,7 @@ public class HmsSmokeSpatialJoinProvider implements CachingDataProvider {
     List<CountyGeometry> counties = new ArrayList<CountyGeometry>();
     WKTReader wktReader = new WKTReader();
 
-    try (Connection conn = DriverManager.getConnection("jdbc:duckdb:");
+    try (Connection conn = DuckDbSpill.openInMemory();
          Statement st = conn.createStatement()) {
 
       // Ensure extensions are extracted from bundled resources

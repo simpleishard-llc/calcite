@@ -42,6 +42,41 @@ public class DimensionIteratorTest {
     assertEquals(DimensionType.LIST, DimensionType.fromString(null));
   }
 
+  @Test void cadenceYearEndsPeriodSelectsEveryPeriodTheWindowOverlaps() {
+    PipelineClock.setOverrideForTest(LocalDate.of(2027, 3, 1));
+    try {
+      assertEquals(Arrays.asList("2028"), cadenceYears(2027, 2027));
+      assertEquals(Arrays.asList("2024", "2022", "2020"), cadenceYears(2019, 2023));
+      assertEquals(Arrays.asList("2020"), cadenceYears(2020, 2020));
+    } finally {
+      PipelineClock.clearOverride();
+    }
+  }
+
+  @Test void cadenceYearEndsPeriodRequiresACadence() {
+    assertThrows(IllegalArgumentException.class, () -> DimensionConfig.builder()
+        .name("year")
+        .type(DimensionType.YEAR_RANGE)
+        .cadenceYearEndsPeriod(true)
+        .build());
+  }
+
+  private static List<String> cadenceYears(int start, int end) {
+    Map<String, Object> map = new LinkedHashMap<String, Object>();
+    map.put("type", "yearRange");
+    map.put("start", start);
+    map.put("end", end);
+    map.put("cadenceStart", 2010);
+    map.put("cadenceLength", 2);
+    map.put("cadenceYearEndsPeriod", true);
+    List<String> years = new java.util.ArrayList<String>();
+    for (Map<String, String> combo : new DimensionIterator()
+        .expand(java.util.Collections.singletonMap("year", DimensionConfig.fromMap("year", map)))) {
+      years.add(combo.get("year"));
+    }
+    return years;
+  }
+
   @Test void testDimensionConfigRangeBuilder() {
     DimensionConfig config = DimensionConfig.builder()
         .name("year")

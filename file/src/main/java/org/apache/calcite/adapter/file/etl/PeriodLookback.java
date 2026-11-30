@@ -108,6 +108,11 @@ final class PeriodLookback {
     LocalDate cursorDate = PipelineClock.today();
     int year = cursorDate.getYear();
     int sub = subUnit(cursorDate, grain);
+    DimensionConfig yearDimension = dimensions.get("year");
+    if (yearDimension != null && yearDimension.isCadenceYearEndsPeriod()) {
+      // The period in progress is labelled by a year that may lie ahead of the clock.
+      year = yearDimension.periodEndYear(year);
+    }
 
     List<Map<String, String>> found = new ArrayList<Map<String, String>>();
     int steps = 0;

@@ -1105,16 +1105,8 @@ public class EtlPipeline {
               && !icebergPartitionColumns.isEmpty() && !unprocessedIndices.isEmpty()) {
             // Extract the Iceberg partition key from the first unprocessed combo
             Map<String, String> sampleCombo = partCombos.get(unprocessedIndices.iterator().next());
-            Map<String, String> icebergKey = new LinkedHashMap<String, String>();
-            for (String col : icebergPartitionColumns) {
-              // Honor partition.valueSource: a partition column may source from a different combo
-              // variable than its own name (e.g. geo `year` <- `effective_year`).
-              String srcVar = icebergValueSource.containsKey(col) ? icebergValueSource.get(col) : col;
-              String val = sampleCombo.get(srcVar);
-              if (val != null) {
-                icebergKey.put(col, canonicalPartitionValue(val));
-              }
-            }
+            Map<String, String> icebergKey =
+                writtenPartitionKey(sampleCombo, icebergPartitionColumns, icebergValueSource);
             if (existingIcebergPartitions.contains(icebergKey)) {
               // Iceberg already has this partition — mark all unprocessed combos as done
               int skippedCount = unprocessedIndices.size();
@@ -3456,31 +3448,29 @@ public class EtlPipeline {
   }
 
   /**
-   * Rebuilds the incremental tracker cache from existing Iceberg table metadata.
-   *
-   * <p>This enables "self-healing" when the cache database is deleted but Iceberg
-   * data still exists. Instead of re-downloading all data, we query the Iceberg
-   * table's partition metadata and mark those partitions as processed.
-   *
-   * <p>The method only acts when:
-   * <ol>
-   *   <li>Cache is empty (all combinations show as unprocessed)</li>
-   *   <li>Iceberg table exists with partition data</li>
-   *   <li>Existing partitions are a subset of expected combinations (not stale)</li>
-   * </ol>
-   *
-   * <p>Marking a combo processed here (an existing partition = "done") is otherwise permanent,
-   * same as a real successful write — this method does not need its own trailing-window
-   * special-case because {@link #reopenLookbackPeriods} runs after this method's result
-   * feeds into the Phase 2 unprocessed set and unconditionally re-adds any trailing-window combo,
-   * regardless of whether this self-heal (or the plain per-combo tracker) is what excluded it.
-   *
-   * @param pipelineName Pipeline name for cache key
-   * @param config Pipeline configuration
-   * @param combinations Expected dimension combinations
-   * @return The filterUnprocessed result from the quick check (for reuse by Phase 2),
-   *         or null if the method returned early without filtering
+   * The canonicalized partition key of the Iceberg partition a combination's rows are written to,
+   * following the writer's rules for where each partition value comes from:
+   * {@code partition.valueSource} when it names the column; otherwise, for {@code year}, the
+   * {@code effective_year} companion (the data year, which differs from the publish year
+   * {@code year} under {@code dataLag}); otherwise the combination variable of the same name. A
+   * column the combination carries no value for is left out of the key.
    */
+  static Map<String, String> writtenPartitionKey(Map<String, String> combo,
+      List<String> partitionColumns, Map<String, String> valueSource) {
+    Map<String, String> key = new LinkedHashMap<String, String>();
+    for (String col : partitionColumns) {
+      String source = valueSource.get(col);
+      if (source == null) {
+        source = "year".equals(col) && combo.containsKey("effective_year") ? "effective_year" : col;
+      }
+      String val = combo.get(source);
+      if (val != null) {
+        key.put(col, canonicalPartitionValue(val));
+      }
+    }
+    return key;
+  }
+
   /**
    * Canonicalize a partition value so the self-heal match is robust to the formatting gap between a
    * combo dimension (a zero-padded string like month {@code "01"}) and the Iceberg manifest value
@@ -3506,6 +3496,32 @@ public class EtlPipeline {
     return v.substring(start);
   }
 
+  /**
+   * Rebuilds the incremental tracker cache from existing Iceberg table metadata.
+   *
+   * <p>This enables "self-healing" when the cache database is deleted but Iceberg
+   * data still exists. Instead of re-downloading all data, we query the Iceberg
+   * table's partition metadata and mark those partitions as processed.
+   *
+   * <p>The method only acts when:
+   * <ol>
+   *   <li>Cache is empty (all combinations show as unprocessed)</li>
+   *   <li>Iceberg table exists with partition data</li>
+   *   <li>Existing partitions are a subset of expected combinations (not stale)</li>
+   * </ol>
+   *
+   * <p>Marking a combo processed here (an existing partition = "done") is otherwise permanent,
+   * same as a real successful write — this method does not need its own trailing-window
+   * special-case because {@link #reopenLookbackPeriods} runs after this method's result
+   * feeds into the Phase 2 unprocessed set and unconditionally re-adds any trailing-window combo,
+   * regardless of whether this self-heal (or the plain per-combo tracker) is what excluded it.
+   *
+   * @param pipelineName Pipeline name for cache key
+   * @param config Pipeline configuration
+   * @param combinations Expected dimension combinations
+   * @return The filterUnprocessed result from the quick check (for reuse by Phase 2),
+   *         or null if the method returned early without filtering
+   */
   private Set<Integer> rebuildCacheFromIceberg(String pipelineName, EtlPipelineConfig config,
       List<Map<String, String>> combinations) {
 
@@ -3576,15 +3592,10 @@ public class EtlPipeline {
       existingPartitionKeys.add(partitionOnly);
     }
 
-    // For each combination, project it to the partition columns. If that projection exists in the
-    // Iceberg table, the combination is already materialized — record the FULL combo for marking
-    // (the per-combo tracker keys on the full combo incl. non-partition dims, so we must mark the
-    // full combo, not the projection, or the re-filter below would still treat it as unprocessed).
-    // A partition column's value may come from a different combo variable than its own name — e.g.
-    // geo TIGER writes the `year` partition from `effective_year` (a requested year falls back to
-    // the latest published year). partition.valueSource declares that per table so the combo is
-    // projected to the partition it will ACTUALLY produce; without it the self-heal compares the
-    // wrong value and reprocesses already-materialized partitions.
+    // A combination whose written partition exists in the Iceberg table is already materialized —
+    // record the FULL combo for marking (the per-combo tracker keys on the full combo incl.
+    // non-partition dims, so we must mark the full combo, not the projection, or the re-filter
+    // below would still treat it as unprocessed).
     Map<String, String> valueSource = partitionConfig.getValueSource();
     Set<Map<String, String>> matchedExisting =
         new HashSet<Map<String, String>>();
@@ -3593,14 +3604,7 @@ public class EtlPipeline {
     Set<Integer> rebuiltIndices = new HashSet<Integer>();
     for (int i = 0; i < combinations.size(); i++) {
       Map<String, String> combo = combinations.get(i);
-      Map<String, String> comboKey = new LinkedHashMap<String, String>();
-      for (String col : partitionColumns) {
-        String srcVar = valueSource.containsKey(col) ? valueSource.get(col) : col;
-        String val = combo.get(srcVar);
-        if (val != null) {
-          comboKey.put(col, canonicalPartitionValue(val));
-        }
-      }
+      Map<String, String> comboKey = writtenPartitionKey(combo, partitionColumns, valueSource);
       if (existingPartitionKeys.contains(comboKey)) {
         rebuildableCombos.add(combo);
         rebuiltIndices.add(i);

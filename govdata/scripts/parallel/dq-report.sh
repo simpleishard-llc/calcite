@@ -91,8 +91,16 @@ LOCAL_RESULTS="$(mktemp -d)"
 trap 'rm -rf "$LOCAL_RESULTS"' EXIT
 rclone copy "${DQ_REMOTE}:${RESULT_BUCKET}/dq-results/" "$LOCAL_RESULTS" \
   --include "/schema=*/run_date=${RUN_DATE}/type=*/results.parquet"
+# --tables runs store their results one level down (type=<mode>/scope=<id>/). They are not part of
+# the whole-schema summary, so list them.
+SCOPED_RESULTS="$(rclone lsf -R --files-only "${DQ_REMOTE}:${RESULT_BUCKET}/dq-results/" \
+  --include "/schema=*/run_date=${RUN_DATE}/type=*/scope=*/results.parquet")"
+if [ -n "$SCOPED_RESULTS" ]; then
+  echo "Scoped (--tables) results for run_date=${RUN_DATE}, not included in this report:"
+  printf '%s\n' "$SCOPED_RESULTS" | sed "s|^|  s3://${RESULT_BUCKET}/dq-results/|"
+fi
 if ! find "$LOCAL_RESULTS" -name 'results.parquet' -print -quit | grep -q .; then
-  echo "ERROR: no DQ results found for run_date=${RUN_DATE} in ${DQ_REMOTE}:${RESULT_BUCKET}/dq-results/" >&2
+  echo "ERROR: no whole-schema DQ results found for run_date=${RUN_DATE} in ${DQ_REMOTE}:${RESULT_BUCKET}/dq-results/" >&2
   exit 1
 fi
 GLOB_PATH="${LOCAL_RESULTS}/schema=*/run_date=${RUN_DATE}/type=*/results.parquet"
@@ -122,7 +130,7 @@ INSTALL iceberg; LOAD iceberg;
 
 CREATE OR REPLACE SECRET s3env (TYPE S3, PROVIDER credential_chain, CHAIN 'env', REGION '${S3_REGION}', ENDPOINT '${S3_ENDPOINT_HOST}', URL_STYLE 'path', USE_SSL ${S3_USE_SSL});
 SET memory_limit         = '${DUCKDB_MEMORY_LIMIT:-2GB}';
-SET temp_directory       = '/tmp/duckdb-dqreport';
+SET temp_directory       = '/tmp/duckdb-dqreport-$$';
 
 -- ── schema-level verdict ─────────────────────────────────────────────────────
 .print ''

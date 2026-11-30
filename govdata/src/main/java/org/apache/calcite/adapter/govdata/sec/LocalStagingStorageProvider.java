@@ -10,6 +10,7 @@
  */
 package org.apache.calcite.adapter.govdata.sec;
 
+import org.apache.calcite.adapter.file.DuckDbSpill;
 import org.apache.calcite.adapter.file.storage.StorageProvider;
 
 import org.apache.avro.Schema;
@@ -422,9 +423,8 @@ public class LocalStagingStorageProvider implements StorageProvider {
 
     LOGGER.debug("DuckDB merge SQL: {}", sql);
 
-    try (Connection conn = DriverManager.getConnection("jdbc:duckdb:");
+    try (Connection conn = DuckDbSpill.openInMemory();
          Statement stmt = conn.createStatement()) {
-      stmt.execute("PRAGMA temp_directory='" + stagingDir.getAbsolutePath().replace("'", "''") + "'");
       stmt.execute(sql);
     } catch (Exception e) {
       deleteQuietly(mergedFile);

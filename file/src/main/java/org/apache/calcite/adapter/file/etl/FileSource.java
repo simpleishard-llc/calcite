@@ -10,6 +10,7 @@
  */
 package org.apache.calcite.adapter.file.etl;
 
+import org.apache.calcite.adapter.file.DuckDbSpill;
 import org.apache.calcite.adapter.file.storage.StorageProvider;
 import org.apache.calcite.adapter.file.storage.StorageProviderFactory;
 
@@ -211,7 +212,7 @@ public class FileSource implements DataSource {
    */
   private Iterator<Map<String, Object>> executeDuckDbQuery(String sql) throws IOException {
     try {
-      Connection conn = DriverManager.getConnection("jdbc:duckdb:");
+      Connection conn = DuckDbSpill.openInMemory();
       Statement stmt = conn.createStatement();
 
       // Install and load httpfs for S3 support

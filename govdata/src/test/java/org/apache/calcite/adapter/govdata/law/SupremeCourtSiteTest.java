@@ -180,4 +180,19 @@ class SupremeCourtSiteTest {
   @Test void sharedInstanceHasAClock() throws IOException {
     assertEquals("<html>ok</html>", SupremeCourtSite.DEFAULT.getHtml(url()));
   }
+
+  @Test void aBrokenLinkIsNotReportedToThePipelineAsAnUnpublishedUnit() {
+    script = Collections.singletonList(404);
+    NotFoundException gone = assertThrows(NotFoundException.class,
+        () -> site(0, 0).getHtml(url()));
+
+    IOException broken = SupremeCourtSite.brokenLink("the listing links " + url(), gone);
+
+    // EtlPipeline classifies a failure whose message carries "HTTP 404" as notFoundAction: skipped
+    // and not retried for days.
+    assertFalse(broken.getMessage().contains("HTTP "), broken.getMessage());
+    assertTrue(broken.getMessage().contains("status 404"), broken.getMessage());
+    assertTrue(broken.getMessage().contains(url()), broken.getMessage());
+    assertEquals(gone, broken.getCause());
+  }
 }

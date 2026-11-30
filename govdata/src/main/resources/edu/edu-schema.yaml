@@ -44,7 +44,7 @@ partitionedTables:
       distinctYears: 15
       contiguous: true
       rowCount: 287945
-      checkedAt: "2026-11-29T20:45:37Z"
+      checkedAt: "2026-11-30T21:13:02Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -218,6 +218,7 @@ partitionedTables:
       year:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2012  # publish year; the data floor is year 2010 (minYear - dataLag), matching ccd_schools
         dataLag: 2
 
@@ -263,7 +264,7 @@ partitionedTables:
       distinctYears: 15
       contiguous: true
       rowCount: 1537589
-      checkedAt: "2026-11-29T20:45:38Z"
+      checkedAt: "2026-11-30T21:13:04Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -508,7 +509,7 @@ partitionedTables:
       contiguous: false
       years: [2013, 2015, 2017, 2019, 2022, 2024]
       rowCount: 1248
-      checkedAt: "2026-11-29T20:45:40Z"
+      checkedAt: "2026-11-30T21:13:05Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -598,6 +599,7 @@ partitionedTables:
       year:
         type: yearRange       # was 'year_range' (underscore) — UNHANDLED, so minYear/maxYear were silently ignored. NAEP non-assessment/odd/future years fast-fail HTTP 400 (handled by skipOn:[400]); only administered years (2022, 2024, …) return data.
         start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2013
         maxYear: 2024         # latest administered NAEP assessment (2024); bump when a newer cycle publishes. (NaepYearsDimensionResolver was unusable: GetAdhocData.aspx has no type=Years endpoint — returns 400.)
         excludeYears: [2014, 2016, 2018, 2020, 2021, 2023]  # no NAEP main (grade 4/8 RED/MAT) assessment: biennial odd 2013-2019, then even 2022/2024 (2020/2021 COVID gap). Don't request them; skipOn:[400] remains a safety net for future gaps.
@@ -642,7 +644,7 @@ partitionedTables:
       contiguous: false
       years: [2013, 2015, 2017, 2019, 2022, 2024]
       rowCount: 3744
-      checkedAt: "2026-11-29T20:45:42Z"
+      checkedAt: "2026-11-30T21:13:06Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -752,6 +754,7 @@ partitionedTables:
       year:
         type: yearRange       # was 'year_range' (underscore) — UNHANDLED, so minYear/maxYear were silently ignored. NAEP non-assessment/odd/future years fast-fail HTTP 400 (handled by skipOn:[400]); only administered years (2022, 2024, …) return data.
         start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2013
         maxYear: 2024         # latest administered NAEP assessment (2024); bump when a newer cycle publishes. (NaepYearsDimensionResolver was unusable: GetAdhocData.aspx has no type=Years endpoint — returns 400.)
         excludeYears: [2014, 2016, 2018, 2020, 2021, 2023]  # no NAEP main (grade 4/8 RED/MAT) assessment: biennial odd 2013-2019, then even 2022/2024 (2020/2021 COVID gap). Don't request them; skipOn:[400] remains a safety net for future gaps.
@@ -800,7 +803,7 @@ partitionedTables:
       contiguous: false
       years: [2013, 2015, 2017, 2020, 2021, 2022]
       rowCount: 18159226
-      checkedAt: "2026-11-29T20:45:47Z"
+      checkedAt: "2026-11-30T21:13:08Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -1005,6 +1008,7 @@ partitionedTables:
       year:
         type: yearRange       # was 'year_range' (underscore) — UNHANDLED by the resolver, so minYear was silently ignored and the dim fell back to raw startYear..endYear, fetching non-existent future years
         start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2013
         maxYear: 2022         # latest CRDC collection (2020-21 cycle, published as year 2022); bump when a newer cycle publishes. Without this the Urban API HANGS (Read timed out, ~6min/topic) on non-existent 2023-2026.
       crdc_topic:
@@ -1053,7 +1057,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 1058875
-      checkedAt: "2026-11-29T20:45:49Z"
+      checkedAt: "2026-11-30T21:13:09Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -1266,7 +1270,7 @@ partitionedTables:
       distinctYears: 18
       contiguous: true
       rowCount: 5114193
-      checkedAt: "2026-11-29T20:45:52Z"
+      checkedAt: "2026-11-30T21:13:10Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -1457,6 +1461,7 @@ partitionedTables:
       year:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2010
         # IPEDS completions latest FINAL vintage is C2023 (has the _RV revised file the primary
         # extractPattern matches, full ~9.3MB). C2024 exists but is provisional (~4.7MB, base file
@@ -1504,7 +1509,7 @@ partitionedTables:
       distinctYears: 12
       contiguous: true
       rowCount: 77184
-      checkedAt: "2026-11-29T20:45:54Z"
+      checkedAt: "2026-11-30T21:13:12Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -1707,6 +1712,7 @@ partitionedTables:
       year:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2015
         # IPEDS finance (F{yy1}{yy2}_{form}.zip) publishes ~3 years in arrears (probed 2026-07:
         # latest available is F2223 = FY2022-23 / eff_year 2023; F2324 → HTTP 404). Lag 3.
@@ -1756,7 +1762,7 @@ partitionedTables:
       distinctYears: 14
       contiguous: true
       rowCount: 1802845
-      checkedAt: "2026-11-29T20:45:57Z"
+      checkedAt: "2026-11-30T21:13:14Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -1945,6 +1951,7 @@ partitionedTables:
       year:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2013  # EF vintages before 2010 use different level codes and race categories; first supported vintage is EF2010A (year-dataLag).
         # NCES publishes EF ~3 years behind the calendar year in the form this
         # table loads (probed 2026-11-16: EF2023A / ADM2023 exist, 2024 files return 404).
@@ -1983,7 +1990,7 @@ partitionedTables:
       distinctYears: 10
       contiguous: true
       rowCount: 20575
-      checkedAt: "2026-11-29T20:45:59Z"
+      checkedAt: "2026-11-30T21:13:15Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -2283,6 +2290,7 @@ partitionedTables:
       year:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2017  # ADM{year}.zip exists from 2014 (earlier admissions data lived in the IC survey file); first supported vintage is ADM2014 (year-dataLag).
         # NCES publishes ADM ~3 years behind the calendar year in the form this
         # table loads (probed 2026-11-16: EF2023A / ADM2023 exist, 2024 files return 404).
@@ -2322,7 +2330,7 @@ partitionedTables:
       distinctYears: 9
       contiguous: true
       rowCount: 160530
-      checkedAt: "2026-11-29T20:46:01Z"
+      checkedAt: "2026-11-30T21:13:16Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -2418,6 +2426,7 @@ partitionedTables:
       year:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2015
         maxYear: 2023         # latest year the Urban Institute academic-year-tuition endpoint serves; bump when a newer year publishes
 
@@ -2454,7 +2463,7 @@ partitionedTables:
       distinctYears: 9
       contiguous: true
       rowCount: 56456
-      checkedAt: "2026-11-29T20:46:03Z"
+      checkedAt: "2026-11-30T21:13:17Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -2627,6 +2636,7 @@ partitionedTables:
       year:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2018
 
     materialize:
@@ -2660,7 +2670,7 @@ partitionedTables:
       distinctYears: 9
       contiguous: true
       rowCount: 1932401
-      checkedAt: "2026-11-29T20:46:06Z"
+      checkedAt: "2026-11-30T21:13:18Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -2772,6 +2782,7 @@ partitionedTables:
       year:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2018
 
     materialize:
@@ -2803,7 +2814,7 @@ partitionedTables:
       distinctYears: 6
       contiguous: true
       rowCount: 105178
-      checkedAt: "2026-11-29T20:46:08Z"
+      checkedAt: "2026-11-30T21:13:19Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -2960,7 +2971,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 243892
-      checkedAt: "2026-11-29T20:46:11Z"
+      checkedAt: "2026-11-30T21:13:20Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -3181,6 +3192,7 @@ partitionedTables:
         # minYear: 2000 caps a low operator override at the pattern's own verified floor
         # (elsec{yy}t.txt resolves back to FY2000; earlier is unverified).
         start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2000
         dataLag: 2
 
@@ -3210,7 +3222,7 @@ partitionedTables:
       distinctYears: 5
       contiguous: true
       rowCount: 87889
-      checkedAt: "2026-11-29T20:46:13Z"
+      checkedAt: "2026-11-30T21:13:21Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -3451,6 +3463,7 @@ partitionedTables:
         # start/minYear 2022 yields school year 2020 (the earliest with an LEA file) as the
         # first effective year — the same arrangement as f33_district_finance.
         start: "${GOVDATA_START_YEAR:2022}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2022
         dataLag: 2
 
@@ -3479,7 +3492,7 @@ partitionedTables:
       distinctYears: 2
       contiguous: true
       rowCount: 35525
-      checkedAt: "2026-11-29T20:46:15Z"
+      checkedAt: "2026-11-30T21:13:22Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -3631,6 +3644,7 @@ partitionedTables:
       year:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2020}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2020
         maxYear: 2021         # latest CRDC collection (2021-22); bump when 2023-24 publishes. The next collection's zip URL serves an HTML page, not a 404, so a year without a collection must not be requested.
 
@@ -3663,7 +3677,7 @@ partitionedTables:
       distinctYears: 3
       contiguous: true
       rowCount: 1289186
-      checkedAt: "2026-11-29T20:46:18Z"
+      checkedAt: "2026-11-30T21:13:23Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -3778,6 +3792,7 @@ partitionedTables:
       year:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2020}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2020
         maxYear: 2022         # latest school year ED Data Express has published (2022-23); bump when 2023-24 appears. The provider errors on a year with no zip, so a year not yet published must not be requested.
 
@@ -3813,7 +3828,7 @@ partitionedTables:
       contiguous: false
       years: [2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2020, 2021]
       rowCount: 1196572
-      checkedAt: "2026-11-29T20:46:23Z"
+      checkedAt: "2026-11-30T21:13:26Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -3980,6 +3995,7 @@ partitionedTables:
       year:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2009}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2009
         maxYear: 2021  # 2021 = ED Data Express reading file; no district file for 2022 or later listed on 2026-11-27. A new year needs its file address in DistrictAssessmentsEdDataExpressProvider
         excludeYears: [2019]  # not published on this endpoint — a live request errors (HTTP 500), not 404
@@ -4451,7 +4467,7 @@ partitionedTables:
       distinctYears: 11
       contiguous: true
       rowCount: 69151
-      checkedAt: "2026-11-29T20:46:25Z"
+      checkedAt: "2026-11-30T21:13:27Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -4658,6 +4674,7 @@ partitionedTables:
       year:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2016
         # SFA2223 is the latest published file (SFA2324 → 404 on 2026-11-15); lag 3 as ipeds_financials.
         dataLag: 3
