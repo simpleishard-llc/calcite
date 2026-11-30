@@ -254,15 +254,15 @@ _is_always_synced() {
 
 # _probe_iceberg_live <schema> <dir> → 0 when <schema>/<dir> is an Iceberg table, 1 when it is not, 75 when the
 # probe failed or timed out. A Hadoop-catalog table publishes metadata/version-hint.text, so the first check is a
-# read of that single key (rclone cat; a missing key prints nothing): its cost does not depend on how many files metadata/ holds. A folder without a hint
+# read of that single key (r2_cat_object, no listing): its cost does not depend on how many files metadata/ holds. A folder without a hint
 # falls back to a listing of metadata/ that stops at the first *.metadata.json (grep -m1 closes the pipe and
 # rclone ends on SIGPIPE), so a folder with hundreds of thousands of orphaned files is not listed in full.
 _probe_iceberg_live() {
   local m="${MINIO_REMOTE}:${BUCKETS[0]}/$1/$2/metadata" out rc=0 st
-  out=$(timeout --kill-after=10 "$LIST_MAX" rclone cat --timeout "$LIST_MAX" "$m/version-hint.text" 2>/dev/null) || rc=$?
+  out=$(r2_cat_object "$LIST_MAX" "$m/version-hint.text" 2>/dev/null) || rc=$?
   case "$rc" in
     0) if grep -qE '^[0-9]+$' <<< "$out"; then return 0; fi ;;
-    3|4) ;;   # rclone: directory or file not found
+    4) ;;   # no hint
     *) log_error "sync-to-r2: [$1/$2] Iceberg probe failed or exceeded ${LIST_MAX} (rc=$rc)"; return 75 ;;
   esac
   timeout --kill-after=10 "$LIST_MAX" rclone lsf --timeout "$LIST_MAX" --files-only --max-depth 1 "$m/" 2>/dev/null \
@@ -357,17 +357,25 @@ _classify_schema() {
 # value, so it can only ever publish a version whose entire chain it just confirmed copied.
 
 # _capture_pins <schema> → lines of "<table>\t<version>", one per Iceberg table.
-# A directory with no readable version-hint.text is not a Hadoop-catalog table and is skipped.
+# A directory with no version-hint.text is not a Hadoop-catalog table and is skipped. A pointer
+# that cannot be read is logged and makes the capture return non-zero; the other tables' lines
+# are still printed.
 _capture_pins() {
-  local s=$1 t v lst
+  local s=$1 t v lst rc failed=0
   # A failed or expired listing is an error for the caller, never an empty list.
   lst=$(_lsf --dirs-only "${MINIO_REMOTE}:${BUCKETS[0]}/$s") || return 1
   while read -r t; do
     [ -z "$t" ] && continue
     _is_excluded "$s" "$t" && continue
-    v=$(r2_rclone 300 cat "${MINIO_REMOTE}:${BUCKETS[0]}/$s/$t/metadata/version-hint.text" 2>/dev/null | tr -dc '0-9' || true)
-    if [[ "$v" =~ ^[0-9]+$ ]]; then printf '%s\t%s\n' "$t" "$v"; fi
+    rc=0; v=$(r2_read_pointer 300 "${MINIO_REMOTE}:${BUCKETS[0]}/$s/$t") || rc=$?
+    case "$rc" in
+      0) printf '%s\t%s\n' "$t" "$v" ;;
+      4) ;;
+      *) log_error "sync-to-r2: [$s/$t] cannot read the MinIO pointer (rc=$rc) — not published this pass"
+         failed=1 ;;
+    esac
   done <<< "$(sed 's#/*$##' <<< "$lst")"
+  return "$failed"
 }
 
 # _apply_pins <schema> <pins> → 0 if every pointer was published, 1 if any was held back.
@@ -390,7 +398,13 @@ _apply_pins() {
     # manifest-list itself references (the file whose absence surfaces to a reader as
     # "HTTP GET ... -m1.avro (404)") could still be missing, and would stay missing forever
     # once this cheap check started trusting an unverified match.
-    cur=$(r2_rclone 300 cat "${R2_REMOTE}:${BUCKETS[0]}/$s/$t/metadata/version-hint.text" 2>/dev/null | tr -dc '0-9' || true)
+    _crc=0; cur=$(r2_read_pointer 300 "${R2_REMOTE}:${BUCKETS[0]}/$s/$t") || _crc=$?
+    if [ "$_crc" -ne 0 ] && [ "$_crc" -ne 4 ]; then
+      log_error "sync-to-r2: [$s/$t] cannot read the R2 pointer (rc=$_crc) — pointer HELD"
+      rc=1
+      _held=$(( _held + 1 ))
+      continue
+    fi
     # (tail -n 1: stamps written before the closure function stopped leaking its log lines to
     # stdout hold log text above the version; each was written only after a successful publish,
     # so its last line is still the verified version.)
@@ -717,7 +731,7 @@ for s in "${_schemas[@]}"; do
     if [ "$_slice_end" -eq "$_now" ]; then _is_final=true; fi
     _pins=""
     if $_is_final; then
-      _pins=$(_capture_pins "$s") || { log_error "sync-to-r2: [$s] pointer capture failed (listing) — pointers retry next pass"; _fail=1; _pins=""; }
+      _pins=$(_capture_pins "$s") || { log_error "sync-to-r2: [$s] pointer capture incomplete — missed pointers retry next pass"; _fail=1; }
     fi
 
     # Two-pass, pointer-last copy, scoped to this schema's subtree. rclone orders a pass's
@@ -769,7 +783,9 @@ for s in "${_schemas[@]}"; do
       # days behind for weather. The cost is cheap: two tiny GETs per table, and a closure copy
       # only for a table whose pointer actually moved.
       log_error "sync-to-r2: [$s] data pass failed (rc=$_rc_data) — publishing closure-verified pointers anyway"
-      [ -z "$_pins" ] && { _pins=$(_capture_pins "$s") || _pins=""; }
+      if [ -z "$_pins" ]; then
+        _pins=$(_capture_pins "$s") || log_error "sync-to-r2: [$s] pointer capture incomplete — missed pointers retry next pass"
+      fi
       _apply_pins "$s" "$_pins"
       _rc_ptr=1
     fi

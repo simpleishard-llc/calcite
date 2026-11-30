@@ -559,6 +559,35 @@ r2_rclone() {
     --retries 3 --low-level-retries 3 "$@"
 }
 
+# r2_cat_object <timeout> <remote:bucket/path/to/object> → the object's bytes on stdout.
+# Reads exactly that key: --files-from-raw with --no-traverse looks it up by name. `rclone cat`
+# given an object path also lists the parent folder, which on a large metadata/ on a busy disk
+# does not finish. Returns 4 when the object is absent or empty (rclone itself exits 0 then),
+# otherwise the status of rclone or of the timeout; a failed read prints nothing.
+r2_cat_object() {
+  local secs=$1 obj=$2 tmp rc=0
+  tmp=$(mktemp) || return 1
+  printf '%s\n' "${obj##*/}" \
+    | r2_rclone "$secs" cat "${obj%/*}" --files-from-raw - --no-traverse > "$tmp" || rc=$?
+  if [ "$rc" -eq 0 ]; then
+    if [ -s "$tmp" ]; then cat "$tmp" || rc=$?; else rc=4; fi
+  fi
+  rm -f "$tmp"
+  return "$rc"
+}
+
+# r2_read_pointer <timeout> <remote:bucket/schema/table> → the version that table's
+# metadata/version-hint.text names. Returns 4 when the table has no pointer, 1 when the pointer
+# holds something other than a version number, otherwise the failed read's status.
+r2_read_pointer() {
+  local out rc=0
+  out=$(r2_cat_object "$1" "$2/metadata/version-hint.text") || rc=$?
+  [ "$rc" -eq 0 ] || return "$rc"
+  out=$(tr -d '[:space:]' <<< "$out")
+  [[ "$out" =~ ^[0-9]+$ ]] || return 1
+  echo "$out"
+}
+
 # verify_closure_on_r2 <r2_remote> <bucket> <schema> <table> <sizes_list>
 # Existence-and-size gate run before any version-hint.text is written on R2. <sizes_list> holds
 # one "<path>TAB<bytes>" line per closure file (path relative to the table directory; bytes is
@@ -621,14 +650,19 @@ r2_pointer_guard() {
   local base="${bucket}/${schema}/${table}" cur cand_json pub_json reason
   mkdir -p "$state/held" "$state/force-publish"
 
-  cur=$(r2_rclone 300 cat "${r2_remote}:${base}/metadata/version-hint.text" 2>/dev/null | tr -dc '0-9' || true)
-  if [ -z "$cur" ]; then
+  local crc=0
+  cur=$(r2_read_pointer 300 "${r2_remote}:${base}") || crc=$?
+  if [ "$crc" -eq 4 ]; then
     rm -f "$state/held/$key.json"
     return 0
   fi
+  if [ "$crc" -ne 0 ]; then
+    log_error "sync-to-r2: [$schema/$table] row-drop guard HELD pointer: cannot read the R2 pointer (rc=$crc)"
+    return 1
+  fi
   cand_json=$(mktemp); pub_json=$(mktemp)
-  if ! r2_rclone 300 cat "${minio_remote}:${base}/metadata/v${version}.metadata.json" > "$cand_json" \
-     || ! r2_rclone 300 cat "${r2_remote}:${base}/metadata/v${cur}.metadata.json" > "$pub_json"; then
+  if ! r2_cat_object 300 "${minio_remote}:${base}/metadata/v${version}.metadata.json" > "$cand_json" \
+     || ! r2_cat_object 300 "${r2_remote}:${base}/metadata/v${cur}.metadata.json" > "$pub_json"; then
     reason="cannot read metadata json of v${version} (MinIO) or v${cur} (R2)"
   elif [ "$cur" = "$version" ] && cmp -s "$cand_json" "$pub_json"; then
     reason=""
@@ -696,13 +730,13 @@ copy_version_metadata_to_r2() {
   fi
   want=$(mktemp) || return 1
   got=$(mktemp) || return 1
-  if ! r2_rclone 300 cat "${minio_remote}:${base}/${rel}" > "$want"; then
+  if ! r2_cat_object 300 "${minio_remote}:${base}/${rel}" > "$want"; then
     log_error "$tag cannot read ${rel} on MinIO — version-hint.text NOT advanced"
     rm -f "$want" "$got"
     return 1
   fi
   for _try in 1 2 3 4 5; do
-    if r2_rclone 300 cat "${r2_remote}:${base}/${rel}" > "$got" 2>/dev/null \
+    if r2_cat_object 300 "${r2_remote}:${base}/${rel}" > "$got" 2>/dev/null \
         && cmp -s "$want" "$got"; then
       rm -f "$want" "$got"
       return 0
@@ -955,10 +989,11 @@ _sync_iceberg_table_closure_body() {
   if [ "$todo_count" -gt 0 ]; then
     # --files-from paths are relative to the table directory, so the table directory is the
     # copy root. A list that does not match the root copies nothing and exits 0; the
-    # verification below treats whatever is still missing as a failure.
+    # verification below treats whatever is still missing as a failure. --no-traverse looks each
+    # listed file up by name; without it rclone lists the table's folders on both sides.
     if ! r2_rclone "${GOVDATA_R2_COPY_TIMEOUT:-3000}" copy "${minio_remote}:${bucket}/${schema}/${table}" \
         "${r2_remote}:${bucket}/${schema}/${table}" \
-        --files-from "$todo_list" --transfers 16 --checkers 32 2>&1 \
+        --files-from "$todo_list" --no-traverse --transfers 16 --checkers 32 2>&1 \
         | while IFS= read -r line; do log_info "$tag $line" >&2; done; then
       log_error "$tag closure copy FAILED — version-hint.text NOT advanced"
       rm -f "$sizes_list" "$paths_list" "$present" "$todo_list"
