@@ -724,40 +724,14 @@ public class HttpSource implements DataSource {
       }
 
       try {
-        Map<String, String> pageParams = new LinkedHashMap<String, String>(baseParams);
-
-        switch (pagination.getType()) {
-          case OFFSET:
-            pageParams.put(pagination.getLimitParam(), String.valueOf(pageSize));
-            pageParams.put(pagination.getOffsetParam(), String.valueOf(offset));
-            break;
-          case PAGE:
-            int page = (offset / pageSize) + 1;
-            pageParams.put(pagination.getPageParam(), String.valueOf(page));
-            if (pagination.getLimitParam() != null) {
-              pageParams.put(pagination.getLimitParam(), String.valueOf(pageSize));
-            }
-            break;
-          case PAGE_ZERO:
-            int pageZero = offset / pageSize;
-            pageParams.put(pagination.getPageParam(), String.valueOf(pageZero));
-            if (pagination.getLimitParam() != null) {
-              pageParams.put(pagination.getLimitParam(), String.valueOf(pageSize));
-            }
-            break;
-          case CURSOR:
-            if (cursor != null) {
-              pageParams.put(pagination.getCursorParam(), cursor);
-            }
-            if (pagination.getLimitParam() != null) {
-              pageParams.put(pagination.getLimitParam(), String.valueOf(pageSize));
-            }
-            break;
-          case CSV_STREAM:
-            return fetchNextCsvBatch();
-          default:
-            hasMore = false;
-            return false;
+        if (pagination.getType() == HttpSourceConfig.PaginationType.CSV_STREAM) {
+          return fetchNextCsvBatch();
+        }
+        Map<String, String> pageParams =
+            pageParams(baseParams, pagination, offset, cursor);
+        if (pageParams == null) {
+          hasMore = false;
+          return false;
         }
 
         String response;
@@ -4181,6 +4155,39 @@ public class HttpSource implements DataSource {
   }
 
   /**
+   * The query parameters of the page at {@code offset} (or at {@code cursor}), or null for a
+   * pagination type that has no query-parameter pages.
+   */
+  private static Map<String, String> pageParams(Map<String, String> baseParams,
+      HttpSourceConfig.PaginationConfig pagination, int offset, String cursor) {
+    Map<String, String> pageParams = new LinkedHashMap<String, String>(baseParams);
+    int pageSize = pagination.getPageSize();
+    switch (pagination.getType()) {
+      case OFFSET:
+        pageParams.put(pagination.getLimitParam(), String.valueOf(pageSize));
+        pageParams.put(pagination.getOffsetParam(), String.valueOf(offset));
+        return pageParams;
+      case PAGE:
+        pageParams.put(pagination.getPageParam(), String.valueOf((offset / pageSize) + 1));
+        break;
+      case PAGE_ZERO:
+        pageParams.put(pagination.getPageParam(), String.valueOf(offset / pageSize));
+        break;
+      case CURSOR:
+        if (cursor != null) {
+          pageParams.put(pagination.getCursorParam(), cursor);
+        }
+        break;
+      default:
+        return null;
+    }
+    if (pagination.getLimitParam() != null) {
+      pageParams.put(pagination.getLimitParam(), String.valueOf(pageSize));
+    }
+    return pageParams;
+  }
+
+  /**
    * Whether this source's raw cache holds each page's response body as received, rather than the
    * merged record array. That is the case for a paginated JSON source whose transformer reads
    * upstream bodies: one that is neither per-record nor a
@@ -4225,7 +4232,7 @@ public class HttpSource implements DataSource {
 
   /**
    * Replays a page cache: each stored body goes through the transformer and parser as it did when
-   * fetched, one page in memory at a time.
+   * fetched, with that page's request parameters, one page in memory at a time.
    */
   private Iterator<Map<String, Object>> streamPagesFromRawCache(final String cachePath,
       final String url, final Map<String, String> params, final Map<String, String> variables)
@@ -4247,14 +4254,27 @@ public class HttpSource implements DataSource {
       private Iterator<Map<String, Object>> page =
           Collections.<Map<String, Object>>emptyList().iterator();
       private boolean exhausted;
+      private final HttpSourceConfig.PaginationConfig pagination =
+          config.getResponse().getPagination();
+      private int offset = pagination.getStartOffset();
+      private String cursor;
 
       @Override public boolean hasNext() {
         while (!page.hasNext() && !exhausted) {
           try {
             JsonToken token = parser.nextToken();
             if (token == JsonToken.VALUE_STRING) {
-              String body = transformResponse(parser.getText(), url, params, variables);
+              String raw = parser.getText();
+              boolean bodyCursor = pagination.getType() == HttpSourceConfig.PaginationType.CURSOR
+                  && pagination.isCursorInBody();
+              String body = transformResponse(raw, url,
+                  bodyCursor ? params : pageParams(params, pagination, offset, cursor),
+                  variables);
               page = normalizeRecords(parseResponse(body), variables).iterator();
+              offset += pagination.getPageSize();
+              if (pagination.getType() == HttpSourceConfig.PaginationType.CURSOR && !bodyCursor) {
+                cursor = OBJECT_MAPPER.readTree(raw).path(pagination.getCursorPath()).asText(null);
+              }
             } else if (token == JsonToken.END_ARRAY) {
               exhausted = true;
               parser.close();

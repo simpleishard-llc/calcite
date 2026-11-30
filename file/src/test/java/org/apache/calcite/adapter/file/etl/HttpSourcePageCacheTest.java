@@ -106,6 +106,16 @@ class HttpSourcePageCacheTest {
     }
   }
 
+  /** Records the {@code offset} request parameter handed to the transformer with each page. */
+  static class OffsetRecordingTransformer extends UpstreamBodyTransformer {
+    static final List<String> OFFSETS = new ArrayList<String>();
+
+    @Override public String transform(String response, RequestContext context) {
+      OFFSETS.add(context.getParameters().get("offset"));
+      return super.transform(response, context);
+    }
+  }
+
   private HttpSource source(ResponseTransformer transformer, String dataPath) {
     Map<String, Object> pagination = new LinkedHashMap<String, Object>();
     pagination.put("type", "OFFSET");
@@ -163,6 +173,16 @@ class HttpSourcePageCacheTest {
     assertEquals(allIds(), ids(source(new UpstreamBodyTransformer(), null)));
     assertEquals(2, requests.get(), "second read served from the raw cache");
     assertEquals(2, MAPPER.readTree(cacheFile()).path("pages").size());
+  }
+
+  @Test void replayPassesEachPageItsRequestParameters() throws IOException {
+    OffsetRecordingTransformer.OFFSETS.clear();
+
+    ids(source(new OffsetRecordingTransformer(), null));
+    ids(source(new OffsetRecordingTransformer(), null));
+
+    assertEquals(2, requests.get(), "second read served from the raw cache");
+    assertEquals(java.util.Arrays.asList("0", "2", "0", "2"), OffsetRecordingTransformer.OFFSETS);
   }
 
   @Test void mergedRecordsEntryIsRefetchedForUpstreamBodyTransformer() throws IOException {
