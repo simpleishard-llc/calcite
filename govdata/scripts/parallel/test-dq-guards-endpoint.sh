@@ -41,12 +41,13 @@ run() { # script extra-env... -- args... -> output in $out, rc in $rc, external 
 EP="AWS_ENDPOINT_OVERRIDE=http://127.0.0.1:1"
 RM="GOVDATA_DQ_RCLONE_REMOTE=zzremote"
 PROD="GOVDATA_DQ_BUCKET=govdata-parquet-v1"
+TRK="GOVDATA_DQ_TRACKER_BUCKET=govdata-tracker-v1-dq"
 GUARD=worker-zzgrd-historical
 left() { ls "$PIDS" "$T/claims" 2>/dev/null | grep -E "^${GUARD}\.|\.claim|^[0-9]+" ; }
 
 # a production-bucket run that fails at the DQ step
 mkdir -p "$PIDS"; echo 0 > "$PIDS/$GUARD.exit"
-run worker-dq-run.sh "$PROD" "$EP" "$RM" -- zzgrd
+run worker-dq-run.sh "$PROD" "$TRK" "$EP" "$RM" -- zzgrd
 grep -qx "$GUARD.pid" "$T/during" && grep -qx "$GUARD.foreground" "$T/during" \
   && ok "a production-bucket run holds its writer guard while it works" || bad "during: $(cat "$T/during") $out"
 grep -qx "$GUARD.exit" "$T/during" \
@@ -55,13 +56,13 @@ grep -qx "$GUARD.exit" "$T/during" \
   && ok "a failed run leaves no guard file and no claim" || bad "rc=$rc left: $(ls "$PIDS" "$T/claims")"
 
 # an exit before the error handler is installed
-run worker-dq-run.sh "$PROD" "$EP" "$RM" -- zznosql
+run worker-dq-run.sh "$PROD" "$TRK" "$EP" "$RM" -- zznosql
 [ $rc -eq 1 ] && [[ "$out" == *"DQ script not found"* ]] && [ -z "$(ls "$PIDS")" ] && [ -z "$(ls "$T/claims")" ] \
   && ok "an early exit leaves no guard file and no claim" || bad "rc=$rc left: $(ls "$PIDS" "$T/claims") $out"
 
 for flags in "" "--rebuild" "--etl-resume" "--rebuild --dry-run"; do
   # shellcheck disable=SC2086
-  run worker-dq-run.sh GOVDATA_DQ_BUCKET=govdata-parquet-v1-dq "$RM" -- zzgrd $flags
+  run worker-dq-run.sh GOVDATA_DQ_BUCKET=govdata-parquet-v1-dq "$TRK" "$RM" -- zzgrd $flags
   [ $rc -eq 1 ] && [[ "$out" == *"AWS_ENDPOINT_OVERRIDE is not set"* ]] && [ ! -s "$CALLS" ] \
     && [ -z "$(ls "$T/claims")" ] \
     && ok "unset endpoint (flags='$flags') stops the run before any external command" || bad "rc=$rc $(cat "$CALLS") $out"
@@ -75,7 +76,7 @@ run dq-report.sh "$RM" --
 [ $rc -eq 1 ] && [[ "$out" == *"AWS_ENDPOINT_OVERRIDE is not set"* ]] && [ ! -s "$CALLS" ] \
   && ok "the report needs the endpoint" || bad "report: rc=$rc $out"
 
-printf '%s\n%s\n' "$RM" "$EP" > "$T/govdata/.env.dq"
+printf '%s\n%s\n%s\n' "$RM" "$EP" "$TRK" > "$T/govdata/.env.dq"
 run dq-report.sh GOVDATA_RCLONE_REMOTE=zzprod -- --mode daily --schemas a,b
 [ $rc -eq 0 ] && grep -q '^rclone copy zzremote:govdata-tracker-v1-dq/dq-results/' "$CALLS" \
   && ok "the report reads the remote named in .env.dq" || bad "report: rc=$rc $(cat "$CALLS") $out"
