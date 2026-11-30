@@ -258,6 +258,24 @@ embed_continuous_decision() {
   fi
 }
 
+# Phase 1 of the pre-daily release (push, CI gate, jar), run at the start of a daily window. A
+# failure or a refused CI gate is reported and never stops the window: the pool runs on the jar
+# already staged.
+run_pre_daily_release_phase1() {
+  local window_log="$1"
+  echo "[$(ts)] pre-daily release phase 1: push, gate, build" | tee -a "$window_log"
+  local rc=0
+  "$SCRIPT_DIR/pre-daily-release.sh" >> "$window_log" 2>&1 || rc=$?
+  [ "$rc" -eq 0 ] && return 0
+  if [ "$rc" -eq 3 ]; then
+    log_error "ERROR: pre-daily-release CI gate refused (exit 3): the shared jar is STALE; see $window_log"
+  else
+    log_error "ERROR: pre-daily-release failed (exit $rc); see $window_log"
+  fi
+  echo "[$(ts)] ERROR: pre-daily-release failed (exit $rc); continuing on the jar already staged" >> "$window_log"
+  return 0
+}
+
 # Phase 2 of the pre-daily release (seed, push, CI gate, release, jar for the next window), run once
 # per daily window after the daily pool and x-schema have finished. Idempotent within a window (the
 # first run leaves a marker in the window log). A failure or a refused CI gate is reported and never
@@ -436,15 +454,7 @@ run_window() {
   # stages the jar (no seed, no release; those are phase 2, run_pre_daily_release_phase2, after the
   # daily work). A failure leaves the previously staged jar in place, and says so.
   if [ "$mode" = "daily" ]; then
-    echo "[$(ts)] pre-daily release phase 1: push, gate, build" | tee -a "$window_log"
-    "$SCRIPT_DIR/pre-daily-release.sh" >> "$window_log" 2>&1; local pdr_rc=$?
-    if [ "$pdr_rc" -eq 3 ]; then
-      log_error "ERROR: pre-daily-release CI gate refused (exit 3): the shared jar is STALE; see $window_log"
-    fi
-    if [ "$pdr_rc" -ne 0 ]; then
-      log_error "ERROR: pre-daily-release failed — the daily window continues on the jar already staged; see $window_log"
-      echo "[$(ts)] ERROR: pre-daily-release failed; continuing on the jar already staged" >> "$window_log"
-    fi
+    run_pre_daily_release_phase1 "$window_log"
   fi
 
   while true; do
