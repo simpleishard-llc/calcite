@@ -308,8 +308,9 @@ DAILY_ONLY_GROUPS=(
   # HIFLD ArcGIS VA facility roster — single static snapshot, own group since it's a distinct
   # provider (ArcGIS FeatureServer) from every group above.
   "health-va|va_medical_facilities"
-  # VA Access to Care wait times: live scheduling-system query (state x specialty).
-  "health-va-wait|va_access_to_care_wait_times"
+  # VA Access to Care wait times: live scheduling-system query (state x specialty). The history
+  # table appends one dated partition per daily run, so both belong to daily only.
+  "health-va-wait|va_access_to_care_wait_times,va_access_to_care_wait_times_history"
   # data.cdc.gov weekly notifiable-disease counts and annual school vaccination coverage — each a
   # full current snapshot with no year dimension.
   "health-cdc-surveillance|cdc_nndss_weekly,cdc_school_vaccination_coverage"
