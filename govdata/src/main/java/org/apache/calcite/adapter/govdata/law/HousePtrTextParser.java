@@ -69,6 +69,12 @@ final class HousePtrTextParser {
   private static final String TABLE_HEADER_END = "$200?";
 
   /**
+   * The transaction-type group of the 2018+ template. Either case: the font substitution that
+   * lower-cases bracket and ticker letters applies to the type letter too ("[sT] s 05/24/2017").
+   */
+  private static final String TYPE = "((?i:S\\s*\\(partial\\)|P|E|S))";
+
+  /**
    * {@code [ST] S (partial) 07/28/202508/11/2025$1,001 - $15,000}: the asset-type bracket,
    * transaction type, two MM/DD/YYYY dates and an amount range, with no guaranteed whitespace
    * between the dates or between the second date and the amount — the source emits them back to
@@ -89,8 +95,8 @@ final class HousePtrTextParser {
   // the source's font substitution table mis-maps that glyph position, not any specific letter.
   // [A-Za-z] tolerates it; the captured code is upper-cased when the row is built.
   private static final Pattern ANCHOR = Pattern.compile(
-      "\\[([A-Za-z]{1,4})\\]\\s*(P|E|S\\s*\\(partial\\)|S)\\s+(\\d{2}/\\d{2}/\\d{4})\\s*"
-      + "(\\d{2}/\\d{2}/\\d{4})\\s*(?:\\S+\\s+){0,3}?(Over\\s*\\$[\\d,]+|\\$[\\d,]+\\s*-\\s*\\$[\\d,]+"
+      "\\[([A-Za-z]{1,4})\\]\\s*" + TYPE + "\\s+(\\d{2}/\\d{2}/\\d{4})\\s*"
+      + "(\\d{2}/\\d{2}/\\d{4})\\s*(?:\\S+\\s+){0,3}?((?i:Over)\\s*\\$[\\d,]+|\\$[\\d,]+\\s*-\\s*\\$[\\d,]+"
       + "|\\$[\\d,]+(?:\\.\\d{2})?)");
 
   /**
@@ -99,19 +105,22 @@ final class HousePtrTextParser {
    * bracket are printed after the repeated column header at the top of the next. The data line
    * then has no bracket before it (the anchor the row parser keys on) and the bracket that does
    * exist is followed by no data. Groups: 1-3 type and dates, 4 amount, 5 the repeated column
-   * header (with any marker glyphs before it), 6 the name tail through the bracket. The gaps
+   * header or page footer (with any marker glyphs before it), 6 the name tail through the bracket. The gaps
    * between the data and the bracket may hold no date, so the data matched is the one with no
-   * bracket of its own rather than an earlier row's.
+   * bracket of its own rather than an earlier row's. A continuation page that reprints no column
+   * header is delimited by the page footer ("Filing ID #...") instead.
    */
   private static final String NO_DATE_OR_BRACKET = "(?:(?!\\d{2}/\\d{2}/\\d{4})[^\\[\\]])";
 
   private static final Pattern DETACHED_ROW = Pattern.compile(
-      "(P|E|S\\s*\\(partial\\)|S)\\s+(\\d{2}/\\d{2}/\\d{4})\\s*(\\d{2}/\\d{2}/\\d{4})\\s*"
-      + "(?:\\S+\\s+){0,3}?(Over\\s*\\$[\\d,]+|\\$[\\d,]+\\s*-\\s*\\$[\\d,]+"
+      "(?<![A-Za-z])" + TYPE + "\\s+(\\d{2}/\\d{2}/\\d{4})\\s*(\\d{2}/\\d{2}/\\d{4})\\s*"
+      + "(?:\\S+\\s+){0,3}?((?i:Over)\\s*\\$[\\d,]+|\\$[\\d,]+\\s*-\\s*\\$[\\d,]+"
       + "|\\$[\\d,]+(?:\\.\\d{2})?)"
-      + "(" + NO_DATE_OR_BRACKET + "*?" + Pattern.quote(TABLE_HEADER_END) + ")"
+      + "(" + NO_DATE_OR_BRACKET + "*?(?:" + Pattern.quote(TABLE_HEADER_END)
+      + "|(?i:Filing ID) #\\d+(?!" + NO_DATE_OR_BRACKET + "*?"
+      + Pattern.quote(TABLE_HEADER_END) + ")))"
       + "(" + NO_DATE_OR_BRACKET + "*?\\[[A-Za-z]{1,4}\\])"
-      + "(?!\\s*(?:P|E|S)\\b\\s*(?:\\(partial\\))?\\s*\\d{2}/)");
+      + "(?!\\s*(?i:P|E|S)\\b\\s*(?:\\(partial\\))?\\s*\\d{2}/)");
 
   private static final Pattern OWNER_PREFIX = Pattern.compile("^(SP|JT|DC)\\s+(.*)$", Pattern.DOTALL);
 
@@ -184,11 +193,12 @@ final class HousePtrTextParser {
    * filings: unlike the 2018+ template, the two dates are separated by whitespace (never smashed
    * together) but the month/day may be a single digit with no zero-padding ("12/2/2015"), and the
    * type letter itself is sometimes lower-cased by the same font substitution that affects owner
-   * codes and tickers in this era.
+   * codes and tickers in this era. As in {@link #ANCHOR}, up to three annotation tokens
+   * ("Spouse/DC") may sit between the second date and the amount.
    */
   private static final Pattern LEGACY_ANCHOR = Pattern.compile(
       "\\b([PESpes])\\s*(\\(partial\\))?\\s+(\\d{1,2}/\\d{1,2}/\\d{4})\\s+"
-      + "(\\d{1,2}/\\d{1,2}/\\d{4})\\s+(Over\\s*\\$[\\d,]+|\\$[\\d,]+\\s*-\\s*\\$[\\d,]+"
+      + "(\\d{1,2}/\\d{1,2}/\\d{4})\\s+(?:\\S+\\s+){0,3}?((?i:Over)\\s*\\$[\\d,]+|\\$[\\d,]+\\s*-\\s*\\$[\\d,]+"
       + "|\\$[\\d,]+(?:\\.\\d{2})?)");
 
   /**
@@ -328,10 +338,10 @@ final class HousePtrTextParser {
       String assetName = stripFreeText ? stripLeadingFreeText(withoutTicker) : withoutTicker.trim();
 
       String assetTypeCode = anchor.group(1).toUpperCase(java.util.Locale.ROOT);
-      String transactionType = anchor.group(2).replaceAll("\\s+", " ").trim();
+      String transactionType = normalizeType(anchor.group(2));
       String transactionDate = isoDate(anchor.group(3));
       String notificationDate = isoDate(anchor.group(4));
-      String amountRange = anchor.group(5).replaceAll("\\s+", " ").trim();
+      String amountRange = normalizeAmount(anchor.group(5));
 
       // The filing-status window must not cross into the next row's own anchor match: two
       // consecutive same-day transactions can pack the next row's "[TYPE] P MM/DD/YYYY..." within
@@ -427,7 +437,7 @@ final class HousePtrTextParser {
           anchor.group(2) != null ? transactionTypeLetter + " (partial)" : transactionTypeLetter;
       String transactionDate = isoDateFlexible(anchor.group(3));
       String notificationDate = isoDateFlexible(anchor.group(4));
-      String amountRange = anchor.group(5).replaceAll("\\s+", " ").trim();
+      String amountRange = normalizeAmount(anchor.group(5));
 
       Matcher nextAnchorPeek = LEGACY_ANCHOR.matcher(flattened);
       int windowEnd = Math.min(flattened.length(), anchor.end() + FILING_STATUS_WINDOW);
@@ -502,6 +512,20 @@ final class HousePtrTextParser {
       out.append(runHasNewline ? '\n' : ' ');
     }
     return out.toString();
+  }
+
+  /** {@code "s  (Partial)"} to {@code "S (partial)"}: the template's own spelling of the type. */
+  private static String normalizeType(String type) {
+    String collapsed = type.replaceAll("\\s+", " ").trim();
+    return collapsed.substring(0, 1).toUpperCase(java.util.Locale.ROOT)
+        + collapsed.substring(1).toLowerCase(java.util.Locale.ROOT);
+  }
+
+  /** Collapses whitespace and spells an open-ended bracket's lead word {@code "Over"}. */
+  private static String normalizeAmount(String amount) {
+    String collapsed = amount.replaceAll("\\s+", " ").trim();
+    return collapsed.regionMatches(true, 0, "Over", 0, 4)
+        ? "Over" + collapsed.substring(4) : collapsed;
   }
 
   /** {@code MM/DD/YYYY} to {@code YYYY-MM-DD}. */

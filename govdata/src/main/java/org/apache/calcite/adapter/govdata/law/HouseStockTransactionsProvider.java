@@ -53,9 +53,11 @@ import javax.xml.stream.XMLStreamException;
  * member and candidate that year. Only {@link HouseFinancialDisclosureIndex.Entry#filingType}
  * {@code "P"} entries are PTRs; each is one PDF at
  * {@code public_disc/ptr-pdfs/{year}/{docId}.pdf}, fetched and parsed lazily so only one is held
- * in memory at a time. A PTR with no parseable transaction row throws — a template change to fix,
- * not a filing to skip, since {@link HousePtrTextParser} is the only place that knows the
- * template's shape.
+ * in memory at a time.
+ *
+ * <p>Two kinds of filing yield no rows and are logged and skipped, so the table does not hold
+ * their transactions: a paper PTR, which the Clerk publishes as scanned page images with no text
+ * layer, and a PTR whose text {@link HousePtrTextParser} finds no transaction row in.
  */
 public class HouseStockTransactionsProvider implements DataProvider {
 
@@ -165,24 +167,16 @@ public class HouseStockTransactionsProvider implements DataProvider {
         }
       });
       if (!hasExtractableText(pages)) {
-        // A small share of PTRs are a scanned image of the paper form with no text layer at
-        // all (confirmed live 2026-09-27, filing 9116249): OCR is out of scope here, so this
-        // filing's transactions are not recoverable from the source PDF. Skipped, not failed —
-        // the template HousePtrTextParser reads is unaffected.
+        // A paper PTR is published as page images with no text layer; reading it needs OCR,
+        // which this provider does not do.
         LOGGER.warn("{}: filing {} ({}) has no extractable text (a scanned image?); skipped", url,
             entry.docId, entry.lastName);
         return;
       }
       List<HousePtrTextParser.Row> transactions = HousePtrTextParser.parse(pages);
       if (transactions.isEmpty()) {
-        // A small share of filings use a PDF template variant HousePtrTextParser doesn't yet
-        // recognize (confirmed live 2026-09-28: a handful of pre-2023 filings lack the
-        // "cap. gains >$200?" column entirely, or omit zero-padded dates) rather than being a
-        // genuine zero-transaction/negative report. Either way this filing's transactions are not
-        // recoverable here: skipped, not failed, so one unreadable filing does not discard every
-        // other filing's already-parsed rows for the whole year (confirmed live 2026-09-28: this
-        // used to throw and abort the entire batch, silently dropping real data for the other
-        // ~99% of filings in the same year).
+        // Skipped rather than failed, so one unrecognized layout does not discard the rows of
+        // every other filing in the year.
         LOGGER.warn("{}: no transaction rows found in a periodic transaction report with "
             + "extractable text (filing {}, {}); skipped", url, entry.docId, entry.lastName);
         return;
