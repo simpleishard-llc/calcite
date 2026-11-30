@@ -250,7 +250,7 @@ SELECT 'banking', 'failures', 'all_same_value',
 FROM (
   SELECT column_name
   FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/failures', allow_moved_paths := true))
-  WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'transaction_type')
 );
 
 -- T6: pk_nulls (fail_date, institution_name NOT NULL; id is null for a failure known
@@ -279,6 +279,28 @@ FROM (
     GROUP BY cert, year
     HAVING COUNT(*) FILTER (WHERE id IS NULL) > 0 AND COUNT(*) > 1
   )
+);
+
+-- T8: transaction_type. Every row is a failure or an assistance transaction.
+INSERT INTO dq_results
+SELECT 'banking', 'failures', 'transaction_type',
+  CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END,
+  n, 0, 'transaction_type NULL or not FAILURE/ASSISTANCE'
+FROM (
+  SELECT COUNT(*) AS n
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/failures', allow_moved_paths := true)
+  WHERE transaction_type IS NULL OR transaction_type NOT IN ('FAILURE', 'ASSISTANCE')
+);
+
+-- T9: acquirer_sentinel. A missing acquirer is NULL, not the API's '0'.
+INSERT INTO dq_results
+SELECT 'banking', 'failures', 'acquirer_sentinel',
+  CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END,
+  n, 0, 'acquirer name, city or state equals 0'
+FROM (
+  SELECT COUNT(*) AS n
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/failures', allow_moved_paths := true)
+  WHERE acquirer_name = '0' OR acquirer_city = '0' OR acquirer_state_abbr = '0'
 );
 
 -- ============================================================================
