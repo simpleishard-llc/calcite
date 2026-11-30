@@ -118,15 +118,14 @@ for schema in "${_schemas[@]}"; do
   fi
 
   for table in "${_tables[@]}"; do
-    # rclone lsf on a single nonexistent path exits 0 with empty stdout — NOT a nonzero exit —
-    # so existence must be judged by output, not exit code (verified directly; an exit-code
-    # check here silently misrouted a plain reference table into the Iceberg path and crashed).
-    _vh=$(r2_rclone 300 lsf "${MINIO_REMOTE}:${BUCKET}/${schema}/${table}/metadata/version-hint.text" 2>/dev/null)
-    if [ -n "$_vh" ]; then
-      if sync_iceberg_table "$schema" "$table"; then _ok=$((_ok + 1)); else _fail=1; fi
-    else
-      log_info "catchup-sync-r2: [$schema/$table] skipped: not an Iceberg table (no version-hint.text)"
-    fi
+    _vrc=0
+    r2_read_pointer 300 "${MINIO_REMOTE}:${BUCKET}/${schema}/${table}" >/dev/null || _vrc=$?
+    case "$_vrc" in
+      0) if sync_iceberg_table "$schema" "$table"; then _ok=$((_ok + 1)); else _fail=1; fi ;;
+      4) log_info "catchup-sync-r2: [$schema/$table] skipped: not an Iceberg table (no version-hint.text)" ;;
+      *) log_error "catchup-sync-r2: [$schema/$table] NOT caught up — cannot read the MinIO pointer (rc=$_vrc)"
+         _fail=1 ;;
+    esac
   done
 done
 

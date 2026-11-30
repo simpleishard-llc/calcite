@@ -72,7 +72,12 @@ for spec in "${TABLES[@]}"; do
   printf '%s\n' "$resolved" | grep -v '^VERSION ' | LC_ALL=C sort -u > "$OUT_DIR/$tag.closure"
   closure_n=$(wc -l < "$OUT_DIR/$tag.closure" | tr -d ' ')
 
-  r2_version=$(rclone cat "${R2_REMOTE}:${base}/metadata/version-hint.text" 2>/dev/null | tr -d '[:space:]' || true)
+  rrc=0
+  r2_version=$(r2_read_pointer 300 "${R2_REMOTE}:${base}") || rrc=$?
+  if [ "$rrc" -ne 0 ] && [ "$rrc" -ne 4 ]; then
+    printf '%s\tERROR:r2-pointer-read-failed(rc=%s)\t-\t-\t%s\t-\t-\t-\t-\n' "$spec" "$rrc" "$closure_n"
+    continue
+  fi
   if [ "$r2_version" != "$version" ]; then
     printf '%s\tSKIPPED:r2-pointer=%s,minio-pointer=%s(run catchup-sync-r2.sh first)\t-\t-\t%s\t-\t-\t-\t-\n' \
       "$spec" "${r2_version:-none}" "$version" "$closure_n"

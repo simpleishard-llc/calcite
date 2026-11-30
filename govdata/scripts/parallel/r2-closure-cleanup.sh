@@ -64,8 +64,11 @@ JAR="$(resolve_classpath)"
 CUTOFF="$(date -u -d "-${SAFETY_DAYS} days" '+%Y-%m-%d %H:%M:%S')"
 MODE="DRY-RUN"; [ "$DELETE" = true ] && MODE="DELETE"
 
+# Prints nothing for a table with no pointer on R2; a pointer that cannot be read is a failure.
 r2_pointer() {
-  rclone cat "${R2_REMOTE}:${BUCKET}/$1/metadata/version-hint.text" 2>/dev/null | tr -d '[:space:]' || true
+  local rc=0
+  r2_read_pointer 300 "${R2_REMOTE}:${BUCKET}/$1" || rc=$?
+  [ "$rc" -eq 4 ] || return "$rc"
 }
 
 # ClosureResolver reads credentials from AWS_*; point them at R2 for the child process only.

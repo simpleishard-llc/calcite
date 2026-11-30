@@ -23,7 +23,16 @@ mkdir -p "$T/bin"
 cat > "$T/bin/rclone" <<'STUB'
 #!/bin/bash
 for a in "$@"; do p="$a"; done
-if [ "$1" = cat ]; then d="$STUB_ROOT/${p#*:*/}"; echo "$d" >> "$STUB_LOG"; [ -n "${STUB_FAIL:-}" ] && [[ "$d" == *"$STUB_FAIL"* ]] && exit 1; [ -f "$d" ] && cat "$d"; exit 0; fi
+# single-object read: `cat <dir> --files-from-raw - --no-traverse`, the name on stdin
+prev=""
+for a in "$@"; do
+  if [ "$prev" = cat ]; then
+    read -r name; d="$STUB_ROOT/${a#*:*/}/$name"; echo "$d" >> "$STUB_LOG"
+    [ -n "${STUB_FAIL:-}" ] && [[ "$d" == *"$STUB_FAIL"* ]] && exit 1
+    [ -f "$d" ] && cat "$d"; exit 0
+  fi
+  prev="$a"
+done
 d="$STUB_ROOT/${p#*:*/}"; d="${d%/}"
 echo "$d" >> "$STUB_LOG"
 [ -n "${STUB_FAIL:-}" ] && [[ "$d" == *"$STUB_FAIL"* ]] && exit 1
@@ -38,6 +47,8 @@ MINIO_REMOTE=minio; BUCKETS=(b)
 sed -n '/^FULL_SCHEMAS=/,/^# ── Pointer pinning/p' "$S" | grep -v "^# ── Pointer" > "$T/helpers.sh"
 log_error() { echo "$*" >&2; }
 log_info() { echo "$*" >> "$T/info"; }
+sed -n '/^r2_rclone() {/,/^}/p;/^r2_cat_object() {/,/^}/p' "$(dirname "$S")/common.sh" > "$T/read.sh"
+source "$T/read.sh"
 source "$T/helpers.sh"
 STATE_DIR="$T/state"; mkdir -p "$STATE_DIR"; DRY_RUN=false; PROBE_TTL=0   # cache off until the cache section
 
