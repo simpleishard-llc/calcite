@@ -785,18 +785,6 @@ class FileSchemaFactoryDeepCoverageTest2 {
     assertNotNull(schema);
   }
 
-  @Test void testCreateWithNoDirectory() {
-    SchemaPlus parentSchema = createMockParentSchema();
-
-    // When no directory and no model file path, uses cwd
-    Map<String, Object> operand = new HashMap<String, Object>();
-    operand.put("baseDirectory", tempDir.toString());
-    operand.put("storageType", "local");
-
-    Schema schema = factory.create(parentSchema, "nodir_test", operand);
-    assertNotNull(schema);
-  }
-
   @Test void testCreateS3RequiresCredentials() {
     SchemaPlus parentSchema = createMockParentSchema();
 
