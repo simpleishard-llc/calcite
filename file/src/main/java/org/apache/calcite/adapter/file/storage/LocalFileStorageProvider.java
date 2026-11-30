@@ -25,6 +25,7 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Storage provider implementation for local filesystem access.
@@ -245,14 +246,7 @@ public class LocalFileStorageProvider implements StorageProvider {
       Files.write(tempFile, content,
           StandardOpenOption.TRUNCATE_EXISTING,
           StandardOpenOption.WRITE);
-      try {
-        Files.move(tempFile, filePath,
-            StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-      } catch (java.nio.file.AtomicMoveNotSupportedException e) {
-        // Filesystem cannot guarantee an atomic rename (e.g. some network mounts); fall back to a
-        // plain replacing move, which still narrows the window versus an in-place truncate-write.
-        Files.move(tempFile, filePath, StandardCopyOption.REPLACE_EXISTING);
-      }
+      moveIntoPlace(tempFile, filePath);
     } finally {
       Files.deleteIfExists(tempFile);
     }
@@ -261,22 +255,39 @@ public class LocalFileStorageProvider implements StorageProvider {
   @Override public void writeFile(String path, InputStream content) throws IOException {
     Path filePath = parsePath(path);
 
-    // Create parent directories if they don't exist
-    Path parentDir = filePath.getParent();
+    Path parentDir = filePath.toAbsolutePath().getParent();
     if (parentDir != null && !Files.exists(parentDir)) {
       Files.createDirectories(parentDir);
     }
 
-    // Copy the input stream to the file
-    try (OutputStream out =
-        Files.newOutputStream(filePath, StandardOpenOption.CREATE,
-        StandardOpenOption.TRUNCATE_EXISTING,
-        StandardOpenOption.WRITE)) {
-      byte[] buffer = new byte[8192];
-      int bytesRead;
-      while ((bytesRead = content.read(buffer)) != -1) {
-        out.write(buffer, 0, bytesRead);
+    // Replaced by rename so a concurrent reader sees the old file or the new one. The sibling is
+    // created by newOutputStream rather than createTempFile, which would restrict it to the owner.
+    Path tempFile = filePath.resolveSibling(
+        "." + filePath.getFileName().toString() + "." + UUID.randomUUID() + ".tmp");
+    try {
+      try (OutputStream out =
+          Files.newOutputStream(tempFile, StandardOpenOption.CREATE_NEW,
+          StandardOpenOption.WRITE)) {
+        byte[] buffer = new byte[8192];
+        int bytesRead;
+        while ((bytesRead = content.read(buffer)) != -1) {
+          out.write(buffer, 0, bytesRead);
+        }
       }
+      moveIntoPlace(tempFile, filePath);
+    } finally {
+      Files.deleteIfExists(tempFile);
+    }
+  }
+
+  private static void moveIntoPlace(Path source, Path target) throws IOException {
+    try {
+      Files.move(source, target,
+          StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+    } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+      // Filesystem cannot guarantee an atomic rename (e.g. some network mounts); fall back to a
+      // plain replacing move, which still narrows the window versus an in-place truncate-write.
+      Files.move(source, target, StandardCopyOption.REPLACE_EXISTING);
     }
   }
 
