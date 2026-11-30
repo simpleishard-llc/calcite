@@ -1937,6 +1937,7 @@ public class FileSchemaFactoryDeepCoverageTest4 {
     }
 
     Map<String, Object> operand = new HashMap<>();
+    operand.put("directory", tempDir.toString());
     operand.put("baseDirectory", tempDir.toString());
     operand.put("storageType", "local");
     List<Map<String, Object>> tables = new ArrayList<>();
@@ -2060,16 +2061,6 @@ public class FileSchemaFactoryDeepCoverageTest4 {
     assertNotNull(schema);
   }
 
-  @Test void testCreateNoDirectoryUsesWorkingDir() {
-    Map<String, Object> operand = new HashMap<>();
-    operand.put("baseDirectory", tempDir.toString());
-    operand.put("storageType", "local");
-
-    Schema schema =
-        FileSchemaFactory.INSTANCE.create(mockParentSchema, uniqueSchemaName(), operand);
-    assertNotNull(schema);
-  }
-
   @Test void testCreateAutoDetectHdfsStorage() {
     Map<String, Object> operand = new HashMap<>();
     operand.put("baseDirectory", tempDir.toString());
@@ -2166,6 +2157,7 @@ public class FileSchemaFactoryDeepCoverageTest4 {
 
   @Test void testCreateWithNullStorageTypeAndTablesAutoDetects() {
     Map<String, Object> operand = new HashMap<>();
+    operand.put("directory", tempDir.toString());
     operand.put("baseDirectory", tempDir.toString());
     List<Map<String, Object>> tables = new ArrayList<>();
     Map<String, Object> table = new HashMap<>();

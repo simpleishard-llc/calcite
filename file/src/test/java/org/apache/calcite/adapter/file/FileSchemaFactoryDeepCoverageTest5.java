@@ -20,6 +20,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.ResourceLock;
+import org.junit.jupiter.api.parallel.Resources;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -176,6 +178,7 @@ public class FileSchemaFactoryDeepCoverageTest5 {
   @Test void testTablesArrayWithUrlAndFormatCsv() throws Exception {
     File csvFile = createCsvFile("data1.csv", "id,name\n1,Alice\n");
     Map<String, Object> operand = new HashMap<>();
+    operand.put("directory", tempDir.toString());
     operand.put("baseDirectory", tempDir.toString());
     operand.put("storageType", "local");
     List<Map<String, Object>> tables = new ArrayList<>();
@@ -195,6 +198,7 @@ public class FileSchemaFactoryDeepCoverageTest5 {
     File jsonFile =
         createJsonFile("items.json", "[{\"id\":1,\"val\":\"x\"},{\"id\":2,\"val\":\"y\"}]");
     Map<String, Object> operand = new HashMap<>();
+    operand.put("directory", tempDir.toString());
     operand.put("baseDirectory", tempDir.toString());
     operand.put("storageType", "local");
     List<Map<String, Object>> tables = new ArrayList<>();
@@ -213,6 +217,7 @@ public class FileSchemaFactoryDeepCoverageTest5 {
     File csv1 = createCsvFile("orders.csv", "oid,amount\n1,100\n2,200\n");
     File csv2 = createCsvFile("customers.csv", "cid,name\n1,Alice\n");
     Map<String, Object> operand = new HashMap<>();
+    operand.put("directory", tempDir.toString());
     operand.put("baseDirectory", tempDir.toString());
     operand.put("storageType", "local");
     List<Map<String, Object>> tables = new ArrayList<>();
@@ -239,6 +244,7 @@ public class FileSchemaFactoryDeepCoverageTest5 {
   @Test void testTablesArrayWithExplicitTableName() throws Exception {
     File csvFile = createCsvFile("raw_data.csv", "id,val\n1,hello\n");
     Map<String, Object> operand = new HashMap<>();
+    operand.put("directory", tempDir.toString());
     operand.put("baseDirectory", tempDir.toString());
     operand.put("storageType", "local");
     List<Map<String, Object>> tables = new ArrayList<>();
@@ -285,6 +291,7 @@ public class FileSchemaFactoryDeepCoverageTest5 {
     File jsonFile =
         createJsonFile("nested.json", "[{\"id\":1,\"info\":{\"name\":\"test\"}}]");
     Map<String, Object> operand = new HashMap<>();
+    operand.put("directory", tempDir.toString());
     operand.put("baseDirectory", tempDir.toString());
     operand.put("storageType", "local");
     List<Map<String, Object>> tables = new ArrayList<>();
@@ -432,6 +439,7 @@ public class FileSchemaFactoryDeepCoverageTest5 {
 
   @Test void testAutoDetectLocalStorageFromTables() {
     Map<String, Object> operand = new HashMap<>();
+    operand.put("directory", tempDir.toString());
     operand.put("baseDirectory", tempDir.toString());
     List<Map<String, Object>> tables = new ArrayList<>();
     Map<String, Object> table = new HashMap<>();
@@ -451,6 +459,7 @@ public class FileSchemaFactoryDeepCoverageTest5 {
 
   @Test void testAutoDetectLocalStorageFromPartitionedTables() {
     Map<String, Object> operand = new HashMap<>();
+    operand.put("directory", tempDir.toString());
     operand.put("baseDirectory", tempDir.toString());
     List<Map<String, Object>> ptables = new ArrayList<>();
     Map<String, Object> pt = new HashMap<>();
@@ -1882,14 +1891,22 @@ public class FileSchemaFactoryDeepCoverageTest5 {
     assertNotNull(schema);
   }
 
-  @Test void testNoDirectoryUsesWorkingDir() {
+  @Test @ResourceLock(Resources.SYSTEM_PROPERTIES)
+  void testNoDirectoryUsesWorkingDir() throws Exception {
+    createCsvFile("cwd_table.csv", "id,val\n1,a\n");
     Map<String, Object> operand = new HashMap<>();
     operand.put("baseDirectory", tempDir.toString());
     operand.put("storageType", "local");
-    // No directory or sourceDirectory
+    // No directory operand: the factory scans user.dir, so point it at the temp directory
+    String originalUserDir = System.getProperty("user.dir");
+    try {
+      System.setProperty("user.dir", tempDir.toString());
 
-    Schema schema = createSchema(operand);
-    assertNotNull(schema);
+      Schema schema = createSchema(operand);
+      assertTrue(((FileSchema) schema).getTableMap().containsKey("cwd_table"));
+    } finally {
+      System.setProperty("user.dir", originalUserDir);
+    }
   }
 
   @Test void testRelativeDirectoryResolvedAgainstModel() {
@@ -2016,6 +2033,7 @@ public class FileSchemaFactoryDeepCoverageTest5 {
     File csvFile = createCsvFile("tbase.csv", "id,value\n1,100\n");
 
     Map<String, Object> operand = new HashMap<>();
+    operand.put("directory", tempDir.toString());
     operand.put("baseDirectory", tempDir.toString());
     operand.put("storageType", "local");
 
@@ -2042,6 +2060,7 @@ public class FileSchemaFactoryDeepCoverageTest5 {
     File csvFile = createCsvFile("ptbase.csv", "id,value\n1,100\n");
 
     Map<String, Object> operand = new HashMap<>();
+    operand.put("directory", tempDir.toString());
     operand.put("baseDirectory", tempDir.toString());
     operand.put("storageType", "local");
 
@@ -2067,6 +2086,7 @@ public class FileSchemaFactoryDeepCoverageTest5 {
     File csvFile = createCsvFile("constrained.csv", "id,name\n1,Alice\n");
 
     Map<String, Object> operand = new HashMap<>();
+    operand.put("directory", tempDir.toString());
     operand.put("baseDirectory", tempDir.toString());
     operand.put("storageType", "local");
 
