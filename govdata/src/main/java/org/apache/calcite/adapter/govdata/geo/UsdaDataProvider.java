@@ -245,14 +245,14 @@ public class UsdaDataProvider implements StorageAwareDataProvider {
   }
 
   /**
-   * Parses USDA RUCA codes CSV (2020-vintage census-tract file). Header names and
-   * output field names below were verified directly against the live file at
+   * Parses USDA RUCA codes CSV (2020-vintage census-tract file) from
    * https://www.ers.usda.gov/media/5443/2020-rural-urban-commuting-area-codes-census-tracts.csv
-   * — column indices/output keys must match the {@code ruca_codes} table's declared
-   * {@code source:}/{@code name:} columns in geo-schema.yaml exactly, or every field
-   * silently comes back null (the failure mode this replaced).
+   *
+   * <p>Records are keyed by the {@code ruca_codes} column names in geo-schema.yaml. The
+   * writer looks each column up by its effective source, so those columns declare no
+   * {@code source:} mapping.
    */
-  private List<Map<String, Object>> parseRucaCsv(String csvContent, String year)
+  List<Map<String, Object>> parseRucaCsv(String csvContent, String year)
       throws IOException {
     List<Map<String, Object>> result = new ArrayList<>();
 
