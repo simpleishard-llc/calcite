@@ -13628,15 +13628,35 @@ tables:
 
   - name: trade_balance_summary
     type: view
-    sql: "SELECT year, quarter, line_description, SUM(CASE WHEN trade_type = 'exports' THEN TRY_CAST(value AS DOUBLE) ELSE 0 END) AS total_exports, SUM(CASE WHEN trade_type = 'imports' THEN TRY_CAST(value AS DOUBLE) ELSE 0 END) AS total_imports, SUM(CASE WHEN trade_type = 'trade_balance' THEN TRY_CAST(value AS DOUBLE) ELSE 0 END) AS net_trade_balance FROM ${ECON_SCHEMA_NAME:econ}.trade_statistics GROUP BY year, quarter, line_description"
+    sql: "SELECT year, quarter, product AS line_description, trade_section, MAX(CASE WHEN trade_type = 'exports' THEN line_number END) AS export_line_number, MAX(CASE WHEN trade_type = 'imports' THEN line_number END) AS import_line_number, SUM(CASE WHEN trade_type = 'exports' THEN amount END) AS total_exports, SUM(CASE WHEN trade_type = 'imports' THEN amount END) AS total_imports, SUM(CASE WHEN trade_type = 'exports' THEN amount END) - SUM(CASE WHEN trade_type = 'imports' THEN amount END) AS net_trade_balance FROM (SELECT year, quarter, trade_section, trade_type, line_number, product, TRY_CAST(value AS DOUBLE) AS amount, ROW_NUMBER() OVER (PARTITION BY year, time_period, trade_section, trade_type, product ORDER BY CAST(line_number AS INTEGER)) AS product_occurrence FROM (SELECT year, quarter, time_period, trade_section, trade_type, line_number, value, CASE WHEN line_description LIKE 'Exports of %' OR line_description LIKE 'Imports of %' THEN UPPER(SUBSTRING(line_description, 12, 1)) || SUBSTRING(line_description, 13) ELSE line_description END AS product FROM ${ECON_SCHEMA_NAME:econ}.trade_statistics) AS labelled) AS numbered GROUP BY year, quarter, trade_section, product, product_occurrence"
     comment: >
-      U.S. international trade balance aggregated by category from BEA. Columns: year (calendar year), quarter (Q1-Q4 for quarterly data, NULL for annual), line_description (trade category such as 'Goods', 'Services', 'Foods feeds and beverages', etc.), total_exports (sum of exports in millions USD), total_imports (sum of imports in millions USD), net_trade_balance (exports minus imports, negative indicates trade deficit). Derived from BEA NIPA Table 4.2.5B (Foreign Transactions section), enables analysis of trade composition, bilateral balances, and sectoral trade patterns. Critical for understanding U.S. competitiveness, currency impacts, and GDP contribution from net exports.
+      U.S. exports, imports and net balance by product from BEA NIPA Table 4.2.5B, one row per
+      period and product, derived from econ.trade_statistics. Columns: year, quarter (1-4, NULL
+      for annual rows), line_description (product, such as 'Goods and services', 'Goods',
+      'Services', 'Foods, feeds, and beverages'; for the total, section header and addenda lines
+      the leading 'Exports of' / 'Imports of' is removed), trade_section (total, goods, services,
+      addenda), export_line_number and import_line_number (the table lines paired in the row),
+      total_exports and total_imports (millions USD, current dollars), net_trade_balance (exports
+      minus imports, negative is a deficit). A product that BEA lists on one side only has NULL on
+      the other side and a NULL net_trade_balance. Labels such as 'Other', 'Durable goods' and
+      'Freight' name several lines under different parents: each keeps its own row, identified by
+      trade_section and the line numbers, so do not filter or sum on line_description alone. Rows
+      are hierarchical (parents include their sub-lines); for the headline balance filter
+      trade_section = 'total'.
 
   - name: trade_statistics
     type: view
-    sql: "SELECT tablename AS table_id, line_number, line_description, series_code, year, time_period, CASE WHEN time_period LIKE '%Q%' THEN CAST(SUBSTRING(time_period, LENGTH(time_period), 1) AS INTEGER) ELSE NULL END AS quarter, value, units, frequency, CASE WHEN LOWER(line_description) LIKE '%export%' THEN 'exports' WHEN LOWER(line_description) LIKE '%import%' THEN 'imports' ELSE 'trade_balance' END AS trade_type FROM ${ECON_SCHEMA_NAME:econ}.national_accounts WHERE tablename = 'T40205B'"
+    sql: "SELECT tablename AS table_id, line_number, line_description, series_code, year, time_period, CASE WHEN time_period LIKE '%Q%' THEN CAST(SUBSTRING(time_period, LENGTH(time_period), 1) AS INTEGER) ELSE NULL END AS quarter, value, units, frequency, CASE WHEN line_description LIKE 'Exports of %' THEN 'exports' WHEN line_description LIKE 'Imports of %' THEN 'imports' WHEN line_no < imports_line THEN 'exports' WHEN line_no > imports_line THEN 'imports' END AS trade_type, CASE WHEN series_code IN ('B020RC', 'B021RC') THEN 'total' WHEN line_no >= addenda_line THEN 'addenda' WHEN line_no < export_services_line OR (line_no >= imports_line AND line_no < import_services_line) THEN 'goods' WHEN (line_no >= export_services_line AND line_no < imports_line) OR (line_no >= import_services_line AND line_no < addenda_line) THEN 'services' END AS trade_section FROM (SELECT tablename, line_number, line_description, series_code, year, time_period, value, units, frequency, CAST(line_number AS INTEGER) AS line_no, MAX(CASE WHEN series_code = 'A646RC' THEN CAST(line_number AS INTEGER) END) OVER (PARTITION BY year, time_period) AS export_services_line, MAX(CASE WHEN series_code = 'B021RC' THEN CAST(line_number AS INTEGER) END) OVER (PARTITION BY year, time_period) AS imports_line, MAX(CASE WHEN series_code = 'B656RC' THEN CAST(line_number AS INTEGER) END) OVER (PARTITION BY year, time_period) AS import_services_line, MAX(CASE WHEN series_code = 'A332RC' THEN CAST(line_number AS INTEGER) END) OVER (PARTITION BY year, time_period) AS addenda_line FROM ${ECON_SCHEMA_NAME:econ}.national_accounts WHERE tablename = 'T40205B') AS t40205b"
     comment: >
-      U.S. international trade statistics from BEA NIPA Table 4.2.5B (Foreign Transactions section). Provides detailed breakdown of exports and imports of goods and services with computed columns: quarter (1-4 extracted from time_period for quarterly data, NULL for annual), trade_type (exports/imports/trade_balance derived from line_description). This is a convenience view filtering national_accounts for trade-specific data. For enriched version with section metadata, query national_accounts_enriched WHERE table_id = 'T40205B'.
+      U.S. international trade statistics from BEA NIPA Table 4.2.5B, Exports and Imports of
+      Goods and Services by Type of Product: the national_accounts rows with tablename 'T40205B'.
+      Computed columns: quarter (1-4 from time_period, NULL for annual rows); trade_type (exports
+      or imports, from the line's position relative to the 'Imports of goods and services' header,
+      or from its 'Exports of' / 'Imports of' wording for header and addenda lines); trade_section
+      (total, goods, services, addenda). value is in millions USD, current dollars. The table has
+      no balance lines: use econ.trade_balance_summary for exports minus imports. Rows are
+      hierarchical, so summing every line double counts. For section metadata query
+      national_accounts_enriched WHERE table_id = 'T40205B'.
 
   - name: real_gdp_growth
     type: view
