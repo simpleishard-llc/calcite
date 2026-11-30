@@ -3339,3 +3339,54 @@ FROM (
          (SELECT COUNT(*) FROM sh a JOIN sh b ON a.year = b.year AND a.industry_code = '334' AND b.industry_code = '5412OP' WHERE a.share > b.share) AS hi_ok
   FROM sh
 );
+
+-- ============================================================================
+-- iip_positions (BEA IIP): frequencies, period format, grain, annual/quarterly agreement
+-- ============================================================================
+-- QNSA is published from 2006Q1 and QSA from 2022Q4.
+INSERT INTO dq_results
+SELECT 'econ', 'iip_positions', 'T7_frequency_coverage',
+  CASE WHEN n = 3 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '3',
+  'frequencies reaching their expected first period (A, QNSA from 2006Q1, QSA from 2022Q4): ' || COALESCE(ex, '')
+FROM (SELECT COUNT(*) FILTER (WHERE first_period <= CASE frequency WHEN 'A' THEN '2008' WHEN 'QNSA' THEN '2006Q1' WHEN 'QSA' THEN '2022Q4' END) AS n,
+        STRING_AGG(frequency || '@' || first_period, ', ' ORDER BY frequency) AS ex
+      FROM (SELECT frequency, MIN(time_period) AS first_period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/iip_positions', allow_moved_paths := true) GROUP BY frequency));
+
+-- Every quarter from a series' first to its newest is present.
+INSERT INTO dq_results
+SELECT 'econ', 'iip_positions', 'T7_no_quarter_gaps',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '0',
+  'quarterly frequencies missing quarters between their first and newest period'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT frequency FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/iip_positions', allow_moved_paths := true) WHERE frequency IN ('QNSA', 'QSA') GROUP BY frequency
+  HAVING COUNT(DISTINCT time_period) <>
+    MAX(substr(time_period, 1, 4)::INT * 4 + substr(time_period, 6, 1)::INT)
+    - MIN(substr(time_period, 1, 4)::INT * 4 + substr(time_period, 6, 1)::INT) + 1));
+
+INSERT INTO dq_results
+SELECT 'econ', 'iip_positions', 'T6_period_matches_frequency',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '0',
+  'rows whose time_period or time_series_id does not match frequency or the year partition'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/iip_positions', allow_moved_paths := true)
+      WHERE NOT regexp_full_match(time_period, CASE WHEN frequency = 'A' THEN '\d{4}' ELSE '\d{4}Q[1-4]' END)
+         OR substr(time_period, 1, 4) <> CAST(year AS VARCHAR)
+         OR NOT suffix(time_series_id, '_' || frequency));
+
+INSERT INTO dq_results
+SELECT 'econ', 'iip_positions', 'T5_duplicate_keys',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '0',
+  'duplicate (frequency, type_of_investment, component, time_period) rows'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/iip_positions', allow_moved_paths := true) GROUP BY frequency, type_of_investment, component, time_period HAVING COUNT(*) > 1));
+
+-- An annual position is the end-of-year stock, the same figure as the Q4 not-seasonally-adjusted one.
+INSERT INTO dq_results
+SELECT 'econ', 'iip_positions', 'T8_annual_equals_q4_position',
+  CASE WHEN shared > 0 AND bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR) || ' of ' || CAST(shared AS VARCHAR), '0 mismatches, >0 shared',
+  'annual Pos rows that differ from the QNSA Q4 Pos row for the same type_of_investment and year'
+FROM (SELECT COUNT(*) AS shared, COUNT(*) FILTER (WHERE abs(a.data_value - q.data_value) > 1) AS bad
+      FROM (SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/iip_positions', allow_moved_paths := true) WHERE frequency = 'A' AND component = 'Pos') a
+      JOIN (SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/iip_positions', allow_moved_paths := true) WHERE frequency = 'QNSA' AND component = 'Pos') q
+        ON q.type_of_investment = a.type_of_investment AND q.time_period = a.time_period || 'Q4'
+      WHERE a.data_value IS NOT NULL AND q.data_value IS NOT NULL);

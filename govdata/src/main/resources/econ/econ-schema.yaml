@@ -357,6 +357,16 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 1
 
+  year_range_iip: &year_range_iip
+    type: yearRange
+    # IIP is fetched at annual and quarterly frequencies. Quarters of the current year are
+    # published within that year, so the range carries no lag; a (frequency, year) BEA has not
+    # published answers with no Data array, which is read as an empty period. QNSA starts at
+    # 2006Q1 and QSA at 2022Q4; the annual series reaches 1976, so 2006 is not its source floor.
+    start: "${GOVDATA_START_YEAR:2006}"
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
   # --- BEA Frequencies ---
   bea_frequencies: &bea_frequencies
     - A   # Annual
@@ -10594,11 +10604,14 @@ partitionedTables:
           type: INTEGER
           storedDigits: 4
     comment: >
-      BEA International Investment Position (IIP): U.S. external assets and
-      liabilities by type of investment, reporting position (stock) and the
-      change in position decomposed by driver (transactions, price changes,
-      exchange-rate changes, other). Tall layout: one row per
-      type_of_investment x component x period.
+      BEA International Investment Position (IIP): national-level U.S. external assets and
+      liabilities by type of investment, reporting the end-of-period position (stock) and the
+      change in position decomposed by driver (financial-account transactions, price changes,
+      exchange-rate changes, other volume and valuation changes). Annual (frequency A) from
+      2006, quarterly not seasonally adjusted (QNSA) from 2006Q1 and quarterly seasonally
+      adjusted (QSA) from 2022Q4; the earliest quarterly years carry positions only. Tall
+      layout: one row per frequency x type_of_investment x component x time_period, so filter
+      on frequency before aggregating over time.
     columns:
       # Source columns from IipDataTransformer output (snake_case)
       - name: type_of_investment
@@ -10615,7 +10628,7 @@ partitionedTables:
         type: string
         source: time_series_id
         nullable: true
-        comment: BEA series identifier (e.g. TSI_IipCurrAndDepAssetsChgPos_A)
+        comment: BEA series identifier, ending in the frequency (e.g. TSI_IipCurrAndDepAssetsChgPos_A, TSI_IipCurrAndDepAssetsPos_QNSA)
       - name: time_series_description
         type: string
         source: time_series_description
@@ -10625,7 +10638,7 @@ partitionedTables:
         type: string
         source: time_period
         nullable: true
-        comment: Data period ('2022' annual, '2022Q1' quarterly)
+        comment: Data period ('2022' for frequency A, '2022Q1' for QNSA and QSA)
       - name: data_value
         type: double
         source: data_value
@@ -10645,7 +10658,7 @@ partitionedTables:
         type: string
         source: frequency
         nullable: true
-        comment: Data frequency ('A' for Annual)
+        comment: Data frequency ('A' annual, 'QNSA' quarterly not seasonally adjusted, 'QSA' quarterly seasonally adjusted)
       - name: note_ref
         type: string
         source: note_ref
@@ -10683,8 +10696,10 @@ partitionedTables:
       type:
         - iip_positions
       frequency:
-        - A   # Annual (BEA also publishes QNSA/QSA; annual chosen for parity with ita_data)
-      year: *year_range_from_2000
+        - A      # Annual
+        - QNSA   # Quarterly, not seasonally adjusted
+        - QSA    # Quarterly, seasonally adjusted
+      year: *year_range_iip
 
     materialize:
       enabled: true
