@@ -529,7 +529,10 @@ partitionedTables:
       NOAA CDO weather station metadata (GHCND and COOP network stations).
       Includes CDO station ID, name, coordinates, elevation, data coverage
       date range (min_date/max_date), and coverage fraction (datacoverage).
-      One row per station. Cross-references geo.state_ref via state_fips.
+      One row per station. state_fips is the station's own state: from
+      ghcnd-stations.txt for GHCND ids and from the state code in the station name
+      for the other networks; stations outside the 50 states and DC are not
+      included. Cross-references geo.state_ref via state_fips.
       Requires NOAA_CDO_TOKEN environment variable. Unlike
       ghcnd_stations_with_county (no auth required), this table carries no
       county_fips — use ghcnd_stations_with_county for county-level station
@@ -538,7 +541,6 @@ partitionedTables:
     dimensions:
       type:
         - cdo_station
-      state_fips: *all_state_fips
 
     columns:
       - name: station_id
@@ -594,10 +596,9 @@ partitionedTables:
         requestsPerSecond: 4.0
         retryOn: [429, 503]
         maxRetries: 3
-      rawCache:
-        enabled: true
 
     hooks:
+      dataProviderClass: "org.apache.calcite.adapter.govdata.weather.CdoStationDataProvider"
       responseTransformer: "org.apache.calcite.adapter.govdata.weather.CdoStationTransformer"
 
     materialize:
