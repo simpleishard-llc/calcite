@@ -622,6 +622,14 @@ FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/natio
 WHERE null_percentage = 100.0
   AND column_name NOT IN ('value');
 
+INSERT INTO dq_results
+SELECT 'econ', 'national_accounts', 'column_type', 'fail',
+  column_name || ' ' || column_type, expected, 'numeric column is not stored with its numeric type'
+FROM (DESCRIBE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_accounts', allow_moved_paths := true))
+JOIN (VALUES ('line_number', 'INTEGER'), ('value', 'DOUBLE')) AS t(name, expected)
+  ON column_name = name
+WHERE column_type <> expected;
+
 -- state_personal_income
 INSERT INTO dq_results
 SELECT 'econ', 'state_personal_income', 'all_null_cols', 'fail',

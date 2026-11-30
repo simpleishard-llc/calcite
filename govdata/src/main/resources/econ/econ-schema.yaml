@@ -8732,6 +8732,7 @@ partitionedTables:
         expression: "table_name"
         comment: BEA table identifier for GDP components
       - name: line_number
+        type: integer
         expression: "CAST(line_number_raw AS INTEGER)"
         comment: Line number within the BEA table
       - name: year
@@ -8739,6 +8740,7 @@ partitionedTables:
         expression: "CAST(SUBSTR(time_period, 1, 4) AS INTEGER)"
         comment: Year extracted from time period
       - name: value
+        type: double
         expression: "CASE WHEN data_value IN ('(NA)', '(D)', '(NM)', '---') THEN NULL ELSE CAST(REPLACE(data_value, ',', '') AS DOUBLE) END"
         comment: Component value in millions of dollars (NULL for unavailable data)
       - name: units
