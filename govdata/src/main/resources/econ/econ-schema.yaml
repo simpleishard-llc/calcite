@@ -357,6 +357,15 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 1
 
+  year_range_regional: &year_range_regional
+    type: yearRange
+    # Regional tables mix annual and quarterly (SQ*) series. Quarters of the current year are
+    # published within that year, so the range carries no lag; BeaDimensionResolver leaves the
+    # annual tables out of the current year.
+    start: "${GOVDATA_START_YEAR:2009}"
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
   # --- BEA Frequencies ---
   bea_frequencies: &bea_frequencies
     - A   # Annual
@@ -9817,6 +9826,9 @@ partitionedTables:
       income and GDP in this schema; slower per-API-call ingestion than the state-only
       bulk-download tables (state_personal_income, state_gdp, state_quarterly_income,
       state_quarterly_gdp, state_consumption), which cover the same state-level topics faster.
+      The quarterly state tables (tablename SQINC* and SQGDP*, time_period like '2026Q1') reach
+      into the current year as BEA publishes each quarter; annual tables end at a completed year,
+      so the newest year partition can hold quarterly rows only.
 
     # Dimension definitions for iteration
     # IMPORTANT: Dimension order matters for context-aware resolution!
@@ -9825,7 +9837,7 @@ partitionedTables:
     dimensions:
       type:
         - regional_income  # Static table type
-      year: *year_range_from_2000  # Use anchor for year range from 2000
+      year: *year_range_regional
       geo_fips_set: *bea_geo_fips_sets  # Use anchor: STATE, COUNTY, MSA, MIC, PORT, DIV, CSA
       tablename: *bea_regional_tables  # Use anchor: All 63 BEA Regional tables
       line_code:
@@ -9834,6 +9846,10 @@ partitionedTables:
           # Reference directory containing regional_linecodes Iceberg table
           # Must point to the econ_reference schema output directory
           referenceDirectory: "${ECON_REFERENCE_CACHE_DIR:-${GOVDATA_PARQUET_DIR}/econ_reference}"
+          # The (type, year) partition is shared by every tablename and geography, so the
+          # combinations are expanded together: a run that rewrites a year partition dispatches
+          # all of that year's combinations, and lookbackPeriods applies.
+          partitionedExpansion: "false"
 
     columns:
       - name: geo_fips
