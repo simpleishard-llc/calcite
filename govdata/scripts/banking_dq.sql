@@ -483,8 +483,9 @@ FROM (
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/financials', allow_moved_paths := true)
 );
 
--- T9: net loans never exceed total loans, and deposits are never below domestic deposits
--- (both hold on every row of the 2010, 2015 and 2025 year-end API pulls).
+-- T9: deposits are never below domestic deposits (holds on every API record 1984-2009), and
+-- net loans never exceed total loans from report year 1988. The source itself reports a few
+-- 1984-1987 records with net loans above total loans.
 INSERT INTO dq_results
 SELECT 'banking', 'financials', 'loan_deposit_ordering',
   CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END,
@@ -492,7 +493,8 @@ SELECT 'banking', 'financials', 'loan_deposit_ordering',
 FROM (
   SELECT COUNT(*) AS n
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/financials', allow_moved_paths := true)
-  WHERE net_loans_and_leases_thousands > total_loans_and_leases_thousands
+  WHERE (net_loans_and_leases_thousands > total_loans_and_leases_thousands
+         AND repdte >= DATE '1988-01-01')
      OR domestic_deposits_thousands > total_deposits_thousands
 );
 
