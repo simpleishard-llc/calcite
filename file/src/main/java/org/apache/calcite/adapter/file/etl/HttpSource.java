@@ -1479,15 +1479,6 @@ public class HttpSource implements DataSource {
       fullUrl = buildUrlWithParams(baseUrl, params);
     }
 
-    // Circuit breaker: if this origin has returned >= threshold consecutive 503s, treat it as down
-    // and fast-skip (no request, no retries) until a success resets it. EtlPipeline catches
-    // CircuitOpenSkipException and skips the batch; a replace-partitions commit is then blocked.
-    java.util.concurrent.atomic.AtomicInteger open = CONSECUTIVE_503.get(baseUri(fullUrl));
-    if (open != null && open.get() >= CIRCUIT_503_THRESHOLD) {
-      throw new CircuitOpenSkipException("Circuit open — origin returned >= " + CIRCUIT_503_THRESHOLD
-          + " consecutive 503s, fast-skipping: " + baseUri(fullUrl));
-    }
-
     String quotaMessage = QUOTA_EXHAUSTED.get(originOf(fullUrl));
     if (quotaMessage != null) {
       throw new QuotaExhaustedException(quotaMessage);
@@ -1495,50 +1486,73 @@ public class HttpSource implements DataSource {
 
     HttpSourceConfig.RateLimitConfig rateLimit = config.getRateLimit();
     int retries = 0;
-    IOException lastException = null;
 
-    while (retries <= rateLimit.getMaxRetries()) {
+    OriginCircuitBreaker breaker = breakerFor(baseUri(fullUrl));
+    while (true) {
+      // Blocks while the circuit is open; throws CircuitOpenSkipException once the origin is
+      // treated as down, which EtlPipeline records as a skipped batch that blocks a
+      // replace-partitions commit.
+      breaker.awaitPermit();
       try {
         String response = doRequest(fullUrl, variables, rawCachePath, bodyOverride);
         return response;
       } catch (IOException e) {
-        lastException = e;
-
         // Check if we should retry
         if (shouldRetry(e, rateLimit)) {
+          boolean is503 = isServiceUnavailable(e);
+          // A 503 on an open circuit is paced and bounded by the breaker, not the retry budget.
+          if (is503 && breaker.isOpen()) {
+            continue;
+          }
+          int budget = retryBudget(is503, rateLimit.getMaxRetries());
           retries++;
-          if (retries <= rateLimit.getMaxRetries()) {
-            long hintMs = e instanceof RetryableHttpException
-                ? ((RetryableHttpException) e).retryAfterMs : -1L;
-            long backoff = retryWaitMs(hintMs, rateLimit.getRetryBackoffMs(), retries);
-            LOGGER.warn("Request failed, retrying in {}ms (attempt {}/{}): {}",
-                backoff, retries, rateLimit.getMaxRetries(), SecretRedaction.redact(e.getMessage()));
-            try {
-              Thread.sleep(backoff);
-            } catch (InterruptedException ie) {
-              Thread.currentThread().interrupt();
-              throw new IOException("Interrupted during retry backoff", ie);
-            }
+          if (retries > budget) {
+            throw e;
+          }
+          long hintMs = e instanceof RetryableHttpException
+              ? ((RetryableHttpException) e).retryAfterMs : -1L;
+          long backoff = retryWaitMs(hintMs, rateLimit.getRetryBackoffMs(), retries);
+          LOGGER.warn("Request failed, retrying in {}ms (attempt {}/{}): {}",
+              backoff, retries, budget, SecretRedaction.redact(e.getMessage()));
+          try {
+            Thread.sleep(backoff);
+          } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Interrupted during retry backoff", ie);
           }
         } else {
           throw e;
         }
       }
     }
-
-    throw lastException != null ? lastException : new IOException("Request failed after retries");
   }
 
   // ── 503 circuit breaker + Retry-After ──────────────────────────────────────────────────────
-  /** Consecutive HTTP-503 responses per base URI (scheme+host+path, no query). When a base URI
-   *  reaches {@link #CIRCUIT_503_THRESHOLD} its origin is treated as down: further requests to it
-   *  fast-skip (the batch is skipped) instead of retrying, until any 2xx resets the count. A 503
-   *  means the request never reached the origin's app layer, so retrying it endlessly only wastes
-   *  the worker — once it's clearly persistent we stop calling that URI. */
-  private static final java.util.concurrent.ConcurrentMap<String, java.util.concurrent.atomic.AtomicInteger>
-      CONSECUTIVE_503 =
-          new java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.atomic.AtomicInteger>();
-  private static final int CIRCUIT_503_THRESHOLD = 5;
+  /** One breaker per base URI (scheme+host+path, no query), shared by every source in the
+   *  process, so all requests to an endpoint pace themselves together while it returns 503. */
+  private static final java.util.concurrent.ConcurrentMap<String, OriginCircuitBreaker>
+      CIRCUIT_BREAKERS =
+          new java.util.concurrent.ConcurrentHashMap<String, OriginCircuitBreaker>();
+
+  private static OriginCircuitBreaker breakerFor(String baseUri) {
+    return CIRCUIT_BREAKERS.computeIfAbsent(baseUri, OriginCircuitBreaker::new);
+  }
+
+  private static boolean isServiceUnavailable(IOException e) {
+    return e instanceof RetryableHttpException && ((RetryableHttpException) e).status == 503;
+  }
+
+  /**
+   * The number of retries one request may spend on an error. When retries are enabled a 503 gets
+   * at least {@link OriginCircuitBreaker#THRESHOLD} of them, so a persistent 503 opens the circuit
+   * before the request gives up.
+   */
+  static int retryBudget(boolean is503, int maxRetries) {
+    if (is503 && maxRetries > 0) {
+      return Math.max(maxRetries, OriginCircuitBreaker.THRESHOLD);
+    }
+    return maxRetries;
+  }
 
   /** Origins (scheme://host) whose API said the token's per-day request limit is spent, with the
    *  server's message. Kept for the life of the process: a daily quota does not reset mid-run. */
@@ -1568,9 +1582,11 @@ public class HttpSource implements DataSource {
       java.util.regex.Pattern.compile("^HTTP (\\d{3})\\b");
 
   private static final class RetryableHttpException extends IOException {
+    private final int status;
     private final long retryAfterMs;
-    RetryableHttpException(String message, long retryAfterMs) {
+    RetryableHttpException(int status, String message, long retryAfterMs) {
       super(message);
+      this.status = status;
       this.retryAfterMs = retryAfterMs;
     }
   }
@@ -1711,11 +1727,8 @@ public class HttpSource implements DataSource {
       LOGGER.debug("HTTP {} {} -> {}", config.getMethod(), SecretRedaction.redact(urlString), responseCode);
 
       if (responseCode >= 200 && responseCode < 300) {
-        // Success — clear the circuit-breaker 503 count for this origin.
-        java.util.concurrent.atomic.AtomicInteger ok = CONSECUTIVE_503.get(baseUri(urlString));
-        if (ok != null) {
-          ok.set(0);
-        }
+        // Success — close the circuit for this origin.
+        breakerFor(baseUri(urlString)).onSuccess();
         // Check if we need to extract from ZIP
         String extractPattern = config.getExtractPattern();
         if (extractPattern != null && !extractPattern.isEmpty()) {
@@ -1780,8 +1793,8 @@ public class HttpSource implements DataSource {
           LOGGER.debug("HTTP {} from {} — skipping batch (skipOn match)", responseCode, SecretRedaction.redact(urlString));
           throw new SkippedBatchException("HTTP " + responseCode + " (skipped): " + SecretRedaction.redact(urlString));
         }
-        // 503/429: capture any Retry-After so the retry honors it. Count consecutive 503s per base
-        // URI so a persistently-down origin trips the circuit breaker (subsequent calls fast-skip).
+        // 503/429: capture any Retry-After so the retry honors it. 503s also feed the per-base-URI
+        // circuit breaker.
         if (responseCode == 429 && DAILY_QUOTA.matcher(errorBody).find()) {
           String message = "daily request quota exhausted for " + originOf(urlString)
               + " (status 429): " + errorBody.trim();
@@ -1794,16 +1807,10 @@ public class HttpSource implements DataSource {
         if (responseCode == 503 || responseCode == 429) {
           long retryAfterMs = parseRetryAfter(conn);
           if (responseCode == 503) {
-            int n = CONSECUTIVE_503
-                .computeIfAbsent(baseUri(urlString),
-                    k -> new java.util.concurrent.atomic.AtomicInteger())
-                .incrementAndGet();
-            if (n == CIRCUIT_503_THRESHOLD) {
-              LOGGER.warn("Circuit OPEN: {} consecutive 503s for {} — origin down, "
-                  + "fast-skipping further calls until a success", n, baseUri(urlString));
-            }
+            breakerFor(baseUri(urlString)).on503(retryAfterMs);
           }
-          throw new RetryableHttpException("HTTP " + responseCode + ": " + errorBody, retryAfterMs);
+          throw new RetryableHttpException(responseCode,
+              "HTTP " + responseCode + ": " + errorBody, retryAfterMs);
         }
         rememberIf404(urlString, responseCode);
         throw new IOException("HTTP " + responseCode + ": " + errorBody);
