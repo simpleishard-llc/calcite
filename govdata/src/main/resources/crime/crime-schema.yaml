@@ -188,10 +188,62 @@ dimension_values:
     - 'motor-vehicle-theft'
     - 'arson'
 
-  # Arrest offense categories - numeric codes from /LATEST/lookup/offenses?type=arrest
-  # Use 'all' for all offenses combined
+  # cde_arrests asks for 'all' offenses combined; that response already counts each offense
   arrest_offenses: &arrest_offenses
     - 'all'
+
+  # One request per arrest offense code, for the per-offense demographic table: every code of
+  # /LATEST/lookup/offenses?type=arrest plus 320 (Suspicion), which the arrest endpoint serves
+  # but the lookup omits. Names live in crime/arrest_offense_codes.json.
+  arrest_offense_codes: &arrest_offense_codes
+    - '11'
+    - '12'
+    - '20'
+    - '23'
+    - '30'
+    - '50'
+    - '55'
+    - '60'
+    - '70'
+    - '90'
+    - '101'
+    - '102'
+    - '110'
+    - '140'
+    - '141'
+    - '142'
+    - '143'
+    - '150'
+    - '151'
+    - '152'
+    - '153'
+    - '154'
+    - '155'
+    - '156'
+    - '157'
+    - '158'
+    - '159'
+    - '160'
+    - '170'
+    - '171'
+    - '172'
+    - '173'
+    - '180'
+    - '190'
+    - '200'
+    - '210'
+    - '220'
+    - '230'
+    - '240'
+    - '250'
+    - '260'
+    - '270'
+    - '280'
+    - '290'
+    - '300'
+    - '310'
+    - '320'
+    - '330'
 
   # Year range for FBI CDE data. Start floor 2010; the factory-set GOVDATA_START_YEAR
   # system property overrides it for all schemas.
@@ -1591,12 +1643,19 @@ partitionedTables:
       checkedAt: "2026-11-30T21:08:23Z"
     partitions: *standard_partitions
     comment: >
-      FBI CDE arrest data by state, aggregated to annual (Jan-Dec) totals for all
-      offenses combined — the offense dimension is fixed to 'all', so individual
-      offense categories (e.g., drug abuse, DUI, violent crime) are not broken out.
-      Counts are broken down by age group, sex, race, and ethnicity via the
-      section/category/label columns. One row per state + year + section + category
-      + label.
+      FBI CDE arrest counts by state and year, including a breakdown by offense:
+      vagrancy, drug possession and drug sale/manufacturing (marijuana, opium or cocaine,
+      synthetic narcotics, other drugs), driving under the influence, larceny, assault,
+      disorderly conduct and the rest of the UCR arrest offense list. The offense is the
+      label value. Filter exactly one section: 'Offense Breakdown' (most detailed, e.g.
+      label = 'Drug Possession - Marijuana' or 'Vagrancy'), 'Offense Name' (offense level,
+      e.g. 'Drug Possession'; there 'Drug Abuse Violations' holds only arrests with no
+      possession/sale detail) or 'Offense Category' (grouped, e.g. 'Drug/Narcotic
+      Offenses'). Those three sections each re-count the same arrests, so adding sections
+      together double counts. Sections 'Arrestee Sex', 'Arrestee Race', 'Male Arrests By
+      Age' and 'Female Arrests By Age' are all-offense demographics; for race, sex or age
+      WITHIN an offense use cde_arrests_by_offense. Section 'cde_properties' is source
+      metadata with no count. One row per state + year + section + label.
 
     dimensions:
       type:
@@ -1645,6 +1704,98 @@ partitionedTables:
       iceberg:
         warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
         tableName: cde_arrests
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  # ---------------------------------------------------------------------------
+  # CDE ARRESTS BY OFFENSE - race, sex and age of arrestees within each offense
+  # ---------------------------------------------------------------------------
+  - name: cde_arrests_by_offense
+    pattern: "type=arrest_offense/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      FBI CDE arrests by offense with arrestee demographics, by state and calendar year:
+      race, sex, and age by sex of people arrested for vagrancy, marijuana possession,
+      marijuana sale/manufacturing, other drug possession and sale, driving under the
+      influence, larceny, assault, disorderly conduct and every other UCR arrest offense
+      code. Answers questions such as the Black share of marijuana possession arrests.
+      Filter exactly one section ('Arrestee Race', 'Arrestee Sex', 'Male Arrests By Age'
+      or 'Female Arrests By Age'): each re-counts the same arrests. All drug arrests are
+      offense_group = 'Drug Abuse Crimes'; all marijuana arrests are offense IN ('Drug
+      Possession - Marijuana', 'Drug Sale/Manufacturing - Marijuana'). Counts cover only
+      agencies that reported arrests for the period, and the current year is partial.
+      Race and sex totals of one offense can differ by a few arrests. National figures
+      are the sum over states. One row per state + year + offense + section + label.
+
+    dimensions:
+      type:
+        - arrest_offense
+      year: *crime_year_range
+      # Daily runs pass the current month, so the current year is re-fetched monthly.
+      month: ["${GOVDATA_CURRENT_MONTH:12}"]
+      state_abbr: *all_state_abbrs
+      offense_code: *arrest_offense_codes
+
+    columns:
+      - <<: *state_abbr_column
+      - <<: *year_column
+      - name: offense_code
+        type: string
+        nullable: false
+        comment: FBI CDE arrest offense code (e.g., '158' = Drug Possession - Marijuana, '300' = Vagrancy)
+      - name: offense
+        type: string
+        nullable: false
+        comment: Offense name, equal to the 'Offense Breakdown' label in cde_arrests
+      - name: offense_group
+        type: string
+        nullable: false
+        comment: FBI offense group (e.g., 'Drug Abuse Crimes', 'Society Crimes', 'Property Crimes')
+      - name: section
+        type: string
+        nullable: false
+        comment: Demographic breakdown (Arrestee Race, Arrestee Sex, Male Arrests By Age, Female Arrests By Age)
+      - name: label
+        type: string
+        nullable: false
+        comment: Value within the section (e.g., 'Black or African American', 'Female', '18')
+      - name: count
+        type: long
+        nullable: false
+        comment: Arrest count
+
+    source:
+      type: http
+      url: "https://cde.ucr.cjis.gov/LATEST/arrest/state/{state_abbr}/{offense_code}?from=01-{year}&to={month}-{year}&type=totals"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 10.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.CdeArrestOffenseTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=arrest_offense/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: cde_arrests_by_offense
         runMaintenance: true
         snapshotRetentionDays: 7
         catalogType: hadoop
@@ -2993,6 +3144,14 @@ constraints:
 
   cde_arrests:
     primaryKey: [state_abbr, year, section, category, label]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: geo
+        targetTable: state_ref
+        targetColumns: [state_abbr]
+
+  cde_arrests_by_offense:
+    primaryKey: [state_abbr, year, offense_code, section, label]
     foreignKeys:
       - columns: [state_abbr]
         targetSchema: geo

@@ -564,6 +564,78 @@ SELECT 'crime', 'cde_arrests', 'T8_worker_coverage',
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_arrests', allow_moved_paths := true);
 
 -- ============================================================================
+-- cde_arrests_by_offense (arrestee demographics per offense; partitioned by type/year)
+-- ============================================================================
+
+-- T1_existence
+INSERT INTO dq_results
+SELECT 'crime', 'cde_arrests_by_offense', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_arrests_by_offense', allow_moved_paths := true);
+
+-- T2_row_count
+INSERT INTO dq_results
+SELECT 'crime', 'cde_arrests_by_offense', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 100000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 100000, '51 states x 48 offenses x ~60 demographic labels per year'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_arrests_by_offense', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_arrests_by_offense', allow_moved_paths := true) LIMIT 3;
+
+-- T4_all_null_cols
+INSERT INTO dq_results
+SELECT 'crime', 'cde_arrests_by_offense', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_arrests_by_offense', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'year')
+) t;
+
+-- T5_all_same_value
+INSERT INTO dq_results
+SELECT 'crime', 'cde_arrests_by_offense', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_arrests_by_offense', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'year')
+) t;
+
+-- T6_pk_nulls
+INSERT INTO dq_results
+SELECT 'crime', 'cde_arrests_by_offense', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'NULL primary key, offense or count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_arrests_by_offense', allow_moved_paths := true)
+WHERE state_abbr IS NULL OR year IS NULL OR offense_code IS NULL OR offense IS NULL
+   OR section IS NULL OR label IS NULL OR "count" IS NULL;
+
+-- T7_expected_values
+INSERT INTO dq_results
+SELECT 'crime', 'cde_arrests_by_offense', 'T7_expected_values',
+  CASE WHEN COUNT(DISTINCT offense_code) = 48 AND COUNT(DISTINCT section) = 4 AND COUNT(DISTINCT state_abbr) = 51 AND MIN("count") >= 0 AND SUM(CASE WHEN offense_code IN ('158', '300') THEN "count" ELSE 0 END) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(DISTINCT offense_code), 48, '48 offense codes, 4 sections, 51 states, non-negative, marijuana and vagrancy arrests present'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_arrests_by_offense', allow_moved_paths := true);
+
+-- T8_pk_duplicates
+INSERT INTO dq_results
+SELECT 'crime', 'cde_arrests_by_offense', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (state_abbr, year, offense_code, section, label)'
+FROM (
+  SELECT state_abbr, year, offense_code, section, label
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_arrests_by_offense', allow_moved_paths := true)
+  GROUP BY ALL HAVING COUNT(*) > 1
+) d;
+
+-- ============================================================================
 -- cde_shr (Supplementary Homicide Reports; partitioned by type/year)
 -- ============================================================================
 
