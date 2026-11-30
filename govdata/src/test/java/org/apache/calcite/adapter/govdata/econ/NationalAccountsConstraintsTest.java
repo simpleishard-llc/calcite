@@ -33,7 +33,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The declared keys of {@code econ.national_accounts} match its grain and name real columns.
+ * The declared keys of {@code econ.national_accounts} match its grain and name real columns,
+ * and its numeric columns are declared with numeric types.
  */
 @Tag("unit")
 public class NationalAccountsConstraintsTest {
@@ -59,6 +60,27 @@ public class NationalAccountsConstraintsTest {
     assertEquals(Arrays.asList("table_name"), strings(foreignKey.get("targetColumns")));
     assertTrue(columnNames(econ, "national_accounts").contains("table_id"));
     assertTrue(columnNames(reference, "nipa_tables").contains("table_name"));
+  }
+
+  @Test public void numericColumnsDeclareNumericTypes() throws IOException {
+    Map<String, Object> econ = load("/econ/econ-schema.yaml");
+
+    assertEquals("integer", column(econ, "national_accounts", "line_number").get("type"));
+    assertEquals("double", column(econ, "national_accounts", "value").get("type"));
+  }
+
+  private static Map<?, ?> column(Map<String, Object> schema, String table, String name) {
+    for (Object candidate : (List<?>) schema.get("partitionedTables")) {
+      Map<?, ?> definition = (Map<?, ?>) candidate;
+      if (table.equals(definition.get("name"))) {
+        for (Object column : (List<?>) definition.get("columns")) {
+          if (name.equals(((Map<?, ?>) column).get("name"))) {
+            return (Map<?, ?>) column;
+          }
+        }
+      }
+    }
+    throw new AssertionError("column not declared: " + table + "." + name);
   }
 
   @SuppressWarnings("unchecked")
