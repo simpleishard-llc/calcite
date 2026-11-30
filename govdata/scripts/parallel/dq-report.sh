@@ -122,7 +122,7 @@ INSTALL iceberg; LOAD iceberg;
 
 CREATE OR REPLACE SECRET s3env (TYPE S3, PROVIDER credential_chain, CHAIN 'env', REGION '${S3_REGION}', ENDPOINT '${S3_ENDPOINT_HOST}', URL_STYLE 'path', USE_SSL ${S3_USE_SSL});
 SET memory_limit         = '${DUCKDB_MEMORY_LIMIT:-2GB}';
-SET temp_directory       = '/tmp/duckdb-dqreport';
+SET temp_directory       = '/tmp/duckdb-dqreport-$$';
 
 -- ── schema-level verdict ─────────────────────────────────────────────────────
 .print ''

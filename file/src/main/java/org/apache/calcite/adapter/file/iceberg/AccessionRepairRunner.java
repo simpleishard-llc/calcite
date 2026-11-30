@@ -10,6 +10,7 @@
  */
 package org.apache.calcite.adapter.file.iceberg;
 
+import org.apache.calcite.adapter.file.DuckDbSpill;
 import org.apache.hadoop.conf.Configuration;
 import org.apache.iceberg.DataFile;
 import org.apache.iceberg.Table;
@@ -258,7 +259,7 @@ public class AccessionRepairRunner {
   }
 
   private static Connection openDuckDb() throws Exception {
-    Connection conn = DriverManager.getConnection("jdbc:duckdb:");
+    Connection conn = DuckDbSpill.openInMemory();
     try (Statement stmt = conn.createStatement()) {
       stmt.execute("INSTALL httpfs");
       stmt.execute("LOAD httpfs");
