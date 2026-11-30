@@ -383,7 +383,17 @@ SELECT 'geo', 'rural_urban_continuum', 'pk_nulls',
        THEN 'ok' ELSE 'unexpected null in county_fips, state_fips, or rucc_code' END
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/rural_urban_continuum', allow_moved_paths := true);
 
--- ruca_codes: all columns are nullable — skip T6
+-- ruca_codes: every source row carries the tract, state, county, both RUCA codes,
+-- the primary description and population
+INSERT INTO dq_results
+SELECT 'geo', 'ruca_codes', 'pk_nulls', 'fail',
+  COUNT(*)::VARCHAR, '0',
+  'nulls found in tract_fips_20, state_fips_20, county_fips_20, primary_ruca, secondary_ruca, primary_ruca_description, or population'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/ruca_codes', allow_moved_paths := true)
+WHERE tract_fips_20 IS NULL OR state_fips_20 IS NULL OR county_fips_20 IS NULL
+   OR primary_ruca IS NULL OR secondary_ruca IS NULL
+   OR primary_ruca_description IS NULL OR population IS NULL
+HAVING COUNT(*) > 0;
 
 -- gazetteer_counties: county_fips, state_fips
 INSERT INTO dq_results
@@ -496,12 +506,12 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/rural_urban_continuum', allow_m
 WHERE rucc_code IS NOT NULL AND (rucc_code < 1 OR rucc_code > 9)
 HAVING COUNT(*) > 0;
 
--- ruca_codes: primary_ruca between 1 and 10 (where not null — all cols nullable)
+-- ruca_codes: primary_ruca between 1 and 10, or 99 (not coded)
 INSERT INTO dq_results
 SELECT 'geo', 'ruca_codes', 'expected_values', 'fail',
-  COUNT(*)::VARCHAR, '0', 'primary_ruca out of [1,10]'
+  COUNT(*)::VARCHAR, '0', 'primary_ruca outside [1,10] and not 99'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/ruca_codes', allow_moved_paths := true)
-WHERE primary_ruca IS NOT NULL AND (primary_ruca < 1 OR primary_ruca > 10)
+WHERE (primary_ruca < 1 OR primary_ruca > 10) AND primary_ruca <> 99
 HAVING COUNT(*) > 0;
 
 -- gazetteer_counties: county_fips should be 5 chars

@@ -2518,45 +2518,39 @@ partitionedTables:
     comment: >
       USDA Rural-Urban Commuting Area (RUCA) codes at census tract level (2020-vintage
       FIPS), more granular than the county-level geo.rural_urban_continuum (RUCC)
-      table. Carries a primary RUCA code (primary_ruca, 1-10), a secondary subdivision
-      code (secondary_ruca), a description, and tract population, one row per tract for
+      table. Carries a primary RUCA code (primary_ruca, 1-10, or 99 for a tract USDA
+      lists as not coded), a secondary subdivision code (secondary_ruca), a description
+      of the primary code, and tract population, one row per tract for
       the 2020 vintage (RUCA is updated roughly decennially; next release ~2030).
 
-    # Columns match USDA RUCA CSV file column names (snake_case with source mapping)
+    # Column names are the record keys UsdaDataProvider emits
     columns:
       - name: tract_fips_20
         type: string
-        source: TractFIPS20
         nullable: true
         comment: 11-digit census tract FIPS code (2020)
       - name: state_fips_20
         type: string
-        source: StateFIPS20
         nullable: true
         comment: 2-digit state FIPS code
       - name: county_fips_20
         type: string
-        source: CountyFIPS20
         nullable: true
         comment: 5-digit county FIPS code (state + county)
       - name: primary_ruca
         type: int
-        source: PrimaryRUCA
         nullable: true
-        comment: Primary RUCA code (1-10)
+        comment: Primary RUCA code (1-10; 99 = not coded)
       - name: secondary_ruca
         type: double
-        source: SecondaryRUCA
         nullable: true
-        comment: Secondary RUCA code for subdivision
+        comment: Secondary RUCA code for subdivision (99 = not coded)
       - name: primary_ruca_description
         type: string
-        source: PrimaryRUCADescription
         nullable: true
         comment: Description of the primary RUCA category
       - name: population
         type: int
-        source: Population
         nullable: true
         comment: Tract population from Census
 
