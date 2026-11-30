@@ -5225,9 +5225,8 @@ partitionedTables:
       NOT COMPLETE: only electronically filed PTRs are here. PTRs filed on paper (roughly a
       quarter of all House PTRs) are published as scanned images and have no rows, and some
       members file every PTR that way. A member with no rows, or a low count, may still have
-      traded; do not report absence of trades from this table. The Clerk's annual index
-      (disclosures-clerk.house.gov/public_disc/financial-pdfs/{year}FD.zip, FilingType P) lists
-      every PTR.
+      traded; do not report absence of trades from this table. member_ptr_filings lists every
+      House PTR, including those with no rows here, with a link to each filing's PDF.
 
     dimensions:
       type:
@@ -5338,6 +5337,106 @@ partitionedTables:
         catalogType: hadoop
         warehousePath: "${GOVDATA_PARQUET_DIR}/law"
         tableName: member_stock_transactions
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  # ---------------------------------------------------------------------------
+  # Same source and provider as member_stock_transactions: every "P" entry of the Clerk's index,
+  # whether or not its transactions could be read. Declared after that table so a run of both
+  # builds this one from the same pass over the PDFs.
+  - name: member_ptr_filings
+    pattern: "type=member_ptr_filings/year=*/*.parquet"
+    partitions: *scotus_year_partitions
+    dataset_type: delta
+    comment: >
+      Every STOCK Act Periodic Transaction Report (PTR) filed with the Clerk of the House, one
+      row per filing, from the Clerk's annual financial-disclosure index (FilingType P), 2015
+      onward: the filer, state and district, filing date, a link to the filing's PDF, and whether
+      the filing's trades are in member_stock_transactions. Use it to count how often a member
+      filed, and to find filings whose trades are not machine-readable. `has_transactions` is
+      true when the trades were read (`parse_status` parsed); join on filing_id for the rows.
+      false means member_stock_transactions has nothing for the filing: `parse_status`
+      image_only is a paper filing published as scanned page images (roughly a quarter of all
+      PTRs, and every PTR of some members), and no_transactions_read is a PDF with text in which
+      no trade row was found. Neither means the filing reports no trades. One filing is not one
+      trade: a PTR lists one to thousands. House only; Senate filings are in fd_filings.
+
+    dimensions:
+      type:
+        - member_ptr_filings
+      year: *member_stock_transactions_year_range
+
+    columns:
+      - <<: *partition_year
+      - name: chamber
+        type: string
+        nullable: false
+        comment: Always "house" — the Senate's eFD filings are in fd_filings
+      - name: filer_last_name
+        type: string
+        nullable: false
+        comment: Filer's last name, as the source index prints it
+      - name: filer_first_name
+        type: string
+        nullable: true
+        comment: Filer's first (and middle) name, as the source index prints it
+      - name: state
+        type: string
+        nullable: true
+        comment: Two-letter state/territory postal code the filer represents
+      - name: district
+        type: string
+        nullable: true
+        comment: House district number as the source prints it (e.g. "04"; "00" for an at-large seat)
+      - name: filing_id
+        type: string
+        nullable: false
+        comment: The Clerk's own document ID for this PTR; one row per filing_id, which joins to member_stock_transactions
+      - name: filing_date
+        type: string
+        nullable: false
+        comment: Date the PTR was filed (YYYY-MM-DD), from the source index
+      - name: parse_status
+        type: string
+        nullable: false
+        comment: "parsed (trades read into member_stock_transactions), image_only (scanned paper filing with no text layer) or no_transactions_read (the PDF has text but no trade row was found in it)"
+      - name: has_transactions
+        type: boolean
+        nullable: false
+        comment: True when the filing's trades are in member_stock_transactions (parse_status parsed)
+      - name: transaction_row_count
+        type: integer
+        nullable: false
+        comment: Number of member_stock_transactions rows read from this filing; 0 when none could be read, which is not a count of the trades the filing reports
+      - name: pdf_url
+        type: string
+        nullable: false
+        comment: disclosures-clerk.house.gov URL of the PTR PDF
+
+    source:
+      type: http
+      url: "https://disclosures-clerk.house.gov/public_disc/financial-pdfs/{year}FD.zip"
+      method: GET
+      response:
+        format: json
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.law.HouseStockTransactionsProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=member_ptr_filings/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/law"
+        tableName: member_ptr_filings
         batchPartitionColumns: [year]
         incrementalKeys: [year]
         overwritePartitions: true
@@ -7304,6 +7403,14 @@ constraints:
     # as free text, not a bioguide_id, and name-matching across schemas is not done at ingest —
     # see the table comment.
     primaryKey: [filing_id, row_seq]
+    foreignKeys:
+      - columns: [filing_id]
+        targetTable: member_ptr_filings
+        targetColumns: [filing_id]
+
+  member_ptr_filings:
+    # No foreign key to officials.members, for the reason given for member_stock_transactions.
+    primaryKey: [filing_id]
 
   # ── Senate eFD financial disclosures ──────────────────────────────────────────────────────
   # fd_filings has one row per filing, identified by the eFD report UUID. Each detail table

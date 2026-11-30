@@ -8,6 +8,7 @@
 --         bill_action_committees, bill_recorded_votes, bill_titles, bill_summaries,
 --         bill_cbo_cost_estimates, bill_committee_reports, bill_notes, scotus_reports_cases,
 --         scotus_slip_opinions, scotus_dockets, scotus_docket_entries, member_stock_transactions,
+--         member_ptr_filings,
 --         member_roll_call_votes,
 --         fd_filings, fd_assets, fd_income, fd_transactions, fd_liabilities, fd_gifts, fd_travel,
 --         fd_positions, fd_agreements, fd_compensation (Senate eFD financial disclosures)
@@ -4088,6 +4089,112 @@ SELECT 'law', 'usc_subsections', 'T7_oversized_units',
   pct, 5.0, 'Percent of units over 2000 characters (unbroken paragraphs and tables)'
 FROM (SELECT 100.0 * COUNT(*) FILTER (WHERE LENGTH(unit_text) > 2000) / COUNT(*) AS pct
       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/usc_subsections', allow_moved_paths := true));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: member_ptr_filings
+-- ─────────────────────────────────────────────────────────────
+-- One row per PTR in the Clerk's index, partitioned by year (450-830 filings a year).
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'law', 'member_ptr_filings', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/member_ptr_filings', allow_moved_paths := true));
+
+-- T2: row_count. The smallest full year observed in the index is 451 filings (2024).
+INSERT INTO dq_results
+SELECT 'law', 'member_ptr_filings', 'T2_row_count',
+  CASE WHEN n >= 400 THEN 'pass' ELSE 'fail' END,
+  n, 400, 'Expected at least 400 PTR filings in a full year'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/member_ptr_filings', allow_moved_paths := true));
+
+-- T3: sample
+SELECT year, filer_last_name, state, district, filing_id, filing_date, parse_status,
+       has_transactions, transaction_row_count
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/member_ptr_filings', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT 'law', 'member_ptr_filings', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/member_ptr_filings', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+      AND column_name NOT IN ('type', 'year', 'chamber')
+  )
+);
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT 'law', 'member_ptr_filings', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/member_ptr_filings', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND null_percentage < 100.0
+      AND column_name NOT IN ('type', 'year', 'chamber')
+  )
+);
+
+-- T6: pk_nulls (every NOT NULL column)
+INSERT INTO dq_results
+SELECT 'law', 'member_ptr_filings', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL in a required column'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/member_ptr_filings', allow_moved_paths := true)
+      WHERE chamber IS NULL OR filer_last_name IS NULL OR filing_id IS NULL OR filing_date IS NULL
+         OR parse_status IS NULL OR has_transactions IS NULL OR transaction_row_count IS NULL
+         OR pdf_url IS NULL);
+
+-- T6: primary key uniqueness (filing_id)
+INSERT INTO dq_results
+SELECT 'law', 'member_ptr_filings', 'T6_pk_unique',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate filing_id keys'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT filing_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/member_ptr_filings', allow_moved_paths := true) GROUP BY 1 HAVING COUNT(*) > 1));
+
+-- T7: parse_status vocabulary, and has_transactions / transaction_row_count agree with it
+INSERT INTO dq_results
+SELECT 'law', 'member_ptr_filings', 'T7_parse_status_consistent',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows with an unknown parse_status, or flag/count disagreeing with it'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/member_ptr_filings', allow_moved_paths := true)
+      WHERE parse_status NOT IN ('parsed', 'image_only', 'no_transactions_read')
+         OR has_transactions <> (parse_status = 'parsed')
+         OR has_transactions <> (transaction_row_count > 0));
+
+-- T7: each filing's row count equals its rows in member_stock_transactions, over the years
+-- member_ptr_filings holds in this bucket
+INSERT INTO dq_results
+SELECT 'law', 'member_ptr_filings', 'T7_matches_transactions',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Filings whose transaction_row_count differs from member_stock_transactions'
+FROM (SELECT COUNT(*) AS n
+      FROM (SELECT filing_id, transaction_row_count AS expected FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/member_ptr_filings', allow_moved_paths := true)) f
+      FULL OUTER JOIN (SELECT filing_id, COUNT(*) AS actual
+                       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/member_stock_transactions', allow_moved_paths := true)
+                       WHERE year IN (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/member_ptr_filings', allow_moved_paths := true))
+                       GROUP BY 1) t ON f.filing_id = t.filing_id
+      WHERE COALESCE(f.expected, -1) <> COALESCE(t.actual, 0));
+
+-- T7: share of filings with text in which no transaction row was found (parser misses)
+INSERT INTO dq_results
+SELECT 'law', 'member_ptr_filings', 'T7_unread_text_filings',
+  CASE WHEN n * 100 <= total THEN 'pass' ELSE 'warn' END,
+  n, total / 100, 'More than 1% of filings have text but no transaction row read'
+FROM (SELECT COUNT(*) FILTER (WHERE parse_status = 'no_transactions_read') AS n,
+        COUNT(*) AS total FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/member_ptr_filings', allow_moved_paths := true));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: member_stock_transactions
