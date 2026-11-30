@@ -2113,10 +2113,29 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The federal Consolidated Screening List in AskAmerica's warehouse lists three Megaspeed entities, in Singapore, Malaysia and Thailand, on the Commerce Department's Entity List. A joint Commerce and Justice statement, as reported by The Hill, confirms a criminal investigation and a June 2025 on-site check with no charges, but makes no finding of diversion or that the company existed only on paper; Sen. Cotton's letter describes near-empty offices and also a Malaysian data center holding chips.",
+      "evidence": [
+        {
+          "label": "econ.export_control_restricted_parties (Megaspeed entries on the Entity List)",
+          "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+          "askamerica": true,
+          "sql": "SELECT source_list, name, country FROM econ.export_control_restricted_parties WHERE name ILIKE '%megaspeed%' OR alt_names ILIKE '%megaspeed%' OR name ILIKE '%7road%' FETCH FIRST 10 ROWS ONLY"
+        },
+        {
+          "label": "The Hill: U.S. investigates Megaspeed and Nvidia chips",
+          "url": "https://thehill.com/policy/technology/6224649-us-investigates-megaspeed-nvidia-chips/amp/"
+        },
+        {
+          "label": "Sen. Tom Cotton letter to Commerce Secretary Lutnick, Oct. 13, 2025",
+          "url": "https://www.cotton.senate.gov/imo/media/doc/101325lutnickletter.pdf"
+        },
+        {
+          "label": "Tom's Hardware: Nvidia's biggest Southeast Asia customer and export controls",
+          "url": "https://www.tomshardware.com/pc-components/gpus/nvidias-biggest-sea-customer-exposes-the-limits-of-us-ai-export-controls"
+        }
+      ],
+      "check_run": "q220/askamerica/2026-11-30",
       "test": "True if U.S. official records (Commerce Department, Justice Department, court filings) show advanced AI chips were diverted through Megaspeed and that Megaspeed existed on paper only. False if such records show Megaspeed had real operations and no diversion. Cannot be determined if no official record speaks to it."
     },
     {
@@ -2145,10 +2164,19 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "No official record read identifies Megaspeed's chief executive as a Chinese intelligence asset; the intelligence assessment of former chief executive Alice Huang is known from news reports, and the memo McCaul cites was not read. The joint Commerce and Justice statement, as reported by The Hill, names James Tan as the current chief executive and says nothing on espionage.",
+      "evidence": [
+        {
+          "label": "The Hill: U.S. investigates Megaspeed and Nvidia chips",
+          "url": "https://thehill.com/policy/technology/6224649-us-investigates-megaspeed-nvidia-chips/amp/"
+        },
+        {
+          "label": "Sen. Tom Cotton letter to Commerce Secretary Lutnick, Oct. 13, 2025",
+          "url": "https://www.cotton.senate.gov/imo/media/doc/101325lutnickletter.pdf"
+        }
+      ],
+      "check_run": "q220/askamerica/2026-11-30",
       "test": "True if an official U.S. record identifies Megaspeed's chief executive as an asset of Chinese intelligence. False if an official record says otherwise. Cannot be determined if no official record speaks to it."
     },
     {
@@ -2177,10 +2205,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "No official record of Nvidia sales to Megaspeed by year was found; AskAmerica's warehouse has no customer-level Nvidia sales. Reports of about $12 billion in orders and $4.8 billion in purchases since June 2024 were seen only in search summaries and not read directly, so the figures can be neither confirmed nor ruled out.",
+      "evidence": [
+        {
+          "label": "ABC This Week transcript, Nov. 29",
+          "url": "https://abcnews.com/Politics/week-transcript-11-29-26-rep-michael-mccaul/story?id=138503638"
+        }
+      ],
+      "check_run": "q220/askamerica/2026-11-30",
       "test": "True if records show Nvidia chip sales to Megaspeed of about $12 billion in 2024 and $7 billion in 2025. False if records show materially different amounts. Cannot be determined if no record of the amounts is available."
     },
     {
@@ -2209,10 +2242,19 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The New York Times, citing people briefed on the matter, reported that Rubio oversaw the drafting of a classified memo in the spring concluding that Alice Huang had been recruited by China's Ministry of State Security. The memo's text is not public and no primary record of it was found, so its wording cannot be confirmed or ruled out.",
+      "evidence": [
+        {
+          "label": "The New York Times, Nov. 8, via DNYUZ: Rubio warned officials about the Nvidia chief's entanglement",
+          "url": "https://dnyuz.com/2026/11/08/rubio-warned-officials-about-nvidia-chiefs-entanglement-with-chinese-spy/"
+        },
+        {
+          "label": "ABC This Week transcript, Nov. 29",
+          "url": "https://abcnews.com/Politics/week-transcript-11-29-26-rep-michael-mccaul/story?id=138503638"
+        }
+      ],
+      "check_run": "q221/askamerica/2026-11-30",
       "test": "True if a memo from the national security adviser's office under Marco Rubio states that Alice Huang operated as an intelligence asset for the Chinese Communist Party. False if no such memo exists or the memo says otherwise. Cannot be determined if the memo's existence or text is known only from unconfirmed reporting."
     },
     {
@@ -2275,10 +2317,19 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "Figures in reporting put Megaspeed's Nvidia purchases at about $4.8 billion since June 2024 and its orders at about $12 billion, below tens of billions, but none was read in a primary record. No official record read describes Megaspeed as a sham controlled by an intelligence asset; the Commerce and Justice investigation is open with no charges.",
+      "evidence": [
+        {
+          "label": "The Hill: U.S. investigates Megaspeed and Nvidia chips",
+          "url": "https://thehill.com/policy/technology/6224649-us-investigates-megaspeed-nvidia-chips/amp/"
+        },
+        {
+          "label": "Sen. Maria Cantwell letter to Commerce Secretary Lutnick, Nov. 15, 2026",
+          "url": "https://www.commerce.senate.gov/wp-content/uploads/2026/11/Cantwell-AI-Export-Control-Letter-to-Lutnick.pdf"
+        }
+      ],
+      "check_run": "q220/askamerica/2026-11-30",
       "test": "True if records show tens of billions of dollars of Nvidia's advanced AI chips were sold to Megaspeed and that it was a sham company controlled by a Chinese intelligence asset. False if records show sales far smaller or a company with real operations not so controlled. Cannot be determined if no record speaks to it."
     },
     {
