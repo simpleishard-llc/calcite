@@ -37,6 +37,7 @@ import java.io.OutputStreamWriter;
 import java.io.Reader;
 import java.io.StringReader;
 import java.io.UncheckedIOException;
+import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -1557,6 +1558,13 @@ public class HttpSource implements DataSource {
     }
   }
 
+  /** A successful status with no body where a JSON document was expected. Retryable. */
+  static final class EmptyResponseException extends IOException {
+    EmptyResponseException(String message) {
+      super(message);
+    }
+  }
+
   /**
    * The wait before retry number {@code attempt} (1-based). A positive server Retry-After hint is
    * honoured; an absent (negative) or zero hint is not a wait, so the configured exponential
@@ -1732,8 +1740,19 @@ public class HttpSource implements DataSource {
           return cacheResponse(responseStream, rawCachePath);
         }
 
+        // 204 is the source saying there is nothing for this request: no records, nothing to cache
+        if (responseCode == HttpURLConnection.HTTP_NO_CONTENT) {
+          return "";
+        }
+
         // Read response into memory first to check for API-level errors before caching
         String responseBody = readResponse(responseStream);
+        if (responseBody.trim().isEmpty()) {
+          // An empty body is not a JSON answer, so the request failed. The message carries no
+          // "HTTP nnn" text: that marks an API answer, which errorHandling may skip.
+          throw new EmptyResponseException("Empty response body (status " + responseCode
+              + ", not cached): " + SecretRedaction.redact(urlString));
+        }
         String apiError = checkForApiError(responseBody, respConfig);
         if (apiError != null) {
           throw new IOException("API error (not cached): " + apiError);
@@ -3568,6 +3587,9 @@ public class HttpSource implements DataSource {
     if (e instanceof QuotaExhaustedException) {
       return false;
     }
+    if (e instanceof EmptyResponseException) {
+      return true;
+    }
     // Socket-level timeouts (SocketTimeoutException) are always retryable — the server
     // may be temporarily slow or the connection was idle-closed between pages.
     if (e instanceof java.net.SocketTimeoutException) {
@@ -4079,6 +4101,12 @@ public class HttpSource implements DataSource {
       // Immutable data - if cache exists, it's valid
       // Staleness is determined by IncrementalTracker, not by TTL
       boolean exists = storageProvider != null && storageProvider.exists(cachePath);
+      if (exists && config.getResponse().getFormat() == HttpSourceConfig.ResponseFormat.JSON
+          && storageProvider.getMetadata(cachePath).getSize() == 0) {
+        // A zero-byte object holds no JSON document, so there is nothing to replay
+        LOGGER.info("Raw cache entry is empty, refetching: {}", cachePath);
+        return false;
+      }
       if (exists) {
         LOGGER.debug("Raw cache hit: {}", cachePath);
         return true;

@@ -712,6 +712,46 @@ FROM (
 WHERE n = 4 AND ABS(annual - quarters) > 4
 HAVING COUNT(*) > 0;
 
+-- ita_data: each indicator has every period of every loaded year; the latest year of a
+-- frequency is complete when its indicators agree on the number of published periods
+INSERT INTO dq_results
+WITH ita AS (
+  SELECT frequency, indicator, CAST(year AS INTEGER) AS yr, time_period
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ita_data', allow_moved_paths := true)
+),
+spans AS (
+  SELECT frequency, MIN(yr) AS first_year, MAX(yr) AS last_year FROM ita GROUP BY frequency
+),
+grid AS (
+  SELECT s.frequency, i.indicator, y.yr, s.last_year
+  FROM spans s
+  CROSS JOIN (SELECT DISTINCT indicator FROM ita) i
+  CROSS JOIN (SELECT DISTINCT yr FROM ita) y
+  WHERE y.yr BETWEEN s.first_year AND s.last_year
+),
+loaded AS (
+  SELECT frequency, indicator, yr, COUNT(DISTINCT time_period) AS periods
+  FROM ita GROUP BY ALL
+),
+published AS (
+  SELECT frequency, yr, MAX(periods) AS periods FROM loaded GROUP BY ALL
+),
+short AS (
+  SELECT g.frequency, g.indicator, g.yr
+  FROM grid g
+  LEFT JOIN loaded l USING (frequency, indicator, yr)
+  LEFT JOIN published p USING (frequency, yr)
+  WHERE COALESCE(l.periods, 0) < CASE
+    WHEN g.yr = g.last_year THEN p.periods
+    WHEN g.frequency = 'A' THEN 1
+    ELSE 4 END
+)
+SELECT 'econ', 'ita_data', 'periods_complete', 'fail',
+  CAST(COUNT(*) AS VARCHAR), '0',
+  'missing periods, e.g. ' || MIN(frequency || ' ' || indicator || ' ' || CAST(yr AS VARCHAR))
+FROM short
+HAVING COUNT(*) > 0;
+
 -- gdp_statistics
 INSERT INTO dq_results
 SELECT 'econ', 'gdp_statistics', 'all_null_cols', 'fail',
