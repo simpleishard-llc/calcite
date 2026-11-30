@@ -31,7 +31,7 @@ G
   echo x > govdata/src/main/java/A.java
   git add -A; git commit -qm base; git remote add origin "$tmp/origin.git"; git push -q origin main
   git tag engine-v0.1.0; git push -q origin --tags
-  : > "$tmp/gh.log"; rm -f "$tmp/rerun-fail" "$tmp/log-fail" "$tmp/net-fail" "$tmp/dns-fail" "$tmp/hard-fail"
+  : > "$tmp/gh.log"; rm -f "$tmp/rerun-fail" "$tmp/log-fail" "$tmp/net-fail" "$tmp/dns-fail" "$tmp/hard-fail" "$tmp/rate-fail" "$tmp/core-limit"
   echo "$SETUP_LOG" > "$tmp/failed.log"
   # run list pops the first queued file while more than one remains, then keeps returning the last
   cat > "$tmp/bin/gh" <<G
@@ -41,9 +41,11 @@ case "\${1:-} \${2:-}" in
   "run list")
     if [ -s "$tmp/net-fail" ]; then c=\$(cat "$tmp/net-fail"); echo \$((c-1)) > "$tmp/net-fail"; [ "\$c" -gt 0 ] && { echo "Get \"https://api.github.com/x\": dial tcp 140.82.114.5:443: connect: network is unreachable" >&2; exit 1; }; fi
     if [ -s "$tmp/dns-fail" ]; then c=\$(cat "$tmp/dns-fail"); echo \$((c-1)) > "$tmp/dns-fail"; [ "\$c" -gt 0 ] && { printf '%s\\n' "error connecting to api.github.com" "check your internet connection or https://githubstatus.com" >&2; exit 1; }; fi
+    if [ -s "$tmp/rate-fail" ]; then c=\$(cat "$tmp/rate-fail"); echo \$((c-1)) > "$tmp/rate-fail"; [ "\$c" -gt 0 ] && { cat "$tmp/rate-msg" >&2; exit 1; }; fi
     [ -e "$tmp/hard-fail" ] && { echo "HTTP 401: Bad credentials" >&2; exit 1; }
     f=\$(ls "$tmp/q" | head -1); n=\$(ls "$tmp/q" | wc -l)
     cat "$tmp/q/\$f"; [ "\$n" -gt 1 ] && rm "$tmp/q/\$f"; exit 0 ;;
+  "api rate_limit") [ -e "$tmp/core-limit" ] || { echo "HTTP 502" >&2; exit 1; }; read -r rem in_secs < "$tmp/core-limit"; echo "\$rem \$(( \$(date +%s) + in_secs ))" ;;
   "run view") [ -e "$tmp/log-fail" ] && { echo "HTTP 500" >&2; exit 1; }; cat "$tmp/failed.log" ;;
   "run rerun") [ -e "$tmp/rerun-fail" ] && { echo "HTTP 403" >&2; exit 1; }; exit 0 ;;
 esac
@@ -114,5 +116,28 @@ setup; touch "$tmp/hard-fail"; queue "$GREEN"; run --build-only
 setup; echo 2 > "$tmp/dns-fail"; queue "$GREEN"; run --build-only
 [ "$(cat "$tmp/rc")" -eq 0 ] && staged && [ "$(grep -c 'transport error reading CI' "$tmp/out.log")" -eq 2 ] \
   && ok "gh connection error retried, then green" || bad "gh connection error: rc=$(cat "$tmp/rc") $(tail -5 "$tmp/out.log")"
+
+PRIMARY="HTTP 403: API rate limit exceeded for user ID 1. (https://api.github.com/repos/o/r/actions/workflows/main.yml)"
+SECONDARY="HTTP 403: You have exceeded a secondary rate limit. (https://api.github.com/repos/o/r/actions/runs)"
+
+# 13. exhausted core limit resetting inside the budget: one wait to the reset time, then green
+setup; echo "$PRIMARY" > "$tmp/rate-msg"; echo 1 > "$tmp/rate-fail"; echo "0 4" > "$tmp/core-limit"; queue "$GREEN"; run --build-only
+[ "$(cat "$tmp/rc")" -eq 0 ] && staged && [ "$(grep -c 'rate limit reading CI' "$tmp/out.log")" -eq 1 ] && grep -qE 'retrying in [2-5]s' "$tmp/out.log" \
+  && ok "rate limit: waited to reset, then green" || bad "rate limit reset: rc=$(cat "$tmp/rc") $(tail -5 "$tmp/out.log")"
+
+# 14. reset beyond the wait budget: refuses at once, saying so
+setup; echo "$PRIMARY" > "$tmp/rate-msg"; echo 1000 > "$tmp/rate-fail"; echo "0 3600" > "$tmp/core-limit"; queue "$GREEN"; run --build-only
+[ "$(cat "$tmp/rc")" -eq 3 ] && ! staged && ! grep -q "rate limit reading CI" "$tmp/out.log" && grep -q "is beyond the wait budget" "$tmp/out.log" \
+  && ok "rate limit beyond budget: refused" || bad "rate limit beyond budget: rc=$(cat "$tmp/rc") $(tail -5 "$tmp/out.log")"
+
+# 15. secondary limit (quota left): retried on the poll interval, then green
+setup; echo "$SECONDARY" > "$tmp/rate-msg"; echo 2 > "$tmp/rate-fail"; echo "4000 3600" > "$tmp/core-limit"; queue "$GREEN"; run --build-only
+[ "$(cat "$tmp/rc")" -eq 0 ] && staged && [ "$(grep -c 'rate limit reading CI.*retrying in 1s' "$tmp/out.log")" -eq 2 ] \
+  && ok "secondary rate limit retried, then green" || bad "secondary rate limit: rc=$(cat "$tmp/rc") $(tail -5 "$tmp/out.log")"
+
+# 16. rate_limit itself unreadable and the limit never lifts: aborts only once the budget is spent
+setup; echo "$PRIMARY" > "$tmp/rate-msg"; echo 1000 > "$tmp/rate-fail"; queue "$GREEN"; run --build-only
+[ "$(cat "$tmp/rc")" -eq 3 ] && ! staged && grep -q "20s of 20s waited" "$tmp/out.log" \
+  && ok "persistent rate limit: refused after budget" || bad "persistent rate limit: rc=$(cat "$tmp/rc") $(tail -3 "$tmp/out.log")"
 
 exit $fail

@@ -30,7 +30,9 @@
 #               (main.yml) on kenstott/calcite must be completed with conclusion success. A run
 #               still queued or in progress is waited for (CI_WAIT_SECS, default 90 min; a head with
 #               no run yet gets CI_NONE_GRACE_SECS, default 5 min). A run that failed only while
-#               resolving a dependency or plugin is rerun once (failed jobs) and waited for again. A cancelled, failed or missing
+#               resolving a dependency or plugin is rerun once (failed jobs) and waited for again. A poll that hits a
+#               transport error or a GitHub rate limit is retried within the same wait budget (an exhausted
+#               hourly limit is waited out to its reset time). A cancelled, failed or missing
 #               run, a timeout, or a run that cannot be read, is not green: nothing is released or
 #               staged, the reason (sha, run state, URL) is logged and the script exits 1, so the
 #               window continues on the jar already staged. The log then says the shared jar is
@@ -240,13 +242,15 @@ GENERATED_SUBJECTS='^(chore\(govdata\): rebuild the DuckDB seed for changed sche
 
 # ci_query <sha>: prints "<status>\t<conclusion>\t<url>" for the newest CI run of <sha>
 # ("none" when it has no run); non-zero with the reason on stdout when it cannot be read: 2 for a
-# transport error (no verdict, retry), 1 for any other failure.
+# transport error and 3 for a GitHub rate limit (no verdict, retry), 1 for any other failure.
 CI_TRANSPORT_ERR='network is unreachable|error connecting to|no route to host|could not resolve|no such host|temporary failure in name resolution|unexpected EOF|connection (reset|refused|timed out)|i/o timeout|timeout|timed out|TLS handshake|HTTP 5[0-9][0-9]|50[0-4] '
+CI_RATE_LIMIT_ERR='API rate limit (already )?exceeded|secondary rate limit|HTTP 429'
 ci_query() {
   local runs
   if ! runs="$(gh run list --repo "$FORK" --workflow "$CI_WORKFLOW" --commit "$1" \
                  --limit 20 --json status,conclusion,url,createdAt 2>&1)"; then
     echo "CI for $1 could not be read: $runs"
+    grep -qiE "$CI_RATE_LIMIT_ERR" <<<"$runs" && return 3
     grep -qiE "$CI_TRANSPORT_ERR" <<<"$runs" && return 2
     return 1
   fi
@@ -259,6 +263,20 @@ else:
     r = max(runs, key=lambda x: x["createdAt"])
     print("%s\t%s\t%s" % (r["status"], r["conclusion"], r["url"]))
 ' <<<"$runs" 2>&1 || { echo "CI for $1 could not be parsed"; return 1; }
+}
+
+# ci_rate_limit_wait: prints the seconds to wait before the next poll after a rate-limit error.
+# An exhausted core limit is waited out to its reset time (reading rate_limit is not counted against
+# the limit). Otherwise (a secondary limit, a reset already passed or nearer than one poll, or
+# rate_limit unreadable) no longer wait is known and the poll interval applies.
+ci_rate_limit_wait() {
+  local core wait
+  if core="$(gh api rate_limit --jq '.resources.core | "\(.remaining) \(.reset)"' 2>/dev/null)" \
+     && [[ "$core" =~ ^0\ ([0-9]+)$ ]]; then
+    wait=$(( BASH_REMATCH[1] - $(date +%s) + 1 ))
+    if [ "$wait" -gt "$CI_POLL_SECS" ]; then echo "$wait"; return 0; fi
+  fi
+  echo "$CI_POLL_SECS"
 }
 
 # ci_setup_failure <run-url>: 0 when the run's failed jobs died resolving a build dependency or
@@ -279,7 +297,7 @@ ci_setup_failure() {
 # in progress is waited for, up to CI_WAIT_SECS; a head with no run yet gets CI_NONE_GRACE_SECS
 # for GitHub to start one. --dry-run never waits.
 ci_gate() {
-  local code_sha subject head state qrc waited=0 rerun_done=false rerun_pending=false rerun_waited=0 limit="$CI_WAIT_SECS" grace="$CI_NONE_GRACE_SECS"
+  local code_sha subject head state qrc pause waited=0 rerun_done=false rerun_pending=false rerun_waited=0 limit="$CI_WAIT_SECS" grace="$CI_NONE_GRACE_SECS"
   code_sha=""
   while IFS=$'\t' read -r sha subject; do
     if ! grep -qE "$GENERATED_SUBJECTS" <<<"$subject"; then code_sha="$sha"; break; fi
@@ -303,6 +321,16 @@ ci_gate() {
       fi
       log "CI gate: transport error reading CI for $head, retrying in ${CI_POLL_SECS}s (${waited}s waited): ${state//$'\n'/ }"
       sleep "$CI_POLL_SECS"; waited=$((waited + CI_POLL_SECS)); continue
+    fi
+    if [ "$qrc" -eq 3 ]; then
+      # A rate limit is not a CI result either: wait for it to lift, unless that is beyond the budget.
+      pause="$(ci_rate_limit_wait)"
+      if [ "$waited" -ge "$limit" ] || [ "$pause" -gt $(( limit - waited + CI_POLL_SECS )) ]; then
+        ci_reason="$state (rate limit: next poll in ${pause}s is beyond the wait budget, ${waited}s of ${limit}s waited)"
+        return 1
+      fi
+      log "CI gate: rate limit reading CI for $head, retrying in ${pause}s (${waited}s waited): ${state//$'\n'/ }"
+      sleep "$pause"; waited=$((waited + pause)); continue
     fi
     if [ "$qrc" -ne 0 ]; then ci_reason="$state"; return 1; fi
     IFS=$'\t' read -r run_status run_conclusion run_url <<<"$state"
