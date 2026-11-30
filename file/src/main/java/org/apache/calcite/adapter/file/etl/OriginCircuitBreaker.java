@@ -47,6 +47,8 @@ class OriginCircuitBreaker {
       return System.nanoTime() / 1_000_000L;
     }
 
+    // The caller re-checks its condition in a loop around this wait.
+    @SuppressWarnings("WaitNotInLoop")
     @Override public void await(Object monitor, long ms) throws InterruptedException {
       monitor.wait(ms);
     }
