@@ -69,6 +69,7 @@ public class CrimeSchemaFactory implements GovDataSubSchemaFactory {
               "cde_reta",
               "cde_leoka",
               "cde_arrests",
+              "cde_arrests_by_offense",
               "cde_shr",
               "cde_shr_incidents",
               "cde_trends",
