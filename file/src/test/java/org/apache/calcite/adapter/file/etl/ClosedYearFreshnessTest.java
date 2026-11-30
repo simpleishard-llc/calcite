@@ -518,9 +518,8 @@ public class ClosedYearFreshnessTest {
       return new ProbeResult(Collections.singletonMap("ETag", "\"v1\""), null);
     }
 
-    @Override public boolean invalidateRawCache(Map<String, String> variables) {
+    @Override public void invalidateRawCache(Map<String, String> variables) {
       seen.dropped(variables);
-      return true;
     }
   }
 
