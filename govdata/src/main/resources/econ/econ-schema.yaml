@@ -330,13 +330,16 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 1
 
-  year_range_from_2020: &year_range_from_2020
+  year_range_ita: &year_range_ita
     type: yearRange
-    # Annual-only BEA tables (ita_data). BalGds reaches 1960, so the 1999 start is not the
-    # source floor.
+    # ITA data fetched at annual and quarterly frequency (ita_data). Quarters of the current year
+    # are published within that year, so the range carries no lag. A year/frequency BEA has not
+    # published (the current year's annual figure) answers with no Data array, which is an empty
+    # result and is asked again on a later run. BEA publishes ITA from 1960, so the 1999 start is
+    # not the source floor.
     start: "${GOVDATA_START_YEAR:1999}"
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
-    dataLag: 1
+    dataLag: 0
 
   year_range_nipa: &year_range_nipa
     type: yearRange
@@ -10124,16 +10127,19 @@ partitionedTables:
         - name: indicator
           type: VARCHAR
     comment: >
-      International Transactions Accounts (ITA) from BEA: annual, national-level balance of
+      International Transactions Accounts (ITA) from BEA: national-level balance of
       payments — goods/services trade balances, exports and imports of goods and services,
-      current account, capital account, and primary/secondary income balances.
+      current account, capital account, and primary/secondary income balances. Annual (A),
+      quarterly seasonally adjusted (QSA) and quarterly not seasonally adjusted (QNSA) series;
+      filter on frequency, since the three measure the same transactions. Quarterly values are
+      at quarterly rates, not annualized.
     columns:
       # Source columns from ItaDataTransformer output (snake_case)
       - name: data_value
         type: double
         source: data_value
         nullable: true
-        comment: Transaction value
+        comment: Transaction value, in the unit given by cl_unit and unit_mult; quarterly values are not annualized
       - name: area_or_country
         type: string
         source: area_or_country
@@ -10148,12 +10154,12 @@ partitionedTables:
         type: string
         source: series_code
         nullable: true
-        comment: Unique identifier for the time series
+        comment: BEA time series identifier (TimeSeriesId, e.g. 'TSI_ItaBalGds_QSA')
       - name: time_period
         type: string
         source: time_period
         nullable: true
-        comment: Time period for the data point (e.g., '2022', '2022Q1')
+        comment: "Time period for the data point: 'YYYY' for annual rows, 'YYYYQn' for quarterly rows (e.g., '2022', '2022Q1')"
       - name: cl_unit
         type: string
         source: cl_unit
@@ -10173,7 +10179,7 @@ partitionedTables:
         type: string
         source: frequency
         nullable: true
-        comment: Data frequency ('A' for Annual, 'Q' for Quarterly)
+        comment: "Data frequency: 'A' annual, 'QSA' quarterly seasonally adjusted, 'QNSA' quarterly not seasonally adjusted"
       - name: note_ref
         type: string
         source: note_ref
@@ -10224,7 +10230,8 @@ partitionedTables:
         - "ImpServ"
       frequencyList:
         - "A"
-        - "Q"
+        - "QSA"
+        - "QNSA"
       response:
         format: json
         dataPath: "BEAAPI.Results.Data"
@@ -10267,8 +10274,10 @@ partitionedTables:
       type:
         - ita_data
       frequency:
-        - A   # Annual only - BEA ITA dataset does not provide quarterly data
-      year: *year_range_from_2020  # Use anchor for year range
+        - A     # Annual
+        - QSA   # Quarterly, seasonally adjusted
+        - QNSA  # Quarterly, not seasonally adjusted
+      year: *year_range_ita
       indicator:
         - "BalGds"        # Balance on Goods
         - "BalServ"       # Balance on Services
