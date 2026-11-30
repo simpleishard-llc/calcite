@@ -136,7 +136,7 @@ _release_guards() {
 trap '_release_guards' EXIT   # replaced by _on_exit below, which also calls it
 
 if ! $DRY_RUN; then
-  CLAIM_DIR="${GOVDATA_CLAIM_DIR:-$SCRIPT_DIR/runs/claims}"
+  CLAIM_DIR="$(shared_claim_dir)"
   if ! claim_schema_years "$CLAIM_DIR" "$$" "s3://${GOVDATA_DQ_BUCKET}" "$SCHEMA" 0 9999 \
         "${GOVDATA_TABLES:-<all tables>}" "worker-dq-run.sh"; then
     exit 3
@@ -158,7 +158,8 @@ mkdir -p "$RUN_DIR"
 # because this script runs its guarded work synchronously in its own process, not through
 # run-pool.sh's detached-launcher wrapper.
 if ! $DRY_RUN && [ "$GOVDATA_DQ_BUCKET" = "govdata-parquet-v1" ]; then
-  _SCHEMA_YEAR_PID_DIR="$SCRIPT_DIR/runs/pids"
+  _SCHEMA_YEAR_RUNS_DIR="$(host_runs_dir)"
+  _SCHEMA_YEAR_PID_DIR="$_SCHEMA_YEAR_RUNS_DIR/pids"
   mkdir -p "$_SCHEMA_YEAR_PID_DIR"
   _SCHEMA_YEAR_GUARD_ID="worker-${SCHEMA}-historical"
   if ! _conflict_msg=$(check_schema_year_conflict "$_SCHEMA_YEAR_PID_DIR" "$SCHEMA" 0 9999 2>&1); then
