@@ -15,7 +15,6 @@ import org.apache.iceberg.Metrics;
 import org.apache.iceberg.MetricsConfig;
 import org.apache.iceberg.PartitionField;
 import org.apache.iceberg.Table;
-import org.apache.iceberg.TableProperties;
 import org.apache.iceberg.io.CloseableIterable;
 import org.apache.iceberg.mapping.MappingUtil;
 import org.apache.iceberg.mapping.NameMapping;
@@ -26,7 +25,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -154,8 +152,8 @@ public final class DropColumnRunner {
     }
 
     NameMapping nameMapping = MappingUtil.create(table.schema());
-    MetricsConfig counts = MetricsConfig.fromProperties(
-        Collections.singletonMap(TableProperties.DEFAULT_WRITE_METRICS_MODE, "counts"));
+    // The default config records counts for every column, whatever the table's own settings.
+    MetricsConfig counts = MetricsConfig.getDefault();
     int files = 0;
     try (CloseableIterable<FileScanTask> tasks = table.newScan().planFiles()) {
       for (FileScanTask task : tasks) {
