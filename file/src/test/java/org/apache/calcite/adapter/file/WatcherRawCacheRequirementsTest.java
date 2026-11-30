@@ -208,7 +208,7 @@ public class WatcherRawCacheRequirementsTest {
 
   // ---------------------------------------------------------------------------------------------
   // Minimal StorageProvider whose exists() delegates to a real local File — proving hasValidRawCache
-  // depends ONLY on existence, never on age.
+  // never depends on age.
   // ---------------------------------------------------------------------------------------------
 
   private static final class LocalExistsStorageProvider implements StorageProvider {
@@ -221,8 +221,9 @@ public class WatcherRawCacheRequirementsTest {
       return new ArrayList<FileEntry>();
     }
 
-    @Override public FileMetadata getMetadata(String path) throws IOException {
-      throw new IOException("Not supported");
+    @Override public FileMetadata getMetadata(String path) {
+      File file = new File(path);
+      return new FileMetadata(path, file.length(), file.lastModified(), "application/json", null);
     }
 
     @Override public InputStream openInputStream(String path) throws IOException {
