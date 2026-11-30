@@ -253,15 +253,32 @@ FROM (
   WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')
 );
 
--- T6: pk_nulls (id NOT NULL)
+-- T6: pk_nulls (fail_date, institution_name NOT NULL; id is null for a failure known
+-- only from the Failed Bank List)
 INSERT INTO dq_results
 SELECT 'banking', 'failures', 'pk_nulls',
   CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END,
-  n, 0, 'NULL id'
+  n, 0, 'NULL fail_date or institution_name'
 FROM (
   SELECT COUNT(*) AS n
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/failures', allow_moved_paths := true)
-  WHERE id IS NULL
+  WHERE fail_date IS NULL OR institution_name IS NULL
+);
+
+-- T7: list_duplicates. A list-only row (null id) must not repeat a failure the API
+-- also returned for the same bank in the same year.
+INSERT INTO dq_results
+SELECT 'banking', 'failures', 'list_duplicates',
+  CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END,
+  n, 0, 'cert+year present both with and without an API id, or repeated among list-only rows'
+FROM (
+  SELECT COUNT(*) AS n
+  FROM (
+    SELECT cert, year
+    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/failures', allow_moved_paths := true)
+    GROUP BY cert, year
+    HAVING COUNT(*) FILTER (WHERE id IS NULL) > 0 AND COUNT(*) > 1
+  )
 );
 
 -- ============================================================================
