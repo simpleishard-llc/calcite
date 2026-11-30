@@ -159,20 +159,15 @@ FROM dq_row_count_counts;
 -- ============================================================================
 -- T6 — PK / NON-NULLABLE COLUMN NULL CHECKS
 -- ============================================================================
--- NOTE: year='2010' excluded from all TIGER-based checks. TIGER 2010 Decennial
--- shapefiles use {field}10-suffixed column names (GEOID10, STATEFP10, etc.)
--- which the TigerFieldNormalizer handles for 2011+ files but not 2010 Decennial.
--- The 2010 TIGER Decennial format is a known incompatibility; those partitions
--- contain valid geometries but null-valued attribute columns under the current schema.
-
--- states: state_fips, state_code, state_name, state_abbr
+-- states: every vintage carries its identifying attributes, areas and geometry
 INSERT INTO dq_results
 SELECT 'geo', 'states', 'pk_nulls', 'fail',
-  SUM(CASE WHEN state_fips IS NULL OR state_code IS NULL OR state_name IS NULL OR state_abbr IS NULL THEN 1 ELSE 0 END)::VARCHAR,
-  '0', 'nulls found in non-nullable columns: state_fips, state_code, state_name, state_abbr'
+  COUNT(*)::VARCHAR,
+  '0', 'rows with a NULL boundary attribute in any vintage'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/states', allow_moved_paths := true)
-WHERE year >= '2011'
-HAVING SUM(CASE WHEN state_fips IS NULL OR state_code IS NULL OR state_name IS NULL OR state_abbr IS NULL THEN 1 ELSE 0 END) > 0;
+WHERE state_fips IS NULL OR state_code IS NULL OR state_name IS NULL OR state_abbr IS NULL
+  OR land_area IS NULL OR water_area IS NULL OR geometry IS NULL
+HAVING COUNT(*) > 0;
 
 -- counties: county_fips, state_fips, county_name, county_code
 INSERT INTO dq_results
@@ -180,17 +175,17 @@ SELECT 'geo', 'counties', 'pk_nulls', 'fail',
   SUM(CASE WHEN county_fips IS NULL OR state_fips IS NULL OR county_name IS NULL OR county_code IS NULL THEN 1 ELSE 0 END)::VARCHAR,
   '0', 'nulls found in non-nullable columns: county_fips, state_fips, county_name, county_code'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/counties', allow_moved_paths := true)
-WHERE year >= '2011'
 HAVING SUM(CASE WHEN county_fips IS NULL OR state_fips IS NULL OR county_name IS NULL OR county_code IS NULL THEN 1 ELSE 0 END) > 0;
 
--- places: place_fips, state_fips, place_name
+-- places: every vintage carries its identifying attributes, areas and geometry
 INSERT INTO dq_results
 SELECT 'geo', 'places', 'pk_nulls', 'fail',
-  SUM(CASE WHEN place_fips IS NULL OR state_fips IS NULL OR place_name IS NULL THEN 1 ELSE 0 END)::VARCHAR,
-  '0', 'nulls found in non-nullable columns: place_fips, state_fips, place_name'
+  COUNT(*)::VARCHAR,
+  '0', 'rows with a NULL boundary attribute in any vintage'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/places', allow_moved_paths := true)
-WHERE year >= '2011'
-HAVING SUM(CASE WHEN place_fips IS NULL OR state_fips IS NULL OR place_name IS NULL THEN 1 ELSE 0 END) > 0;
+WHERE place_fips IS NULL OR state_fips IS NULL OR place_name IS NULL OR place_type IS NULL
+  OR geometry IS NULL
+HAVING COUNT(*) > 0;
 
 -- zctas: zcta
 INSERT INTO dq_results
@@ -201,32 +196,35 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/zctas', allow_moved_paths := tr
 WHERE year >= '2011'
 HAVING SUM(CASE WHEN zcta IS NULL THEN 1 ELSE 0 END) > 0;
 
--- census_tracts: tract_fips, state_fips, county_fips
+-- census_tracts: every vintage carries its identifying attributes, areas and geometry
 INSERT INTO dq_results
 SELECT 'geo', 'census_tracts', 'pk_nulls', 'fail',
-  SUM(CASE WHEN tract_fips IS NULL OR state_fips IS NULL OR county_fips IS NULL THEN 1 ELSE 0 END)::VARCHAR,
-  '0', 'nulls found in non-nullable columns: tract_fips, state_fips, county_fips'
+  COUNT(*)::VARCHAR,
+  '0', 'rows with a NULL boundary attribute in any vintage'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/census_tracts', allow_moved_paths := true)
-WHERE year >= '2011'
-HAVING SUM(CASE WHEN tract_fips IS NULL OR state_fips IS NULL OR county_fips IS NULL THEN 1 ELSE 0 END) > 0;
+WHERE tract_fips IS NULL OR state_fips IS NULL OR county_fips IS NULL OR tract_name IS NULL
+  OR land_area IS NULL OR water_area IS NULL OR geometry IS NULL
+HAVING COUNT(*) > 0;
 
--- block_groups: block_group_fips, state_fips, county_fips, tract_fips
+-- block_groups: every vintage carries its identifying attributes, areas and geometry
 INSERT INTO dq_results
 SELECT 'geo', 'block_groups', 'pk_nulls', 'fail',
-  SUM(CASE WHEN block_group_fips IS NULL OR state_fips IS NULL OR county_fips IS NULL OR tract_fips IS NULL THEN 1 ELSE 0 END)::VARCHAR,
-  '0', 'nulls found in non-nullable columns: block_group_fips, state_fips, county_fips, tract_fips'
+  COUNT(*)::VARCHAR,
+  '0', 'rows with a NULL boundary attribute in any vintage'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/block_groups', allow_moved_paths := true)
-WHERE year >= '2011'
-HAVING SUM(CASE WHEN block_group_fips IS NULL OR state_fips IS NULL OR county_fips IS NULL OR tract_fips IS NULL THEN 1 ELSE 0 END) > 0;
+WHERE block_group_fips IS NULL OR state_fips IS NULL OR county_fips IS NULL
+  OR tract_fips IS NULL OR land_area IS NULL OR water_area IS NULL OR geometry IS NULL
+HAVING COUNT(*) > 0;
 
--- cbsa: cbsa_fips, cbsa_name
+-- cbsa: every vintage carries its identifying attributes, areas and geometry
 INSERT INTO dq_results
 SELECT 'geo', 'cbsa', 'pk_nulls', 'fail',
-  SUM(CASE WHEN cbsa_fips IS NULL OR cbsa_name IS NULL THEN 1 ELSE 0 END)::VARCHAR,
-  '0', 'nulls found in non-nullable columns: cbsa_fips, cbsa_name'
+  COUNT(*)::VARCHAR,
+  '0', 'rows with a NULL boundary attribute in any vintage'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/cbsa', allow_moved_paths := true)
-WHERE year >= '2011'
-HAVING SUM(CASE WHEN cbsa_fips IS NULL OR cbsa_name IS NULL THEN 1 ELSE 0 END) > 0;
+WHERE cbsa_fips IS NULL OR cbsa_name IS NULL OR metro_micro IS NULL OR land_area IS NULL
+  OR water_area IS NULL OR geometry IS NULL
+HAVING COUNT(*) > 0;
 
 -- congressional_districts: cd_fips, state_fips
 INSERT INTO dq_results
@@ -237,41 +235,45 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/congressional_districts', allow
 WHERE year >= '2011'
 HAVING SUM(CASE WHEN cd_fips IS NULL OR state_fips IS NULL THEN 1 ELSE 0 END) > 0;
 
--- school_districts: sd_lea, state_fips
+-- school_districts: every vintage carries its identifying attributes, areas and geometry
 INSERT INTO dq_results
 SELECT 'geo', 'school_districts', 'pk_nulls', 'fail',
-  SUM(CASE WHEN sd_lea IS NULL OR state_fips IS NULL THEN 1 ELSE 0 END)::VARCHAR,
-  '0', 'nulls found in non-nullable columns: sd_lea, state_fips'
+  COUNT(*)::VARCHAR,
+  '0', 'rows with a NULL boundary attribute in any vintage'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/school_districts', allow_moved_paths := true)
-WHERE year >= '2011'
-HAVING SUM(CASE WHEN sd_lea IS NULL OR state_fips IS NULL THEN 1 ELSE 0 END) > 0;
+WHERE sd_lea IS NULL OR state_fips IS NULL OR sd_name IS NULL OR sd_type IS NULL
+  OR land_area IS NULL OR water_area IS NULL OR geometry IS NULL
+HAVING COUNT(*) > 0;
 
--- state_legislative_lower: sldl_fips, state_fips
+-- state_legislative_lower: every vintage carries its identifying attributes, areas and geometry
 INSERT INTO dq_results
 SELECT 'geo', 'state_legislative_lower', 'pk_nulls', 'fail',
-  SUM(CASE WHEN sldl_fips IS NULL OR state_fips IS NULL THEN 1 ELSE 0 END)::VARCHAR,
-  '0', 'nulls found in non-nullable columns: sldl_fips, state_fips'
+  COUNT(*)::VARCHAR,
+  '0', 'rows with a NULL boundary attribute in any vintage'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/state_legislative_lower', allow_moved_paths := true)
-WHERE year >= '2011'
-HAVING SUM(CASE WHEN sldl_fips IS NULL OR state_fips IS NULL THEN 1 ELSE 0 END) > 0;
+WHERE sldl_fips IS NULL OR state_fips IS NULL OR district_name IS NULL OR land_area IS NULL
+  OR water_area IS NULL OR geometry IS NULL
+HAVING COUNT(*) > 0;
 
--- state_legislative_upper: sldu_fips, state_fips
+-- state_legislative_upper: every vintage carries its identifying attributes, areas and geometry
 INSERT INTO dq_results
 SELECT 'geo', 'state_legislative_upper', 'pk_nulls', 'fail',
-  SUM(CASE WHEN sldu_fips IS NULL OR state_fips IS NULL THEN 1 ELSE 0 END)::VARCHAR,
-  '0', 'nulls found in non-nullable columns: sldu_fips, state_fips'
+  COUNT(*)::VARCHAR,
+  '0', 'rows with a NULL boundary attribute in any vintage'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/state_legislative_upper', allow_moved_paths := true)
-WHERE year >= '2011'
-HAVING SUM(CASE WHEN sldu_fips IS NULL OR state_fips IS NULL THEN 1 ELSE 0 END) > 0;
+WHERE sldu_fips IS NULL OR state_fips IS NULL OR district_name IS NULL OR land_area IS NULL
+  OR water_area IS NULL OR geometry IS NULL
+HAVING COUNT(*) > 0;
 
--- county_subdivisions: cousub_fips, state_fips, county_fips
+-- county_subdivisions: every vintage carries its identifying attributes, areas and geometry
 INSERT INTO dq_results
 SELECT 'geo', 'county_subdivisions', 'pk_nulls', 'fail',
-  SUM(CASE WHEN cousub_fips IS NULL OR state_fips IS NULL OR county_fips IS NULL THEN 1 ELSE 0 END)::VARCHAR,
-  '0', 'nulls found in non-nullable columns: cousub_fips, state_fips, county_fips'
+  COUNT(*)::VARCHAR,
+  '0', 'rows with a NULL boundary attribute in any vintage'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/county_subdivisions', allow_moved_paths := true)
-WHERE year >= '2011'
-HAVING SUM(CASE WHEN cousub_fips IS NULL OR state_fips IS NULL OR county_fips IS NULL THEN 1 ELSE 0 END) > 0;
+WHERE cousub_fips IS NULL OR state_fips IS NULL OR county_fips IS NULL OR cousub_name IS NULL
+  OR cousub_type IS NULL OR land_area IS NULL OR water_area IS NULL OR geometry IS NULL
+HAVING COUNT(*) > 0;
 
 -- tribal_areas: aiannhce — column name mismatch fixed (TigerDataProvider used 'aiannh_fips' key);
 -- pending re-ingest. Demoted to warn until re-ingest completes.
@@ -440,6 +442,83 @@ SELECT 'geo', 'watersheds_huc12', 'pk_nulls', 'fail',
   '0', 'nulls found in non-nullable columns: huc12, huc8'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/watersheds_huc12', allow_moved_paths := true)
 HAVING SUM(CASE WHEN huc12 IS NULL OR huc8 IS NULL THEN 1 ELSE 0 END) > 0;
+
+-- places: each vintage holds all 51 jurisdictions
+INSERT INTO dq_results
+SELECT 'geo', 'places', 'state_coverage', 'fail',
+  string_agg(year || ':' || states, ', ' ORDER BY year),
+  '51', 'vintages holding fewer jurisdictions than published'
+FROM (SELECT year, COUNT(DISTINCT state_fips) AS states
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/places', allow_moved_paths := true)
+  GROUP BY year)
+WHERE states < 51
+HAVING COUNT(*) > 0;
+
+-- census_tracts: each vintage holds all 51 jurisdictions
+INSERT INTO dq_results
+SELECT 'geo', 'census_tracts', 'state_coverage', 'fail',
+  string_agg(year || ':' || states, ', ' ORDER BY year),
+  '51', 'vintages holding fewer jurisdictions than published'
+FROM (SELECT year, COUNT(DISTINCT state_fips) AS states
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/census_tracts', allow_moved_paths := true)
+  GROUP BY year)
+WHERE states < 51
+HAVING COUNT(*) > 0;
+
+-- block_groups: each vintage holds all 51 jurisdictions
+INSERT INTO dq_results
+SELECT 'geo', 'block_groups', 'state_coverage', 'fail',
+  string_agg(year || ':' || states, ', ' ORDER BY year),
+  '51', 'vintages holding fewer jurisdictions than published'
+FROM (SELECT year, COUNT(DISTINCT state_fips) AS states
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/block_groups', allow_moved_paths := true)
+  GROUP BY year)
+WHERE states < 51
+HAVING COUNT(*) > 0;
+
+-- school_districts: each vintage holds all 51 jurisdictions
+INSERT INTO dq_results
+SELECT 'geo', 'school_districts', 'state_coverage', 'fail',
+  string_agg(year || ':' || states, ', ' ORDER BY year),
+  '51', 'vintages holding fewer jurisdictions than published'
+FROM (SELECT year, COUNT(DISTINCT state_fips) AS states
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/school_districts', allow_moved_paths := true)
+  GROUP BY year)
+WHERE states < 51
+HAVING COUNT(*) > 0;
+
+-- state_legislative_lower: each vintage holds all 49 jurisdictions
+INSERT INTO dq_results
+SELECT 'geo', 'state_legislative_lower', 'state_coverage', 'fail',
+  string_agg(year || ':' || states, ', ' ORDER BY year),
+  '49', 'vintages holding fewer jurisdictions than published'
+FROM (SELECT year, COUNT(DISTINCT state_fips) AS states
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/state_legislative_lower', allow_moved_paths := true)
+  GROUP BY year)
+WHERE states < 49
+HAVING COUNT(*) > 0;
+
+-- state_legislative_upper: each vintage holds all 51 jurisdictions
+INSERT INTO dq_results
+SELECT 'geo', 'state_legislative_upper', 'state_coverage', 'fail',
+  string_agg(year || ':' || states, ', ' ORDER BY year),
+  '51', 'vintages holding fewer jurisdictions than published'
+FROM (SELECT year, COUNT(DISTINCT state_fips) AS states
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/state_legislative_upper', allow_moved_paths := true)
+  GROUP BY year)
+WHERE states < 51
+HAVING COUNT(*) > 0;
+
+-- county_subdivisions: each vintage holds all 51 jurisdictions
+INSERT INTO dq_results
+SELECT 'geo', 'county_subdivisions', 'state_coverage', 'fail',
+  string_agg(year || ':' || states, ', ' ORDER BY year),
+  '51', 'vintages holding fewer jurisdictions than published'
+FROM (SELECT year, COUNT(DISTINCT state_fips) AS states
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/county_subdivisions', allow_moved_paths := true)
+  GROUP BY year)
+WHERE states < 51
+HAVING COUNT(*) > 0;
 
 -- ============================================================================
 -- T7 — EXPECTED VALUE CHECKS

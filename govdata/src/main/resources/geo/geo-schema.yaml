@@ -125,6 +125,11 @@ dimension_values:
     minYear: 2021  # earliest year the source has data (observed); GOVDATA_START_YEAR cannot reach below it
     dataLag: 1
 
+  # Boundary tables whose TIGER layout reaches back to vintage 2010
+  tiger_boundary_year_range: &tiger_boundary_year_range
+    <<: *tiger_year_range
+    minYear: 2011  # publish year (vintage 2010 + dataLag)
+
   # --- Year Range for HUD crosswalk data ---
   # HUD crosswalk updates quarterly with ~3 year lag
   hud_year_range: &hud_year_range
@@ -272,7 +277,7 @@ partitionedTables:
     dimensions:
       type:
         - boundary
-      year: *tiger_year_range
+      year: *tiger_boundary_year_range
 
     # TIGER tables use TigerDataProvider for binary shapefile handling
     source:
@@ -695,7 +700,7 @@ partitionedTables:
     dimensions:
       type:
         - boundary
-      year: *tiger_year_range
+      year: *tiger_boundary_year_range
       state_fips: *all_state_fips
 
     # TIGER tables use TigerDataProvider for binary shapefile handling
@@ -860,7 +865,7 @@ partitionedTables:
     dimensions:
       type:
         - boundary
-      year: *tiger_year_range
+      year: *tiger_boundary_year_range
       state_fips: *all_state_fips
 
     # TIGER tables use TigerDataProvider for binary shapefile handling
@@ -933,7 +938,7 @@ partitionedTables:
     dimensions:
       type:
         - boundary
-      year: *tiger_year_range
+      year: *tiger_boundary_year_range
       state_fips: *all_state_fips
 
     # TIGER tables use TigerDataProvider for binary shapefile handling
@@ -1011,7 +1016,7 @@ partitionedTables:
     dimensions:
       type:
         - boundary
-      year: *tiger_year_range
+      year: *tiger_boundary_year_range
 
     # TIGER tables use TigerDataProvider for binary shapefile handling
     source:
@@ -1173,7 +1178,7 @@ partitionedTables:
     dimensions:
       type:
         - boundary
-      year: *tiger_year_range
+      year: *tiger_boundary_year_range
       state_fips: *all_state_fips
 
     # TIGER tables use TigerDataProvider for binary shapefile handling
@@ -1247,7 +1252,7 @@ partitionedTables:
     dimensions:
       type:
         - boundary
-      year: *tiger_year_range
+      year: *tiger_boundary_year_range
       # Use custom resolver to exclude DC (11) and Nebraska (31) which don't have lower chambers
       state_fips:
         type: custom
@@ -1322,7 +1327,7 @@ partitionedTables:
     dimensions:
       type:
         - boundary
-      year: *tiger_year_range
+      year: *tiger_boundary_year_range
       state_fips: *all_state_fips
 
     source:
@@ -1397,7 +1402,7 @@ partitionedTables:
     dimensions:
       type:
         - boundary
-      year: *tiger_year_range
+      year: *tiger_boundary_year_range
       state_fips: *all_state_fips
 
     source:
