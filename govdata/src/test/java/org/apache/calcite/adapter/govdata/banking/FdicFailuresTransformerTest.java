@@ -56,6 +56,19 @@ class FdicFailuresTransformerTest {
     assertTrue(rows.get(1).get("id").isNull());
     assertTrue(rows.get(1).get("cost_thousands").isNull());
     assertTrue(rows.get(2).get("acquirer_name").isNull());
+    assertEquals("FAILURE", rows.get(1).get("transaction_type").asText());
+  }
+
+  @Test void mapsTransactionTypeAndNullsTheNoAcquirerValue() throws Exception {
+    ObjectNode row = new ObjectMapper().createObjectNode();
+    new FdicFailuresTransformer().mapRow(new ObjectMapper().readTree(
+        "{\"ID\":\"1\",\"RESTYPE\":\"ASSISTANCE\",\"FAILDATE\":\"1/16/2009\","
+            + "\"BIDNAME\":\"0\",\"BIDCITY\":\"0\",\"BIDSTATE\":\"0\"}"), row);
+
+    assertEquals("ASSISTANCE", row.get("transaction_type").asText());
+    assertTrue(row.get("acquirer_name").isNull());
+    assertTrue(row.get("acquirer_city").isNull());
+    assertTrue(row.get("acquirer_state_abbr").isNull());
   }
 
   @Test void rejectsABodyThatIsNotTheList() {

@@ -602,21 +602,23 @@ partitionedTables:
       checkedAt: "2026-12-03T23:05:31Z"
     partitions: *standard_partitions
     comment: >
-      FDIC failed bank list — every FDIC-insured bank failure, one row per failure
-      (PK id): failed institution name, city and state, failure (closing) date,
-      FDIC resolution type code, total deposits and total assets at failure (USD
-      thousands), the acquiring institution's name, city and state (null for a
-      deposit payoff), and the estimated cost to the Deposit Insurance Fund
-      (cost_thousands; FDIC publishes 0 for some records, see that column).
-      Use it to count failures in a period, rank them by size or by insurance-fund
-      cost, and name acquirers. Fetched per failure year (FAILYR), so years with no
-      failure have no rows. cert is nullable — some very old records have no CERT;
-      joins to banking.institutions by cert. Sources: api.fdic.gov/banks/failures,
-      plus fdic.gov's Failed Bank List CSV (failures since October 2000) for closings
-      the API does not yet publish. A row known only from the list has a null id and
-      carries institution_name, city, state_abbr, cert, fail_date and acquirer_name;
-      resolution type, deposits, assets, acquirer location and cost are null until the
-      API publishes the record.
+      FDIC bank failures and assistance transactions since 1934, one row per
+      transaction: institution name, city and state, transaction date (fail_date),
+      FDIC resolution type code, total deposits and total assets (USD thousands), the
+      acquiring institution's name, city and state (null when there is none), and the
+      estimated cost to the Deposit Insurance Fund (cost_thousands; FDIC publishes 0
+      for some records, see that column). transaction_type is 'FAILURE' for an
+      institution that failed and 'ASSISTANCE' for open-bank assistance, where the
+      institution stayed open (1971-1992 and 2008-2009, including Citibank and Bank
+      of America). Filter transaction_type = 'FAILURE' to count or rank failures; use
+      all rows for FDIC failures and assistance totals. Fetched per year (FAILYR), so
+      years with no transaction have no rows. cert is nullable — some very old records
+      have no CERT; joins to banking.institutions by cert. Sources:
+      api.fdic.gov/banks/failures, plus fdic.gov's Failed Bank List CSV (failures
+      since October 2000) for closings the API does not yet publish. A row known only
+      from the list has a null id and carries institution_name, city, state_abbr,
+      cert, fail_date, acquirer_name and transaction_type; resolution type, deposits,
+      assets, acquirer location and cost are null until the API publishes the record.
 
     dimensions:
       type:
@@ -662,7 +664,7 @@ partitionedTables:
       - name: acquirer_name
         type: string
         nullable: true
-        comment: Acquiring institution name (null if no acquirer / deposit payoff)
+        comment: Acquiring institution name (null if there is no acquirer, e.g. a deposit payoff)
       - name: acquirer_city
         type: string
         nullable: true
@@ -679,6 +681,12 @@ partitionedTables:
           by FDIC: a literal 0 means FDIC's failures API publishes COST=0 for that record
           (e.g. Signature Bank, 2023), not a computed zero. Missing values load as null.
           Do not rank or sum failures by cost without excluding these zero-published records.
+      - name: transaction_type
+        type: string
+        nullable: true
+        comment: >
+          'FAILURE' (the institution failed) or 'ASSISTANCE' (open-bank assistance; the
+          institution stayed open). Filter to 'FAILURE' when counting bank failures.
 
     backfill_period: annual
 

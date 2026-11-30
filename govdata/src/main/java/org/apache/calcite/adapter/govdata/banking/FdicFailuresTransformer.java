@@ -42,6 +42,10 @@ import java.util.Set;
  * ({@code fail_date}, {@code institution_name}, {@code city}, {@code state_abbr}); windowed by
  * {@code FAILYR}. {@code cert} is nullable — some very old records carry no CERT.
  *
+ * <p>The API also returns open-bank assistance transactions, in which the institution did not
+ * close; {@code transaction_type} separates them from failures. The Failed Bank List holds
+ * failures only.
+ *
  * <p>A failure is matched between the two sources on ({@code cert}, {@code fail_date}); the API
  * row wins. A list-only row has no {@code id} and no financial figures.
  */
@@ -54,6 +58,9 @@ public class FdicFailuresTransformer extends AbstractFdicTransformer {
   private static final int LIST_FIRST_YEAR = 2000;
 
   private static final String NO_ACQUIRER = "No Acquirer";
+
+  /** The value the API puts in a BID* field when there is no acquiring institution. */
+  private static final String API_NO_ACQUIRER = "0";
 
   private static final List<String> LIST_HEADER =
       Arrays.asList("Bank Name", "City", "State", "Cert", "Acquiring Institution",
@@ -75,10 +82,19 @@ public class FdicFailuresTransformer extends AbstractFdicTransformer {
     putText(row, "resolution_type", rec, "RESTYPE1");
     putLong(row, "deposits_at_failure_thousands", rec, "QBFDEP");
     putLong(row, "assets_at_failure_thousands", rec, "QBFASSET");
-    putText(row, "acquirer_name", rec, "BIDNAME");
-    putText(row, "acquirer_city", rec, "BIDCITY");
-    putText(row, "acquirer_state_abbr", rec, "BIDSTATE");
+    putAcquirer(row, "acquirer_name", rec, "BIDNAME");
+    putAcquirer(row, "acquirer_city", rec, "BIDCITY");
+    putAcquirer(row, "acquirer_state_abbr", rec, "BIDSTATE");
     putDouble(row, "cost_thousands", rec, "COST");
+    putText(row, "transaction_type", rec, "RESTYPE");
+  }
+
+  private static void putAcquirer(ObjectNode row, String col, JsonNode rec, String field) {
+    if (API_NO_ACQUIRER.equals(text(rec, field))) {
+      row.putNull(col);
+    } else {
+      putText(row, col, rec, field);
+    }
   }
 
   @Override protected void appendRows(ArrayNode rows, RequestContext context) {
@@ -130,6 +146,7 @@ public class FdicFailuresTransformer extends AbstractFdicTransformer {
       row.putNull("acquirer_city");
       row.putNull("acquirer_state_abbr");
       row.putNull("cost_thousands");
+      row.put("transaction_type", "FAILURE");
       rows.add(row);
     }
   }
