@@ -1292,10 +1292,21 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "CMS national health expenditure data in AskAmerica's warehouse put total U.S. health spending at $5,278,588 million in 2024, the latest year published, or about $5.3 trillion; the CMS fact sheet gives the same figure.",
+      "evidence": [
+        {
+          "label": "health.nhe_national (total national health expenditures, latest years)",
+          "url": "https://askamerica.ai/catalog/schemas/health/#nhe_national-table",
+          "askamerica": true,
+          "sql": "SELECT service_category, payer_path, \"year\", amount_millions FROM health.nhe_national WHERE service_category='Total National Health Expenditures' AND depth=0 ORDER BY \"year\" DESC FETCH FIRST 3 ROWS ONLY"
+        },
+        {
+          "label": "CMS National Health Expenditure fact sheet",
+          "url": "https://www.cms.gov/data-research/statistics-trends-and-reports/national-health-expenditure-data/nhe-fact-sheet"
+        }
+      ],
+      "check_run": "q212/askamerica/2026-11-30",
       "test": "True if the latest Centers for Medicare & Medicaid Services national health expenditure figure for total U.S. health spending is about $5.3 trillion. False if it is materially different (below $5.0 trillion or above $5.6 trillion)."
     },
     {
@@ -1356,10 +1367,23 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "No ASML extreme ultraviolet lithography machine is reported in China; the Chinese EUV prototype reported by Reuters has not exposed a wafer. Nvidia builds Blackwell on TSMC's 4NP process, while analysts rate SMIC's most advanced node, N+3, between 7 and 5 nanometers. China does have older ASML deep-ultraviolet machines, so \"do not have ASML\" holds only for ASML's most advanced tools.",
+      "evidence": [
+        {
+          "label": "Nvidia: Blackwell platform built on TSMC 4NP",
+          "url": "https://nvidianews.nvidia.com/news/nvidia-blackwell-platform-arrives-to-power-a-new-era-of-computing"
+        },
+        {
+          "label": "Tom's Hardware: SMIC N+3 node, TechInsights and SemiAnalysis assessments",
+          "url": "https://www.tomshardware.com/tech-industry/semiconductors/huaweis-latest-mobile-is-chinas-most-advanced-process-node-to-date-despite-using-blacklisted-chipmaker-huawei-kirin-9030-mobile-soc-made-on-smic-n-3-process-but-cant-compete-with-5nm-nodes"
+        },
+        {
+          "label": "Tom's Hardware: Chinese chipmaking tool roadmap and EUV prototype",
+          "url": "https://www.tomshardware.com/tech-industry/semiconductors/chinese-chipmaking-tool-roadmap-examined"
+        }
+      ],
+      "check_run": "q213/askamerica/2026-11-30",
       "test": "True if China has no ASML extreme ultraviolet lithography machines and no producer in China can make chips at the process node of Nvidia's Blackwell. False if China has such machines or a producer in China makes chips at that node. Cannot be determined if the record does not settle either part."
     },
     {
@@ -1388,10 +1412,27 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The Commerce Department's interim final rule on remote access to advanced semiconductors, released Nov. 16, 2026, newly requires a license for advanced computing items going to Singapore and four other countries and adds a control on overseas data centers serving China-headquartered firms. That the earlier rules required no license for Singapore rests on a law firm's summary; the earlier regulation text was not read.",
+      "evidence": [
+        {
+          "label": "BIS interim final rule, Addressing Remote Access to Advanced Semiconductors (RIN 0694-AK50), prepublication text",
+          "url": "https://www.bis.gov/media/documents/rin-0694-ak50.pdf"
+        },
+        {
+          "label": "BIS press release on the remote-access rule",
+          "url": "https://www.bis.gov/press-release/bis-issues-rule-addressing-remote-access-american-super-intelligence-technology"
+        },
+        {
+          "label": "Singapore MDDI-METI joint statement on the U.S. rule",
+          "url": "https://www.mddi.gov.sg/newsroom/mddi-meti-joint-media-statement-on-us-interim-final-rule-on-addressing-remote-access-to-advanced-semiconductors/"
+        },
+        {
+          "label": "Willkie Farr & Gallagher client alert, Nov. 2026",
+          "url": "https://www.willkie.com/publications/2026/11/bis-moves-to-close-the-remote-access-gap-for-advanced-chips"
+        }
+      ],
+      "check_run": "q213/askamerica/2026-11-30",
       "test": "True if U.S. export rules until recently let advanced AI chips be sold to buyers in Singapore without a license while Chinese firms could use such chips remotely through cloud services. False if such sales to Singapore required a license or remote access by Chinese firms was barred throughout. Cannot be determined if the rules' text is unclear."
     },
     {
@@ -1420,10 +1461,19 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "NOTUS reports that the May 2026 Nvidia purchase disclosed by Khanna was made for his wife, and Khanna says it sits in a diversified family trust he does not control; the public record read does not show who directs the trust's trades. Khanna's own House filings could not be read directly, and whether he or his staff had a briefing cannot be checked from public records.",
+      "evidence": [
+        {
+          "label": "NOTUS: congressional Nvidia stock trades",
+          "url": "https://www.notus.org/money/nvidia-stock-trades-congress-pelosi-khanna-mcclain-cleo-fields"
+        },
+        {
+          "label": "Washington Examiner: Khanna's 2025 annual disclosure",
+          "url": "https://www.washingtonexaminer.com/?p=4694815"
+        }
+      ],
+      "check_run": "q214/askamerica/2026-11-30",
       "test": "True if Rep. Ro Khanna's House financial disclosures since 2017 show no stock trades by Khanna himself. False if they show trades by Khanna himself. Cannot be determined if trades are by a family trust and the record does not show who directs them. Whether he or his staff had a briefing cannot be checked from public records."
     },
     {
@@ -1452,10 +1502,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "As reported by Wikipedia's list of presidents by age, Joe Biden served from age 78 to 82 and Donald Trump was 70 to 74 in his first term and turned 80 in June 2026 in his second, so the three presidencies in a row were not each held by someone 80 or older. The presidents' birth dates could not be read directly from an official record.",
+      "evidence": [
+        {
+          "label": "Wikipedia: list of presidents of the United States by age (secondary)",
+          "url": "https://en.wikipedia.org/wiki/List_of_presidents_of_the_United_States_by_age"
+        }
+      ],
+      "check_run": "q215/askamerica/2026-11-30",
       "test": "True if three consecutive presidents were each aged 80 or older while in office. False if the presidents' birth dates and terms show that three consecutive presidents were not each 80 or older in office."
     },
     {
@@ -1486,10 +1541,23 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The Federal Reserve puts U.S. household and nonprofit net worth at $195.9 trillion in the second quarter of 2026, so $25 trillion would be about 13 percent of it, not a third; Forbes puts the combined wealth of the 400 richest Americans at about $8 trillion. Khanna did not say what the $25 trillion measures, and an earlier NPR interview tied a similar figure to the value of companies in his district, a reading these sources do not test.",
+      "evidence": [
+        {
+          "label": "Federal Reserve Z.1 Financial Accounts, recent developments (2026 Q2)",
+          "url": "https://www.federalreserve.gov/releases/z1/current/recent_developments.htm"
+        },
+        {
+          "label": "Forbes 400 2026 facts and figures",
+          "url": "https://www.forbes.com.au/?p=206612"
+        },
+        {
+          "label": "NPR transcript: Khanna on his district's share of national wealth",
+          "url": "https://www.npr.org/transcripts/nx-s1-5887591"
+        }
+      ],
+      "check_run": "q216/askamerica/2026-11-30",
       "test": "True if a published estimate puts the combined wealth of Silicon Valley billionaires at about $25 trillion and about a third of U.S. household wealth. False if Federal Reserve and billionaire-wealth data show the figure is far smaller than $25 trillion or a third. Cannot be determined if the term 'Silicon Valley billionaires' cannot be tied to any figure."
     },
     {
@@ -1518,10 +1586,23 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "Bill status data in AskAmerica's warehouse list Khanna as sponsor of H.Con.Res. 87, introduced April 21, 2026, directing the president under the War Powers Resolution to remove U.S. forces from hostilities with Iran; it was referred to the Foreign Affairs Committee with no cosponsors. He was also a cosponsor of Rep. Thomas Massie's Iran war powers resolution, H.Con.Res. 38, in June 2025.",
+      "evidence": [
+        {
+          "label": "law.bills (119th Congress House resolutions on Iran and war powers)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+          "askamerica": true,
+          "sql": "SELECT bill_type, bill_number, title, sponsor_full_name, introduced_date, cosponsor_count, latest_action_text FROM law.bills WHERE congress=119 AND bill_type IN ('hjres','hconres','hres') AND (LOWER(title) LIKE '%iran%' OR LOWER(title) LIKE '%war powers%') ORDER BY introduced_date"
+        },
+        {
+          "label": "law.bill_cosponsors (Khanna on H.Con.Res. 38, 119th Congress)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
+          "askamerica": true,
+          "sql": "SELECT * FROM law.bill_cosponsors WHERE congress=119 AND bill_type='hconres' AND bill_number IN (38,40,75,86,87) AND LOWER(CAST(full_name AS VARCHAR)) LIKE '%khanna%'"
+        }
+      ],
+      "check_run": "q217/askamerica/2026-11-30",
       "test": "True if congressional records show Khanna sponsored or co-led a House war powers resolution on Iran. False if records show he did not sponsor or co-lead one."
     },
     {
@@ -1550,10 +1631,17 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "FEC candidate summaries in AskAmerica's warehouse show no loans from Khanna to his House campaigns in any cycle from 2012 to 2026, and his own contributions of $2,645 in 2012 and $5,400 in 2016 and none in other cycles, against receipts of $1.26 million to $15.3 million a cycle. Cycles before 2010 were not checked.",
+      "evidence": [
+        {
+          "label": "fec.candidate_summaries (Khanna's House campaigns, 2012-2026: candidate loans and contributions)",
+          "url": "https://askamerica.ai/catalog/schemas/fec/#candidate_summaries-table",
+          "askamerica": true,
+          "sql": "SELECT candidate_id, candidate_name, office, state, \"year\", contributions_from_candidate, loans_from_candidate, loan_repayments_candidate, total_receipts FROM fec.candidate_summaries WHERE candidate_name ILIKE 'KHANNA, R%' ORDER BY \"year\""
+        }
+      ],
+      "check_run": "q215/askamerica/2026-11-30",
       "test": "True if Federal Election Commission records show Khanna never lent or gave material sums of his own money to his campaigns. False if FEC records show candidate loans or contributions of material size. Cannot be determined if the records cannot be read."
     },
     {
@@ -1614,10 +1702,19 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "Section 107(a) of both Medicare for All bills of the 119th Congress, S. 1506 and H.R. 3069, bars private coverage that duplicates the bills' benefits, and Section 107(b) of each says nothing in the act prohibits selling coverage for additional benefits not covered by it.",
+      "evidence": [
+        {
+          "label": "S. 1506 (119th Congress), Medicare for All Act, as introduced",
+          "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1506is/html/BILLS-119s1506is.htm"
+        },
+        {
+          "label": "H.R. 3069 (119th Congress), Medicare for All Act, as introduced",
+          "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr3069ih/html/BILLS-119hr3069ih.htm"
+        }
+      ],
+      "check_run": "q212/askamerica/2026-11-30",
       "test": "True if the main Medicare for All bills (Sen. Sanders's Senate bill and the House bill) allow private insurance that covers benefits beyond the bill's. False if a bill bars all private insurance outright. Cannot be determined if the bill text cannot be read."
     },
     {
