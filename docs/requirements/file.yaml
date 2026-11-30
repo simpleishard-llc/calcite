@@ -2729,11 +2729,12 @@
   mode: write
   seam: bytes
   description: >
-    HttpSource keeps a process-wide consecutive-503 counter per base URI; at threshold 5 it fast-skips via
-    SkippedBatchException and any 2xx resets it; 503/429 honor Retry-After capped 300000ms else exponential;
+    HttpSource keeps a process-wide circuit breaker per base URI; 5 consecutive 503s open it, callers then
+    wait for probe requests on a doubling 30s-240s cool-down, after 4 failed probes they are skipped via
+    CircuitOpenSkipException (one probe still released per cool-down), and any 2xx closes it; 503/429 honor Retry-After capped 300000ms else exponential;
     a real 404 is cached per-run. CrossProcessRateLimiter paces one request/intervalMs host-wide via a FileLock
     slot file, falling back to a local sleep on IOException.
-  source: file/src/main/java/.../etl/HttpSource.java 1238-1572; CrossProcessRateLimiter.java 65-89
+  source: file/src/main/java/.../etl/{HttpSource,OriginCircuitBreaker}.java; CrossProcessRateLimiter.java 65-89
   tests:
     - file/EtlTrackerRequirementsTest
   since: 2026-06
