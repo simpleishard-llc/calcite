@@ -12,6 +12,9 @@ package org.apache.calcite.adapter.file.etl;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
+import org.junit.jupiter.api.parallel.ResourceLock;
 
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -29,6 +32,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Tests for DimensionIterator and DimensionConfig.
  */
 @Tag("unit")
+@Execution(ExecutionMode.SAME_THREAD)
+@ResourceLock(PipelineClockTest.CLOCK_LOCK)
 public class DimensionIteratorTest {
 
   @Test void testDimensionTypeFromString() {
