@@ -8644,9 +8644,9 @@ partitionedTables:
       have no effect on the response — every row already carries both wait-time columns
       regardless — so it is a fixed request parameter here, not a dimension.
 
-      Snapshot table: the whole cross-product (state x specialty) is re-fetched and each
-      state partition overwritten every run; history lives in Iceberg snapshots, not a year
-      dimension. Source: VA's own public www.accesstocare.va.gov/PWT/getRawData API (no key,
+      Latest values only: the whole cross-product (state x specialty) is re-fetched and each
+      state partition overwritten every run, so this table cannot answer how a wait time
+      changed — use health.va_access_to_care_wait_times_history for that. Source: VA's own public www.accesstocare.va.gov/PWT/getRawData API (no key,
       no auth; verified live against the real Antelope Valley VA Clinic, Lancaster CA —
       matches its known address and reported a 15-day AUDIOLOGY wait as of 2026-09-13).
       Coverage: 50 states + DC + PR (same set as housing.hmda_lar).
@@ -8664,7 +8664,7 @@ partitionedTables:
       state: *va_states
       appt_type: *va_appt_types
 
-    columns:
+    columns: &va_wait_columns
       - name: facility_id
         type: string
         nullable: false
@@ -8802,7 +8802,7 @@ partitionedTables:
 
     source:
       type: http
-      url: "https://www.accesstocare.va.gov/PWT/getRawData?location={state}&radius=500&apptType={appt_type}&patientType=New_Patient&MaxWaitTime=-1&sortOrder=FacilityName&format=csv"
+      url: &va_wait_url "https://www.accesstocare.va.gov/PWT/getRawData?location={state}&radius=500&apptType={appt_type}&patientType=New_Patient&MaxWaitTime=-1&sortOrder=FacilityName&format=csv"
       method: GET
       response:
         format: csv
@@ -8824,6 +8824,77 @@ partitionedTables:
         <<: *compaction_defaults
         warehousePath: "${GOVDATA_PARQUET_DIR}/health"
         tableName: va_access_to_care_wait_times
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        overwritePartitions: true
+
+  - name: va_access_to_care_wait_times_history
+    timeColumn: snapshot_date  # observation date; this table has no column named 'year'
+    pattern: "type=va_access_to_care_wait_times_history/snapshot_date=*/state=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+        - name: snapshot_date
+          type: VARCHAR
+        - name: state
+          type: VARCHAR
+    comment: >
+      Dated history of VA Access to Care appointment wait times by facility and specialty,
+      for trend questions (has a facility's new-patient or established-patient wait gotten
+      longer or shorter; this month against a year ago). One row per (snapshot_date,
+      facility_id, appt_type_name): each day's load appends the full state x specialty
+      result under that day's snapshot_date and leaves earlier dates in place. Same source,
+      columns and metric definitions as health.va_access_to_care_wait_times, which holds
+      only the latest values.
+
+      History accrues from the first load of this table; the source API serves current
+      values only, so there are no earlier dates. snapshot_date (yyyy-MM-dd) is the date
+      the values were read; slice_end_date is VA's own as-of date for the metric, which can
+      repeat across consecutive snapshot_date values when VA has not republished. Compare
+      periods on slice_end_date or snapshot_date, and filter new_patient_wait_days /
+      established_patient_wait_days to non-null: rows with no current slice
+      (slice_end_date '01/01/0001 00:00:00') carry no wait times. A day on which the load
+      did not run has no snapshot_date.
+
+    dimensions:
+      type:
+        - va_access_to_care_wait_times_history
+      # GovDataSchemaFactory sets GOVDATA_CURRENT_DATE (yyyy-MM-dd) on every run, so each day
+      # is a new fetch unit and a new partition; a rerun on the same day replaces that day.
+      snapshot_date: ["${GOVDATA_CURRENT_DATE}"]
+      state: *va_states
+      appt_type: *va_appt_types
+
+    columns: *va_wait_columns
+
+    source:
+      type: http
+      url: *va_wait_url
+      method: GET
+      response:
+        format: csv
+        hasHeader: true
+      rateLimit:
+        requestsPerSecond: 3.0
+        retryOn: [429, 500, 503]
+        maxRetries: 4
+      # No raw cache: every day is a new read of a live query, and an earlier day is never refetched.
+      rawCache:
+        enabled: false
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=va_access_to_care_wait_times_history/snapshot_date=*/state=*/"
+      partition:
+        columns: [type, snapshot_date, state]
+      iceberg:
+        <<: *compaction_defaults
+        warehousePath: "${GOVDATA_PARQUET_DIR}/health"
+        tableName: va_access_to_care_wait_times_history
         catalogType: hadoop
         runMaintenance: true
         snapshotRetentionDays: 7

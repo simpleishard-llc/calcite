@@ -235,6 +235,9 @@ DAILY_ONLY_GROUPS=(
   # HIFLD ArcGIS VA facility roster — single static snapshot, own group since it's a distinct
   # provider (ArcGIS FeatureServer) from every group above.
   "health-va|va_medical_facilities"
+  # VA Access to Care wait times: live scheduling-system query (state x specialty). The history
+  # table appends one dated partition per daily run, so both belong to daily only.
+  "health-va-wait|va_access_to_care_wait_times,va_access_to_care_wait_times_history"
   # CMS Medicare Geographic Variation PUF — one combined multi-year CSV, no year dimension
   # (see the table's own comment), so it's a snapshot re-fetched/overwritten like the group above.
   "health-medicare-geo|medicare_geographic_variation"
