@@ -470,6 +470,15 @@ public class EtlPipeline {
       // planPartitions returns null if not applicable, signaling standard expand.
       DimensionPartitionPlan partitionPlan =
           dimensionIterator.planPartitions(effectiveDimensions);
+      // Partition-at-a-time processing reopens sibling units one context value at a time. When a
+      // write partition takes units from several context values, only full expansion can reopen
+      // all of them together.
+      if (partitionPlan != null
+          && PartialPartitionGuard.partitionsSpanContexts(config, partitionPlan.getContextKey())) {
+        LOGGER.info("Pipeline '{}': replaced partitions span '{}' values - expanding all "
+            + "combinations together", pipelineName, partitionPlan.getContextKey());
+        partitionPlan = null;
+      }
       boolean usePartitionedExpansion = partitionPlan != null;
 
       List<Map<String, String>> combinations = null;
@@ -988,7 +997,18 @@ public class EtlPipeline {
 
       int processedCount = 0;
 
+      // Partitioned mode never holds the full combination set. For the end-of-run period markers it
+      // keeps the dispatched combinations, plus one already-processed combination for each period
+      // that dispatched nothing when first seen.
+      List<Map<String, String>> partitionedPeriodCombos = new ArrayList<Map<String, String>>();
+      Set<String> partitionedPeriodKeys = new HashSet<String>();
+
       if (usePartitionedExpansion) {
+        List<Map<String, String>> lookbackSelection = forceReprocessAll
+            ? Collections.<Map<String, String>>emptyList()
+            : PeriodLookback.resolve(pipelineName, config.getDimensions(),
+                config.getLookbackPeriods(), lookbackFloorYear(config), incrementalTracker);
+
         // Partitioned processing: lazily expand one partition at a time to bound memory.
         // Each partition's combinations are built, processed, then discarded before the next.
         List<String> contextValues = partitionPlan.getContextValues();
@@ -1120,9 +1140,12 @@ public class EtlPipeline {
           }
 
           if (!forceReprocessAll) {
+            reopenLookbackPeriods(pipelineName, lookbackSelection, partCombos, unprocessedIndices);
             PartialPartitionGuard.reopenPartitions(config, partCombos, unprocessedIndices,
                 reopenableCombos(pipelineName, config));
           }
+          collectPeriodCombos(pipelineName, partCombos, unprocessedIndices, partitionedPeriodKeys,
+              partitionedPeriodCombos);
 
           if (unprocessedIndices.isEmpty()) {
             skippedBatches += partCombos.size();
@@ -1148,7 +1171,9 @@ public class EtlPipeline {
           // constant across runs (e.g. `type=fda_drug_approvals`) that freezes it at its first
           // write permanently — confirmed live on the openFDA tables, which reported CHANGED daily
           // and were skipped here every time, holding a June snapshot for months.
+          // A looked-back period is reopened in order to fetch it again, so it is not eligible.
           if (freshnessConfig == null && partCombos.size() == 1
+              && !isLookbackReopened(pipelineName, partCombos.get(0))
               && !existingIcebergPartitions.isEmpty()
               && !icebergPartitionColumns.isEmpty() && !unprocessedIndices.isEmpty()) {
             // Extract the Iceberg partition key from the first unprocessed combo
@@ -2000,11 +2025,9 @@ public class EtlPipeline {
       // Per-period markers: mark each period whose full combo set is now processed,
       // even if OTHER periods in this table failed — markCompletedPeriods self-guards
       // via the per-combo tracker, so a period with any unprocessed combo is never marked.
-      // Standard mode only (partitioned keeps combos out of memory; per-combo tracker
-      // remains its authority). It flushes pending marks first so this run's writes are seen.
-      if (!usePartitionedExpansion) {
-        markCompletedPeriods(pipelineName, combinations);
-      }
+      // It flushes pending marks first so this run's writes are seen.
+      markCompletedPeriods(pipelineName,
+          usePartitionedExpansion ? partitionedPeriodCombos : combinations);
 
       long elapsed = System.currentTimeMillis() - startTime;
 
@@ -4028,24 +4051,6 @@ public class EtlPipeline {
   }
 
   /**
-   * Force-reopens combos belonging to a previously-published period selected by the lookback,
-   * adding them back into {@code unprocessedIndices} regardless of whatever excluded them — the
-   * per-combo tracker's permanent "already processed" state (from a prior successful write, or
-   * from Phase 1.5's self-heal treating an existing Iceberg partition as done) or the per-period
-   * 'complete' marker.
-   *
-   * <p>Eligibility is set membership, not a comparison against the clock: {@link PeriodLookback}
-   * has already walked back over the periods this pipeline actually published and chosen the most
-   * recent {@code lookbackPeriods} of them. A combo whose period was never published is therefore
-   * untouched here — it is already unprocessed and is reached by the ordinary path.
-   *
-   * @param pipelineName       the pipeline name
-   * @param lookbackPeriods    period-value maps to reopen, from {@link PeriodLookback#resolve}
-   * @param combinations       all combinations (indexed by the set entries)
-   * @param unprocessedIndices mutable set of indices considered unprocessed; matching combos are
-   *                           added back in place
-   */
-  /**
    * Returns {@code config} with its {@code year} dimension start lowered far enough to generate
    * every period the lookback selected, or unchanged when nothing needs widening.
    *
@@ -4105,6 +4110,24 @@ public class EtlPipeline {
     return PipelineClock.currentYear() - 50;
   }
 
+  /**
+   * Force-reopens combos belonging to a previously-published period selected by the lookback,
+   * adding them back into {@code unprocessedIndices} regardless of whatever excluded them — the
+   * per-combo tracker's permanent "already processed" state (from a prior successful write, or
+   * from Phase 1.5's self-heal treating an existing Iceberg partition as done) or the per-period
+   * 'complete' marker.
+   *
+   * <p>Eligibility is set membership, not a comparison against the clock: {@link PeriodLookback}
+   * has already walked back over the periods this pipeline actually published and chosen the most
+   * recent {@code lookbackPeriods} of them. A combo whose period was never published is therefore
+   * untouched here — it is already unprocessed and is reached by the ordinary path.
+   *
+   * @param pipelineName       the pipeline name
+   * @param lookbackPeriods    period-value maps to reopen, from {@link PeriodLookback#resolve}
+   * @param combinations       all combinations (indexed by the set entries)
+   * @param unprocessedIndices mutable set of indices considered unprocessed; matching combos are
+   *                           added back in place
+   */
   private void reopenLookbackPeriods(String pipelineName,
       List<Map<String, String>> lookbackPeriods, List<Map<String, String>> combinations,
       Set<Integer> unprocessedIndices) {
@@ -4134,6 +4157,40 @@ public class EtlPipeline {
       LOGGER.info("Lookback: force-reopened {} combo(s) across {} published period(s) for '{}', "
           + "regardless of prior completion/self-heal state",
           reopened, lookbackPeriods.size(), pipelineName);
+    }
+  }
+
+  /** Whether the lookback reopened this combination's period in this run. */
+  private boolean isLookbackReopened(String pipelineName, Map<String, String> combo) {
+    return IncrementalTracker.hasCanonicalPeriod(combo)
+        && lookbackReopenedPeriodKeys.contains(
+            IncrementalTracker.periodCompletionKey(pipelineName, combo));
+  }
+
+  /**
+   * Adds one partition's contribution to the combinations that {@link #markCompletedPeriods}
+   * checks: every dispatched combination, and the first combination of a period not seen before.
+   * A combination left out was filtered as already processed.
+   *
+   * @param pipelineName the pipeline name
+   * @param partCombos one partition's combinations
+   * @param dispatched indices about to be processed
+   * @param seenPeriods period keys already represented; updated in place
+   * @param collected combinations to check; appended to
+   */
+  private static void collectPeriodCombos(String pipelineName,
+      List<Map<String, String>> partCombos, Set<Integer> dispatched, Set<String> seenPeriods,
+      List<Map<String, String>> collected) {
+    for (int i = 0; i < partCombos.size(); i++) {
+      Map<String, String> combo = partCombos.get(i);
+      if (!IncrementalTracker.hasCanonicalPeriod(combo)) {
+        continue;
+      }
+      boolean firstOfPeriod = seenPeriods.add(
+          IncrementalTracker.periodCompletionKey(pipelineName, combo));
+      if (firstOfPeriod || dispatched.contains(i)) {
+        collected.add(combo);
+      }
     }
   }
 
