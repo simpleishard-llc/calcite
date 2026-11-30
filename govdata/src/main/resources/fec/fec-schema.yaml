@@ -52,6 +52,9 @@ dimension_templates:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     cadenceStart: 2010
     cadenceLength: 2
+    # Each cycle year labels the two years ending with it (2027 belongs to the 2028 cycle), so a
+    # run window selects every cycle it overlaps.
+    cadenceYearEndsPeriod: true
     # A literal, not "${GOVDATA_START_YEAR:...}" - minYear is a floor describing what the
     # source has, not the run's own window (that's `start`, above). Binding it to the same
     # run-window variable meant any process that exported GOVDATA_START_YEAR above 2010 for

@@ -46,6 +46,12 @@ sub-year providers run for whichever cadence-aligned years the year dimension
 emits; they never touch the year axis. (Here "cadence" = the *year-step rate*,
 not how often data is refreshed.)
 
+By default a cadence year after the `end` ceiling is excluded. Declare
+`cadenceYearEndsPeriod: true` when each cadence year labels the `cadenceLength`
+years ending with it (the 2028 election cycle covers 2027 and 2028): the window
+then selects every period it overlaps, so `start: 2027, end: 2027` emits 2028,
+and the lookback treats the period in progress as the newest one.
+
 ## 2. `format:` — API render only
 
 `format:` (or an inline `{var:fmt}` spec in a URL/param template) renders a
