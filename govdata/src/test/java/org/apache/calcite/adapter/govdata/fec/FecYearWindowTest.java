@@ -96,14 +96,45 @@ class FecYearWindowTest {
     assertEveryYearDimensionYields(Arrays.asList("2026", "2024", "2022"));
   }
 
+  @Test void dailyWindowFromThePriorYearSelectsTheEndedCycleOnlyInOddYears() throws IOException {
+    PipelineClock.setOverrideForTest(LocalDate.of(2027, 6, 1));
+    System.setProperty("GOVDATA_CURRENT_YEAR", "2027");
+    System.setProperty("GOVDATA_START_YEAR", "2026");
+    System.clearProperty("GOVDATA_END_YEAR");
+    assertEveryYearDimensionYields(Arrays.asList("2028", "2026"));
+
+    PipelineClock.setOverrideForTest(LocalDate.of(2028, 6, 1));
+    System.setProperty("GOVDATA_CURRENT_YEAR", "2028");
+    System.setProperty("GOVDATA_START_YEAR", "2027");
+    assertEveryYearDimensionYields(Collections.singletonList("2028"));
+  }
+
   @SuppressWarnings("unchecked")
-  private static void assertEveryYearDimensionYields(List<String> expected) throws IOException {
-    Map<String, Object> schema;
+  @Test void everyYearTableReopensTwoPublishedCycles() throws IOException {
+    int checked = 0;
+    for (Map<String, Object> table : (List<Map<String, Object>>) schema().get("partitionedTables")) {
+      Map<String, Object> dimensions = (Map<String, Object>) table.get("dimensions");
+      if (dimensions == null || !dimensions.containsKey("year")) {
+        continue;
+      }
+      assertEquals(Integer.valueOf(2), table.get("lookbackPeriods"),
+          "lookbackPeriods of " + table.get("name"));
+      checked++;
+    }
+    assertFalse(checked == 0, "no year table found in the FEC schema");
+  }
+
+  private static Map<String, Object> schema() throws IOException {
     LoaderOptions options = new LoaderOptions();
     options.setMaxAliasesForCollections(1000);
     try (InputStream in = FecYearWindowTest.class.getResourceAsStream("/fec/fec-schema.yaml")) {
-      schema = new Yaml(options).load(in);
+      return new Yaml(options).load(in);
     }
+  }
+
+  @SuppressWarnings("unchecked")
+  private static void assertEveryYearDimensionYields(List<String> expected) throws IOException {
+    Map<String, Object> schema = schema();
     List<Map<String, Object>> blocks = new ArrayList<Map<String, Object>>();
     blocks.addAll((List<Map<String, Object>>) schema.get("partitionedTables"));
     blocks.addAll(((Map<String, Map<String, Object>>) schema.get("bulkDownloads")).values());

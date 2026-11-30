@@ -485,7 +485,10 @@ case "$SCHEMA" in
   fec)
     case "$MODE" in
       historical) export GOVDATA_START_YEAR="${GOVDATA_START_YEAR:-2010}" ;;
-      daily)      export GOVDATA_START_YEAR="$INCREMENTAL_YEAR" ;;
+      # The daily window reaches back one year so the cycle that just ended stays reachable through
+      # the following year, when its year-end reports and amendments arrive. The tables'
+      # lookbackPeriods reopens it; in an even year the prior year adds no cycle.
+      daily)      export GOVDATA_START_YEAR="$((INCREMENTAL_YEAR - 1))" ;;
       [0-9][0-9][0-9][0-9]|[0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9]) export GOVDATA_START_YEAR="${MODE%-*}"; export GOVDATA_END_YEAR="${MODE#*-}" ;;
       *) echo "fec: unknown mode '$MODE'. Valid modes: historical, daily, a year (2025), or a range (2020-2023)" >&2; exit 1 ;;
     esac
