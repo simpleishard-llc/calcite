@@ -47,7 +47,9 @@ import java.util.regex.Pattern;
  *       ({@link GhcndStationStates}), as the other weather tables do. Ids that file assigns no
  *       state to (Canadian and Mexican stations) are not included.</li>
  *   <li>Other networks are not listed in that file; they take the state code CDO publishes at the
- *       end of the station name ({@code "ADDISON, AL US"}).</li>
+ *       end of the station name ({@code "ADDISON, AL US"}). A name without one
+ *       ({@code "MIDDLETON ISLAND, US"}) takes the state whose query lists the station, which
+ *       must be the only one; these rows are emitted after every state has been read.</li>
  * </ul>
  */
 public class CdoStationDataProvider implements DataProvider {
@@ -68,20 +70,15 @@ public class CdoStationDataProvider implements DataProvider {
   }
 
   /**
-   * Returns the 2-digit FIPS of a station outside the GHCND network from its CDO name.
-   *
-   * @throws IllegalStateException if the name does not end in a US state code
+   * Returns the 2-digit FIPS of the US state code closing a CDO station name, or null when the
+   * name does not end in one.
    */
-  static String stateFipsFromName(String stationId, String stationName) {
-    Matcher matcher = NAME_STATE.matcher(stationName == null ? "" : stationName);
-    String fips = matcher.find()
-        ? GhcndStationTransformer.STATE_FIPS.get(matcher.group(1))
-        : null;
-    if (fips == null) {
-      throw new IllegalStateException("CDO station " + stationId
-          + " has no US state code in its name: " + stationName);
+  static String stateFipsFromName(String stationName) {
+    if (stationName == null) {
+      return null;
     }
-    return fips;
+    Matcher matcher = NAME_STATE.matcher(stationName);
+    return matcher.find() ? GhcndStationTransformer.STATE_FIPS.get(matcher.group(1)) : null;
   }
 
   /** Streams the per-state responses, keeping only the ids of the stations already seen. */
@@ -91,6 +88,10 @@ public class CdoStationDataProvider implements DataProvider {
     private final Map<String, String> variables;
     private final Iterator<String> requestStates;
     private final Set<String> seen = new HashSet<String>();
+    /** Stations whose name carries no state, by id, awaiting the end of the state queries. */
+    private final Map<String, Map<String, Object>> unnamed =
+        new LinkedHashMap<String, Map<String, Object>>();
+    private Iterator<Map<String, Object>> remaining;
     private Iterator<Map<String, Object>> current;
     private String currentState;
     private long currentRows;
@@ -111,7 +112,13 @@ public class CdoStationDataProvider implements DataProvider {
           if (current != null && current.hasNext()) {
             accept(current.next());
           } else if (!advanceState()) {
-            return false;
+            if (remaining == null) {
+              remaining = unnamed.values().iterator();
+            }
+            if (!remaining.hasNext()) {
+              return false;
+            }
+            next = remaining.next();
           }
         }
         return true;
@@ -136,8 +143,10 @@ public class CdoStationDataProvider implements DataProvider {
       }
       close();
       if (!requestStates.hasNext()) {
-        LOGGER.info("CDO stations: {} distinct stations, {} without a US state",
-            seen.size(), withoutState);
+        if (remaining == null) {
+          LOGGER.info("CDO stations: {} distinct stations, {} without a US state, {} placed by "
+              + "the query that lists them", seen.size(), withoutState, unnamed.size());
+        }
         return false;
       }
       currentState = requestStates.next();
@@ -155,16 +164,31 @@ public class CdoStationDataProvider implements DataProvider {
         throw new IOException("CDO station without an id for state_fips=" + currentState);
       }
       if (!seen.add(stationId)) {
-        return;
-      }
-      String stateFips = stationId.startsWith(GHCND_PREFIX)
-          ? GhcndStationStates.stateFips(stationId.substring(GHCND_PREFIX.length()), rateLimit)
-          : stateFipsFromName(stationId, (String) record.get("station_name"));
-      if (stateFips == null) {
-        withoutState++;
+        if (unnamed.containsKey(stationId)) {
+          throw new IOException("CDO station " + stationId + " names no state and is listed under"
+              + " state_fips=" + unnamed.get(stationId).get("state_fips") + " and "
+              + currentState);
+        }
         return;
       }
       Map<String, Object> row = new LinkedHashMap<String, Object>(record);
+      if (stationId.startsWith(GHCND_PREFIX)) {
+        String stateFips = GhcndStationStates.stateFips(
+            stationId.substring(GHCND_PREFIX.length()), rateLimit);
+        if (stateFips == null) {
+          withoutState++;
+          return;
+        }
+        row.put("state_fips", stateFips);
+        next = row;
+        return;
+      }
+      String stateFips = stateFipsFromName((String) record.get("station_name"));
+      if (stateFips == null) {
+        row.put("state_fips", currentState);
+        unnamed.put(stationId, row);
+        return;
+      }
       row.put("state_fips", stateFips);
       next = row;
     }
