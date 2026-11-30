@@ -119,6 +119,12 @@ public class HttpSource implements DataSource {
    */
   private final boolean bypassRawCache;
   /**
+   * Raw cache entries a freshness decision has called out of date and this source has not yet
+   * rewritten. The entries stay in storage: concurrent processes share them, and one may be
+   * between its existence check and its read.
+   */
+  private final Set<String> staleRawCachePaths = ConcurrentHashMap.<String>newKeySet();
+  /**
    * Fetch-time keys of the columns the table declares as textual. Delimited formats carry no
    * types, so {@link #parseValue} otherwise infers one per value — and an all-digit identifier
    * (FIPS code, ZIP, CIK) parses as a number, dropping its leading zeros. The declared type is
@@ -1065,10 +1071,8 @@ public class HttpSource implements DataSource {
         cacheGenerator.writeEndObject();
         cacheGenerator.close();
         tempCacheStream.close();
-        String parentPath = parentOf(rawCacheFilePath);
-        storageProvider.createDirectories(parentPath);
         try (java.io.InputStream in = new FileInputStream(tempCacheFile)) {
-          storageProvider.writeFile(rawCacheFilePath, in);
+          commitRawCache(rawCacheFilePath, in);
         }
         mergedCacheWritten = true;
         LOGGER.info("Wrote streaming merged cache: {} ({} records)",
@@ -1193,10 +1197,8 @@ public class HttpSource implements DataSource {
         cs.conn.disconnect();
       }
       // Copy completed (no exception) → commit the temp to the raw cache.
-      String parentPath = parentOf(rawCacheFilePath);
-      storageProvider.createDirectories(parentPath);
       try (InputStream in = new FileInputStream(tempFile)) {
-        storageProvider.writeFile(rawCacheFilePath, in);
+        commitRawCache(rawCacheFilePath, in);
       }
       LOGGER.info("CSV_STREAM cached full response to raw: {} ({} bytes)",
           rawCacheFilePath, tempFile.length());
@@ -1814,9 +1816,7 @@ public class HttpSource implements DataSource {
     if (cachePath == null) {
       return readResponse(input);
     }
-    String parentPath = parentOf(cachePath);
-    storageProvider.createDirectories(parentPath);
-    storageProvider.writeFile(cachePath, input);
+    commitRawCache(cachePath, input);
     LOGGER.info("Cached response: {}", cachePath);
     return cachePath;
   }
@@ -1833,8 +1833,6 @@ public class HttpSource implements DataSource {
     if (cachePath == null) {
       return response;
     }
-    String parentPath = parentOf(cachePath);
-    storageProvider.createDirectories(parentPath);
     File tmpCache = tempFile("cache-str-", ".tmp");
     try {
       try (java.io.Writer w = new java.io.BufferedWriter(
@@ -1842,7 +1840,7 @@ public class HttpSource implements DataSource {
         w.write(response);
       }
       try (InputStream is = new java.io.FileInputStream(tmpCache)) {
-        storageProvider.writeFile(cachePath, is);
+        commitRawCache(cachePath, is);
       }
     } finally {
       tmpCache.delete();
@@ -2016,9 +2014,7 @@ public class HttpSource implements DataSource {
       }
     }
     try (java.io.InputStream fis = new FileInputStream(tempFile)) {
-      String parentPath = parentOf(cachePath);
-      storageProvider.createDirectories(parentPath);
-      storageProvider.writeFile(cachePath, fis);
+      commitRawCache(cachePath, fis);
     }
     tempFile.delete();
     LOGGER.info("Cached {} MB: {}", totalBytes / (1024 * 1024), cachePath);
@@ -2076,9 +2072,7 @@ public class HttpSource implements DataSource {
       mergeZipParts(parts, partNames, tempFile, csvFormat);
       long totalBytes = tempFile.length();
       try (InputStream fis = new FileInputStream(tempFile)) {
-        String parentPath = parentOf(cachePath);
-        storageProvider.createDirectories(parentPath);
-        storageProvider.writeFile(cachePath, fis);
+        commitRawCache(cachePath, fis);
       }
       LOGGER.info("Cached {} MB: {}", totalBytes / (1024 * 1024), cachePath);
     } finally {
@@ -3731,43 +3725,6 @@ public class HttpSource implements DataSource {
    * @return a {@link ProbeResult}; never null
    * @throws IOException if the probe request fails
    */
-  /**
-   * Drops this batch's raw cache entry so the next fetch goes to the source.
-   *
-   * <p>Called when the freshness gate has determined the upstream content changed. An entry here
-   * is validated by existence alone — staleness is decided by the tracker, not a TTL — so without
-   * this, a lookback that reopens a revised period does the probe, sees the change, declines to
-   * skip, and is then handed the very bytes the probe just said were out of date. The revision is
-   * written off as already seen, and the new token is recorded, so no later run looks again.
-   *
-   * <p>Best-effort: a delete that fails leaves the entry in place, which is the pre-existing
-   * behaviour rather than a new failure mode, and is logged rather than thrown.
-   *
-   * @param variables the batch's dimension values
-   * @return whether an entry was removed
-   */
-  public boolean invalidateRawCache(Map<String, String> variables) {
-    if (rawCachePath == null || storageProvider == null) {
-      return false;
-    }
-    String path = buildRawCachePath(variables);
-    try {
-      if (!storageProvider.exists(path)) {
-        return false;
-      }
-      boolean removed = storageProvider.delete(path);
-      if (removed) {
-        LOGGER.info("Freshness changed — dropped raw cache entry {}", path);
-      }
-      return removed;
-    // fallback-guard: a cache entry that cannot be removed is left alone; the fetch then reads it,
-    // which is the behaviour before this method existed, so this degrades rather than fails.
-    } catch (IOException e) {
-      LOGGER.warn("Could not drop raw cache entry {}: {}", path, SecretRedaction.redact(e.getMessage()));
-      return false;
-    }
-  }
-
   public ProbeResult probe(FreshnessConfig freshnessConfig,
       Map<String, String> variables) throws IOException {
     if (freshnessConfig == null) {
@@ -4065,6 +4022,37 @@ public class HttpSource implements DataSource {
   }
 
   /**
+   * Makes this source's next fetch of this batch go to the source, overwriting the raw cache
+   * entry.
+   *
+   * <p>Called when the freshness gate has determined the upstream content changed. An entry here
+   * is validated by existence alone — staleness is decided by the tracker, not a TTL — so without
+   * this, a lookback that reopens a revised period does the probe, sees the change, declines to
+   * skip, and is then handed the very bytes the probe just said were out of date. The revision is
+   * written off as already seen, and the new token is recorded, so no later run looks again.
+   *
+   * <p>The entry is replaced in place rather than deleted, so a process sharing it reads either
+   * the old body or the new one.
+   *
+   * @param variables the batch's dimension values
+   */
+  public void invalidateRawCache(Map<String, String> variables) {
+    if (!isRawCacheEnabled()) {
+      return;
+    }
+    String path = buildRawCachePath(variables);
+    staleRawCachePaths.add(path);
+    LOGGER.info("Freshness changed — re-fetching raw cache entry {}", path);
+  }
+
+  /** Writes a complete body to a raw cache entry, which makes the entry current again. */
+  private void commitRawCache(String cachePath, InputStream content) throws IOException {
+    storageProvider.createDirectories(parentOf(cachePath));
+    storageProvider.writeFile(cachePath, content);
+    staleRawCachePaths.remove(cachePath);
+  }
+
+  /**
    * Checks if a raw cached response exists and is not expired.
    *
    * @param cachePath Path to the cached response
@@ -4073,6 +4061,10 @@ public class HttpSource implements DataSource {
   private boolean hasValidRawCache(String cachePath) {
     if (bypassRawCache) {
       LOGGER.debug("Raw cache bypassed (force-download): {}", cachePath);
+      return false;
+    }
+    if (staleRawCachePaths.contains(cachePath)) {
+      LOGGER.debug("Raw cache entry out of date: {}", cachePath);
       return false;
     }
     try {

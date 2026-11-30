@@ -69,9 +69,8 @@ class ReparseCacheTablesTest {
       return probeResult;
     }
 
-    @Override public boolean invalidateRawCache(Map<String, String> variables) {
+    @Override public void invalidateRawCache(Map<String, String> variables) {
       invalidations.incrementAndGet();
-      return true;
     }
   }
 
