@@ -218,6 +218,12 @@ dimension_values:
              "21NJDEP1","CT_DEP01","21FL303D","21GUAM","21HI","MDE_EASP","MDNR","MA_DEP","21AQ",
              "21NDHDWQ","21PA"]
 
+  # Guam's 2022 and 2024 reports are one combined submission filed under cycle 2024, so cycle 2022
+  # has no assessment of its own; usesStateSummary answers HTTP 500 for it.
+  attains_excluded_combinations: &attains_excluded_combinations
+    - organization_id: "21GUAM"
+      reporting_cycle: "2022"
+
   attains_partitions: &attains_partitions
     style: hive
     columnDefinitions:
@@ -3174,7 +3180,9 @@ partitionedTables:
       (Full Body Contact is the recreation use that E. coli and other pathogen impairments
       attach to). Source is the keyed api.epa.gov/attains usesStateSummary service (api.data.gov
       key, public domain). Biennial cycles from 2018; a state appears only for cycles it has
-      submitted and EPA has made public. Cause detail is in attains_cause_summary.
+      submitted and EPA has made public. Guam (21GUAM) has no rows for 2022 or 2024: it filed
+      them as one combined report under cycle 2024, for which this service returns no summary.
+      Cause detail is in attains_cause_summary.
     dqRowLimit: 5000
 
     dimensions:
@@ -3182,6 +3190,7 @@ partitionedTables:
         - attains_state_use_summary
       reporting_cycle: *attains_cycle_range
       organization_id: *attains_organizations
+    excludeCombinations: *attains_excluded_combinations
 
     columns:
       - name: organization_id
@@ -3285,6 +3294,7 @@ partitionedTables:
         - attains_cause_summary
       reporting_cycle: *attains_cycle_range
       organization_id: *attains_organizations
+    excludeCombinations: *attains_excluded_combinations
 
     columns:
       - name: organization_id
