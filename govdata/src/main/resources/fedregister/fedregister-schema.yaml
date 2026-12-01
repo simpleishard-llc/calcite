@@ -28,7 +28,7 @@ comment: >
   NPRM to final rule), docket_ids (links to regulations.gov comment dockets). Four
   tables in this schema: presidential_documents (remarks, statements and interviews from GPO's Daily
   Compilation of Presidential Documents), fr_documents (full document metadata from govinfo.gov bulk
-  XML), fr_document_text (summary and body text of each document, from the same XML) and fr_significance (OIRA EO 12866 economic-significance flag per document,
+  XML), fr_document_text (summary and body text of each document, from the same XML) and fr_significance (OIRA EO 12866 economic-significance flag and page numbers per document,
   sourced directly from the Federal Register API's own JSON field — join to
   fr_documents on document_number). See each table for its full column list.
 
@@ -121,6 +121,8 @@ partitionedTables:
       All Federal Register documents partitioned by publication year and month.
       RULE=final rules (binding, amend CFR), PRORULE=proposed rules (open for comment),
       NOTICE=agency announcements/meetings/grants, PRESDOC=executive orders/proclamations.
+      Page numbers and page counts (start_page, end_page, page_length) are in
+      fr_significance and the fr_documents_significance view.
       Key analytical fields: rin (tracks NPRM→final rule lifecycle via RIN cross-reference),
       cfr_references (JSON: affected CFR titles and parts → maps to regulated industry),
       docket_ids (JSON: links to regulations.gov for comment letter intelligence).
@@ -335,7 +337,15 @@ partitionedTables:
       NULL, since EO 12866 review applies only to Rules) rather than "not yet
       classified" — filter to type='Rule' or 'Proposed Rule' before treating a NULL
       as meaningful. Join to fr_documents on document_number to filter significant
-      vs. routine rules.
+      vs. routine rules. Also carries each document's printed page position
+      (start_page, end_page, page_length; every document type, not only rules).
+      Annual Federal Register page count: pages are numbered continuously through a
+      calendar year (one volume per year), so MAX(end_page) grouped by year is the
+      highest page number printed that year. That total includes blank pages, which
+      OFR's published "pages published" statistic excludes, so it runs about 1%
+      above OFR's figure. SUM(page_length) is NOT a page count: documents share
+      pages, so a shared page is counted once per document. SUM(page_length) is the
+      right measure only for the relative length of documents or groups of documents.
 
     dimensions:
       year: *fr_year_range
@@ -360,10 +370,26 @@ partitionedTables:
           Federal Register document type (Rule, Proposed Rule, Notice, Presidential Document).
           EO 12866 significance review applies only to Rule/Proposed Rule — filter to those
           before aggregating `significant` or NULL from every non-rule Notice swamps the count.
+      - name: start_page
+        type: integer
+        nullable: true
+        comment: First Federal Register page of the document within that year's volume
+      - name: end_page
+        type: integer
+        nullable: true
+        comment: >
+          Last Federal Register page of the document. MAX(end_page) by year is the highest page
+          number printed that year (the annual page total including blank pages).
+      - name: page_length
+        type: integer
+        nullable: true
+        comment: >
+          Number of pages the document occupies (end_page - start_page + 1). A page shared with a
+          neighbouring document counts for both, so do not sum it to get pages published.
 
     source:
       type: http
-      url: "https://www.federalregister.gov/api/v1/documents.json?conditions[publication_date][gte]={year}-{month}-01&conditions[publication_date][lte]={year}-{month}-{month_end}&fields[]=document_number&fields[]=publication_date&fields[]=significant&fields[]=type"
+      url: "https://www.federalregister.gov/api/v1/documents.json?conditions[publication_date][gte]={year}-{month}-01&conditions[publication_date][lte]={year}-{month}-{month_end}&fields[]=document_number&fields[]=publication_date&fields[]=significant&fields[]=type&fields[]=start_page&fields[]=end_page&fields[]=page_length"
       method: GET
       response:
         format: json
@@ -551,12 +577,17 @@ views:
   - name: fr_documents_significance
     comment: >
       fr_documents enriched with the OIRA EO 12866 significance flag from
-      fr_significance (D-052), joined on document_number. LEFT JOIN so documents
+      fr_significance (D-052), joined on document_number, plus the page position
+      columns start_page, end_page and page_length from the same table (see
+      fr_significance for how to compute annual page counts). LEFT JOIN so documents
       not yet classified by the Federal Register API (or not yet ingested into
       fr_significance) still appear, with significant = NULL.
     sql: >
       SELECT
         d.*,
-        s.significant
+        s.significant,
+        s.start_page,
+        s.end_page,
+        s.page_length
       FROM fr_documents d
       LEFT JOIN fr_significance s ON d.document_number = s.document_number

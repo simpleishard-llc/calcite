@@ -313,6 +313,47 @@ SELECT 'fedregister', 'fr_significance', 'T7_significant_true_present',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_significance', allow_moved_paths := true)
       WHERE significant = true);
 
+-- T7: page fields populated. Every Federal Register document is printed on at least one page.
+INSERT INTO dq_results
+SELECT 'fedregister', 'fr_significance', 'T7_page_fields_populated',
+  CASE WHEN pct >= 0.99 THEN 'pass' ELSE 'fail' END,
+  pct, 0.99, 'Share of documents with start_page, end_page and page_length all non-null'
+FROM (SELECT AVG(CASE WHEN start_page IS NOT NULL AND end_page IS NOT NULL
+                       AND page_length IS NOT NULL THEN 1.0 ELSE 0.0 END) AS pct
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_significance', allow_moved_paths := true));
+
+-- T7: page fields internally consistent
+INSERT INTO dq_results
+SELECT 'fedregister', 'fr_significance', 'T7_page_range_consistent',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'warn' END,
+  bad, 0, 'Rows with start_page < 1, end_page < start_page, or page_length <> end_page - start_page + 1'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_significance', allow_moved_paths := true)
+      WHERE start_page < 1 OR end_page < start_page OR page_length <> end_page - start_page + 1);
+
+-- T7: annual page total. Complete years run roughly 60k-120k pages, so MAX(end_page) of a
+-- fully loaded past year outside 50k-150k means missing late-year months or bad page values.
+INSERT INTO dq_results
+SELECT 'fedregister', 'fr_significance', 'T7_annual_max_page',
+  CASE WHEN checked > 0 AND bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Complete past years (12 months loaded) whose MAX(end_page) is outside 50000-150000'
+FROM (
+  SELECT COUNT(*) AS checked,
+         COUNT(*) FILTER (WHERE max_page IS NULL OR max_page NOT BETWEEN 50000 AND 150000) AS bad
+  FROM (SELECT year, MAX(end_page) AS max_page
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_significance', allow_moved_paths := true)
+        WHERE CAST(year AS INTEGER) < YEAR(CURRENT_DATE)
+        GROUP BY year
+        HAVING COUNT(DISTINCT month) = 12)
+);
+
+-- T8: primary key unique
+INSERT INTO dq_results
+SELECT 'fedregister', 'fr_significance', 'T8_pk_unique',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'warn' END,
+  bad, 0, 'Duplicated document_number rows'
+FROM (SELECT COUNT(*) - COUNT(DISTINCT document_number) AS bad
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_significance', allow_moved_paths := true));
+
 -- T7: fr_significance.document_number values are a subset of fr_documents.document_number
 -- (join-key integrity between the two Federal Register tables)
 INSERT INTO dq_results
