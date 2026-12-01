@@ -3196,10 +3196,21 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "Lung cancer is the leading cause of U.S. cancer death; AskAmerica's CDC WONDER data hold only all cancers combined (613,352 deaths in 2023), so the site ranking rests on outside sources. NCI's 2026 estimates, as relayed in the check, rank lung third in new cases with both sexes combined, while it is second in men and in women separately, so the statement fits one ordinary reading; the ranking pages could not be read directly.",
+      "evidence": [
+        {
+          "label": "health.cdc_wonder_cause_of_death_1999_2024 (cancer deaths, 2023)",
+          "url": "https://askamerica.ai/catalog/schemas/health/#cdc_wonder_cause_of_death_1999_2024-view",
+          "askamerica": true,
+          "sql": "SELECT icd_subchapter_code, icd_subchapter, deaths FROM health.cdc_wonder_cause_of_death_1999_2024 WHERE \"year\"='2023' AND (icd_subchapter_code LIKE 'C%' OR icd_subchapter ILIKE '%neoplasm%') ORDER BY CAST(deaths AS BIGINT) DESC"
+        },
+        {
+          "label": "NCI SEER: lung and bronchus cancer stat facts",
+          "url": "https://seer.cancer.gov/statfacts/html/lungb.html"
+        }
+      ],
+      "check_run": "q230/askamerica/2026-12-01",
       "test": "True if CDC or NCI data rank lung cancer second in new cases and first in cancer deaths in the U.S. False if either ranking is different (for example third in new cases)."
     },
     {
@@ -3230,10 +3241,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "CDC estimates about 2.9 million U.S. adults had active epilepsy in 2021 and about 456,000 children in 2022, about 3.4 million together. Whether it is the world's most common chronic brain disorder was not checked.",
+      "evidence": [
+        {
+          "label": "CDC: epilepsy facts and stats",
+          "url": "https://www.cdc.gov/epilepsy/data-research/facts-stats/index.html"
+        }
+      ],
+      "check_run": "q230/askamerica/2026-12-01",
       "test": "True if CDC data put Americans with active epilepsy at about 3.4 million. False if the figure is materially different."
     },
     {
@@ -3262,10 +3278,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The Senate-passed text of Tyler's Law (S. 921) directs HHS to study how often emergency departments test for fentanyl and to issue guidance on whether testing should be routine, which is consistent with there being no federal requirement. No federal regulation was read to confirm that none exists.",
+      "evidence": [
+        {
+          "label": "S. 921, engrossed in Senate (govinfo)",
+          "url": "https://www.govinfo.gov/content/pkg/BILLS-119s921es/html/BILLS-119s921es.htm"
+        }
+      ],
+      "check_run": "q231/askamerica/2026-12-01",
       "test": "True if no federal rule requires hospitals to test for fentanyl, leaving it to hospital discretion where no state law requires it. False if a federal requirement exists."
     },
     {
@@ -3296,10 +3317,19 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The Harvard Medical School Center for Primary Care's review of human trafficking says \"over 88% of victims\" seek medical care, citing Lederer and Wetzel (Annals of Health Law, 2014). That study found 87.8 percent of 98 female sex-trafficking survivors had contact with a health care provider while trafficked.",
+      "evidence": [
+        {
+          "label": "Harvard Medical School Center for Primary Care: human trafficking review (archived copy)",
+          "url": "https://web.archive.org/web/2025id_/https://info.primarycare.hms.harvard.edu/review/human-trafficking"
+        },
+        {
+          "label": "Lederer and Wetzel, Annals of Health Law (2014)",
+          "url": "https://www.icmec.org/wp-content/uploads/2015/10/Health-Consequences-of-Sex-Trafficking-and-Implications-for-Identifying-Victims-Lederer.pdf"
+        }
+      ],
+      "check_run": "q232/askamerica/2026-12-01",
       "test": "True if a Harvard Medical School Center for Primary Care publication says about 88 percent of trafficking victims seek medical care. False if it gives a different figure or says nothing of the kind."
     },
     {
