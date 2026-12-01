@@ -78,6 +78,15 @@ class EiaPetroleumExportsTransformerTest {
             + "Micronesia of Crude Oil and Petroleum Products (Thousand Barrels per Day)"));
   }
 
+  @Test void productFirstWordingNamesTheDestination() {
+    assertEquals("Albania",
+        EiaPetroleumExportsTransformer.destinationName(
+            "U.S. Liquified Petroleum Gases Exports To Albania (Thousand Barrels)"));
+    assertEquals("Congo (Kinshasa)",
+        EiaPetroleumExportsTransformer.destinationName("U.S. Natural Gas Liquids Exports To "
+            + "Congo (Kinshasa) (Thousand Barrels per Day)"));
+  }
+
   @Test void usTotalHasNoDestination() throws Exception {
     // EIA publishes one total series without the "of" ("U.S. Exports Natural Gasoline").
     JsonNode out = transform(
