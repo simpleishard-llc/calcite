@@ -1086,7 +1086,7 @@ INSERT INTO dq_results
 SELECT 'health', 'cdc_sti_surveillance', 'T7_value_ranges',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
   n, 0, 'Non-negative values consistent with data_status'
-FROM (SELECT COUNT(*) FILTER (WHERE cases < 0 OR rate_per_100k < 0 OR (data_status = 'Not Suppressed' AND cases IS NULL) OR (data_status = 'Data not available' AND cases IS NOT NULL)) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_sti_surveillance', allow_moved_paths := true));
+FROM (SELECT COUNT(*) FILTER (WHERE cases < 0 OR rate_per_100k < 0 OR (data_status = 'Not Suppressed' AND cases IS NULL) OR (data_status = 'Data not available' AND (rate_per_100k IS NOT NULL OR (cases IS NOT NULL AND age_group <> 'Unknown' AND race_ethnicity <> 'Unknown')))) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_sti_surveillance', allow_moved_paths := true));
 
 -- T8_pk_duplicates
 INSERT INTO dq_results

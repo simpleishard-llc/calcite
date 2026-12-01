@@ -5036,7 +5036,7 @@ partitionedTables:
         type: long
         nullable: true
         comment: >
-          Reported case count; null when data_status says the value is unavailable or suppressed
+          Reported case count; may be null when data_status is not 'Not Suppressed'. On 'Unknown' age or race rows CDC gives the count with data_status 'Data not available', which there refers to the rate (no denominator)
       - name: rate_per_100k
         type: double
         nullable: true
