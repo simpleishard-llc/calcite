@@ -34,25 +34,53 @@ CREATE TEMP TABLE dq_results (
 -- Detects "catalog initialized but ETL never wrote data" vs "ETL ran but found 0 rows".
 -- ─────────────────────────────────────────────────────────────
 INSERT INTO dq_results
-SELECT 'officials', tbl, 'T0_iceberg_snapshots',
-  CASE WHEN snap_count = 0 THEN 'warn' ELSE 'pass' END,
-  snap_count::DOUBLE, 1.0,
+SELECT 'officials', 'members', 'T0_iceberg_snapshots',
+  CASE WHEN COUNT(*) = 0 THEN 'warn' ELSE 'pass' END,
+  COUNT(*)::DOUBLE, 1.0,
   'Iceberg snapshot count (0 = catalog initialized but ETL never wrote data)'
-FROM (
-  SELECT 'members'         AS tbl, COUNT(*) AS snap_count FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/members')
-  UNION ALL
-  SELECT 'nominations',              COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/nominations')
-  UNION ALL
-  SELECT 'federal_judges',           COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/federal_judges')
-  UNION ALL
-  SELECT 'member_ideology',           COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/member_ideology')
-  UNION ALL
-  SELECT 'committees',                COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/committees')
-  UNION ALL
-  SELECT 'committee_membership',      COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/committee_membership')
-  UNION ALL
-  SELECT 'federal_workforce_by_agency', COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_agency')
-);
+FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/members');
+
+INSERT INTO dq_results
+SELECT 'officials', 'nominations', 'T0_iceberg_snapshots',
+  CASE WHEN COUNT(*) = 0 THEN 'warn' ELSE 'pass' END,
+  COUNT(*)::DOUBLE, 1.0,
+  'Iceberg snapshot count (0 = catalog initialized but ETL never wrote data)'
+FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/nominations');
+
+INSERT INTO dq_results
+SELECT 'officials', 'federal_judges', 'T0_iceberg_snapshots',
+  CASE WHEN COUNT(*) = 0 THEN 'warn' ELSE 'pass' END,
+  COUNT(*)::DOUBLE, 1.0,
+  'Iceberg snapshot count (0 = catalog initialized but ETL never wrote data)'
+FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/federal_judges');
+
+INSERT INTO dq_results
+SELECT 'officials', 'member_ideology', 'T0_iceberg_snapshots',
+  CASE WHEN COUNT(*) = 0 THEN 'warn' ELSE 'pass' END,
+  COUNT(*)::DOUBLE, 1.0,
+  'Iceberg snapshot count (0 = catalog initialized but ETL never wrote data)'
+FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/member_ideology');
+
+INSERT INTO dq_results
+SELECT 'officials', 'committees', 'T0_iceberg_snapshots',
+  CASE WHEN COUNT(*) = 0 THEN 'warn' ELSE 'pass' END,
+  COUNT(*)::DOUBLE, 1.0,
+  'Iceberg snapshot count (0 = catalog initialized but ETL never wrote data)'
+FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/committees');
+
+INSERT INTO dq_results
+SELECT 'officials', 'committee_membership', 'T0_iceberg_snapshots',
+  CASE WHEN COUNT(*) = 0 THEN 'warn' ELSE 'pass' END,
+  COUNT(*)::DOUBLE, 1.0,
+  'Iceberg snapshot count (0 = catalog initialized but ETL never wrote data)'
+FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/committee_membership');
+
+INSERT INTO dq_results
+SELECT 'officials', 'federal_workforce_by_agency', 'T0_iceberg_snapshots',
+  CASE WHEN COUNT(*) = 0 THEN 'warn' ELSE 'pass' END,
+  COUNT(*)::DOUBLE, 1.0,
+  'Iceberg snapshot count (0 = catalog initialized but ETL never wrote data)'
+FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_agency');
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: members
@@ -496,14 +524,19 @@ SELECT 'officials', 'electoral_college_votes', 'T1_existence',
   n, 1, 'Row count from iceberg_scan'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/electoral_college_votes', allow_moved_paths := true));
 
--- T2: row_count (default 1976-2024 = 13 elections; ~51 states x ~2-3 candidates-with-votes
--- x 2 offices is a loose floor, not a tight expectation — third-party/faithless-elector
--- rows vary the real count year to year)
+-- T2: row_count, per election year loaded, so it holds for any year range: each election
+-- yields at least one row per office for each of the 50 states and DC (102).
 INSERT INTO dq_results
 SELECT 'officials', 'electoral_college_votes', 'T2_row_count',
-  CASE WHEN n >= 1200 THEN 'pass' ELSE 'fail' END,
-  n, 1200, 'Expected at least 1200 rows across the default 1976-2024 range'
-FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/electoral_college_votes', allow_moved_paths := true));
+  CASE WHEN n >= 102 THEN 'pass' ELSE 'fail' END,
+  n, 102, 'Fewest rows in any loaded election year; expected at least 102 (51 states x 2 offices)'
+FROM (
+  SELECT MIN(year_rows) AS n FROM (
+    SELECT COUNT(*) AS year_rows
+    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/electoral_college_votes', allow_moved_paths := true)
+    GROUP BY year
+  )
+);
 
 -- T3: sample
 SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/electoral_college_votes', allow_moved_paths := true) LIMIT 3;
