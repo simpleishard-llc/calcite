@@ -4694,7 +4694,8 @@ partitionedTables:
       and year, 1999-2022, from CDC WONDER database D205. State-level grouping is confirmed
       to work through the WONDER XML API (unlike mortality/natality, USCS is not a National
       Vital Statistics System database and is not subject to that API's location-grouping
-      restriction). No cancer data exists elsewhere in govdata.
+      restriction). Counts only, all sites combined; for counts and age-adjusted rates by cancer
+      site, use cdc_wonder_cancer_incidence_by_site.
     columns:
       - name: year
         comment: "Data year of diagnosis, 1999-2022"
@@ -4796,6 +4797,168 @@ partitionedTables:
         pattern: ""
       partition:
         columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  - name: cdc_wonder_cancer_incidence_by_site
+    comment: >
+      New cancer cases and age-adjusted incidence rates per 100,000 by state, diagnosis year
+      (1999-2023) and cancer site (lung and bronchus, breast, prostate, colon and rectum, and
+      the rest of the USCS site list), from United States Cancer Statistics in CDC WONDER
+      database D210, with population denominators and 95% confidence intervals, both sexes and
+      all races and ages combined. Use it to rank states on the rate of a given cancer.
+      Cells under 16 cases are suppressed. A state-year-site combination with no row has no
+      published figure (no cases, or the state's data did not meet the publication standard:
+      for example Mississippi 1999-2002). Puerto Rico and national totals are not included.
+    columns:
+      - name: year
+        comment: 'Data year of diagnosis, 1999-2023'
+        type: INTEGER
+        nullable: true
+      - name: state
+        comment: 'State (or District of Columbia) of residence at diagnosis'
+        type: VARCHAR
+        nullable: true
+      - name: state_fips
+        comment: 'Two-digit state FIPS code'
+        type: VARCHAR
+        nullable: true
+      - name: cancer_site
+        comment: 'Cancer site as named by USCS, for example "Lung and Bronchus", "Female Breast", "Prostate", "Colon and Rectum", "All Invasive Cancer Sites Combined". Sites nest (see site_hierarchy_level), so never sum across them'
+        type: VARCHAR
+        nullable: true
+      - name: site_hierarchy_level
+        comment: 'Depth of cancer_site in the USCS site hierarchy: 1 is an all-sites total (invasive, or breast in situ), higher numbers are progressively finer sites whose cases are already counted in their parent'
+        type: INTEGER
+        nullable: true
+      - name: cases
+        comment: 'New cancer cases diagnosed in the year (invasive; urinary bladder includes in situ); NULL when is_suppressed'
+        type: BIGINT
+        nullable: true
+      - name: population
+        comment: 'Population denominator of the rate; the one-sex population for sex-specific sites such as Female Breast or Prostate'
+        type: BIGINT
+        nullable: true
+      - name: age_adjusted_rate
+        comment: 'New cases per 100,000, age-adjusted to the 2000 US standard population; NULL when is_suppressed'
+        type: DOUBLE
+        nullable: true
+      - name: age_adjusted_rate_lower_ci
+        comment: 'Lower bound of the 95% confidence interval of age_adjusted_rate'
+        type: DOUBLE
+        nullable: true
+      - name: age_adjusted_rate_upper_ci
+        comment: 'Upper bound of the 95% confidence interval of age_adjusted_rate'
+        type: DOUBLE
+        nullable: true
+      - name: is_suppressed
+        comment: 'TRUE when the count and rate are withheld for confidentiality (fewer than 16 cases)'
+        type: BOOLEAN
+        nullable: true
+      - name: type
+        comment: 'Constant record-type discriminator cdc_wonder_cancer_incidence_by_site'
+        type: VARCHAR
+        nullable: false
+    source:
+      type: http
+      # D210 is the 1999-2023 USCS release. A later release is a new database code, so the
+      # URL, the request and the year dimension below change together.
+      url: "https://wonder.cdc.gov/controller/datarequest/D210"
+      method: POST
+      bodyFormat: FORM_URLENCODED
+      headers:
+        # WONDER's edge answers 403 to unfamiliar user agents; this is the HTTP client's own.
+        User-Agent: "Java/21"
+      body:
+        accept_datause_restrictions: "true"
+        request_xml: |
+          <?xml version='1.0' encoding='utf-8'?>
+          <request-parameters>
+          <parameter><name>accept_datause_restrictions</name><value>true</value></parameter>
+          <parameter><name>B_1</name><value>D210.V2</value></parameter>
+          <parameter><name>B_2</name><value>D210.V8</value></parameter>
+          <parameter><name>B_3</name><value>*None*</value></parameter>
+          <parameter><name>B_4</name><value>*None*</value></parameter>
+          <parameter><name>B_5</name><value>*None*</value></parameter>
+          <parameter><name>M_1</name><value>D210.M1</value></parameter>
+          <parameter><name>M_2</name><value>D210.M2</value></parameter>
+          <parameter><name>M_30</name><value>D210.M30</value></parameter>
+          <parameter><name>M_31</name><value>D210.M31</value></parameter>
+          <parameter><name>O_PR</name><value>false</value></parameter>
+          <parameter><name>O_V11_fmode</name><value>freg</value></parameter>
+          <parameter><name>O_aar</name><value>aar_std</value></parameter>
+          <parameter><name>O_aar_CI</name><value>true</value></parameter>
+          <parameter><name>O_aar_enable</name><value>true</value></parameter>
+          <parameter><name>O_aar_pop</name><value>0000</value></parameter>
+          <parameter><name>O_cancer</name><value>D210.V8</value></parameter>
+          <parameter><name>O_javascript</name><value>off</value></parameter>
+          <parameter><name>O_location</name><value>D210.V2</value></parameter>
+          <parameter><name>O_precision</name><value>1</value></parameter>
+          <parameter><name>O_rate_per</name><value>100000</value></parameter>
+          <parameter><name>O_show_suppressed</name><value>true</value></parameter>
+          <parameter><name>O_show_totals</name><value>false</value></parameter>
+          <parameter><name>O_stdpop</name><value>201</value></parameter>
+          <parameter><name>O_timeout</name><value>600</value></parameter>
+          <parameter><name>V_D210.V1</name><value>{year}</value></parameter>
+          <parameter><name>V_D210.V10</name><value>0</value></parameter>
+          <parameter><name>V_D210.V12</name><value>*All*</value></parameter>
+          <parameter><name>V_D210.V2</name><value>*All*</value></parameter>
+          <parameter><name>V_D210.V3</name><value>*All*</value></parameter>
+          <parameter><name>V_D210.V4</name><value>*All*</value></parameter>
+          <parameter><name>V_D210.V5</name><value>*All*</value></parameter>
+          <parameter><name>V_D210.V6</name><value>*All*</value></parameter>
+          <parameter><name>V_D210.V7</name><value>*All*</value></parameter>
+          <parameter><name>V_D210.V8</name><value>*All*</value></parameter>
+          <parameter><name>V_D210.V9</name><value>*All*</value></parameter>
+          <parameter><name>action-Send</name><value>Send</value></parameter>
+          <parameter><name>dataset_code</name><value>D210</value></parameter>
+          <parameter><name>dataset_id</name><value>D210</value></parameter>
+          <parameter><name>dataset_label</name><value>United States and Puerto Rico Cancer Statistics, 1999-2023 Incidence</value></parameter>
+          <parameter><name>dataset_vintage_latest</name><value>Cancer Incidence</value></parameter>
+          <parameter><name>finder-stage-D210.V11</name><value>codeset</value></parameter>
+          <parameter><name>saved_id</name><value></value></parameter>
+          <parameter><name>stage</name><value>request</value></parameter>
+          </request-parameters>
+      response:
+        format: xml
+      rateLimit:
+        # WONDER requires 15 seconds between API requests and blocks an address for 30 minutes
+        # after too many in a stretch, so requests start 30 seconds apart.
+        requestsPerSecond: 1
+        minIntervalMs: 30000
+        maxRetries: 2
+        retryBackoffMs: 60000
+        retryOn: [429, 500, 503]
+        readTimeoutMs: 600000
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.health.CdcWonderCancerIncidenceBySiteResponseTransformer"
+
+    dimensions:
+      type:
+        - cdc_wonder_cancer_incidence_by_site
+      # The release's own span, not the worker's year window: the table is in a daily-only
+      # worker group, each year loads once, and its completion marker skips it afterwards.
+      year:
+        type: yearRange
+        start: 1999
+        end: 2023
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=cdc_wonder_cancer_incidence_by_site/year=*/"
+      partition:
+        columns: [type, year]
       options:
         compression: snappy
       iceberg:
@@ -11906,6 +12069,14 @@ constraints:
         targetTable: state_ref
         targetColumns: [state_abbr]
         comment: Links mortality data to geographic state for spatial health analysis
+
+  cdc_wonder_cancer_incidence_by_site:
+    primaryKey: [type, year, state_fips, cancer_site]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: states
+        targetColumns: [state_fips]
 
   cdc_brfss:
     # break_out (the subgroup value, e.g. "18-24") is required for uniqueness: one row

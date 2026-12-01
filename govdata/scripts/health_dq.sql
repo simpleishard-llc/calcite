@@ -4490,3 +4490,58 @@ SELECT 'health', 'msha_mnm_health_samples', 'T8_pk_duplication',
   n, 0, 'Duplicate sample_no (source key)'
 FROM (SELECT COUNT(*) AS n FROM (SELECT sample_no FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/msha_mnm_health_samples', allow_moved_paths := true) GROUP BY sample_no HAVING COUNT(*) > 1));
 
+
+-- ============================================================================
+-- TABLE: cdc_wonder_cancer_incidence_by_site (USCS, CDC WONDER D210) — one row per year x state x cancer site
+-- 25 diagnosis years (1999-2023), about 5,000 published cells per year.
+-- Excluded from T5 (all-same-value): type (partition constant).
+-- ============================================================================
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_cancer_incidence_by_site', 'T1_existence', CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_cancer_incidence_by_site', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_cancer_incidence_by_site', 'T2_row_count', CASE WHEN n >= 110000 THEN 'pass' ELSE 'fail' END, n, 110000, '25 years of about 5,000 state x site cells'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_cancer_incidence_by_site', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_cancer_incidence_by_site', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_cancer_incidence_by_site', 'T4_all_null_cols', CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'A column is entirely NULL'
+FROM (SELECT CASE WHEN COUNT(year) = 0 OR COUNT(state) = 0 OR COUNT(state_fips) = 0 OR COUNT(cancer_site) = 0 OR COUNT(site_hierarchy_level) = 0 OR COUNT(cases) = 0 OR COUNT(population) = 0 OR COUNT(age_adjusted_rate) = 0 OR COUNT(age_adjusted_rate_lower_ci) = 0 OR COUNT(age_adjusted_rate_upper_ci) = 0 OR COUNT(is_suppressed) = 0 THEN 1 ELSE 0 END AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_cancer_incidence_by_site', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_cancer_incidence_by_site', 'T5_all_same_value', CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'A column has a single distinct value'
+FROM (SELECT (CASE WHEN COUNT(DISTINCT year) < 2 THEN 1 ELSE 0 END) + (CASE WHEN COUNT(DISTINCT state) < 2 THEN 1 ELSE 0 END) + (CASE WHEN COUNT(DISTINCT state_fips) < 2 THEN 1 ELSE 0 END) + (CASE WHEN COUNT(DISTINCT cancer_site) < 2 THEN 1 ELSE 0 END) + (CASE WHEN COUNT(DISTINCT site_hierarchy_level) < 2 THEN 1 ELSE 0 END) + (CASE WHEN COUNT(DISTINCT cases) < 2 THEN 1 ELSE 0 END) + (CASE WHEN COUNT(DISTINCT population) < 2 THEN 1 ELSE 0 END) + (CASE WHEN COUNT(DISTINCT age_adjusted_rate) < 2 THEN 1 ELSE 0 END) + (CASE WHEN COUNT(DISTINCT age_adjusted_rate_lower_ci) < 2 THEN 1 ELSE 0 END) + (CASE WHEN COUNT(DISTINCT age_adjusted_rate_upper_ci) < 2 THEN 1 ELSE 0 END) + (CASE WHEN COUNT(DISTINCT is_suppressed) < 2 THEN 1 ELSE 0 END) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_cancer_incidence_by_site', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_cancer_incidence_by_site', 'T6_pk_nulls', CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'NULL year/state/state_fips/cancer_site/population/is_suppressed'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_cancer_incidence_by_site', allow_moved_paths := true) WHERE year IS NULL OR state IS NULL OR state_fips IS NULL OR cancer_site IS NULL OR population IS NULL OR is_suppressed IS NULL);
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_cancer_incidence_by_site', 'T7_years', CASE WHEN n = 25 THEN 'pass' ELSE 'fail' END, n, 25, 'Diagnosis years 1999-2023, each with at least 4,000 rows'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_cancer_incidence_by_site', allow_moved_paths := true) WHERE year BETWEEN 1999 AND 2023 GROUP BY year HAVING COUNT(*) >= 4000));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_cancer_incidence_by_site', 'T7_states_2022', CASE WHEN n = 51 THEN 'pass' ELSE 'fail' END, n, 51, '50 states and DC have a 2022 lung cancer rate'
+FROM (SELECT COUNT(DISTINCT state_fips) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_cancer_incidence_by_site', allow_moved_paths := true) WHERE year = 2022 AND cancer_site = 'Lung and Bronchus' AND age_adjusted_rate IS NOT NULL);
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_cancer_incidence_by_site', 'T7_suppression', CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Counts and rates are present exactly when not suppressed, and published counts are at least 16'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_cancer_incidence_by_site', allow_moved_paths := true) WHERE (is_suppressed AND (cases IS NOT NULL OR age_adjusted_rate IS NOT NULL)) OR (NOT is_suppressed AND (cases IS NULL OR age_adjusted_rate IS NULL OR cases < 16)));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_cancer_incidence_by_site', 'T7_rate_in_interval', CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Rate outside its confidence interval, or negative'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_cancer_incidence_by_site', allow_moved_paths := true) WHERE age_adjusted_rate < age_adjusted_rate_lower_ci OR age_adjusted_rate > age_adjusted_rate_upper_ci OR age_adjusted_rate < 0);
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_cancer_incidence_by_site', 'T7_wv_lung_2022', CASE WHEN n BETWEEN 70 AND 85 THEN 'pass' ELSE 'fail' END, n, 77, 'West Virginia 2022 lung and bronchus age-adjusted rate (ALA State of Lung Cancer 2026 reports 75.8 over 2018-2022)'
+FROM (SELECT COALESCE(MAX(age_adjusted_rate), 0) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_cancer_incidence_by_site', allow_moved_paths := true) WHERE year = 2022 AND state_fips = '54' AND cancer_site = 'Lung and Bronchus');
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_cancer_incidence_by_site', 'T7_wv_lung_rank_2022', CASE WHEN n = 2 THEN 'pass' ELSE 'fail' END, n, 2, 'West Virginia ranks second on the 2022 lung cancer rate, behind Kentucky'
+FROM (SELECT COALESCE(MAX(r), 0) AS n FROM (SELECT state_fips, RANK() OVER (ORDER BY age_adjusted_rate DESC) AS r FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_cancer_incidence_by_site', allow_moved_paths := true) WHERE year = 2022 AND cancer_site = 'Lung and Bronchus') WHERE state_fips = '54');
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_cancer_incidence_by_site', 'T8_pk_duplicates', CASE WHEN d = 0 THEN 'pass' ELSE 'fail' END, d, 0, 'Duplicate (year, state_fips, cancer_site) keys'
+FROM (SELECT COUNT(*) AS d FROM (SELECT year, state_fips, cancer_site FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_cancer_incidence_by_site', allow_moved_paths := true) GROUP BY ALL HAVING COUNT(*) > 1));
