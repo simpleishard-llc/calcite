@@ -24,16 +24,15 @@ import org.w3c.dom.Element;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.math.BigInteger;
+import java.net.HttpURLConnection;
 import java.net.URI;
+import java.net.URL;
 import java.net.URLEncoder;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -508,47 +507,56 @@ public class CdcWonderIcd10DataProvider implements CachingDataProvider {
   // HTTP
   // ---------------------------------------------------------------------
 
-  /** Live transport: spaces requests across all instances and retries throttled responses. */
+  /**
+   * Live transport: spaces requests across all instances and retries throttled responses. It
+   * sends the Java runtime's own User-Agent; WONDER's edge answers 403 to
+   * {@code java.net.http.HttpClient}'s default one, hence {@link HttpURLConnection}.
+   */
   private static final class WonderTransport implements Transport {
     private static long lastRequestAt;
 
     private final String baseUrl;
-    private final HttpClient client = HttpClient.newBuilder()
-        .connectTimeout(Duration.ofSeconds(60)).build();
 
     WonderTransport(String baseUrl) {
       this.baseUrl = baseUrl.endsWith("/") ? baseUrl : baseUrl + "/";
     }
 
     @Override public String post(String database, String requestXml) throws IOException {
-      String form = "request_xml=" + URLEncoder.encode(requestXml, StandardCharsets.UTF_8)
-          + "&accept_datause_restrictions=true";
-      HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl + database))
-          .timeout(Duration.ofMinutes(10))
-          .header("Content-Type", "application/x-www-form-urlencoded")
-          .POST(HttpRequest.BodyPublishers.ofString(form))
-          .build();
+      byte[] form = ("request_xml=" + URLEncoder.encode(requestXml, StandardCharsets.UTF_8)
+          + "&accept_datause_restrictions=true").getBytes(StandardCharsets.UTF_8);
+      URL url = URI.create(baseUrl + database).toURL();
       for (int attempt = 1;; attempt++) {
         awaitSlot();
-        HttpResponse<String> response;
-        try {
-          // The declared charset (ISO-8859-1) is honoured by the string body handler.
-          response = client.send(request, HttpResponse.BodyHandlers.ofString());
-        } catch (InterruptedException e) {
-          Thread.currentThread().interrupt();
-          throw new IOException("CDC WONDER " + database + ": interrupted", e);
+        HttpURLConnection c = (HttpURLConnection) url.openConnection();
+        c.setConnectTimeout(60_000);
+        c.setReadTimeout(600_000);
+        c.setRequestMethod("POST");
+        c.setDoOutput(true);
+        c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+        try (OutputStream out = c.getOutputStream()) {
+          out.write(form);
         }
-        int status = response.statusCode();
+        int status = c.getResponseCode();
         if (status == 200) {
-          return response.body();
+          try (InputStream in = c.getInputStream()) {
+            // WONDER declares charset=ISO-8859-1.
+            return new String(in.readAllBytes(), StandardCharsets.ISO_8859_1);
+          }
         }
         boolean retriable = status == 429 || status == 503;
         if (!retriable || attempt >= MAX_ATTEMPTS) {
           throw new IOException("CDC WONDER " + database + ": HTTP " + status + " after "
-              + attempt + " attempt(s): " + messages(response.body()));
+              + attempt + " attempt(s): " + errorText(c));
         }
         LOGGER.warn("CDC WONDER {}: HTTP {} (attempt {}/{}), retrying", database, status,
             attempt, MAX_ATTEMPTS);
+      }
+    }
+
+    private static String errorText(HttpURLConnection c) throws IOException {
+      try (InputStream in = c.getErrorStream()) {
+        return in == null ? "" : messages(new String(in.readAllBytes(),
+            StandardCharsets.ISO_8859_1));
       }
     }
 
