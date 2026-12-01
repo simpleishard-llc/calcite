@@ -17,7 +17,6 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
-import java.util.Calendar;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -477,7 +476,7 @@ class DimensionIteratorDeepTest {
 
   @Test void testYearRangeWithDataLag() {
     DimensionIterator iterator = new DimensionIterator();
-    int currentYear = Calendar.getInstance().get(Calendar.YEAR);
+    int currentYear = PipelineClock.currentYear();
 
     DimensionConfig config = DimensionConfig.builder()
         .name("year")

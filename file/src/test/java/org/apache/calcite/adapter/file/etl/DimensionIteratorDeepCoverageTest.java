@@ -21,7 +21,6 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Calendar;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -236,7 +235,7 @@ class DimensionIteratorDeepCoverageTest {
 
   @Test void testResolveYearRangeWithCurrentEnd() {
     DimensionIterator iterator = new DimensionIterator();
-    int currentYear = Calendar.getInstance().get(Calendar.YEAR);
+    int currentYear = PipelineClock.currentYear();
     DimensionConfig config = DimensionConfig.builder()
         .name("year")
         .type(DimensionType.YEAR_RANGE)
@@ -251,7 +250,7 @@ class DimensionIteratorDeepCoverageTest {
 
   @Test void testResolveYearRangeWithDataLag() {
     DimensionIterator iterator = new DimensionIterator();
-    int currentYear = Calendar.getInstance().get(Calendar.YEAR);
+    int currentYear = PipelineClock.currentYear();
     DimensionConfig config = DimensionConfig.builder()
         .name("year")
         .type(DimensionType.YEAR_RANGE)
@@ -302,8 +301,8 @@ class DimensionIteratorDeepCoverageTest {
 
   @Test void testResolveYearRangeWithReleaseMonth() {
     DimensionIterator iterator = new DimensionIterator();
-    int currentYear = Calendar.getInstance().get(Calendar.YEAR);
-    int currentMonth = Calendar.getInstance().get(Calendar.MONTH) + 1;
+    int currentYear = PipelineClock.currentYear();
+    int currentMonth = PipelineClock.currentMonth();
 
     // Use a release month in the future (December) so the lag year gets adjusted
     DimensionConfig config = DimensionConfig.builder()
@@ -329,8 +328,8 @@ class DimensionIteratorDeepCoverageTest {
 
   @Test void testResolveYearRangeWithReleaseMonthInPast() {
     DimensionIterator iterator = new DimensionIterator();
-    int currentYear = Calendar.getInstance().get(Calendar.YEAR);
-    int currentMonth = Calendar.getInstance().get(Calendar.MONTH) + 1;
+    int currentYear = PipelineClock.currentYear();
+    int currentMonth = PipelineClock.currentMonth();
 
     // Use release month of January - always in the past or current
     DimensionConfig config = DimensionConfig.builder()
