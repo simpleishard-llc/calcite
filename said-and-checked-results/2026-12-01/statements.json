@@ -1441,10 +1441,21 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "AskAmerica's federal workforce data show USDA headcount fell from 93,013 in July 2025 to 71,321 in January 2026 (23 percent) and stood at 76,909 in September 2026 (17 percent below July 2025); GAO reports a 20 percent fall from December 2024 to March 2026. Whether the loss is about 20 percent depends on the start and end months chosen.",
+      "evidence": [
+        {
+          "label": "officials.federal_workforce_by_agency (USDA headcount by month, Dec. 2024-Sept. 2026)",
+          "url": "https://askamerica.ai/catalog/schemas/officials/#federal_workforce_by_agency-table",
+          "askamerica": true,
+          "sql": "SELECT snapshot_month, SUM(headcount) AS hc FROM officials.federal_workforce_by_agency WHERE agency_code = 'AG' GROUP BY snapshot_month HAVING snapshot_month >= '2024-12-01' ORDER BY snapshot_month"
+        },
+        {
+          "label": "GAO-27-108734, USDA reorganization",
+          "url": "https://www.gao.gov/assets/gao-27-108734.pdf"
+        }
+      ],
+      "check_run": "q211/askamerica/2026-12-01",
       "test": "True if USDA staffing data show a loss of about 20 percent of its workforce between the July 2025 reorganization announcement and late 2026. False if the loss is materially smaller (under about 15 percent). Cannot be determined if no staffing figure for that period can be read."
     },
     {
@@ -1473,10 +1484,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "GAO report GAO-27-108734 says GAO asked USDA five times between September 2025 and April 2026 for documentation of the analysis behind its July 2025 reorganization and that USDA \"did not provide such documentation\"; GAO does not use the word \"refused\".",
+      "evidence": [
+        {
+          "label": "GAO-27-108734, USDA reorganization",
+          "url": "https://www.gao.gov/assets/gao-27-108734.pdf"
+        }
+      ],
+      "check_run": "q211/askamerica/2026-12-01",
       "test": "True if a Government Accountability Office report or letter states that USDA declined to give GAO a reorganization plan or analysis it requested. False if GAO states USDA provided it. Cannot be determined if no GAO record speaks to it."
     },
     {
@@ -1505,10 +1521,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The Department of Homeland Security's interim final rule published Oct. 30, 2025 says a work permit \"will not be automatically extended by a renewal EAD application filed on or after\" that date. The rule's text does not name the DACA category, so whether DACA renewals had such an extension before was not settled; whether applicants lose jobs was not tested.",
+      "evidence": [
+        {
+          "label": "DHS interim final rule, Federal Register 2025-19702 (Oct. 30, 2025)",
+          "url": "https://public-inspection.federalregister.gov/2025-19702.pdf"
+        }
+      ],
+      "check_run": "q212/askamerica/2026-12-01",
       "test": "True if the administration ended the automatic extension of employment authorization for timely filed renewal applications (for example by DHS rule in 2025-2026). False if automatic extensions remain in force for such applicants. Whether workers are forced off their jobs in every case is not tested."
     },
     {
@@ -1537,10 +1558,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "Lutnick's sons run Cantor Fitzgerald, and Sen. Blumenthal's Oct. 8, 2026 letter says Cantor's stake in Tether rose in value from $600 million to an estimated $10 billion since 2025. No record read ties their gains to a specific deal the administration negotiated; the senator's inquiry is open.",
+      "evidence": [
+        {
+          "label": "Sen. Blumenthal, letter to Brandon Lutnick (Oct. 8, 2026)",
+          "url": "https://www.hsgac.senate.gov/wp-content/uploads/2026-10-08-Letter-from-Sen-Blumenthal-to-Chairman-Lutnick.pdf"
+        }
+      ],
+      "check_run": "q213/askamerica/2026-12-01",
       "test": "True if records show Howard Lutnick's sons profit, through Cantor Fitzgerald or other firms, from deals the administration negotiated. False if records show no such connection. Cannot be determined if the record shows ties but no profit from administration deals."
     },
     {
@@ -1569,10 +1595,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "As reported by the Washington Post and relayed by Implicator, a leaked ballroom fundraising list puts Nvidia at $25 million, and Huang has confirmed Nvidia contributed. The gift is listed for Nvidia, the company; no published donor record was read directly.",
+      "evidence": [
+        {
+          "label": "Implicator, relaying the Washington Post: leaked ballroom donor list",
+          "url": "https://www.implicator.ai/nvidia-and-apple-each-committed-25-million-to-trumps-ballroom-leaked-list-shows/"
+        }
+      ],
+      "check_run": "q213/askamerica/2026-12-01",
       "test": "True if a donor list or record shows Jensen Huang or Nvidia gave about $25 million to the White House ballroom. False if a record shows no gift or a materially different amount. Cannot be determined if no record of the amount exists."
     },
     {
@@ -1601,10 +1632,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "As reported by the Wall Street Journal and relayed by Raw Story on Nov. 22, 2026, Lutnick gave $25 million to Trump's presidential library. The library foundation does not publish donors, so no primary record was read.",
+      "evidence": [
+        {
+          "label": "Raw Story, citing the Wall Street Journal (Nov. 22, 2026)",
+          "url": "https://www.rawstory.com/howard-lutnick-2678490585/"
+        }
+      ],
+      "check_run": "q213/askamerica/2026-12-01",
       "test": "True if a record shows Howard Lutnick gave about $25 million to the Trump presidential library. False if a record shows no gift or a materially different amount. Cannot be determined if no record exists."
     },
     {
@@ -1665,10 +1701,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The Whistleblower Protection Act of 1989 (Public Law 101-12) set the protections for federal employees, while contractors are covered by separate statutes (10 U.S.C. 4701 and 41 U.S.C. 4712) with different terms, which the bill debated amends. Contractors have some protection, but not the same.",
+      "evidence": [
+        {
+          "label": "Public Law 101-12, Whistleblower Protection Act of 1989",
+          "url": "https://www.govinfo.gov/content/pkg/STATUTE-103/pdf/STATUTE-103-Pg16.pdf"
+        }
+      ],
+      "check_run": "q214/askamerica/2026-12-01",
       "test": "True if federal civil servants have had statutory whistleblower protection since the Whistleblower Protection Act of 1989 and the federal contractors the speaker meant lack the same protections. False if the 1989 act did not create those protections. Cannot be determined if the comparison with contractors cannot be made."
     },
     {
@@ -1697,10 +1738,23 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The Jan. 20, 2025 proclamation pardons all other people convicted of offenses related to Jan. 6 and commutes 14 sentences, but neither it nor the Justice Department's pardon page gives a count. NPR and PolitiFact report about 1,500 pardons; no official tally above 1,500 was found.",
+      "evidence": [
+        {
+          "label": "White House proclamation: Jan. 6 pardons and commutations (Jan. 20, 2025)",
+          "url": "https://www.whitehouse.gov/presidential-actions/2025/01/granting-pardons-and-commutation-of-sentences-for-certain-offenses-relating-to-the-events-at-or-near-the-united-states-capitol-on-january-6-2021/"
+        },
+        {
+          "label": "Justice Department, Office of the Pardon Attorney: Jan. 6 proclamation",
+          "url": "https://www.justice.gov/pardon/president-trumps-proclamation-granting-pardons-and-commutations-sentences-certain-offenses"
+        },
+        {
+          "label": "NPR: Trump pardons Jan. 6 defendants",
+          "url": "https://www.npr.org/2025/01/20/g-s1-36809/trump-pardons-january-6-riotsome"
+        }
+      ],
+      "check_run": "q215/askamerica/2026-12-01",
       "test": "True if Justice Department or White House records show more than 1,500 people pardoned or given clemency in connection with Jan. 6, 2021. False if the number is materially below 1,500."
     },
     {
@@ -1729,11 +1783,16 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
-      "test": "True if the Jan. 6 pardons, by their text or Justice Department practice, relieve recipients of paying court-ordered restitution. False if recipients still owe restitution. Cannot be determined if the matter is in litigation without a final answer."
+      "result": "supported",
+      "finding": "The clemency warrant for Lawrence Duran, one of the people the speaker named, commutes his sentence to time served \"with no further fines, restitution, probation, or other conditions.\" It is a commutation, not a pardon; other warrants were not read, and no court has ruled on whether full pardons erase unpaid restitution.",
+      "evidence": [
+        {
+          "label": "Justice Department: Lawrence Duran clemency warrant",
+          "url": "https://www.justice.gov/pardon/media/1402041/dl?inline"
+        }
+      ],
+      "check_run": "q215/askamerica/2026-12-01",
+      "test": "True if the pardons Trump granted to fraud defendants such as Lawrence Duran, by their warrant text or Justice Department practice, relieve them of unpaid court-ordered restitution. False if those pardoned still owe the restitution. Cannot be determined if the warrants differ or the question is in litigation without a final answer."
     },
     {
       "id": 51,
@@ -1761,10 +1820,10 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
+      "result": "unsupported",
+      "finding": "No record of a $2.5 million payment by Binance or Changpeng Zhao to a Trump-linked entity before Zhao's Oct. 23, 2025 pardon was found. The search covered about six web searches and the public record of Zhao's case; federal campaign contribution records could not be searched in this check.",
       "evidence": [],
-      "check_run": null,
+      "check_run": "q215/askamerica/2026-12-01",
       "test": "True if records show about $2.5 million was given by Binance or its founder to a Trump-linked entity before a pardon for Changpeng Zhao. False if no such payment is on record or the amount is materially different. Whether the payment caused the pardon is not tested."
     },
     {
@@ -1795,10 +1854,33 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "AskAmerica's bill data show the Senate text (S. 5653) was introduced Sept. 30, 2026 and referred to committee with no hearing recorded, and the Senate passed it as an amendment to H.R. 2347 on Nov. 19, after the election. The House Rules Committee's rule allowed only a motion to concur with one hour of debate and no amendments; the House vote itself was reported for Dec. 1, not Nov. 30.",
+      "evidence": [
+        {
+          "label": "law.bill_actions (S. 5653 actions)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+          "askamerica": true,
+          "sql": "SELECT congress, bill_type, bill_number, action_date, text FROM law.bill_actions WHERE congress=119 AND bill_type='s' AND bill_number=5653"
+        },
+        {
+          "label": "law.bill_committee_activities (S. 5653 committee record)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bill_committee_activities-table",
+          "askamerica": true,
+          "sql": "SELECT * FROM law.bill_committee_activities WHERE congress=119 AND bill_type='s' AND bill_number=5653"
+        },
+        {
+          "label": "law.bill_actions (H.R. 2347 actions)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+          "askamerica": true,
+          "sql": "SELECT action_seq, action_date, text FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=2347 ORDER BY action_seq"
+        },
+        {
+          "label": "House Rules Committee: H.R. 2347",
+          "url": "https://rules.house.gov/bill/119/hr-2347"
+        }
+      ],
+      "check_run": "q216/askamerica/2026-12-01",
       "test": "True if the permitting bill was introduced weeks before, passed the Senate after the Nov. 3 election, and reached the House floor with no hearing and no amendments allowed. False if records show hearings were held or amendments were made in order. Whether tribal consultation was meaningful is not tested."
     },
     {
@@ -1829,10 +1911,19 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The opposition of New Mexico's three House members is on record, as reported by the Albuquerque Journal and Source NM. The governor-elect's opposition rests on a secondary report, and the attorney general's, state legislators' and every tribe's positions were not established from sources read.",
+      "evidence": [
+        {
+          "label": "Albuquerque Journal/Source NM: N.M. House delegation and tribes oppose permitting bill (Nov. 30)",
+          "url": "https://www.abqjournal.com/news/nms-us-house-delegation-and-tribes-continue-opposing-bill-to-expedite-federal-permitting/3171985"
+        },
+        {
+          "label": "Santa Fe New Mexican: Heinrich and the permitting bill",
+          "url": "https://www.santafenewmexican.com/news/local_news/heinrich-faces-questions-about-his-political-future-over-energy-permitting-bill/article_3106deb3-aedd-428e-afde-4e0ad8e8cc39.html"
+        }
+      ],
+      "check_run": "q216/askamerica/2026-12-01",
       "test": "True if every member of New Mexico's House delegation, its attorney general and its governor-elect have publicly opposed the bill. False if any of them supports it or voted for it. Cannot be determined if some positions are not on record."
     },
     {
@@ -1861,10 +1952,17 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "AskAmerica's bill data show the Senate passed H.R. 2347, carrying the permitting text of S. 5653, by 62-33 on Nov. 19, 2026, a week before Thanksgiving. The House had not acted as of the data's last action on Nov. 24.",
+      "evidence": [
+        {
+          "label": "law.bill_actions (H.R. 2347 actions since Oct. 2026)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+          "askamerica": true,
+          "sql": "SELECT action_seq, action_date, action_type, \"text\" FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=2347 AND action_date >= '2026-10-01' ORDER BY action_seq"
+        }
+      ],
+      "check_run": "q217/askamerica/2026-12-01",
       "test": "True if the Senate passed the permitting reform bill before Thanksgiving 2026. False if the Senate had not passed it by then. 'Historic' is not tested."
     },
     {
@@ -1893,10 +1991,25 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The only per-household projection found, Rhodium Group modeling for the advocacy group Third Way, puts savings on residential electricity bills at $41 to $66 a year in 2035; it does not cover other expenses. Resources for the Future and the Congressional Budget Office's estimate give no per-household figure.",
+      "evidence": [
+        {
+          "label": "law.bill_cbo_cost_estimates (CBO estimates for S. 5653 and H.R. 2347)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bill_cbo_cost_estimates-table",
+          "askamerica": true,
+          "sql": "SELECT title, url, description FROM law.bill_cbo_cost_estimates WHERE congress=119 AND ((bill_type='s' AND bill_number=5653) OR (bill_type='hr' AND bill_number=2347))"
+        },
+        {
+          "label": "Third Way: state-by-state savings from permitting reform",
+          "url": "https://www.thirdway.org/blog/building-more-while-paying-less-the-state-by-state-savings-from-permitting-reform"
+        },
+        {
+          "label": "Resources for the Future: projected effects on the power sector",
+          "url": "https://www.rff.org/publications/issue-briefs/projected-effects-of-the-bipartisan-american-affordability-and-jobs-act-on-the-power-sector/"
+        }
+      ],
+      "check_run": "q217/askamerica/2026-12-01",
       "test": "True if an official or independent analysis projects the bill would save the average household hundreds of dollars a year. False if analyses project no such savings. Cannot be determined if the only projections are by the bill's backers or are unclear."
     },
     {
@@ -1925,10 +2038,21 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "AskAmerica's bill data show the Senate Banking Committee marked up the GENIUS Act (S. 919) on March 13, 2025 and reported it on March 18; the ABA Banking Journal reports the committee vote was 18-6, with all Republicans and some Democrats in favor. The committee's own tally was not read directly.",
+      "evidence": [
+        {
+          "label": "law.bill_committee_activities (S. 919 committee actions)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bill_committee_activities-table",
+          "askamerica": true,
+          "sql": "SELECT activity_name, activity_date, committee_system_code FROM law.bill_committee_activities WHERE congress=119 AND bill_type='s' AND bill_number=919"
+        },
+        {
+          "label": "ABA Banking Journal: Senate Banking Committee advances stablecoin bill (Mar. 2025)",
+          "url": "https://bankingjournal.aba.com/2025/03/senate-banking-committee-advances-stablecoin-bill/"
+        }
+      ],
+      "check_run": "q218/askamerica/2026-12-01",
       "test": "True if committee records show the bill was reported on an 18-6 vote with members of both parties in favor. False if the vote was different or one-party."
     },
     {
@@ -1957,10 +2081,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The Congressional Research Service (report R49105) puts the funding lapse from Oct. 1 to Nov. 12, 2025 at 43 days, the longest in federal government history to that point. What the dispute was over, and who caused it, were not established from a primary source in this check.",
+      "evidence": [
+        {
+          "label": "Congressional Research Service, R49105",
+          "url": "https://www.everycrsreport.com/reports/R49105.html"
+        }
+      ],
+      "check_run": "q218/askamerica/2026-12-01",
       "test": "True if the 2025 shutdown lasted 43 days, the longest on record, and the dispute was over a continuing resolution without health-care provisions. False if it lasted a different number of days or was not the longest. Who caused it is not tested."
     },
     {
@@ -1989,10 +2118,19 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The Congressional Research Service reports a 2026 lapse in DHS funding that began Feb. 14 and lasted 76 days for most of the department and 116 days for Border Patrol and ICE. The record read shows Democrats demanding restrictions on ICE and Border Patrol and opposing new money without changes, but not a proposal to cut their funding.",
+      "evidence": [
+        {
+          "label": "Congressional Research Service, R49105",
+          "url": "https://www.everycrsreport.com/reports/R49105.html"
+        },
+        {
+          "label": "ABC7: Senate passes budget plan for ICE and Border Patrol",
+          "url": "https://abc7.com/post/senate-passes-budget-plan-ice-border-patrol-bid-reopen-homeland-security-department/18951460/"
+        }
+      ],
+      "check_run": "q218/askamerica/2026-12-01",
       "test": "True if the Department of Homeland Security lapsed in appropriations in 2026 and Democrats proposed cutting Border Patrol and immigration enforcement funding. False if there was no DHS lapse or Democrats proposed no such cuts. Cannot be determined if proposals restricted but did not cut the funding. Who caused the lapse is not tested."
     },
     {
