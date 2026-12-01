@@ -12,6 +12,7 @@ package org.apache.calcite.adapter.file.etl;
 // storage-provider-guard:allow-scheme - storage-dispatch layer: inspecting a URI scheme here is the legitimate job (provider dispatch / S3 path handling / endpoint SSL config), not a consumer branching local-vs-remote.
 // storage-provider-guard:ignore-file - audited: all filesystem operations here target genuinely-local paths (temp / local cache / spill / local config), not object-store URIs.
 
+import org.apache.calcite.adapter.file.DuckDbSpill;
 import org.apache.calcite.adapter.file.iceberg.CrossProcessCommitLock;
 import org.apache.calcite.adapter.file.iceberg.IcebergCatalogManager;
 import org.apache.calcite.adapter.file.iceberg.IcebergTableWriter;
@@ -1667,7 +1668,7 @@ public class IcebergMaterializationWriter implements MaterializationWriter {
       // silently drop the column) once the COPY actually reaches a row carrying a key outside
       // the inferred schema. Scanning the whole file we already wrote is not wasteful here, it's
       // exactly what "infer from this batch" means.
-      try (Connection conn = DriverManager.getConnection("jdbc:duckdb:");
+      try (Connection conn = DuckDbSpill.openInMemory();
            Statement stmt = conn.createStatement()) {
         stmt.execute("COPY (SELECT * FROM read_json_auto('" + jsonPath
             + "', sample_size=-1)) TO '" + parquetPath.replace("'", "''") + "' (FORMAT PARQUET)");
@@ -2379,7 +2380,7 @@ public class IcebergMaterializationWriter implements MaterializationWriter {
     }
     String jsonPath = tmpJson.getAbsolutePath().replace("\\", "\\\\").replace("'", "\\'");
 
-    try (Connection conn = DriverManager.getConnection("jdbc:duckdb:");
+    try (Connection conn = DuckDbSpill.openInMemory();
          Statement stmt = conn.createStatement()) {
       try {
         // sample_size=-1 infers from EVERY record, not the default 20480-row prefix. With the
@@ -2941,7 +2942,7 @@ public class IcebergMaterializationWriter implements MaterializationWriter {
    */
   @SuppressWarnings("UnusedMethod")
   private Connection createDuckDBConnection() throws SQLException {
-    Connection conn = DriverManager.getConnection("jdbc:duckdb:");
+    Connection conn = DuckDbSpill.openInMemory();
 
     MaterializeOptionsConfig optionsConfig = config.getOptions();
     int threads = optionsConfig != null ? optionsConfig.getThreads() : 2;
@@ -2951,9 +2952,6 @@ public class IcebergMaterializationWriter implements MaterializationWriter {
       stmt.execute("SET preserve_insertion_order=false");
       // Limit memory to avoid OOM on memory-constrained systems
       stmt.execute("SET memory_limit='" + DUCKDB_MEMORY_LIMIT + "'");
-      if (warehousePath != null) {
-        stmt.execute("SET temp_directory='" + warehousePath + "/.duckdb_tmp'");
-      }
 
       try {
         stmt.execute("INSTALL parquet");

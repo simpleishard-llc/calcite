@@ -10,6 +10,7 @@
  */
 package org.apache.calcite.adapter.govdata.officials;
 
+import org.apache.calcite.adapter.file.DuckDbSpill;
 import org.apache.calcite.adapter.file.etl.CachingDataProvider;
 import org.apache.calcite.adapter.file.etl.EtlPipelineConfig;
 import org.apache.calcite.adapter.file.etl.RawCache;
@@ -189,7 +190,7 @@ public class OpmFederalWorkforceProvider implements CachingDataProvider {
 
   static void aggregate(File parquet, String year, List<Map<String, Object>> rows)
       throws SQLException {
-    try (Connection conn = DriverManager.getConnection("jdbc:duckdb:");
+    try (Connection conn = DuckDbSpill.openInMemory();
          Statement init = conn.createStatement()) {
       init.execute("PRAGMA memory_limit='2GB'");
       try (PreparedStatement ps = conn.prepareStatement(AGGREGATE_SQL)) {

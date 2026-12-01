@@ -33,6 +33,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -74,6 +75,7 @@ public class IcebergDeclaredPartitionTypeTest extends BaseFileTest {
 
   @BeforeEach public void setUp() throws Exception {
     warehousePath = tempDir.resolve("warehouse").toString();
+    Files.createDirectory(tempDir.resolve("data"));
     HadoopCatalog catalog = new HadoopCatalog(new Configuration(), warehousePath);
     // Five years, two rows each, one data file a year.
     List<String> years = new ArrayList<>();
@@ -143,6 +145,7 @@ public class IcebergDeclaredPartitionTypeTest extends BaseFileTest {
         + "\"name\": \"TEST\", \"type\": \"custom\","
         + "\"factory\": \"org.apache.calcite.adapter.file.FileSchemaFactory\","
         + "\"operand\": {\"ephemeralCache\": true, \"executionEngine\": \"duckdb\","
+        + "\"directory\": \"" + json(tempDir.resolve("data")) + "\","
         + "\"baseDirectory\": \"" + json(tempDir.resolve(constrained ? "basec" : "base")) + "\","
         + (constrained
             ? "\"tableConstraints\": {"

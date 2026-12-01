@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -52,6 +53,7 @@ public class IcebergTimeRangeTest {
   @BeforeEach
   public void setUp() throws Exception {
     warehousePath = tempDir.resolve("warehouse").toString();
+    Files.createDirectory(tempDir.resolve("data"));
 
     // Create Iceberg catalog
     Configuration conf = new Configuration();
@@ -147,6 +149,7 @@ public class IcebergTimeRangeTest {
         + "      \"type\": \"custom\",\n"
         + "      \"factory\": \"org.apache.calcite.adapter.file.FileSchemaFactory\",\n"
         + "      \"operand\": {\n"
+        + "        \"directory\": \"" + json(tempDir.resolve("data")) + "\",\n"
         + "        \"baseDirectory\": \"" + json(tempDir.resolve("base")) + "\",\n"
         + "        \"ephemeralCache\": true,\n"
         + "        \"tables\": [\n"

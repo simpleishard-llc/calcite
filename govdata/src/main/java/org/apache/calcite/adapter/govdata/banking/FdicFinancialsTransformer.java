@@ -43,5 +43,15 @@ public class FdicFinancialsTransformer extends AbstractFdicTransformer {
     putLong(row, "commercial_industrial_loans_thousands", rec, "LNCI");
     putLong(row, "consumer_loans_thousands", rec, "LNCON");
     putLong(row, "agricultural_loans_thousands", rec, "LNAG");
+    putLong(row, "noninterest_bearing_deposits_thousands", rec, "DEPNIDOM");
+    putLong(row, "interest_bearing_deposits_thousands", rec, "DEPIDOM");
+    putLong(row, "insured_deposits_thousands", rec, "DEPINS");
+    putLong(row, "uninsured_deposits_thousands", rec, "DEPUNINS");
+    putLong(row, "reported_uninsured_deposits_thousands", rec, "DEPUNA");
+    putLong(row, "brokered_deposits_thousands", rec, "BRO");
+    putLong(row, "deposit_accounts_within_limit_thousands", rec, "DEPSMAMT");
+    putLong(row, "deposit_accounts_over_limit_thousands", rec, "DEPLGAMT");
+    putLong(row, "retirement_accounts_within_limit_thousands", rec, "DEPSMRA");
+    putLong(row, "retirement_accounts_over_limit_thousands", rec, "DEPLGRA");
   }
 }

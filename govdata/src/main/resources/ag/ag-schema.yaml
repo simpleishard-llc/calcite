@@ -343,7 +343,7 @@ partitionedTables:
       distinctYears: 33
       contiguous: true
       rowCount: 7667835
-      checkedAt: "2026-11-29T20:32:02Z"
+      checkedAt: "2026-11-30T21:04:47Z"
     partitions: *nass_partitions
     comment: >
       USDA NASS QuickStats field-crop statistics — production, area planted, area
@@ -420,14 +420,17 @@ partitionedTables:
         # User-Agent variant 403s alike under load. 403 is therefore listed in retryOn — a
         # genuinely bad key still fails loudly once retries are exhausted, while a WAF
         # cooldown clears. requestsPerSecond is parsed as a Java int
-        # (HttpSourceConfig.RateLimitConfig), so it cannot express "less than 1 request/sec"
-        # — a fractional value here silently truncates to 0 and disables throttling
-        # altogether, making the WAF trip sooner. retryBackoffMs is the real lever: it
-        # doubles per attempt (capped at 60s), so 6 retries from 5s spans ~3 minutes, which
-        # is long enough for the gateway to release.
+        # (HttpSourceConfig.RateLimitConfig), so it cannot express "less than 1 request/sec":
+        # a fractional value here silently truncates to 0 and disables throttling altogether,
+        # making the WAF trip sooner. The limit applies to the caller, not to one JVM, so
+        # hostWide makes every NASS table in every parallel worker share that one budget.
+        # The gateway refuses all requests for several minutes at a stretch: retryBackoffMs
+        # doubles per attempt with no cap, so 8 retries from 5s span about 21 minutes, which
+        # outlasts such a block.
         requestsPerSecond: 1
+        hostWide: true
         retryOn: [429, 403, 500, 503]
-        maxRetries: 6
+        maxRetries: 8
         retryBackoffMs: 5000
         # NASS returns HTTP 400 "bad request - invalid query" (not an empty array) for a
         # state/year with no COUNTY-grain FIELD CROPS records — confirmed live for AK, CT, HI,
@@ -490,7 +493,7 @@ partitionedTables:
       distinctYears: 1
       contiguous: true
       rowCount: 2637
-      checkedAt: "2026-11-29T20:32:03Z"
+      checkedAt: "2026-11-30T21:04:47Z"
     partitions: *nass_partitions
     comment: >
       Latest in-season USDA NASS estimate of annual field-crop area planted, area harvested,
@@ -544,8 +547,9 @@ partitionedTables:
       rateLimit:
         # Same Azure gateway throttling as nass_crop_production; see its rateLimit comment.
         requestsPerSecond: 1
+        hostWide: true
         retryOn: [429, 403, 500, 503]
-        maxRetries: 6
+        maxRetries: 8
         retryBackoffMs: 5000
         # HTTP 400 for a (agg_level, state) pairing NASS has no records for (STATE x US,
         # NATIONAL x a real state), as in nass_crop_production.
@@ -592,7 +596,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 791189
-      checkedAt: "2026-11-29T20:32:06Z"
+      checkedAt: "2026-11-30T21:04:49Z"
     partitions: *nass_partitions
     comment: >
       USDA NASS weekly Crop Progress report, national and by state, for field crops —
@@ -763,8 +767,9 @@ partitionedTables:
         format: json
       rateLimit:
         requestsPerSecond: 1
+        hostWide: true
         retryOn: [429, 403, 500, 503]
-        maxRetries: 6
+        maxRetries: 8
         retryBackoffMs: 5000
         skipOn: [400]
       rawCache:
@@ -811,7 +816,7 @@ partitionedTables:
       distinctYears: 32
       contiguous: true
       rowCount: 2821025
-      checkedAt: "2026-11-29T20:32:10Z"
+      checkedAt: "2026-11-30T21:04:51Z"
     partitions: *nass_partitions
     comment: >
       USDA NASS QuickStats livestock and poultry inventory head counts by county and
@@ -857,14 +862,17 @@ partitionedTables:
         # User-Agent variant 403s alike under load. 403 is therefore listed in retryOn — a
         # genuinely bad key still fails loudly once retries are exhausted, while a WAF
         # cooldown clears. requestsPerSecond is parsed as a Java int
-        # (HttpSourceConfig.RateLimitConfig), so it cannot express "less than 1 request/sec"
-        # — a fractional value here silently truncates to 0 and disables throttling
-        # altogether, making the WAF trip sooner. retryBackoffMs is the real lever: it
-        # doubles per attempt (capped at 60s), so 6 retries from 5s spans ~3 minutes, which
-        # is long enough for the gateway to release.
+        # (HttpSourceConfig.RateLimitConfig), so it cannot express "less than 1 request/sec":
+        # a fractional value here silently truncates to 0 and disables throttling altogether,
+        # making the WAF trip sooner. The limit applies to the caller, not to one JVM, so
+        # hostWide makes every NASS table in every parallel worker share that one budget.
+        # The gateway refuses all requests for several minutes at a stretch: retryBackoffMs
+        # doubles per attempt with no cap, so 8 retries from 5s span about 21 minutes, which
+        # outlasts such a block.
         requestsPerSecond: 1
+        hostWide: true
         retryOn: [429, 403, 500, 503]
-        maxRetries: 6
+        maxRetries: 8
         retryBackoffMs: 5000
         # NASS returns HTTP 400 "bad request - invalid query" (not an empty array) for a
         # state/year with no COUNTY-grain INVENTORY records — same NASS behavior confirmed
@@ -915,7 +923,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 583196
-      checkedAt: "2026-11-29T20:32:12Z"
+      checkedAt: "2026-11-30T21:04:53Z"
     partitions: *nass_partitions
     comment: >
       USDA NASS QuickStats farm counts and farm-size distribution — Census of
@@ -963,8 +971,9 @@ partitionedTables:
         # nass_crop_production/nass_livestock_inventory above applies here — same host,
         # same fan-out shape (2 agg_levels x 58 states x ~32 years).
         requestsPerSecond: 1
+        hostWide: true
         retryOn: [429, 403, 500, 503]
-        maxRetries: 6
+        maxRetries: 8
         retryBackoffMs: 5000
         # NASS returns HTTP 400 "bad request - invalid query" (not an empty array) for a
         # state/year with no COUNTY-grain FARM OPERATIONS records (e.g. non-Census years
@@ -1010,7 +1019,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 108562
-      checkedAt: "2026-11-29T20:32:13Z"
+      checkedAt: "2026-11-30T21:04:54Z"
     partitions: *nass_partitions
     comment: >
       USDA NASS QuickStats aquaculture (farmed fish and shellfish): number of operations,
@@ -1208,8 +1217,9 @@ partitionedTables:
         # Same NASS Azure Application Gateway WAF throttling behavior documented on
         # nass_livestock_inventory above; this table issues one request per year.
         requestsPerSecond: 1
+        hostWide: true
         retryOn: [429, 403, 500, 503]
-        maxRetries: 6
+        maxRetries: 8
         retryBackoffMs: 5000
         # NASS answers HTTP 400 "bad request - invalid query" for a year with no
         # AQUACULTURE records (it has no data for most pre-2010 years).
@@ -1257,7 +1267,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 1529093
-      checkedAt: "2026-11-29T20:32:17Z"
+      checkedAt: "2026-11-30T21:04:55Z"
     partitions: *nass_partitions
     comment: >
       USDA NASS QuickStats agricultural land value and tenure statistics. The
@@ -1304,8 +1314,9 @@ partitionedTables:
         # nass_crop_production/nass_livestock_inventory above applies here — same host,
         # same fan-out shape (2 agg_levels x 58 states x ~32 years).
         requestsPerSecond: 1
+        hostWide: true
         retryOn: [429, 403, 500, 503]
-        maxRetries: 6
+        maxRetries: 8
         retryBackoffMs: 5000
         # NASS returns HTTP 400 "bad request - invalid query" (not an empty array) for a
         # state/year with no COUNTY-grain AG LAND records (e.g. non-Census years have no
@@ -1356,8 +1367,8 @@ partitionedTables:
       maxYear: 2025
       distinctYears: 31
       contiguous: true
-      rowCount: 3798374
-      checkedAt: "2026-11-29T20:32:21Z"
+      rowCount: 3798376
+      checkedAt: "2026-11-30T21:04:59Z"
     partitions: *nass_partitions
     comment: >
       USDA RMA Summary of Business — crop insurance experience by state, county,
@@ -1575,8 +1586,8 @@ partitionedTables:
       maxYear: 2025
       distinctYears: 17
       contiguous: true
-      rowCount: 2252952
-      checkedAt: "2026-11-29T20:32:26Z"
+      rowCount: 2252979
+      checkedAt: "2026-11-30T21:05:03Z"
     partitions: *nass_partitions
     comment: >
       USDA RMA Cause of Loss — crop insurance experience by state, county, crop,
@@ -1816,7 +1827,7 @@ partitionedTables:
       distinctYears: 117
       contiguous: true
       rowCount: 468214
-      checkedAt: "2026-11-29T20:32:30Z"
+      checkedAt: "2026-11-30T21:05:06Z"
     partitions: *nass_partitions
     comment: >
       USDA ERS Farm Income and Wealth Statistics by state and US total: cash
@@ -1941,7 +1952,7 @@ partitionedTables:
       distinctYears: 22
       contiguous: true
       rowCount: 985328
-      checkedAt: "2026-11-29T20:32:32Z"
+      checkedAt: "2026-11-30T21:05:08Z"
     partitions: *nass_partitions
     comment: >
       USDA FSA program and conservation payments aggregated by county, program,
@@ -2053,7 +2064,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 833247
-      checkedAt: "2026-11-29T20:32:35Z"
+      checkedAt: "2026-11-30T21:05:10Z"
     partitions: *nass_partitions
     comment: >
       USDA FAS Export Sales Reporting (ESR) — weekly net sales, outstanding
@@ -2388,11 +2399,11 @@ partitionedTables:
     pattern: "type=food_dollar_series/year=*/*.parquet"
     observedCoverage:  # auto-generated by update-coverage-metadata.sh — do not hand-edit
       minYear: 2007
-      maxYear: 2024
-      distinctYears: 18
+      maxYear: 2025
+      distinctYears: 19
       contiguous: true
-      rowCount: 126900
-      checkedAt: "2026-11-29T20:32:37Z"
+      rowCount: 137522
+      checkedAt: "2026-11-30T21:05:11Z"
     partitions: *nass_partitions
     comment: >
       USDA ERS Food Dollar Series (Ag-FEDS model): what share of US consumer food
@@ -2543,7 +2554,7 @@ partitionedTables:
       distinctYears: 28
       contiguous: true
       rowCount: 9562214
-      checkedAt: "2026-11-29T20:32:40Z"
+      checkedAt: "2026-11-30T21:05:13Z"
     partitions: *nass_partitions
     comment: >
       USGS NAWQA Pesticide National Synthesis Project estimated annual agricultural
