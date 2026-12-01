@@ -179,7 +179,7 @@ YEAR_MODE_GROUPS=(
 )
 
 ONCE_MODE_GROUPS=(
-  "health-fda|fda_ndc_products,fda_drug_approvals,fda_drug_recalls,fda_adverse_events,fda_device_recalls,fda_drug_shortages"
+  "health-fda|fda_ndc_products,fda_drug_approvals,fda_drug_submissions,fda_drug_recalls,fda_adverse_events,fda_device_recalls,fda_drug_shortages"
   "health-trials|clinical_trials,clinical_trial_conditions,clinical_trial_interventions"
   "health-cdc-once|cdc_covid_vaccinations"
   "health-cms-medicaid|cms_hospital_quality,cms_open_payments,cms_pos_facilities,cms_nursing_home,cms_nursing_home_deficiencies,cms_pos_termination_history,hospital_cost_report_financials"
@@ -195,6 +195,15 @@ ONCE_MODE_GROUPS=(
   "health-hhs-ocr|hhs_ocr_breaches"
   # MSHA Open Government Data health samples (arlweb.msha.gov zips) — own group: one source, ETag-gated full snapshots, no year dimension.
   "health-msha|msha_coal_dust_samples,msha_mnm_health_samples"
+  # CMS Rural Health Transformation Program awards (cms.gov press release HTML) — own group: one
+  # source, a fixed fiscal_year list that no worker year window selects.
+  "health-rhtp|rhtp_state_awards"
+  # Wayback Machine captures of FDA's drug shortage export (web.archive.org, 1 request/sec) — own
+  # group: a distinct provider from openFDA, over a fixed capture list.
+  "health-fda-shortage-history|fda_drug_shortages_history"
+  # CMS Payroll-Based Journal daily nurse staffing — own group, listed last: every quarterly release
+  # since 2017 in one multi-GB pass, with no year dimension to narrow it.
+  "health-pbj|cms_pbj_nurse_staffing"
 )
 
 run_year_health_tables() {
@@ -238,6 +247,11 @@ DAILY_ONLY_GROUPS=(
   # HIFLD ArcGIS VA facility roster — single static snapshot, own group since it's a distinct
   # provider (ArcGIS FeatureServer) from every group above.
   "health-va|va_medical_facilities"
+  # VA Access to Care wait times: live scheduling-system query (state x specialty).
+  "health-va-wait|va_access_to_care_wait_times"
+  # data.cdc.gov weekly notifiable-disease counts and annual school vaccination coverage — each a
+  # full current snapshot with no year dimension.
+  "health-cdc-surveillance|cdc_nndss_weekly,cdc_school_vaccination_coverage"
   # CMS Medicare Geographic Variation PUF — one combined multi-year CSV, no year dimension
   # (see the table's own comment), so it's a snapshot re-fetched/overwritten like the group above.
   "health-medicare-geo|medicare_geographic_variation"
