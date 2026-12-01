@@ -28,9 +28,9 @@ import java.util.TreeMap;
  * Emits each distinct row of the Cal-Access {@code FILERNAME_CD} export once.
  *
  * <p>The export lists many filer records on several lines with every field identical, and carries
- * no line identifier. Rows are compared on every source field after surrounding whitespace is
- * removed and blank fields are treated as absent, which is how the loaded columns read them; rows
- * differing in any field are all kept. One instance serves one file, and holds one digest per
+ * no line identifier. Rows are compared on every source field as the loaded columns read them:
+ * surrounding whitespace is removed, and a blank field or a lone hyphen is absent. Rows
+ * differing in any other way are all kept. One instance serves one file, and holds one digest per
  * distinct row.
  */
 public class CalAccessFilerRepeatedRowTransformer implements RowTransformer {
@@ -57,7 +57,7 @@ public class CalAccessFilerRepeatedRowTransformer implements RowTransformer {
         continue;
       }
       String value = field.getValue().toString().trim();
-      if (value.isEmpty()) {
+      if (value.isEmpty() || "-".equals(value)) {
         continue;
       }
       // Length prefixes keep field boundaries unambiguous.

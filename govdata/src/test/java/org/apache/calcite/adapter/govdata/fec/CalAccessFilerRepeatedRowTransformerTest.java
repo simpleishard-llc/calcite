@@ -52,6 +52,7 @@ class CalAccessFilerRepeatedRowTransformerTest {
   @Test void paddingAndBlankFieldsDoNotDistinguishRows() {
     assertEquals(1, emitted(row("1", "ACME PAC", null)));
     assertEquals(0, emitted(row("1", "ACME PAC  ", " ")));
+    assertEquals(0, emitted(row("1", "ACME PAC", "     -    ")));
   }
 
   @Test void valuesDoNotCrossFieldBoundaries() {
