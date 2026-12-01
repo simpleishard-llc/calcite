@@ -151,11 +151,14 @@ class CdcWonderIcd10DataProviderTest {
       assertEquals(db + ".V4", value(xml, "O_ucd"));
       return page(row("<c l=\"2014\"/><c l=\"#Tuberculosis (A16-A19)\" h=\"1\"/>", "493", "0.2")
           + row("<c l=\"Other (and unspecified) tuberculosis (A17-A19)\" h=\"2\"/>",
-              "154", "0.0"));
+              "154", "0.0")
+          + row("<c l=\"All other diseases (Residual) \" h=\"1\"/>", "200", "0.0"));
     };
     List<Map<String, Object>> rows = fetch(
         CdcWonderIcd10DataProvider.BY_113_CAUSE, t);
-    assertEquals(4, rows.size());
+    assertEquals(6, rows.size());
+    assertEquals("All other diseases (Residual)", rows.get(2).get("cause_113"));
+    assertNull(rows.get(2).get("icd_codes"));
     assertEquals("Tuberculosis", rows.get(0).get("cause_113"));
     assertEquals("A16-A19", rows.get(0).get("icd_codes"));
     assertEquals(Boolean.TRUE, rows.get(0).get("is_rankable"));
@@ -180,7 +183,7 @@ class CdcWonderIcd10DataProviderTest {
     List<Map<String, Object>> rows = fetch(
         CdcWonderIcd10DataProvider.BY_PREGNANCY_CATEGORY, t);
     // Bridged databases contribute only 2017; single-race ones answer with both years here.
-    assertEquals(2 * 9 * 3, rows.size());
+    assertEquals(2 * 8 * 3, rows.size());
     assertTrue(rows.stream().noneMatch(r -> (Integer) r.get("year") == 2018
         && ("D76".equals(r.get("wonder_database")) || "D77".equals(r.get("wonder_database")))));
   }

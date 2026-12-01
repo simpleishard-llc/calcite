@@ -52,7 +52,7 @@ import java.util.regex.Pattern;
  *   <li>{@code cdc_wonder_deaths_by_113_cause}: underlying cause, year by the ICD-10 113
  *       Cause List</li>
  *   <li>{@code cdc_wonder_deaths_by_pregnancy_category}: year by three-character category
- *       O00-O08, counted both as underlying cause and as any mention on the certificate</li>
+ *       O00-O07, counted both as underlying cause and as any mention on the certificate</li>
  * </ul>
  *
  * <p>Years through 2017 come from the 1999-2020 bridged-race databases (D76 underlying,
@@ -95,11 +95,15 @@ public class CdcWonderIcd10DataProvider implements CachingDataProvider {
   private static final int MAX_ATTEMPTS = 5;
 
   private static final String TRUNCATED_NOTICE = "full results are too long";
+  private static final String RESIDUAL_CAUSE = "All other diseases (Residual)";
 
   private static final Pattern ICD_RANGE = Pattern.compile("^(.*?)\\s*\\(([^()]*\\d[^()]*)\\)$");
   private static final Pattern MESSAGE = Pattern.compile("<message>(.*?)</message>", Pattern.DOTALL);
 
-  /** ICD-10 titles of the three-character categories "pregnancy with abortive outcome". */
+  /**
+   * ICD-10 titles of the three-character categories "pregnancy with abortive outcome". O08
+   * (complications) is a morbidity-only code that WONDER rejects as a cause of death.
+   */
   static final Map<String, String> PREGNANCY_CATEGORIES;
 
   static {
@@ -112,7 +116,6 @@ public class CdcWonderIcd10DataProvider implements CachingDataProvider {
     m.put("O05", "Other abortion");
     m.put("O06", "Unspecified abortion");
     m.put("O07", "Failed attempted abortion");
-    m.put("O08", "Complications following abortion and ectopic and molar pregnancy");
     PREGNANCY_CATEGORIES = Collections.unmodifiableMap(m);
   }
 
@@ -246,15 +249,17 @@ public class CdcWonderIcd10DataProvider implements CachingDataProvider {
       for (JsonNode r : result) {
         String label = requireText(r, "cause");
         boolean rankable = label.startsWith("#");
-        String name = rankable ? label.substring(1) : label;
+        String name = (rankable ? label.substring(1) : label).trim();
         Matcher m = ICD_RANGE.matcher(name);
-        if (!m.matches()) {
+        // The list's residual cause is the one entry published without a code range.
+        boolean residual = name.equals(RESIDUAL_CAUSE);
+        if (!residual && !m.matches()) {
           throw new IOException("CDC WONDER " + db + ": 113 cause without ICD codes: " + label);
         }
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("year", parseYear(r));
-        row.put("cause_113", m.group(1));
-        row.put("icd_codes", m.group(2));
+        row.put("cause_113", residual ? name : m.group(1));
+        row.put("icd_codes", residual ? null : m.group(2));
         row.put("hierarchy_level", Integer.parseInt(requireText(r, "hierarchy_level")));
         row.put("is_rankable", rankable);
         putMeasures(row, r, db);
