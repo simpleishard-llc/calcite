@@ -5372,11 +5372,41 @@ SELECT 'law', 'exec_fd_transactions', 'T7_type_vocabulary',
   n, 0, 'Unexpected transaction_type'
 FROM (SELECT COUNT(*) FILTER (WHERE transaction_type NOT IN ('purchase', 'sale', 'exchange')) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_transactions', allow_moved_paths := true));
 
+-- An e-filed row may leave type, date or amount blank in the report itself (a "multiple
+-- purchases" line explained in an endnote, an account heading), so the parser check is that every
+-- printed value was read; blanks are bounded separately.
 INSERT INTO dq_results
-SELECT 'law', 'exec_fd_transactions', 'T7_efiled_complete',
-  CASE WHEN n >= 0.99 THEN 'pass' ELSE 'fail' END,
-  n, 0.99, 'Share of e-filed rows with type, date and amount'
-FROM (SELECT COUNT(*) FILTER (WHERE text_source = 'efiled' AND transaction_type IS NOT NULL AND transaction_date IS NOT NULL AND amount_min IS NOT NULL) * 1.0 / NULLIF(COUNT(*) FILTER (WHERE text_source = 'efiled'), 0) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_transactions', allow_moved_paths := true));
+SELECT 'law', 'exec_fd_transactions', 'T7_efiled_printed_values_read',
+  CASE WHEN n <= 0.002 THEN 'pass' ELSE 'fail' END,
+  n, 0.002, 'Share of e-filed rows with a printed type, date or amount that was not read (a typo in the report, e.g. year 2225, is left null)'
+FROM (SELECT COUNT(*) FILTER (WHERE (transaction_type IS NULL AND transaction_type_text IS NOT NULL)
+          OR (transaction_date IS NULL AND transaction_date_text IS NOT NULL)
+          OR (amount_min IS NULL AND (amount_range IS NOT NULL OR asset_description LIKE '%$_,%'))) * 1.0
+        / NULLIF(COUNT(*), 0) AS n
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_transactions', allow_moved_paths := true)
+      WHERE text_source = 'efiled');
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_transactions', 'T7_efiled_blank_share',
+  CASE WHEN n >= 0.95 THEN 'pass' ELSE 'fail' END,
+  n, 0.95, 'Share of e-filed rows carrying type, date and amount'
+FROM (SELECT COUNT(*) FILTER (WHERE transaction_type IS NOT NULL AND transaction_date IS NOT NULL
+          AND amount_min IS NOT NULL) * 1.0 / NULLIF(COUNT(*), 0) AS n
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_transactions', allow_moved_paths := true)
+      WHERE text_source = 'efiled');
+
+-- The report numbers its rows from 1, so the highest number is how many it lists; far fewer rows
+-- read than that means lines of a table are being lost.
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_transactions', 'T7_ptr_rows_complete',
+  CASE WHEN n >= 0.9 THEN 'pass' ELSE 'fail' END,
+  n, 0.9, 'Rows read from 278-T reports as a share of the rows they number (row numbers above 5000 are treated as misread)'
+FROM (SELECT SUM(LEAST(read_rows, listed)) * 1.0 / NULLIF(SUM(listed), 0) AS n FROM (
+        SELECT document_id, COUNT(*) AS read_rows,
+          MAX(CASE WHEN TRY_CAST(row_number AS INTEGER) <= 5000 THEN TRY_CAST(row_number AS INTEGER) END) AS listed
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_transactions', allow_moved_paths := true)
+        WHERE report_kind = 'ptr'
+        GROUP BY document_id));
 
 INSERT INTO dq_results
 SELECT 'law', 'exec_fd_transactions', 'T7_scanned_transaction_type_read',

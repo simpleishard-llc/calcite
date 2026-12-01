@@ -28,8 +28,11 @@ import java.util.List;
  */
 final class OgePdfLines {
 
-  /** Words whose baselines differ by no more than this many points are on one line. */
-  private static final float LINE_TOLERANCE = 3f;
+  /**
+   * Neighbouring words whose baselines differ by no more than this many points are on one line;
+   * the reports set their lines at least 9 points apart.
+   */
+  private static final float LINE_TOLERANCE = 4.5f;
 
   /** A word and the horizontal position it starts at. */
   static final class Word {
@@ -39,6 +42,17 @@ final class OgePdfLines {
     Word(float x, String text) {
       this.x = x;
       this.text = text;
+    }
+  }
+
+  /** A word with its baseline, before it is assigned to a line. */
+  static final class PlacedWord {
+    final float y;
+    final Word word;
+
+    PlacedWord(float y, Word word) {
+      this.y = y;
+      this.word = word;
     }
   }
 
@@ -75,8 +89,7 @@ final class OgePdfLines {
   /** Reads every page of the PDF; the document is buffered in temp files, not on the heap. */
   static void forEachPage(File pdf, PageSink sink) throws IOException {
     try (PDDocument document = PDDocument.load(pdf, MemoryUsageSetting.setupTempFileOnly())) {
-      final List<float[]> ys = new ArrayList<float[]>();
-      final List<Word> words = new ArrayList<Word>();
+      final List<PlacedWord> words = new ArrayList<PlacedWord>();
       PDFTextStripper stripper = new PDFTextStripper() {
         @Override protected void writeString(String text, List<TextPosition> positions) {
           StringBuilder word = new StringBuilder();
@@ -102,56 +115,66 @@ final class OgePdfLines {
 
         private void flush(StringBuilder word, TextPosition start) {
           if (word.length() > 0) {
-            ys.add(new float[] {start.getYDirAdj(), words.size()});
-            words.add(new Word(start.getXDirAdj(), word.toString()));
+            words.add(new PlacedWord(start.getYDirAdj(),
+                new Word(start.getXDirAdj(), word.toString())));
             word.setLength(0);
           }
         }
       };
       stripper.setSortByPosition(true);
       for (int page = 1; page <= document.getNumberOfPages(); page++) {
-        ys.clear();
         words.clear();
         stripper.setStartPage(page);
         stripper.setEndPage(page);
         stripper.getText(document);
-        sink.page(lines(ys, words));
+        sink.page(lines(words));
       }
     }
   }
 
-  private static List<Line> lines(List<float[]> ys, List<Word> words) {
-    List<float[]> sorted = new ArrayList<float[]>(ys);
-    Collections.sort(sorted, new Comparator<float[]>() {
-      @Override public int compare(float[] a, float[] b) {
-        return Float.compare(a[0], b[0]);
+  /**
+   * Groups words into lines by following each line from left to right: a word joins the line whose
+   * rightmost word so far has the nearest baseline, within the tolerance. A scanned page is
+   * slightly skewed, so a line's baseline drifts by more than the tolerance from end to end
+   * while neighbouring words stay close.
+   */
+  static List<Line> lines(List<PlacedWord> words) {
+    List<PlacedWord> leftToRight = new ArrayList<PlacedWord>(words);
+    Collections.sort(leftToRight, new Comparator<PlacedWord>() {
+      @Override public int compare(PlacedWord a, PlacedWord b) {
+        return Float.compare(a.word.x, b.word.x);
       }
     });
+    List<List<PlacedWord>> chains = new ArrayList<List<PlacedWord>>();
+    for (PlacedWord placed : leftToRight) {
+      List<PlacedWord> nearest = null;
+      float distance = LINE_TOLERANCE;
+      for (List<PlacedWord> chain : chains) {
+        float d = Math.abs(chain.get(chain.size() - 1).y - placed.y);
+        if (d <= distance) {
+          nearest = chain;
+          distance = d;
+        }
+      }
+      if (nearest == null) {
+        nearest = new ArrayList<PlacedWord>();
+        chains.add(nearest);
+      }
+      nearest.add(placed);
+    }
     List<Line> lines = new ArrayList<Line>();
-    List<Word> current = new ArrayList<Word>();
-    float y = 0;
-    for (float[] entry : sorted) {
-      if (!current.isEmpty() && entry[0] - y > LINE_TOLERANCE) {
-        lines.add(line(y, current));
-        current = new ArrayList<Word>();
+    for (List<PlacedWord> chain : chains) {
+      List<Word> lineWords = new ArrayList<Word>();
+      for (PlacedWord placed : chain) {
+        lineWords.add(placed.word);
       }
-      if (current.isEmpty()) {
-        y = entry[0];
-      }
-      current.add(words.get((int) entry[1]));
+      lines.add(new Line(chain.get(0).y, lineWords));
     }
-    if (!current.isEmpty()) {
-      lines.add(line(y, current));
-    }
-    return lines;
-  }
-
-  private static Line line(float y, List<Word> words) {
-    Collections.sort(words, new Comparator<Word>() {
-      @Override public int compare(Word a, Word b) {
-        return Float.compare(a.x, b.x);
+    Collections.sort(lines, new Comparator<Line>() {
+      @Override public int compare(Line a, Line b) {
+        return Float.compare(a.y, b.y);
       }
     });
-    return new Line(y, words);
+    return lines;
   }
 }
