@@ -230,6 +230,9 @@ ONCE_MODE_GROUPS=(
   # Wayback Machine captures of FDA's drug shortage export (web.archive.org, 1 request/sec) — own
   # group: a distinct provider from openFDA, over a fixed capture list.
   "health-fda-shortage-history|fda_drug_shortages_history"
+  # CDC NCHHSTP AtlasPlus STI surveillance — own group: one source, ~225 paced POSTs per monthly
+  # full re-read (county requests take ~12s each), no year dimension.
+  "health-cdc-atlas|cdc_sti_surveillance"
   # CMS Payroll-Based Journal daily nurse staffing — own group, listed last: every quarterly release
   # since 2017 in one multi-GB pass, with no year dimension to narrow it.
   "health-pbj|cms_pbj_nurse_staffing"
