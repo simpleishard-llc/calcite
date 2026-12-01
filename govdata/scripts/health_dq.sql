@@ -372,7 +372,8 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/f
 -- T3: sample
 SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_drug_shortages_history', allow_moved_paths := true) LIMIT 3;
 
--- T4: all_null_cols
+-- T4: all_null_cols. Counts non-null values: SUMMARIZE rounds null_percentage to two decimals,
+-- which reports a column holding a few values in 200k rows as 100% null.
 INSERT INTO dq_results
 SELECT 'health', 'fda_drug_shortages_history', 'T4_all_null_cols',
   CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
@@ -381,12 +382,13 @@ SELECT 'health', 'fda_drug_shortages_history', 'T4_all_null_cols',
 FROM (
   SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
   FROM (
-    SELECT column_name, null_percentage
-    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_drug_shortages_history', allow_moved_paths := true))
-    WHERE null_percentage = 100.0
+    UNPIVOT (
       -- company_info_link is empty in the source export itself
-      AND column_name NOT IN ('type', 'snapshot_date', 'company_info_link')
+      SELECT COUNT(COLUMNS(* EXCLUDE (company_info_link)))
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_drug_shortages_history', allow_moved_paths := true)
+    ) ON COLUMNS(*) INTO NAME column_name VALUE non_null
   )
+  WHERE non_null = 0
 );
 
 -- T5: all_same_value
