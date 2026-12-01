@@ -1500,3 +1500,97 @@ FROM (
   HAVING ABS(SUM(CASE WHEN geo_level = 'region' THEN removals_total END)
              - SUM(CASE WHEN geo_level = 'total' THEN removals_total END)) > 100
 );
+
+-- ============================================================================
+-- nypd_subway_complaints
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'crime', 'nypd_subway_complaints', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'crime', 'nypd_subway_complaints', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 15000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 15000, 'expected >= 15000 rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true);
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'crime', 'nypd_subway_complaints', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true))
+  WHERE null_percentage = 100.0 AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'nypd_subway_complaints', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true))
+  -- premises_type is the subway premises value or NULL by the table's source filter
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'premises_type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'nypd_subway_complaints', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'complaint_id IS NULL OR report_date IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true)
+WHERE complaint_id IS NULL OR report_date IS NULL;
+
+INSERT INTO dq_results
+SELECT 'crime', 'nypd_subway_complaints', 'T6_dupes',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (complaint_id, latitude, longitude) rows'
+FROM (
+  SELECT complaint_id, latitude, longitude FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true)
+  GROUP BY complaint_id, latitude, longitude HAVING COUNT(*) > 1
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'nypd_subway_complaints', 'T7_year_matches_report_date',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'rows whose year partition differs from report_date'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true)
+WHERE CAST(year AS INTEGER) <> EXTRACT(YEAR FROM report_date);
+
+INSERT INTO dq_results
+SELECT 'crime', 'nypd_subway_complaints', 'T7_subway_scope',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'rows that are neither subway premises nor Transit Police with withheld premises'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true)
+WHERE NOT (COALESCE(premises_type = 'TRANSIT - NYC SUBWAY', FALSE) OR (premises_type IS NULL AND COALESCE(jurisdiction_code = 1, FALSE)));
+
+INSERT INTO dq_results
+SELECT 'crime', 'nypd_subway_complaints', 'T7_no_null_sentinel',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'literal (null) strings left in text columns'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true)
+WHERE station_name = '(null)' OR offense_description = '(null)' OR premises_type = '(null)';
+
+INSERT INTO dq_results
+SELECT 'crime', 'nypd_subway_complaints', 'T7_complete_year_volume',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'complete report years with fewer than 5000 records'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true)
+WHERE CAST(year AS INTEGER) IN (SELECT CAST(year AS INTEGER) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true) WHERE CAST(year AS INTEGER) < EXTRACT(YEAR FROM CURRENT_DATE) GROUP BY 1 HAVING COUNT(*) < 5000);
+
+INSERT INTO dq_results
+SELECT 'crime', 'nypd_subway_complaints', 'T7_robbery_and_assault_present',
+  CASE WHEN COUNT(DISTINCT offense_key_code) = 3 THEN 'pass' ELSE 'fail' END,
+  COUNT(DISTINCT offense_key_code), 3, 'robbery (105), felony assault (106) and misdemeanor assault (344) present'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true)
+WHERE offense_key_code IN (105, 106, 344);
+
+INSERT INTO dq_results
+SELECT 'crime', 'nypd_subway_complaints', 'T8_year_range',
+  CASE WHEN MIN(CAST(year AS INTEGER)) BETWEEN 2006 AND EXTRACT(YEAR FROM CURRENT_DATE) - 2 THEN 'pass' ELSE 'fail' END,
+  MIN(CAST(year AS INTEGER)), 2006, 'min year within 2006..current-2'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true);

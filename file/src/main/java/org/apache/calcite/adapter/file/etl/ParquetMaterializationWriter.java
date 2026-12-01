@@ -10,6 +10,7 @@
  */
 package org.apache.calcite.adapter.file.etl;
 
+import org.apache.calcite.adapter.file.DuckDbSpill;
 import org.apache.calcite.adapter.file.storage.StorageProvider;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -268,7 +269,7 @@ public class ParquetMaterializationWriter implements MaterializationWriter {
    * Creates a DuckDB connection with required extensions loaded.
    */
   private Connection getDuckDBConnection() throws SQLException {
-    Connection conn = DriverManager.getConnection("jdbc:duckdb:");
+    Connection conn = DuckDbSpill.openInMemory();
     loadExtensions(conn);
     configureSettings(conn);
     configureS3Access(conn);

@@ -2,7 +2,8 @@
 -- U.S. Transportation Data Quality Checks
 -- Schema: transport
 -- Tables: vehicle_recalls, safety_complaints, fatal_crashes, airline_ontime,
---         airports, bridge_hazard_exposure, transit_ridership, t100_segments, vehicle_registrations
+--         airports, bridge_hazard_exposure, transit_ridership, t100_segments, vehicle_registrations,
+--         mta_monthly_ridership
 -- All tables are Iceberg; reads via iceberg_scan (single-nested path).
 -- T4/T5 exclude partition columns ('type' for all; also 'year'/'month' where present).
 -- safety_complaints (dqRowLimit 200000), airline_ontime (dqRowLimit 100000),
@@ -1695,6 +1696,79 @@ SELECT 'transport', 'nhs_highway_county_access', 'T8_expected_values',
   'Rows with non-positive total_miles or segment_count'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/nhs_highway_county_access', allow_moved_paths := true)
   WHERE total_miles <= 0 OR segment_count <= 0);
+
+-- ============================================================================
+-- mta_monthly_ridership
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'transport', 'mta_monthly_ridership', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/mta_monthly_ridership', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'transport', 'mta_monthly_ridership', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 900 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 900, 'expected >= 900 rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/mta_monthly_ridership', allow_moved_paths := true);
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/mta_monthly_ridership', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'transport', 'mta_monthly_ridership', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/mta_monthly_ridership', allow_moved_paths := true))
+  WHERE null_percentage = 100.0 AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'transport', 'mta_monthly_ridership', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/mta_monthly_ridership', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'transport', 'mta_monthly_ridership', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'ride_month IS NULL OR agency IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/mta_monthly_ridership', allow_moved_paths := true)
+WHERE ride_month IS NULL OR agency IS NULL;
+
+INSERT INTO dq_results
+SELECT 'transport', 'mta_monthly_ridership', 'T6_pk_dupes',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (ride_month, agency) rows'
+FROM (
+  SELECT ride_month, agency FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/mta_monthly_ridership', allow_moved_paths := true)
+  GROUP BY ride_month, agency HAVING COUNT(*) > 1
+) t;
+
+INSERT INTO dq_results
+SELECT 'transport', 'mta_monthly_ridership', 'T7_subway_2019_total',
+  CASE WHEN SUM(ridership) BETWEEN 1650000000 AND 1750000000 THEN 'pass' ELSE 'fail' END,
+  SUM(ridership), 1697800000, '2019 subway ridership about 1.70 billion'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/mta_monthly_ridership', allow_moved_paths := true)
+WHERE agency = 'Subway' AND ride_month BETWEEN DATE '2019-01-01' AND DATE '2019-12-01';
+
+INSERT INTO dq_results
+SELECT 'transport', 'mta_monthly_ridership', 'T7_positive_ridership',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, 'NULL, negative, or (outside BT) zero ridership'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/mta_monthly_ridership', allow_moved_paths := true)
+-- the MTA publishes 0 for 'BT' in September-December 2025
+WHERE ridership IS NULL OR ridership < 0 OR (ridership = 0 AND agency <> 'BT');
+
+INSERT INTO dq_results
+SELECT 'transport', 'mta_monthly_ridership', 'T8_year_range',
+  CASE WHEN MIN(ride_month) = DATE '2008-01-01' AND MAX(ride_month) >= CURRENT_DATE - INTERVAL 6 MONTH THEN 'pass' ELSE 'fail' END,
+  EXTRACT(YEAR FROM MAX(ride_month)), 2008, 'from 2008-01 to within six months of today'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/mta_monthly_ridership', allow_moved_paths := true);
 
 SELECT schema, tbl, test, status, value, threshold, detail
 FROM dq_results

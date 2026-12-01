@@ -330,7 +330,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 102000
-      checkedAt: "2026-11-29T20:38:48Z"
+      checkedAt: "2026-11-30T21:08:17Z"
     partitions: *standard_partitions
     comment: >
       FBI CDE summarized crime rates by state and offense type. Includes offense rate,
@@ -442,7 +442,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 867
-      checkedAt: "2026-11-29T20:38:51Z"
+      checkedAt: "2026-11-30T21:08:18Z"
     partitions: *standard_partitions
     comment: >
       FBI CDE police employment data by state and year. Includes officers per 1,000
@@ -536,7 +536,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 221031
-      checkedAt: "2026-11-29T20:38:53Z"
+      checkedAt: "2026-11-30T21:08:19Z"
     partitions: *standard_partitions
     comment: >
       FBI CDE LEOKA (Law Enforcement Officers Killed and Assaulted) Police Employee data at
@@ -674,7 +674,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 250869
-      checkedAt: "2026-11-29T20:38:54Z"
+      checkedAt: "2026-11-30T21:08:20Z"
     partitions: *standard_partitions
     comment: >
       FBI CDE hate crime statistics by state and year. Flattened from nested sections
@@ -745,7 +745,7 @@ partitionedTables:
       distinctYears: 8
       contiguous: true
       rowCount: 12312
-      checkedAt: "2026-11-29T20:38:56Z"
+      checkedAt: "2026-11-30T21:08:20Z"
     partitions: *standard_partitions
     comment: >
       FBI CDE use of force data by state and year, flattened into generic
@@ -820,7 +820,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 5004480
-      checkedAt: "2026-11-29T20:38:59Z"
+      checkedAt: "2026-11-30T21:08:22Z"
     # DQ sample cap (GOVDATA_DQ mode): the national Return A file unpivots to ~313k rows/year
     # (≈26k agencies × 12 months). Cap each year's sample; applied after the month-unpivot
     # transformer so it bounds output rows. Cache-safe — the fixed-width raw cache is written in
@@ -1588,7 +1588,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 153459
-      checkedAt: "2026-11-29T20:39:01Z"
+      checkedAt: "2026-11-30T21:08:23Z"
     partitions: *standard_partitions
     comment: >
       FBI CDE arrest data by state, aggregated to annual (Jan-Dec) totals for all
@@ -1666,7 +1666,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 116178
-      checkedAt: "2026-11-29T20:39:02Z"
+      checkedAt: "2026-11-30T21:08:23Z"
     partitions: *standard_partitions
     comment: >
       FBI CDE Supplementary Homicide Report data, aggregated to annual (Jan-Dec)
@@ -1742,7 +1742,7 @@ partitionedTables:
       distinctYears: 7
       contiguous: true
       rowCount: 71043
-      checkedAt: "2026-11-29T20:39:04Z"
+      checkedAt: "2026-11-30T21:08:24Z"
     partitions: *standard_partitions
     comment: >
       FBI CDE Law Enforcement Officers Killed and Assaulted (LEOKA) data.
@@ -2176,7 +2176,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 9537
-      checkedAt: "2026-11-29T20:39:06Z"
+      checkedAt: "2026-11-30T21:08:24Z"
     partitions: *standard_partitions
     comment: >
       FBI CDE supplemental property crime data. Stolen and recovered property
@@ -2377,6 +2377,9 @@ partitionedTables:
         requestsPerSecond: 10.0
         retryOn: [429, 503]
         maxRetries: 3
+        # The server's time to the first byte grows with $offset and passes two minutes on the
+        # last pages of the largest endpoint.
+        readTimeoutMs: 600000
       rawCache:
         enabled: true
         # Keyed on the variables that select the paginated response; the cache holds the merged pages.
@@ -2413,7 +2416,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 28973
-      checkedAt: "2026-11-29T20:39:08Z"
+      checkedAt: "2026-11-30T21:08:25Z"
     partitions: *standard_partitions
     comment: >
       Bureau of Justice Statistics NCVS personal victimization microdata, one row
@@ -2564,8 +2567,8 @@ partitionedTables:
       maxYear: 2024
       distinctYears: 17
       contiguous: true
-      rowCount: 3724427
-      checkedAt: "2026-11-29T20:39:09Z"
+      rowCount: 3714427
+      checkedAt: "2026-11-30T21:08:26Z"
     partitions: *standard_partitions
     comment: >
       Bureau of Justice Statistics NCVS personal population data. Demographic
@@ -2702,7 +2705,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 111690
-      checkedAt: "2026-11-29T20:39:10Z"
+      checkedAt: "2026-11-30T21:08:27Z"
     partitions: *standard_partitions
     comment: >
       Bureau of Justice Statistics NCVS household victimization microdata, one row
@@ -2829,7 +2832,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 2918630
-      checkedAt: "2026-11-29T20:39:11Z"
+      checkedAt: "2026-11-30T21:08:28Z"
     partitions: *standard_partitions
     comment: >
       Bureau of Justice Statistics NCVS household population data — demographic
@@ -2931,6 +2934,208 @@ partitionedTables:
         compactionMinFiles: 5
         batchPartitionColumns: [year]
         incrementalKeys: [year]
+
+  # ---------------------------------------------------------------------------
+  # NYPD SUBWAY COMPLAINTS - NYC Open Data (Historic + Current Year-To-Date)
+  # ---------------------------------------------------------------------------
+  - name: nypd_subway_complaints
+    pattern: "type=nypd_subway/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      New York City subway crime: NYPD complaint records for subway premises, one row per
+      complaint report from 2006 onward, with offense, law category (felony, misdemeanor,
+      violation), report and occurrence dates, transit district, station and coordinates.
+      Holds premises 'TRANSIT - NYC SUBWAY' plus NYPD Transit Police records whose premises
+      NYPD withholds (that is where subway murders are). It covers New York City only and
+      no other part of the city: buses, streets and other premises are excluded. Data comes
+      from NYC Open Data, NYPD Complaint Data Historic (qgea-i56i) for complete report years
+      and Current Year-To-Date (5uac-w243), published quarterly, for the newest. Counts are
+      complaint records as currently published and can differ slightly from NYPD CompStat
+      releases. Enforcement activity (for example theft of services) moves total counts
+      independently of victim crime, so compare by offense category. Suspect and victim
+      demographics are not loaded. Murder counts are small and come only from records filed
+      under Transit Police jurisdiction, so they can differ from NYPD's published subway
+      murder totals. For rates per million rides, join by month to subway
+      ridership in transport.mta_monthly_ridership (agency 'Subway', 2018 onward).
+
+    dimensions:
+      type:
+        - nypd_subway
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2006}"
+        minYear: 2006
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        dataLag: 0
+      # Cache-buster only (not in the URL): NYPD revises both datasets between releases.
+      month: ["${GOVDATA_CURRENT_MONTH:12}"]
+      # The one dataset that holds this report year (see NypdComplaintFeedResolver).
+      complaint_feed:
+        type: custom
+        properties:
+          metadataBaseUrl: "https://data.cityofnewyork.us/api/views"
+          historicDataset: "qgea-i56i"
+          currentDataset: "5uac-w243"
+
+    columns:
+      - name: complaint_id
+        type: string
+        nullable: false
+        expression: 'CAST(src."cmplnt_num" AS VARCHAR)'
+        comment: >
+          NYPD complaint number (CMPLNT_NUM). A few complaints appear on two source rows that differ only in map coordinates, so count distinct values.
+      - name: report_date
+        type: date
+        nullable: false
+        expression: 'CAST(CAST(src."rpt_dt" AS TIMESTAMP) AS DATE)'
+        comment: >
+          Date the complaint was reported to police; NYPD period counts use this date and the year partition follows it
+      - name: occurrence_date
+        type: date
+        nullable: true
+        expression: 'CAST(CAST(src."cmplnt_fr_dt" AS TIMESTAMP) AS DATE)'
+        comment: >
+          Date the incident occurred, or began. Can precede the report date by years, and the source holds a few implausible values such as years before 1900
+      - name: occurrence_time
+        type: string
+        nullable: true
+        expression: 'NULLIF(CAST(src."cmplnt_fr_tm" AS VARCHAR), ''(null)'')'
+        comment: >
+          Time of day the incident occurred, or began (HH:MM:SS)
+      - name: offense_key_code
+        type: integer
+        nullable: true
+        expression: 'CAST(NULLIF(CAST(src."ky_cd" AS VARCHAR), ''(null)'') AS INTEGER)'
+        comment: >
+          NYPD three-digit offense classification key (KY_CD). 101 murder and non-negligent manslaughter, 104 rape, 105 robbery, 106 felony assault, 107 burglary, 109 grand larceny, 110 grand larceny of a motor vehicle, 344 third-degree (misdemeanor) assault and related offenses
+      - name: offense_description
+        type: string
+        nullable: true
+        expression: 'NULLIF(CAST(src."ofns_desc" AS VARCHAR), ''(null)'')'
+        comment: >
+          Offense category text for offense_key_code (OFNS_DESC). NULL on some source rows that still carry the key code
+      - name: police_code
+        type: integer
+        nullable: true
+        expression: 'CAST(NULLIF(CAST(src."pd_cd" AS VARCHAR), ''(null)'') AS INTEGER)'
+        comment: >
+          NYPD internal offense code, finer than offense_key_code (PD_CD)
+      - name: police_description
+        type: string
+        nullable: true
+        expression: 'NULLIF(CAST(src."pd_desc" AS VARCHAR), ''(null)'')'
+        comment: >
+          Text for police_code (PD_DESC)
+      - name: law_category
+        type: string
+        nullable: true
+        expression: 'NULLIF(CAST(src."law_cat_cd" AS VARCHAR), ''(null)'')'
+        comment: >
+          Level of offense: FELONY, MISDEMEANOR or VIOLATION
+      - name: attempt_status
+        type: string
+        nullable: true
+        expression: 'NULLIF(CAST(src."crm_atpt_cptd_cd" AS VARCHAR), ''(null)'')'
+        comment: >
+          COMPLETED or ATTEMPTED
+      - name: premises_type
+        type: string
+        nullable: true
+        expression: 'NULLIF(CAST(src."prem_typ_desc" AS VARCHAR), ''(null)'')'
+        comment: >
+          Premises description (PREM_TYP_DESC): TRANSIT - NYC SUBWAY, or NULL for Transit Police records whose location detail NYPD withholds, including every murder
+      - name: jurisdiction_code
+        type: integer
+        nullable: true
+        expression: 'CAST(NULLIF(CAST(src."jurisdiction_code" AS VARCHAR), ''(null)'') AS INTEGER)'
+        comment: >
+          Jurisdiction responsible for the incident: 0 NYPD patrol, 1 NYPD Transit Police, 2 NYPD Housing Police
+      - name: jurisdiction_description
+        type: string
+        nullable: true
+        expression: 'NULLIF(CAST(src."juris_desc" AS VARCHAR), ''(null)'')'
+        comment: >
+          Text for jurisdiction_code
+      - name: transit_district
+        type: integer
+        nullable: true
+        expression: 'CAST(NULLIF(CAST(src."transit_district" AS VARCHAR), ''(null)'') AS INTEGER)'
+        comment: >
+          NYPD transit district number. NULL where NYPD records none, including every murder
+      - name: station_name
+        type: string
+        nullable: true
+        expression: 'NULLIF(CAST(src."station_name" AS VARCHAR), ''(null)'')'
+        comment: >
+          Subway station name. NULL where NYPD withholds it, including every murder
+      - name: precinct
+        type: integer
+        nullable: true
+        expression: 'CAST(NULLIF(CAST(src."addr_pct_cd" AS VARCHAR), ''(null)'') AS INTEGER)'
+        comment: >
+          NYPD precinct of the incident
+      - name: borough
+        type: string
+        nullable: true
+        expression: 'NULLIF(CAST(src."boro_nm" AS VARCHAR), ''(null)'')'
+        comment: >
+          Borough name
+      - name: latitude
+        type: double
+        nullable: true
+        expression: 'CAST(NULLIF(CAST(src."latitude" AS VARCHAR), ''(null)'') AS DOUBLE)'
+        comment: >
+          Latitude (WGS84) of the geocoded location, normally the station
+      - name: longitude
+        type: double
+        nullable: true
+        expression: 'CAST(NULLIF(CAST(src."longitude" AS VARCHAR), ''(null)'') AS DOUBLE)'
+        comment: >
+          Longitude (WGS84) of the geocoded location, normally the station
+
+    source:
+      type: http
+      url: "https://data.cityofnewyork.us/resource/{complaint_feed}.json?$where=(prem_typ_desc%3D%27TRANSIT%20-%20NYC%20SUBWAY%27%20OR%20(jurisdiction_code%3D1%20AND%20prem_typ_desc%3D%27(null)%27))%20AND%20rpt_dt%20between%20%27{year}-01-01T00%3A00%3A00%27%20and%20%27{year}-12-31T23%3A59%3A59%27&$order=:id"
+      method: GET
+      response:
+        format: json
+        # SODA caps a single request at 50k rows; page through $offset in row-id order.
+        pagination:
+          type: OFFSET
+          limitParam: "$limit"
+          offsetParam: "$offset"
+          pageSize: 50000
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 500, 502, 503]
+        maxRetries: 3
+        readTimeoutMs: 600000
+      rawCache:
+        enabled: true
+        keyVars: [complaint_feed, year, month]
+
+    hooks:
+      dimensionResolver: "org.apache.calcite.adapter.govdata.crime.NypdComplaintFeedResolver"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=nypd_subway/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: year
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: nypd_subway_complaints
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
 
 # ============================================================================
 # CONSTRAINTS
@@ -3074,3 +3279,23 @@ views:
       GROUP BY o.state_abbr, gs.state_name, gs.state_fips, o.year, o.offense_code,
                pe.officers_per_1000, pe.male_officers, pe.female_officers
 
+  - name: nypd_subway_complaints_monthly
+    comment: >
+      Monthly New York City subway crime counts from NYPD complaint records, 2006 onward: one
+      row per report month, offense and law category, with the count of distinct complaints and
+      a flag for the seven major felony categories (murder, rape, robbery, felony assault,
+      burglary, grand larceny, grand larceny of a motor vehicle). Months follow the report date.
+      Divide by subway ridership (transport.mta_monthly_ridership, agency 'Subway', 2018
+      onward) for crimes per million rides.
+    sql: >
+      SELECT
+        CAST(EXTRACT(YEAR FROM report_date) AS INTEGER)    AS report_year,
+        CAST(EXTRACT(MONTH FROM report_date) AS INTEGER)   AS report_month,
+        offense_key_code,
+        offense_description,
+        law_category,
+        offense_key_code IN (101, 104, 105, 106, 107, 109, 110) AS is_major_felony,
+        COUNT(DISTINCT complaint_id)                       AS complaint_count
+      FROM nypd_subway_complaints
+      GROUP BY EXTRACT(YEAR FROM report_date), EXTRACT(MONTH FROM report_date),
+               offense_key_code, offense_description, law_category

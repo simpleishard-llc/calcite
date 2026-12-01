@@ -31,6 +31,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -60,6 +61,7 @@ public class IcebergNonEmptyTableTest extends BaseFileTest {
   @BeforeEach
   public void setUp() throws Exception {
     warehousePath = tempDir.resolve("warehouse").toString();
+    Files.createDirectory(tempDir.resolve("data"));
 
     // Create Iceberg catalog
     Configuration conf = new Configuration();
@@ -143,6 +145,7 @@ public class IcebergNonEmptyTableTest extends BaseFileTest {
         + "      \"type\": \"custom\",\n"
         + "      \"factory\": \"org.apache.calcite.adapter.file.FileSchemaFactory\",\n"
         + "      \"operand\": {\n"
+        + "        \"directory\": \"" + json(tempDir.resolve("data")) + "\",\n"
         + "        \"baseDirectory\": \"" + json(tempDir.resolve("base")) + "\",\n"
         + "        \"ephemeralCache\": true,\n"
         + "        \"tables\": [\n"
@@ -245,6 +248,7 @@ public class IcebergNonEmptyTableTest extends BaseFileTest {
         + "      \"factory\": \"org.apache.calcite.adapter.file.FileSchemaFactory\",\n"
         + "      \"operand\": {\n"
         + "        \"ephemeralCache\": true,\n"
+        + "        \"directory\": \"" + json(tempDir.resolve("data")) + "\",\n"
         + "        \"baseDirectory\": \"" + json(tempDir.resolve("base")) + "\",\n"
         + "        \"partitionedTables\": [\n"
         + "          {\n"
@@ -335,6 +339,7 @@ public class IcebergNonEmptyTableTest extends BaseFileTest {
         + "      \"factory\": \"org.apache.calcite.adapter.file.FileSchemaFactory\",\n"
         + "      \"operand\": {\n"
         + "        \"ephemeralCache\": true,\n"
+        + "        \"directory\": \"" + json(tempDir.resolve("data")) + "\",\n"
         + "        \"baseDirectory\": \"" + json(tempDir.resolve("base2")) + "\",\n"
         + "        \"partitionedTables\": [\n"
         + "          {\n"
@@ -416,6 +421,7 @@ public class IcebergNonEmptyTableTest extends BaseFileTest {
         + "      \"operand\": {\n"
         + "        \"ephemeralCache\": true,\n"
         + "        \"executionEngine\": \"duckdb\",\n"
+        + "        \"directory\": \"" + json(tempDir.resolve("data")) + "\",\n"
         + "        \"baseDirectory\": \"" + json(tempDir.resolve("base3")) + "\",\n"
         + "        \"partitionedTables\": [\n"
         + "          {\n"
@@ -496,6 +502,7 @@ public class IcebergNonEmptyTableTest extends BaseFileTest {
         + "      \"operand\": {\n"
         + "        \"ephemeralCache\": true,\n"
         + "        \"executionEngine\": \"duckdb\",\n"
+        + "        \"directory\": \"" + json(tempDir.resolve("data")) + "\",\n"
         + "        \"baseDirectory\": \"" + json(tempDir.resolve("base4")) + "\",\n"
         + "        \"partitionedTables\": [\n"
         + "          {\n"
@@ -567,6 +574,7 @@ public class IcebergNonEmptyTableTest extends BaseFileTest {
         + "      \"operand\": {\n"
         + "        \"ephemeralCache\": true,\n"
         + "        \"executionEngine\": \"duckdb\",\n"
+        + "        \"directory\": \"" + json(tempDir.resolve("data")) + "\",\n"
         + "        \"baseDirectory\": \"" + json(tempDir.resolve("base5")) + "\",\n"
         + "        \"partitionedTables\": [\n"
         + "          {\n"

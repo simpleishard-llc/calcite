@@ -10,6 +10,7 @@
  */
 package org.apache.calcite.adapter.file.etl;
 
+import org.apache.calcite.adapter.file.DuckDbSpill;
 import org.apache.calcite.adapter.file.format.parquet.ParquetMetadataWriter;
 import org.apache.calcite.adapter.file.storage.StorageProvider;
 
@@ -596,7 +597,7 @@ public class HiveParquetWriter {
    * Creates a DuckDB connection with extensions and S3 access configured.
    */
   private Connection getDuckDBConnection() throws SQLException {
-    Connection conn = DriverManager.getConnection("jdbc:duckdb:");
+    Connection conn = DuckDbSpill.openInMemory();
     loadExtensions(conn);
     configureS3Access(conn);
     return conn;
