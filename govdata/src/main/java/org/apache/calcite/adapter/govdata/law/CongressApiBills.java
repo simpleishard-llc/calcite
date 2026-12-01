@@ -125,11 +125,11 @@ final class CongressApiBills {
         || !number.equals(required(bill, "number", what))) {
       throw new GovDataException("Response for " + what + " describes another bill");
     }
-    // The first listed sponsor and law, as for the bulk-data rows.
+    // The first listed sponsor, law and on-behalf-of member, as for the bulk-data rows.
     JsonNode sponsor = bill.path("sponsors").path(0);
     JsonNode law = bill.path("laws").path(0);
     JsonNode action = bill.path("latestAction");
-    JsonNode onBehalf = bill.path("onBehalfOfSponsor");
+    JsonNode onBehalf = bill.path("onBehalfOfSponsor").path(0);
 
     Map<String, Object> row = new LinkedHashMap<String, Object>();
     row.put("congress", Integer.valueOf(congress));
