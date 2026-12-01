@@ -77,6 +77,7 @@ public class NassQuickStatsTransformer implements ResponseTransformer {
       {"county_code", "county_code"},
       {"county_name", "county_name"},
       {"location_desc", "location_desc"},
+      {"region_desc", "region_desc"},
       {"freq_desc", "freq_desc"},
       {"reference_period_desc", "reference_period_desc"},
       {"week_ending", "week_ending"},
@@ -134,7 +135,12 @@ public class NassQuickStatsTransformer implements ResponseTransformer {
           skippedCensusDuplicates++;
           continue;
         }
-        out.add(transformRecord(record));
+        if (!includes(record)) {
+          continue;
+        }
+        ObjectNode transformed = transformRecord(record);
+        enrich(record, transformed);
+        out.add(transformed);
       }
       if (skippedForecasts > 0) {
         LOGGER.debug("NASS: dropped {} in-season forecast-vintage records for {}",
@@ -155,6 +161,15 @@ public class NassQuickStatsTransformer implements ResponseTransformer {
           context.getUrl(), e.getMessage());
       throw new RuntimeException("Failed to transform NASS response: " + e.getMessage(), e);
     }
+  }
+
+  /** Whether a QuickStats record belongs in the table being loaded; every record by default. */
+  protected boolean includes(JsonNode record) {
+    return true;
+  }
+
+  /** Adds table-specific output columns to a flattened record; none by default. */
+  protected void enrich(JsonNode record, ObjectNode result) {
   }
 
   /**
@@ -297,7 +312,7 @@ public class NassQuickStatsTransformer implements ResponseTransformer {
     return trimmed.replace(",", "");
   }
 
-  private String getTextValue(JsonNode node, String fieldName) {
+  protected String getTextValue(JsonNode node, String fieldName) {
     JsonNode field = node.get(fieldName);
     if (field == null || field.isNull()) {
       return null;
