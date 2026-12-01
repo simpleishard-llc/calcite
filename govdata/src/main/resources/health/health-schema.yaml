@@ -6077,6 +6077,95 @@ partitionedTables:
         snapshotRetentionDays: 7
         runCompaction: true
 
+  - name: cdc_wonder_drug_overdose_deaths_by_drug_class
+    comment: >
+      National U.S. drug overdose deaths by drug class and year, 1999 onward: fentanyl and other
+      synthetic opioids (ICD-10 T40.4), heroin, prescription (natural and semisynthetic) opioids,
+      methadone, any opioid, cocaine, methamphetamine and other psychostimulants,
+      benzodiazepines, antidepressants, and all drug overdose deaths, each with deaths,
+      population, crude rate and age-adjusted death rate per 100,000 (2000 U.S. standard
+      population). NCHS definition: underlying cause X40-X44, X60-X64, X85 or Y10-Y14, with the
+      drug's T code listed anywhere on the death certificate. Drug classes overlap (one death can
+      name several drugs), so never sum them; 'All drug overdose deaths' is the total. From NVSS
+      via CDC WONDER databases D77 (years through 2017) and D157 (2018 onward). T40.4 covers
+      synthetic opioids other than methadone, mostly illicitly manufactured fentanyl but also
+      tramadol and prescribed fentanyl; death certificates do not separate them. National only;
+      for states from 2019 use cdc_state_drug_overdose_deaths.
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Data year of death"
+      - name: drug_class
+        type: string
+        nullable: false
+        comment: "Drug class: 'All drug overdose deaths', 'Any opioid', 'Synthetic opioids other than methadone', 'Heroin', 'Natural and semisynthetic opioids', 'Methadone', 'Other and unspecified narcotics', 'Cocaine', 'Psychostimulants with abuse potential', 'Benzodiazepines', 'Antidepressants'. Classes overlap; do not sum"
+      - name: icd_codes
+        type: string
+        nullable: true
+        comment: "ICD-10 multiple-cause T codes that define the class, e.g. T40.4; 'Any opioid' is T40.0-T40.4 and T40.6. NULL for 'All drug overdose deaths'"
+      - name: deaths
+        type: bigint
+        nullable: false
+        comment: "National drug overdose deaths involving the drug class"
+      - name: population
+        type: bigint
+        nullable: false
+        comment: "National population denominator for the year"
+      - name: crude_rate
+        type: double
+        nullable: true
+        comment: "Deaths per 100,000 population. NULL when CDC flags it Unreliable (fewer than 20 deaths)"
+      - name: age_adjusted_rate
+        type: double
+        nullable: true
+        comment: "Age-adjusted deaths per 100,000, direct method, 2000 U.S. standard population. NULL when CDC flags it Unreliable"
+      - name: wonder_database
+        type: string
+        nullable: false
+        comment: "CDC WONDER database the row came from: D77 or D157"
+      - name: type
+        type: string
+        nullable: false
+        comment: "Constant record-type discriminator cdc_wonder_drug_overdose_deaths_by_drug_class"
+
+    source:
+      type: http
+      # Datarequest base; CdcWonderDrugOverdoseDataProvider appends the database code and POSTs
+      # the bodies in resources/health/cdc-wonder/.
+      url: "https://wonder.cdc.gov/controller/datarequest/"
+      method: POST
+      response:
+        format: TEXT  # ignored: CdcWonderDrugOverdoseDataProvider fetches and parses the XML itself
+      # Keyed by the provider on the published vintage, so a run asks WONDER only which years
+      # exist until a new annual release (one request per 30 seconds otherwise).
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.health.CdcWonderDrugOverdoseDataProvider"
+
+    dimensions:
+      type:
+        - cdc_wonder_drug_overdose_deaths_by_drug_class
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
   - name: nchs_death_rates_life_expectancy
     # Socrata serves a version-based ETag and a Last-Modified on a HEAD, so the dataset's own
     # version is the change signal.
@@ -6703,6 +6792,8 @@ partitionedTables:
       total ('US') and New York City ('YC'). State of occurrence, not residence; for county
       residence see cdc_county_overdose_deaths, and for national counts by named drug (fentanyl,
       xylazine, oxycodone and others) see cdc_drug_overdose_deaths_by_drug.
+      For overdose deaths by drug class (fentanyl/T40.4, heroin, cocaine and others) since 1999
+      use cdc_wonder_drug_overdose_deaths_by_drug_class.
     columns:
       - name: state
         comment: "Jurisdiction postal abbreviation: 50 states, DC, PR, 'US' national total, 'YC' New York City"
@@ -6825,6 +6916,8 @@ partitionedTables:
       illicit-drug involvement from prescription opioids such as oxycodone; state-level opioid
       drug classes are in cdc_state_drug_overdose_deaths, and prescription dispensing volume is in
       cdc_opioid_dispensing_rates_state and cdc_opioid_dispensing_rates_county.
+      For overdose deaths by drug class (fentanyl/T40.4, heroin, cocaine and others) since 1999
+      use cdc_wonder_drug_overdose_deaths_by_drug_class.
     columns:
       - name: data_as_of
         comment: "Date this provisional data snapshot was generated"
@@ -8060,6 +8153,8 @@ partitionedTables:
       the reason this table (unlike cdc_wonder_cause_of_death, which is underlying-cause-only)
       actually answers an opioid/drug-involvement question. National-only for the same CDC
       WONDER API location-grouping restriction documented on cdc_wonder_natality.
+      For overdose deaths by drug class (fentanyl/T40.4, heroin, cocaine and others) since 1999
+      use cdc_wonder_drug_overdose_deaths_by_drug_class.
     columns:
       - name: year
         comment: "Data year"
@@ -8237,6 +8332,8 @@ partitionedTables:
       (D77, frozen at 1999-2020). Overlaps D77 for 2018-2020 by design — see the
       cdc_wonder_multiple_cause_of_death_1999_2024 view, which picks D157 for 2018+ and D77 for
       earlier years to give one non-overlapping 1999-2024 series.
+      For overdose deaths by drug class (fentanyl/T40.4, heroin, cocaine and others) since 1999
+      use cdc_wonder_drug_overdose_deaths_by_drug_class.
     columns:
       - name: year
         comment: "Data year"
