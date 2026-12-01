@@ -632,6 +632,12 @@ public class PGPipelineTracker implements PipelineTracker, AutoCloseable {
     return new StringBuilder(suffixPattern).reverse().toString();
   }
 
+  /** Smallest string, in code point order, above every string starting with {@code prefix}. */
+  private static String prefixUpperBound(String prefix) {
+    int last = prefix.length() - 1;
+    return prefix.substring(0, last) + (char) (prefix.charAt(last) + 1);
+  }
+
   @Override public Set<String> getSourceKeysForPhase(String phase) {
     Set<String> keys = new LinkedHashSet<>();
     String sql = "SELECT DISTINCT source_key FROM pipeline_tracker "
@@ -914,6 +920,11 @@ public class PGPipelineTracker implements PipelineTracker, AutoCloseable {
   // running unflattenKeyValues' String.split on each, before discarding all but one year's worth.
   // Push the filter into SQL instead, reusing the same "%__year=YYYY" suffix convention as
   // bindYearSuffixes above.
+  //
+  // The explicit range bounds are what idx_pipeline_tracker_year_suffix is searched on. PostgreSQL
+  // derives index bounds from LIKE only when the pattern is known at planning time, and a
+  // server-prepared statement switches to a generic plan after repeated execution, where LIKE ? is
+  // a plain filter over every row of the table.
   @Override public Set<Map<String, String>> getProcessedKeyValues(String alternateName, String year) {
     if (year == null) {
       return getProcessedKeyValues(alternateName);
@@ -921,10 +932,14 @@ public class PGPipelineTracker implements PipelineTracker, AutoCloseable {
     Set<Map<String, String>> result = new HashSet<>();
     String sql = "SELECT source_key FROM pipeline_tracker "
         + "WHERE table_name = ? AND phase = 'incremental' AND state = 'complete' "
+        + "AND reverse(source_key) ~>=~ ? AND reverse(source_key) ~<~ ? "
         + "AND reverse(source_key) LIKE ?";
+    String lowerBound = reverseSuffix("year=" + year);
     try (PreparedStatement stmt = getConnection().prepareStatement(sql)) {
       stmt.setString(1, alternateName);
-      stmt.setString(2, reverseSuffix("%__year=" + year));
+      stmt.setString(2, lowerBound);
+      stmt.setString(3, prefixUpperBound(lowerBound));
+      stmt.setString(4, reverseSuffix("%__year=" + year));
       try (ResultSet rs = stmt.executeQuery()) {
         while (rs.next()) {
           result.add(unflattenKeyValues(rs.getString("source_key")));
