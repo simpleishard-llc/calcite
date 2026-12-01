@@ -1759,9 +1759,10 @@ WHERE agency = 'Subway' AND ride_month BETWEEN DATE '2019-01-01' AND DATE '2019-
 INSERT INTO dq_results
 SELECT 'transport', 'mta_monthly_ridership', 'T7_positive_ridership',
   CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
-  COUNT(*), 0, 'non-positive or NULL ridership'
+  COUNT(*), 0, 'NULL, negative, or (outside BT) zero ridership'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/mta_monthly_ridership', allow_moved_paths := true)
-WHERE ridership IS NULL OR ridership <= 0;
+-- the MTA publishes 0 for 'BT' in September-December 2025
+WHERE ridership IS NULL OR ridership < 0 OR (ridership = 0 AND agency <> 'BT');
 
 INSERT INTO dq_results
 SELECT 'transport', 'mta_monthly_ridership', 'T8_year_range',
