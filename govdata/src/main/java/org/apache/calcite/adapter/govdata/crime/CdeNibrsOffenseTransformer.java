@@ -30,7 +30,8 @@ import java.util.Map;
  * United States rates; the national response carries only the United States series.
  *
  * <p>When no agency in the area reported for a month, {@code participated_population} is null
- * while the source still sends counts of 0 and rates of -1. Those measures are emitted as null.
+ * or 0 while the source still sends counts of 0 and rates of -1. The counts and rates are
+ * emitted as null; the participation and coverage values are kept as sent.
  * Months after {@code cde_properties.max_data_date} are not yet published and emit no row.
  */
 public class CdeNibrsOffenseTransformer implements ResponseTransformer {
@@ -74,7 +75,7 @@ public class CdeNibrsOffenseTransformer implements ResponseTransformer {
       if (monthIndex(month, context) > lastPublished) {
         continue;
       }
-      boolean reported = participated.path(month).isNumber();
+      boolean reported = participated.path(month).asLong() > 0;
 
       ObjectNode row = result.addObject();
       row.put("state_abbr", stateAbbr);
@@ -86,8 +87,8 @@ public class CdeNibrsOffenseTransformer implements ResponseTransformer {
       putNumber(row, "offense_rate", offenseRates, month, reported);
       putNumber(row, "clearance_rate", clearanceRates, month, reported);
       putNumber(row, "population", population, month, true);
-      putNumber(row, "participated_population", participated, month, reported);
-      putNumber(row, "population_coverage_pct", coverage, month, reported);
+      putNumber(row, "participated_population", participated, month, true);
+      putNumber(row, "population_coverage_pct", coverage, month, true);
     }
     return result.toString();
   }

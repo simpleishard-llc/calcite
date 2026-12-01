@@ -106,6 +106,15 @@ class CdeNibrsTransformerTest {
     assertEquals(1000L, row.get("population").asLong());
   }
 
+  @Test void testZeroParticipationGivesNullMeasures() throws Exception {
+    JsonNode row = MAPPER.readTree(new CdeNibrsOffenseTransformer()
+        .transform(counts("Montana", "0", "0", "-1"), context("MT", "2026"))).get(0);
+
+    assertTrue(row.get("offenses").isNull());
+    assertTrue(row.get("clearance_rate").isNull());
+    assertEquals(0L, row.get("participated_population").asLong());
+  }
+
   @Test void testUnexpectedShapeFails() {
     assertThrows(IllegalStateException.class,
         () -> new CdeNibrsOffenseTransformer().transform("{}", context("CA", "2026")));
