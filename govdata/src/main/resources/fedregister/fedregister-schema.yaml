@@ -417,16 +417,19 @@ partitionedTables:
         - *partition_month_padded
     comment: >
       Public comment counts for federal rulemakings, one row per Federal Register document that
-      FederalRegister.gov matches to a Regulations.gov document. comments_count is the number of
-      comments Regulations.gov reports for that document, as read at comments_checked_at; it counts
-      comments received, including copies in mass mail campaigns, so it can be far larger than the
-      number of comments individually posted on Regulations.gov. It is a snapshot: when
-      comments_checked_at is earlier than comments_close_on the count is partial. For a docket total,
-      take MAX(comments_count) per regulations_gov_document_id (several Federal Register documents
-      can point to one) and then SUM by docket_id. Comment text and submitter names are not in this
-      table. Documents with no Regulations.gov match (including agencies that take comments on
-      their own systems) have no row, which does not mean zero comments. Join to fr_documents on
-      document_number. Source: https://www.federalregister.gov/api/v1/documents.json
+      FederalRegister.gov matches to a Regulations.gov document. comments_count is the count
+      FederalRegister.gov reports having read from Regulations.gov at comments_checked_at. It is
+      not the number of comments posted on Regulations.gov and can be far larger: a mass mail
+      campaign is counted copy by copy, and agencies need not post every submission. Some large
+      values have no such explanation (an airworthiness directive reported with over 600,000
+      comments has 4 posted), so confirm an outlier on Regulations.gov before relying on it. It is
+      a snapshot: when comments_checked_at is earlier than comments_close_on the count is partial.
+      For a docket total, take MAX(comments_count) per regulations_gov_document_id (several
+      Federal Register documents can point to one) and then SUM by docket_id. Comment text, posted
+      dates and submitter names are not in this table. Documents with no Regulations.gov match
+      (including agencies that take comments on their own systems) have no row, which does not
+      mean zero comments. Join to fr_documents on document_number. Source:
+      https://www.federalregister.gov/api/v1/documents.json
 
     dimensions:
       year: *fr_year_range
@@ -467,7 +470,9 @@ partitionedTables:
       - name: comments_count
         type: long
         nullable: true
-        comment: Comments Regulations.gov reports for the document as of comments_checked_at; NULL when none was read
+        comment: >
+          Comment count FederalRegister.gov read from Regulations.gov as of comments_checked_at (not the
+          number of posted comments; see the table comment); NULL when none was read
       - name: comments_checked_at
         type: string
         nullable: true
