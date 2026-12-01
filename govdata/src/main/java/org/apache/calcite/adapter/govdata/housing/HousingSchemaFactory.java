@@ -45,6 +45,8 @@ import java.util.Set;
  *       (annual Picture-of-Subsidized-Households {@code .xlsx}; no key),
  *       {@code hud_pit_counts_by_coc} / {@code hud_pit_counts_by_state}
  *       (annual Point-in-Time homeless count {@code .xlsb}, long format; no key)</li>
+ *   <li><b>Treasury FIO</b> — {@code homeowners_insurance_zip}
+ *       (ZIP x year metrics {@code .xlsx}, 2018-2022; no key)</li>
  *   <li><b>NYC Open Data</b> — {@code homeless_shelter_census}
  *       (two Socrata DHS Daily Report resources, current + historical, JSON; no key)</li>
  * </ul>
@@ -53,7 +55,8 @@ import java.util.Set;
  * resolves to empty they are disabled via {@link FileSchemaBuilder#isEnabled} so the
  * schema still builds (the FHFA, Census, CFPB, ArcGIS, HUD-file, and NYC tables need
  * no secret). The optional {@code enabledSources} operand ({@code fhfa} / {@code census}
- * / {@code hud} / {@code cfpb} / {@code arcgis} / {@code hud_files} / {@code nyc_dhs})
+ * / {@code hud} / {@code cfpb} / {@code arcgis} / {@code hud_files} / {@code nyc_dhs}
+ * / {@code treasury})
  * narrows the schema to one source for targeted DQ/backfill runs.
  */
 public class HousingSchemaFactory implements GovDataSubSchemaFactory {
@@ -70,6 +73,7 @@ public class HousingSchemaFactory implements GovDataSubSchemaFactory {
     m.put("tract_house_price_index", "fhfa");
     m.put("hvs_homeownership_by_age", "census");
     m.put("building_permits", "census");
+    m.put("homeowners_insurance_zip", "treasury");
     m.put("fair_market_rents", "hud");
     m.put("income_limits", "hud");
     m.put("income_limits_county", "hud");

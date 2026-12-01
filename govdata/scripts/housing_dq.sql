@@ -854,3 +854,71 @@ SELECT 'housing', 'hvs_homeownership_by_age', 'T8_pk_duplication',
 FROM (SELECT COUNT(*) AS n FROM (
   SELECT data_year, age_group FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/hvs_homeownership_by_age', allow_moved_paths := true)
   GROUP BY data_year, age_group HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: homeowners_insurance_zip (Treasury FIO 2018-2022 snapshot; partition col: type)
+-- One-time release: 25,593 ZIP Codes x 5 years = 127,965 rows.
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'housing', 'homeowners_insurance_zip', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_zip', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'housing', 'homeowners_insurance_zip', 'T2_row_count',
+  CASE WHEN n >= 127000 THEN 'pass' ELSE 'fail' END, n, 127000, 'Expected 127,965 ZIP x year rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_zip', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_zip', allow_moved_paths := true) ORDER BY zip, data_year LIMIT 5;
+
+INSERT INTO dq_results
+SELECT 'housing', 'homeowners_insurance_zip', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_zip', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+
+INSERT INTO dq_results
+SELECT 'housing', 'homeowners_insurance_zip', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_zip', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')));
+
+INSERT INTO dq_results
+SELECT 'housing', 'homeowners_insurance_zip', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL key or measure rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_zip', allow_moved_paths := true)
+  WHERE zip IS NULL OR data_year IS NULL OR policy_count_decile IS NULL OR claim_frequency IS NULL OR claim_severity_usd IS NULL OR paid_loss_ratio IS NULL OR premium_per_policy_usd IS NULL OR nonrenewal_rate IS NULL OR nonpayment_cancellation_rate IS NULL OR other_cancellation_rate IS NULL);
+
+-- T7: ZIP format, year and decile domains, positive premium, non-negative policy-count rates.
+-- claim_severity_usd, paid_loss_ratio and claim_frequency are legitimately negative or large
+-- in the published file (recoveries, very small ZIP books) and are not range-checked per row.
+INSERT INTO dq_results
+SELECT 'housing', 'homeowners_insurance_zip', 'T7_value_ranges',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows outside zip/year/decile/premium/rate domains'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_zip', allow_moved_paths := true)
+  WHERE NOT regexp_full_match(zip, '[0-9]{5}')
+    OR data_year NOT BETWEEN 2018 AND 2022
+    OR policy_count_decile NOT BETWEEN 1 AND 10
+    OR premium_per_policy_usd <= 0 OR premium_per_policy_usd > 100000
+    OR nonrenewal_rate NOT BETWEEN 0 AND 1
+    OR nonpayment_cancellation_rate NOT BETWEEN 0 AND 1
+    OR other_cancellation_rate NOT BETWEEN 0 AND 1);
+
+-- T7b: the national median ZIP premium is about 1,500 USD; a column mix-up moves it far off.
+INSERT INTO dq_results
+SELECT 'housing', 'homeowners_insurance_zip', 'T7_median_premium',
+  CASE WHEN n BETWEEN 1000 AND 2500 THEN 'pass' ELSE 'fail' END, n, 1500, 'Median ZIP premium per policy (USD)'
+FROM (SELECT CAST(MEDIAN(premium_per_policy_usd) AS BIGINT) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_zip', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'housing', 'homeowners_insurance_zip', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (zip, data_year) keys'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT zip, data_year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_zip', allow_moved_paths := true)
+  GROUP BY zip, data_year HAVING COUNT(*) > 1));

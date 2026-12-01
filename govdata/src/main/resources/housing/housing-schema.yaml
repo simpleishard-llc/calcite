@@ -6,6 +6,7 @@
 #   - U.S. Census Building Permits Survey, county annual (co{year}a.txt) — free
 #   - HUD USER Fair Market Rents API (fmr/statedata) — Bearer HUD_TOKEN
 #   - HUD USER Income Limits API (il/statedata) — Bearer HUD_TOKEN
+#   - Treasury FIO homeowners insurance metrics by ZIP, 2018-2022 workbook — free, no key
 #   - NYC Open Data DHS Daily Shelter Census (Socrata k46n-sa2m + dwrg-kzni) — free, no key
 #
 # Design principles (see govdata-schema-authoring):
@@ -1864,6 +1865,115 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # TREASURY FIO HOMEOWNERS INSURANCE METRICS — ZIP x year, 2018-2022 (snapshot, xlsx)
+  # ---------------------------------------------------------------------------
+  - name: homeowners_insurance_zip
+    timeColumn: data_year  # observation year; this table has no column named 'year'
+    # Freshness gate: a one-time Treasury release; a Content-Length probe skips the re-fetch
+    # while the file is unchanged. Table-level, as county_house_price_index.
+    freshness:
+      type: size
+    pattern: "type=homeowners_insurance_zip/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      Homeowners insurance premiums, claims and non-renewals by ZIP Code and year,
+      2018-2022, from the U.S. Treasury Federal Insurance Office release of January 2025
+      (NAIC / state regulator data call). One row per (zip, data_year). Measures:
+      premium_per_policy_usd (average annual written premium per policy, nominal
+      dollars), claim_frequency, claim_severity_usd, paid_loss_ratio, nonrenewal_rate,
+      nonpayment_cancellation_rate and other_cancellation_rate; all rates are fractions,
+      not percents. Only ZIP Codes with at least 10 reporting insurers and 50 policies are
+      published. Excludes residual-market (FAIR plan) and surplus-lines policies and flood
+      insurance, and no year after 2022 exists. Policy counts are not published, only
+      policy_count_decile, so exact state or national averages cannot be reconstructed
+      from these rows; see the housing_homeowners_premium_by_state view for state
+      figures computed across ZIP Codes. Treasury states it did not validate individual
+      ZIP Code values: some carry negative claim amounts or extreme loss ratios, so use
+      medians for comparisons. Joins to geo.zip_county_crosswalk on zip, and through it to
+      disasters.disaster_declarations by county. Snapshot table: the whole workbook is
+      re-read and overwritten. Source: home.treasury.gov Supporting Underlying Metrics
+      for Analyses of U.S. Homeowners Insurance Markets, 2018-2022.
+
+    dimensions:
+      type:
+        - homeowners_insurance_zip
+
+    columns:
+      - name: zip
+        type: string
+        nullable: false
+        comment: 5-digit ZIP Code (join to geo.zip_county_crosswalk.zip); part of the primary key with data_year
+      - name: data_year
+        type: integer
+        nullable: false
+        comment: Reporting year, 2018 through 2022
+      - name: policy_count_decile
+        type: integer
+        nullable: false
+        comment: "Decile 1-10 of the ZIP Code's policy count among published ZIP Codes (10 = most policies); a relative size, not a count"
+      - name: claim_frequency
+        type: double
+        nullable: false
+        comment: Paid claims in the year divided by policies in force at year end (fraction)
+      - name: claim_severity_usd
+        type: double
+        nullable: false
+        comment: Losses paid in the year divided by paid claims, nominal USD; can be negative (recoveries)
+      - name: paid_loss_ratio
+        type: double
+        nullable: false
+        comment: Losses paid in the year divided by written premium (ratio, 1.0 = 100%); can be negative or very large
+      - name: premium_per_policy_usd
+        type: double
+        nullable: false
+        comment: Written premium divided by policies in force at year end, nominal USD per policy
+      - name: nonrenewal_rate
+        type: double
+        nullable: false
+        comment: Insurer nonrenewals divided by policies in force at year end (fraction)
+      - name: nonpayment_cancellation_rate
+        type: double
+        nullable: false
+        comment: Cancellations for nonpayment divided by policies in force at year end (fraction)
+      - name: other_cancellation_rate
+        type: double
+        nullable: false
+        comment: Insurer-initiated cancellations for reasons other than nonpayment divided by policies in force at year end (fraction)
+
+    source:
+      type: http
+      url: "https://home.treasury.gov/system/files/311/Supporting_Underlying_Metrics_and_Disclaimer_for_Analyses_of_US_Homeowners_Insurance_Markets_2018-2022.xlsx"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.housing.FioHomeownersInsuranceZipProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=homeowners_insurance_zip/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/housing"
+        tableName: homeowners_insurance_zip
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 3
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # FHFA ZIP5 HOUSE PRICE INDEX — annual all-transactions file (snapshot)
   # ---------------------------------------------------------------------------
   - name: zip_house_price_index
@@ -2930,6 +3040,51 @@ views:
       FROM house_price_index h
       WHERE h.level = 'State' AND h.hpi_flavor = 'purchase-only'
       GROUP BY h.data_year, h.place_id, h.place_name
+
+  - name: housing_homeowners_premium_by_state
+    comment: >
+      State-year homeowners insurance premiums, 2018-2022, summarised across the ZIP
+      Codes of homeowners_insurance_zip: median_zip_premium_usd and mean_zip_premium_usd
+      (nominal USD per policy), median_zip_nonrenewal_rate (fraction) and zip_count.
+      These are ZIP-level statistics in which every published ZIP Code counts equally;
+      they are NOT the policy-weighted state average premium that NAIC or Treasury would
+      report, because the source publishes no policy counts. Each ZIP Code is assigned to
+      the one state holding the largest share of its residential addresses in
+      geo.zip_county_crosswalk for the same year; ZIP Codes absent from that crosswalk
+      are left out. Coverage varies by state with the source's publication threshold.
+      Requires the geo schema present in the same Calcite model.
+    sql: >
+      WITH zip_state AS (
+        SELECT zip, crosswalk_year, state_fips
+        FROM (
+          SELECT zip, crosswalk_year, state_fips,
+            ROW_NUMBER() OVER (PARTITION BY zip, crosswalk_year
+              ORDER BY res_share DESC, tot_share DESC, state_fips) AS rn
+          FROM (
+            SELECT x.zip, CAST(x."year" AS INTEGER) AS crosswalk_year,
+              SUBSTRING(x.county_fips, 1, 2) AS state_fips,
+              SUM(x.res_ratio) AS res_share, SUM(x.tot_ratio) AS tot_share
+            FROM geo.zip_county_crosswalk x
+            GROUP BY x.zip, CAST(x."year" AS INTEGER), SUBSTRING(x.county_fips, 1, 2)
+          ) shares
+        ) ranked
+        WHERE rn = 1
+      )
+      SELECT
+        h.data_year,
+        s.state_fips,
+        s.state_abbr,
+        s.state_name,
+        COUNT(*) AS zip_count,
+        MEDIAN(h.premium_per_policy_usd) AS median_zip_premium_usd,
+        AVG(h.premium_per_policy_usd) AS mean_zip_premium_usd,
+        MEDIAN(h.nonrenewal_rate) AS median_zip_nonrenewal_rate
+      FROM homeowners_insurance_zip h
+      JOIN zip_state z
+        ON z.zip = h.zip AND z.crosswalk_year = h.data_year
+      JOIN geo.state_ref s
+        ON s.state_fips = z.state_fips
+      GROUP BY h.data_year, s.state_fips, s.state_abbr, s.state_name
 
   - name: housing_permits_by_county
     # year passes through building_permits.year, stored as text: served as INTEGER (GOV-075).
