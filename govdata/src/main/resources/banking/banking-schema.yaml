@@ -1142,8 +1142,8 @@ partitionedTables:
         comment: >
           Uninsured deposits as estimated and reported by the institution — Call Report item
           DEPUNA (USD thousands). Required mainly of institutions with $1 billion or more in
-          assets: 0 for most smaller banks means not reported, NOT that none are uninsured
-          (use uninsured_deposits_thousands). Not available before the 1990s.
+          assets: for most smaller banks it is 0 or null, which means not reported, NOT that
+          no deposits are uninsured (use uninsured_deposits_thousands). Null before 1993.
       - name: brokered_deposits_thousands
         type: long
         nullable: true
