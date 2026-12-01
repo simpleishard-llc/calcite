@@ -25,15 +25,18 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URI;
-import java.nio.charset.StandardCharsets;
+import java.nio.charset.Charset;
 import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
-import java.util.Iterator;
 
 /**
  * Streaming transformer for NCUA's quarterly "5300 Call Report" bulk zip's
@@ -47,36 +50,52 @@ import java.util.Iterator;
  * {@code banking.institutions}-shaped analysis by treating {@code cu_number} as the
  * institution key, so a bank-vs-credit-union comparison is a UNION ALL of the two
  * tables rather than a schema change to either.
+ *
+ * <p>The member is Windows-1252. Some quarters repeat records verbatim, so one row is emitted
+ * per distinct record. A column a quarter's file does not carry is null for that quarter.
  */
 public class NcuaBranchLocationsTransformer implements StreamingResponseTransformer {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(NcuaBranchLocationsTransformer.class);
   private static final String ENTRY_NAME = "Credit Union Branch Information.txt";
+  private static final Charset ENCODING = Charset.forName("windows-1252");
+
+  /**
+   * A quoted field closed one character late, as in {@code "Main St,"","City"}: the June 2013
+   * file has such a record. Matches the stray comma and the doubled quote.
+   */
+  private static final Pattern DISPLACED_QUOTE = Pattern.compile("([^\",]),\"\",\"");
 
   @Override public Iterator<Map<String, Object>> fetchAndTransform(RequestContext context)
       throws IOException {
     final String url = context.getUrl();
     final String cycle = context.getDimensionValues().get("cycle");
     final BufferedReader reader = new BufferedReader(
-        new InputStreamReader(openNamedZipEntry(url, ENTRY_NAME), StandardCharsets.UTF_8));
+        new InputStreamReader(openNamedZipEntry(url, ENTRY_NAME), ENCODING));
+    return parseMember(reader, cycle, url);
+  }
 
+  /** Streams the rows of the branch member, closing {@code reader} once it is drained. */
+  Iterator<Map<String, Object>> parseMember(final BufferedReader reader, final String cycle,
+      final String url) throws IOException {
     final String headerLine = CsvRecordReader.readRecord(reader);
     if (headerLine == null) {
       reader.close();
-      return java.util.Collections.emptyIterator();
+      throw new IOException("NCUA branch file is empty: " + url);
     }
     final String[] headers = CsvRecordReader.splitFields(headerLine, ',').toArray(new String[0]);
 
     return new Iterator<Map<String, Object>>() {
       private final ArrayDeque<Map<String, Object>> pending = new ArrayDeque<Map<String, Object>>();
+      private final Set<String> seen = new HashSet<String>();
       private boolean closed;
 
       private void fill() {
         try {
           String record;
           while (pending.isEmpty() && (record = CsvRecordReader.readRecord(reader)) != null) {
-            if (!record.isEmpty()) {
-              List<String> fields = CsvRecordReader.splitFields(record, ',');
+            if (!record.isEmpty() && seen.add(record)) {
+              List<String> fields = splitRecord(record, headers.length, url);
               pending.add(mapRow(headers, fields.toArray(new String[0]), cycle));
             }
           }
@@ -106,6 +125,23 @@ public class NcuaBranchLocationsTransformer implements StreamingResponseTransfor
         return pending.poll();
       }
     };
+  }
+
+  /** Splits one record, rejecting any whose field count differs from the header's. */
+  private static List<String> splitRecord(String record, int expected, String url)
+      throws IOException {
+    List<String> fields = CsvRecordReader.splitFields(record, ',');
+    if (fields.size() == expected) {
+      return fields;
+    }
+    String repaired = DISPLACED_QUOTE.matcher(record).replaceAll("$1\",\"\",\"");
+    List<String> repairedFields = CsvRecordReader.splitFields(repaired, ',');
+    if (repairedFields.size() != expected) {
+      throw new IOException("NCUA branch record has " + fields.size() + " fields, header has "
+          + expected + " (" + url + "): " + record);
+    }
+    LOGGER.warn("NCUA: repaired a displaced quote in a record of {}: {}", url, record);
+    return repairedFields;
   }
 
   private Map<String, Object> mapRow(String[] headers, String[] values, String cycle) {

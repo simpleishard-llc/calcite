@@ -1431,9 +1431,9 @@ partitionedTables:
   # The credit-union counterpart to `locations` (FDIC branches). NCUA publishes no REST
   # API for this — each quarter's "5300 Call Report Quarterly Data" bulk zip is fetched
   # whole and NcuaBranchLocationsTransformer streams just its "Credit Union Branch
-  # Information.txt" member (comma-delimited, RFC4180-quoted). Quarterly since 2017-03
-  # (2016-12 and earlier 404 under this URL pattern); skipOn:[404] covers any single
-  # missing quarter without failing the whole fetch.
+  # Information.txt" member (comma-delimited, RFC4180-quoted). Quarterly since 2010-09,
+  # the first zip carrying that member; NcuaBranchCycleDimensionResolver takes the quarters
+  # from NCUA's quarterly data page. Pre-2016 files have other names, listed in urlRules.
   - name: ncua_branch_locations
     # Freshness gate: NCUA serves a real Last-Modified header on each quarterly zip
     # (confirmed live). Use last_modified, not hash — a StreamingResponseTransformer
@@ -1446,7 +1446,8 @@ partitionedTables:
     partitions: *cycle_partitions
     comment: >
       NCUA-insured credit union branch/office locations, one row per office per
-      quarterly cycle — main-office flag, address, and ATM/drive-thru flags. Together
+      quarterly cycle since September 2010 — main-office flag and address, plus
+      ATM/drive-thru flags from December 2020. Together
       with banking.locations (FDIC bank branches), a UNION ALL on (state_abbr,
       county_name) with a literal institution_type discriminant answers any
       bank-vs-credit-union comparison natively. Source: ncua.gov quarterly 5300 Call
@@ -1456,14 +1457,7 @@ partitionedTables:
       type:
         - ncua_branch_locations
       cycle:
-        type: list
-        values: ["2017-03", "2017-06", "2017-09", "2017-12", "2018-03", "2018-06",
-                 "2018-09", "2018-12", "2019-03", "2019-06", "2019-09", "2019-12",
-                 "2020-03", "2020-06", "2020-09", "2020-12", "2021-03", "2021-06",
-                 "2021-09", "2021-12", "2022-03", "2022-06", "2022-09", "2022-12",
-                 "2023-03", "2023-06", "2023-09", "2023-12", "2024-03", "2024-06",
-                 "2024-09", "2024-12", "2025-03", "2025-06", "2025-09", "2025-12",
-                 "2026-03"]
+        type: custom
 
     columns:
       - name: cycle
@@ -1485,7 +1479,7 @@ partitionedTables:
       - name: site_name
         type: string
         nullable: true
-        comment: Branch/site name
+        comment: "Branch/site name; null before September 2011"
       - name: site_type_name
         type: string
         nullable: true
@@ -1522,15 +1516,60 @@ partitionedTables:
       - name: has_atm
         type: boolean
         nullable: true
-        comment: Whether this site has an ATM
+        comment: "Whether this site has an ATM; null before December 2020"
       - name: has_drive_thru
         type: boolean
         nullable: true
-        comment: Whether this site has a drive-thru
+        comment: "Whether this site has a drive-thru; null before December 2020"
 
     source:
       type: http
       url: "https://ncua.gov/files/publications/analysis/call-report-data-{cycle}.zip"
+      urlRules:
+        - variableMatch: {cycle: "2010-09"}
+          url: "https://ncua.gov/files/publications/data-apps/QCR201009.zip"
+        - variableMatch: {cycle: "2010-12"}
+          url: "https://ncua.gov/files/publications/data-apps/QCR201012.Zip"
+        - variableMatch: {cycle: "2011-03"}
+          url: "https://ncua.gov/files/publications/data-apps/QCR201103.zip"
+        - variableMatch: {cycle: "2011-06"}
+          url: "https://ncua.gov/files/publications/data-apps/QCR201106.zip"
+        - variableMatch: {cycle: "2011-09"}
+          url: "https://ncua.gov/files/publications/data-apps/QCR201109.zip"
+        - variableMatch: {cycle: "2011-12"}
+          url: "https://ncua.gov/files/publications/data-apps/QCR201112.zip"
+        - variableMatch: {cycle: "2012-03"}
+          url: "https://ncua.gov/files/publications/data-apps/QCR201203.zip"
+        - variableMatch: {cycle: "2012-06"}
+          url: "https://ncua.gov/files/publications/data-apps/QCR201206.zip"
+        - variableMatch: {cycle: "2012-09"}
+          url: "https://ncua.gov/files/publications/data-apps/QCR201209.zip"
+        - variableMatch: {cycle: "2012-12"}
+          url: "https://ncua.gov/files/publications/data-apps/QCR201212.zip"
+        - variableMatch: {cycle: "2013-03"}
+          url: "https://ncua.gov/files/publications/data-apps/QCR201303.zip"
+        - variableMatch: {cycle: "2013-06"}
+          url: "https://ncua.gov/files/publications/data-apps/5300Data0613Final.zip"
+        - variableMatch: {cycle: "2013-09"}
+          url: "https://ncua.gov/files/publications/data-apps/QCR201309.zip"
+        - variableMatch: {cycle: "2013-12"}
+          url: "https://ncua.gov/files/publications/data-apps/QCR201312.zip"
+        - variableMatch: {cycle: "2014-03"}
+          url: "https://ncua.gov/files/publications/data-apps/QCR201403.zip"
+        - variableMatch: {cycle: "2014-06"}
+          url: "https://ncua.gov/files/publications/data-apps/QCR201406.zip"
+        - variableMatch: {cycle: "2014-09"}
+          url: "https://ncua.gov/files/publications/data-apps/QCR201409.zip"
+        - variableMatch: {cycle: "2014-12"}
+          url: "https://ncua.gov/files/publications/data-apps/QCR201412.zip"
+        - variableMatch: {cycle: "2015-03"}
+          url: "https://ncua.gov/files/publications/data-apps/QCR201503.zip"
+        - variableMatch: {cycle: "2015-06"}
+          url: "https://ncua.gov/files/publications/analysis/Call-Report-Data-2015-06.zip"
+        - variableMatch: {cycle: "2015-09"}
+          url: "https://ncua.gov/files/publications/analysis/Call-Report-Data-2015-09.zip"
+        - variableMatch: {cycle: "2015-12"}
+          url: "https://ncua.gov/files/publications/analysis/Call-Report-Data-2015-12.zip"
       method: GET
       response:
         format: json  # ignored: NcuaBranchLocationsTransformer streams the zip itself
@@ -1538,13 +1577,11 @@ partitionedTables:
         requestsPerSecond: 1.0
         retryOn: [429, 500, 503]
         maxRetries: 3
-        # A handful of early quarters under this naming convention 404 (NCUA's bulk-zip
-        # URL pattern only reliably resolves from 2017-03 forward); skip rather than fail.
-        skipOn: [404]
       # No rawCache: block — a StreamingResponseTransformer opens its own connection and
       # HttpSource returns before its rawCache path ever runs, so it would be a no-op here.
 
     hooks:
+      dimensionResolver: "org.apache.calcite.adapter.govdata.banking.NcuaBranchCycleDimensionResolver"
       responseTransformer: "org.apache.calcite.adapter.govdata.banking.NcuaBranchLocationsTransformer"
 
     materialize:
