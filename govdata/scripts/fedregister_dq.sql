@@ -1,7 +1,7 @@
 -- dq-lookback: 1
 -- Federal Register Data Quality Checks
 -- Schema: fedregister
--- Tables: fr_documents, fr_document_text, fr_significance, presidential_documents
+-- Tables: fr_documents, fr_document_text, fr_significance, fr_comment_counts, presidential_documents
 -- All tables are Iceberg; reads via iceberg_scan.
 -- T4/T5 for fr_documents exclude partition columns 'year' and 'month'.
 -- T4/T5 for fr_significance exclude partition column 'year' and nullable 'significant'
@@ -376,6 +376,100 @@ SELECT 'fedregister', 'presidential_documents', 'T7_remarks_present',
   n, 1, 'Documents whose title starts with Remarks, Statement or Interview'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/presidential_documents', allow_moved_paths := true)
       WHERE regexp_matches(title, '^(Remarks|Statement|Interview|The President.s News Conference)'));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: fr_comment_counts
+-- ─────────────────────────────────────────────────────────────
+
+-- T1_existence
+INSERT INTO dq_results
+SELECT 'fedregister', 'fr_comment_counts', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_comment_counts', allow_moved_paths := true));
+
+-- T2_row_count
+INSERT INTO dq_results
+SELECT 'fedregister', 'fr_comment_counts', 'T2_row_count',
+  CASE WHEN n >= 5000 THEN 'pass' ELSE 'fail' END,
+  n, 5000, 'Expected at least 5000 documents matched to Regulations.gov'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_comment_counts', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_comment_counts', allow_moved_paths := true) ORDER BY comments_count DESC NULLS LAST LIMIT 3;
+
+-- T4_all_null_cols
+INSERT INTO dq_results
+SELECT 'fedregister', 'fr_comment_counts', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'fail' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_comment_counts', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+);
+
+-- T5_all_same_value (year is constant when the run covers a single year)
+INSERT INTO dq_results
+SELECT 'fedregister', 'fr_comment_counts', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * EXCLUDE (year) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_comment_counts', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+);
+
+-- T6_pk_nulls
+INSERT INTO dq_results
+SELECT 'fedregister', 'fr_comment_counts', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL document_number, regulations_gov_document_id or docket_id'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_comment_counts', allow_moved_paths := true) WHERE document_number IS NULL OR regulations_gov_document_id IS NULL OR docket_id IS NULL);
+
+-- T7_counts_non_negative
+INSERT INTO dq_results
+SELECT 'fedregister', 'fr_comment_counts', 'T7_counts_non_negative',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows with a negative count'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_comment_counts', allow_moved_paths := true) WHERE comments_count < 0 OR supporting_documents_count < 0);
+
+-- T7_counts_populated
+INSERT INTO dq_results
+SELECT 'fedregister', 'fr_comment_counts', 'T7_counts_populated',
+  CASE WHEN pct >= 0.9 THEN 'pass' ELSE 'fail' END,
+  pct, 0.9, 'Share of rows with a comments_count'
+FROM (SELECT AVG(CASE WHEN comments_count IS NOT NULL THEN 1.0 ELSE 0.0 END) AS pct FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_comment_counts', allow_moved_paths := true));
+
+-- T7_proposed_rules_commented
+INSERT INTO dq_results
+SELECT 'fedregister', 'fr_comment_counts', 'T7_proposed_rules_commented',
+  CASE WHEN pct >= 0.3 THEN 'pass' ELSE 'fail' END,
+  pct, 0.3, 'Share of Proposed Rule rows with at least one comment'
+FROM (SELECT AVG(CASE WHEN comments_count > 0 THEN 1.0 ELSE 0.0 END) AS pct FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_comment_counts', allow_moved_paths := true) WHERE type = 'Proposed Rule');
+
+-- T7_docket_prefix
+INSERT INTO dq_results
+SELECT 'fedregister', 'fr_comment_counts', 'T7_docket_prefix',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'docket_id that is not the prefix of regulations_gov_document_id'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_comment_counts', allow_moved_paths := true) WHERE NOT starts_with(regulations_gov_document_id, docket_id || '-'));
+
+-- T7_fk_document_number
+INSERT INTO dq_results
+SELECT 'fedregister', 'fr_comment_counts', 'T7_fk_document_number',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'warn' END,
+  bad, 0, 'document_number values not found in fr_documents'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_comment_counts', allow_moved_paths := true) c LEFT JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_documents', allow_moved_paths := true) d ON c.document_number = d.document_number WHERE d.document_number IS NULL);
+
+-- T8_pk_unique
+INSERT INTO dq_results
+SELECT 'fedregister', 'fr_comment_counts', 'T8_pk_unique',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Duplicated document_number'
+FROM (SELECT COUNT(*) - COUNT(DISTINCT document_number) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_comment_counts', allow_moved_paths := true));
 
 -- ─────────────────────────────────────────────────────────────
 -- Final results

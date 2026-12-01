@@ -25,8 +25,9 @@ comment: >
   2010 to present by default (start year configurable via GOVDATA_START_YEAR). Key
   cross-reference fields: cfr_references (links to affected CFR titles/parts by
   industry), rin (Regulatory Identifier Number — tracks rulemaking lifecycle from
-  NPRM to final rule), docket_ids (links to regulations.gov comment dockets). Four
-  tables in this schema: presidential_documents (remarks, statements and interviews from GPO's Daily
+  NPRM to final rule), docket_ids (links to regulations.gov comment dockets). Five
+  tables in this schema: fr_comment_counts (Regulations.gov public comment count per document and
+  docket), presidential_documents (remarks, statements and interviews from GPO's Daily
   Compilation of Presidential Documents), fr_documents (full document metadata from govinfo.gov bulk
   XML), fr_document_text (summary and body text of each document, from the same XML) and fr_significance (OIRA EO 12866 economic-significance flag per document,
   sourced directly from the Federal Register API's own JSON field — join to
@@ -395,6 +396,126 @@ partitionedTables:
         snapshotRetentionDays: 7
 
   # ---------------------------------------------------------------------------
+  # FR_COMMENT_COUNTS — Regulations.gov comment count per Federal Register document
+  # ---------------------------------------------------------------------------
+  # The Federal Register API republishes, per document, what it last read from Regulations.gov
+  # (`regulations_dot_gov_info`): comment count, docket, and the time of that reading. It needs no
+  # key and is one request per 1000 documents, unlike one Regulations.gov request per document.
+  # The same monthly windowing as fr_significance keeps each query under the API's 10000-result
+  # paging limit.
+  - name: fr_comment_counts
+    pattern: "year=*/month=*/*.parquet"
+    # Counts keep moving while comment periods are open: re-read recently published months and
+    # commit only when the response changed.
+    lookbackPeriods: 18
+    freshness:
+      type: hash
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_year
+        - *partition_month_padded
+    comment: >
+      Public comment counts for federal rulemakings, one row per Federal Register document that
+      FederalRegister.gov matches to a Regulations.gov document. comments_count is the number of
+      comments Regulations.gov reports for that document, as read at comments_checked_at; it counts
+      comments received, including copies in mass mail campaigns, so it can be far larger than the
+      number of comments individually posted on Regulations.gov. It is a snapshot: when
+      comments_checked_at is earlier than comments_close_on the count is partial. For a docket total,
+      take MAX(comments_count) per regulations_gov_document_id (several Federal Register documents
+      can point to one) and then SUM by docket_id. Comment text and submitter names are not in this
+      table. Documents with no Regulations.gov match (including agencies that take comments on
+      their own systems) have no row, which does not mean zero comments. Join to fr_documents on
+      document_number. Source: https://www.federalregister.gov/api/v1/documents.json
+
+    dimensions:
+      year: *fr_year_range
+      month: *fr_months_padded
+
+    columns:
+      - name: document_number
+        type: string
+        comment: Federal Register document number (e.g., 2026-19072); joins to fr_documents.document_number
+      - name: publication_date
+        type: string
+        nullable: false
+        comment: Publication date (YYYY-MM-DD)
+      - name: type
+        type: string
+        nullable: false
+        comment: Federal Register document type (Rule, Proposed Rule, Notice, Presidential Document)
+      - name: comments_close_on
+        type: string
+        nullable: true
+        comment: Last day of the comment period (YYYY-MM-DD); NULL when the document states none
+      - name: regulations_gov_document_id
+        type: string
+        nullable: false
+        comment: Regulations.gov document that received the comments (e.g., EPA-HQ-OAR-2025-0124-2920)
+      - name: docket_id
+        type: string
+        nullable: false
+        comment: Regulations.gov docket id, the document id without its final sequence number (e.g., EPA-HQ-OAR-2025-0124)
+      - name: docket_title
+        type: string
+        nullable: true
+        comment: Docket title on Regulations.gov
+      - name: agency_id
+        type: string
+        nullable: true
+        comment: Regulations.gov agency code (e.g., EPA, ATF, CMS)
+      - name: comments_count
+        type: long
+        nullable: true
+        comment: Comments Regulations.gov reports for the document as of comments_checked_at; NULL when none was read
+      - name: comments_checked_at
+        type: string
+        nullable: true
+        comment: When FederalRegister.gov last read Regulations.gov (ISO-8601 UTC)
+      - name: supporting_documents_count
+        type: integer
+        nullable: true
+        comment: Supporting and related documents in the docket; NULL when not reported
+
+    source:
+      type: http
+      url: "https://www.federalregister.gov/api/v1/documents.json?conditions[publication_date][gte]={year}-{month}-01&conditions[publication_date][lte]={year}-{month}-{month_end}&order=oldest&fields[]=document_number&fields[]=publication_date&fields[]=type&fields[]=comments_close_on&fields[]=regulations_dot_gov_info"
+      method: GET
+      response:
+        format: json
+        pagination:
+          type: PAGE
+          pageParam: page
+          limitParam: per_page
+          pageSize: 1000
+          countPath: count
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503, 504]
+        maxRetries: 5
+      rawCache:
+        enabled: false
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.fedregister.FedRegisterCommentCountsTransformer"
+
+    materialize:
+      format: iceberg
+      partition:
+        columns: [year, month]
+      output:
+        pattern: "year={year}/month={month}/"
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fedregister"
+        batchPartitionColumns: [year, month]
+        incrementalKeys: [year, month]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  # ---------------------------------------------------------------------------
   # PRESIDENTIAL_DOCUMENTS — GPO Daily Compilation of Presidential Documents (DCPD)
   # ---------------------------------------------------------------------------
   # The Federal Register carries only the signed instruments (executive orders, proclamations,
@@ -525,6 +646,12 @@ constraints:
   fr_documents:
     primaryKey: [document_number]
   fr_document_text:
+    primaryKey: [document_number]
+    foreignKeys:
+      - columns: [document_number]
+        targetTable: fr_documents
+        targetColumns: [document_number]
+  fr_comment_counts:
     primaryKey: [document_number]
     foreignKeys:
       - columns: [document_number]

@@ -41,6 +41,8 @@ import java.util.Set;
  *       keyed by document_number (join to fr_documents); sourced directly from the
  *       Federal Register API's own {@code significant} JSON field, which fr_documents'
  *       govinfo.gov bulk-XML source does not carry.</li>
+ *   <li>{@code fr_comment_counts} — Regulations.gov comment count per document and docket, as
+ *       republished by the Federal Register API.</li>
  *   <li>{@code presidential_documents} — remarks, statements, interviews and messages from GPO's
  *       Daily Compilation of Presidential Documents (needs {@code API_DATA_GOV}).</li>
  *   <li>{@code fr_agencies} — static agency registry with slug join key.</li>
@@ -74,7 +76,7 @@ public class FedRegisterSchemaFactory implements GovDataSubSchemaFactory {
 
   private static final Set<String> DOCUMENT_TABLES =
       new HashSet<>(Arrays.asList("fr_documents", "fr_document_text", "fr_significance",
-          "presidential_documents"));
+          "presidential_documents", "fr_comment_counts"));
 
   private static final Set<String> AGENCY_TABLES =
       new HashSet<>(Collections.singletonList("fr_agencies"));
