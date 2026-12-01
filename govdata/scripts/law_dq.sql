@@ -204,7 +204,12 @@ FROM (
     SELECT column_name, null_percentage
     FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/bills', allow_moved_paths := true))
     WHERE null_percentage = 100.0
-      AND column_name NOT IN ('type', 'congress', 'bill_type', 'law_type', 'law_number')
+      -- constitutional_authority_statement is only served from the 112th on, and the
+      -- on_behalf_of_* columns only from recent Congresses, so a run scoped to older Congresses
+      -- holds none of them.
+      AND column_name NOT IN ('type', 'congress', 'bill_type', 'law_type', 'law_number',
+        'constitutional_authority_statement', 'on_behalf_of_bioguide_id',
+        'on_behalf_of_full_name', 'on_behalf_of_type')
   )
 );
 
@@ -1648,7 +1653,8 @@ FROM (
   LEFT JOIN (SELECT DISTINCT congress, bill_type, bill_number
              FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/bill_titles', allow_moved_paths := true) WHERE title_type = 'Display Title') t
     ON t.congress = b.congress AND t.bill_type = b.bill_type AND t.bill_number = b.bill_number
-  WHERE t.bill_number IS NULL
+  -- bill_titles starts at the 108th; earlier bills come from the API with no child rows.
+  WHERE b.congress >= 108 AND t.bill_number IS NULL
 );
 
 -- ─────────────────────────────────────────────────────────────
