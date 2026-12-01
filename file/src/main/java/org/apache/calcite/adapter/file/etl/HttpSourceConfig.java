@@ -1044,10 +1044,12 @@ public class HttpSourceConfig {
     private final boolean quoted;
     private final Set<String> rawFields;
     private final boolean strictRecords;
+    private final boolean joinSplitRecords;
 
     private ResponseConfig(ResponseFormat format, String dataPath, String errorPath,
         PaginationConfig pagination, boolean hasHeader, String columnNames, String delimiter,
-        String compressed, boolean quoted, Set<String> rawFields, boolean strictRecords) {
+        String compressed, boolean quoted, Set<String> rawFields, boolean strictRecords,
+        boolean joinSplitRecords) {
       this.format = format;
       this.dataPath = dataPath;
       this.errorPath = errorPath;
@@ -1059,11 +1061,12 @@ public class HttpSourceConfig {
       this.quoted = quoted;
       this.rawFields = rawFields;
       this.strictRecords = strictRecords;
+      this.joinSplitRecords = joinSplitRecords;
     }
 
     public static ResponseConfig defaults() {
       return new ResponseConfig(ResponseFormat.JSON, null, null, PaginationConfig.none(),
-          true, null, null, null, true, Collections.<String>emptySet(), false);
+          true, null, null, null, true, Collections.<String>emptySet(), false, false);
     }
 
     public ResponseFormat getFormat() {
@@ -1128,6 +1131,17 @@ public class HttpSourceConfig {
      */
     public boolean isQuoted() {
       return quoted;
+    }
+
+    /**
+     * Whether a CSV_STREAM record that has fewer fields than the header is continued on the
+     * following physical line(s). Sources with no quote convention (see {@link #isQuoted()})
+     * cannot wrap a field that contains a line break, so the export splits the record in two
+     * lines; the pieces are joined (line break replaced by a single space) until the record
+     * reaches the header's field count.
+     */
+    public boolean isJoinSplitRecords() {
+      return joinSplitRecords;
     }
 
     /**
@@ -1210,8 +1224,18 @@ public class HttpSourceConfig {
                 + format + ", pagination=" + pagination.getType());
       }
 
+      boolean joinSplitRecords = Boolean.TRUE.equals(map.get("joinSplitRecords"));
+      if (joinSplitRecords
+          && (quoted || pagination.getType() != PaginationType.CSV_STREAM || !hasHeader)) {
+        throw new IllegalArgumentException(
+            "response.joinSplitRecords applies only to CSV_STREAM sources with quoted: false "
+                + "and a header; quoted=" + quoted + ", pagination=" + pagination.getType()
+                + ", hasHeader=" + hasHeader);
+      }
+
       return new ResponseConfig(format, dataPath, errorPath, pagination,
-          hasHeader, columnNames, delimiter, compressed, quoted, rawFields, strictRecords);
+          hasHeader, columnNames, delimiter, compressed, quoted, rawFields, strictRecords,
+          joinSplitRecords);
     }
   }
 

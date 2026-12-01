@@ -83,6 +83,48 @@ public final class CsvRecordReader {
     }
   }
 
+  /**
+   * Reads the next record of an unquoted delimited stream, joining physical lines until the
+   * record has {@code expectedFields} fields. A field that contains a line break splits its
+   * record across lines when the dialect has no quote character; each break is replaced by a
+   * single space. Returns {@code null} at end of stream.
+   *
+   * @throws IOException on a read error, or when the stream ends while a record is still short
+   */
+  public static String readUnquotedRecord(BufferedReader reader, char delimiter,
+      int expectedFields) throws IOException {
+    String line = reader.readLine();
+    if (line == null) {
+      return null;
+    }
+    StringBuilder sb = null;
+    int fields = countFields(line, delimiter);
+    while (fields < expectedFields) {
+      String next = reader.readLine();
+      if (next == null) {
+        throw new IOException("Stream ended inside a split record: " + fields + " of "
+            + expectedFields + " fields in '" + (sb != null ? sb : line) + "'");
+      }
+      if (sb == null) {
+        sb = new StringBuilder(line);
+      }
+      sb.append(' ').append(next);
+      fields += countFields(next, delimiter) - 1;
+    }
+    return sb != null ? sb.toString() : line;
+  }
+
+  /** Number of delimiter-separated fields in {@code s}, with no quote handling. */
+  public static int countFields(CharSequence s, char delimiter) {
+    int count = 1;
+    for (int i = 0; i < s.length(); i++) {
+      if (s.charAt(i) == delimiter) {
+        count++;
+      }
+    }
+    return count;
+  }
+
   /** Whether the double quotes in {@code s} are unbalanced. */
   static boolean hasOddQuotes(CharSequence s) {
     int count = 0;
