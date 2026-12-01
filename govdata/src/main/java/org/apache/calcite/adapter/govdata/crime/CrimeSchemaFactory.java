@@ -59,6 +59,8 @@ public class CrimeSchemaFactory implements GovDataSubSchemaFactory {
           Arrays.asList(
               "cde_agencies",
               "cde_offenses",
+              "cde_nibrs_offenses",
+              "cde_nibrs_offense_breakdowns",
               "cde_police_employment",
               "cde_hate_crimes",
               "cde_hate_crime_incidents",
