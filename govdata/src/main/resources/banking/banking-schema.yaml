@@ -5,6 +5,8 @@
 #   - FDIC BankFind Suite API (api.fdic.gov/banks/*) — institutions, locations,
 #     branch history, failures, Summary of Deposits, call-report financials,
 #     and industry summaries — free, no key
+#   - NCUA 5300 Call Report quarterly bulk zips (ncua.gov) — credit union
+#     branches and financials — free, no key
 #   - CFPB Consumer Complaint Database search API
 #     (consumerfinance.gov/data-research/consumer-complaints/search/api/v1) —
 #     free, no key
@@ -42,7 +44,8 @@ materializeDirectory: "${GOVDATA_PARQUET_DIR}"
 comment: >
   U.S. banking-sector data: FDIC-insured institution and branch registries,
   branch-network change history, bank failures, branch-level deposit summaries,
-  call-report financials, and industry-wide summaries, plus CFPB consumer
+  call-report financials, and industry-wide summaries, NCUA credit union branches
+  and quarterly credit union financials, plus CFPB consumer
   complaints against financial companies. Each institution/branch row carries
   a county_fips/state_abbr for joins to geo (states/counties), and complaint
   rows join to institutions/companies by name for consumer-protection research.
@@ -106,6 +109,17 @@ column_templates:
       - *partition_type
       - *partition_year
 
+  partition_quarter: &partition_quarter
+    name: quarter
+    type: INTEGER
+
+  quarterly_partitions: &quarterly_partitions
+    style: hive
+    columnDefinitions:
+      - *partition_type
+      - *partition_year
+      - *partition_quarter
+
   complaints_partitions: &complaints_partitions
     style: hive
     columnDefinitions:
@@ -149,6 +163,14 @@ dimension_values:
     type: yearRange
     start: "${GOVDATA_START_YEAR:2010}"
     minYear: 2011  # earliest year the source has data (observed); GOVDATA_START_YEAR cannot reach below it
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
+  # NCUA publishes 5300 Call Report quarterly data from 1994.
+  ncua_financials_year_range: &ncua_financials_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:1994}"
+    minYear: 1994  # earliest year the source has data (observed); GOVDATA_START_YEAR cannot reach below it
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 0
 
@@ -1618,6 +1640,170 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # NCUA_FINANCIALS — credit union call-report financials (NCUA 5300 Call Report)
+  # ---------------------------------------------------------------------------
+  # Same quarterly bulk zip as ncua_branch_locations; NcuaFinancialsTransformer joins its
+  # FOICU, FS220 and FS220A members. The zip's file name changed several times, so source.url
+  # is the publication root and the transformer derives the file from year and quarter. A 404
+  # within 150 days of the quarter end is an unpublished quarter (empty, fetched again later);
+  # any other 404 fails.
+  - name: ncua_financials
+    pattern: "type=ncua_financials/year=*/quarter=*/*.parquet"
+    partitions: *quarterly_partitions
+    comment: >
+      Quarterly credit union financials from the NCUA 5300 Call Report, one row per credit
+      union per quarter since 1994: total assets, members, loans and loan count, shares and
+      deposits, net worth and net worth ratio, delinquencies, charge-offs, recoveries, net
+      income, borrowings, employees, with name, city, state and charter type. Use for
+      credit union asset size, membership and growth over time, and for comparison with
+      banking.financials (which is in thousands of dollars; this table is in whole
+      dollars). Balances are point-in-time, so filter to one cycle before summing; the
+      _ytd columns accumulate within a calendar year. March and September quarters before
+      September 2002 cover only the subset of credit unions that filed them, so use June
+      or December for industry totals in those years. Joins to ncua_branch_locations on
+      (cycle, cu_number). Source: ncua.gov quarterly call report data.
+
+    dimensions:
+      type:
+        - ncua_financials
+      year: *ncua_financials_year_range
+      quarter:
+        type: quarter
+
+    columns:
+      - name: cycle
+        type: string
+        nullable: false
+        comment: "Report quarter as YYYY-MM of the quarter end (e.g. 2026-06); same format as ncua_branch_locations.cycle"
+      - name: cu_number
+        type: long
+        nullable: false
+        comment: "NCUA credit union charter number (join key to ncua_branch_locations.cu_number)"
+      - name: cu_name
+        type: string
+        nullable: true
+        comment: "Credit union name as reported that quarter"
+      - name: city
+        type: string
+        nullable: true
+        comment: "City of the credit union mailing address"
+      - <<: *state_abbr_column
+      - name: zip
+        type: string
+        nullable: true
+        comment: "ZIP code of the mailing address"
+      - name: charter_type_code
+        type: integer
+        nullable: true
+        comment: "NCUA CU_TYPE: 1 federal charter, 2 federally insured state charter, 3 non-federally insured state charter"
+      - name: rssd_id
+        type: long
+        nullable: true
+        comment: "Federal Reserve RSSD identifier; null in quarters whose file does not carry it"
+      - name: year_opened
+        type: integer
+        nullable: true
+        comment: "Year the credit union was organized"
+      - name: peer_group
+        type: integer
+        nullable: true
+        comment: "NCUA asset-size peer group as published that quarter (1 smallest to 6 largest)"
+      - name: total_assets
+        type: long
+        nullable: true
+        comment: "Total assets, whole US dollars (account 010)"
+      - name: members
+        type: long
+        nullable: true
+        comment: "Number of current members, not accounts (account 083)"
+      - name: total_loans
+        type: long
+        nullable: true
+        comment: "Total loans and leases, whole US dollars (account 025B)"
+      - name: loan_count
+        type: long
+        nullable: true
+        comment: "Number of loans and leases (account 025A)"
+      - name: total_shares_and_deposits
+        type: long
+        nullable: true
+        comment: "Total shares and deposits, member and non-member, whole US dollars (account 018)"
+      - name: total_shares
+        type: long
+        nullable: true
+        comment: "Total shares excluding non-member deposits, whole US dollars (account 013)"
+      - name: net_worth
+        type: long
+        nullable: true
+        comment: "Total net worth, whole US dollars (account 997); null before the 2000 form"
+      - name: delinquent_loans
+        type: long
+        nullable: true
+        comment: "Loans and leases two or more months delinquent, whole US dollars (account 041B)"
+      - name: charge_offs_ytd
+        type: long
+        nullable: true
+        comment: "Loans charged off year-to-date, whole US dollars (account 550)"
+      - name: recoveries_ytd
+        type: long
+        nullable: true
+        comment: "Recoveries on charged-off loans year-to-date, whole US dollars (account 551)"
+      - name: net_income_ytd
+        type: long
+        nullable: true
+        comment: "Net income or loss year-to-date, whole US dollars (account 661A); null in early forms"
+      - name: borrowings
+        type: long
+        nullable: true
+        comment: "Total borrowings, whole US dollars (account 860C)"
+      - name: full_time_employees
+        type: long
+        nullable: true
+        comment: "Full-time employees (account 564A)"
+      - name: part_time_employees
+        type: long
+        nullable: true
+        comment: "Part-time employees (account 564B)"
+      - name: net_worth_ratio_pct
+        type: double
+        nullable: true
+        comment: "Net worth ratio in percent (account 998 divided by 100); null before the 2000 form"
+
+    source:
+      type: http
+      url: "https://ncua.gov/files/publications"
+      method: GET
+      response:
+        format: json  # ignored: NcuaFinancialsTransformer streams the zip itself
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      # No rawCache: block — a StreamingResponseTransformer opens its own connection.
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.banking.NcuaFinancialsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=ncua_financials/year=*/quarter=*/"
+      partition:
+        columns: [type, year, quarter]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/banking"
+        tableName: ncua_financials
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 3
+        batchPartitionColumns: [year, quarter]
+        incrementalKeys: [year, quarter]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # CRA SMALL BUSINESS LENDING — FFIEC CRA Aggregate flat file A1-1
   # (Small Business Loans by County -- Originations)
   # ---------------------------------------------------------------------------
@@ -1866,6 +2052,14 @@ constraints:
     # recurs across dozens of distinct cu_numbers within the same cycle) — cu_number is
     # part of the real key.
     primaryKey: [cycle, cu_number, site_id]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_abbr]
+
+  ncua_financials:
+    primaryKey: [cycle, cu_number]
     foreignKeys:
       - columns: [state_abbr]
         targetSchema: "${GEO_SCHEMA_NAME:geo}"

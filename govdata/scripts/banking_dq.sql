@@ -4,8 +4,8 @@
 -- Sources: FDIC BankFind Suite (institutions, locations, history, failures,
 --          sod, financials, summary), CFPB Consumer Complaint Database
 --          (consumer_complaints), Federal Reserve Board bulk CSV
---          (enforcement_actions)
--- Tables: 9 Iceberg tables
+--          (enforcement_actions), NCUA 5300 Call Report zips (credit union tables)
+-- Tables: 10 Iceberg tables
 -- ============================================================================
 
 SET s3_access_key_id='${AWS_ACCESS_KEY_ID}';
@@ -842,6 +842,91 @@ FROM (
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/cra_small_business_lending', allow_moved_paths := true)
   WHERE report_level = '200' AND (county_fips IS NULL OR LENGTH(county_fips) <> 5)
 );
+
+-- ============================================================================
+-- ncua_financials (NCUA 5300 Call Report; one row per credit union per quarter, 1994+)
+-- ============================================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'banking', 'ncua_financials', 'existence',
+  CASE WHEN n = 0 THEN 'fail' ELSE 'pass' END,
+  n, 1, 'row count'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/ncua_financials', allow_moved_paths := true));
+
+-- T2: row_count. A single year is ~17-20K rows at the current count of credit unions.
+INSERT INTO dq_results
+SELECT 'banking', 'ncua_financials', 'row_count',
+  CASE WHEN n < 4000 THEN 'fail' ELSE 'pass' END,
+  n, 4000, 'Expected at least one full quarter of credit unions'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/ncua_financials', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/ncua_financials', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT 'banking', 'ncua_financials', 'all_null_cols',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/ncua_financials', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+);
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT 'banking', 'ncua_financials', 'all_same_value',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/ncua_financials', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'quarter', 'cycle')
+);
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT 'banking', 'ncua_financials', 'pk_nulls',
+  CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END,
+  n, 0, 'NULL cycle or cu_number rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/ncua_financials', allow_moved_paths := true) WHERE cycle IS NULL OR cu_number IS NULL);
+
+-- T6b: pk_dupes
+INSERT INTO dq_results
+SELECT 'banking', 'ncua_financials', 'pk_dupes',
+  CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END,
+  n, 0, 'Duplicate (cycle, cu_number) rows'
+FROM (SELECT COUNT(*) AS n FROM (SELECT cycle, cu_number FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/ncua_financials', allow_moved_paths := true) GROUP BY cycle, cu_number HAVING COUNT(*) > 1));
+
+-- T7: June/December filings cover the whole industry (over 4,000 credit unions in every year)
+INSERT INTO dq_results
+SELECT 'banking', 'ncua_financials', 'full_quarter_coverage',
+  CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END,
+  n, 0, 'June/December cycles with fewer than 4,000 credit unions'
+FROM (SELECT COUNT(*) AS n FROM (SELECT cycle FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/ncua_financials', allow_moved_paths := true) WHERE quarter IN (2, 4) GROUP BY cycle HAVING COUNT(*) < 4000));
+
+-- T7b: industry totals in the June/December cycles are in whole dollars and plausible
+INSERT INTO dq_results
+SELECT 'banking', 'ncua_financials', 'industry_totals',
+  CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END,
+  n, 0, 'June/December cycles with total assets outside 100B-10T USD or members outside 50M-300M'
+FROM (SELECT COUNT(*) AS n FROM (SELECT cycle FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/ncua_financials', allow_moved_paths := true) WHERE quarter IN (2, 4) GROUP BY cycle HAVING SUM(total_assets) NOT BETWEEN 100000000000 AND 10000000000000 OR SUM(members) NOT BETWEEN 50000000 AND 300000000));
+
+-- T7c: net worth is on the form from December 2000
+INSERT INTO dq_results
+SELECT 'banking', 'ncua_financials', 'net_worth_present',
+  CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END,
+  n, 0, 'Rows from 2001 on with NULL net_worth or net_worth_ratio_pct'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/ncua_financials', allow_moved_paths := true) WHERE year >= 2001 AND (net_worth IS NULL OR net_worth_ratio_pct IS NULL));
+
+-- T7d: core account columns are populated
+INSERT INTO dq_results
+SELECT 'banking', 'ncua_financials', 'core_nulls',
+  CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END,
+  n, 0, 'Rows with NULL total_assets, members, total_loans or total_shares_and_deposits'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/ncua_financials', allow_moved_paths := true) WHERE total_assets IS NULL OR members IS NULL OR total_loans IS NULL OR total_shares_and_deposits IS NULL);
 
 -- ============================================================================
 -- Final results
