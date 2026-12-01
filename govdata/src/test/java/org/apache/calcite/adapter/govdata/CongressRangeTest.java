@@ -27,6 +27,27 @@ class CongressRangeTest {
   @AfterEach void clearProperties() {
     System.clearProperty("GOVDATA_START_CONGRESS");
     System.clearProperty("GOVDATA_END_CONGRESS");
+    System.clearProperty("GOVDATA_START_BILLS_CONGRESS");
+    System.clearProperty("GOVDATA_START_BILLSTATUS_CONGRESS");
+  }
+
+  @Test void sourceStartsAreRaisedToEachSourcesFirstCongress() {
+    Map<String, Object> operand = new HashMap<String, Object>();
+    operand.put("startYear", 1960);
+    CongressRange.deriveEarlyProperties(operand);
+    assertEquals("86", System.getProperty("GOVDATA_START_CONGRESS"));
+    assertEquals("93", System.getProperty("GOVDATA_START_BILLS_CONGRESS"));
+    assertEquals("108", System.getProperty("GOVDATA_START_BILLSTATUS_CONGRESS"));
+
+    operand.put("startYear", 1995);
+    CongressRange.deriveEarlyProperties(operand);
+    assertEquals("104", System.getProperty("GOVDATA_START_BILLS_CONGRESS"));
+    assertEquals("108", System.getProperty("GOVDATA_START_BILLSTATUS_CONGRESS"));
+
+    operand.put("startYear", 2010);
+    CongressRange.deriveEarlyProperties(operand);
+    assertEquals("111", System.getProperty("GOVDATA_START_BILLS_CONGRESS"));
+    assertEquals("111", System.getProperty("GOVDATA_START_BILLSTATUS_CONGRESS"));
   }
 
   @Test void yearsMapToTheCoveringCongress() {
