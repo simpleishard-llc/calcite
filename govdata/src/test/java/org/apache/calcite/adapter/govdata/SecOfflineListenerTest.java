@@ -30,7 +30,8 @@ class SecOfflineListenerTest {
     for (String url : new String[] {"https://data.sec.gov/submissions/CIK0000000001.json",
         "https://www.sec.gov/files/company_tickers.json"}) {
       HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
-      IllegalStateException e = assertThrows(IllegalStateException.class, conn::getResponseCode);
+      // HttpsURLConnection wraps the selector's exception, keeping its message
+      RuntimeException e = assertThrows(RuntimeException.class, conn::getResponseCode);
       assertTrue(e.getMessage().contains("unit tests make no sec.gov requests"), e.getMessage());
     }
   }
