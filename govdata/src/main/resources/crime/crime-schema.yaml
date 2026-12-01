@@ -686,9 +686,6 @@ partitionedTables:
       rowCount: 250869
       checkedAt: "2026-12-01T21:37:37Z"
     partitions: *standard_partitions
-    # Re-read up to the seven newest published years inside the run's year range, so revisions
-    # reach them.
-    lookbackPeriods: 7
     comment: >
       FBI CDE hate crime statistics by state and year. Flattened from nested sections
       (bias_section, incident_section) with categories (victim_type, offense_type,
@@ -701,7 +698,7 @@ partitionedTables:
       type:
         - hate_crime
       year: *crime_year_range
-      refresh_period: *cde_refresh_period
+      month: ["12"]
       state_abbr: *all_state_abbrs
 
     columns:
@@ -717,7 +714,7 @@ partitionedTables:
 
     source:
       type: http
-      url: "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/{state_abbr}?from=01-{year}&to=12-{year}"
+      url: "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/{state_abbr}?from=01-{year}&to={month}-{year}"
       method: GET
       response:
         format: json
