@@ -143,10 +143,16 @@ final class ClemencyGrantsPage {
 
   private static void parseTable(Element table, String date, String type, boolean amended,
       String sectionWarrant, List<Grant> out) {
-    Elements headers = table.select("thead th");
-    if (headers.isEmpty()) {
-      return;
+    // Most tables have a thead; the Trump 2017-2021 commutations page puts the th row in tbody.
+    Element headerRow = table.selectFirst("tr:has(th)");
+    if (headerRow == null) {
+      // A footnote table ("* This clemency grant supersedes ...") has no header row.
+      if (table.text().replace('\u00a0', ' ').trim().startsWith("*")) {
+        return;
+      }
+      throw new IllegalArgumentException("Clemency table without a header row on " + date);
     }
+    Elements headers = headerRow.select("> th");
     int name = -1;
     int district = -1;
     int sentenced = -1;
@@ -171,8 +177,11 @@ final class ClemencyGrantsPage {
         throw new IllegalArgumentException("Unrecognised clemency table column: " + h);
       }
     }
-    for (Element tr : table.select("tbody tr")) {
+    for (Element tr : table.select("tr")) {
       Elements cells = tr.select("> td");
+      if (cells.isEmpty()) {
+        continue;
+      }
       if (cells.size() != headers.size()) {
         throw new IllegalArgumentException("Row has " + cells.size() + " cells, header has "
             + headers.size() + " on " + date);
