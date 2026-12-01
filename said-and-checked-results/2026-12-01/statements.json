@@ -2918,10 +2918,27 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "AskAmerica's bill data show the House passed H.R. 1346 on May 13, 2026 by 218-203 (roll call 164); its engrossed text, \"Year-Round E15 and RFS Reform,\" extends the summer vapor-pressure waiver to 10-15 percent ethanol blends. The bill is in a Senate committee and has not become law.",
+      "evidence": [
+        {
+          "label": "law.bill_recorded_votes (H.R. 1346 House vote)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+          "askamerica": true,
+          "sql": "SELECT action_date, action_text, roll_number FROM law.bill_recorded_votes WHERE congress=119 AND bill_type='hr' AND bill_number=1346"
+        },
+        {
+          "label": "law.bill_actions (H.R. 1346 actions)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+          "askamerica": true,
+          "sql": "SELECT action_date, source_system, text FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=1346 ORDER BY action_seq"
+        },
+        {
+          "label": "H.R. 1346, engrossed in House (govinfo)",
+          "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1346eh/html/BILLS-119hr1346eh.htm"
+        }
+      ],
+      "check_run": "q226/askamerica/2026-12-01",
       "test": "True if the House passed a bill permitting year-round E15 sales. False if no such bill passed the House."
     },
     {
@@ -2952,10 +2969,19 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The National Cancer Institute's list of common cancers for 2025 ranks lung cancer third by estimated new cases (226,650), after breast (319,750) and prostate (313,780). Ranked within each sex, as the American Cancer Society does, lung is second.",
+      "evidence": [
+        {
+          "label": "National Cancer Institute: common cancer types",
+          "url": "https://www.cancer.gov/types/common-cancers"
+        },
+        {
+          "label": "NCI SEER: lung cancer stat facts",
+          "url": "https://seer.cancer.gov/statfacts/html/lungb.html"
+        }
+      ],
+      "check_run": "q227/askamerica/2026-12-01",
       "test": "True if CDC or NCI data rank lung cancer third among new cancer cases in the U.S. False if it ranks a different place."
     },
     {
@@ -2984,10 +3010,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "CDC says about 10 to 20 percent of U.S. lung cancers, 20,000 to 40,000 a year, occur in people who never smoked or smoked fewer than 100 cigarettes in their lifetime.",
+      "evidence": [
+        {
+          "label": "CDC: lung cancer among people who never smoked",
+          "url": "https://www.cdc.gov/lung-cancer/nonsmokers/index.html"
+        }
+      ],
+      "check_run": "q227/askamerica/2026-12-01",
       "test": "True if NCI, CDC or peer-reviewed data put the share of lung cancers in never-smokers at about 10 to 20 percent. False if the share is clearly outside that range."
     },
     {
@@ -3018,10 +3049,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "A peer-reviewed study by Hesdorffer and colleagues (Neurology, 2011) is reported to put the lifetime risk of epilepsy at 1 in 26, but it could not be read directly. CDC gives only prevalence, 1.1 percent of adults with active epilepsy in 2021, which is a different measure from lifetime risk.",
+      "evidence": [
+        {
+          "label": "CDC: epilepsy facts and stats",
+          "url": "https://www.cdc.gov/epilepsy/data-research/facts-stats/index.html"
+        }
+      ],
+      "check_run": "q227/askamerica/2026-12-01",
       "test": "True if CDC or peer-reviewed data put the lifetime risk of developing epilepsy at about 1 in 100. False if the lifetime risk is materially different (for example about 1 in 26)."
     },
     {
@@ -3050,10 +3086,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "Sen. Padilla's March 2025 release on the bill says Tyler Shamash, a Los Angeles teenager, died of fentanyl poisoning in 2018 a day after doctors failed to test for the drug when he was admitted to an emergency room. No medical or court record was read.",
+      "evidence": [
+        {
+          "label": "Sen. Padilla press release on Tyler's Law (Mar. 11, 2025)",
+          "url": "https://www.padilla.senate.gov/?p=83762"
+        }
+      ],
+      "check_run": "q228/askamerica/2026-12-01",
       "test": "True if public records show Tyler Shamash died of fentanyl poisoning after a hospital emergency room did not test for fentanyl. False if the record shows otherwise."
     },
     {
@@ -3082,10 +3123,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The National Human Trafficking Hotline's state tables show identified cases in every state; the lowest counts in 2025 were Vermont with 11 and Wyoming and North Dakota with 16 each. The Hotline notes its counts do not measure prevalence.",
+      "evidence": [
+        {
+          "label": "National Human Trafficking Hotline: national statistics by state",
+          "url": "https://humantraffickinghotline.org/en/statistics"
+        }
+      ],
+      "check_run": "q229/askamerica/2026-12-01",
       "test": "True if National Human Trafficking Hotline or other official data show cases in all 50 states. False if a state has no reported case."
     },
     {
