@@ -39,6 +39,8 @@ class CongressApiBillsTest {
         + "\"sponsors\":[{\"bioguideId\":\"L000371\",\"district\":4,\"isByRequest\":\"N\"}],"
         + "\"laws\":[{\"number\":\"104-134\",\"type\":\"Public Law\"}],"
         + "\"latestAction\":{\"actionDate\":\"1996-04-30\",\"text\":\"Done.\"},"
+        + "\"onBehalfOfSponsor\":[{\"bioguideId\":\"D000563\","
+        + "\"type\":\"Introduced on behalf of\"}],"
         + "\"actions\":{\"count\":264},"
         + "\"cosponsors\":{\"count\":1,\"countIncludingWithdrawnCosponsors\":2}}}");
     assertEquals(104, row.get("congress"));
@@ -49,6 +51,8 @@ class CongressApiBillsTest {
     assertEquals(Boolean.FALSE, row.get("sponsor_is_by_request"));
     assertEquals("104-134", row.get("law_number"));
     assertEquals("Public Law", row.get("law_type"));
+    assertEquals("D000563", row.get("on_behalf_of_bioguide_id"));
+    assertEquals("Introduced on behalf of", row.get("on_behalf_of_type"));
     assertEquals(264, row.get("action_count"));
     assertEquals(2, row.get("cosponsor_count"));
   }
