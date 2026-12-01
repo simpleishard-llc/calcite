@@ -987,6 +987,115 @@ FROM (SELECT MAX(CASE WHEN year = 2023 THEN rate END) AS r23,
       WHERE name = 'California' AND intent = 'All_Homicide' AND period = CAST(year AS VARCHAR));
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: cdc_sti_surveillance (CDC NCHHSTP AtlasPlus; monthly full re-read, 2000 onward)
+-- ─────────────────────────────────────────────────────────────
+
+-- T1_existence
+INSERT INTO dq_results
+SELECT 'health', 'cdc_sti_surveillance', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_sti_surveillance', allow_moved_paths := true));
+
+-- T2_row_count
+INSERT INTO dq_results
+SELECT 'health', 'cdc_sti_surveillance', 'T2_row_count',
+  CASE WHEN n >= 500000 THEN 'pass' ELSE 'fail' END,
+  n, 500000, 'About 24k rows per year since 2000'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_sti_surveillance', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_sti_surveillance', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT 'health', 'cdc_sti_surveillance', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No all-null columns'
+       ELSE 'All-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ' ORDER BY column_name) AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_sti_surveillance', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')
+  )
+);
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT 'health', 'cdc_sti_surveillance', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No constant columns'
+       ELSE 'Constant columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ' ORDER BY column_name) AS cols
+  FROM (
+    SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_sti_surveillance', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type')
+  )
+);
+
+-- T6_pk_nulls
+INSERT INTO dq_results
+SELECT 'health', 'cdc_sti_surveillance', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'No nulls in primary key or data_status'
+FROM (SELECT COUNT(*) FILTER (WHERE year IS NULL OR indicator_code IS NULL OR geo_level IS NULL OR geo_name IS NULL OR sex IS NULL OR age_group IS NULL OR race_ethnicity IS NULL OR data_status IS NULL) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_sti_surveillance', allow_moved_paths := true));
+
+-- T7_six_diseases
+INSERT INTO dq_results
+SELECT 'health', 'cdc_sti_surveillance', 'T7_six_diseases',
+  CASE WHEN n = 6 THEN 'pass' ELSE 'fail' END,
+  n, 6, 'All six STI indicators present'
+FROM (SELECT COUNT(DISTINCT indicator_code) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_sti_surveillance', allow_moved_paths := true));
+
+-- T7_year_span
+INSERT INTO dq_results
+SELECT 'health', 'cdc_sti_surveillance', 'T7_year_span',
+  CASE WHEN n >= 24 THEN 'pass' ELSE 'fail' END,
+  n, 24, 'Years with county case counts (2000-2023 finalized)'
+FROM (SELECT COUNT(DISTINCT year) FILTER (WHERE geo_level = 'county' AND cases IS NOT NULL) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_sti_surveillance', allow_moved_paths := true));
+
+-- T7_county_grain
+INSERT INTO dq_results
+SELECT 'health', 'cdc_sti_surveillance', 'T7_county_grain',
+  CASE WHEN n >= 3100 THEN 'pass' ELSE 'fail' END,
+  n, 3100, 'Counties with 2023 values'
+FROM (SELECT COUNT(DISTINCT county_fips) FILTER (WHERE year = 2023 AND cases IS NOT NULL) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_sti_surveillance', allow_moved_paths := true));
+
+-- T7_geo_codes
+INSERT INTO dq_results
+SELECT 'health', 'cdc_sti_surveillance', 'T7_geo_codes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'FIPS codes match geo_level'
+FROM (SELECT COUNT(*) FILTER (WHERE (geo_level = 'national' AND (state_fips IS NOT NULL OR county_fips IS NOT NULL)) OR (geo_level = 'state' AND (state_fips IS NULL OR county_fips IS NOT NULL)) OR (geo_level = 'county' AND (county_fips IS NULL OR length(county_fips) <> 5)) OR geo_level NOT IN ('national', 'state', 'county')) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_sti_surveillance', allow_moved_paths := true));
+
+-- T7_texas_congenital_2023
+INSERT INTO dq_results
+SELECT 'health', 'cdc_sti_surveillance', 'T7_texas_congenital_2023',
+  CASE WHEN n BETWEEN 200 AND 280 THEN 'pass' ELSE 'fail' END,
+  n, 200, 'Texas 2023 congenital syphilis rate per 100k live births (238.4 at onboarding)'
+FROM (SELECT MAX(rate_per_100k) FILTER (WHERE indicator_code = 214 AND year = 2023 AND geo_level = 'state' AND state_fips = '48') AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_sti_surveillance', allow_moved_paths := true));
+
+-- T7_value_ranges
+INSERT INTO dq_results
+SELECT 'health', 'cdc_sti_surveillance', 'T7_value_ranges',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Non-negative values consistent with data_status'
+FROM (SELECT COUNT(*) FILTER (WHERE cases < 0 OR rate_per_100k < 0 OR (data_status = 'Not Suppressed' AND cases IS NULL) OR (data_status = 'Data not available' AND cases IS NOT NULL)) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_sti_surveillance', allow_moved_paths := true));
+
+-- T8_pk_duplicates
+INSERT INTO dq_results
+SELECT 'health', 'cdc_sti_surveillance', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Primary key is unique'
+FROM (SELECT COUNT(*) - COUNT(DISTINCT (year, indicator_code, geo_level, geo_name, sex, age_group, race_ethnicity)) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_sti_surveillance', allow_moved_paths := true));
+
+-- ─────────────────────────────────────────────────────────────
 -- TABLE: cdc_nndss_weekly (data.cdc.gov Socrata; one paginated JSON artifact)
 -- ─────────────────────────────────────────────────────────────
 

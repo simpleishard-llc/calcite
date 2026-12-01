@@ -4814,11 +4814,10 @@ partitionedTables:
       Sexually Transmitted Disease Morbidity (reported case counts) by state, year, and
       disease, 1984-2014, from CDC WONDER database D127. CDC WONDER stopped updating this
       database after 2014 — it is a historical archive, not a live surveillance feed; current
-      STI surveillance is published outside WONDER (e.g. NCHHSTP AtlasPlus). No STI data
-      exists elsewhere in govdata.
+      STI surveillance (2000 onward) is in cdc_sti_surveillance.
     columns:
       - name: year
-        comment: "Data year, 1984-2014 (CDC WONDER's STD Morbidity database was not updated past 2014; current STI surveillance lives outside WONDER, e.g. NCHHSTP AtlasPlus)"
+        comment: "Data year, 1984-2014 (CDC WONDER's STD Morbidity database was not updated past 2014; STI surveillance from 2000 onward is in cdc_sti_surveillance)"
         type: VARCHAR
         nullable: true
       - name: state
@@ -4938,6 +4937,160 @@ partitionedTables:
       iceberg:
         <<: *compaction_defaults
         catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  # ==========================================================================
+  # CDC STI SURVEILLANCE — NCHHSTP AtlasPlus (finalized annual cases and rates)
+  # ==========================================================================
+  - name: cdc_sti_surveillance
+    comment: >
+      Annual reportable sexually transmitted infection (STI / STD) surveillance from CDC
+      NCHHSTP AtlasPlus: chlamydia, gonorrhea, primary and secondary syphilis, early latent
+      syphilis, late or unknown duration syphilis and congenital syphilis — reported cases
+      and rates per 100,000, 2000 onward. National and state rows for all six; county rows
+      (county FIPS) for all but congenital syphilis, which CDC publishes nationally and by
+      state only, as a rate per 100,000 live births. National and state rows also break out
+      by sex, age group and race/ethnicity, one dimension at a time (not congenital). A
+      total-row query filters sex = 'Both sexes', age_group = 'All age groups' and
+      race_ethnicity = 'All races/ethnicities'. There is no all-stage total syphilis row.
+      CDC releases a year in stages: 2024 is published nationally (provisional as of August
+      2025) while its state and county rows read 'Data not available' until CDC finalizes
+      it; refreshed monthly. Complements cdc_nndss_weekly (provisional weekly counts) and
+      cdc_wonder_std_morbidity (frozen at 2014). Source: public AtlasPlus web service at
+      gis.cdc.gov/api/AtlasPlus (no key; not a documented API, so re-verify if it fails).
+    pattern: "type=cdc_sti_surveillance/year=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+        - name: year
+          type: INTEGER
+
+    dimensions:
+      type:
+        - cdc_sti_surveillance
+      # Cache-busters only (CDC revises and back-fills years): one full re-read per month.
+      release_year: ["${GOVDATA_CURRENT_YEAR}"]
+      month: ["${GOVDATA_CURRENT_MONTH:12}"]
+
+    columns:
+      - name: type
+        type: string
+        nullable: false
+        comment: >
+          Constant record-type discriminator cdc_sti_surveillance
+      - name: year
+        type: integer
+        nullable: false
+        comment: >
+          Calendar year of diagnosis/report, 2000 onward; a year lands here once CDC offers it in AtlasPlus (national figures can precede state and county figures)
+      - name: indicator_code
+        type: integer
+        nullable: false
+        comment: >
+          AtlasPlus indicator id — 206 Chlamydia, 207 Gonorrhea, 208 Primary and Secondary Syphilis, 213 Early Non-Primary Non-Secondary Syphilis, 290 Unknown Duration or Late Syphilis, 214 Congenital Syphilis
+      - name: disease
+        type: string
+        nullable: false
+        comment: >
+          Disease name as CDC labels it: 'Chlamydia', 'Gonorrhea', 'Primary and Secondary Syphilis', 'Early Non-Primary, Non-Secondary Syphilis', 'Unknown Duration or Late Syphilis' or 'Congenital Syphilis'
+      - name: geo_level
+        type: string
+        nullable: false
+        comment: >
+          'national', 'state' (includes DC and territories) or 'county'. Always filter on one level; levels overlap
+      - name: geo_name
+        type: string
+        nullable: false
+        comment: >
+          Geography name as CDC labels it, e.g. 'United States', 'Texas', 'Tarrant County, TX'
+      - name: state_fips
+        type: string
+        nullable: true
+        comment: >
+          2-digit state FIPS code; null on national rows. FK to geo.states.state_fips
+      - name: county_fips
+        type: string
+        nullable: true
+        comment: >
+          5-digit county FIPS code on county rows, otherwise null. FK to geo.counties.county_fips. Connecticut appears both as its former counties and as planning regions; each year carries values under one set
+      - name: sex
+        type: string
+        nullable: false
+        comment: >
+          'Both sexes', 'Male' or 'Female'. Male/Female rows exist at national and state level only
+      - name: age_group
+        type: string
+        nullable: false
+        comment: >
+          'All age groups', or one of the non-overlapping groups 0-14, 15-19, 20-24, 25-29, 30-34, 35-39, 40-44, 45-54, 55-64, 65+, Unknown (national and state only)
+      - name: race_ethnicity
+        type: string
+        nullable: false
+        comment: >
+          'All races/ethnicities', or one race/ethnicity group (national and state only)
+      - name: cases
+        type: long
+        nullable: true
+        comment: >
+          Reported case count; null when data_status says the value is unavailable or suppressed
+      - name: rate_per_100k
+        type: double
+        nullable: true
+        comment: >
+          Rate per 100,000 of rate_denominator. For Congenital Syphilis this is per 100,000 live births, not per 100,000 population
+      - name: rate_denominator
+        type: string
+        nullable: false
+        comment: >
+          'live births' for Congenital Syphilis, 'population' for every other disease
+      - name: denominator_count
+        type: long
+        nullable: true
+        comment: >
+          Population (or, for national congenital syphilis, live births) behind the rate, where CDC publishes it; null on state congenital syphilis rows
+      - name: data_status
+        type: string
+        nullable: false
+        comment: >
+          CDC's availability flag: 'Not Suppressed', 'Data suppressed', 'Data not available' or 'No reported cases'. Check it before reading a null as zero
+
+    source:
+      type: http
+      url: "https://gis.cdc.gov/api/AtlasPlus"
+      headers:
+        User-Agent: "calcite-govdata"
+      rateLimit:
+        requestsPerSecond: 1
+        maxRetries: 4
+        retryBackoffMs: 10000
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProviderClass: "org.apache.calcite.adapter.govdata.health.CdcAtlasStiProvider"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=cdc_sti_surveillance/year=*/"
+      partition:
+        columns: [type, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        <<: *compaction_defaults
+        warehousePath: "${GOVDATA_PARQUET_DIR}/health"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        batchPartitionColumns: [year]
+        overwritePartitions: true
         runMaintenance: true
         snapshotRetentionDays: 7
         runCompaction: true
@@ -11788,6 +11941,17 @@ constraints:
         comment: >
           Country (ISO alpha-3, WHO SpatialDim) links to ref.countries. Metadata only;
           WHO REGION / income-group rows (is_aggregate=true) do not resolve.
+
+  cdc_sti_surveillance:
+    primaryKey: [type, year, indicator_code, geo_level, geo_name, sex, age_group, race_ethnicity]
+    foreignKeys:
+      - columns: [county_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: counties
+        targetColumns: [county_fips]
+        comment: >
+          County rows link to geo.counties. Metadata only: Connecticut and Alaska county
+          codes of earlier or later vintages do not all resolve.
 
   fda_ndc_products:
     primaryKey: [type, product_ndc]

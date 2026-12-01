@@ -192,6 +192,9 @@ ONCE_MODE_GROUPS=(
   "health-hhs-ocr|hhs_ocr_breaches"
   # MSHA Open Government Data health samples (arlweb.msha.gov zips) — own group: one source, ETag-gated full snapshots, no year dimension.
   "health-msha|msha_coal_dust_samples,msha_mnm_health_samples"
+  # CDC NCHHSTP AtlasPlus STI surveillance — own group: one source, ~225 paced POSTs per monthly
+  # full re-read (county requests take ~12s each), no year dimension.
+  "health-cdc-atlas|cdc_sti_surveillance"
 )
 
 run_year_health_tables() {
