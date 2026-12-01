@@ -71,6 +71,12 @@ public class FomcMeetingsTransformer implements StreamingResponseTransformer {
   private static final Pattern URL_DATE = Pattern.compile("(?<!\\d)((?:19|20)\\d{6})(?!\\d)");
   private static final Pattern SEP_LINK =
       Pattern.compile("(?i)SEPcompilation|SEPkey|fomcprojtabl");
+  /**
+   * Statement links whose file name carries the wrong date, mapped to the date printed on the
+   * statement itself. The 2007 historical page files the June 28, 2007 statement under 20070618.
+   */
+  private static final Map<String, String> MISDATED_STATEMENT_LINKS =
+      Collections.singletonMap("/newsevents/press/monetary/20070618a.htm", "2007-06-28");
   private static final String[] MONTHS = {
       "january", "february", "march", "april", "may", "june", "july", "august", "september",
       "october", "november", "december"
@@ -357,6 +363,18 @@ public class FomcMeetingsTransformer implements StreamingResponseTransformer {
         .format(DateTimeFormatter.ISO_LOCAL_DATE);
   }
 
+  private static LocalDate statementDate(String url) {
+    String corrected = MISDATED_STATEMENT_LINKS.get(URI.create(url).getPath());
+    if (corrected != null) {
+      return LocalDate.parse(corrected);
+    }
+    Matcher d = URL_DATE.matcher(url);
+    if (!d.find()) {
+      throw new IllegalStateException("fomc_meetings: no date in statement link " + url);
+    }
+    return LocalDate.parse(d.group(1), DateTimeFormatter.BASIC_ISO_DATE);
+  }
+
   private static Map<String, Object> row(int year, LocalDate[] dates, String type, String label,
       Boolean sep, Element statement, String minutesReleased, boolean pressConference,
       String sourceUrl) {
@@ -364,13 +382,12 @@ public class FomcMeetingsTransformer implements StreamingResponseTransformer {
     String statementDate = null;
     if (statement != null) {
       statementUrl = statement.absUrl("href");
-      Matcher d = URL_DATE.matcher(statementUrl);
-      if (!d.find()) {
-        throw new IllegalStateException("fomc_meetings: no date in statement link "
-            + statementUrl);
+      LocalDate released = statementDate(statementUrl);
+      if (released.isBefore(dates[0])) {
+        throw new IllegalStateException("fomc_meetings: statement " + statementUrl
+            + " is dated before its meeting of " + dates[0]);
       }
-      statementDate = LocalDate.parse(d.group(1), DateTimeFormatter.BASIC_ISO_DATE)
-          .format(DateTimeFormatter.ISO_LOCAL_DATE);
+      statementDate = released.format(DateTimeFormatter.ISO_LOCAL_DATE);
     }
     Map<String, Object> row = new LinkedHashMap<String, Object>();
     row.put("year", year);

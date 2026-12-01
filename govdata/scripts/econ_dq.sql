@@ -572,6 +572,10 @@ FROM (
     CAST(COUNT(*) FILTER (WHERE (meeting_start_date = DATE '2020-03-15' AND meeting_type = 'unscheduled')
       OR (meeting_start_date = DATE '2020-03-17' AND meeting_type = 'cancelled')) AS VARCHAR) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fomc_meetings', allow_moved_paths := true)
   UNION ALL
+  SELECT 'statements dated before their meeting', '0',
+    CAST(COUNT(*) FILTER (WHERE statement_date < meeting_start_date) AS VARCHAR)
+    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fomc_meetings', allow_moved_paths := true)
+  UNION ALL
   SELECT 'statement date of 2022-03-15 meeting', '2022-03-16',
     COALESCE(CAST(MAX(statement_date) FILTER (WHERE meeting_start_date = DATE '2022-03-15') AS VARCHAR), 'no row') FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fomc_meetings', allow_moved_paths := true)
 ) t
