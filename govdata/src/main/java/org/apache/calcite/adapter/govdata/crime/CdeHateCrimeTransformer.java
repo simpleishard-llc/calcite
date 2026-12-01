@@ -25,11 +25,12 @@ import java.util.Iterator;
 import java.util.Map;
 
 /**
- * Transforms FBI CDE hate crime and use-of-force responses into flat rows.
+ * Transforms FBI CDE hate crime, arrest and homicide (SHR) responses into flat rows.
  *
- * <p>Both the hate crime and use-of-force endpoints return nested JSON with
- * sections, categories, and labels. This transformer flattens the hierarchy
- * into rows with section, category, label, and count/value columns.
+ * <p>These endpoints return nested JSON with sections, categories, and labels.
+ * This transformer flattens the hierarchy into rows with section, category,
+ * label, and count/value columns. The {@code cde_properties} block describes the
+ * response itself and produces no rows.
  *
  * <p>Input example (hate crime):
  * <pre>{@code
@@ -52,6 +53,7 @@ public class CdeHateCrimeTransformer implements ResponseTransformer {
   private static final Logger LOGGER =
       LoggerFactory.getLogger(CdeHateCrimeTransformer.class);
   private static final ObjectMapper MAPPER = new ObjectMapper();
+  private static final String METADATA_SECTION = "cde_properties";
 
   @Override public String transform(String response, RequestContext context) {
     if (response == null || response.isEmpty()) {
@@ -112,8 +114,8 @@ public class CdeHateCrimeTransformer implements ResponseTransformer {
       String section = sectionEntry.getKey();
       JsonNode sectionData = sectionEntry.getValue();
 
-      // Skip non-object metadata fields
-      if (!sectionData.isObject()) {
+      // Skip response metadata: scalar fields, and the cde_properties refresh-date block
+      if (!sectionData.isObject() || METADATA_SECTION.equals(section)) {
         continue;
       }
 

@@ -212,6 +212,12 @@ dimension_values:
   # Month range is encoded differently for CDE API (MM-YYYY format)
   # We use year dimension only; the API returns all months for the year range
 
+  # Re-fetch token for CDE queries whose figures the FBI revises (the current year as agencies
+  # report, past years as they resubmit). It is not part of any URL: it keys the raw cache, so each
+  # calendar month downloads again. It carries the year so a month never reuses an earlier year's
+  # response.
+  cde_refresh_period: &cde_refresh_period ["${GOVDATA_CURRENT_YEAR}-${GOVDATA_CURRENT_MONTH}"]
+
   # BJS NIBRS SODA endpoint IDs
   bjs_nibrs_endpoints: &bjs_nibrs_endpoints
     - 'r32q-bdaw'   # Violent incidents
@@ -680,6 +686,8 @@ partitionedTables:
       rowCount: 250869
       checkedAt: "2026-12-01T21:37:37Z"
     partitions: *standard_partitions
+    # Re-read the seven newest published years on every run, so revisions reach them.
+    lookbackPeriods: 7
     comment: >
       FBI CDE hate crime statistics by state and year. Flattened from nested sections
       (bias_section, incident_section) with categories (victim_type, offense_type,
@@ -692,7 +700,7 @@ partitionedTables:
       type:
         - hate_crime
       year: *crime_year_range
-      month: ["12"]
+      refresh_period: *cde_refresh_period
       state_abbr: *all_state_abbrs
 
     columns:
@@ -708,7 +716,7 @@ partitionedTables:
 
     source:
       type: http
-      url: "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/{state_abbr}?from=01-{year}&to={month}-{year}"
+      url: "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/{state_abbr}?from=01-{year}&to=12-{year}"
       method: GET
       response:
         format: json
@@ -1597,6 +1605,8 @@ partitionedTables:
       rowCount: 151725
       checkedAt: "2026-12-01T21:37:48Z"
     partitions: *standard_partitions
+    # Re-read the seven newest published years on every run, so revisions reach them.
+    lookbackPeriods: 7
     comment: >
       FBI CDE arrest data by state, aggregated to annual (Jan-Dec) totals for all
       offenses combined — the offense dimension is fixed to 'all', so individual
@@ -1609,7 +1619,7 @@ partitionedTables:
       type:
         - arrest
       year: *crime_year_range
-      month: ["12"]
+      refresh_period: *cde_refresh_period
       state_abbr: *all_state_abbrs
       offense: *arrest_offenses
 
@@ -1629,7 +1639,7 @@ partitionedTables:
 
     source:
       type: http
-      url: "https://cde.ucr.cjis.gov/LATEST/arrest/state/{state_abbr}/{offense}?from=01-{year}&to={month}-{year}&type=totals"
+      url: "https://cde.ucr.cjis.gov/LATEST/arrest/state/{state_abbr}/{offense}?from=01-{year}&to=12-{year}&type=totals"
       method: GET
       response:
         format: json
@@ -1675,6 +1685,8 @@ partitionedTables:
       rowCount: 114444
       checkedAt: "2026-12-01T21:37:51Z"
     partitions: *standard_partitions
+    # Re-read the seven newest published years on every run, so revisions reach them.
+    lookbackPeriods: 7
     comment: >
       FBI CDE Supplementary Homicide Report data, aggregated to annual (Jan-Dec)
       counts by state — not incident-level microdata. Victim and offender
@@ -1686,7 +1698,7 @@ partitionedTables:
       type:
         - shr
       year: *crime_year_range
-      month: ["12"]
+      refresh_period: *cde_refresh_period
       state_abbr: *all_state_abbrs
 
     columns:
@@ -1705,7 +1717,7 @@ partitionedTables:
 
     source:
       type: http
-      url: "https://cde.ucr.cjis.gov/LATEST/shr/state/{state_abbr}?from=01-{year}&to={month}-{year}&type=totals"
+      url: "https://cde.ucr.cjis.gov/LATEST/shr/state/{state_abbr}?from=01-{year}&to=12-{year}&type=totals"
       method: GET
       response:
         format: json
@@ -2185,6 +2197,8 @@ partitionedTables:
       rowCount: 9537
       checkedAt: "2026-12-01T21:37:56Z"
     partitions: *standard_partitions
+    # Re-read the seven newest published years on every run, so revisions reach them.
+    lookbackPeriods: 7
     comment: >
       FBI CDE supplemental property crime data. Stolen and recovered property
       values by category (Firearms, Motor Vehicles, Currency, Jewelry, etc.)
@@ -2194,7 +2208,7 @@ partitionedTables:
       type:
         - supplemental
       year: *crime_year_range
-      month: ["12"]
+      refresh_period: *cde_refresh_period
       state_abbr: *all_state_abbrs
 
     columns:
@@ -2215,7 +2229,7 @@ partitionedTables:
 
     source:
       type: http
-      url: "https://cde.ucr.cjis.gov/LATEST/supplemental/state/{state_abbr}/property-crime?from=01-{year}&to={month}-{year}&type=totals"
+      url: "https://cde.ucr.cjis.gov/LATEST/supplemental/state/{state_abbr}/property-crime?from=01-{year}&to=12-{year}&type=totals"
       method: GET
       response:
         format: json
@@ -2242,6 +2256,7 @@ partitionedTables:
         snapshotRetentionDays: 7
         catalogType: hadoop
         runCompaction: true
+        overwritePartitions: true
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 5
         batchPartitionColumns: [year]
