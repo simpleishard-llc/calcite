@@ -15,14 +15,13 @@ import org.apache.calcite.adapter.file.etl.RequestContext;
 import org.apache.calcite.adapter.file.etl.ResponseTransformer;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.StringReader;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * Parses one Wayback Machine capture of FDA's own drug-shortage CSV export
@@ -36,22 +35,27 @@ import java.util.Locale;
  * transformer runs once per captured snapshot (the {@code snapshot_ts} dimension is the
  * literal, fixed list of capture timestamps — see the table's dimension comment).
  *
- * <p>Two normalizations are needed because the export's own header line drifts across
- * snapshots (leading/trailing spaces, occasional casing changes) even though the 22-column
- * shape itself is stable end to end (verified against an Oct 2019 and a Nov 2025 capture):
- * header lookup is done via a whitespace/case-insensitive key, and {@code Status} values are
- * canonicalized (FDA's own export mixes {@code "To be Discontinued"} and
- * {@code "To Be Discontinued"} across snapshots) so the DQ domain check and downstream
- * queries see one consistent value set.
+ * <p>The export wraps every data field in {@code "..."} but does not escape the quotes
+ * inside a value (an inch mark in a syringe size, a quoted labeler code), so it is not
+ * RFC4180: quote parity does not delimit records, and a lone quote does not close a field.
+ * Records are therefore delimited by a quote that ends a line followed by a quote that
+ * starts the next one, and fields by the three characters {@code ","}. A value may span
+ * lines. A record that does not yield exactly one field per header column fails the
+ * transform.
  *
- * <p>The CSV itself opens with a blank line before the header — blank records are skipped
- * while scanning for the header row. Quoted fields (including ones with embedded commas)
- * are handled via {@link CsvRecordReader}, the same RFC4180 reader the pipeline's own
- * streaming CSV path uses.
+ * <p>The header line is unquoted and its spacing and casing drift across snapshots, so
+ * header lookup uses a whitespace/case-insensitive key. {@code Status} values are
+ * canonicalized (the export mixes {@code "To be Discontinued"} and
+ * {@code "To Be Discontinued"} across snapshots). Rows of one snapshot that are identical
+ * in every output column are emitted once.
  */
 public class FdaDrugShortagesHistoryResponseTransformer implements ResponseTransformer {
 
   private static final ObjectMapper MAPPER = new ObjectMapper();
+
+  private static final Pattern RECORD_BOUNDARY = Pattern.compile("(?<=\")\n(?=\")");
+
+  private static final Pattern FIELD_SEPARATOR = Pattern.compile("\",\"");
 
   /** normalized (lowercase, non-alphanumeric stripped) source header -> output column. */
   private static final String[][] COLUMN_MAP = {
@@ -90,110 +94,73 @@ public class FdaDrugShortagesHistoryResponseTransformer implements ResponseTrans
     if (response == null || response.trim().isEmpty()) {
       return "[]";
     }
-    try {
-      String snapshotTs = context.getDimensionValues().get("snapshot_ts");
-      String snapshotDate = toIsoDate(snapshotTs);
+    String snapshotTs = context.getDimensionValues().get("snapshot_ts");
+    String snapshotDate = toIsoDate(snapshotTs);
 
-      BufferedReader reader = new BufferedReader(new StringReader(response));
-      String headerRecord = null;
-      String record;
-      while ((record = CsvRecordReader.readRecord(reader)) != null) {
-        if (!record.trim().isEmpty()) {
-          headerRecord = record;
-          break;
-        }
-      }
-      ArrayNode out = MAPPER.createArrayNode();
-      if (headerRecord == null) {
-        return "[]";
-      }
-      List<String> rawHeaders = CsvRecordReader.splitFields(headerRecord, ',');
-      // index -> output column name (null when a header doesn't map to a known column)
-      String[] indexToColumn = new String[rawHeaders.size()];
-      for (int i = 0; i < rawHeaders.size(); i++) {
-        String key = normalizeKey(rawHeaders.get(i));
-        indexToColumn[i] = lookupColumn(key);
-      }
-
-      int therapeuticCategoryIndex = indexOfColumn(indexToColumn, "therapeutic_category");
-
-      while ((record = CsvRecordReader.readRecord(reader)) != null) {
-        if (record.trim().isEmpty()) {
-          continue;
-        }
-        List<String> fields = CsvRecordReader.splitFields(record, ',');
-        // A handful of source rows (multi-category shortages, e.g. "Gastroenterology;Other;
-        // Pediatric") carry one unescaped extra field where FDA's own export should have
-        // joined the categories with ';' — this desyncs every column after
-        // therapeutic_category. Detected live (6 of ~10,700 sampled rows): re-collapse the
-        // overflow field(s) at that position, joined with ';', to restore alignment.
-        if (fields.size() > indexToColumn.length && therapeuticCategoryIndex >= 0) {
-          fields = collapseOverflow(fields, therapeuticCategoryIndex,
-              fields.size() - indexToColumn.length);
-        }
-        ObjectNode row = MAPPER.createObjectNode();
-        String initialPostingDate = null;
-        for (int i = 0; i < indexToColumn.length && i < fields.size(); i++) {
-          if (indexToColumn[i] == null) {
-            continue;
-          }
-          String value = trimToNull(fields.get(i));
-          if ("status".equals(indexToColumn[i])) {
-            value = canonicalizeStatus(value);
-          } else if (DATE_COLUMNS.contains(indexToColumn[i])) {
-            value = AbstractOpenFdaResponseTransformer.mmddyyyyToIso(value);
-            if ("initial_posting_date".equals(indexToColumn[i])) {
-              initialPostingDate = value;
-            }
-          }
-          if (value == null) {
-            row.putNull(indexToColumn[i]);
-          } else {
-            row.put(indexToColumn[i], value);
-          }
-        }
-        row.put("posting_year", initialPostingDate != null
-            ? Integer.parseInt(initialPostingDate.substring(0, 4)) : null);
-        row.put("snapshot_date", snapshotDate);
-        row.put("type", "fda_drug_shortages_history");
-        out.add(row);
-      }
-      return out.toString();
-    } catch (IOException e) {
-      throw new RuntimeException("Failed to transform FDA drug shortages history CSV", e);
+    // The export opens with a blank line before the header.
+    String text = response.replace("\r\n", "\n").trim();
+    int headerEnd = text.indexOf('\n');
+    String headerLine = headerEnd < 0 ? text : text.substring(0, headerEnd);
+    List<String> rawHeaders = CsvRecordReader.splitFields(headerLine, ',');
+    // index -> output column name (null when a header doesn't map to a known column)
+    String[] indexToColumn = new String[rawHeaders.size()];
+    for (int i = 0; i < rawHeaders.size(); i++) {
+      indexToColumn[i] = lookupColumn(normalizeKey(rawHeaders.get(i)));
     }
+    if (!"generic_name".equals(indexToColumn[0])) {
+      throw new IllegalStateException("FDA drug shortages snapshot " + snapshotTs
+          + " does not open with the export's CSV header: " + headerLine);
+    }
+
+    Set<ObjectNode> rows = new LinkedHashSet<ObjectNode>();
+    if (headerEnd >= 0) {
+      for (String record : RECORD_BOUNDARY.split(text.substring(headerEnd + 1).trim())) {
+        rows.add(toRow(splitRecord(record, indexToColumn.length, snapshotTs),
+            indexToColumn, snapshotDate));
+      }
+    }
+    return MAPPER.createArrayNode().addAll(rows).toString();
   }
 
-  private static int indexOfColumn(String[] indexToColumn, String column) {
+  private static String[] splitRecord(String record, int columnCount, String snapshotTs) {
+    if (record.length() >= 2 && record.startsWith("\"") && record.endsWith("\"")) {
+      String[] fields = FIELD_SEPARATOR.split(record.substring(1, record.length() - 1), -1);
+      if (fields.length == columnCount) {
+        return fields;
+      }
+    }
+    throw new IllegalStateException("FDA drug shortages snapshot " + snapshotTs
+        + " has a record that is not " + columnCount + " quoted fields: " + record);
+  }
+
+  private static ObjectNode toRow(String[] fields, String[] indexToColumn,
+      String snapshotDate) {
+    ObjectNode row = MAPPER.createObjectNode();
+    String initialPostingDate = null;
     for (int i = 0; i < indexToColumn.length; i++) {
-      if (column.equals(indexToColumn[i])) {
-        return i;
-      }
-    }
-    return -1;
-  }
-
-  /** Merges {@code overflowCount + 1} fields starting at {@code startIndex} into one field
-   * (joined with {@code ";"}), restoring one-field-per-header alignment for a row that
-   * carried extra unescaped delimiters at that position. */
-  private static List<String> collapseOverflow(List<String> fields, int startIndex,
-      int overflowCount) {
-    java.util.List<String> merged = new java.util.ArrayList<String>(fields.subList(0, startIndex));
-    StringBuilder joined = new StringBuilder();
-    for (int i = startIndex; i <= startIndex + overflowCount && i < fields.size(); i++) {
-      String part = trimToNull(fields.get(i));
-      if (part == null) {
+      if (indexToColumn[i] == null) {
         continue;
       }
-      if (joined.length() > 0) {
-        joined.append(';');
+      String value = trimToNull(fields[i]);
+      if ("status".equals(indexToColumn[i])) {
+        value = canonicalizeStatus(value);
+      } else if (DATE_COLUMNS.contains(indexToColumn[i])) {
+        value = AbstractOpenFdaResponseTransformer.mmddyyyyToIso(value);
+        if ("initial_posting_date".equals(indexToColumn[i])) {
+          initialPostingDate = value;
+        }
       }
-      joined.append(part);
+      if (value == null) {
+        row.putNull(indexToColumn[i]);
+      } else {
+        row.put(indexToColumn[i], value);
+      }
     }
-    merged.add(joined.toString());
-    merged.addAll(fields.subList(Math.min(startIndex + overflowCount + 1, fields.size()),
-        fields.size()));
-    return merged;
+    row.put("posting_year", initialPostingDate != null
+        ? Integer.parseInt(initialPostingDate.substring(0, 4)) : null);
+    row.put("snapshot_date", snapshotDate);
+    row.put("type", "fda_drug_shortages_history");
+    return row;
   }
 
   private static String lookupColumn(String normalizedKey) {
