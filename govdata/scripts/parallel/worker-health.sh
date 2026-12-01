@@ -173,6 +173,9 @@ YEAR_MODE_GROUPS=(
   "health-aca|aca_qhp_county_premiums,aca_rate_review_products,aca_oep_county_plan_selections"
   # VA VBA weekly claims workload — own group: one source (benefits.va.gov weekly workbooks), fiscal-year dimension.
   "health-va-claims|va_claims_workload"
+  # AHRQ MEPS-IC state tables (meps.ahrq.gov HTML, one request per table and year) — a closed
+  # archive: the year dimension is capped by maxYear, so a later window has no years to fetch.
+  "health-meps|meps_ic_employer_coverage"
 )
 
 ONCE_MODE_GROUPS=(
