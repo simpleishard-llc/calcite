@@ -384,7 +384,8 @@ FROM (
     SELECT column_name, null_percentage
     FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_drug_shortages_history', allow_moved_paths := true))
     WHERE null_percentage = 100.0
-      AND column_name NOT IN ('type', 'snapshot_date')
+      -- company_info_link is empty in the source export itself
+      AND column_name NOT IN ('type', 'snapshot_date', 'company_info_link')
   )
 );
 
@@ -404,27 +405,23 @@ FROM (
   )
 );
 
--- T6: pk_nulls_or_dupes (snapshot_date, generic_name, presentation, initial_posting_date).
--- WARN not FAIL — a handful of exact-duplicate rows are a known artifact in FDA's own
--- source export (same pattern as fda_drug_shortages' T6 warn), not a pipeline defect.
+-- T6: exact duplicate rows, or NULL presentation. The export has no unique column subset, so
+-- the grain is the distinct export line.
 INSERT INTO dq_results
-SELECT 'health', 'fda_drug_shortages_history', 'T6_pk_nulls_or_dupes',
-  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END,
-  n, 0, 'NULL snapshot_date/generic_name/presentation, or duplicate PK tuples'
+SELECT 'health', 'fda_drug_shortages_history', 'T6_duplicate_rows',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows identical in every column to another row'
 FROM (
-  SELECT COUNT(*) AS n FROM (
-    SELECT snapshot_date, generic_name, presentation, initial_posting_date, COUNT(*) AS c
-    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_drug_shortages_history', allow_moved_paths := true)
-    WHERE snapshot_date IS NULL OR generic_name IS NULL OR presentation IS NULL
-    GROUP BY 1, 2, 3, 4
-    UNION ALL
-    SELECT snapshot_date, generic_name, presentation, initial_posting_date, COUNT(*) AS c
-    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_drug_shortages_history', allow_moved_paths := true)
-    WHERE snapshot_date IS NOT NULL AND generic_name IS NOT NULL AND presentation IS NOT NULL
-    GROUP BY 1, 2, 3, 4
-    HAVING COUNT(*) > 1
-  )
+  SELECT (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_drug_shortages_history', allow_moved_paths := true))
+    - (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_drug_shortages_history', allow_moved_paths := true))) AS n
 );
+
+INSERT INTO dq_results
+SELECT 'health', 'fda_drug_shortages_history', 'T6_null_presentation',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL snapshot_date or presentation'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_drug_shortages_history', allow_moved_paths := true)
+      WHERE snapshot_date IS NULL OR presentation IS NULL);
 
 -- T7: status values
 INSERT INTO dq_results

@@ -807,8 +807,8 @@ partitionedTables:
   # dataset) and HealthData.gov/openFDA both just point back at the same 6-month-purged
   # feed — both dead ends, ruled out. The Wayback Machine holds ~99 point-in-time
   # captures of accessdata.fda.gov's own CSV export back to Oct 2019 (confirmed live via
-  # the CDX index, served as text/csv); this table materializes one row per
-  # (snapshot_date, generic_name, presentation, initial_posting_date) from those captures.
+  # the CDX index, served as text/csv); this table materializes the distinct rows of one
+  # capture per snapshot_date.
   # ==========================================================================
   - name: fda_drug_shortages_history
     timeColumn: snapshot_date  # observation time; this table has no column named 'year'
@@ -833,8 +833,12 @@ partitionedTables:
       Machine captures of accessdata.fda.gov's own CSV export (the live-feed
       fda_drug_shortages table cannot answer "what did the shortage list look like on
       date X" — FDA purges resolved shortages ~6 months after resolution). One row per
-      (snapshot_date, generic_name, presentation, initial_posting_date); the same
-      generic_name recurs across snapshots as its episode moves through
+      distinct line of the export within one snapshot_date. No column subset is unique:
+      the export can list the same (generic_name, presentation, initial_posting_date)
+      more than once in one snapshot, differing in e.g. company_name, status or
+      reason_for_shortage (two distributors of one NDC, or a discontinuation notice beside
+      a current entry), so aggregate with COUNT(DISTINCT ...) over the grain you need.
+      The same generic_name recurs across snapshots as its episode moves through
       Current -> To Be Discontinued -> Resolved, and multiple presentations of the same
       generic_name coexist within one snapshot. snapshot_date is the Wayback capture
       date, not the shortage's own update/change date (both are carried as separate
@@ -848,19 +852,19 @@ partitionedTables:
       - name: snapshot_date
         type: string
         nullable: false
-        comment: Wayback capture date (yyyy-MM-dd), derived from the capture timestamp — PK part 1
+        comment: Wayback capture date (yyyy-MM-dd), derived from the capture timestamp
       - name: generic_name
         type: string
-        nullable: false
-        comment: PK part 2
+        nullable: true
+        comment: Null where the export publishes the line with a blank generic name
       - name: presentation
         type: string
         nullable: false
-        comment: Strength/form/package description — PK part 3 (disambiguates multiple presentations of one generic_name)
+        comment: Strength/form/package description (distinguishes multiple presentations of one generic_name)
       - name: initial_posting_date
         type: date
         nullable: true
-        comment: Date this shortage episode was first posted — PK part 4 (parsed from the source's own MM/DD/YYYY presentation)
+        comment: Date this shortage episode was first posted (parsed from the source's own MM/DD/YYYY presentation)
       - name: posting_year
         type: integer
         nullable: true
@@ -915,18 +919,18 @@ partitionedTables:
       - name: company_info_link
         type: string
         nullable: true
-        comment: Rarely populated in the source export — legitimately sparse, not a pipeline defect (DQ T4/T5 warn)
+        comment: The export carries this column but leaves it empty in every captured snapshot through 2026-07-20, so it is null
       - name: availability_link
         type: string
         nullable: true
-        comment: Rarely populated in the source export — legitimately sparse, not a pipeline defect (DQ T4/T5 warn)
+        comment: Sparse in the source export — populated on a handful of rows, in 2023 captures only (through 2026-07-20)
       - name: related_info_link
         type: string
         nullable: true
       - name: resolved_note_link
         type: string
         nullable: true
-        comment: Rarely populated in the source export — legitimately sparse, not a pipeline defect (DQ T4/T5 warn)
+        comment: Sparse in the source export
       - name: discontinued_note_link
         type: string
         nullable: true
@@ -957,10 +961,12 @@ partitionedTables:
       # this project's own "published-year set is fixed" list-dimension convention (see
       # DimensionIterator's census-economic-tables comment). Each capture is immutable once
       # taken, so appending new timestamps here is the only way to pick up future captures.
+      # The table is keyed on the capture date, so list at most one capture per day (the
+      # latest of that day).
       snapshot_ts:
         type: list
         values: ["20191020223457","20191229133343","20200402141259","20200612221316","20200708223130","20200715070433","20200815030018","20200824135454",
-                 "20200915015918","20200927124226","20200930052515","20201011200247","20201017153840","20201026031128","20201030022459","20201030172525",
+                 "20200915015918","20200927124226","20200930052515","20201011200247","20201017153840","20201026031128","20201030172525",
                  "20201110180625","20201119182835","20201121013542","20210117172441","20210318220545","20210412231811","20210512154440","20210521181651",
                  "20210802225733","20210827175452","20211006104425","20211020020022","20211130013632","20221004081320","20221006172748","20230113175930",
                  "20230127014503","20230302122414","20230325083656","20230328034327","20230514144504","20231114132359","20231207131346","20231221203447",
@@ -11833,12 +11839,6 @@ constraints:
       - columns: [application_number]
         targetTable: fda_drug_approvals
         targetColumns: [application_number]
-
-  fda_drug_shortages_history:
-    # One row per generic_name+presentation shortage line within one Wayback snapshot;
-    # initial_posting_date disambiguates recurring episodes the same way it does for the
-    # live-feed fda_drug_shortages table.
-    primaryKey: [type, snapshot_date, generic_name, presentation, initial_posting_date]
 
   chr_premature_death:
     primaryKey: [type, fips_code]
