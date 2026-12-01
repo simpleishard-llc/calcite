@@ -155,6 +155,27 @@ public class EtlPipeline {
   private final Set<String> lookbackReopenedPeriodKeys = new HashSet<String>();
 
   /**
+   * Closed years of the combinations being processed (see {@link ClosedYears}). A unit lying
+   * wholly in them is dispatched only because a partition rewrite needs its rows, so
+   * {@link #processSingleBatch} reads it without any freshness check or raw cache drop. Empty under
+   * forceReprocessAll. Replaced per partition in partitioned mode.
+   */
+  private Set<Integer> closedYears = Collections.<Integer>emptySet();
+
+  /** Years inside this run's lookback. */
+  private Set<Integer> lookbackYears = Collections.<Integer>emptySet();
+
+  /** Years with a combination the tracker already records as complete. */
+  private final Set<Integer> completedYears = new HashSet<Integer>();
+
+  /**
+   * Combos whose source answered with a configured skip this run. See
+   * {@link #recordSkippedCombos} for when they are recorded complete.
+   */
+  private final Queue<PendingComboMark> skippedComboMarks =
+      new ConcurrentLinkedQueue<PendingComboMark>();
+
+  /**
    * Per-combo completion marks for combos SUCCESSFULLY written this run, captured by
    * {@link #markCombosProcessed} but not applied to the tracker until {@code writer.commit()}
    * succeeds — same reasoning as {@link #pendingUnitFreshnessTokens} above, applied to the more
@@ -528,6 +549,14 @@ public class EtlPipeline {
         progressListener.onPhaseComplete("dimension_expansion", totalBatches);
       }
 
+      // Resolved before this run writes any period marker, so the selection reflects what earlier
+      // runs published.
+      List<Map<String, String>> lookbackPeriods = hasPeriod
+          ? PeriodLookback.resolve(pipelineName, config.getDimensions(),
+              config.getLookbackPeriods(), lookbackFloorYear(config), incrementalTracker)
+          : Collections.<Map<String, String>>emptyList();
+      lookbackYears = ClosedYears.yearsOf(lookbackPeriods);
+
       int neededCount;
       // Standard mode stores filtered indices here; partitioned mode filters per-partition in Phase 5
       Set<Integer> standardUnprocessedIndices = null;
@@ -580,6 +609,12 @@ public class EtlPipeline {
         // even if a per-combo TTL would otherwise re-queue it.
         removePeriodCompleteIndices(pipelineName, combinations, standardUnprocessedIndices);
 
+        // Taken from the tracker's verdict, before anything below reopens a combination.
+        closedYears = ClosedYears.closedYears(combinations, standardUnprocessedIndices,
+            lookbackYears);
+        completedYears.addAll(
+            ClosedYears.yearsWithCompleted(combinations, standardUnprocessedIndices));
+
         // Force-reopen the most recently published periods (lookbackPeriods) so their freshness is
         // re-evaluated — e.g. BLS restates 5 years of seasonally adjusted data each February.
         // Every gate above is permanent once a combo is first fully processed: the per-combo
@@ -589,10 +624,14 @@ public class EtlPipeline {
         // re-add any combo in a looked-back period here regardless of which one dropped it; the
         // hash-freshness gate in processSingleBatch then decides whether the re-fetch actually
         // results in a write (skip-vs-overwrite), so an unrevised period churns no new snapshot.
-        reopenLookbackPeriods(pipelineName,
-            PeriodLookback.resolve(pipelineName, config.getDimensions(),
-                config.getLookbackPeriods(), lookbackFloorYear(config), incrementalTracker),
-            combinations, standardUnprocessedIndices);
+        reopenLookbackPeriods(pipelineName, lookbackPeriods, combinations,
+            standardUnprocessedIndices);
+
+        // The current year and the lookback years are checked on every run, complete or not.
+        if (freshnessConfig != null) {
+          standardUnprocessedIndices.addAll(
+              ClosedYears.openIndices(combinations, lookbackYears));
+        }
 
         // Unavailable skip: drop any combo whose latest marker is state="unavailable" and the
         // retry window has not elapsed (per-schema errorHandling.notFoundRetryDays, default 7).
@@ -636,19 +675,19 @@ public class EtlPipeline {
         LOGGER.debug("Memory after_bulk_filter: {}", filterSnap);
       }
 
-      // A declared freshness gate outranks "every combination is already processed". That
-      // conclusion is drawn from per-combo markers alone, and a table whose combos are constant
-      // across runs (a snapshot pinned by a cache-buster dimension, say) can never reopen one — so
-      // taking the early return below would skip it forever, however new the source data is. The
-      // gate itself is the cheap check: it runs a little further down and returns immediately when
-      // the source is UNCHANGED, so falling through here costs one HEAD request and correctly
-      // re-fetches when it reports CHANGED.
-      if (neededCount == 0 && totalBatches > 0 && freshnessConfig != null) {
-        LOGGER.info("All {} combinations already processed, but pipeline '{}' declares a freshness "
-            + "gate — deferring the skip decision to it", totalBatches, pipelineName);
-        neededCount = totalBatches;
-        if (!usePartitionedExpansion) {
-          standardUnprocessedIndices = allIndicesSet(totalBatches);
+      // A combination the closed-year rule does not cover (no year) cannot be reopened by the
+      // calendar: a table whose combos are constant across runs (a snapshot pinned by a
+      // cache-buster dimension, say) would be skipped forever however new the source data is, so
+      // its declared freshness gate decides. Year combinations were settled above.
+      if (neededCount == 0 && totalBatches > 0 && freshnessConfig != null
+          && !usePartitionedExpansion) {
+        standardUnprocessedIndices.addAll(ClosedYears.uncoveredIndices(combinations));
+        neededCount = standardUnprocessedIndices.size();
+        if (neededCount > 0) {
+          skippedBatches = totalBatches - neededCount;
+          LOGGER.info("All combinations already processed, but pipeline '{}' declares a freshness "
+              + "gate — deferring the skip decision to it for {} combination(s) without a year",
+              pipelineName, neededCount);
         }
       }
 
@@ -893,6 +932,8 @@ public class EtlPipeline {
         incrementalTracker.invalidatePipeline(pipelineName);
         forceReprocessAll = true;
         freshnessSkipAllowed = false;
+        closedYears = Collections.<Integer>emptySet();
+        completedYears.clear();
         deltaBoundVar = null;
         deltaBoundValue = null;
         neededCount = totalBatches;
@@ -1055,20 +1096,27 @@ public class EtlPipeline {
             // authority — keeping partitioned behavior identical to before this change.
           }
 
-          // A declared freshness gate outranks "every combo in this partition is already
-          // processed", exactly as it does on the standard-expansion path above. Reaching here at
-          // all means the gate reported CHANGED (an UNCHANGED verdict returns from the pipeline
-          // long before this point), and a partition whose combos are constant across runs can
-          // never reopen its own markers -- so honouring the marker here skips the partition
-          // forever no matter what the source does. Confirmed live on health.fda_drug_approvals:
-          // "freshness check CHANGED (prev=2026-09-08, cur=2026-09-09) - proceeding" followed by
-          // "0 rows, 0 successful, 0 failed, 1 skipped", because every combo was already marked.
+          if (!forceReprocessAll) {
+            closedYears = ClosedYears.closedYears(partCombos, unprocessedIndices, lookbackYears);
+            completedYears.addAll(
+                ClosedYears.yearsWithCompleted(partCombos, unprocessedIndices));
+            if (freshnessConfig != null) {
+              unprocessedIndices.addAll(ClosedYears.openIndices(partCombos, lookbackYears));
+            }
+          }
+
+          // For combinations without a year, a freshness gate that reported CHANGED outranks
+          // "already processed": a partition whose combos are constant across runs can never
+          // reopen its own markers. Reaching here means the gate did not report UNCHANGED, which
+          // returns from the pipeline long before this point.
           if (unprocessedIndices.isEmpty() && sourceFreshnessChanged) {
-            LOGGER.info("Partition {}/{} ({}={}): all {} combos already processed, but pipeline "
-                + "'{}' declares a freshness gate that reported CHANGED - reprocessing",
-                pi + 1, partCount, partitionPlan.getContextKey(), contextValue,
-                partCombos.size(), pipelineName);
-            unprocessedIndices = allIndicesSet(partCombos.size());
+            unprocessedIndices.addAll(ClosedYears.uncoveredIndices(partCombos));
+            if (!unprocessedIndices.isEmpty()) {
+              LOGGER.info("Partition {}/{} ({}={}): {} combos already processed, but pipeline "
+                  + "'{}' declares a freshness gate that reported CHANGED - reprocessing",
+                  pi + 1, partCount, partitionPlan.getContextKey(), contextValue,
+                  unprocessedIndices.size(), pipelineName);
+            }
           }
 
           if (!forceReprocessAll) {
@@ -1934,6 +1982,9 @@ public class EtlPipeline {
         LOGGER.info("Pipeline '{}': persisted {} per-unit freshness tokens (committed units)",
             pipelineName, pendingUnitFreshnessTokens.size());
       }
+      if (freshnessConfig != null && failedBatches == 0 && errors.isEmpty()) {
+        recordSkippedCombos(pipelineName);
+      }
       // Apply deferred per-combo completion marks — reaching this point means writer.commit()
       // above succeeded, so every combo buffered this run is now durable. Must run before
       // markCompletedPeriods below, which reads this same per-combo tracker state to decide
@@ -2291,6 +2342,27 @@ public class EtlPipeline {
   }
 
   /**
+   * Materializes a unit, noting its combos for {@link #recordSkippedCombos} when the source skips
+   * it. A circuit-open skip says nothing about the unit's data and is not noted.
+   */
+  private long processSingleBatch(EtlPipelineConfig config, FetchUnit fetchUnit,
+      DataSource dataSource, MaterializationWriter writer,
+      int processedCount, String pipelineName) throws IOException {
+    try {
+      return materializeUnit(config, fetchUnit, dataSource, writer, processedCount, pipelineName);
+    } catch (CircuitOpenSkipException e) {
+      throw e;
+    } catch (SkippedBatchException e) {
+      for (Map<String, String> combo : fetchUnit.getCombosToMark()) {
+        skippedComboMarks.add(
+            new PendingComboMark(pipelineName,
+                enrichWithPeriodBounds(combo, config.getBackfillPeriod()), 0));
+      }
+      throw e;
+    }
+  }
+
+  /**
    * Processes a single {@link FetchUnit}: performs ONE fetch using the unit's
    * pre-computed fetch variables, writes the result once, then marks each of the
    * unit's fine combos in the tracker.
@@ -2312,7 +2384,7 @@ public class EtlPipeline {
    * @return total rows written (sum across all partitions in the response)
    * @throws IOException   on fetch, write, or tracker failure
    */
-  private long processSingleBatch(EtlPipelineConfig config, FetchUnit fetchUnit,
+  private long materializeUnit(EtlPipelineConfig config, FetchUnit fetchUnit,
       DataSource dataSource, MaterializationWriter writer,
       int processedCount, String pipelineName) throws IOException {
 
@@ -2327,13 +2399,15 @@ public class EtlPipeline {
     String capturedFreshnessUnitKey = null;
     String capturedFreshnessToken = null;
 
+    boolean closedUnit = isClosedUnit(fetchUnit);
+
     // Per-period freshness gate: probe this unit's templated source and skip the fetch+write when
     // it is unchanged since the last clean commit. Returning 0 leaves the unit's existing Iceberg
     // partition untouched (replacePartitions only rewrites the partitions we actually fetch), so
     // unchanged periods are preserved without re-download or re-materialization. Only fires when a
     // previous token exists (a prior clean run committed this unit's data) and the source is
     // unchanged; otherwise the new token is captured for persistence after a clean commit.
-    if (perUnitFreshnessEnabled && dataSource instanceof HttpSource) {
+    if (!closedUnit && perUnitFreshnessEnabled && dataSource instanceof HttpSource) {
       FreshnessConfig freshnessConfig = config.getFreshness();
       String unitKey =
           freshnessConfig.tokenKey(pipelineName) + "::" + freshnessUnitKey(variables);
@@ -2400,7 +2474,7 @@ public class EtlPipeline {
     // Drop this unit's entry first so the hash sees the source. The drain below repopulates it, and
     // the write re-fetch then reads that warm entry, so the body is still downloaded only once.
     FreshnessConfig freshnessConfigForHash = config.getFreshness();
-    boolean hashFreshnessActive = freshnessConfigForHash != null
+    boolean hashFreshnessActive = !closedUnit && freshnessConfigForHash != null
         && freshnessConfigForHash.getType() == FreshnessConfig.Type.HASH
         && dataSource instanceof HttpSource;
     if (hashFreshnessActive && !isCacheReparsed(pipelineName)) {
@@ -2965,6 +3039,46 @@ public class EtlPipeline {
       sb.append(key).append('=').append(variables.get(key));
     }
     return sb.toString();
+  }
+
+  private boolean isClosedUnit(FetchUnit fetchUnit) {
+    for (Map<String, String> combo : fetchUnit.getCombosToMark()) {
+      Integer year = ClosedYears.yearOf(combo);
+      if (year == null || !closedYears.contains(year)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /**
+   * For a freshness-gated table, records as complete the combos a clean run's source skipped (its
+   * {@code skipOn} answer, or a provider's "nothing here"), for each year that is not open and did
+   * load: the run generated
+   * that year, and without a mark those combos would keep it from ever closing. A skip in an open
+   * year, or in a year with nothing loaded, stays pending and is requested again.
+   */
+  private void recordSkippedCombos(String pipelineName) {
+    Set<Integer> loadedYears = new HashSet<Integer>(completedYears);
+    for (PendingComboMark mark : pendingComboMarks) {
+      Integer year = ClosedYears.yearOf(mark.markKey);
+      if (year != null) {
+        loadedYears.add(year);
+      }
+    }
+    int recorded = 0;
+    for (PendingComboMark mark : skippedComboMarks) {
+      Integer year = ClosedYears.yearOf(mark.markKey);
+      if (year != null && loadedYears.contains(year)
+          && !ClosedYears.isOpen(year, lookbackYears)) {
+        pendingComboMarks.add(mark);
+        recorded++;
+      }
+    }
+    if (recorded > 0) {
+      LOGGER.info("Pipeline '{}': {} source-skipped combo(s) in loaded year(s) outside the "
+          + "lookback recorded complete", pipelineName, recorded);
+    }
   }
 
   private void markCombosProcessed(FetchUnit fetchUnit, EtlPipelineConfig config,
