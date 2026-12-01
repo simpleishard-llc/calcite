@@ -979,8 +979,13 @@ public class HttpSource implements DataSource {
         // multi-line join — a stray literal " in free text would otherwise merge two
         // unrelated records and desync every column for both.
         boolean quotedDialect = config.getResponse().isQuoted();
+        boolean joinSplit = config.getResponse().isJoinSplitRecords();
+        char delim = resolveDelimiter(config.getResponse());
+        int headerFields = CsvRecordReader.countFields(csvHeaderLine, delim);
         while (linesRead < batchSize
-            && (line = CsvRecordReader.readRecord(csvReader, quotedDialect)) != null) {
+            && (line = joinSplit
+                ? CsvRecordReader.readUnquotedRecord(csvReader, delim, headerFields)
+                : CsvRecordReader.readRecord(csvReader, quotedDialect)) != null) {
           batchSb.append(line).append("\n");
           linesRead++;
         }
@@ -2628,6 +2633,7 @@ public class HttpSource implements DataSource {
     private final BufferedReader reader;
     private final char delimiter;
     private final boolean quoted;
+    private final boolean joinSplitRecords;
     private final boolean strictRecords;
     private final String cachePath;
     private final String[] headers;
@@ -2656,6 +2662,7 @@ public class HttpSource implements DataSource {
       this.delimiter = delimiter;
       this.quoted = quoted;
       this.strictRecords = config.getResponse().isStrictRecords();
+      this.joinSplitRecords = config.getResponse().isJoinSplitRecords();
       this.cachePath = cachePath;
       this.wideToNarrow = wideToNarrow;
       this.reader =
@@ -2791,7 +2798,9 @@ public class HttpSource implements DataSource {
 
       try {
         String line;
-        while ((line = CsvRecordReader.readRecord(reader, quoted)) != null) {
+        while ((line = joinSplitRecords
+            ? CsvRecordReader.readUnquotedRecord(reader, delimiter, headers.length)
+            : CsvRecordReader.readRecord(reader, quoted)) != null) {
           lineNumber++;
           String record = line;
           line = line.trim();

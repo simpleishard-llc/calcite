@@ -99,4 +99,23 @@ public class CsvRecordReaderTest {
     BufferedReader r = reader("a,\"b\nstill b\",c\n");
     assertEquals("a,\"b\nstill b\",c", CsvRecordReader.readRecord(r));
   }
+
+  @Test void unquotedRecordSplitOverTwoLinesIsJoined() throws IOException {
+    BufferedReader r = reader("a\tb\tc\td\n1\t2\t\n3\t4\n5\t6\t7\t8\n");
+    assertEquals("a\tb\tc\td", CsvRecordReader.readUnquotedRecord(r, '\t', 4));
+    assertEquals("1\t2\t 3\t4", CsvRecordReader.readUnquotedRecord(r, '\t', 4));
+    assertEquals("5\t6\t7\t8", CsvRecordReader.readUnquotedRecord(r, '\t', 4));
+    assertNull(CsvRecordReader.readUnquotedRecord(r, '\t', 4));
+  }
+
+  @Test void unquotedRecordSplitOverThreeLinesIsJoined() throws IOException {
+    BufferedReader r = reader("1\t2\nmid\n\tx\t4\n");
+    assertEquals("1\t2 mid \tx\t4", CsvRecordReader.readUnquotedRecord(r, '\t', 4));
+  }
+
+  @Test void unquotedRecordCutShortByEndOfStreamFails() {
+    BufferedReader r = reader("1\t2\n");
+    org.junit.jupiter.api.Assertions.assertThrows(IOException.class,
+        () -> CsvRecordReader.readUnquotedRecord(r, '\t', 4));
+  }
 }
