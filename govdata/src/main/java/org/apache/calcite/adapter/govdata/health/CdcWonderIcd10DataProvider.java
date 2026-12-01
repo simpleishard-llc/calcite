@@ -1,0 +1,504 @@
+/*
+ * Copyright (c) 2026 Kenneth Stott
+ *
+ * This source code is licensed under the Business Source License 1.1
+ * found in the LICENSE-BSL.txt file in the root directory of this source tree.
+ *
+ * NOTICE: Use of this software for training artificial intelligence or
+ * machine learning models is strictly prohibited without explicit written
+ * permission from the copyright holder.
+ */
+package org.apache.calcite.adapter.govdata.health;
+
+import org.apache.calcite.adapter.file.etl.DataProvider;
+import org.apache.calcite.adapter.file.etl.EtlPipelineConfig;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * DataProvider for the national CDC WONDER detailed ICD-10 death tables:
+ * <ul>
+ *   <li>{@code cdc_wonder_deaths_by_icd10_code}: underlying cause, year by ICD-10 code</li>
+ *   <li>{@code cdc_wonder_deaths_by_113_cause}: underlying cause, year by the ICD-10 113
+ *       Cause List</li>
+ *   <li>{@code cdc_wonder_deaths_by_pregnancy_category}: year by three-character category
+ *       O00-O08, counted both as underlying cause and as any mention on the certificate</li>
+ * </ul>
+ *
+ * <p>Years through 2017 come from the 1999-2020 bridged-race databases (D76 underlying,
+ * D77 multiple cause); 2018 onward come from the single-race databases (D158, D157), so no
+ * year is counted twice.
+ *
+ * <p>The XML API shapes the requests a table needs: it allows one request per 15 seconds,
+ * rejects more than 75,000 rows, and silently omits suppressed rows from a result it deems
+ * too long to display. The by-code table therefore asks for one year per request, and a
+ * response carrying that omission notice is rejected. A three-character category has no
+ * grouping level in WONDER (its finest levels are the codes themselves, whose small counts
+ * are suppressed), so each category total is its own filtered request.
+ *
+ * <p>The request bodies are the {@code health/cdc-wonder/<database>.xml} resources, with the
+ * grouping and filter parameters replaced per request.
+ */
+public class CdcWonderIcd10DataProvider implements DataProvider {
+
+  private static final Logger LOGGER = LoggerFactory.getLogger(CdcWonderIcd10DataProvider.class);
+  private static final ObjectMapper MAPPER = new ObjectMapper();
+
+  static final String BY_CODE = "cdc_wonder_deaths_by_icd10_code";
+  static final String BY_113_CAUSE = "cdc_wonder_deaths_by_113_cause";
+  static final String BY_PREGNANCY_CATEGORY = "cdc_wonder_deaths_by_pregnancy_category";
+
+  /** First year taken from the single-race databases (D158, D157). */
+  private static final int FIRST_SINGLE_RACE_YEAR = 2018;
+  /** First year of the bridged-race databases (D76, D77). */
+  private static final int FIRST_YEAR = 1999;
+
+  /** WONDER requires at least 15 seconds between consecutive API requests. */
+  private static final long MIN_REQUEST_SPACING_MS = 16_000L;
+  private static final int MAX_ATTEMPTS = 5;
+
+  private static final String TRUNCATED_NOTICE = "full results are too long";
+
+  private static final Pattern ICD_RANGE = Pattern.compile("^(.*?)\\s*\\(([^()]*\\d[^()]*)\\)$");
+  private static final Pattern MESSAGE = Pattern.compile("<message>(.*?)</message>", Pattern.DOTALL);
+
+  /** ICD-10 titles of the three-character categories "pregnancy with abortive outcome". */
+  static final Map<String, String> PREGNANCY_CATEGORIES;
+
+  static {
+    Map<String, String> m = new LinkedHashMap<>();
+    m.put("O00", "Ectopic pregnancy");
+    m.put("O01", "Hydatidiform mole");
+    m.put("O02", "Other abnormal products of conception");
+    m.put("O03", "Spontaneous abortion");
+    m.put("O04", "Medical abortion");
+    m.put("O05", "Other abortion");
+    m.put("O06", "Unspecified abortion");
+    m.put("O07", "Failed attempted abortion");
+    m.put("O08", "Complications following abortion and ectopic and molar pregnancy");
+    PREGNANCY_CATEGORIES = Collections.unmodifiableMap(m);
+  }
+
+  /** Sends one request body to one WONDER database and returns the response XML. */
+  interface Transport {
+    String post(String database, String requestXml) throws IOException;
+  }
+
+  private final Transport transport;
+
+  public CdcWonderIcd10DataProvider() {
+    this.transport = null;
+  }
+
+  CdcWonderIcd10DataProvider(Transport transport) {
+    this.transport = transport;
+  }
+
+  @Override public Iterator<Map<String, Object>> fetch(EtlPipelineConfig config,
+      Map<String, String> variables) throws IOException {
+    String baseUrl = config.getSource() != null ? config.getSource().getUrl() : null;
+    Transport t = transport;
+    if (t == null) {
+      if (baseUrl == null || baseUrl.isEmpty()) {
+        throw new IOException("CDC WONDER ICD-10: source.url (datarequest base) is required");
+      }
+      t = new WonderTransport(baseUrl);
+    }
+    return fetchTable(config.getName(), variables.get("type"), t).iterator();
+  }
+
+  static List<Map<String, Object>> fetchTable(String table, String type, Transport t)
+      throws IOException {
+    List<Map<String, Object>> rows;
+    if (BY_CODE.equals(table)) {
+      rows = byCode(t);
+    } else if (BY_113_CAUSE.equals(table)) {
+      rows = by113Cause(t);
+    } else if (BY_PREGNANCY_CATEGORY.equals(table)) {
+      rows = byPregnancyCategory(t);
+    } else {
+      throw new IOException("CDC WONDER ICD-10: no request plan for table " + table);
+    }
+    for (Map<String, Object> row : rows) {
+      row.put("type", type);
+    }
+    LOGGER.info("CDC WONDER ICD-10: {} rows for {}", rows.size(), table);
+    return rows;
+  }
+
+  // ---------------------------------------------------------------------
+  // Request plans
+  // ---------------------------------------------------------------------
+
+  private static List<Map<String, Object>> byCode(Transport t) throws IOException {
+    List<Map<String, Object>> rows = new ArrayList<>();
+    for (int year = FIRST_YEAR; year < FIRST_SINGLE_RACE_YEAR; year++) {
+      codeYear(t, "D76", year, rows);
+    }
+    for (int year : singleRaceYears(t)) {
+      codeYear(t, "D158", year, rows);
+    }
+    return rows;
+  }
+
+  /** The years the single-race database currently publishes, read from the database itself. */
+  private static TreeSet<Integer> singleRaceYears(Transport t) throws IOException {
+    String xml = template("D158");
+    xml = setParameter(xml, "B_2", "*None*");
+    xml = setParameter(xml, "O_show_totals", "false");
+    TreeSet<Integer> years = new TreeSet<>();
+    for (JsonNode r : query(t, "D158", xml, new Levels(new String[] {"year"}, null))) {
+      years.add(parseYear(r));
+    }
+    if (years.isEmpty() || years.first() != FIRST_SINGLE_RACE_YEAR) {
+      throw new IOException("CDC WONDER D158: expected years from " + FIRST_SINGLE_RACE_YEAR
+          + ", got " + years);
+    }
+    return years;
+  }
+
+  private static void codeYear(Transport t, String db, int year,
+      List<Map<String, Object>> rows) throws IOException {
+    String xml = template(db);
+    xml = setParameter(xml, "B_2", db + ".V2-level3");
+    xml = setParameter(xml, "F_" + db + ".V1", String.valueOf(year));
+    xml = setParameter(xml, "O_show_suppressed", "true");
+    xml = setParameter(xml, "O_show_totals", "false");
+    List<JsonNode> result =
+        query(t, db, xml, new Levels(new String[] {"year", "cause"}, "icd_code"));
+    if (result.isEmpty()) {
+      throw new IOException("CDC WONDER " + db + ": no rows for year " + year);
+    }
+    for (JsonNode r : result) {
+      requireYear(db, year, parseYear(r));
+      String code = requireText(r, "icd_code");
+      Map<String, Object> row = new LinkedHashMap<>();
+      row.put("year", year);
+      row.put("icd_code", code);
+      row.put("cause", requireText(r, "cause"));
+      row.put("icd_category", code.length() > 3 ? code.substring(0, 3) : code);
+      putMeasures(row, r, db);
+      rows.add(row);
+    }
+  }
+
+  private static List<Map<String, Object>> by113Cause(Transport t) throws IOException {
+    List<Map<String, Object>> rows = new ArrayList<>();
+    for (String db : new String[] {"D76", "D158"}) {
+      String xml = template(db);
+      xml = setParameter(xml, "B_2", db + ".V4");
+      xml = setParameter(xml, "O_ucd", db + ".V4");
+      xml = setParameter(xml, "O_show_suppressed", "true");
+      xml = setParameter(xml, "O_show_totals", "false");
+      if ("D76".equals(db)) {
+        xml = setParameter(xml, "F_D76.V1", years(FIRST_YEAR, FIRST_SINGLE_RACE_YEAR - 1));
+      }
+      List<JsonNode> result = query(t, db, xml,
+          new Levels(new String[] {"year", "cause"}, null));
+      if (result.isEmpty()) {
+        throw new IOException("CDC WONDER " + db + ": no 113 Cause List rows");
+      }
+      for (JsonNode r : result) {
+        String label = requireText(r, "cause");
+        boolean rankable = label.startsWith("#");
+        String name = rankable ? label.substring(1) : label;
+        Matcher m = ICD_RANGE.matcher(name);
+        if (!m.matches()) {
+          throw new IOException("CDC WONDER " + db + ": 113 cause without ICD codes: " + label);
+        }
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("year", parseYear(r));
+        row.put("cause_113", m.group(1));
+        row.put("icd_codes", m.group(2));
+        row.put("hierarchy_level", Integer.parseInt(requireText(r, "hierarchy_level")));
+        row.put("is_rankable", rankable);
+        putMeasures(row, r, db);
+        rows.add(row);
+      }
+    }
+    return rows;
+  }
+
+  private static List<Map<String, Object>> byPregnancyCategory(Transport t) throws IOException {
+    List<Map<String, Object>> rows = new ArrayList<>();
+    // {database, cause basis, filter parameter suffix}
+    String[][] plans = {
+        {"D76", "underlying", "F_D76.V2"},
+        {"D158", "underlying", "F_D158.V2"},
+        {"D77", "any_mention", "V_D77.V13"},
+        {"D157", "any_mention", "V_D157.V13"},
+    };
+    for (String[] plan : plans) {
+      String db = plan[0];
+      boolean bridged = "D76".equals(db) || "D77".equals(db);
+      for (Map.Entry<String, String> category : PREGNANCY_CATEGORIES.entrySet()) {
+        String xml = template(db);
+        xml = setParameter(xml, "B_2", "*None*");
+        xml = setParameter(xml, plan[2], category.getKey());
+        xml = setParameter(xml, "O_show_suppressed", "true");
+        xml = setParameter(xml, "O_show_totals", "false");
+        // A category with no deaths in any year legitimately returns an empty table.
+        for (JsonNode r : query(t, db, xml, new Levels(new String[] {"year"}, null))) {
+          int year = parseYear(r);
+          if (bridged && year >= FIRST_SINGLE_RACE_YEAR) {
+            continue;
+          }
+          Map<String, Object> row = new LinkedHashMap<>();
+          row.put("year", year);
+          row.put("cause_basis", plan[1]);
+          row.put("icd_category", category.getKey());
+          row.put("category_name", category.getValue());
+          putMeasures(row, r, db);
+          // WONDER ignores a filter it does not recognize and answers with all-cause totals,
+          // millions of deaths a year; no category here comes within orders of that.
+          Long deaths = (Long) row.get("deaths");
+          if (deaths != null && deaths > 10_000L) {
+            throw new IOException("CDC WONDER " + db + ": " + category.getKey() + " " + year
+                + " returned " + deaths + " deaths; the category filter was not applied");
+          }
+          rows.add(row);
+        }
+      }
+    }
+    return rows;
+  }
+
+  // ---------------------------------------------------------------------
+  // Parsing
+  // ---------------------------------------------------------------------
+
+  /** Group-level layout of one response: label columns, plus the innermost level's code. */
+  private static final class Levels extends AbstractCdcWonderResponseTransformer {
+    private final GroupLevel[] levels;
+    private final boolean causeList;
+
+    Levels(String[] labels, String innermostCodeColumn) {
+      levels = new GroupLevel[labels.length];
+      for (int i = 0; i < labels.length; i++) {
+        levels[i] = i == labels.length - 1 && innermostCodeColumn != null
+            ? new GroupLevel(labels[i], innermostCodeColumn) : new GroupLevel(labels[i]);
+      }
+      causeList = labels.length > 1 && innermostCodeColumn == null;
+    }
+
+    @Override protected GroupLevel[] groupLevels() {
+      return levels;
+    }
+
+    @Override protected String[] measureColumns() {
+      return new String[] {"deaths", "population", "crude_rate"};
+    }
+
+    @Override protected String extraColumnName(int level) {
+      return causeList && level == 1 ? "hierarchy_level" : null;
+    }
+
+    @Override protected String extraAttribute(int level, org.w3c.dom.Element labelCell) {
+      return labelCell.hasAttribute("h") ? labelCell.getAttribute("h") : null;
+    }
+  }
+
+  private static List<JsonNode> query(Transport t, String db, String requestXml, Levels levels)
+      throws IOException {
+    String response = t.post(db, requestXml);
+    if (!response.contains("<data-table")) {
+      throw new IOException("CDC WONDER " + db + ": response has no data table: "
+          + messages(response));
+    }
+    if (response.contains(TRUNCATED_NOTICE)) {
+      throw new IOException("CDC WONDER " + db + ": result too long, suppressed rows were "
+          + "omitted: " + messages(response));
+    }
+    List<JsonNode> rows = new ArrayList<>();
+    for (JsonNode r : MAPPER.readTree(levels.transform(response, null))) {
+      rows.add(r);
+    }
+    return rows;
+  }
+
+  private static String messages(String response) {
+    StringBuilder sb = new StringBuilder();
+    Matcher m = MESSAGE.matcher(response);
+    while (m.find() && sb.length() < 500) {
+      sb.append(m.group(1).trim()).append(' ');
+    }
+    return sb.toString().trim();
+  }
+
+  /** Some WONDER year labels carry trailing padding, e.g. "2024 ". */
+  private static int parseYear(JsonNode row) throws IOException {
+    String year = requireText(row, "year").trim();
+    if (!year.matches("\\d{4}")) {
+      throw new IOException("CDC WONDER: unrecognized year label '" + year + "'");
+    }
+    return Integer.parseInt(year);
+  }
+
+  private static void requireYear(String db, int requested, int returned) throws IOException {
+    if (requested != returned) {
+      throw new IOException("CDC WONDER " + db + ": asked for year " + requested
+          + " but received " + returned + "; the year filter was not applied");
+    }
+  }
+
+  private static String requireText(JsonNode row, String field) throws IOException {
+    JsonNode v = row.get(field);
+    if (v == null || v.isNull() || v.asText().isEmpty()) {
+      throw new IOException("CDC WONDER: row without " + field + ": " + row);
+    }
+    return v.asText();
+  }
+
+  private static void putMeasures(Map<String, Object> row, JsonNode r, String db)
+      throws IOException {
+    String deaths = requireText(r, "deaths");
+    boolean suppressed = "Suppressed".equals(deaths);
+    row.put("deaths", suppressed ? null : parseCount(deaths));
+    row.put("is_suppressed", suppressed);
+    row.put("population", parseCount(requireText(r, "population")));
+    row.put("crude_rate", parseRate(requireText(r, "crude_rate")));
+    row.put("wonder_database", db);
+  }
+
+  private static Long parseCount(String value) throws IOException {
+    if (!value.matches("\\d+")) {
+      throw new IOException("CDC WONDER: unrecognized count '" + value + "'");
+    }
+    return Long.valueOf(value);
+  }
+
+  /**
+   * A crude rate, or null for the two non-numeric values WONDER publishes: "Suppressed" and
+   * "Unreliable" (fewer than 20 deaths).
+   */
+  private static Double parseRate(String value) throws IOException {
+    if ("Suppressed".equals(value) || "Unreliable".equals(value)) {
+      return null;
+    }
+    if (!value.matches("\\d+(\\.\\d+)?")) {
+      throw new IOException("CDC WONDER: unrecognized crude rate '" + value + "'");
+    }
+    return Double.valueOf(value);
+  }
+
+  // ---------------------------------------------------------------------
+  // Request bodies
+  // ---------------------------------------------------------------------
+
+  static String template(String db) throws IOException {
+    String name = "/health/cdc-wonder/" + db.toLowerCase(java.util.Locale.ROOT) + ".xml";
+    try (InputStream in = CdcWonderIcd10DataProvider.class.getResourceAsStream(name)) {
+      if (in == null) {
+        throw new IOException("CDC WONDER: missing request template " + name);
+      }
+      return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+    }
+  }
+
+  /** Replaces every {@code <parameter>} named {@code name} with one holding {@code values}. */
+  static String setParameter(String xml, String name, String... values) {
+    String stripped = Pattern
+        .compile("<parameter><name>" + Pattern.quote(name) + "</name>.*?</parameter>\\s*",
+            Pattern.DOTALL)
+        .matcher(xml).replaceAll("");
+    StringBuilder p = new StringBuilder("<parameter><name>").append(name).append("</name>");
+    for (String v : values) {
+      p.append("<value>").append(v).append("</value>");
+    }
+    p.append("</parameter>\n");
+    int end = stripped.lastIndexOf("</request-parameters>");
+    return stripped.substring(0, end) + p + stripped.substring(end);
+  }
+
+  private static String[] years(int first, int last) {
+    String[] years = new String[last - first + 1];
+    Arrays.setAll(years, i -> String.valueOf(first + i));
+    return years;
+  }
+
+  // ---------------------------------------------------------------------
+  // HTTP
+  // ---------------------------------------------------------------------
+
+  /** Live transport: spaces requests across all instances and retries throttled responses. */
+  private static final class WonderTransport implements Transport {
+    private static long lastRequestAt;
+
+    private final String baseUrl;
+    private final HttpClient client = HttpClient.newBuilder()
+        .connectTimeout(Duration.ofSeconds(60)).build();
+
+    WonderTransport(String baseUrl) {
+      this.baseUrl = baseUrl.endsWith("/") ? baseUrl : baseUrl + "/";
+    }
+
+    @Override public String post(String database, String requestXml) throws IOException {
+      String form = "request_xml=" + URLEncoder.encode(requestXml, StandardCharsets.UTF_8)
+          + "&accept_datause_restrictions=true";
+      HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl + database))
+          .timeout(Duration.ofMinutes(10))
+          .header("Content-Type", "application/x-www-form-urlencoded")
+          .POST(HttpRequest.BodyPublishers.ofString(form))
+          .build();
+      for (int attempt = 1;; attempt++) {
+        awaitSlot();
+        HttpResponse<String> response;
+        try {
+          // The declared charset (ISO-8859-1) is honoured by the string body handler.
+          response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          throw new IOException("CDC WONDER " + database + ": interrupted", e);
+        }
+        int status = response.statusCode();
+        if (status == 200) {
+          return response.body();
+        }
+        boolean retriable = status == 429 || status == 503;
+        if (!retriable || attempt >= MAX_ATTEMPTS) {
+          throw new IOException("CDC WONDER " + database + ": HTTP " + status + " after "
+              + attempt + " attempt(s): " + messages(response.body()));
+        }
+        LOGGER.warn("CDC WONDER {}: HTTP {} (attempt {}/{}), retrying", database, status,
+            attempt, MAX_ATTEMPTS);
+      }
+    }
+
+    private static synchronized void awaitSlot() throws IOException {
+      long wait = lastRequestAt + MIN_REQUEST_SPACING_MS - System.currentTimeMillis();
+      if (wait > 0) {
+        try {
+          Thread.sleep(wait);
+        } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          throw new IOException("CDC WONDER: interrupted while pacing requests", e);
+        }
+      }
+      lastRequestAt = System.currentTimeMillis();
+    }
+  }
+}

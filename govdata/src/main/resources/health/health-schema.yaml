@@ -5692,6 +5692,279 @@ partitionedTables:
         snapshotRetentionDays: 7
         runCompaction: true
 
+  - name: cdc_wonder_deaths_by_icd10_code
+    comment: >
+      National U.S. deaths by year and individual ICD-10 underlying-cause code (the finest level
+      CDC WONDER publishes, e.g. O00.1 tubal pregnancy, I21.9 acute myocardial infarction), all
+      chapters, 1999 onward, from NVSS via CDC WONDER databases D76 (years through 2017,
+      bridged race) and D158 (2018 onward, single race). Underlying cause only: one cause per
+      death. Counts of 1-9 are suppressed by CDC, so summing codes up to a category or chapter
+      undercounts it; for pregnancy-with-abortive-outcome category totals (O00 ectopic pregnancy
+      etc.) use cdc_wonder_deaths_by_pregnancy_category. National only.
+    # CDC publishes final mortality data once a year, in the winter. One run rewrites the
+    # whole series (revisions included) at one WONDER request per 16 seconds.
+    releaseWindow:
+      months: [12, 1, 2]
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Data year of death"
+      - name: icd_code
+        type: string
+        nullable: false
+        comment: "ICD-10 code, e.g. O00.1; three characters where the category has no subdivision (I64, C61)"
+      - name: cause
+        type: string
+        nullable: false
+        comment: "CDC WONDER cause-of-death title for the code"
+      - name: icd_category
+        type: string
+        nullable: false
+        comment: "First three characters of icd_code, e.g. O00"
+      - name: deaths
+        type: bigint
+        nullable: true
+        comment: "National death count. NULL when CDC suppresses it (1-9 deaths; see is_suppressed). A year/cause with zero deaths has no row"
+      - name: is_suppressed
+        type: boolean
+        nullable: false
+        comment: "True when CDC WONDER withholds the count because it is 1-9 deaths"
+      - name: population
+        type: bigint
+        nullable: false
+        comment: "National population denominator for the year"
+      - name: crude_rate
+        type: double
+        nullable: true
+        comment: "Deaths per 100,000 population. NULL when suppressed or flagged Unreliable by CDC (fewer than 20 deaths)"
+      - name: wonder_database
+        type: string
+        nullable: false
+        comment: "CDC WONDER database the row came from: D76 or D158"
+      - name: type
+        type: string
+        nullable: false
+        comment: "Constant record-type discriminator cdc_wonder_deaths_by_icd10_code"
+
+    source:
+      type: http
+      # Datarequest base; CdcWonderIcd10DataProvider appends the database code and POSTs
+      # the bodies in resources/health/cdc-wonder/.
+      url: "https://wonder.cdc.gov/controller/datarequest/"
+      method: POST
+      response:
+        format: TEXT  # ignored: CdcWonderIcd10DataProvider fetches and parses the XML itself
+      rawCache:
+        enabled: false
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.health.CdcWonderIcd10DataProvider"
+
+    dimensions:
+      type:
+        - cdc_wonder_deaths_by_icd10_code
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  - name: cdc_wonder_deaths_by_113_cause
+    comment: >
+      National U.S. deaths by year and the NCHS ICD-10 113 Selected Causes of Death list,
+      underlying cause, 1999 onward, from CDC WONDER databases D76 (years through 2017) and
+      D158 (2018 onward). The list is hierarchical: rows at hierarchy_level 2 and deeper are
+      subsets of a shallower row, so do not sum across levels. National only; state-level
+      113-cause data through 2017 is in cdc_mortality.
+    # CDC publishes final mortality data once a year, in the winter. One run rewrites the
+    # whole series (revisions included) at one WONDER request per 16 seconds.
+    releaseWindow:
+      months: [12, 1, 2]
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Data year of death"
+      - name: cause_113
+        type: string
+        nullable: false
+        comment: "113 Cause List title without its ICD-10 code range"
+      - name: icd_codes
+        type: string
+        nullable: false
+        comment: "ICD-10 codes the cause covers, as published, e.g. A00-A09"
+      - name: hierarchy_level
+        type: integer
+        nullable: false
+        comment: "Depth in the 113 list; 1 is a top-level cause"
+      - name: is_rankable
+        type: boolean
+        nullable: false
+        comment: "True for causes NCHS marks as eligible for leading-cause-of-death ranking"
+      - name: deaths
+        type: bigint
+        nullable: true
+        comment: "National death count. NULL when CDC suppresses it (1-9 deaths; see is_suppressed). A year/cause with zero deaths has no row"
+      - name: is_suppressed
+        type: boolean
+        nullable: false
+        comment: "True when CDC WONDER withholds the count because it is 1-9 deaths"
+      - name: population
+        type: bigint
+        nullable: false
+        comment: "National population denominator for the year"
+      - name: crude_rate
+        type: double
+        nullable: true
+        comment: "Deaths per 100,000 population. NULL when suppressed or flagged Unreliable by CDC (fewer than 20 deaths)"
+      - name: wonder_database
+        type: string
+        nullable: false
+        comment: "CDC WONDER database the row came from: D76 or D158"
+      - name: type
+        type: string
+        nullable: false
+        comment: "Constant record-type discriminator cdc_wonder_deaths_by_113_cause"
+
+    source:
+      type: http
+      # Datarequest base; CdcWonderIcd10DataProvider appends the database code and POSTs
+      # the bodies in resources/health/cdc-wonder/.
+      url: "https://wonder.cdc.gov/controller/datarequest/"
+      method: POST
+      response:
+        format: TEXT  # ignored: CdcWonderIcd10DataProvider fetches and parses the XML itself
+      rawCache:
+        enabled: false
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.health.CdcWonderIcd10DataProvider"
+
+    dimensions:
+      type:
+        - cdc_wonder_deaths_by_113_cause
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  - name: cdc_wonder_deaths_by_pregnancy_category
+    comment: >
+      National U.S. deaths by year for each three-character ICD-10 category of pregnancy with
+      abortive outcome (O00 ectopic pregnancy, O01-O02 molar and other abnormal conception,
+      O03-O06 abortion, O07 failed abortion, O08 complications), 1999 onward, counted two ways:
+      cause_basis 'underlying' (the underlying cause of death) and 'any_mention' (the category
+      listed anywhere on the death certificate, CDC WONDER Multiple Cause of Death). Each total
+      is queried as a category, so it includes the deaths whose individual codes are suppressed.
+      Always filter on one cause_basis; any_mention counts overlap across categories. Sources:
+      D76/D77 for years through 2017, D158/D157 from 2018. National only.
+    # CDC publishes final mortality data once a year, in the winter. One run rewrites the
+    # whole series (revisions included) at one WONDER request per 16 seconds.
+    releaseWindow:
+      months: [12, 1, 2]
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Data year of death"
+      - name: cause_basis
+        type: string
+        nullable: false
+        comment: "underlying or any_mention"
+      - name: icd_category
+        type: string
+        nullable: false
+        comment: "Three-character ICD-10 category, O00-O08"
+      - name: category_name
+        type: string
+        nullable: false
+        comment: "ICD-10 title of the category"
+      - name: deaths
+        type: bigint
+        nullable: true
+        comment: "National death count. NULL when CDC suppresses it (1-9 deaths; see is_suppressed). A year/cause with zero deaths has no row"
+      - name: is_suppressed
+        type: boolean
+        nullable: false
+        comment: "True when CDC WONDER withholds the count because it is 1-9 deaths"
+      - name: population
+        type: bigint
+        nullable: false
+        comment: "National population denominator for the year"
+      - name: crude_rate
+        type: double
+        nullable: true
+        comment: "Deaths per 100,000 population. NULL when suppressed or flagged Unreliable by CDC (fewer than 20 deaths)"
+      - name: wonder_database
+        type: string
+        nullable: false
+        comment: "CDC WONDER database the row came from: D76 or D158 (underlying), D77 or D157 (any_mention)"
+      - name: type
+        type: string
+        nullable: false
+        comment: "Constant record-type discriminator cdc_wonder_deaths_by_pregnancy_category"
+
+    source:
+      type: http
+      # Datarequest base; CdcWonderIcd10DataProvider appends the database code and POSTs
+      # the bodies in resources/health/cdc-wonder/.
+      url: "https://wonder.cdc.gov/controller/datarequest/"
+      method: POST
+      response:
+        format: TEXT  # ignored: CdcWonderIcd10DataProvider fetches and parses the XML itself
+      rawCache:
+        enabled: false
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.health.CdcWonderIcd10DataProvider"
+
+    dimensions:
+      type:
+        - cdc_wonder_deaths_by_pregnancy_category
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
   - name: cdc_county_overdose_deaths
     # Freshness gate: CDC Socrata JSON query API has no meaningful Last-Modified, so
     # this hashes the response body post-fetch to skip the materialize/commit when
