@@ -8,7 +8,7 @@
 --         bill_action_committees, bill_recorded_votes, bill_titles, bill_summaries,
 --         bill_cbo_cost_estimates, bill_committee_reports, bill_notes, scotus_reports_cases,
 --         scotus_slip_opinions, scotus_dockets, scotus_docket_entries, member_stock_transactions,
---         member_roll_call_votes,
+--         member_roll_call_votes, appellate_opinions,
 --         fd_filings, fd_assets, fd_income, fd_transactions, fd_liabilities, fd_gifts, fd_travel,
 --         fd_positions, fd_agreements, fd_compensation (Senate eFD financial disclosures)
 -- All tables are Iceberg; reads via iceberg_scan.
@@ -5139,6 +5139,111 @@ FROM (SELECT COUNT(*) AS n FROM (
         WHERE vote_cast NOT IN ('Yea', 'Nay', 'Aye', 'No', 'Present', 'Not Voting')
           AND COALESCE(legis_num, '') NOT IN ('QUORUM')
           AND COALESCE(vote_question, '') NOT ILIKE '%Election of the Speaker%'));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: appellate_opinions
+-- ─────────────────────────────────────────────────────────────
+-- Partitioned by year and month of the document's issue date. A scoped run may hold one year
+-- (GovInfo lists about 14,000-17,000 appellate documents a year from 2010).
+
+-- T1_existence
+INSERT INTO dq_results
+SELECT 'law', 'appellate_opinions', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/appellate_opinions', allow_moved_paths := true));
+
+-- T2_row_count
+INSERT INTO dq_results
+SELECT 'law', 'appellate_opinions', 'T2_row_count',
+  CASE WHEN n >= 5000 THEN 'pass' ELSE 'fail' END,
+  n, 5000, 'Expected at least 5000 documents (part of one year)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/appellate_opinions', allow_moved_paths := true));
+
+-- T3: sample
+SELECT year, month, granule_id, decision_date, court_code, case_number, case_title, page_count,
+       LENGTH(opinion_text) AS text_len
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/appellate_opinions', allow_moved_paths := true) LIMIT 3;
+
+-- T4_all_null_cols (year and month are constant in a one-month run)
+INSERT INTO dq_results
+SELECT 'law', 'appellate_opinions', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/appellate_opinions', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+      AND column_name NOT IN ('type', 'year', 'month')
+  )
+);
+
+-- T5_all_same_value (year and month are constant in a one-month run)
+INSERT INTO dq_results
+SELECT 'law', 'appellate_opinions', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/appellate_opinions', allow_moved_paths := true))
+    WHERE approx_unique <= 1
+      AND column_name NOT IN ('type', 'year', 'month')
+  )
+);
+
+-- T6_pk_nulls
+INSERT INTO dq_results
+SELECT 'law', 'appellate_opinions', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL granule_id, package_id, decision_date, court_code, case_number, case_title, pdf_url or page_count rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/appellate_opinions', allow_moved_paths := true)
+      WHERE granule_id IS NULL OR package_id IS NULL OR decision_date IS NULL OR court_code IS NULL
+         OR case_number IS NULL OR case_title IS NULL OR pdf_url IS NULL OR page_count IS NULL);
+
+-- T6_pk_unique
+INSERT INTO dq_results
+SELECT 'law', 'appellate_opinions', 'T6_pk_unique',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate granule_id keys'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT granule_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/appellate_opinions', allow_moved_paths := true)
+        GROUP BY 1 HAVING COUNT(*) > 1));
+
+-- T7_partition_matches_date
+INSERT INTO dq_results
+SELECT 'law', 'appellate_opinions', 'T7_partition_matches_date',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows whose year/month partition differs from decision_date'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/appellate_opinions', allow_moved_paths := true)
+      WHERE substr(decision_date, 1, 7) <> printf('%04d-%02d', CAST(year AS INTEGER), CAST(month AS INTEGER)));
+
+-- T7_court_codes
+INSERT INTO dq_results
+SELECT 'law', 'appellate_opinions', 'T7_court_codes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows with a court_code that is not a court of appeals'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/appellate_opinions', allow_moved_paths := true)
+      WHERE court_code NOT IN ('ca1', 'ca2', 'ca3', 'ca4', 'ca5', 'ca6', 'ca7', 'ca8', 'ca9', 'ca10', 'ca11', 'ca13', 'caDC'));
+
+-- T7_circuits_present
+INSERT INTO dq_results
+SELECT 'law', 'appellate_opinions', 'T7_circuits_present',
+  CASE WHEN n >= 11 THEN 'pass' ELSE 'warn' END,
+  n, 11, 'Distinct courts present'
+FROM (SELECT COUNT(DISTINCT court_code) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/appellate_opinions', allow_moved_paths := true));
+
+-- T7_text_present
+INSERT INTO dq_results
+SELECT 'law', 'appellate_opinions', 'T7_text_present',
+  CASE WHEN n >= 0.97 THEN 'pass' ELSE 'warn' END,
+  n, 0.97, 'Share of documents with more than 200 characters of text'
+FROM (SELECT COUNT(*) FILTER (WHERE LENGTH(opinion_text) > 200) * 1.0 / COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/appellate_opinions', allow_moved_paths := true));
 
 -- ─────────────────────────────────────────────────────────────
 -- Final results
