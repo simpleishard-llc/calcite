@@ -173,6 +173,7 @@ public final class VariableResolver {
         // Use explicit default when provided (even if empty); keep placeholder when no default
         resolved = defaultValue != null ? defaultValue : "${" + varExpr + "}";
       }
+      SecretRedaction.registerVariable(envName, resolved);
 
       matcher.appendReplacement(result, Matcher.quoteReplacement(resolved));
     }
@@ -243,6 +244,7 @@ public final class VariableResolver {
     if (resolved == null || resolved.isEmpty()) {
       resolved = defaultValue;
     }
+    SecretRedaction.registerVariable(envName, resolved);
 
     return resolved;
   }

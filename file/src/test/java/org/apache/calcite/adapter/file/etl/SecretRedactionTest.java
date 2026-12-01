@@ -81,4 +81,42 @@ public class SecretRedactionTest {
   @Test void redactsKeyAtEndOfString() {
     assertFalse(SecretRedaction.redact("https://h/x?a=1&key=tail").contains("tail"));
   }
+
+  /** A key carried as a URL path segment is known only by the variable it was resolved from. */
+  @Test void redactsCredentialResolvedIntoUrlPath() {
+    System.setProperty("REDACTION_PATH_API_KEY", "pathkey-0123456789");
+    try {
+      String url = VariableResolver.resolveEnvVars(
+          "https://h/v2/files/exports/${REDACTION_PATH_API_KEY:}/recent.csv");
+      assertTrue(url.contains("pathkey-0123456789"), "the request itself keeps the key");
+      assertEquals("Fetched from https://h/v2/files/exports/<redacted>/recent.csv",
+          SecretRedaction.redact("Fetched from " + url));
+    } finally {
+      System.clearProperty("REDACTION_PATH_API_KEY");
+    }
+  }
+
+  @Test void redactsCredentialResolvedThroughEnvPlaceholder() {
+    System.setProperty("REDACTION_BODY_TOKEN", "bodytoken-0123456789");
+    try {
+      VariableResolver.substitute("{env:REDACTION_BODY_TOKEN}", null);
+      assertEquals("body {\"UserID\":\"<redacted>\"}",
+          SecretRedaction.redact("body {\"UserID\":\"bodytoken-0123456789\"}"));
+    } finally {
+      System.clearProperty("REDACTION_BODY_TOKEN");
+    }
+  }
+
+  @Test void keepsValuesOfOrdinaryVariablesAndShortValues() {
+    System.setProperty("REDACTION_TEST_DIRECTORY", "s3://ordinary-bucket");
+    System.setProperty("REDACTION_QUARTER_TOKEN", "2026Q4");
+    try {
+      VariableResolver.resolveEnvVars("${REDACTION_TEST_DIRECTORY}/${REDACTION_QUARTER_TOKEN}");
+      String text = "writing s3://ordinary-bucket for 2026Q4";
+      assertEquals(text, SecretRedaction.redact(text));
+    } finally {
+      System.clearProperty("REDACTION_TEST_DIRECTORY");
+      System.clearProperty("REDACTION_QUARTER_TOKEN");
+    }
+  }
 }
