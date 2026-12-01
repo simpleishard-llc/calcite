@@ -162,13 +162,16 @@ SELECT 'fedregister', 'fr_document_text', 'T7_body_length',
 FROM (SELECT MEDIAN(length(body_text)) AS med
       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_document_text', allow_moved_paths := true) WHERE body_text IS NOT NULL);
 
--- T7: no leftover markup or section labels in extracted text
+-- T7: no leftover markup or section labels in extracted text. The text is parsed XML character
+-- data, where angle brackets are legitimate content (<SADT, <insert name>), so markup is
+-- recognised by the closing tags of GPO's text-structure elements.
 INSERT INTO dq_results
 SELECT 'fedregister', 'fr_document_text', 'T7_no_markup',
   CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
-  bad, 0, 'Rows whose summary/body_text contain XML tags or start with a section label'
+  bad, 0, 'Rows whose summary/body_text contain GPO XML tags or start with a section label'
 FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_document_text', allow_moved_paths := true)
-      WHERE regexp_matches(coalesce(body_text, ''), '<[A-Z]+[ >/]')
+      WHERE regexp_matches(coalesce(body_text, ''), '</(P|E|HD|SU|FP|FTREF|PRTPAGE)>')
+         OR regexp_matches(coalesce(summary, ''), '</(P|E|HD|SU|FP|FTREF|PRTPAGE)>')
          OR regexp_matches(coalesce(summary, ''), '^(?i)SUMMARY:')
          OR regexp_matches(coalesce(body_text, ''), '^(?i)SUPPLEMENTARY INFORMATION:'));
 
