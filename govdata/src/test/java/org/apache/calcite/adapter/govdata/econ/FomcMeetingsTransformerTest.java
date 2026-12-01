@@ -82,6 +82,19 @@ public class FomcMeetingsTransformerTest {
         () -> FomcMeetingsTransformer.parseHistoricalPage(page(html, HISTORICAL_URL), 2020));
   }
 
+  @Test public void testStatementDates() {
+    String misdated = panel("June 27-28 Meeting - 2007",
+        "<p><a href=\"/newsevents/press/monetary/20070618a.htm\">Statement</a></p>");
+    assertEquals("2007-06-28",
+        FomcMeetingsTransformer.parseHistoricalPage(page(misdated, HISTORICAL_URL), 2007)
+            .get(0).get("statement_date"));
+
+    String early = panel("June 27-28 Meeting - 2007",
+        "<p><a href=\"/newsevents/press/monetary/20070601a.htm\">Statement</a></p>");
+    assertThrows(IllegalStateException.class,
+        () -> FomcMeetingsTransformer.parseHistoricalPage(page(early, HISTORICAL_URL), 2007));
+  }
+
   private static String meetingRow(String month, String date, String body) {
     return "<div class=\"row fomc-meeting\"><div class=\"fomc-meeting__month\"><strong>" + month
         + "</strong></div><div class=\"fomc-meeting__date\">" + date + "</div>" + body + "</div>";
