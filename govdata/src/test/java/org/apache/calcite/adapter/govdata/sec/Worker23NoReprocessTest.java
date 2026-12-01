@@ -16,6 +16,7 @@
  */
 package org.apache.calcite.adapter.govdata.sec;
 
+import org.apache.calcite.adapter.file.etl.DocumentSource;
 import org.apache.calcite.adapter.file.partition.PipelineTracker;
 import org.apache.calcite.adapter.file.storage.StorageProvider;
 
@@ -95,10 +96,15 @@ public class Worker23NoReprocessTest {
   void setUp() {
     capturingDelegate = new CapturingStorageProvider();
     stagingProvider = new LocalStagingStorageProvider(capturingDelegate, stagingDir);
+    // An 8-K lacking an optional output asks EDGAR which items it reports: here, none.
+    DocumentSource.registerLocalContentResolver("https://data.sec.gov/submissions/",
+        url -> "{\"filings\":{\"recent\":{\"accessionNumber\":[\"0001234567-26-000001\"],"
+            + "\"items\":[\"\"]}}}");
   }
 
   @AfterEach
   void tearDown() throws IOException {
+    DocumentSource.clearLocalContentResolvers();
     stagingProvider.flushAll();
   }
 
