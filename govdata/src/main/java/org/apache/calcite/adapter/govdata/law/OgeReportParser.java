@@ -95,6 +95,7 @@ final class OgeReportParser {
   private static final Pattern UNPARSED_TRANSACTION =
       Pattern.compile("(?=.*/\\s?20\\d\\d)(?=.*[$S]\\s?\\d).*");
 
+  private static final Pattern HAS_CONTENT = Pattern.compile("[\\p{L}\\p{N}]");
   private static final String ENDNOTE_MARK = "See Endnote";
 
   private final boolean efiled;
@@ -335,8 +336,8 @@ final class OgeReportParser {
       endnote = true;
       description = description.replace(ENDNOTE_MARK, " ").replaceAll("\\s+", " ").trim();
     }
-    if (description == null || description.isEmpty()) {
-      // A numbered line with nothing in it is a blank row of the paper form.
+    if (description == null || !HAS_CONTENT.matcher(description).find()) {
+      // A numbered line with nothing but a dash or a speck in it is a blank row of the form.
       return null;
     }
     String number = pending.number.endsWith(".")
