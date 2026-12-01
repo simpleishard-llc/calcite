@@ -53,7 +53,14 @@ class PlainTextFilingTest {
     org.apache.calcite.adapter.file.etl.ModelOperand.capture("sec", operand);
   }
 
+  @BeforeAll static void serveSubmissionsLocally() {
+    org.apache.calcite.adapter.file.etl.DocumentSource.registerLocalContentResolver(
+        "https://data.sec.gov/submissions/",
+        url -> "{\"name\":\"Example Shell Co\",\"filings\":{\"recent\":{}}}");
+  }
+
   @AfterAll static void clearSecOperand() {
+    org.apache.calcite.adapter.file.etl.DocumentSource.clearLocalContentResolvers();
     org.apache.calcite.adapter.file.etl.ModelOperand.capture("sec",
         new java.util.HashMap<String, Object>());
   }
