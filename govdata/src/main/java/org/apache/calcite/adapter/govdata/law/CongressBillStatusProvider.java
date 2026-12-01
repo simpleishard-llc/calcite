@@ -353,9 +353,22 @@ public class CongressBillStatusProvider implements StorageAwareDataProvider {
       }
       headers.put(e.getKey(), value);
     }
-    LOGGER.info("bills: reading the Congress.gov API (congress={}, type={})", congress, billType);
+    // dq_record_limit is this provider's own knob, not an API parameter: in a DQ run it caps the
+    // bills read per (Congress, type), so a DQ crawl does not read a whole Congress.
+    int recordLimit = 0;
+    String limit = parameters.get("dq_record_limit");
+    if (limit != null && CongressAmendmentTextProvider.isDqSampleMode()) {
+      try {
+        recordLimit = Integer.parseInt(limit.trim());
+      } catch (NumberFormatException e) {
+        throw new GovDataException("bills dq_record_limit must be an integer but is '"
+            + limit + "'", e);
+      }
+    }
+    LOGGER.info("bills: reading the Congress.gov API (congress={}, type={}, limit={})", congress,
+        billType, recordLimit);
     return CongressApiBills.fetch(parameters.get("apiUrl"), congress, billType, headers,
-        source.getRateLimit(), sp, cacheBaseDir);
+        source.getRateLimit(), sp, cacheBaseDir, recordLimit);
   }
 
   private static String required(Map<String, String> variables, String name) {
