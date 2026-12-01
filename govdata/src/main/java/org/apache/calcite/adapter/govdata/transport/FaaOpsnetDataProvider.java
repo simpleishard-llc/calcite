@@ -44,6 +44,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.zip.GZIPInputStream;
 
 /**
  * DataProvider for the FAA Operations Network (OPSNET) tables
@@ -220,6 +221,8 @@ public class FaaOpsnetDataProvider implements CachingDataProvider {
     conn.setConnectTimeout(30000);
     conn.setReadTimeout(300000);
     conn.setRequestProperty("User-Agent", USER_AGENT);
+    // A month is several megabytes of HTML and the server sends it slowly; compressed it is small.
+    conn.setRequestProperty("Accept-Encoding", "gzip");
     conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
     NetworkOutageWait.connect(conn);
     try (OutputStream out = conn.getOutputStream()) {
@@ -229,7 +232,9 @@ public class FaaOpsnetDataProvider implements CachingDataProvider {
     if (status != 200) {
       throw new IOException(table + ": HTTP " + status + " on POST " + url + " for " + month);
     }
-    byte[] body = readFully(CompleteBody.of(conn));
+    InputStream response = CompleteBody.of(conn);
+    byte[] body = readFully("gzip".equalsIgnoreCase(conn.getContentEncoding())
+        ? new GZIPInputStream(response) : response);
     // Validate before the bytes can reach the cache: an error page must not be kept.
     parse(new String(body, StandardCharsets.ISO_8859_1), table, month);
     return body;
