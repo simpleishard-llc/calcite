@@ -22,10 +22,19 @@ import java.util.Map;
  * as the system properties {@code GOVDATA_START_CONGRESS} / {@code GOVDATA_END_CONGRESS}, which the
  * schema YAML resolves as {@code ${GOVDATA_START_CONGRESS:117}}.
  *
+ * <p>A source that starts at a later Congress than the requested one gets its own start property,
+ * the requested Congress raised to the source's first: {@code GOVDATA_START_BILLS_CONGRESS} (the
+ * Congress.gov bill records begin with the 93rd Congress) and
+ * {@code GOVDATA_START_BILLSTATUS_CONGRESS} (the GovInfo Bill Status bulk data begins with the
+ * 108th). A range that ends before the source's first Congress is therefore empty.
+ *
  * <p>Must run from {@code GovDataSubSchemaFactory.deriveEarlyProperties}, before the schema YAML
  * is parsed: a property set after the YAML's placeholders are resolved cannot affect the build.
  */
 public final class CongressRange {
+
+  private static final int FIRST_BILLS_CONGRESS = 93;
+  private static final int FIRST_BILLSTATUS_CONGRESS = 108;
 
   private CongressRange() {
   }
@@ -39,7 +48,12 @@ public final class CongressRange {
     Object endYearObj = operand.get("endYear");
     if (startYearObj != null) {
       int startYear = Integer.parseInt(String.valueOf(startYearObj));
-      System.setProperty("GOVDATA_START_CONGRESS", String.valueOf(congressOf(startYear)));
+      int start = congressOf(startYear);
+      System.setProperty("GOVDATA_START_CONGRESS", String.valueOf(start));
+      System.setProperty("GOVDATA_START_BILLS_CONGRESS",
+          String.valueOf(Math.max(start, FIRST_BILLS_CONGRESS)));
+      System.setProperty("GOVDATA_START_BILLSTATUS_CONGRESS",
+          String.valueOf(Math.max(start, FIRST_BILLSTATUS_CONGRESS)));
     }
     if (endYearObj != null) {
       int endYear = Integer.parseInt(String.valueOf(endYearObj));

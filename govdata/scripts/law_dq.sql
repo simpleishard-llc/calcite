@@ -281,6 +281,18 @@ SELECT 'law', 'bills', 'T7_law_fields_paired',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/bills', allow_moved_paths := true)
       WHERE (law_type IS NULL) <> (law_number IS NULL));
 
+-- T7: pre-108th rows (Congress.gov API) carry a sponsor, an introduced date and at least one action.
+-- A floor on the share, not zero tolerance: the source itself lacks a few of these.
+INSERT INTO dq_results
+SELECT 'law', 'bills', 'T7_api_congress_rows_complete',
+  CASE WHEN total = 0 OR bad <= total * 0.01 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Pre-108th bills without sponsor, introduced_date or actions (of ' || total || ')'
+FROM (SELECT COUNT(*) AS total,
+        COUNT(*) FILTER (WHERE sponsor_bioguide_id IS NULL OR introduced_date IS NULL
+                         OR action_count = 0) AS bad
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/bills', allow_moved_paths := true)
+      WHERE congress < 108);
+
 -- T7: bills.action_count equals the bill_actions rows for the same bill
 INSERT INTO dq_results
 SELECT 'law', 'bills', 'T7_action_count_matches_bill_actions',
@@ -292,7 +304,8 @@ FROM (
   LEFT JOIN (SELECT congress, bill_type, bill_number, COUNT(*) AS c
              FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/bill_actions', allow_moved_paths := true) GROUP BY congress, bill_type, bill_number) a
     ON a.congress = b.congress AND a.bill_type = b.bill_type AND a.bill_number = b.bill_number
-  WHERE b.action_count <> COALESCE(a.c, 0)
+  -- bill_actions starts at the 108th Congress; earlier counts are the API's own.
+  WHERE b.congress >= 108 AND b.action_count <> COALESCE(a.c, 0)
 );
 
 -- T7: bills.cosponsor_count equals the bill_cosponsors rows for the same bill
@@ -306,7 +319,8 @@ FROM (
   LEFT JOIN (SELECT congress, bill_type, bill_number, COUNT(*) AS c
              FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/bill_cosponsors', allow_moved_paths := true) GROUP BY congress, bill_type, bill_number) a
     ON a.congress = b.congress AND a.bill_type = b.bill_type AND a.bill_number = b.bill_number
-  WHERE b.cosponsor_count <> COALESCE(a.c, 0)
+  -- bill_cosponsors starts at the 108th Congress; earlier counts are the API's own.
+  WHERE b.congress >= 108 AND b.cosponsor_count <> COALESCE(a.c, 0)
 );
 
 -- ─────────────────────────────────────────────────────────────

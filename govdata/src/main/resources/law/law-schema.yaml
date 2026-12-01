@@ -23,8 +23,9 @@
 #       bill_amendments, bill_amendment_actions, bill_amendment_cosponsors,
 #       bill_action_committees, bill_recorded_votes, bill_titles, bill_summaries,
 #       bill_cbo_cost_estimates, bill_committee_reports, bill_notes. No API key needed.
-#   - Congress.gov API (api.congress.gov/v3) — Library of Congress. bill_amendment_text_versions
-#     (Congressional Record URLs of each amendment's text). Keyed with API_DATA_GOV.
+#   - Congress.gov API (api.congress.gov/v3) — Library of Congress. The bills rows of the 93rd to
+#     107th Congresses, and bill_amendment_text_versions (Congressional Record URLs of each
+#     amendment's text). Keyed with API_DATA_GOV.
 #
 # Data Source (lobbying):
 #   - LDA.gov REST API (lda.gov/api/v1) — U.S. Senate Office of Public Records. Registrations
@@ -162,13 +163,24 @@ dimension_values:
 
   # The bill tables fan out by Congress. The only demarc a caller sets is
   # GOVDATA_START_YEAR/GOVDATA_END_YEAR; LawSchemaFactory.deriveEarlyProperties (via
-  # CongressRange) turns that operand into GOVDATA_START_CONGRESS/GOVDATA_END_CONGRESS before this
-  # YAML is parsed. Each is set independently, so a run that gives only an end year still starts at
-  # the 111th Congress (2009-2010, the repo's 2010 floor); the 111-119 literals below are used
-  # only when no year reaches the schema at all (e.g. a read-only connection).
+  # CongressRange) turns that operand into the GOVDATA_*_CONGRESS properties before this
+  # YAML is parsed. Each end is set independently, so a run that gives only an end year still starts
+  # at the 111th Congress (2009-2010, the repo's 2010 floor); the 111-119 literals below are used
+  # only when no year reaches the schema at all (e.g. a read-only connection). The two start
+  # properties are the requested Congress raised to each source's first, so a range reaching
+  # further back than a source reads what that source has.
+  #
+  # bills: Congress.gov bill records begin with the 93rd Congress (1973-1974); Congresses before
+  # the 108th are read from the Congress.gov API.
+  bills_congress_range: &bills_congress_range
+    type: range
+    start: "${GOVDATA_START_BILLS_CONGRESS:111}"
+    end: "${GOVDATA_END_CONGRESS:119}"
+
+  # The bill child tables: the GovInfo Bill Status bulk data begins with the 108th (2003-2004).
   congress_range: &congress_range
     type: range
-    start: "${GOVDATA_START_CONGRESS:111}"
+    start: "${GOVDATA_START_BILLSTATUS_CONGRESS:111}"
     end: "${GOVDATA_END_CONGRESS:119}"
 
   # GovInfo publishes one BILLSTATUS zip per (Congress, bill type); these are the eight
@@ -565,8 +577,9 @@ partitionedTables:
     pattern: "type=bills/congress=*/bill_type=*/*.parquet"
     partitions: *bill_partitions
     comment: >
-      Every bill and resolution introduced in the U.S. Congress, one row per bill, from the
-      GovInfo Bill Status bulk data (the same data the Congress.gov API serves). Partitioned
+      Every bill and resolution introduced in the U.S. Congress since the 93rd (1973), one row per
+      bill, from the GovInfo Bill Status bulk data (108th Congress, 2003, onward) and the
+      Congress.gov API that serves the same records (93rd to 107th). Partitioned
       by `congress` (e.g. 119 = 2025-2026) and `bill_type`: hr (House bill), s (Senate bill),
       hjres / sjres (joint resolutions), hconres / sconres (concurrent resolutions), hres /
       sres (simple resolutions). `bill_number` is unique only within (congress, bill_type).
@@ -581,13 +594,16 @@ partitionedTables:
       bill_recorded_votes, bill_titles, bill_summaries, bill_cbo_cost_estimates,
       bill_committee_reports, bill_notes, ...). The current
       Congress changes daily at the source and is re-pulled daily; completed Congresses are
-      static. The source publishes the 108th Congress onward; the default GOVDATA_START_YEAR
-      (2010) starts at the 111th.
+      static. For the 93rd to 107th Congresses only this table is available: the other bill_*
+      tables start at the 108th, so `action_count` and `cosponsor_count` there are the
+      API's own counts with no child rows behind them, and `constitutional_authority_statement`
+      is NULL (the source has none that early). The default GOVDATA_START_YEAR (2010) starts at
+      the 111th.
 
     dimensions:
       type:
         - bills
-      congress: *congress_range
+      congress: *bills_congress_range
       bill_type: *bill_types
       refresh_date: *bill_refresh_date
 
@@ -704,8 +720,20 @@ partitionedTables:
       type: http
       url: "https://www.govinfo.gov/bulkdata/BILLSTATUS/{congress}/{bill_type}/BILLSTATUS-{congress}-{bill_type}.zip"
       method: GET
+      # headers, parameters.apiUrl and rateLimit serve the Congress.gov API, read for
+      # Congresses before the 108th; the zip download at `url` uses none of them.
+      headers:
+        X-Api-Key: "${API_DATA_GOV}"
+      parameters:
+        apiUrl: "https://api.congress.gov/v3/bill"
       response:
         format: json
+      # One request per bill. The key's observed limit is 20,000 requests an hour
+      # (x-ratelimit-limit) and is shared with other tables; three a second is 10,800.
+      rateLimit:
+        requestsPerSecond: 3
+        retryOn: [429, 500, 503]
+        maxRetries: 6
 
     hooks:
       dataProvider: "org.apache.calcite.adapter.govdata.law.CongressBillStatusProvider"

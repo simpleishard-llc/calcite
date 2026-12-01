@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.govdata.law;
 
 import org.apache.calcite.adapter.file.etl.EtlPipelineConfig;
+import org.apache.calcite.adapter.file.etl.HttpSourceConfig;
 import org.apache.calcite.adapter.file.etl.StorageAwareDataProvider;
 import org.apache.calcite.adapter.file.etl.VariableResolver;
 import org.apache.calcite.adapter.file.storage.StorageProvider;
@@ -53,7 +54,9 @@ import javax.xml.stream.XMLStreamReader;
  * {@code bill_amendments}, {@code bill_amendment_actions}, {@code bill_amendment_cosponsors},
  * {@code bill_action_committees}, {@code bill_recorded_votes}, {@code bill_titles},
  * {@code bill_summaries}, {@code bill_cbo_cost_estimates}, {@code bill_committee_reports},
- * {@code bill_notes}), sourced from the GovInfo Bill Status bulk repository.
+ * {@code bill_notes}), sourced from the GovInfo Bill Status bulk repository. The repository starts
+ * at the 108th Congress; the {@code bills} rows of earlier Congresses come from the Congress.gov
+ * API ({@link CongressApiBills}).
  *
  * <p>Where the source spells the same field two ways (e.g. {@code number} vs the legacy
  * {@code billNumber}, {@code text} vs {@code cdata/text}) both spellings are mapped to the one
@@ -93,6 +96,9 @@ public class CongressBillStatusProvider implements StorageAwareDataProvider {
   static final String TABLE_CBO_ESTIMATES = "bill_cbo_cost_estimates";
   static final String TABLE_COMMITTEE_REPORTS = "bill_committee_reports";
   static final String TABLE_NOTES = "bill_notes";
+
+  /** The first Congress the GovInfo Bill Status bulk repository publishes. */
+  static final int FIRST_BULK_CONGRESS = 108;
 
   private static final java.util.Set<String> TABLES = new java.util.HashSet<String>(
       java.util.Arrays.asList(TABLE_BILLS, TABLE_ACTIONS, TABLE_COSPONSORS, TABLE_COMMITTEES,
@@ -294,8 +300,15 @@ public class CongressBillStatusProvider implements StorageAwareDataProvider {
     String billType = required(variables, "bill_type");
     String refresh = required(variables, "refresh_date");
 
-    String url = VariableResolver.substitute(config.getSource().getUrl(), variables);
     StorageProvider sp = storageProvider();
+    if (Integer.parseInt(congress) < FIRST_BULK_CONGRESS) {
+      if (!TABLE_BILLS.equals(table)) {
+        throw new GovDataException("Table '" + table + "' has no source before Congress "
+            + FIRST_BULK_CONGRESS + " but was asked for Congress " + congress);
+      }
+      return fetchFromApi(config.getSource(), variables, congress, billType, sp);
+    }
+    String url = VariableResolver.substitute(config.getSource().getUrl(), variables);
     String cachePath = sp.resolvePath(cacheBaseDir, String.format(Locale.US,
         "bill_status/congress=%s/bill_type=%s/refresh=%s/BILLSTATUS.zip",
         congress, billType, refresh));
@@ -319,6 +332,30 @@ public class CongressBillStatusProvider implements StorageAwareDataProvider {
       Files.deleteIfExists(zipFile.toPath());
       throw e;
     }
+  }
+
+  private Iterator<Map<String, Object>> fetchFromApi(HttpSourceConfig source,
+      Map<String, String> variables, String congress, String billType, StorageProvider sp)
+      throws IOException {
+    Map<String, String> parameters = source.getParameters();
+    if (parameters == null || parameters.get("apiUrl") == null) {
+      throw new GovDataException("bills source declares no parameters.apiUrl, needed for "
+          + "Congress " + congress);
+    }
+    Map<String, String> headers = new LinkedHashMap<String, String>();
+    headers.put("Accept", "application/json");
+    for (Map.Entry<String, String> e : source.getHeaders().entrySet()) {
+      String value = VariableResolver.substitute(e.getValue(), variables);
+      // An unset ${VAR} is left in place by the resolver; the API would answer 403.
+      if (value.contains("${")) {
+        throw new GovDataException("bills header " + e.getKey() + " still contains an "
+            + "unresolved variable (" + value + "); set the environment variable it names");
+      }
+      headers.put(e.getKey(), value);
+    }
+    LOGGER.info("bills: reading the Congress.gov API (congress={}, type={})", congress, billType);
+    return CongressApiBills.fetch(parameters.get("apiUrl"), congress, billType, headers,
+        source.getRateLimit(), sp, cacheBaseDir);
   }
 
   private static String required(Map<String, String> variables, String name) {
@@ -679,7 +716,7 @@ public class CongressBillStatusProvider implements StorageAwareDataProvider {
     return row;
   }
 
-  private static Boolean parseYesNo(String text) {
+  static Boolean parseYesNo(String text) {
     if (text == null) {
       return null;
     }
@@ -689,7 +726,7 @@ public class CongressBillStatusProvider implements StorageAwareDataProvider {
     if ("N".equals(text)) {
       return Boolean.FALSE;
     }
-    throw new GovDataException("Unexpected Y/N value in BILLSTATUS: '" + text + "'");
+    throw new GovDataException("Unexpected Y/N bill value: '" + text + "'");
   }
 
   private static void addActivities(List<Map<String, Object>> out, BillRecord rec,
