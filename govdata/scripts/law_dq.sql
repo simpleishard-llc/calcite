@@ -5247,13 +5247,15 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/clem
       WHERE NOT ((recipient_name IS NOT NULL AND recipient_count = 1 AND group_description IS NULL)
               OR (recipient_name IS NULL AND recipient_count > 1 AND group_description IS NOT NULL)));
 
--- T7: warrant links point at justice.gov
+-- T7: warrant links point at justice.gov, or at whitehouse.gov where the Office's row links the White House
+-- proclamation instead of a warrant PDF (e.g. 2026-06-04 Stephen E. Buyer)
 INSERT INTO dq_results
 SELECT 'law', 'clemency_grants', 'T7_warrant_url_is_justice_gov',
   CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END, n, 0,
-  'Rows with a warrant_url that is not on www.justice.gov'
+  'Rows with a warrant_url that is on neither www.justice.gov nor www.whitehouse.gov'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/clemency_grants', allow_moved_paths := true)
-      WHERE warrant_url IS NOT NULL AND warrant_url NOT LIKE 'https://www.justice.gov/%');
+      WHERE warrant_url IS NOT NULL AND warrant_url NOT LIKE 'https://www.justice.gov/%'
+        AND warrant_url NOT LIKE 'https://www.whitehouse.gov/%');
 
 -- ─────────────────────────────────────────────────────────────
 -- Final results
