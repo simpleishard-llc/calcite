@@ -32,6 +32,7 @@ import java.time.LocalDateTime;
 import java.time.Month;
 import java.time.MonthDay;
 import java.time.Year;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -110,7 +111,7 @@ public class Doe417DisturbanceProvider implements CachingDataProvider {
     try {
       String type = conn.getContentType();
       if (type == null || type.startsWith("text/html")) {
-        if (year >= Year.now().getValue() - 1) {
+        if (year >= Year.now(ZoneOffset.UTC).getValue() - 1) {
           throw new SkippedBatchException("OE-417: the " + year + " summary is not published yet");
         }
         throw new IOException("OE-417: " + url + " returned " + type + ", not a spreadsheet");
