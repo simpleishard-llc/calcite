@@ -3778,7 +3778,7 @@ public class HttpSource implements DataSource {
       }
       boolean removed = storageProvider.delete(path);
       if (removed) {
-        LOGGER.info("Freshness changed — dropped raw cache entry {}", path);
+        LOGGER.info("Dropped raw cache entry to revalidate from the source: {}", path);
       }
       return removed;
     // fallback-guard: a cache entry that cannot be removed is left alone; the fetch then reads it,
