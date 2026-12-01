@@ -8664,80 +8664,97 @@ partitionedTables:
       state: *va_states
       appt_type: *va_appt_types
 
-    columns: &va_wait_columns
-      - name: facility_id
+    columns:
+      - &va_wait_facility_id
+        name: facility_id
         type: string
         nullable: false
         expression: 'src."facilityID"'
         comment: VA station ID (PK component; joins to health.va_medical_facilities.station_number)
-      - name: visn
+      - &va_wait_visn
+        name: visn
         type: integer
         nullable: true
         expression: 'TRY_CAST(src."VISN" AS INTEGER)'
         comment: Veterans Integrated Service Network number
-      - name: facility_name
+      - &va_wait_facility_name
+        name: facility_name
         type: string
         nullable: true
         expression: 'src."name"'
-      - name: facility_type
+      - &va_wait_facility_type
+        name: facility_type
         type: string
         nullable: true
         expression: 'src."type"'
         comment: e.g. 'Clinic', 'Health Care System'
-      - name: address
+      - &va_wait_address
+        name: address
         type: string
         nullable: true
         expression: 'src."address"'
-      - name: city
+      - &va_wait_city
+        name: city
         type: string
         nullable: true
         expression: 'src."city"'
-      - name: state
+      - &va_wait_state
+        name: state
         type: string
         nullable: true
         expression: 'src."state"'
-      - name: zip
+      - &va_wait_zip
+        name: zip
         type: string
         nullable: true
         expression: 'src."zip"'
-      - name: phone
+      - &va_wait_phone
+        name: phone
         type: string
         nullable: true
         expression: 'src."phone"'
-      - name: latitude
+      - &va_wait_latitude
+        name: latitude
         type: double
         nullable: true
         expression: 'TRY_CAST(src."latitude" AS DOUBLE)'
-      - name: longitude
+      - &va_wait_longitude
+        name: longitude
         type: double
         nullable: true
         expression: 'TRY_CAST(src."longitude" AS DOUBLE)'
-      - name: appt_type_name
+      - &va_wait_appt_type_name
+        name: appt_type_name
         type: string
         nullable: true
         expression: 'src."ApptTypeName"'
         comment: Specialty/appointment category name, as published by the source (PK component)
-      - name: established_patient_wait_days
+      - &va_wait_established_patient_wait_days
+        name: established_patient_wait_days
         type: integer
         nullable: true
         expression: 'TRY_CAST(src."estWaitTime" AS INTEGER)'
         comment: Days to third-next-available appointment for an established patient; null for the source's 'N/A' sentinel
-      - name: new_patient_wait_days
+      - &va_wait_new_patient_wait_days
+        name: new_patient_wait_days
         type: integer
         nullable: true
         expression: 'TRY_CAST(src."newWaitTime" AS INTEGER)'
         comment: Days to third-next-available appointment for a new patient; null for the source's 'N/A' sentinel
-      - name: avg_wait_time_days
+      - &va_wait_avg_wait_time_days
+        name: avg_wait_time_days
         type: integer
         nullable: true
         expression: 'TRY_CAST(src."avgWaitTime" AS INTEGER)'
         comment: Carried for schema completeness; observed N/A (null) for every row live 14 Sep 2026 — see table comment
-      - name: same_day_access
+      - &va_wait_same_day_access
+        name: same_day_access
         type: string
         nullable: true
         expression: 'src."sameDayAccess"'
         comment: "'True'/'False' — facility offers same-day access for this specialty"
-      - name: slice_end_date
+      - &va_wait_slice_end_date
+        name: slice_end_date
         type: string
         nullable: true
         expression: 'src."sliceEndDate"'
@@ -8745,56 +8762,69 @@ partitionedTables:
           As-of date/time of this metric slice (MM/DD/YYYY HH:MM:SS). The sentinel
           '01/01/0001 00:00:00' means this facility/specialty has no current wait-time
           slice (both wait-day columns are null in that case, not fabricated as zero).
-      - name: has_emergency_dept
+      - &va_wait_has_emergency_dept
+        name: has_emergency_dept
         type: string
         nullable: true
         expression: 'src."ED"'
-      - name: has_urgent_care
+      - &va_wait_has_urgent_care
+        name: has_urgent_care
         type: string
         nullable: true
         expression: 'src."UC"'
-      - name: same_day_primary_care
+      - &va_wait_same_day_primary_care
+        name: same_day_primary_care
         type: string
         nullable: true
         expression: 'src."SameDayPC"'
-      - name: same_day_mental_health
+      - &va_wait_same_day_mental_health
+        name: same_day_mental_health
         type: string
         nullable: true
         expression: 'src."SameDayMH"'
-      - name: walk_in_primary_care
+      - &va_wait_walk_in_primary_care
+        name: walk_in_primary_care
         type: string
         nullable: true
         expression: 'src."WalkInPC"'
-      - name: walk_in_mental_health
+      - &va_wait_walk_in_mental_health
+        name: walk_in_mental_health
         type: string
         nullable: true
         expression: 'src."WalkInMH"'
-      - name: telehealth_primary_care
+      - &va_wait_telehealth_primary_care
+        name: telehealth_primary_care
         type: string
         nullable: true
         expression: 'src."TelehealthPC"'
-      - name: telehealth_mental_health
+      - &va_wait_telehealth_mental_health
+        name: telehealth_mental_health
         type: string
         nullable: true
         expression: 'src."TelehealthMH"'
-      - name: non_va_wait_days
+      - &va_wait_non_va_wait_days
+        name: non_va_wait_days
         type: integer
         nullable: true
         expression: 'TRY_CAST(src."NonVAWaitTime" AS INTEGER)'
         comment: Community Care (non-VA referral) wait days, when published; null for the source's 'N/A' sentinel
-      - name: pct_accepting_medicaid
+      - &va_wait_pct_accepting_medicaid
+        name: pct_accepting_medicaid
         type: double
         nullable: true
         expression: 'TRY_CAST(src."PercentAcceptingMedicaid" AS DOUBLE)'
-      - name: pct_accepting_medicare
+      - &va_wait_pct_accepting_medicare
+        name: pct_accepting_medicare
         type: double
         nullable: true
         expression: 'TRY_CAST(src."PercentAcceptingMedicare" AS DOUBLE)'
-      - name: metro_area
+      - &va_wait_metro_area
+        name: metro_area
         type: string
         nullable: true
         expression: 'src."MetroArea"'
-      - name: data_source_system
+      - &va_wait_data_source_system
+        name: data_source_system
         type: string
         nullable: true
         expression: 'src."Datasource"'
@@ -8868,7 +8898,43 @@ partitionedTables:
       state: *va_states
       appt_type: *va_appt_types
 
-    columns: *va_wait_columns
+    columns:
+      - name: snapshot_date
+        type: string
+        nullable: false
+        expression: "'{snapshot_date}'"
+        comment: Date (yyyy-MM-dd) the values were read from the source; PK component with facility_id and appt_type_name
+      # Then the same columns as va_access_to_care_wait_times, one alias each.
+      - *va_wait_facility_id
+      - *va_wait_visn
+      - *va_wait_facility_name
+      - *va_wait_facility_type
+      - *va_wait_address
+      - *va_wait_city
+      - *va_wait_state
+      - *va_wait_zip
+      - *va_wait_phone
+      - *va_wait_latitude
+      - *va_wait_longitude
+      - *va_wait_appt_type_name
+      - *va_wait_established_patient_wait_days
+      - *va_wait_new_patient_wait_days
+      - *va_wait_avg_wait_time_days
+      - *va_wait_same_day_access
+      - *va_wait_slice_end_date
+      - *va_wait_has_emergency_dept
+      - *va_wait_has_urgent_care
+      - *va_wait_same_day_primary_care
+      - *va_wait_same_day_mental_health
+      - *va_wait_walk_in_primary_care
+      - *va_wait_walk_in_mental_health
+      - *va_wait_telehealth_primary_care
+      - *va_wait_telehealth_mental_health
+      - *va_wait_non_va_wait_days
+      - *va_wait_pct_accepting_medicaid
+      - *va_wait_pct_accepting_medicare
+      - *va_wait_metro_area
+      - *va_wait_data_source_system
 
     source:
       type: http
