@@ -189,6 +189,8 @@ public class DimensionIterator {
       combinations = expandStandard(dimensions);
     }
 
+    removeInvalidCombinations(combinations, dimensions);
+
     // For every YEAR_RANGE dimension inject effective_year = year - dataLag into each combination.
     injectEffectiveYear(combinations, dimensions);
 
@@ -255,6 +257,36 @@ public class DimensionIterator {
     }
 
     return combinations;
+  }
+
+  /**
+   * Removes the combinations a dimension's {@code validFor} rules out, so a pairing the source
+   * cannot answer is never requested.
+   *
+   * @throws IllegalStateException when a combination lacks the restricting dimension, or carries a
+   *     value of it that {@code validFor.values} does not list
+   */
+  private static void removeInvalidCombinations(List<Map<String, String>> combinations,
+      Map<String, DimensionConfig> dimensions) {
+    for (Map.Entry<String, DimensionConfig> entry : dimensions.entrySet()) {
+      String parent = entry.getValue().getValidForDimension();
+      if (parent == null) {
+        continue;
+      }
+      Map<String, List<String>> allowed = entry.getValue().getValidForValues();
+      Iterator<Map<String, String>> it = combinations.iterator();
+      while (it.hasNext()) {
+        Map<String, String> combo = it.next();
+        List<String> values = allowed.get(combo.get(parent));
+        if (values == null) {
+          throw new IllegalStateException("Dimension '" + entry.getKey()
+              + "': validFor.values has no entry for " + parent + "=" + combo.get(parent));
+        }
+        if (!values.contains(combo.get(entry.getKey()))) {
+          it.remove();
+        }
+      }
+    }
   }
 
   /**
@@ -365,7 +397,9 @@ public class DimensionIterator {
         prefixDimensions.put(entry.getKey(), entry.getValue());
       }
     }
-    List<Map<String, String>> prefixCombinations = expandStandard(prefixDimensions);
+    List<Map<String, String>> prefixCombinations =
+        new ArrayList<Map<String, String>>(expandStandard(prefixDimensions));
+    removeInvalidCombinations(prefixCombinations, prefixDimensions);
     LOGGER.info("Prefix expansion (non-CUSTOM): {} combinations", prefixCombinations.size());
 
     // The streaming/partition path (expandPartition) bypasses expand()'s companion injection, so
@@ -483,6 +517,14 @@ public class DimensionIterator {
 
       currentCombos = expanded;
     }
+
+    List<Map<String, String>> validCombos = new ArrayList<Map<String, String>>(currentCombos);
+    Map<String, DimensionConfig> customDimensions = new LinkedHashMap<String, DimensionConfig>();
+    for (int d = 0; d < customDimNames.size(); d++) {
+      customDimensions.put(customDimNames.get(d), customDimConfigs.get(d));
+    }
+    removeInvalidCombinations(validCombos, customDimensions);
+    currentCombos = validCombos;
 
     Map<String, String> partContext =
         Collections.singletonMap(plan.getContextKey(), contextValue);
@@ -832,6 +874,11 @@ public class DimensionIterator {
     int latestEffectiveYear =
         PipelineClock.today().withDayOfMonth(1).minusMonths(config.getLagRemainderMonths())
             .getYear() - lag;
+    Integer publicationLag = config.getPublicationLagMonths();
+    if (publicationLag != null) {
+      latestEffectiveYear = Math.min(latestEffectiveYear,
+          PipelineClock.today().withDayOfMonth(1).minusMonths(publicationLag).getYear());
+    }
     Integer releaseMonth = config.getReleaseMonth();
     if (releaseMonth != null && releaseMonth >= 1 && releaseMonth <= 12) {
       int currentMonth = PipelineClock.currentMonth();
