@@ -466,6 +466,8 @@ dimension_values:
     # Federal budget (fiscal-year series; Treasury/OMB via FRED)
     - "FYFSGDA188S"   # Federal surplus or deficit as percent of GDP, annual by fiscal year (negative = deficit), from 1929
     - "FYFSD"         # Federal surplus or deficit, annual by fiscal year, millions of dollars (negative = deficit), from 1901
+    - "FYFRGDA188S"   # Federal receipts as percent of GDP, annual by fiscal year, from 1929
+    - "FYONGDA188S"   # Federal outlays as percent of GDP, annual by fiscal year, from 1929
 
 # ============================================================================
 # BULK DOWNLOADS
@@ -8553,7 +8555,12 @@ partitionedTables:
           negative = deficit, from 1929 (OMB Historical Table 1.2 via FRED, the latest fiscal year
           appears only after OMB/BEA publish GDP for it); FYFSD = federal budget surplus or deficit
           in millions of dollars (the dollar deficit), annual by fiscal year, dated the fiscal-year
-          end (June 30 through 1976, September 30 after), negative = deficit, from 1901.
+          end (June 30 through 1976, September 30 after), negative = deficit, from 1901;
+          FYFRGDA188S = federal receipts (tax revenue) as a percent of GDP and FYONGDA188S = federal
+          outlays (spending) as a percent of GDP, both annual by federal fiscal year, one observation
+          per fiscal year dated Jan 1 of the fiscal year, from 1929 (OMB Historical Table 1.2 via FRED;
+          compare receipts to their historical average, or outlays minus receipts equals the deficit
+          share).
       - *date_column
       - name: value
         type: double
@@ -8673,6 +8680,8 @@ partitionedTables:
         - "USREC"        # NBER recession indicator (1=recession, 0=expansion)
         - "FYFSGDA188S"  # Federal surplus or deficit as percent of GDP, fiscal year
         - "FYFSD"        # Federal surplus or deficit, fiscal year, millions of dollars
+        - "FYFRGDA188S"  # Federal receipts as percent of GDP, fiscal year
+        - "FYONGDA188S"  # Federal outlays as percent of GDP, fiscal year
       rateLimit:  # API rate limiting
         minIntervalMs: 500  # Milliseconds between requests
         maxRetries: 5

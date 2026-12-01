@@ -1219,6 +1219,26 @@ FROM (
   WHERE series IN ('FYFSGDA188S', 'FYFSD', 'DFF')
 );
 
+-- FYFRGDA188S federal receipts and FYONGDA188S federal outlays as percent of GDP: annual fiscal-year series
+-- from 1929. Receipts run about 3-20 percent of GDP and outlays about 3-45 percent (peak FY1943 about 43),
+-- so both must stay within [0, 50]. Row floor scales with the loaded span (DFF years - 1).
+INSERT INTO dq_results
+SELECT
+  'econ', 'fred_indicators', 'expected_values',
+  CASE WHEN n_rec >= min_rows AND n_out >= min_rows AND bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n_rec AS VARCHAR) || ' receipts rows, ' || CAST(n_out AS VARCHAR) || ' outlays rows, ' || CAST(bad AS VARCHAR) || ' out of range',
+  '>=' || CAST(min_rows AS VARCHAR) || ' rows each (loaded years ' || CAST(loaded_years AS VARCHAR) || ' - 1, max 10), 0 out of range',
+  'FYFRGDA188S and FYONGDA188S in [0,50] present'
+FROM (
+  SELECT COUNT(*) FILTER (WHERE series = 'FYFRGDA188S') AS n_rec,
+         COUNT(*) FILTER (WHERE series = 'FYONGDA188S') AS n_out,
+         COUNT(*) FILTER (WHERE series IN ('FYFRGDA188S', 'FYONGDA188S') AND value NOT BETWEEN 0 AND 50) AS bad,
+         COUNT(DISTINCT year(date)) FILTER (WHERE series = 'DFF') AS loaded_years,
+         LEAST(10, GREATEST(1, COUNT(DISTINCT year(date)) FILTER (WHERE series = 'DFF') - 1)) AS min_rows
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fred_indicators', allow_moved_paths := true)
+  WHERE series IN ('FYFRGDA188S', 'FYONGDA188S', 'DFF')
+);
+
 -- employment_statistics: CPS rate/ratio series values in [0, 100]
 -- Headline unemployment rate and LFPR plus the by-educational-attainment breakouts
 -- (unemployment rate LNS140276xx, LFPR LNS113276xx, emp-pop ratio LNS123276xx).
