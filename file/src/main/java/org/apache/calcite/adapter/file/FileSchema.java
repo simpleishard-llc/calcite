@@ -4275,7 +4275,8 @@ public class FileSchema extends AbstractSchema implements CommentableSchema, Aut
   /**
    * Returns a deep copy of a config value with sensitive entries — auth headers,
    * API keys, tokens, secrets — masked, so the config can be safely logged. Recurses
-   * through nested Maps and Lists; non-sensitive scalars pass through unchanged.
+   * through nested Maps and Lists; strings under other keys (URLs among them) have any
+   * credential inside them masked, and other scalars pass through unchanged.
    * Without this, logging a table config would leak {@code source.headers} values such
    * as {@code Authorization: bearer <token>} or {@code apiKey} into log files.
    */
@@ -4298,6 +4299,9 @@ public class FileSchema extends AbstractSchema implements CommentableSchema, Aut
         out.add(redactSensitive(o));
       }
       return out;
+    }
+    if (value instanceof String) {
+      return org.apache.calcite.adapter.file.etl.SecretRedaction.redact((String) value);
     }
     return value;
   }

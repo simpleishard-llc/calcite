@@ -180,6 +180,8 @@ dependencies {
     compileOnly("org.immutables:value-annotations")
     compileOnly("com.google.code.findbugs:jsr305")
     testRuntimeOnly("org.apache.logging.log4j:log4j-slf4j2-impl:2.23.1")
+    // The %redact layout converter; the runtime that ships a log4j2.xml supplies log4j-core.
+    compileOnly("org.apache.logging.log4j:log4j-core:2.23.1")
     testImplementation("org.apache.logging.log4j:log4j-core:2.23.1")
 }
 
