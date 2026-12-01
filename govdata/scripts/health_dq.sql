@@ -4637,7 +4637,7 @@ INSERT INTO dq_results
 SELECT 'health', 'cdc_wonder_deaths_by_113_cause', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
   n, 0, 'NULL key or required values'
-FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_113_cause', allow_moved_paths := true) WHERE year IS NULL OR cause_113 IS NULL OR icd_codes IS NULL OR hierarchy_level IS NULL OR is_rankable IS NULL OR is_suppressed IS NULL OR population IS NULL);
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_113_cause', allow_moved_paths := true) WHERE year IS NULL OR cause_113 IS NULL OR (icd_codes IS NULL AND cause_113 <> 'All other diseases (Residual)') OR hierarchy_level IS NULL OR is_rankable IS NULL OR is_suppressed IS NULL OR population IS NULL);
 
 INSERT INTO dq_results
 SELECT 'health', 'cdc_wonder_deaths_by_113_cause', 'T8_pk_duplication',
@@ -4671,7 +4671,7 @@ FROM (SELECT SUM(deaths) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/healt
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: cdc_wonder_deaths_by_pregnancy_category
--- (categories O00-O08, underlying and any-mention counts)
+-- (categories O00-O07, underlying and any-mention counts)
 -- ─────────────────────────────────────────────────────────────
 
 INSERT INTO dq_results

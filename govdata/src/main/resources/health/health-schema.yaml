@@ -5798,8 +5798,8 @@ partitionedTables:
         comment: "113 Cause List title without its ICD-10 code range"
       - name: icd_codes
         type: string
-        nullable: false
-        comment: "ICD-10 codes the cause covers, as published, e.g. A00-A09"
+        nullable: true
+        comment: "ICD-10 codes the cause covers, as published, e.g. A00-A09. NULL only for 'All other diseases (Residual)'"
       - name: hierarchy_level
         type: integer
         nullable: false
@@ -5874,7 +5874,7 @@ partitionedTables:
     comment: >
       National U.S. deaths by year for each three-character ICD-10 category of pregnancy with
       abortive outcome (O00 ectopic pregnancy, O01-O02 molar and other abnormal conception,
-      O03-O06 abortion, O07 failed abortion, O08 complications), 1999 onward, counted two ways:
+      O03-O06 abortion, O07 failed abortion), 1999 onward, counted two ways:
       cause_basis 'underlying' (the underlying cause of death) and 'any_mention' (the category
       listed anywhere on the death certificate, CDC WONDER Multiple Cause of Death). Each total
       is queried as a category, so it includes the deaths whose individual codes are suppressed.
@@ -5892,7 +5892,7 @@ partitionedTables:
       - name: icd_category
         type: string
         nullable: false
-        comment: "Three-character ICD-10 category, O00-O08"
+        comment: "Three-character ICD-10 category, O00-O07"
       - name: category_name
         type: string
         nullable: false
