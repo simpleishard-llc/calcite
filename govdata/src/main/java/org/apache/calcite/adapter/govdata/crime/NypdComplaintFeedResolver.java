@@ -17,6 +17,9 @@ import org.apache.calcite.adapter.file.storage.StorageProvider;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -40,9 +43,13 @@ import java.util.Map;
  * {@code currentDataset}.
  */
 public class NypdComplaintFeedResolver implements DimensionResolver {
+  private static final Logger LOGGER =
+      LoggerFactory.getLogger(NypdComplaintFeedResolver.class);
 
   private static final int CONNECT_TIMEOUT_MS = 30000;
   private static final int READ_TIMEOUT_MS = 180000;
+  private static final int MAX_ATTEMPTS = 5;
+  private static final long RETRY_BACKOFF_MS = 15000L;
 
   private final ObjectMapper mapper = new ObjectMapper();
 
@@ -89,24 +96,46 @@ public class NypdComplaintFeedResolver implements DimensionResolver {
     return value;
   }
 
+  /** GETs the probe, retrying throttling and server errors before failing. */
   private JsonNode fetch(String url) {
     try {
-      HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
-      conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
-      conn.setReadTimeout(READ_TIMEOUT_MS);
-      try {
-        int status = conn.getResponseCode();
-        if (status != HttpURLConnection.HTTP_OK) {
-          throw new IOException("HTTP " + status + " from " + url);
+      for (int attempt = 1;; attempt++) {
+        HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
+        conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
+        conn.setReadTimeout(READ_TIMEOUT_MS);
+        try {
+          int status = conn.getResponseCode();
+          if (status == HttpURLConnection.HTTP_OK) {
+            try (InputStream in = conn.getInputStream()) {
+              return mapper.readTree(in);
+            }
+          }
+          if (!isRetryable(status) || attempt == MAX_ATTEMPTS) {
+            throw new IOException("HTTP " + status + " after " + attempt + " attempt(s) from "
+                + url);
+          }
+          LOGGER.warn("HTTP {} from {} (attempt {} of {}); retrying", status, url, attempt,
+              MAX_ATTEMPTS);
+        } finally {
+          conn.disconnect();
         }
-        try (InputStream in = conn.getInputStream()) {
-          return mapper.readTree(in);
-        }
-      } finally {
-        conn.disconnect();
+        pause(RETRY_BACKOFF_MS * attempt);
       }
     } catch (IOException e) {
       throw new UncheckedIOException("NYPD complaint dataset probe failed: " + url, e);
+    }
+  }
+
+  static boolean isRetryable(int status) {
+    return status == 429 || status >= 500;
+  }
+
+  private static void pause(long millis) {
+    try {
+      Thread.sleep(millis);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new IllegalStateException("Interrupted while retrying the NYPD dataset probe", e);
     }
   }
 }
