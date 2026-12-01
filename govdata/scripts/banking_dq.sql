@@ -890,8 +890,8 @@ FROM (
 INSERT INTO dq_results
 SELECT 'banking', 'ncua_financials', 'pk_nulls',
   CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END,
-  n, 0, 'NULL cycle or cu_number rows'
-FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/ncua_financials', allow_moved_paths := true) WHERE cycle IS NULL OR cu_number IS NULL);
+  n, 0, 'NULL cycle, cu_number or join_number rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/ncua_financials', allow_moved_paths := true) WHERE cycle IS NULL OR cu_number IS NULL OR join_number IS NULL);
 
 -- T6b: pk_dupes
 INSERT INTO dq_results
@@ -899,6 +899,20 @@ SELECT 'banking', 'ncua_financials', 'pk_dupes',
   CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END,
   n, 0, 'Duplicate (cycle, cu_number) rows'
 FROM (SELECT COUNT(*) AS n FROM (SELECT cycle, cu_number FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/ncua_financials', allow_moved_paths := true) GROUP BY cycle, cu_number HAVING COUNT(*) > 1));
+
+-- T6c: join_number identifies one credit union per cycle
+INSERT INTO dq_results
+SELECT 'banking', 'ncua_financials', 'join_number_dupes',
+  CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END,
+  n, 0, 'Duplicate (cycle, join_number) rows'
+FROM (SELECT COUNT(*) AS n FROM (SELECT cycle, join_number FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/ncua_financials', allow_moved_paths := true) GROUP BY cycle, join_number HAVING COUNT(*) > 1));
+
+-- T7a: every quarter since 1994-03 is present up to the latest loaded one
+INSERT INTO dq_results
+SELECT 'banking', 'ncua_financials', 'quarter_gaps',
+  CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END,
+  n, 0, 'Quarters missing between the first and last loaded cycle'
+FROM (SELECT (MAX(year * 4 + quarter) - MIN(year * 4 + quarter) + 1) - COUNT(DISTINCT cycle) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/ncua_financials', allow_moved_paths := true));
 
 -- T7: June/December filings cover the whole industry (over 4,000 credit unions in every year)
 INSERT INTO dq_results

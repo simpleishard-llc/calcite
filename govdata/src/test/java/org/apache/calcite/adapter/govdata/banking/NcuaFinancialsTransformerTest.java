@@ -33,16 +33,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Tag("unit")
 class NcuaFinancialsTransformerTest {
 
-  private static final String FOICU = "\"CU_NUMBER\",\"CYCLE_DATE\",\"CU_TYPE\",\"CU_NAME\","
+  private static final String FOICU = "\"CU_NUMBER\",\"CYCLE_DATE\",\"JOIN_NUMBER\",\"CU_TYPE\",\"CU_NAME\","
       + "\"CITY\",\"STATE\",\"ZIP_CODE\",\"YEAR_OPENED\",\"Peer_Group\"\n"
-      + "68628,6/30/2026 0:00:00,\"2\",\"FAMILY, SAVINGS\",\"GADSDEN\",\"AL\",\"35901\",1950,6\n";
+      + "68628,6/30/2026 0:00:00,15949,\"2\",\"FAMILY, SAVINGS\",\"GADSDEN\",\"AL\",\"35901\",1950,6\n";
 
-  private static final String FS220 = "\"CU_NUMBER\",\"CYCLE_DATE\",\"Acct_010\",\"ACCT_013\","
+  private static final String FS220 = "\"CU_NUMBER\",\"CYCLE_DATE\",\"JOIN_NUMBER\",\"Acct_010\",\"ACCT_013\","
       + "\"ACCT_018\",\"ACCT_025A\",\"ACCT_025B\",\"ACCT_083\",\"ACCT_550\"\n"
-      + "68628,6/30/2026 0:00:00,1176397278.00,999000000,999633401,50000,968414217,78572,32634.55\n";
+      + "68628,6/30/2026 0:00:00,15949,1176397278.00,999000000,999633401,50000,968414217,78572,32634.55\n";
 
-  private static final String FS220A = "\"CU_NUMBER\",\"CYCLE_DATE\",\"Acct_997\",\"Acct_998\"\n"
-      + "68628,6/30/2026 0:00:00,104232642,886\n";
+  private static final String FS220A = "\"CU_NUMBER\",\"CYCLE_DATE\",\"JOIN_NUMBER\",\"Acct_997\",\"Acct_998\"\n"
+      + "68628,6/30/2026 0:00:00,15949,104232642,886\n";
 
   private static byte[] zip(String... namesAndContents) throws IOException {
     ByteArrayOutputStream bytes = new ByteArrayOutputStream();
@@ -83,6 +83,16 @@ class NcuaFinancialsTransformerTest {
     assertNull(row.get("net_income_ytd"));
   }
 
+  @Test void joinsOnJoinNumberWhenTheProfileHasTheFormerCharterNumber() throws IOException {
+    List<Map<String, Object>> rows =
+        parse(zip("FOICU.txt", FOICU.replace("\n68628,", "\n61627,"), "FS220.txt", FS220,
+            "FS220A.txt", FS220A), 2026, 2);
+
+    assertEquals(68628L, rows.get(0).get("cu_number"));
+    assertEquals(15949L, rows.get(0).get("join_number"));
+    assertEquals("FAMILY, SAVINGS", rows.get(0).get("cu_name"));
+  }
+
   @Test void rejectsAFileForAnotherQuarter() throws IOException {
     byte[] zip = zip("FOICU.txt", FOICU, "FS220.txt", FS220, "FS220A.txt", FS220A);
     assertThrows(IOException.class, () -> parse(zip, 2026, 1));
@@ -97,7 +107,7 @@ class NcuaFinancialsTransformerTest {
             "FS220A.txt", FS220A), 2026, 2));
     assertThrows(IOException.class,
         () -> parse(zip("FOICU.txt", FOICU, "FS220.txt", FS220, "FS220A.txt",
-            FS220A.replace("\n68628", "\n1")), 2026, 2));
+            FS220A.replace(",15949,", ",1,")), 2026, 2));
   }
 
   @Test void rejectsAFractionalCount() throws IOException {

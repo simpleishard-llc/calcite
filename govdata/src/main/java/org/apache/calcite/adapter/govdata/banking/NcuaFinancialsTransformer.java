@@ -42,9 +42,14 @@ import java.util.zip.ZipInputStream;
 
 /**
  * Streaming transformer for NCUA's quarterly "5300 Call Report" bulk zip — one row per credit
- * union per calendar quarter, joining three members of the zip on {@code CU_NUMBER}:
+ * union per calendar quarter, joining three members of the zip on {@code JOIN_NUMBER}:
  * {@code FOICU.txt} (name and location), {@code FS220.txt} and {@code FS220A.txt} (account
  * values, one column per 5300 account code).
+ *
+ * <p>{@code JOIN_NUMBER} is NCUA's internal identifier and stays with a credit union when its
+ * charter number changes. In the first three quarters of 1996, {@code FOICU.txt} lists some
+ * credit unions under the former charter number while the account members use the new one,
+ * so the charter number cannot join them. {@code cu_number} comes from {@code FS220.txt}.
  *
  * <p>The source URL in the schema is the publication root; the file name under it changed
  * several times, so {@link #zipPath} derives it from the quarter. Member names vary in case
@@ -172,11 +177,11 @@ public class NcuaFinancialsTransformer implements StreamingResponseTransformer {
 
     List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
     for (Map.Entry<String, Map<String, String>> record : members.get(FS220).entrySet()) {
-      String cuNumber = record.getKey();
-      Map<String, String> profile = members.get(FOICU).get(cuNumber);
-      Map<String, String> schedule = members.get(FS220A).get(cuNumber);
+      String joinNumber = record.getKey();
+      Map<String, String> profile = members.get(FOICU).get(joinNumber);
+      Map<String, String> schedule = members.get(FS220A).get(joinNumber);
       if (profile == null || schedule == null) {
-        throw new IOException("NCUA " + label + ": credit union " + cuNumber + " is in "
+        throw new IOException("NCUA " + label + ": JOIN_NUMBER " + joinNumber + " is in "
             + FS220 + " but not in " + (profile == null ? FOICU : FS220A));
       }
       Map<String, String> accounts = new HashMap<String, String>(record.getValue());
@@ -189,7 +194,7 @@ public class NcuaFinancialsTransformer implements StreamingResponseTransformer {
     return rows;
   }
 
-  /** Records of one member keyed by charter number, each a map from upper-cased header. */
+  /** Records of one member keyed by {@code JOIN_NUMBER}, each a map from upper-cased header. */
   private static Map<String, Map<String, String>> readMember(BufferedReader reader,
       String member) throws IOException {
     String headerLine = CsvRecordReader.readRecord(reader);
@@ -218,12 +223,13 @@ public class NcuaFinancialsTransformer implements StreamingResponseTransformer {
           values.put(headers.get(i), value);
         }
       }
-      String cuNumber = values.get("CU_NUMBER");
-      if (cuNumber == null) {
-        throw new IOException("NCUA " + member + ": record without CU_NUMBER");
+      String joinNumber = values.get("JOIN_NUMBER");
+      if (joinNumber == null || !values.containsKey("CU_NUMBER")) {
+        throw new IOException("NCUA " + member + ": record without JOIN_NUMBER or CU_NUMBER");
       }
-      if (records.put(cuNumber, values) != null) {
-        throw new IOException("NCUA " + member + ": CU_NUMBER " + cuNumber + " appears twice");
+      if (records.put(joinNumber, values) != null) {
+        throw new IOException(
+            "NCUA " + member + ": JOIN_NUMBER " + joinNumber + " appears twice");
       }
     }
     return records;
@@ -236,7 +242,8 @@ public class NcuaFinancialsTransformer implements StreamingResponseTransformer {
     row.put("year", year);
     row.put("quarter", quarter);
     row.put("cycle", String.format(Locale.ROOT, "%d-%02d", year, quarter * 3));
-    row.put("cu_number", wholeNumber(profile.get("CU_NUMBER")));
+    row.put("cu_number", wholeNumber(accounts.get("CU_NUMBER")));
+    row.put("join_number", wholeNumber(accounts.get("JOIN_NUMBER")));
     row.put("cu_name", profile.get("CU_NAME"));
     row.put("city", profile.get("CITY"));
     row.put("state_abbr", profile.get("STATE"));
@@ -246,10 +253,10 @@ public class NcuaFinancialsTransformer implements StreamingResponseTransformer {
     row.put("year_opened", smallNumber(profile.get("YEAR_OPENED")));
     row.put("peer_group", smallNumber(profile.get("PEER_GROUP")));
     for (String[] account : REQUIRED_COUNTS) {
-      row.put(account[0], wholeNumber(required(accounts, account[1], profile, year, quarter)));
+      row.put(account[0], wholeNumber(required(accounts, account[1], year, quarter)));
     }
     for (String[] account : REQUIRED_AMOUNTS) {
-      row.put(account[0], amount(required(accounts, account[1], profile, year, quarter)));
+      row.put(account[0], amount(required(accounts, account[1], year, quarter)));
     }
     for (String[] account : OPTIONAL_COUNTS) {
       row.put(account[0], wholeNumber(accounts.get(account[1])));
@@ -264,11 +271,11 @@ public class NcuaFinancialsTransformer implements StreamingResponseTransformer {
   }
 
   private static String required(Map<String, String> accounts, String account,
-      Map<String, String> profile, int year, int quarter) throws IOException {
+      int year, int quarter) throws IOException {
     String value = accounts.get(account);
     if (value == null) {
       throw new IOException("NCUA " + year + "-Q" + quarter + ": credit union "
-          + profile.get("CU_NUMBER") + " has no " + account);
+          + accounts.get("CU_NUMBER") + " has no " + account);
     }
     return value;
   }

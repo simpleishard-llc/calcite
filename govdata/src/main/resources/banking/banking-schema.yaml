@@ -1658,7 +1658,8 @@ partitionedTables:
       credit union asset size, membership and growth over time, and for comparison with
       banking.financials (which is in thousands of dollars; this table is in
       dollars). Balances are point-in-time, so filter to one cycle before summing; the
-      _ytd columns accumulate within a calendar year. March and September quarters before
+      _ytd columns accumulate within a calendar year. A charter conversion changes
+      cu_number; follow a credit union across years by join_number. March and September quarters before
       September 2002 cover only the subset of credit unions that filed them, so use June
       or December for industry totals in those years. Joins to ncua_branch_locations on
       (cycle, cu_number). Source: ncua.gov quarterly call report data.
@@ -1679,6 +1680,10 @@ partitionedTables:
         type: long
         nullable: false
         comment: "NCUA credit union charter number (join key to ncua_branch_locations.cu_number)"
+      - name: join_number
+        type: long
+        nullable: false
+        comment: "NCUA internal identifier; stays the same when a credit union's charter number changes, so use it to follow one credit union over time"
       - name: cu_name
         type: string
         nullable: true
