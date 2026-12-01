@@ -35,7 +35,9 @@ otxCacheTtlDays: "${CYBER_OTX_CACHE_TTL_DAYS:0}"
 
 comment: >
   Cyber threat intelligence, exploit data, IOC feeds, MITRE ATT&CK taxonomy,
-  and standards/compliance mappings. Part of the govdata cyber sub-domain.
+  standards/compliance mappings, and FBI IC3 internet crime complaint statistics
+  (by crime type, state, and critical infrastructure sector incl. ransomware).
+  Part of the govdata cyber sub-domain.
 
 # ============================================================================
 # PARTITIONED TABLES
@@ -1256,6 +1258,312 @@ partitionedTables:
         appendWhenOperand: "cyber_threat.otxWriteMode"
         appendWhenValue: "append"
 
+  # ==========================================================================
+  # IC3_CRIME_TYPE_COMPLAINTS — FBI Internet Crime Complaint Center annual report
+  # ==========================================================================
+  - name: ic3_crime_type_complaints
+    releaseWindow:
+      dow: [0]              # annual report, published in spring; weekly check
+    pattern: "type=ic3_crime_type_complaints/year=*/*.parquet"
+    # Publish year N carries data year N-1. A data year is written once; the report is final.
+    partitions: &ic3_partitions
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+
+    comment: >
+      FBI Internet Crime Complaint Center (IC3) annual national complaint counts and reported
+      dollar losses by crime type (ransomware, phishing, business email compromise, investment,
+      extortion, data breach, identity theft, tech support and the other IC3 categories), one row
+      per data year and crime type, data years 2018 onward. These are complaints filed with the
+      FBI by victims, not a measured incidence of crime, and one complaint can carry more than
+      one crime type, so do not add rows to get a total complaint count. Ransomware's share
+      over time is complaint_count for crime_type = 'Ransomware' against the other types of the
+      same year; ransomware loss_usd excludes unreported ransom payments and business
+      disruption. The category list changes between years: 'Phishing' (through 2021 figures)
+      and 'Phishing/Spoofing' (from the 2023 report) are different definitions. Data years
+      2018 and 2019 are the prior-year columns of the 2020 report; later years are as first
+      published in their own report. Descriptors such as cryptocurrency are not crime types and
+      are in ic3_state_crime_type_complaints only. Source: ic3.gov annual Internet Crime Report PDF.
+
+    columns:
+      - name: crime_type
+        type: string
+        nullable: false
+        comment: "IC3 crime type, with pure spelling changes between years unified (e.g. 'Ransomware', 'Business Email Compromise', 'Phishing/Spoofing')"
+      - name: crime_type_published
+        type: string
+        nullable: false
+        comment: "Crime type exactly as the source report spells it"
+      - name: complaint_count
+        type: bigint
+        nullable: true
+        comment: "Complaints filed with IC3 that carry this crime type in the data year"
+      - name: loss_usd
+        type: bigint
+        nullable: true
+        comment: "Reported victim losses for this crime type, US dollars, nominal"
+      - name: source_url
+        type: string
+        nullable: false
+        comment: "Report PDF the row was read from"
+
+    source:
+      type: http
+      url: "https://www.ic3.gov/AnnualReport/Reports/{effective_year}_IC3Report.pdf"
+      method: GET
+      response:
+        format: TEXT   # Ic3CrimeTypeTransformer downloads and parses the report itself
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.cyber.threat.Ic3CrimeTypeTransformer"
+
+    dimensions:
+      type:
+        - ic3_crime_type_complaints
+      year:
+        type: yearRange
+        # Literal publish year of the first data year. Not ${GOVDATA_START_YEAR}: daily runs set it
+        # to the current year and cyber_threat has no historical run, so the earlier years would
+        # never load. A completed year is skipped by its completion marker.
+        start: 2019
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        dataLag: 1
+        releaseMonth: 5     # the report for year N-1 is out by May of year N
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        overwritePartitions: true
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  # ==========================================================================
+  # IC3_STATE_CRIME_TYPE_COMPLAINTS — FBI Internet Crime Complaint Center annual report
+  # ==========================================================================
+  - name: ic3_state_crime_type_complaints
+    releaseWindow:
+      dow: [0]              # annual report, published in spring; weekly check
+    pattern: "type=ic3_state_crime_type_complaints/year=*/*.parquet"
+    # Publish year N carries data year N-1. A data year is written once; the report is final.
+    partitions: *ic3_partitions
+
+    comment: >
+      FBI Internet Crime Complaint Center (IC3) complaints and reported dollar losses by US
+      state or territory and crime type (including ransomware, data breach, phishing, business
+      email compromise, investment fraud, extortion), one row per data year, area and crime
+      type, data years 2016 onward, 57 states and territories. victim_* columns count
+      complainants located in the area; subject_* columns count complaints where the reported
+      suspect was located there. One complaint can carry more than one crime type, so summing
+      crime types does not give the area's complaint total. Rows with is_descriptor = true
+      (Cryptocurrency, AI Related, Social Media, Virtual Currency and the like) tag a medium or
+      tool used in complaints already counted under a crime type: filter them out before
+      summing. National totals including complainants outside the US are in
+      ic3_crime_type_complaints. Source: the per-state pages of the ic3.gov annual report.
+
+    columns:
+      - name: state_name
+        type: string
+        nullable: false
+        comment: "State or territory name as IC3 lists it"
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: "2-letter USPS code; joins geo.state_ref.state_abbr"
+      - name: crime_type
+        type: string
+        nullable: false
+        comment: "IC3 crime type or descriptor, with pure spelling changes between years unified"
+      - name: crime_type_published
+        type: string
+        nullable: false
+        comment: "Crime type exactly as the source page spells it"
+      - name: is_descriptor
+        type: boolean
+        nullable: false
+        comment: "True for descriptor tags that overlap crime types (e.g. Cryptocurrency); exclude from sums"
+      - name: victim_count
+        type: bigint
+        nullable: true
+        comment: "Complaints of this type from victims located in the area"
+      - name: victim_loss_usd
+        type: bigint
+        nullable: true
+        comment: "Losses reported by victims located in the area, US dollars, nominal"
+      - name: subject_count
+        type: bigint
+        nullable: true
+        comment: "Complaints of this type naming a subject (suspect) located in the area"
+      - name: subject_loss_usd
+        type: bigint
+        nullable: true
+        comment: "Losses in complaints naming a subject located in the area, US dollars, nominal"
+      - name: source_url
+        type: string
+        nullable: false
+        comment: "State page the row was read from"
+
+    source:
+      type: http
+      url: "https://www.ic3.gov/AnnualReport/Reports/{effective_year}State/"
+      method: GET
+      response:
+        format: TEXT   # Ic3StateCrimeTypeTransformer downloads and parses the report itself
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.cyber.threat.Ic3StateCrimeTypeTransformer"
+
+    dimensions:
+      type:
+        - ic3_state_crime_type_complaints
+      year:
+        type: yearRange
+        # Literal publish year of the first data year. Not ${GOVDATA_START_YEAR}: daily runs set it
+        # to the current year and cyber_threat has no historical run, so the earlier years would
+        # never load. A completed year is skipped by its completion marker.
+        start: 2017
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        dataLag: 1
+        releaseMonth: 5     # the report for year N-1 is out by May of year N
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        overwritePartitions: true
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  # ==========================================================================
+  # IC3_CRITICAL_INFRASTRUCTURE_COMPLAINTS — FBI Internet Crime Complaint Center annual report
+  # ==========================================================================
+  - name: ic3_critical_infrastructure_complaints
+    releaseWindow:
+      dow: [0]              # annual report, published in spring; weekly check
+    pattern: "type=ic3_critical_infrastructure_complaints/year=*/*.parquet"
+    # Publish year N carries data year N-1. A data year is written once; the report is final.
+    partitions: *ic3_partitions
+
+    comment: >
+      FBI Internet Crime Complaint Center (IC3) complaints from organizations in the US
+      critical infrastructure sectors (Healthcare and Public Health, Critical Manufacturing,
+      Financial Services, Government Facilities, Information Technology and the other CISA
+      sectors), split by cyber threat: ransomware and data breach. One row per data year, sector
+      and threat type. Answers which industries report the most cybersecurity incidents and how
+      ransomware complaints by sector change over time. Ransomware is available from data year
+      2021; data breach counts by sector only from 2024, so compare ransomware with
+      ransomware plus data breach only for 2024 onward. A sector with no row had no figure in
+      the report. Counts cover critical-infrastructure organizations only (not other businesses
+      or individuals) and only what was reported to IC3. For all complaints by crime type see
+      ic3_crime_type_complaints; for public-company incident filings see
+      sec.cyber_incident_disclosures. 2021-2023 are read from the report text; 2024 onward from
+      the labels of the report's sector bar chart. Source: ic3.gov annual report PDF.
+
+    columns:
+      - name: sector
+        type: string
+        nullable: false
+        comment: "Critical infrastructure sector (CISA name; the report calls the nuclear sector 'Nuclear')"
+      - name: threat_type
+        type: string
+        nullable: false
+        comment: "'ransomware' or 'data_breach'"
+      - name: complaint_count
+        type: integer
+        nullable: false
+        comment: "IC3 complaints from organizations in the sector for this threat in the data year"
+      - name: source_url
+        type: string
+        nullable: false
+        comment: "Report PDF the row was read from"
+
+    source:
+      type: http
+      url: "https://www.ic3.gov/AnnualReport/Reports/{effective_year}_IC3Report.pdf"
+      method: GET
+      response:
+        format: TEXT   # Ic3CriticalInfrastructureTransformer downloads and parses the report itself
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.cyber.threat.Ic3CriticalInfrastructureTransformer"
+
+    dimensions:
+      type:
+        - ic3_critical_infrastructure_complaints
+      year:
+        type: yearRange
+        # Literal publish year of the first data year. Not ${GOVDATA_START_YEAR}: daily runs set it
+        # to the current year and cyber_threat has no historical run, so the earlier years would
+        # never load. A completed year is skipped by its completion marker.
+        start: 2022
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        dataLag: 1
+        releaseMonth: 5     # the report for year N-1 is out by May of year N
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        overwritePartitions: true
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -1309,6 +1617,15 @@ constraints:
 
   threat_pulses:
     primaryKey: [type, pulse_id, first_seen]
+
+  ic3_crime_type_complaints:
+    primaryKey: [type, year, crime_type]
+
+  ic3_state_crime_type_complaints:
+    primaryKey: [type, year, state_abbr, crime_type, is_descriptor]
+
+  ic3_critical_infrastructure_complaints:
+    primaryKey: [type, year, sector, threat_type]
 
 # ============================================================================
 # Views

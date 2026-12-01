@@ -59,7 +59,9 @@ public class CyberSchemaFactory implements GovDataSubSchemaFactory {
   private static final List<String> ALL_THREAT_TABLES = Collections.unmodifiableList(Arrays.asList(
       "attack_techniques", "ioc_urls", "ioc_hashes", "ioc_ips", "ioc_mixed",
       "nist_controls", "nist_csf_functions", "cis_controls", "owasp_top10",
-      "attack_to_nist_mappings", "threat_pulses", "active_threat_intel"));
+      "attack_to_nist_mappings", "threat_pulses", "active_threat_intel",
+      "ic3_crime_type_complaints", "ic3_state_crime_type_complaints",
+      "ic3_critical_infrastructure_complaints"));
 
   private final String dataSource;
 

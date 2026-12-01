@@ -4,7 +4,8 @@
 -- Tables: attack_techniques, ioc_urls, ioc_hashes, ioc_ips,
 --         ioc_mixed (needs CYBER_THREATFOX_API_KEY), nist_controls, nist_csf_functions,
 --         cis_controls, owasp_top10, attack_to_nist_mappings,
---         threat_pulses (needs CYBER_OTX_API_KEY)
+--         threat_pulses (needs CYBER_OTX_API_KEY), ic3_crime_type_complaints,
+--         ic3_state_crime_type_complaints, ic3_critical_infrastructure_complaints
 -- A required-but-absent key-gated table is a FAIL, not a warn.
 -- Storage: Iceberg (iceberg_scan)
 -- ============================================================
@@ -832,6 +833,344 @@ FROM (
   SELECT COUNT(*) AS bad
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/threat_pulses', allow_moved_paths := true)
   WHERE pulse_id IS NOT NULL AND TRIM(pulse_id) = ''
+) t;
+
+-- ============================================================
+-- ic3_crime_type_complaints
+-- ============================================================
+
+-- T1_existence
+INSERT INTO dq_results
+SELECT
+  'cyber_threat', 'ic3_crime_type_complaints', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1,
+  'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_crime_type_complaints', allow_moved_paths := true);
+
+-- T2_row_count
+INSERT INTO dq_results
+SELECT
+  'cyber_threat', 'ic3_crime_type_complaints', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 20 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 20,
+  'expected >= 20 rows (one data year or more)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_crime_type_complaints', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_crime_type_complaints', allow_moved_paths := true) LIMIT 3;
+
+-- T4_all_null_cols
+INSERT INTO dq_results
+SELECT
+  'cyber_threat', 'ic3_crime_type_complaints', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_crime_type_complaints', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+) t;
+
+-- T5_all_same_value
+INSERT INTO dq_results
+SELECT
+  'cyber_threat', 'ic3_crime_type_complaints', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_crime_type_complaints', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'year', 'source_url')
+) t;
+
+-- T6_pk_nulls
+INSERT INTO dq_results
+SELECT
+  'cyber_threat', 'ic3_crime_type_complaints', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'crime_type IS NULL OR year IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_crime_type_complaints', allow_moved_paths := true)
+WHERE crime_type IS NULL OR year IS NULL;
+
+-- T7_expected_values
+INSERT INTO dq_results
+SELECT
+  'cyber_threat', 'ic3_crime_type_complaints', 'T7_expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0,
+  'every data year needs >= 20 crime types incl. Ransomware with a count and a loss'
+FROM (
+  SELECT COUNT(*) AS bad FROM (
+    SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_crime_type_complaints', allow_moved_paths := true) GROUP BY year
+    HAVING COUNT(*) < 20 OR COUNT(*) FILTER (WHERE crime_type = 'Ransomware' AND complaint_count > 1000 AND loss_usd > 0) <> 1
+  )
+) t;
+
+-- T7_expected_values
+INSERT INTO dq_results
+SELECT
+  'cyber_threat', 'ic3_crime_type_complaints', 'T7_expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0,
+  'published ransomware complaints: 2023=2825, 2024=3156, 2025=3611'
+FROM (
+  SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_crime_type_complaints', allow_moved_paths := true)
+  WHERE crime_type = 'Ransomware' AND ((year = 2023 AND complaint_count <> 2825)
+    OR (year = 2024 AND complaint_count <> 3156) OR (year = 2025 AND complaint_count <> 3611))
+) t;
+
+-- T8_pk_duplicates
+INSERT INTO dq_results
+SELECT
+  'cyber_threat', 'ic3_crime_type_complaints', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'duplicate (year, crime_type)'
+FROM (
+  SELECT year, crime_type FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_crime_type_complaints', allow_moved_paths := true)
+  GROUP BY year, crime_type HAVING COUNT(*) > 1
+) t;
+
+-- ============================================================
+-- ic3_state_crime_type_complaints
+-- ============================================================
+
+-- T1_existence
+INSERT INTO dq_results
+SELECT
+  'cyber_threat', 'ic3_state_crime_type_complaints', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1,
+  'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_state_crime_type_complaints', allow_moved_paths := true);
+
+-- T2_row_count
+INSERT INTO dq_results
+SELECT
+  'cyber_threat', 'ic3_state_crime_type_complaints', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 1000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1000,
+  'expected >= 1000 rows (one data year or more)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_state_crime_type_complaints', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_state_crime_type_complaints', allow_moved_paths := true) LIMIT 3;
+
+-- T4_all_null_cols
+INSERT INTO dq_results
+SELECT
+  'cyber_threat', 'ic3_state_crime_type_complaints', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_state_crime_type_complaints', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+) t;
+
+-- T5_all_same_value
+INSERT INTO dq_results
+SELECT
+  'cyber_threat', 'ic3_state_crime_type_complaints', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_state_crime_type_complaints', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'year')
+) t;
+
+-- T6_pk_nulls
+INSERT INTO dq_results
+SELECT
+  'cyber_threat', 'ic3_state_crime_type_complaints', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'state_abbr IS NULL OR crime_type IS NULL OR year IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_state_crime_type_complaints', allow_moved_paths := true)
+WHERE state_abbr IS NULL OR crime_type IS NULL OR year IS NULL;
+
+-- T7_expected_values
+INSERT INTO dq_results
+SELECT
+  'cyber_threat', 'ic3_state_crime_type_complaints', 'T7_expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0,
+  'every data year needs >= 55 states and territories'
+FROM (
+  SELECT COUNT(*) AS bad FROM (
+    SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_state_crime_type_complaints', allow_moved_paths := true) GROUP BY year HAVING COUNT(DISTINCT state_abbr) < 55
+  )
+) t;
+
+-- T7_expected_values
+INSERT INTO dq_results
+SELECT
+  'cyber_threat', 'ic3_state_crime_type_complaints', 'T7_expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0,
+  'California must have the most Ransomware victims or be second, each year'
+FROM (
+  SELECT COUNT(*) AS bad FROM (
+    SELECT year, state_abbr, RANK() OVER (PARTITION BY year ORDER BY victim_count DESC) AS r
+    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_state_crime_type_complaints', allow_moved_paths := true) WHERE crime_type = 'Ransomware' AND NOT is_descriptor
+  ) WHERE state_abbr = 'CA' AND r > 2
+) t;
+
+-- T7_expected_values
+INSERT INTO dq_results
+SELECT
+  'cyber_threat', 'ic3_state_crime_type_complaints', 'T7_expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0,
+  'state ransomware victims must not exceed the national ransomware count'
+FROM (
+  SELECT COUNT(*) AS bad FROM (
+    SELECT s.year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_state_crime_type_complaints', allow_moved_paths := true) s
+    JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_crime_type_complaints', allow_moved_paths := true) n ON n.year = s.year AND n.crime_type = s.crime_type
+    WHERE s.crime_type = 'Ransomware' AND NOT s.is_descriptor
+    GROUP BY s.year, n.complaint_count HAVING SUM(s.victim_count) > n.complaint_count
+  )
+) t;
+
+-- T8_pk_duplicates
+INSERT INTO dq_results
+SELECT
+  'cyber_threat', 'ic3_state_crime_type_complaints', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'duplicate (year, state_abbr, crime_type, is_descriptor)'
+FROM (
+  SELECT year, state_abbr, crime_type, is_descriptor FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_state_crime_type_complaints', allow_moved_paths := true)
+  GROUP BY year, state_abbr, crime_type, is_descriptor HAVING COUNT(*) > 1
+) t;
+
+-- ============================================================
+-- ic3_critical_infrastructure_complaints
+-- ============================================================
+
+-- T1_existence
+INSERT INTO dq_results
+SELECT
+  'cyber_threat', 'ic3_critical_infrastructure_complaints', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1,
+  'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_critical_infrastructure_complaints', allow_moved_paths := true);
+
+-- T2_row_count
+INSERT INTO dq_results
+SELECT
+  'cyber_threat', 'ic3_critical_infrastructure_complaints', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 14 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 14,
+  'expected >= 14 rows (one data year or more)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_critical_infrastructure_complaints', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_critical_infrastructure_complaints', allow_moved_paths := true) LIMIT 3;
+
+-- T4_all_null_cols
+INSERT INTO dq_results
+SELECT
+  'cyber_threat', 'ic3_critical_infrastructure_complaints', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_critical_infrastructure_complaints', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+) t;
+
+-- T5_all_same_value
+INSERT INTO dq_results
+SELECT
+  'cyber_threat', 'ic3_critical_infrastructure_complaints', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_critical_infrastructure_complaints', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'year', 'threat_type', 'source_url')
+) t;
+
+-- T6_pk_nulls
+INSERT INTO dq_results
+SELECT
+  'cyber_threat', 'ic3_critical_infrastructure_complaints', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'sector IS NULL OR threat_type IS NULL OR year IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_critical_infrastructure_complaints', allow_moved_paths := true)
+WHERE sector IS NULL OR threat_type IS NULL OR year IS NULL;
+
+-- T7_expected_values
+INSERT INTO dq_results
+SELECT
+  'cyber_threat', 'ic3_critical_infrastructure_complaints', 'T7_expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0,
+  'every data year needs >= 14 sectors with ransomware; data breach from 2024'
+FROM (
+  SELECT COUNT(*) AS bad FROM (
+    SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_critical_infrastructure_complaints', allow_moved_paths := true) GROUP BY year
+    HAVING COUNT(*) FILTER (WHERE threat_type = 'ransomware') < 14
+      OR (year >= 2024 AND COUNT(*) FILTER (WHERE threat_type = 'data_breach') < 14)
+  )
+) t;
+
+-- T7_expected_values
+INSERT INTO dq_results
+SELECT
+  'cyber_threat', 'ic3_critical_infrastructure_complaints', 'T7_expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0,
+  'published healthcare figures: 2023 ransomware 249; 2025 ransomware 460, data breach 182'
+FROM (
+  SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_critical_infrastructure_complaints', allow_moved_paths := true)
+  WHERE sector = 'Healthcare and Public Health' AND (
+    (year = 2023 AND threat_type = 'ransomware' AND complaint_count <> 249)
+    OR (year = 2025 AND threat_type = 'ransomware' AND complaint_count <> 460)
+    OR (year = 2025 AND threat_type = 'data_breach' AND complaint_count <> 182))
+) t;
+
+-- T7_expected_values
+INSERT INTO dq_results
+SELECT
+  'cyber_threat', 'ic3_critical_infrastructure_complaints', 'T7_expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0,
+  'sector ransomware complaints must not exceed the national ransomware count'
+FROM (
+  SELECT COUNT(*) AS bad FROM (
+    SELECT s.year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_critical_infrastructure_complaints', allow_moved_paths := true) s
+    JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_crime_type_complaints', allow_moved_paths := true) n ON n.year = s.year AND n.crime_type = 'Ransomware'
+    WHERE s.threat_type = 'ransomware'
+    GROUP BY s.year, n.complaint_count HAVING SUM(s.complaint_count) > n.complaint_count
+  )
+) t;
+
+-- T8_pk_duplicates
+INSERT INTO dq_results
+SELECT
+  'cyber_threat', 'ic3_critical_infrastructure_complaints', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'duplicate (year, sector, threat_type)'
+FROM (
+  SELECT year, sector, threat_type FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cyber_threat/ic3_critical_infrastructure_complaints', allow_moved_paths := true)
+  GROUP BY year, sector, threat_type HAVING COUNT(*) > 1
 ) t;
 
 -- ============================================================
