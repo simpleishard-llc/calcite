@@ -1303,6 +1303,9 @@ partitionedTables:
     # or revise a file). Revisions to older years need a force-reprocess.
     freshness:
       type: version
+      # The year in the probe URL (ignored by Figshare) makes the gate apply per year. With one
+      # fixed URL an unchanged version would skip the whole table, including years never loaded.
+      probe_url: "https://api.figshare.com/v2/articles/24237376?data_year={effective_year}"
       version_field: "version"
     pattern: "type=eaglei_county_outages/year=*/*.parquet"
     # DQ sample cap (GOVDATA_DQ mode): a year is up to ~26 million rows.
