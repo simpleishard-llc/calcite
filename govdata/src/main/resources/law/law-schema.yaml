@@ -2574,8 +2574,11 @@ partitionedTables:
           type: INTEGER
     dataset_type: delta
     backfill_period: monthly
-    # No lookbackPeriods: the engine always reopens the most recent completed period on every run,
-    # so the current month and, on a new month's first run, the month just closed are re-read.
+    # Courts deposit documents after they are issued (in a 2026 sample about 3% arrived in a later
+    # month), so the two newest published months are re-read on every run; this also widens a
+    # daily run's year range in January. Documents deposited later than that arrive only when
+    # their month is reprocessed.
+    lookbackPeriods: 2
     # DQ sample cap per month (GOVDATA_DQ mode): a full month is about 1,200 PDFs.
     dqRowLimit: 200
     comment: >
@@ -2592,7 +2595,9 @@ partitionedTables:
       caseload. Opinions issued before the coverage of this table, which include many older
       leading cases, are not here. Supreme Court opinions are in scotus_slip_opinions and
       scotus_reports_cases; district and bankruptcy court opinions are not in this table. There
-      is no structured field for precedential status or disposition.
+      is no structured field for precedential status or disposition. Courts deposit some
+      documents months or years after issuing them; the two newest months are re-read on each
+      run, so an older month can be missing deposits made since it was last loaded.
 
     dimensions:
       type:
@@ -2644,7 +2649,7 @@ partitionedTables:
       - name: docket_text
         type: string
         nullable: true
-        comment: "The court's docket entry for the document, free text; often names the document type (precedential, non-precedential, published, order), the panel and the outcome, in each court's own wording"
+        comment: "The court's docket entry for the document, free text; often names the document type (precedential, non-precedential, published, order), the panel and the outcome, in each court's own wording. The source itself prints some accented letters as ??"
       - name: nature_of_suit_code
         type: string
         nullable: true
