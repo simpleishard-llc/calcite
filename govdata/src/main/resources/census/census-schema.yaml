@@ -1596,9 +1596,11 @@ partitionedTables:
       checkedAt: "2026-12-05T00:07:08Z"
     partitions: *standard_partitions
     comment: >
-      Population 5+ counts by language spoken at home (English only, Spanish, Spanish with
-      limited English proficiency, other Indo-European, Asian/Pacific Island, other), from
-      the ACS 5-Year survey, at state and county levels.
+      Population 5+ counts by language spoken at home in five exclusive groups that add up to
+      population_5_plus (English only, Spanish, other Indo-European, Asian and Pacific Island,
+      other), plus Spanish speakers with limited English proficiency, from ACS 5-Year table
+      B16004 summed over its age groups, at state and county levels. Individual languages are
+      not carried.
 
     dimensions:
       type:
@@ -1614,77 +1616,76 @@ partitionedTables:
       - name: population_5_plus
         type: long
         nullable: true
-        expression: 'TRY_CAST(src."B16001_001E" AS BIGINT)'
-        comment: Population 5 years and over
+        expression: 'TRY_CAST(src."B16004_001E" AS BIGINT)'
+        comment: Population 5 years and over (B16004_001E)
       - name: population_5_plus_moe
         type: bigint
         nullable: true
-        expression: 'CASE WHEN TRY_CAST(src."B16001_001M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B16001_001M" AS BIGINT) END'
-        comment: 90% CI margin of error for population_5_plus (Census variable B16001_001M; negative sentinels normalized to null)
+        expression: 'CASE WHEN TRY_CAST(src."B16004_001M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B16004_001M" AS BIGINT) END'
+        comment: 90% CI margin of error for population_5_plus (Census variable B16004_001M; negative sentinels normalized to null)
       - name: english_only
         type: long
         nullable: true
-        expression: 'TRY_CAST(src."B16001_002E" AS BIGINT)'
-        comment: Speak only English at home
+        expression: 'TRY_CAST(src."B16004_003E" AS BIGINT) + TRY_CAST(src."B16004_025E" AS BIGINT) + TRY_CAST(src."B16004_047E" AS BIGINT)'
+        comment: "Population 5+ speaking only English at home (sum of B16004 lines 003/025/047 across the three age groups)"
       - name: english_only_moe
         type: bigint
         nullable: true
-        expression: 'CASE WHEN TRY_CAST(src."B16001_002M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B16001_002M" AS BIGINT) END'
-        comment: 90% CI margin of error for english_only (Census variable B16001_002M; negative sentinels normalized to null)
+        expression: 'CASE WHEN TRY_CAST(src."B16004_003M" AS BIGINT) < 0 OR TRY_CAST(src."B16004_025M" AS BIGINT) < 0 OR TRY_CAST(src."B16004_047M" AS BIGINT) < 0 THEN NULL ELSE CAST(ROUND(SQRT(POWER(TRY_CAST(src."B16004_003M" AS DOUBLE), 2) + POWER(TRY_CAST(src."B16004_025M" AS DOUBLE), 2) + POWER(TRY_CAST(src."B16004_047M" AS DOUBLE), 2))) AS BIGINT) END'
+        comment: "90% CI margin of error for english_only, aggregated per Census MOE-of-a-sum convention (sqrt of sum of squared component MOEs, B16004 lines 003/025/047; null when any component MOE is a negative sentinel)"
       - name: spanish
         type: long
         nullable: true
-        expression: 'TRY_CAST(src."B16001_003E" AS BIGINT)'
-        comment: Speak Spanish at home
+        expression: 'TRY_CAST(src."B16004_004E" AS BIGINT) + TRY_CAST(src."B16004_026E" AS BIGINT) + TRY_CAST(src."B16004_048E" AS BIGINT)'
+        comment: "Population 5+ speaking Spanish at home (sum of B16004 lines 004/026/048 across the three age groups)"
       - name: spanish_moe
         type: bigint
         nullable: true
-        expression: 'CASE WHEN TRY_CAST(src."B16001_003M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B16001_003M" AS BIGINT) END'
-        comment: 90% CI margin of error for spanish (Census variable B16001_003M; negative sentinels normalized to null)
+        expression: 'CASE WHEN TRY_CAST(src."B16004_004M" AS BIGINT) < 0 OR TRY_CAST(src."B16004_026M" AS BIGINT) < 0 OR TRY_CAST(src."B16004_048M" AS BIGINT) < 0 THEN NULL ELSE CAST(ROUND(SQRT(POWER(TRY_CAST(src."B16004_004M" AS DOUBLE), 2) + POWER(TRY_CAST(src."B16004_026M" AS DOUBLE), 2) + POWER(TRY_CAST(src."B16004_048M" AS DOUBLE), 2))) AS BIGINT) END'
+        comment: "90% CI margin of error for spanish, aggregated per Census MOE-of-a-sum convention (sqrt of sum of squared component MOEs, B16004 lines 004/026/048; null when any component MOE is a negative sentinel)"
       - name: spanish_limited_english
         type: long
         nullable: true
-        expression: 'TRY_CAST(src."B16001_005E" AS BIGINT)'
-        comment: Speak Spanish, limited English proficiency
+        expression: 'TRY_CAST(src."B16004_006E" AS BIGINT) + TRY_CAST(src."B16004_007E" AS BIGINT) + TRY_CAST(src."B16004_008E" AS BIGINT) + TRY_CAST(src."B16004_028E" AS BIGINT) + TRY_CAST(src."B16004_029E" AS BIGINT) + TRY_CAST(src."B16004_030E" AS BIGINT) + TRY_CAST(src."B16004_050E" AS BIGINT) + TRY_CAST(src."B16004_051E" AS BIGINT) + TRY_CAST(src."B16004_052E" AS BIGINT)'
+        comment: "Population 5+ speaking Spanish at home who speak English less than very well (sum of B16004 lines 006/007/008/028/029/030/050/051/052 across the three age groups)"
       - name: spanish_limited_english_moe
         type: bigint
         nullable: true
-        expression: 'CASE WHEN TRY_CAST(src."B16001_005M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B16001_005M" AS BIGINT) END'
-        comment: 90% CI margin of error for spanish_limited_english (Census variable B16001_005M; negative sentinels normalized to null)
+        expression: 'CASE WHEN TRY_CAST(src."B16004_006M" AS BIGINT) < 0 OR TRY_CAST(src."B16004_007M" AS BIGINT) < 0 OR TRY_CAST(src."B16004_008M" AS BIGINT) < 0 OR TRY_CAST(src."B16004_028M" AS BIGINT) < 0 OR TRY_CAST(src."B16004_029M" AS BIGINT) < 0 OR TRY_CAST(src."B16004_030M" AS BIGINT) < 0 OR TRY_CAST(src."B16004_050M" AS BIGINT) < 0 OR TRY_CAST(src."B16004_051M" AS BIGINT) < 0 OR TRY_CAST(src."B16004_052M" AS BIGINT) < 0 THEN NULL ELSE CAST(ROUND(SQRT(POWER(TRY_CAST(src."B16004_006M" AS DOUBLE), 2) + POWER(TRY_CAST(src."B16004_007M" AS DOUBLE), 2) + POWER(TRY_CAST(src."B16004_008M" AS DOUBLE), 2) + POWER(TRY_CAST(src."B16004_028M" AS DOUBLE), 2) + POWER(TRY_CAST(src."B16004_029M" AS DOUBLE), 2) + POWER(TRY_CAST(src."B16004_030M" AS DOUBLE), 2) + POWER(TRY_CAST(src."B16004_050M" AS DOUBLE), 2) + POWER(TRY_CAST(src."B16004_051M" AS DOUBLE), 2) + POWER(TRY_CAST(src."B16004_052M" AS DOUBLE), 2))) AS BIGINT) END'
+        comment: "90% CI margin of error for spanish_limited_english, aggregated per Census MOE-of-a-sum convention (sqrt of sum of squared component MOEs, B16004 lines 006/007/008/028/029/030/050/051/052; null when any component MOE is a negative sentinel)"
       - name: other_indo_european
         type: long
         nullable: true
-        expression: 'TRY_CAST(src."B16001_006E" AS BIGINT)'
-        comment: Speak other Indo-European language
+        expression: 'TRY_CAST(src."B16004_009E" AS BIGINT) + TRY_CAST(src."B16004_031E" AS BIGINT) + TRY_CAST(src."B16004_053E" AS BIGINT)'
+        comment: "Population 5+ speaking an Indo-European language other than Spanish at home (sum of B16004 lines 009/031/053 across the three age groups)"
       - name: other_indo_european_moe
         type: bigint
         nullable: true
-        expression: 'CASE WHEN TRY_CAST(src."B16001_006M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B16001_006M" AS BIGINT) END'
-        comment: 90% CI margin of error for other_indo_european (Census variable B16001_006M; negative sentinels normalized to null)
+        expression: 'CASE WHEN TRY_CAST(src."B16004_009M" AS BIGINT) < 0 OR TRY_CAST(src."B16004_031M" AS BIGINT) < 0 OR TRY_CAST(src."B16004_053M" AS BIGINT) < 0 THEN NULL ELSE CAST(ROUND(SQRT(POWER(TRY_CAST(src."B16004_009M" AS DOUBLE), 2) + POWER(TRY_CAST(src."B16004_031M" AS DOUBLE), 2) + POWER(TRY_CAST(src."B16004_053M" AS DOUBLE), 2))) AS BIGINT) END'
+        comment: "90% CI margin of error for other_indo_european, aggregated per Census MOE-of-a-sum convention (sqrt of sum of squared component MOEs, B16004 lines 009/031/053; null when any component MOE is a negative sentinel)"
       - name: asian_pacific_languages
         type: long
         nullable: true
-        expression: 'TRY_CAST(src."B16001_009E" AS BIGINT)'
-        comment: Speak Asian and Pacific Island languages
+        expression: 'TRY_CAST(src."B16004_014E" AS BIGINT) + TRY_CAST(src."B16004_036E" AS BIGINT) + TRY_CAST(src."B16004_058E" AS BIGINT)'
+        comment: "Population 5+ speaking an Asian or Pacific Island language at home (sum of B16004 lines 014/036/058 across the three age groups)"
       - name: asian_pacific_languages_moe
         type: bigint
         nullable: true
-        expression: 'CASE WHEN TRY_CAST(src."B16001_009M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B16001_009M" AS BIGINT) END'
-        comment: 90% CI margin of error for asian_pacific_languages (Census variable B16001_009M; negative sentinels normalized to null)
+        expression: 'CASE WHEN TRY_CAST(src."B16004_014M" AS BIGINT) < 0 OR TRY_CAST(src."B16004_036M" AS BIGINT) < 0 OR TRY_CAST(src."B16004_058M" AS BIGINT) < 0 THEN NULL ELSE CAST(ROUND(SQRT(POWER(TRY_CAST(src."B16004_014M" AS DOUBLE), 2) + POWER(TRY_CAST(src."B16004_036M" AS DOUBLE), 2) + POWER(TRY_CAST(src."B16004_058M" AS DOUBLE), 2))) AS BIGINT) END'
+        comment: "90% CI margin of error for asian_pacific_languages, aggregated per Census MOE-of-a-sum convention (sqrt of sum of squared component MOEs, B16004 lines 014/036/058; null when any component MOE is a negative sentinel)"
       - name: other_languages
         type: long
         nullable: true
-        expression: 'TRY_CAST(src."B16001_012E" AS BIGINT)'
-        comment: Speak other languages
-
+        expression: 'TRY_CAST(src."B16004_019E" AS BIGINT) + TRY_CAST(src."B16004_041E" AS BIGINT) + TRY_CAST(src."B16004_063E" AS BIGINT)'
+        comment: "Population 5+ speaking any other language at home (not English, Spanish, other Indo-European or Asian and Pacific Island) (sum of B16004 lines 019/041/063 across the three age groups)"
       - name: other_languages_moe
         type: bigint
         nullable: true
-        expression: 'CASE WHEN TRY_CAST(src."B16001_012M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B16001_012M" AS BIGINT) END'
-        comment: 90% CI margin of error for other_languages (Census variable B16001_012M; negative sentinels normalized to null)
+        expression: 'CASE WHEN TRY_CAST(src."B16004_019M" AS BIGINT) < 0 OR TRY_CAST(src."B16004_041M" AS BIGINT) < 0 OR TRY_CAST(src."B16004_063M" AS BIGINT) < 0 THEN NULL ELSE CAST(ROUND(SQRT(POWER(TRY_CAST(src."B16004_019M" AS DOUBLE), 2) + POWER(TRY_CAST(src."B16004_041M" AS DOUBLE), 2) + POWER(TRY_CAST(src."B16004_063M" AS DOUBLE), 2))) AS BIGINT) END'
+        comment: "90% CI margin of error for other_languages, aggregated per Census MOE-of-a-sum convention (sqrt of sum of squared component MOEs, B16004 lines 019/041/063; null when any component MOE is a negative sentinel)"
     source:
       type: http
-      url: "https://api.census.gov/data/{effective_year}/acs/acs5?get=NAME,B16001_001E,B16001_001M,B16001_002E,B16001_002M,B16001_003E,B16001_003M,B16001_005E,B16001_005M,B16001_006E,B16001_006M,B16001_009E,B16001_009M,B16001_012E,B16001_012M&for={geography}:*&key={env:CENSUS_API_KEY}"
+      url: "https://api.census.gov/data/{effective_year}/acs/acs5?get=group(B16004)&for={geography}:*&key={env:CENSUS_API_KEY}"
       method: GET
       response:
         format: json
@@ -1693,6 +1694,7 @@ partitionedTables:
         retryOn: [429, 503]
       rawCache:
         enabled: true
+        sharedKey: acs_language_b16004
 
     hooks:
       responseTransformer: "org.apache.calcite.adapter.govdata.geo.CensusResponseTransformer"
