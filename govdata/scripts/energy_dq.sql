@@ -1950,14 +1950,15 @@ WHERE (volume_kbbl IS NOT NULL AND (volume_kbbl < 0 OR volume_kbbl > 600000))
    OR (NOT is_us_total AND destination_country IS NULL);
 
 -- T7b: crude destination rows reconcile with the published U.S. total. EIA's own rows differ
--- by up to 1.5% (2024-12: countries 118,017 vs total 116,313 kbbl), so the limit is 2%.
+-- by up to 6.3% (2017-01: countries 23,442 vs total 22,046 kbbl; also 2017-03, 2017-10,
+-- 2022-01, 2024-12), so the limit is 10%: it catches dropped or doubled destination rows.
 INSERT INTO dq_results
 SELECT
   'energy', 'eia_petroleum_exports', 'T7b_crude_country_vs_total',
-  CASE WHEN COUNT(*) > 0 AND COUNT(*) FILTER (WHERE ABS(countries - total) > 0.02 * total + 50) = 0
+  CASE WHEN COUNT(*) > 0 AND COUNT(*) FILTER (WHERE ABS(countries - total) > 0.10 * total + 50) = 0
        THEN 'pass' ELSE 'fail' END,
-  COUNT(*) FILTER (WHERE ABS(countries - total) > 0.02 * total + 50), 0,
-  'months since 2016 where crude country rows differ from the U.S. total by more than 2%'
+  COUNT(*) FILTER (WHERE ABS(countries - total) > 0.10 * total + 50), 0,
+  'months since 2016 where crude country rows differ from the U.S. total by more than 10%'
 FROM (
   SELECT period,
     SUM(volume_kbbl) FILTER (WHERE NOT is_us_total) AS countries,
