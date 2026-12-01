@@ -1534,7 +1534,8 @@ SELECT 'crime', 'nypd_subway_complaints', 'T5_all_same_value',
   COUNT(*), 0, STRING_AGG(column_name, ', ')
 FROM (
   SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true))
-  WHERE approx_unique <= 1 AND column_name NOT IN ('type')
+  -- premises_type is the subway premises value or NULL by the table's source filter
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'premises_type')
 ) t;
 
 INSERT INTO dq_results
