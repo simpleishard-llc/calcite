@@ -67,6 +67,17 @@ final class SupremeCourtSite {
     }
   }
 
+  /**
+   * The failure for a resource the Court's own listing links but the site reports as absent: a
+   * broken link, not a term that is not published yet. The pipeline reads {@code HTTP 404} in a
+   * failure's message as an unpublished unit, which it counts as skipped and does not retry for
+   * days, so this message states the status without that phrase.
+   */
+  static IOException brokenLink(String detail, NotFoundException cause) {
+    return new IOException("Broken link on supremecourt.gov (status " + cause.status + "): "
+        + detail, cause);
+  }
+
   /** A status that is neither success, absence nor a refusal; retrying will not help. */
   private static final class UnexpectedStatus extends IOException {
     private static final long serialVersionUID = 1L;

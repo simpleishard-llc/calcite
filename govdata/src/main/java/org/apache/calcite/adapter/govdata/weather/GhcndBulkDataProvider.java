@@ -280,8 +280,6 @@ public class GhcndBulkDataProvider implements DataProvider {
         try (Statement stmt = conn.createStatement()) {
           stmt.execute("SET preserve_insertion_order=false");
           stmt.execute("SET memory_limit='2GB'");
-          stmt.execute("SET temp_directory='"
-              + org.apache.calcite.adapter.file.StagingDirectory.get().getPath().replace("'", "''") + "'");
           stmt.execute(sql);
         } finally {
           conn.close();

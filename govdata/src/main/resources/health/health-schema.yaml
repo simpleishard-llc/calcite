@@ -3258,7 +3258,7 @@ partitionedTables:
       distinctYears: 10
       contiguous: true
       rowCount: 50519854
-      checkedAt: "2026-11-29T20:54:10Z"
+      checkedAt: "2026-11-30T21:19:10Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -4269,7 +4269,7 @@ partitionedTables:
       distinctYears: 1
       contiguous: true
       rowCount: 5326586
-      checkedAt: "2026-11-29T20:54:18Z"
+      checkedAt: "2026-11-30T21:19:17Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -8256,6 +8256,7 @@ partitionedTables:
         # (empty/skipped before the July release). {effective_year} (= year - dataLag) is
         # the program year used in the URL and mapped to the `year` partition on write.
         start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2019
         dataLag: 1
         releaseMonth: 7
@@ -8839,7 +8840,7 @@ partitionedTables:
       distinctYears: 18
       contiguous: true
       rowCount: 57488
-      checkedAt: "2026-11-29T20:54:21Z"
+      checkedAt: "2026-11-30T21:19:19Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -9358,7 +9359,7 @@ partitionedTables:
       distinctYears: 6
       contiguous: true
       rowCount: 13445
-      checkedAt: "2026-11-29T20:54:23Z"
+      checkedAt: "2026-11-30T21:19:20Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -9512,7 +9513,7 @@ partitionedTables:
       distinctYears: 6
       contiguous: true
       rowCount: 7412
-      checkedAt: "2026-11-29T20:54:25Z"
+      checkedAt: "2026-11-30T21:19:21Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -9660,7 +9661,7 @@ partitionedTables:
       distinctYears: 5
       contiguous: true
       rowCount: 11421
-      checkedAt: "2026-11-29T20:54:27Z"
+      checkedAt: "2026-11-30T21:19:23Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -9904,7 +9905,7 @@ partitionedTables:
       distinctYears: 11
       contiguous: true
       rowCount: 73216
-      checkedAt: "2026-11-29T20:54:31Z"
+      checkedAt: "2026-11-30T21:19:26Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -9942,7 +9943,8 @@ partitionedTables:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2008}"
         minYear: 2008
-        end: "2020"
+        maxYear: 2020
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
       table_id:
         type: list
         values: ["tiia1", "tiia2", "tiib1", "tiib2", "tiib3", "tiic1", "tiic2", "tiic3", "tiid1", "tiid2", "tiid3", "tiie1", "tiie2", "tiie3", "tiif1", "tiif2"]
@@ -10042,7 +10044,7 @@ partitionedTables:
       distinctYears: 2
       contiguous: true
       rowCount: 100
-      checkedAt: "2026-11-29T20:54:33Z"
+      checkedAt: "2026-11-30T21:19:27Z"
     comment: >
       CMS Rural Health Transformation Program (RHTP) awards by state and fiscal year: one row
       per state per year, the dollar amount CMS announced for that state. The program is the

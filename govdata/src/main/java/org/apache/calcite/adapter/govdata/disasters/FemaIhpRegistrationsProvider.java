@@ -10,6 +10,7 @@
  */
 package org.apache.calcite.adapter.govdata.disasters;
 
+import org.apache.calcite.adapter.file.DuckDbSpill;
 import org.apache.calcite.adapter.file.StagingDirectory;
 import org.apache.calcite.adapter.file.etl.CachingDataProvider;
 import org.apache.calcite.adapter.file.etl.EtlPipelineConfig;
@@ -219,7 +220,7 @@ public class FemaIhpRegistrationsProvider implements CachingDataProvider {
   List<Map<String, Object>> aggregate(File parquet, CountyCodeLookup lookup)
       throws SQLException, IOException {
     List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
-    try (Connection conn = DriverManager.getConnection("jdbc:duckdb:");
+    try (Connection conn = DuckDbSpill.openInMemory();
          Statement init = conn.createStatement()) {
       init.execute("PRAGMA memory_limit='4GB'");
       init.execute("CREATE TEMP TABLE declared (disaster_number INTEGER, state_abbr VARCHAR, "

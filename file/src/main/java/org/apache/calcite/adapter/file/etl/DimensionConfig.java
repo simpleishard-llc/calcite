@@ -88,6 +88,7 @@ public class DimensionConfig {
   private final boolean descending;
   private final Integer cadenceStart;
   private final Integer cadenceLength;
+  private final boolean cadenceYearEndsPeriod;
   private final Integer dataMonthLag;
 
   /**
@@ -126,7 +127,8 @@ public class DimensionConfig {
         .format(this.format)
         .descending(this.descending)
         .cadenceStart(this.cadenceStart)
-        .cadenceLength(this.cadenceLength);
+        .cadenceLength(this.cadenceLength)
+        .cadenceYearEndsPeriod(this.cadenceYearEndsPeriod);
     return b.build();
   }
 
@@ -162,6 +164,7 @@ public class DimensionConfig {
     this.descending = builder.descending;
     this.cadenceStart = builder.cadenceStart;
     this.cadenceLength = builder.cadenceLength;
+    this.cadenceYearEndsPeriod = builder.cadenceYearEndsPeriod;
     this.dataMonthLag = builder.dataMonthLag;
   }
 
@@ -382,6 +385,31 @@ public class DimensionConfig {
    */
   public Integer getCadenceLength() {
     return cadenceLength;
+  }
+
+  /**
+   * Returns whether each cadence year labels a period of {@code cadenceLength} years that ends
+   * with it (e.g. the 2028 election cycle covers 2027 and 2028). When true, a YEAR_RANGE window
+   * selects every period it overlaps, including the one still in progress.
+   */
+  public boolean isCadenceYearEndsPeriod() {
+    return cadenceYearEndsPeriod;
+  }
+
+  /**
+   * Returns the cadence year labelling the period that contains {@code year}. Only valid when
+   * {@link #isCadenceYearEndsPeriod()} is true.
+   *
+   * @param year a calendar year
+   * @return the last year of the containing period
+   */
+  public int periodEndYear(int year) {
+    if (!cadenceYearEndsPeriod) {
+      throw new IllegalStateException("Dimension '" + name
+          + "' does not declare cadenceYearEndsPeriod");
+    }
+    return cadenceStart
+        + Math.floorDiv(year - cadenceStart + cadenceLength - 1, cadenceLength) * cadenceLength;
   }
 
   /**
@@ -744,6 +772,14 @@ public class DimensionConfig {
       }
     }
 
+    Object periodEndObj = map.get("cadenceYearEndsPeriod");
+    if (periodEndObj instanceof Boolean) {
+      builder.cadenceYearEndsPeriod((Boolean) periodEndObj);
+    } else if (periodEndObj != null) {
+      throw new IllegalArgumentException("Dimension '" + name
+          + "': cadenceYearEndsPeriod must be true or false, got '" + periodEndObj + "'");
+    }
+
     // Parse custom properties (for CUSTOM type dimensions)
     // Properties are stored as-is; variable resolution happens at runtime
     Object propsObj = map.get("properties");
@@ -867,6 +903,7 @@ public class DimensionConfig {
     private boolean descending;
     private Integer cadenceStart;
     private Integer cadenceLength;
+    private boolean cadenceYearEndsPeriod;
     private Integer dataMonthLag;
 
     public Builder name(String name) {
@@ -999,6 +1036,11 @@ public class DimensionConfig {
       return this;
     }
 
+    public Builder cadenceYearEndsPeriod(boolean cadenceYearEndsPeriod) {
+      this.cadenceYearEndsPeriod = cadenceYearEndsPeriod;
+      return this;
+    }
+
     public Builder property(String key, String value) {
       if (this.properties == null) {
         this.properties = new LinkedHashMap<String, String>();
@@ -1010,6 +1052,11 @@ public class DimensionConfig {
     public DimensionConfig build() {
       if (name == null || name.isEmpty()) {
         throw new IllegalArgumentException("Dimension name is required");
+      }
+      if (cadenceYearEndsPeriod
+          && (cadenceStart == null || cadenceLength == null || cadenceLength <= 0)) {
+        throw new IllegalArgumentException("Dimension '" + name
+            + "': cadenceYearEndsPeriod requires cadenceStart and a positive cadenceLength");
       }
       return new DimensionConfig(this);
     }
