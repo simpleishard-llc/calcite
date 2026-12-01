@@ -1877,6 +1877,289 @@ FROM (
 ) t;
 
 -- ============================================================
+-- eia_biofuel_supply
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_biofuel_supply', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_biofuel_supply', allow_moved_paths := true);
+
+-- T2: row_count
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_biofuel_supply', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 8000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 8000, 'expected >= 8000 rows (8529 published observations in the 2026-11 release)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_biofuel_supply', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_biofuel_supply', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_biofuel_supply', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_biofuel_supply', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+) t;
+
+-- T5: all_same_value ('type' constant at source)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_biofuel_supply', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_biofuel_supply', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_biofuel_supply', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'series_id IS NULL OR period IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_biofuel_supply', allow_moved_paths := true)
+WHERE series_id IS NULL OR period IS NULL;
+
+-- T7: expected_values
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_biofuel_supply', 'T7_expected_values',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  'negative level series, distillate above 6000 kb/d, or monthly biofuel consumption above 20000 thousand barrels'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_biofuel_supply', allow_moved_paths := true)
+WHERE (measure IN ('production','consumption','stocks','imports','exports','product_supplied') AND value < 0)
+   OR (msn = 'DFTCPUS' AND value > 6000)
+   OR (msn IN ('BDTCPUS', 'B1TCPUS') AND value > 20000);
+
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_biofuel_supply', 'T7b_distillate_share_anchor',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1,
+  '2024 biodiesel + renewable diesel consumption is 8-11% of distillate product supplied'
+FROM (
+  SELECT SUM(value) FILTER (WHERE msn IN ('BDTCPUS', 'B1TCPUS'))
+    / SUM(value * day(last_day(make_date(year, month, 1)))) FILTER (WHERE msn = 'DFTCPUS') AS share
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_biofuel_supply', allow_moved_paths := true)
+  WHERE year = 2024
+) t
+WHERE share BETWEEN 0.08 AND 0.11;
+
+-- T8: pk_duplication guard
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_biofuel_supply', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'duplicate (series_id, period) groups'
+FROM (
+  SELECT series_id, period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_biofuel_supply', allow_moved_paths := true)
+  GROUP BY series_id, period HAVING COUNT(*) > 1
+) t;
+
+-- ============================================================
+-- eia_biofuel_feedstocks
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_biofuel_feedstocks', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_biofuel_feedstocks', allow_moved_paths := true);
+
+-- T2: row_count
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_biofuel_feedstocks', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 1500 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1500, 'expected >= 1500 rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_biofuel_feedstocks', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_biofuel_feedstocks', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_biofuel_feedstocks', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_biofuel_feedstocks', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+) t;
+
+-- T5: all_same_value ('type', 'units' constant at source)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_biofuel_feedstocks', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_biofuel_feedstocks', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'units')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_biofuel_feedstocks', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'series_id IS NULL OR period IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_biofuel_feedstocks', allow_moved_paths := true)
+WHERE series_id IS NULL OR period IS NULL;
+
+-- T7: expected_values
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_biofuel_feedstocks', 'T7_expected_values',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  'input_million_pounds outside [0, 40000]'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_biofuel_feedstocks', allow_moved_paths := true)
+WHERE input_million_pounds < 0 OR input_million_pounds > 40000;
+
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_biofuel_feedstocks', 'T7b_soybean_oil_anchor',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1,
+  'soybean oil input series present'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_biofuel_feedstocks', allow_moved_paths := true)
+WHERE feedstock_code = 'EPOOBDSO' AND input_million_pounds > 0;
+
+-- T8: pk_duplication guard
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_biofuel_feedstocks', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'duplicate (series_id, period) groups'
+FROM (
+  SELECT series_id, period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_biofuel_feedstocks', allow_moved_paths := true)
+  GROUP BY series_id, period HAVING COUNT(*) > 1
+) t;
+
+-- ============================================================
+-- eia_biofuel_capacity
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_biofuel_capacity', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_biofuel_capacity', allow_moved_paths := true);
+
+-- T2: row_count
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_biofuel_capacity', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 180 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 180, 'expected >= 180 rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_biofuel_capacity', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_biofuel_capacity', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_biofuel_capacity', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_biofuel_capacity', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+) t;
+
+-- T5: all_same_value ('type', 'units' constant at source)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_biofuel_capacity', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_biofuel_capacity', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'units')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_biofuel_capacity', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'series_id IS NULL OR period IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_biofuel_capacity', allow_moved_paths := true)
+WHERE series_id IS NULL OR period IS NULL;
+
+-- T7: expected_values
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_biofuel_capacity', 'T7_expected_values',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  'capacity outside (0, 30000] million gallons per year'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_biofuel_capacity', allow_moved_paths := true)
+WHERE capacity_million_gallons_per_year <= 0 OR capacity_million_gallons_per_year > 30000;
+
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_biofuel_capacity', 'T7b_biodiesel_capacity_anchor',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1,
+  'biodiesel capacity series present'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_biofuel_capacity', allow_moved_paths := true)
+WHERE fuel_code = 'EPOORDB' AND capacity_million_gallons_per_year > 0;
+
+-- T8: pk_duplication guard
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_biofuel_capacity', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'duplicate (series_id, period) groups'
+FROM (
+  SELECT series_id, period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_biofuel_capacity', allow_moved_paths := true)
+  GROUP BY series_id, period HAVING COUNT(*) > 1
+) t;
+
+-- ============================================================
 -- eia_crude_oil_imports
 -- ============================================================
 

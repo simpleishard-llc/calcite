@@ -3420,6 +3420,287 @@ partitionedTables:
         batchPartitionColumns: []
 
   # ---------------------------------------------------------------------------
+  # EIA BIOFUELS - biodiesel / renewable diesel supply, feedstocks and capacity
+  # ---------------------------------------------------------------------------
+  - name: eia_biofuel_supply
+    timeColumn: period  # YYYY-MM observation month; no daily column
+    pattern: "type=eia_biofuel_supply/*.parquet"
+    # Single cumulative fetch (all years, transformer emits year) → one [type] partition.
+    partitions: *static_partitions
+    comment: >
+      U.S. monthly biodiesel and renewable diesel (biomass-based diesel) supply from the EIA
+      Monthly Energy Review (Tables 10.4a-c): production, consumption, imports, exports, net
+      imports, end-of-period stocks, stock change, feedstock, losses and co-products, and CO2
+      emissions, for biodiesel (since 2001), renewable diesel (since 2011) and other biofuels
+      (since 2014), plus total distillate fuel oil product supplied (series TOTAL.DFTCPUS.M,
+      since 1973). Long format, one row per series and month; the same quantity is published in
+      thousand barrels, million gallons and trillion Btu, so always filter on units (or msn).
+      Bio-based diesel share of the distillate pool = (biodiesel + renewable diesel consumption
+      in thousand barrels, msn BDTCPUS + B1TCPUS) / (DFTCPUS x days in the month): DFTCPUS is
+      thousand barrels per DAY, and EIA states that from 2009 distillate fuel oil includes the
+      biodiesel and renewable diesel blended into it. National only. Months EIA publishes as
+      not available have no row. Distillate runs about two months ahead of the biofuel series,
+      so for a year-to-date share keep only the months that have all three series.
+
+    dimensions:
+      type:
+        - eia_biofuel_supply
+
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Calendar year of the observation (partition column)"
+      - name: month
+        type: integer
+        nullable: false
+        comment: "Calendar month (1-12)"
+      - name: period
+        type: string
+        nullable: false
+        comment: "Observation month, YYYY-MM"
+      - name: series_id
+        type: string
+        nullable: false
+        comment: "EIA bulk series identifier, e.g. TOTAL.BDTCPUS.M"
+      - name: msn
+        type: string
+        nullable: false
+        comment: "EIA mnemonic series name: BDTCPUS biodiesel consumption and B1TCPUS renewable diesel consumption (thousand barrels), BDPRPUS and B1PRPUS production (thousand barrels), DFTCPUS distillate fuel oil product supplied (thousand barrels per day)"
+      - name: fuel
+        type: string
+        nullable: false
+        comment: "biodiesel, renewable_diesel, other_biofuels or distillate_fuel_oil"
+      - name: measure
+        type: string
+        nullable: false
+        comment: "production, consumption, transportation_consumption, imports, exports, net_imports, stocks, stock_change, feedstock, losses_and_coproducts, co2_emissions or product_supplied"
+      - name: series_name
+        type: string
+        nullable: false
+        comment: "EIA series name as published"
+      - name: value
+        type: double
+        nullable: false
+        comment: "Observation value in the unit given by units"
+      - name: units
+        type: string
+        nullable: false
+        comment: "Thousand Barrels, Thousand Barrels per Day, Million Gallons, Trillion Btu or Million Metric Tons of Carbon Dioxide"
+
+    freshness:
+      type: last_modified
+    source:
+      type: http
+      url: "https://www.eia.gov/opendata/bulk/TOTAL.zip"
+      method: GET
+      response:
+        format: json
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.EiaBiofuelSupplyBulkTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eia_biofuel_supply/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *iceberg_common
+        tableName: eia_biofuel_supply
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  - name: eia_biofuel_feedstocks
+    timeColumn: period  # YYYY-MM observation month; no daily column
+    freshness:
+      type: hash
+    pattern: "type=eia_biofuel_feedstocks/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      U.S. monthly feedstock inputs to biofuels production from the EIA Monthly Biofuels
+      Capacity and Feedstocks Update (API route petroleum/pnp/feedbiofuel), in million pounds,
+      2019 onward (many feedstocks from 2021): soybean, canola, corn and other vegetable oils,
+      tallow, poultry, white and yellow grease, other animal fats and recycled feeds, and the
+      corn grain and grain sorghum used mainly for fuel ethanol. EIA labels the route
+      "Feedstock Inputs to Biodiesel Production" although it spans all biofuels, so do not sum
+      every row. Soybean, canola and corn oil have a total series (plant_type all) and separate
+      biodiesel and renewable_diesel plant series: filter plant_type before summing. National only.
+
+    dimensions:
+      type:
+        - eia_biofuel_feedstocks
+
+    columns:
+      - name: period
+        type: string
+        nullable: false
+        comment: "Observation month, YYYY-MM"
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Calendar year of the period"
+      - name: month
+        type: integer
+        nullable: false
+        comment: "Calendar month (1-12)"
+      - name: series_id
+        type: string
+        nullable: false
+        comment: "EIA series identifier, e.g. M_EPOOBDSO_YIFBP_NUS_MMLB = soybean oil inputs"
+      - name: series_description
+        type: string
+        nullable: true
+        comment: "EIA series description"
+      - name: feedstock_code
+        type: string
+        nullable: false
+        comment: "EIA product code of the feedstock, e.g. EPOOBDSO soybean oil, EPOOBDAFC corn grain, EPOOBDCNO corn oil"
+      - name: feedstock_name
+        type: string
+        nullable: false
+        comment: "EIA feedstock name as published"
+      - name: plant_type
+        type: string
+        nullable: false
+        comment: "all, biodiesel or renewable_diesel; the plant-type series are parts of the all series"
+      - name: input_million_pounds
+        type: double
+        nullable: true
+        comment: "Feedstock input in million pounds; null where EIA publishes the month without a figure"
+      - name: units
+        type: string
+        nullable: false
+        comment: "Unit code as published (MMLB)"
+
+    source:
+      type: http
+      url: "https://api.eia.gov/v2/petroleum/pnp/feedbiofuel/data/?frequency=monthly&data[0]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
+      method: GET
+      parameters:
+        api_key: "${ENERGY_EIA_API_KEY:}"
+        length: "5000"
+      response:
+        format: json
+        dataPath: "$.response.data"
+        pagination:
+          type: OFFSET
+          totalPath: "$.response.total"
+          pageSize: 5000
+          limitParam: "length"
+          offsetParam: "offset"
+      rateLimit: *eia_rate_limit
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.EiaBiofuelFeedstockTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eia_biofuel_feedstocks/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *iceberg_common
+        tableName: eia_biofuel_feedstocks
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        # Whole history in one fetch; do not year-batch the lone partition.
+        batchPartitionColumns: []
+
+  - name: eia_biofuel_capacity
+    timeColumn: period  # YYYY-MM observation month; no daily column
+    freshness:
+      type: hash
+    pattern: "type=eia_biofuel_capacity/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      U.S. monthly operable biofuels production capacity from the EIA Monthly Biofuels Capacity
+      and Feedstocks Update (API route petroleum/pnp/capbio), in million gallons per year, 2021
+      onward, for biodiesel, renewable diesel and other biofuels, and fuel ethanol. National
+      only; one row per fuel and month. Capacity is a level at a point in time: do not sum
+      across months.
+
+    dimensions:
+      type:
+        - eia_biofuel_capacity
+
+    columns:
+      - name: period
+        type: string
+        nullable: false
+        comment: "Observation month, YYYY-MM"
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Calendar year of the period"
+      - name: month
+        type: integer
+        nullable: false
+        comment: "Calendar month (1-12)"
+      - name: series_id
+        type: string
+        nullable: false
+        comment: "EIA series identifier, e.g. M_EPOORDB_8BDPC_NUS_MMGL = biodiesel capacity"
+      - name: fuel_code
+        type: string
+        nullable: false
+        comment: "EIA product code: EPOORDB biodiesel, EPOOROO renewable diesel and other biofuels, EPOOXE fuel ethanol"
+      - name: fuel_name
+        type: string
+        nullable: false
+        comment: "Biodiesel, Renewable Diesel and Other Biofuels, or Fuel Ethanol"
+      - name: capacity_million_gallons_per_year
+        type: double
+        nullable: false
+        comment: "Operable production capacity in million gallons per year"
+      - name: units
+        type: string
+        nullable: false
+        comment: "Unit code as published (MMGL)"
+
+    source:
+      type: http
+      url: "https://api.eia.gov/v2/petroleum/pnp/capbio/data/?frequency=monthly&data[0]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
+      method: GET
+      parameters:
+        api_key: "${ENERGY_EIA_API_KEY:}"
+        length: "5000"
+      response:
+        format: json
+        dataPath: "$.response.data"
+        pagination:
+          type: OFFSET
+          totalPath: "$.response.total"
+          pageSize: 5000
+          limitParam: "length"
+          offsetParam: "offset"
+      rateLimit: *eia_rate_limit
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.EiaBiofuelCapacityTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eia_biofuel_capacity/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *iceberg_common
+        tableName: eia_biofuel_capacity
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        # Whole history in one fetch; do not year-batch the lone partition.
+        batchPartitionColumns: []
+
+  # ---------------------------------------------------------------------------
   # EIA CRUDE OIL IMPORTS - EIA-814 Monthly Import Survey
   # ---------------------------------------------------------------------------
   - name: eia_crude_oil_imports
@@ -4272,6 +4553,15 @@ constraints:
     primaryKey: [series_id, report_date]
 
   eia_natural_gas_trade:
+    primaryKey: [series_id, period]
+
+  eia_biofuel_supply:
+    primaryKey: [series_id, period]
+
+  eia_biofuel_feedstocks:
+    primaryKey: [series_id, period]
+
+  eia_biofuel_capacity:
     primaryKey: [series_id, period]
 
   eia_crude_oil_imports:
