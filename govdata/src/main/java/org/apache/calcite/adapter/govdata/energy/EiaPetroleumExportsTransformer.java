@@ -26,17 +26,24 @@ import java.util.regex.Pattern;
  * barrels per day ({@code MBBL/D}); each goes to its own volume column.
  *
  * <p>EIA publishes the destination as an ISO3 code in {@code area-name}, with the literal
- * {@code NA} where it has none, so the country name is read from the series description
- * ({@code U.S. Exports to <country> of <product> (<unit>)}).
+ * {@code NA} where it has none, so the country name is read from the series description,
+ * which is worded either {@code U.S. Exports to <country> of <product> (<unit>)} or
+ * {@code U.S. <product> Exports To <country> (<unit>)}.
  */
 public class EiaPetroleumExportsTransformer extends EiaV2Transformer
     implements ResponseTransformer {
 
   private static final String US_TOTAL_CODE = "NUS-Z00";
 
-  /** Greedy first group: country names may contain " of ", product names do not. */
-  private static final Pattern DESTINATION =
-      Pattern.compile("^U\\.S\\. Exports to (.+) of .+ \\(Thousand Barrels(?: per Day)?\\)$");
+  private static final String UNIT_SUFFIX = " \\(Thousand Barrels(?: per Day)?\\)$";
+
+  /** Greedy group: country names may contain " of ", product names do not. */
+  private static final Pattern COUNTRY_FIRST =
+      Pattern.compile("^U\\.S\\. Exports to (.+) of .+" + UNIT_SUFFIX);
+
+  /** Greedy group: country names may contain parentheses, e.g. {@code Congo (Kinshasa)}. */
+  private static final Pattern PRODUCT_FIRST =
+      Pattern.compile("^U\\.S\\. .+ Exports To (.+)" + UNIT_SUFFIX);
 
   private static final Pattern ISO3 = Pattern.compile("^[A-Z]{3}$");
 
@@ -103,7 +110,10 @@ public class EiaPetroleumExportsTransformer extends EiaV2Transformer
 
   /** The destination country named in a series description. */
   static String destinationName(String description) {
-    Matcher matcher = DESTINATION.matcher(description);
+    Matcher matcher = COUNTRY_FIRST.matcher(description);
+    if (!matcher.matches()) {
+      matcher = PRODUCT_FIRST.matcher(description);
+    }
     if (!matcher.matches()) {
       throw new IllegalStateException("no destination in series description: " + description);
     }
