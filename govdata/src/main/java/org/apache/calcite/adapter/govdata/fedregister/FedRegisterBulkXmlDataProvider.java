@@ -370,9 +370,8 @@ public class FedRegisterBulkXmlDataProvider implements StorageAwareDataProvider 
     String title = findFirstTextDeep(doc, "HD");
     row.put("title", cleanText(title));
 
-    // signing_date: DATE element deep inside (e.g. "December 30, 2024.")
-    String dateText = findFirstTextDeep(doc, "DATE");
-    row.put("signing_date", parseLongDate(dateText));
+    row.put("signing_date",
+        extractSigningDate(doc, (String) row.get("document_number")));
 
     row.put("president",     null);
     row.put("effective_on",  null);
@@ -381,6 +380,50 @@ public class FedRegisterBulkXmlDataProvider implements StorageAwareDataProvider 
     row.put("cfr_references", null);
     row.put("rin",           null);
     row.put("docket_ids",    null);
+  }
+
+  /**
+   * Returns the signing date of a presidential document. The dated heading of the instrument
+   * ("Proclamation 9594 of April 24, 2017") is read first: every instrument type carries one,
+   * and proclamations have no DATE element. The DATE element of the signature block
+   * ("Washington, December 26, 2025") covers a document whose heading states no date. A
+   * correction notice is not a signed instrument and its heading dates the document it
+   * corrects, so it has no signing date.
+   */
+  private String extractSigningDate(Element presdocu, String documentNumber) {
+    if (documentNumber != null && CORRECTION_NUMBER_PATTERN.matcher(documentNumber).find()) {
+      return null;
+    }
+    NodeList instruments = presdocu.getChildNodes();
+    for (int i = 0; i < instruments.getLength(); i++) {
+      if (!(instruments.item(i) instanceof Element)) {
+        continue;
+      }
+      NodeList parts = instruments.item(i).getChildNodes();
+      for (int j = 0; j < parts.getLength(); j++) {
+        if (!(parts.item(j) instanceof Element)
+            || !DATED_HEADING_TAGS.contains(((Element) parts.item(j)).getTagName())) {
+          continue;
+        }
+        String date = matchDate(DATED_HEADING_PATTERN, parts.item(j).getTextContent());
+        if (date != null) {
+          return date;
+        }
+      }
+    }
+    return matchDate(SIGNATURE_DATE_PATTERN, findFirstTextDeep(presdocu, "DATE"));
+  }
+
+  private static String matchDate(Pattern pattern, String text) {
+    if (text == null) {
+      return null;
+    }
+    Matcher m = pattern.matcher(text.replaceAll("\\s+", " ").trim());
+    if (!m.find()) {
+      return null;
+    }
+    String month = m.group(1).replaceAll("\\.$", "");
+    return parseLongDate(month + " " + m.group(2) + " " + m.group(3));
   }
 
   static String extractDocNumber(String frdocText) {
@@ -421,6 +464,18 @@ public class FedRegisterBulkXmlDataProvider implements StorageAwareDataProvider 
     String month = date.group(1).replaceAll("\\.$", "");
     return parseLongDate(month + " " + date.group(2) + " " + date.group(3));
   }
+
+  // HD is not a dated heading: titles name dates of other events and documents.
+  private static final Set<String> DATED_HEADING_TAGS =
+      Collections.unmodifiableSet(
+          new HashSet<String>(
+              java.util.Arrays.asList(
+                  "PROC", "EXECORDR", "MEMO", "PRMEMO", "PNOTICE", "DETNO", "ORDER")));
+  private static final Pattern DATED_HEADING_PATTERN = Pattern.compile(
+      "(?i)^[^,]{0,80}?\\bof\\s+(?:\\d+\\s+of\\s+)?" + MONTH_DAY_YEAR);
+  private static final Pattern SIGNATURE_DATE_PATTERN =
+      Pattern.compile("(?i)^(?:Washington,\\s*)?" + MONTH_DAY_YEAR);
+  private static final Pattern CORRECTION_NUMBER_PATTERN = Pattern.compile("^C\\d*-");
 
   private static String parseLongDate(String text) {
     if (text == null) {
