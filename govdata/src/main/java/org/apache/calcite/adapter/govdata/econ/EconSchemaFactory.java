@@ -61,7 +61,7 @@ public class EconSchemaFactory implements GovDataSubSchemaFactory {
 
   private static final Set<String> BEA_TABLES =
       new HashSet<>(
-          Arrays.asList("national_accounts", "regional_income", "ita_data", "gdp_statistics", "industry_gdp",
+          Arrays.asList("national_accounts", "private_fixed_investment", "regional_income", "ita_data", "gdp_statistics", "industry_gdp",
       // Foreign direct investment (BEA MNE dataset): DI position/income and AMNE activities
       "fdi_direct_investment", "fdi_activities",
       // Bulk download tables (using ZIP files instead of per-API-call approach)
