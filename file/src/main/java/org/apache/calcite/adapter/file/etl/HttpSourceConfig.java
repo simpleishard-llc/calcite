@@ -1652,9 +1652,10 @@ public class HttpSourceConfig {
     private final long retryBackoffMs;
     private final long readTimeoutMs;
     private final boolean hostWide;
+    private final long minIntervalFloorMs;
 
     private RateLimitConfig(double requestsPerSecond, int[] retryOn, int[] skipOn, int maxRetries,
-        long retryBackoffMs, long readTimeoutMs, boolean hostWide) {
+        long retryBackoffMs, long readTimeoutMs, boolean hostWide, long minIntervalFloorMs) {
       this.requestsPerSecond = requestsPerSecond;
       this.retryOn = retryOn;
       this.skipOn = skipOn;
@@ -1662,6 +1663,7 @@ public class HttpSourceConfig {
       this.retryBackoffMs = retryBackoffMs;
       this.readTimeoutMs = readTimeoutMs;
       this.hostWide = hostWide;
+      this.minIntervalFloorMs = minIntervalFloorMs;
     }
 
     /** Default wait for response headers, milliseconds. */
@@ -1669,7 +1671,7 @@ public class HttpSourceConfig {
 
     public static RateLimitConfig defaults() {
       return new RateLimitConfig(10, new int[]{429, 503}, new int[0], 3, 1000,
-          DEFAULT_READ_TIMEOUT_MS, false);
+          DEFAULT_READ_TIMEOUT_MS, false, 0);
     }
 
     /** Requests allowed per second; may be fractional. Zero or less means unlimited. */
@@ -1678,11 +1680,14 @@ public class HttpSourceConfig {
     }
 
     /**
-     * Minimum spacing between request starts in nanoseconds, rounded up so the declared rate is
-     * never exceeded; 0 when unlimited.
+     * Minimum spacing between request starts in nanoseconds: the wider of the spacing the declared
+     * rate implies (rounded up so the rate is never exceeded) and the configured
+     * {@code minIntervalMs}; 0 when neither applies.
      */
     public long getMinIntervalNanos() {
-      return requestsPerSecond > 0 ? (long) Math.ceil(1_000_000_000d / requestsPerSecond) : 0L;
+      long perSecond =
+          requestsPerSecond > 0 ? (long) Math.ceil(1_000_000_000d / requestsPerSecond) : 0L;
+      return Math.max(perSecond, minIntervalFloorMs * 1_000_000L);
     }
 
     /** {@link #getMinIntervalNanos()} in milliseconds, rounded up. */
@@ -1773,7 +1778,14 @@ public class HttpSourceConfig {
 
       boolean hostWide = Boolean.TRUE.equals(map.get("hostWide"));
 
-      return new RateLimitConfig(rps, retryOn, skipOn, maxRetries, backoff, readTimeout, hostWide);
+      long minInterval = 0;
+      Object minIntervalObj = map.get("minIntervalMs");
+      if (minIntervalObj instanceof Number) {
+        minInterval = ((Number) minIntervalObj).longValue();
+      }
+
+      return new RateLimitConfig(rps, retryOn, skipOn, maxRetries, backoff, readTimeout, hostWide,
+          minInterval);
     }
   }
 
