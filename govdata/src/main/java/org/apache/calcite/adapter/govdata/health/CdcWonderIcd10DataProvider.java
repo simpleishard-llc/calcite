@@ -59,8 +59,7 @@ import java.util.regex.Pattern;
  * D77 multiple cause); 2018 onward come from the single-race databases (D158, D157), so no
  * year is counted twice.
  *
- * <p>The XML API shapes the requests a table needs: it allows one request per 15 seconds,
- * rejects more than 75,000 rows, and silently omits suppressed rows from a result it deems
+ * <p>The XML API shapes the requests a table needs: it limits the request rate, rejects more than 75,000 rows, and silently omits suppressed rows from a result it deems
  * too long to display. The by-code table therefore asks for one year per request, and a
  * response carrying that omission notice is rejected. A three-character category has no
  * grouping level in WONDER (its finest levels are the codes themselves, whose small counts
@@ -90,8 +89,14 @@ public class CdcWonderIcd10DataProvider implements CachingDataProvider {
   /** Raw-cache version for the bridged-race databases, which no longer change. */
   private static final String CLOSED_DATABASE = "closed-1999-2020";
 
-  /** WONDER requires at least 15 seconds between consecutive API requests. */
-  private static final long MIN_REQUEST_SPACING_MS = 16_000L;
+  /**
+   * WONDER requires at least 15 seconds between consecutive API requests, and also blocks an
+   * address for 30 minutes after too many in a stretch (threshold unpublished; seen after some
+   * eighty requests in under an hour at 16 seconds apart), so a long first load asks half as
+   * often.
+   */
+  private static final long MIN_REQUEST_SPACING_MS = 30_000L;
+  private static final String BLOCKED_NOTICE = "temporarily blocked";
   private static final int MAX_ATTEMPTS = 5;
 
   private static final String TRUNCATED_NOTICE = "full results are too long";
@@ -548,10 +553,12 @@ public class CdcWonderIcd10DataProvider implements CachingDataProvider {
             return new String(in.readAllBytes(), StandardCharsets.ISO_8859_1);
           }
         }
-        boolean retriable = status == 429 || status == 503;
+        String error = errorText(c);
+        // Asking again during a block only extends it; the next run resumes from the cache.
+        boolean retriable = (status == 429 || status == 503) && !error.contains(BLOCKED_NOTICE);
         if (!retriable || attempt >= MAX_ATTEMPTS) {
           throw new IOException("CDC WONDER " + database + ": HTTP " + status + " after "
-              + attempt + " attempt(s): " + errorText(c));
+              + attempt + " attempt(s): " + error);
         }
         LOGGER.warn("CDC WONDER {}: HTTP {} (attempt {}/{}), retrying", database, status,
             attempt, MAX_ATTEMPTS);
