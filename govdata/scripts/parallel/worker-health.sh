@@ -128,6 +128,23 @@ ENDJSON
   run_etl "$model_file" "$WORKER_ID"
 }
 
+# One group's failure leaves the others to run: each model runs in a subshell, and the worker exits
+# with the last failing status once every group has had its turn.
+FAILED_GROUPS=()
+FAILED_STATUS=0
+run_health_group() {
+  local status
+  set +e
+  ( set -e; run_health_model "$@" )
+  status=$?
+  set -e
+  if [ "$status" -ne 0 ]; then
+    log_info "$WORKER_ID: ERROR — $1 failed (exit $status); continuing with the next group"
+    FAILED_GROUPS+=("$1")
+    FAILED_STATUS=$status
+  fi
+}
+
 # ── modes ─────────────────────────────────────────────────────────────────────
 #
 # Only two modes, matching every other govdata worker: `historical` and `daily`.
@@ -209,14 +226,14 @@ ONCE_MODE_GROUPS=(
 run_year_health_tables() {
   local entry
   for entry in "${YEAR_MODE_GROUPS[@]}"; do
-    run_health_model "${entry%%|*}" "${entry#*|}"
+    run_health_group "${entry%%|*}" "${entry#*|}"
   done
 }
 
 run_once_health_tables() {
   local entry
   for entry in "${ONCE_MODE_GROUPS[@]}"; do
-    run_health_model "${entry%%|*}" "${entry#*|}"
+    run_health_group "${entry%%|*}" "${entry#*|}"
   done
 }
 
@@ -260,7 +277,7 @@ DAILY_ONLY_GROUPS=(
 run_daily_only_health_tables() {
   local entry
   for entry in "${DAILY_ONLY_GROUPS[@]}"; do
-    run_health_model "${entry%%|*}" "${entry#*|}"
+    run_health_group "${entry%%|*}" "${entry#*|}"
   done
 }
 
@@ -284,7 +301,7 @@ run_ungrouped_health_tables() {
 
   [ -n "$unassigned" ] || return 0
   log_info "$WORKER_ID: WARNING — health-schema.yaml declares tables in no worker group: ${unassigned}. Running them in health-ungrouped; assign them to a group in worker-health.sh."
-  run_health_model "health-ungrouped" "$unassigned"
+  run_health_group "health-ungrouped" "$unassigned"
 }
 
 require_requested_tables_exist health || exit 1
@@ -334,5 +351,10 @@ case "$MODE" in
     exit 1
     ;;
 esac
+
+if [ "${#FAILED_GROUPS[@]}" -gt 0 ]; then
+  log_info "$WORKER_ID: ERROR — failed groups: ${FAILED_GROUPS[*]}"
+  exit "$FAILED_STATUS"
+fi
 
 log_info "$WORKER_ID complete"
