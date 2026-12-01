@@ -50,6 +50,8 @@ public class EnergySchemaFactory implements GovDataSubSchemaFactory {
       "eia_ethanol_weekly",
       "eia_petroleum_product_supplied_monthly",
       "eia_drilling_activity",
+      "eia_biofuel_feedstocks",
+      "eia_biofuel_capacity",
       "eia_co2_emissions",
       "eia_steo_co2_forecast",
       "eia_steo_forecast"
@@ -61,7 +63,8 @@ public class EnergySchemaFactory implements GovDataSubSchemaFactory {
       "eia_power_plants",
       "eia_plant_generation",
       "eia_capacity_changes",
-      "eia_crude_oil_imports"
+      "eia_crude_oil_imports",
+      "eia_biofuel_supply"
   ));
 
   private static final Set<String> MSHA_TABLES = new HashSet<>(Arrays.asList(
