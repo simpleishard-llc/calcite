@@ -63,6 +63,7 @@ INSERT INTO dq_existence_counts SELECT 'social_security_cola', (SELECT COUNT(*) 
 INSERT INTO dq_existence_counts SELECT 'social_security_retirement_applications', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_retirement_applications', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'export_control_restricted_parties', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/export_control_restricted_parties', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'medicare_part_b_premiums', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/medicare_part_b_premiums', allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_existence_counts SELECT 'fomc_meetings', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fomc_meetings', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'treasury_foreign_holdings', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/treasury_foreign_holdings', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'social_security_trustees_projections', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_trustees_projections', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'social_security_trust_fund_operations', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_trust_fund_operations', allow_moved_paths := true) LIMIT 1) t);
@@ -130,6 +131,7 @@ INSERT INTO dq_row_count_counts SELECT 'social_security_cola',  (SELECT COUNT(*)
 INSERT INTO dq_row_count_counts SELECT 'social_security_retirement_applications', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_retirement_applications', allow_moved_paths := true)), 170;  -- monthly since Oct 2011
 INSERT INTO dq_row_count_counts SELECT 'export_control_restricted_parties', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/export_control_restricted_parties', allow_moved_paths := true)), 20000;  -- CSL carries ~26,000 listings
 INSERT INTO dq_row_count_counts SELECT 'medicare_part_b_premiums',  (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/medicare_part_b_premiums', allow_moved_paths := true)), 20;  -- one row per year 2005-2026
+INSERT INTO dq_row_count_counts SELECT 'fomc_meetings', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fomc_meetings', allow_moved_paths := true)), 900;  -- meetings and calls since 1936
 INSERT INTO dq_row_count_counts SELECT 'treasury_foreign_holdings',  (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/treasury_foreign_holdings', allow_moved_paths := true)), 8000;  -- monthly 2012-2026, ~40-50 holders per month
 INSERT INTO dq_row_count_counts SELECT 'social_security_trustees_projections',  (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_trustees_projections', allow_moved_paths := true)), 30;  -- 3 funds x reports 2016-2026
 INSERT INTO dq_row_count_counts SELECT 'social_security_trust_fund_operations',  (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_trust_fund_operations', allow_moved_paths := true)), 220;  -- OASI 1937-2025 (89) + DI 1957-2025 (69) + OASDI (69) = 227
@@ -205,6 +207,7 @@ SELECT 'social_security_cola'   AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_B
 SELECT 'social_security_retirement_applications' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_retirement_applications', allow_moved_paths := true) LIMIT 1;
 SELECT 'export_control_restricted_parties' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/export_control_restricted_parties', allow_moved_paths := true) LIMIT 1;
 SELECT 'medicare_part_b_premiums'   AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/medicare_part_b_premiums', allow_moved_paths := true) LIMIT 1;
+SELECT 'fomc_meetings' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fomc_meetings', allow_moved_paths := true) LIMIT 1;
 SELECT 'treasury_foreign_holdings' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/treasury_foreign_holdings', allow_moved_paths := true) LIMIT 1;
 SELECT 'social_security_trustees_projections'   AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_trustees_projections', allow_moved_paths := true) LIMIT 1;
 SELECT 'social_security_trust_fund_operations'   AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_trust_fund_operations', allow_moved_paths := true) LIMIT 1;
@@ -516,6 +519,63 @@ SELECT 'econ', 'medicare_part_b_premiums', 'value_range', 'fail', 'standard_prem
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/medicare_part_b_premiums', allow_moved_paths := true)
 HAVING COUNT(*) FILTER (WHERE standard_premium <= 0 OR annual_deductible <= 0) > 0
     OR MAX(year) - MIN(year) + 1 <> COUNT(*);
+
+-- fomc_meetings
+INSERT INTO dq_results
+SELECT 'econ', 'fomc_meetings', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fomc_meetings', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'fomc_meetings', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has only 1 distinct value across all rows'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fomc_meetings', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
+
+INSERT INTO dq_results
+SELECT 'econ', 'fomc_meetings', 'pk_nulls', 'fail', 'year/meeting_start_date/meeting_end_date/meeting_type', '0 nulls',
+  CAST(COUNT(*) AS VARCHAR) || ' rows with a NULL key column'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fomc_meetings', allow_moved_paths := true)
+WHERE year IS NULL OR meeting_start_date IS NULL OR meeting_end_date IS NULL OR meeting_type IS NULL
+HAVING COUNT(*) > 0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'fomc_meetings', 'pk_duplicates', 'fail', 'meeting_start_date,meeting_type', '0 duplicates',
+  CAST(COUNT(*) AS VARCHAR) || ' duplicated keys'
+FROM (SELECT meeting_start_date, meeting_type FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fomc_meetings', allow_moved_paths := true) GROUP BY 1, 2 HAVING COUNT(*) > 1)
+HAVING COUNT(*) > 0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'fomc_meetings', 'value_range', 'fail', 'dates/meeting_type', 'ordered dates, known types, no year gap since 1936',
+  CAST(COUNT(*) FILTER (WHERE meeting_end_date < meeting_start_date) AS VARCHAR) || ' reversed; years '
+  || CAST(MIN(year) AS VARCHAR) || '-' || CAST(MAX(year) AS VARCHAR) || ' with ' || CAST(COUNT(DISTINCT year) AS VARCHAR) || ' distinct'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fomc_meetings', allow_moved_paths := true)
+HAVING COUNT(*) FILTER (WHERE meeting_end_date < meeting_start_date
+      OR meeting_type NOT IN ('meeting', 'conference_call', 'unscheduled', 'cancelled', 'notation_vote')) > 0
+    OR MIN(year) <> 1936 OR MAX(year) - MIN(year) + 1 <> COUNT(DISTINCT year);
+
+-- Known history: eight regular meetings a year 2021-2025; the first SEP was October 2007; the
+-- 2012 SEPs went with five meetings; 2020-03-15 was unscheduled and 2020-03-17 cancelled.
+INSERT INTO dq_results
+SELECT 'econ', 'fomc_meetings', 'expected_values', 'fail', check_name, expected, 'got ' || got
+FROM (
+  SELECT 'meetings 2021-2025' AS check_name, '40' AS expected,
+    CAST(COUNT(*) FILTER (WHERE year BETWEEN 2021 AND 2025 AND meeting_type = 'meeting') AS VARCHAR) AS got FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fomc_meetings', allow_moved_paths := true)
+  UNION ALL
+  SELECT 'first SEP meeting', '2007-10-30',
+    CAST(MIN(meeting_start_date) FILTER (WHERE has_sep) AS VARCHAR) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fomc_meetings', allow_moved_paths := true)
+  UNION ALL
+  SELECT 'SEP meetings 2012', '5', CAST(COUNT(*) FILTER (WHERE year = 2012 AND has_sep) AS VARCHAR) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fomc_meetings', allow_moved_paths := true)
+  UNION ALL
+  SELECT 'March 2020 types', '2',
+    CAST(COUNT(*) FILTER (WHERE (meeting_start_date = DATE '2020-03-15' AND meeting_type = 'unscheduled')
+      OR (meeting_start_date = DATE '2020-03-17' AND meeting_type = 'cancelled')) AS VARCHAR) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fomc_meetings', allow_moved_paths := true)
+  UNION ALL
+  SELECT 'statement date of 2022-03-15 meeting', '2022-03-16',
+    COALESCE(CAST(MAX(statement_date) FILTER (WHERE meeting_start_date = DATE '2022-03-15') AS VARCHAR), 'no row') FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fomc_meetings', allow_moved_paths := true)
+) t
+WHERE got IS DISTINCT FROM expected;
 
 -- treasury_foreign_holdings
 INSERT INTO dq_results
