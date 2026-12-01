@@ -1298,8 +1298,12 @@ partitionedTables:
   # EAGLE-I - County electric customers without power, 15-minute snapshots
   # ---------------------------------------------------------------------------
   - name: eaglei_county_outages
-    # No lookbackPeriods: a year's file is about 1.4 GB and ORNL publishes it once, complete. A
-    # year already loaded is replaced only by a force-reprocess.
+    # The newest loaded year is re-checked on every run; a year's file is about 1.4 GB, so it is
+    # skipped unless the Figshare article version has changed (ORNL publishes a new version to add
+    # or revise a file). Revisions to older years need a force-reprocess.
+    freshness:
+      type: version
+      version_field: "version"
     pattern: "type=eaglei_county_outages/year=*/*.parquet"
     # DQ sample cap (GOVDATA_DQ mode): a year is up to ~26 million rows.
     dqRowLimit: 25000
