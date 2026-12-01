@@ -1008,6 +1008,47 @@ public class IcebergMaterializationWriterDeepCoverageTest2 {
     assertEquals(1, result.get(0).get("id"));
   }
 
+  @Test void testTransformRowsKeepsFieldsOfWideRows() throws Exception {
+    java.lang.reflect.Field configField =
+        IcebergMaterializationWriter.class.getDeclaredField("config");
+    configField.setAccessible(true);
+
+    List<ColumnConfig> columns = new ArrayList<ColumnConfig>();
+    columns.add(new ColumnConfig.Builder().name("first_value").source("f0").build());
+    columns.add(new ColumnConfig.Builder().name("total")
+        .expression("TRY_CAST(src.\"f1\" AS BIGINT) + TRY_CAST(src.\"f249\" AS BIGINT)")
+        .build());
+
+    MaterializeConfig config = MaterializeConfig.builder()
+        .enabled(true)
+        .format(MaterializeConfig.Format.ICEBERG)
+        .output(MaterializeOutputConfig.builder().build())
+        .columns(columns)
+        .name("test")
+        .build();
+    configField.set(writer, config);
+
+    Method method =
+        IcebergMaterializationWriter.class.getDeclaredMethod("transformRows", List.class, Map.class);
+    method.setAccessible(true);
+
+    // More fields than DuckDB's default map_inference_threshold (200).
+    List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
+    for (int r = 0; r < 2; r++) {
+      Map<String, Object> row = new HashMap<String, Object>();
+      for (int i = 0; i < 250; i++) {
+        row.put("f" + i, String.valueOf(i));
+      }
+      rows.add(row);
+    }
+
+    List<Map<String, Object>> result =
+        (List<Map<String, Object>>) method.invoke(writer, rows, null);
+    assertEquals(2, result.size());
+    assertEquals("0", result.get(0).get("first_value"));
+    assertEquals(250L, ((Number) result.get(0).get("total")).longValue());
+  }
+
   @Test void testTransformRowsWithDirectColumn() throws Exception {
     java.lang.reflect.Field configField =
         IcebergMaterializationWriter.class.getDeclaredField("config");

@@ -1684,7 +1684,8 @@ public class IcebergMaterializationWriter implements MaterializationWriter {
       try (Connection conn = DuckDbSpill.openInMemory();
            Statement stmt = conn.createStatement()) {
         stmt.execute("COPY (SELECT * FROM read_json_auto('" + jsonPath
-            + "', sample_size=-1)) TO '" + parquetPath.replace("'", "''") + "' (FORMAT PARQUET)");
+            + "', sample_size=-1, map_inference_threshold=-1)) TO '"
+            + parquetPath.replace("'", "''") + "' (FORMAT PARQUET)");
       }
       List<IcebergCatalogManager.ColumnDef> inferred =
           IcebergCatalogManager.describeParquet(parquetPath);
@@ -2440,7 +2441,11 @@ public class IcebergMaterializationWriter implements MaterializationWriter {
         // Expressions and direct columns receive each source string exactly as printed, so no
         // string may be auto-typed as temporal: casting such a column back to VARCHAR renders it
         // in DuckDB's own form (and, for day/month-ambiguous text, with a guessed field order).
+        //
+        // map_inference_threshold=-1: past 200 fields read_json_auto otherwise reads a row as one
+        // MAP column, and every source field an expression names would then be padded as NULL.
         String readSource = "read_json_auto('" + jsonPath + "', sample_size=-1"
+            + ", map_inference_threshold=-1"
             + ", dateformat='" + NO_TEMPORAL_DETECTION_FORMAT + "'"
             + ", timestampformat='" + NO_TEMPORAL_DETECTION_FORMAT + "'";
         stmt.execute("CREATE TEMP TABLE _src AS SELECT * FROM " + readSource + ")");
