@@ -54,6 +54,8 @@ TABLES=(
   "acs1_income|s3a://govdata-parquet-v1/census|3"
   "acs1_place_income_poverty|s3a://govdata-parquet-v1/census|3"
   "acs1_nativity|s3a://govdata-parquet-v1/census|3"
+  "acs_language_detail|s3a://govdata-parquet-v1/census|3"
+  "acs1_language_detail|s3a://govdata-parquet-v1/census|3"
   # Econ
   "ita_data|s3a://govdata-parquet-v1/econ|3"
   "fred_indicators|s3a://govdata-parquet-v1/econ|3"

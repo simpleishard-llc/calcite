@@ -1714,6 +1714,273 @@ partitionedTables:
         compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
+  # ACS LANGUAGE DETAIL - B16001, one row per geography and language
+  # ---------------------------------------------------------------------------
+  - name: acs_language_detail
+    pattern: "type=acs/year=*/geography=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Speakers of each detailed language spoken at home, by ability to speak English, for
+      the population 5 years and over, from ACS 5-Year detailed table B16001: Navajo, other
+      Native languages of North America, Spanish, Chinese and every other published
+      category, one row per geography and language. Geographies: national (geography = 'us')
+      and state (including Puerto Rico) for every vintage from 2009; county and
+      metropolitan/micropolitan area (geography = 'metro') only for vintages 2009-2015,
+      because the Census Bureau publishes no county or metro B16001 estimates in the 5-year
+      file from 2016. year is the last year of the 5-year window. The category layout
+      changed in 2016 (category_scheme); filter on language_key for comparisons across it.
+      For single-year estimates use acs1_language_detail; do not mix the two surveys in one
+      trend.
+
+    dimensions:
+      type:
+        - acs
+      year: *acs_year_range
+      geography:
+        - state
+        - county
+        - metro
+        - us
+      # Census API for= name of the geography; no value (no request) where the survey
+      # publishes nothing. dataLag MUST match the year dimension's.
+      geo_for:
+        type: custom
+        dataLag: 2
+
+    columns:
+      - name: geo_name
+        type: string
+        nullable: true
+        comment: "Geographic area name as published (United States, state, county or metropolitan/micropolitan area)"
+      - name: state
+        type: string
+        nullable: true
+        comment: "State FIPS code (2 digits); null on national and metro rows"
+      - name: county_fips
+        type: string
+        nullable: true
+        comment: "5-digit county FIPS code (state + county) for joining to geo.counties; set only on county rows"
+      - name: cbsa_code
+        type: string
+        nullable: true
+        comment: "Core-based statistical area code of a metropolitan or micropolitan area; set only on metro rows"
+      - name: language_key
+        type: string
+        nullable: true
+        comment: "Stable identifier of the language category, e.g. navajo, other_native_north_american, spanish, chinese. A key shared by both category schemes names the same category (navajo and other_native_north_american cover the whole span); categories whose scope changed in 2016 carry different keys"
+      - name: language
+        type: string
+        nullable: true
+        comment: "Language category label as the Census Bureau publishes it for that vintage, e.g. Navajo, Other Native languages of North America"
+      - name: category_scheme
+        type: string
+        nullable: true
+        comment: "B16001 category layout of the vintage: 2005-2015 (39 categories) or 2016-present (42 categories)"
+      - name: census_variable
+        type: string
+        nullable: true
+        comment: "Census variable holding the speaker estimate (line numbers differ between the two layouts)"
+      - name: speakers
+        type: long
+        nullable: true
+        comment: "Population 5 years and over who speak this language at home (estimate)"
+      - name: speakers_moe
+        type: bigint
+        nullable: true
+        comment: "90% CI margin of error for speakers"
+      - name: speaks_english_very_well
+        type: long
+        nullable: true
+        comment: "Speakers of this language who speak English very well"
+      - name: speaks_english_very_well_moe
+        type: bigint
+        nullable: true
+        comment: "90% CI margin of error for speaks_english_very_well"
+      - name: speaks_english_less_than_very_well
+        type: long
+        nullable: true
+        comment: "Speakers of this language who speak English less than very well (limited English proficiency)"
+      - name: speaks_english_less_than_very_well_moe
+        type: bigint
+        nullable: true
+        comment: "90% CI margin of error for speaks_english_less_than_very_well"
+      - name: population_5_plus
+        type: long
+        nullable: true
+        comment: "All residents 5 years and over of the geography, any language: the denominator for a language share. Repeated on every language row, so do not sum it across languages"
+      - name: population_5_plus_moe
+        type: bigint
+        nullable: true
+        comment: "90% CI margin of error for population_5_plus; null where the Census Bureau controls the total"
+
+    source:
+      type: http
+      url: "https://api.census.gov/data/{effective_year}/acs/acs5?get=NAME,group(B16001)&for={geo_for}:*&key={env:CENSUS_API_KEY}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+        keyVars: [type, effective_year, geography]
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.AcsLanguageDetailTransformer"
+      dimensionResolver: "org.apache.calcite.adapter.govdata.census.AcsLanguageGeographyResolver"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=acs/year=*/geography=*/"
+      partition:
+        columns: [type, year, geography]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: acs_language_detail
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  - name: acs1_language_detail
+    pattern: "type=acs1/year=*/geography=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Speakers of each detailed language spoken at home, by ability to speak English, for
+      the population 5 years and over, from ACS 1-Year detailed table B16001: Navajo, other
+      Native languages of North America, Spanish, Chinese and every other published
+      category, one row per geography and language, for single-year change (e.g. Navajo
+      speakers nationally in 2010 versus the latest year). Geographies: national (geography
+      = 'us'), state, county and metropolitan/micropolitan area (geography = 'metro').
+      Detailed languages are published only where the sample supports them, so many states,
+      counties and metros have no rows (a missing row means not published, not zero; for
+      full state coverage use acs_language_detail). No 2020 data: the standard 1-Year ACS
+      was not released. The category layout changed in 2016 (category_scheme); filter on
+      language_key for comparisons across it.
+
+    dimensions:
+      type:
+        - acs1
+      year:
+        <<: *acs1_year_range
+        minYear: 2006  # publish year 2006 = vintage 2005, the earliest 1-Year B16001
+      geography:
+        - state
+        - county
+        - metro
+        - us
+      # Census API for= name of the geography; no value (no request) where the survey
+      # publishes nothing. dataLag MUST match the year dimension's.
+      geo_for:
+        type: custom
+        dataLag: 1
+
+    columns:
+      - name: geo_name
+        type: string
+        nullable: true
+        comment: "Geographic area name as published (United States, state, county or metropolitan/micropolitan area)"
+      - name: state
+        type: string
+        nullable: true
+        comment: "State FIPS code (2 digits); null on national and metro rows"
+      - name: county_fips
+        type: string
+        nullable: true
+        comment: "5-digit county FIPS code (state + county) for joining to geo.counties; set only on county rows"
+      - name: cbsa_code
+        type: string
+        nullable: true
+        comment: "Core-based statistical area code of a metropolitan or micropolitan area; set only on metro rows"
+      - name: language_key
+        type: string
+        nullable: true
+        comment: "Stable identifier of the language category, e.g. navajo, other_native_north_american, spanish, chinese. A key shared by both category schemes names the same category (navajo and other_native_north_american cover the whole span); categories whose scope changed in 2016 carry different keys"
+      - name: language
+        type: string
+        nullable: true
+        comment: "Language category label as the Census Bureau publishes it for that vintage, e.g. Navajo, Other Native languages of North America"
+      - name: category_scheme
+        type: string
+        nullable: true
+        comment: "B16001 category layout of the vintage: 2005-2015 (39 categories) or 2016-present (42 categories)"
+      - name: census_variable
+        type: string
+        nullable: true
+        comment: "Census variable holding the speaker estimate (line numbers differ between the two layouts)"
+      - name: speakers
+        type: long
+        nullable: true
+        comment: "Population 5 years and over who speak this language at home (estimate)"
+      - name: speakers_moe
+        type: bigint
+        nullable: true
+        comment: "90% CI margin of error for speakers"
+      - name: speaks_english_very_well
+        type: long
+        nullable: true
+        comment: "Speakers of this language who speak English very well"
+      - name: speaks_english_very_well_moe
+        type: bigint
+        nullable: true
+        comment: "90% CI margin of error for speaks_english_very_well"
+      - name: speaks_english_less_than_very_well
+        type: long
+        nullable: true
+        comment: "Speakers of this language who speak English less than very well (limited English proficiency)"
+      - name: speaks_english_less_than_very_well_moe
+        type: bigint
+        nullable: true
+        comment: "90% CI margin of error for speaks_english_less_than_very_well"
+      - name: population_5_plus
+        type: long
+        nullable: true
+        comment: "All residents 5 years and over of the geography, any language: the denominator for a language share. Repeated on every language row, so do not sum it across languages"
+      - name: population_5_plus_moe
+        type: bigint
+        nullable: true
+        comment: "90% CI margin of error for population_5_plus; null where the Census Bureau controls the total"
+
+    source:
+      type: http
+      url: "https://api.census.gov/data/{effective_year}/acs/acs1?get=NAME,group(B16001)&for={geo_for}:*&key={env:CENSUS_API_KEY}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+        keyVars: [type, effective_year, geography]
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.AcsLanguageDetailTransformer"
+      dimensionResolver: "org.apache.calcite.adapter.govdata.census.AcsLanguageGeographyResolver"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=acs1/year=*/geography=*/"
+      partition:
+        columns: [type, year, geography]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: acs1_language_detail
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
   # ACS DISABILITY - Disability status
   # ---------------------------------------------------------------------------
   - name: acs_disability
@@ -9111,6 +9378,30 @@ constraints:
 
   acs_occupation:
     primaryKey: [year, geography, state, county]
+    foreignKeys:
+      - columns: [state]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+      - columns: [county_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: counties
+        targetColumns: [county_fips]
+
+  acs_language_detail:
+    primaryKey: [year, geography, geo_name, language_key]
+    foreignKeys:
+      - columns: [state]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+      - columns: [county_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: counties
+        targetColumns: [county_fips]
+
+  acs1_language_detail:
+    primaryKey: [year, geography, geo_name, language_key]
     foreignKeys:
       - columns: [state]
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
