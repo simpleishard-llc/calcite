@@ -20,7 +20,6 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -94,12 +93,9 @@ class CdeArrestOffenseTransformerTest {
          InputStream json =
              getClass().getResourceAsStream("/crime/arrest_offense_codes.json")) {
       Set<String> requested = new HashSet<>();
-      String text = new String(yaml.readAllBytes(), StandardCharsets.UTF_8);
-      int start = text.indexOf("  arrest_offense_codes: &arrest_offense_codes");
-      JsonNode block =
-          new ObjectMapper(new YAMLFactory())
-              .readTree(text.substring(start, text.indexOf("\n\n", start)));
-      block.get("arrest_offense_codes").forEach(code -> requested.add(code.asText()));
+      new ObjectMapper(new YAMLFactory()).readTree(yaml)
+          .get("dimension_values").get("arrest_offense_codes")
+          .forEach(code -> requested.add(code.asText()));
       Set<String> named = new HashSet<>();
       MAPPER.readTree(json).fieldNames().forEachRemaining(named::add);
 
