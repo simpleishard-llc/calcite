@@ -5959,6 +5959,211 @@ partitionedTables:
         snapshotRetentionDays: 7
         runCompaction: true
 
+  - name: cdc_wonder_deaths_by_race_sex
+    comment: >
+      National U.S. death rates by race and sex: deaths, population, crude rate and age-adjusted
+      death rate per 100,000 (2000 U.S. standard population) by year, Hispanic origin, race and
+      sex, 1999 onward, for all causes and for each of the NCHS ICD-10 113 Selected Causes of
+      Death (heart disease, cancer, stroke, diabetes, homicide, suicide, accidents, HIV and
+      others). Underlying cause, from NVSS via CDC WONDER databases D76 (years through 2017) and
+      D158 (2018 onward). Use it for the Black-white mortality gap and other racial and ethnic
+      mortality disparities. Every query must pick ONE hispanic_origin value: 'All origins' is
+      the total and the other three are its parts. Pick one cause_113 too: 'All causes' is the
+      total, and the cause list is hierarchical. Race categories change between 2017 and 2018
+      (race_classification: bridged-race, four groups, then single-race, six groups), so a trend
+      across that boundary compares slightly different populations. Rates cannot be summed or
+      averaged across groups. For all-cause rates by race before 1999 (back to 1900) use
+      nchs_death_rates_life_expectancy. National only.
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Data year of death"
+      - name: hispanic_origin
+        type: string
+        nullable: false
+        comment: "All origins, Hispanic or Latino, Not Hispanic or Latino, or Not Stated. 'All origins' is the sum of the other three; filter to one value"
+      - name: race
+        type: string
+        nullable: false
+        comment: "Race as CDC WONDER publishes it. Years through 2017: American Indian or Alaska Native, Asian or Pacific Islander, Black or African American, White (bridged race). 2018 onward: American Indian or Alaska Native, Asian, Black or African American, Native Hawaiian or Other Pacific Islander, White, More than one race (single race)"
+      - name: sex
+        type: string
+        nullable: false
+        comment: "Female, Male, or Both sexes. 'Both sexes' rows exist only for cause_113 = 'All causes'"
+      - name: cause_113
+        type: string
+        nullable: false
+        comment: "'All causes', or a 113 Cause List title without its ICD-10 code range, e.g. 'Diseases of heart', 'Malignant neoplasms', 'Assault (homicide)'"
+      - name: icd_codes
+        type: string
+        nullable: true
+        comment: "ICD-10 codes the cause covers, as published. NULL for 'All causes' and 'All other diseases (Residual)'"
+      - name: hierarchy_level
+        type: integer
+        nullable: false
+        comment: "0 for 'All causes'; otherwise depth in the 113 list, where 1 is a top-level cause. Do not sum across levels"
+      - name: is_rankable
+        type: boolean
+        nullable: false
+        comment: "True for causes NCHS marks as eligible for leading-cause-of-death ranking"
+      - name: deaths
+        type: bigint
+        nullable: true
+        comment: "National death count. NULL when CDC suppresses it (1-9 deaths; see is_suppressed). A group with zero deaths for a cause may have no row"
+      - name: is_suppressed
+        type: boolean
+        nullable: false
+        comment: "True when CDC WONDER withholds the count because it is 1-9 deaths"
+      - name: population
+        type: bigint
+        nullable: true
+        comment: "National population of the year, Hispanic origin, race and sex group. NULL when hispanic_origin is 'Not Stated'"
+      - name: crude_rate
+        type: double
+        nullable: true
+        comment: "Deaths per 100,000 population. NULL when suppressed, flagged Unreliable by CDC (fewer than 20 deaths), or hispanic_origin is 'Not Stated'"
+      - name: age_adjusted_rate
+        type: double
+        nullable: true
+        comment: "Age-adjusted deaths per 100,000, 2000 U.S. standard population: the rate to compare across races and years. NULL in the same cases as crude_rate"
+      - name: race_classification
+        type: string
+        nullable: false
+        comment: "bridged (years through 2017, D76) or single (2018 onward, D158)"
+      - name: wonder_database
+        type: string
+        nullable: false
+        comment: "CDC WONDER database the row came from: D76 or D158"
+      - name: type
+        type: string
+        nullable: false
+        comment: "Constant record-type discriminator cdc_wonder_deaths_by_race_sex"
+
+    source:
+      type: http
+      # Datarequest base; CdcWonderRaceSexDataProvider appends the database code and POSTs
+      # the bodies in resources/health/cdc-wonder/.
+      url: "https://wonder.cdc.gov/controller/datarequest/"
+      method: POST
+      response:
+        format: TEXT  # ignored: CdcWonderRaceSexDataProvider fetches and parses the XML itself
+      # Keyed by the provider on the published vintage, so a run asks WONDER only which years
+      # exist until a new annual release (one request per 30 seconds otherwise).
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.health.CdcWonderRaceSexDataProvider"
+
+    dimensions:
+      type:
+        - cdc_wonder_deaths_by_race_sex
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  - name: nchs_death_rates_life_expectancy
+    # Socrata serves a version-based ETag and a Last-Modified on a HEAD, so the dataset's own
+    # version is the change signal.
+    freshness:
+      type: etag
+    comment: >
+      Long-run U.S. age-adjusted death rate (all causes, per 100,000) and life expectancy at
+      birth by race (All Races, Black, White) and sex (Both Sexes, Female, Male), one row per
+      year from 1900 through 2018, from NCHS (data.cdc.gov dataset w9j2-ggv5, closed series).
+      Use it for the historical Black-white mortality and life expectancy gap, e.g. the trend
+      since the 1990s. Race includes Hispanic people of that race. For 1999 onward by Hispanic
+      origin, cause of death and later years use cdc_wonder_deaths_by_race_sex.
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        expression: 'CAST(src."year" AS INTEGER)'
+        comment: "Data year"
+      - name: race
+        type: string
+        nullable: false
+        expression: 'src."race"'
+        comment: "All Races, Black or White"
+      - name: sex
+        type: string
+        nullable: false
+        expression: 'src."sex"'
+        comment: "Both Sexes, Female or Male"
+      - name: age_adjusted_death_rate
+        type: double
+        nullable: true
+        expression: 'CAST(src."mortality" AS DOUBLE)'
+        comment: "All-cause deaths per 100,000, age-adjusted to the 2000 U.S. standard population. NULL where NCHS publishes none (Black population in early years)"
+      - name: life_expectancy_years
+        type: double
+        nullable: true
+        expression: 'CAST(src."average_life_expectancy" AS DOUBLE)'
+        comment: "Life expectancy at birth in years. NULL for 2018 and where NCHS publishes none"
+      - name: type
+        type: string
+        nullable: false
+        comment: "Constant record-type discriminator nchs_death_rates_life_expectancy"
+
+    source:
+      type: http
+      url: "https://data.cdc.gov/resource/w9j2-ggv5.json"
+      method: GET
+      parameters:
+        # Socrata pages stably only in a total order; without it a page can repeat a
+        # row another page already returned and skip one (CDC MIOV: 1,346 of 131,934).
+        "$order": ":id"
+        "$limit": "1000"
+      response:
+        format: json
+        pagination:
+          type: OFFSET
+          pageSize: 1000
+          limitParam: "$limit"
+          offsetParam: "$offset"
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+
+    dimensions:
+      type:
+        - nchs_death_rates_life_expectancy
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
   - name: cdc_county_overdose_deaths
     # Freshness gate: CDC Socrata JSON query API has no meaningful Last-Modified, so
     # this hashes the response body post-fetch to skip the materialize/commit when
