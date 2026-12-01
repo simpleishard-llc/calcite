@@ -1543,6 +1543,61 @@ SELECT 'econ', 'trade_exports_critical_minerals', 'geo_level_domain',
 FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_exports_critical_minerals', allow_moved_paths := true)
       WHERE geo_level NOT IN ('world', 'bloc', 'continent', 'country'));
 
+-- Census trade tables: the source's '-' roll-up markers are stored as country_code='ALL'
+-- (the geo_level='world' rows) and state='US', so no key column is NULL.
+INSERT INTO dq_results
+SELECT 'econ', 'trade_imports', 'rollup_markers',
+  CASE WHEN n > 0 AND bad = 0 THEN 'pass' ELSE 'fail' END, CAST(bad AS VARCHAR), '0',
+  'rows with a NULL country_code, or country_code=ALL disagreeing with geo_level=world'
+FROM (SELECT COUNT(*) FILTER (WHERE geo_level = 'world') AS n,
+        COUNT(*) FILTER (WHERE country_code IS NULL
+         OR (country_code = 'ALL') <> (geo_level = 'world')) AS bad
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_imports', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'econ', 'trade_exports', 'rollup_markers',
+  CASE WHEN n > 0 AND bad = 0 THEN 'pass' ELSE 'fail' END, CAST(bad AS VARCHAR), '0',
+  'rows with a NULL country_code, or country_code=ALL disagreeing with geo_level=world'
+FROM (SELECT COUNT(*) FILTER (WHERE geo_level = 'world') AS n,
+        COUNT(*) FILTER (WHERE country_code IS NULL
+         OR (country_code = 'ALL') <> (geo_level = 'world')) AS bad
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_exports', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'econ', 'trade_by_state', 'rollup_markers',
+  CASE WHEN n > 0 AND bad = 0 THEN 'pass' ELSE 'fail' END, CAST(bad AS VARCHAR), '0',
+  'rows with a NULL country_code or state, or country_code=ALL disagreeing with geo_level=world'
+FROM (SELECT COUNT(*) FILTER (WHERE geo_level = 'world') AS n,
+        COUNT(*) FILTER (WHERE country_code IS NULL OR state IS NULL
+         OR (country_code = 'ALL') <> (geo_level = 'world')) AS bad
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_by_state', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'econ', 'trade_imports_critical_minerals', 'rollup_markers',
+  CASE WHEN n > 0 AND bad = 0 THEN 'pass' ELSE 'fail' END, CAST(bad AS VARCHAR), '0',
+  'rows with a NULL country_code, or country_code=ALL disagreeing with geo_level=world'
+FROM (SELECT COUNT(*) FILTER (WHERE geo_level = 'world') AS n,
+        COUNT(*) FILTER (WHERE country_code IS NULL
+         OR (country_code = 'ALL') <> (geo_level = 'world')) AS bad
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_imports_critical_minerals', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'econ', 'trade_exports_critical_minerals', 'rollup_markers',
+  CASE WHEN n > 0 AND bad = 0 THEN 'pass' ELSE 'fail' END, CAST(bad AS VARCHAR), '0',
+  'rows with a NULL country_code, or country_code=ALL disagreeing with geo_level=world'
+FROM (SELECT COUNT(*) FILTER (WHERE geo_level = 'world') AS n,
+        COUNT(*) FILTER (WHERE country_code IS NULL
+         OR (country_code = 'ALL') <> (geo_level = 'world')) AS bad
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_exports_critical_minerals', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'econ', 'trade_by_state', 'us_total_rows',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '>= 1',
+  'U.S. total roll-up rows stored as state=US'
+FROM (SELECT COUNT(*) AS n
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_by_state', allow_moved_paths := true)
+      WHERE state = 'US');
+
 -- trade_*_critical_minerals: I_COMMODITY/E_COMMODITY prefix-wildcard fetch (I_COMMODITY=
 -- {chapter}*) must only ever return codes actually starting with the requested chapter —
 -- confirms the Census prefix filter isn't silently returning an unfiltered/mismatched set.
