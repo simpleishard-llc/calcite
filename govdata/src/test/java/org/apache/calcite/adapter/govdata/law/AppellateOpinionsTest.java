@@ -49,7 +49,7 @@ class AppellateOpinionsTest {
           + "<relatedItem type=\"constituent\" ID=\"id-USCOURTS-ca9-09-70236-1\">"
           + "<titleInfo><title>Other title</title></titleInfo></relatedItem></mods>";
 
-  private static UsCourtsModsParser.Package parse(String xml) throws IOException {
+  private static UsCourtsModsParser.CaseRecord parse(String xml) throws IOException {
     return UsCourtsModsParser.parse(
         new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
   }
@@ -59,7 +59,7 @@ class AppellateOpinionsTest {
   }
 
   @Test void testCaseFieldsAndDocketText() throws IOException {
-    UsCourtsModsParser.Package mods = parse(MODS);
+    UsCourtsModsParser.CaseRecord mods = parse(MODS);
     assertEquals("ca9", mods.caseFields.get("court_code"));
     assertEquals("9th", mods.caseFields.get("circuit"));
     assertEquals("09-70236", mods.caseFields.get("case_number"));
@@ -73,7 +73,7 @@ class AppellateOpinionsTest {
   }
 
   @Test void testUnlistedDocumentFails() throws IOException {
-    UsCourtsModsParser.Package mods = parse(MODS);
+    UsCourtsModsParser.CaseRecord mods = parse(MODS);
     assertThrows(IOException.class, () -> mods.docketText("USCOURTS-ca9-09-70236-2"));
   }
 
