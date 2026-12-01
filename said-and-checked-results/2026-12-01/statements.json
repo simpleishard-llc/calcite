@@ -3806,10 +3806,23 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The Counseling Compact's rules, Ohio's Interstate Massage Compact statute and Arizona's dental compact text each require criminal background checks for practitioners licensed through the compact. No count across all compacts was made.",
+      "evidence": [
+        {
+          "label": "Counseling Compact: criminal background check rule (2024)",
+          "url": "https://counselingcompact.gov/wp-content/uploads/2024/10/2024.10.08-Chapter-6-Background-Check-Rule.pdf"
+        },
+        {
+          "label": "Ohio Revised Code 4731.156, Interstate Massage Compact",
+          "url": "https://codes.ohio.gov/ohio-revised-code/section-4731.156/10-6-2026"
+        },
+        {
+          "label": "Arizona SB 1310, dental compact",
+          "url": "https://www.azleg.gov/legtext/57leg/2R/bills/SB1310P.htm"
+        }
+      ],
+      "check_run": "q241/askamerica/2026-12-01",
       "test": "True if many interstate occupational licensing compacts require criminal background checks. False if few or none do."
     },
     {
@@ -3838,10 +3851,23 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The Federal Employees' Compensation Act (5 U.S.C. 8101) defines \"physician\" to include surgeons, podiatrists, dentists, clinical psychologists, optometrists, chiropractors and osteopathic practitioners, but not nurse practitioners or physician assistants, whom S. 3296 would add. The statutory term is wider than medical doctors.",
+      "evidence": [
+        {
+          "label": "5 U.S.C. 8101 (govinfo)",
+          "url": "https://www.govinfo.gov/link/uscode/5/8101"
+        },
+        {
+          "label": "20 CFR 10.5 (eCFR)",
+          "url": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-20?part=10&section=10.5"
+        },
+        {
+          "label": "S. 3296, engrossed in Senate (govinfo)",
+          "url": "https://www.govinfo.gov/content/pkg/BILLS-119s3296es/html/BILLS-119s3296es.htm"
+        }
+      ],
+      "check_run": "q241/askamerica/2026-12-01",
       "test": "True if the Federal Employees' Compensation Act and its rules let only physicians diagnose, certify and oversee treatment of injured federal workers. False if other providers may already do so."
     },
     {
@@ -3870,10 +3896,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "No published 50-state survey was found. In the House's 2022 debate on a similar bill, members cited 27 and 28 states allowing nurse practitioners and physician assistants to handle workers' compensation claims, but those are floor statements, not a published count.",
+      "evidence": [
+        {
+          "label": "Congressional Record, June 7, 2022, H5242 (H.R. 6087 debate)",
+          "url": "https://www.govinfo.gov/content/pkg/CREC-2022-06-07/html/CREC-2022-06-07-pt1-PgH5242.htm"
+        }
+      ],
+      "check_run": "q241/askamerica/2026-12-01",
       "test": "True if a majority of states let nurse practitioners and physician assistants diagnose, certify and treat under state workers' compensation programs. False if fewer than half do."
     },
     {
@@ -3902,10 +3933,17 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "AskAmerica's data list a CBO cost estimate for S. 3296 published Aug. 25, 2026, but the estimate's text could not be read directly. The CBO wording on faster treatment and return to work is known only from a search summary, which also describes an offsetting cost effect.",
+      "evidence": [
+        {
+          "label": "law.bill_cbo_cost_estimates (S. 3296)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bill_cbo_cost_estimates-table",
+          "askamerica": true,
+          "sql": "SELECT congress, bill_type, bill_number, pub_date, title, url, description FROM law.bill_cbo_cost_estimates WHERE congress=119 AND bill_type IN ('S','s') AND bill_number=3296"
+        }
+      ],
+      "check_run": "q241/askamerica/2026-12-01",
       "test": "True if a CBO cost estimate from August 2026 for the bill says some people may get treatment and return to work sooner, reducing some costs. False if CBO's estimate says nothing of the kind."
     },
     {
