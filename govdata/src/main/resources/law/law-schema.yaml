@@ -2576,6 +2576,8 @@ partitionedTables:
     backfill_period: monthly
     # No lookbackPeriods: the engine always reopens the most recent completed period on every run,
     # so the current month and, on a new month's first run, the month just closed are re-read.
+    # DQ sample cap per month (GOVDATA_DQ mode): a full month is about 1,200 PDFs.
+    dqRowLimit: 200
     comment: >
       Opinions and orders of the U.S. Courts of Appeals (the federal circuit courts), one row per
       document, with the full text in `opinion_text`: what a circuit held, which circuits have

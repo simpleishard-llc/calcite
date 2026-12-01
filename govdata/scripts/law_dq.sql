@@ -5143,8 +5143,8 @@ FROM (SELECT COUNT(*) AS n FROM (
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: appellate_opinions
 -- ─────────────────────────────────────────────────────────────
--- Partitioned by year and month of the document's issue date. A scoped run may hold one year
--- (GovInfo lists about 14,000-17,000 appellate documents a year from 2010).
+-- Partitioned by year and month of the document's issue date. GovInfo lists about
+-- 14,000-17,000 appellate documents a year from 2010; a DQ run caps each month at 200.
 
 -- T1_existence
 INSERT INTO dq_results
@@ -5156,8 +5156,8 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/appe
 -- T2_row_count
 INSERT INTO dq_results
 SELECT 'law', 'appellate_opinions', 'T2_row_count',
-  CASE WHEN n >= 5000 THEN 'pass' ELSE 'fail' END,
-  n, 5000, 'Expected at least 5000 documents (part of one year)'
+  CASE WHEN n >= 1000 THEN 'pass' ELSE 'fail' END,
+  n, 1000, 'Expected at least 1000 documents (several months at the DQ cap)'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/appellate_opinions', allow_moved_paths := true));
 
 -- T3: sample

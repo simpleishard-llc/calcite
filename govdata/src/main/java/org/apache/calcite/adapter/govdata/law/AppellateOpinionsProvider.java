@@ -25,6 +25,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.Closeable;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -262,8 +263,12 @@ public class AppellateOpinionsProvider implements DataProvider {
   // Rows
   // ---------------------------------------------------------------------------------------
 
-  /** Reads packages ahead on a small pool and hands out their rows in listing order. */
-  private static final class OpinionIterator implements Iterator<Map<String, Object>> {
+  /**
+   * Reads packages ahead on a small pool and hands out their rows in listing order. Closing it
+   * stops the pool; a consumer that stops before the last row must close it.
+   */
+  private static final class OpinionIterator
+      implements Iterator<Map<String, Object>>, Closeable {
     private final YearMonth month;
     private final Iterator<List<Listed>> packages;
     private final int packageCount;
@@ -330,6 +335,11 @@ public class AppellateOpinionsProvider implements DataProvider {
           }
         }));
       }
+    }
+
+    @Override public void close() {
+      window.clear();
+      shutdown();
     }
 
     private void shutdown() {
