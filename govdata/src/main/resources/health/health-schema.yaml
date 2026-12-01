@@ -5701,10 +5701,6 @@ partitionedTables:
       death. Counts of 1-9 are suppressed by CDC, so summing codes up to a category or chapter
       undercounts it; for pregnancy-with-abortive-outcome category totals (O00 ectopic pregnancy
       etc.) use cdc_wonder_deaths_by_pregnancy_category. National only.
-    # CDC publishes final mortality data once a year, in the winter. One run rewrites the
-    # whole series (revisions included) at one WONDER request per 16 seconds.
-    releaseWindow:
-      months: [12, 1, 2]
     columns:
       - name: year
         type: integer
@@ -5755,8 +5751,10 @@ partitionedTables:
       method: POST
       response:
         format: TEXT  # ignored: CdcWonderIcd10DataProvider fetches and parses the XML itself
+      # Keyed by the provider on the published vintage, so a run asks WONDER only which years
+      # exist until a new annual release (one request per 16 seconds otherwise).
       rawCache:
-        enabled: false
+        enabled: true
 
     hooks:
       dataProvider: "org.apache.calcite.adapter.govdata.health.CdcWonderIcd10DataProvider"
@@ -5789,10 +5787,6 @@ partitionedTables:
       D158 (2018 onward). The list is hierarchical: rows at hierarchy_level 2 and deeper are
       subsets of a shallower row, so do not sum across levels. National only; state-level
       113-cause data through 2017 is in cdc_mortality.
-    # CDC publishes final mortality data once a year, in the winter. One run rewrites the
-    # whole series (revisions included) at one WONDER request per 16 seconds.
-    releaseWindow:
-      months: [12, 1, 2]
     columns:
       - name: year
         type: integer
@@ -5847,8 +5841,10 @@ partitionedTables:
       method: POST
       response:
         format: TEXT  # ignored: CdcWonderIcd10DataProvider fetches and parses the XML itself
+      # Keyed by the provider on the published vintage, so a run asks WONDER only which years
+      # exist until a new annual release (one request per 16 seconds otherwise).
       rawCache:
-        enabled: false
+        enabled: true
 
     hooks:
       dataProvider: "org.apache.calcite.adapter.govdata.health.CdcWonderIcd10DataProvider"
@@ -5884,10 +5880,6 @@ partitionedTables:
       is queried as a category, so it includes the deaths whose individual codes are suppressed.
       Always filter on one cause_basis; any_mention counts overlap across categories. Sources:
       D76/D77 for years through 2017, D158/D157 from 2018. National only.
-    # CDC publishes final mortality data once a year, in the winter. One run rewrites the
-    # whole series (revisions included) at one WONDER request per 16 seconds.
-    releaseWindow:
-      months: [12, 1, 2]
     columns:
       - name: year
         type: integer
@@ -5938,8 +5930,10 @@ partitionedTables:
       method: POST
       response:
         format: TEXT  # ignored: CdcWonderIcd10DataProvider fetches and parses the XML itself
+      # Keyed by the provider on the published vintage, so a run asks WONDER only which years
+      # exist until a new annual release (one request per 16 seconds otherwise).
       rawCache:
-        enabled: false
+        enabled: true
 
     hooks:
       dataProvider: "org.apache.calcite.adapter.govdata.health.CdcWonderIcd10DataProvider"
