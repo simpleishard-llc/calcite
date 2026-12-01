@@ -540,6 +540,13 @@ SELECT 'fec', 'intercommittee_transactions', 'T7_transaction_type',
 FROM (SELECT COUNT(DISTINCT transaction_type) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/intercommittee_transactions', allow_moved_paths := true)
       WHERE transaction_type IS NOT NULL);
 
+-- T8: pk_unique (a sub_id appears once per cycle)
+INSERT INTO dq_results
+SELECT 'fec', 'intercommittee_transactions', 'T8_pk_unique',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows repeating a (year, sub_id) key'
+FROM (SELECT COALESCE(SUM(c - 1), 0) AS n FROM (SELECT COUNT(*) AS c FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/intercommittee_transactions', allow_moved_paths := true) WHERE sub_id IS NOT NULL GROUP BY year, sub_id HAVING COUNT(*) > 1));
+
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: operating_expenditures
 -- ─────────────────────────────────────────────────────────────
@@ -610,6 +617,13 @@ FROM (
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/operating_expenditures', allow_moved_paths := true)
   WHERE amount IS NOT NULL
 );
+
+-- T8: pk_unique (a sub_id appears once per cycle)
+INSERT INTO dq_results
+SELECT 'fec', 'operating_expenditures', 'T8_pk_unique',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows repeating a (year, sub_id) key'
+FROM (SELECT COALESCE(SUM(c - 1), 0) AS n FROM (SELECT COUNT(*) AS c FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/operating_expenditures', allow_moved_paths := true) WHERE sub_id IS NOT NULL GROUP BY year, sub_id HAVING COUNT(*) > 1));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: independent_expenditures
