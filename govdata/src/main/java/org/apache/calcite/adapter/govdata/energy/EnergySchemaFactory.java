@@ -96,6 +96,11 @@ public class EnergySchemaFactory implements GovDataSubSchemaFactory {
       "nrc_research_reactors"
   ));
 
+  private static final Set<String> OUTAGE_TABLES = new HashSet<>(Arrays.asList(
+      "doe_electric_disturbances",
+      "eaglei_county_outages"
+  ));
+
   @Override
   public String getSchemaResourceName() {
     return "/energy/energy-schema.yaml";
@@ -152,6 +157,10 @@ public class EnergySchemaFactory implements GovDataSubSchemaFactory {
 
     for (final String tableName : NRC_TABLES) {
       builder.isEnabled(tableName, ctx -> isTableEnabled(tableName, "nrc", enabledSources));
+    }
+
+    for (final String tableName : OUTAGE_TABLES) {
+      builder.isEnabled(tableName, ctx -> isTableEnabled(tableName, "outages", enabledSources));
     }
 
     LOGGER.debug("Configured ENERGY schema hooks: enabledSources={}",
