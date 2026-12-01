@@ -4188,7 +4188,8 @@ partitionedTables:
       this report). National cause shares are SUM(weather_delays) / SUM(total_delays) over a date
       range. These are delays attributed to the air traffic system by the facility that caused them;
       airline-caused delays are not included (see airline_ontime for carrier-reported delay causes).
-      Rows with zero delays are published and kept. Finalized data only: a month appears from the 20th
+      Rows with zero delays are published and kept. The 15-minute threshold decides what a facility
+      reports; published minutes divided by delays is below 15 for some facility-days.
       of the following month, so the series runs three to seven weeks behind. Available from 2000.
       Source: www.aspm.faa.gov/opsnet/sys/Delays.asp (Delay By Cause Report).
 

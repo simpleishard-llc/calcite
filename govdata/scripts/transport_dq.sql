@@ -534,8 +534,8 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transpor
 
 INSERT INTO dq_results
 SELECT 'transport', 'faa_opsnet_delays', 'T7_arithmetic',
-  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows where causes do not sum to the totals or minutes < 15 per delay'
-FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_opsnet_delays', allow_moved_paths := true) WHERE total_delays <> weather_delays + volume_delays + equipment_delays + runway_delays + other_delays OR total_delay_minutes <> weather_delay_minutes + volume_delay_minutes + equipment_delay_minutes + runway_delay_minutes + other_delay_minutes OR total_delay_minutes < total_delays * 15);
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows where cause counts or cause minutes do not sum to the totals'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_opsnet_delays', allow_moved_paths := true) WHERE total_delays <> weather_delays + volume_delays + equipment_delays + runway_delays + other_delays OR total_delay_minutes <> weather_delay_minutes + volume_delay_minutes + equipment_delay_minutes + runway_delay_minutes + other_delay_minutes);
 
 INSERT INTO dq_results
 SELECT 'transport', 'faa_opsnet_delays', 'T7_complete_days',
