@@ -4945,12 +4945,14 @@ partitionedTables:
     dimensions:
       type:
         - cdc_wonder_cancer_incidence_by_site
-      # The release's own span, not the worker's year window: the table is in a daily-only
-      # worker group, each year loads once, and its completion marker skips it afterwards.
+      # The start is the release's first year rather than the run's: the table is in a
+      # daily-only worker group, whose window opens at the current year. Each year loads once
+      # and its completion marker skips it afterwards.
       year:
         type: yearRange
         start: 1999
-        end: 2023
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        maxYear: 2023
 
     materialize:
       enabled: true
