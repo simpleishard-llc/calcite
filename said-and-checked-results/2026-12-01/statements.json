@@ -2565,10 +2565,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The University of Arkansas Division of Agriculture, citing federal court data, reports Arkansas led the nation in Chapter 12 farm bankruptcy filings in the third quarter of 2026 with 12, twice Iowa's six, and had 32 so far in 2026. The courts' own state table was not read directly.",
+      "evidence": [
+        {
+          "label": "University of Arkansas Division of Agriculture: Q3 2026 farm bankruptcies",
+          "url": "https://www.uaex.uada.edu/media-resources/news/2026/october/10-22-2026-ark-nalc-q3-bankruptcies.aspx"
+        }
+      ],
+      "check_run": "q221/askamerica/2026-12-01",
       "test": "True if U.S. courts data show Arkansas with the most Chapter 12 bankruptcy filings of any state in the latest period. False if another state had more."
     },
     {
@@ -2597,10 +2602,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "USDA's Oct. 7, 2026 release announced about $13.8 billion in gross Agriculture Risk Coverage and Price Loss Coverage payments for the 2025 crop year, before payment limits and a 5.7 percent sequestration cut.",
+      "evidence": [
+        {
+          "label": "USDA press release (Oct. 7, 2026)",
+          "url": "https://www.usda.gov/node/69581"
+        }
+      ],
+      "check_run": "q221/askamerica/2026-12-01",
       "test": "True if USDA announced $13.8 billion in farm safety net payments. False if USDA announced a materially different amount."
     },
     {
@@ -2661,10 +2671,19 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "Trump posted \"CONGRESS, PASS THE FARM BILL, NOW!\" on March 20, 2026, as reported by Hoosier Ag Today, and on Nov. 19, 2026 urged passage of a farm bill before January, as reported by Reuters. The posts were not read directly.",
+      "evidence": [
+        {
+          "label": "Hoosier Ag Today: Trump, pass the farm bill now (Mar. 2026)",
+          "url": "https://www.hoosieragtoday.com/2026/03/22/trump-pass-the-farm-bill-now"
+        },
+        {
+          "label": "Reuters via BusinessDay: Trump urges swift farm bill (Nov. 19, 2026)",
+          "url": "https://www.businessday.co.za/world/2026-11-19-trump-urges-swift-farm-bill-before-democrats-take-control/"
+        }
+      ],
+      "check_run": "q221/askamerica/2026-12-01",
       "test": "True if Trump has publicly called on Congress to pass the farm bill more than once. False if he has not."
     },
     {
@@ -2727,10 +2746,17 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "AskAmerica's CDC county data count all drug overdose deaths, not fentanyl alone: 12-month totals fell from 76 to 34 in Racine County and from 58 to 26 in Kenosha County between their peaks and December 2025, about 55 percent each. No fentanyl-specific figure for the district was found.",
+      "evidence": [
+        {
+          "label": "health.cdc_county_overdose_deaths (Racine, Kenosha and Walworth counties, 12-month totals)",
+          "url": "https://askamerica.ai/catalog/schemas/health/#cdc_county_overdose_deaths-table",
+          "askamerica": true,
+          "sql": "SELECT countyname, \"year\", \"month\", provisional_drug_overdose, footnote FROM health.cdc_county_overdose_deaths WHERE st_abbrev='WI' AND (countyname ILIKE 'Racine%' OR countyname ILIKE 'Kenosha%' OR countyname ILIKE 'Walworth%') AND \"month\" IN ('12','6') ORDER BY countyname, \"year\", \"month\""
+        }
+      ],
+      "check_run": "q222/askamerica/2026-12-01",
       "test": "True if official county or state data show fentanyl-involved deaths in the speaker's district or community down about 40 percent from their peak. False if they are down materially less or have risen. Cannot be determined if no local figure is available."
     },
     {
@@ -2759,10 +2785,23 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "AskAmerica's bill data show H.R. 6644, the 21st Century ROAD to Housing Act, became Public Law 119-101 on July 11, 2026. The same data list H.R. 3700, the Housing Opportunity Through Modernization Act, a House bill signed in July 2016; whether it counts as a housing affordability bill is a matter of definition.",
+      "evidence": [
+        {
+          "label": "law.bills (ROAD to Housing Act)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+          "askamerica": true,
+          "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text, law_type, law_number FROM law.bills WHERE title ILIKE '%ROAD to Housing%' OR title ILIKE '%Renewing Opportunity in the American Dream%'"
+        },
+        {
+          "label": "law.bills (housing laws enacted since 2009)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+          "askamerica": true,
+          "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text, law_number FROM law.bills WHERE congress IN (111,114,115,116) AND law_number IS NOT NULL AND (title ILIKE '%housing%' OR title ILIKE '%affordab%') AND bill_type IN ('hr','s') ORDER BY congress, bill_number"
+        }
+      ],
+      "check_run": "q223/askamerica/2026-12-01",
       "test": "True if the ROAD to Housing Act was signed into law and no housing affordability bill had passed the House and been signed in the previous 30 years. False if it was not signed, or an earlier such bill was enacted within 30 years. Cannot be determined if 'housing affordability bill' cannot be pinned down."
     },
     {
@@ -2793,10 +2832,25 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "Steil's office estimates a $1 billion increase in federal Medicaid funding for Wisconsin over fiscal 2025, crediting the federal law, the state budget and a proposed CMS rule together; Wisconsin Watch attributes about $1 billion a year to the state's own hospital-tax increase. AskAmerica's CMS-64 data show Wisconsin's federal share at $7.83 billion in fiscal 2023 and $7.56 billion in fiscal 2024, ending before the 2025 law took effect.",
+      "evidence": [
+        {
+          "label": "health.medicaid_expenditures_by_state_quarter (Wisconsin federal share, FY2023-FY2025)",
+          "url": "https://askamerica.ai/catalog/schemas/health/#medicaid_expenditures_by_state_quarter-table",
+          "askamerica": true,
+          "sql": "SELECT fiscal_year, COUNT(*) AS q, SUM(total_federal_share) AS fed FROM health.medicaid_expenditures_by_state_quarter WHERE state_abbr='WI' AND fiscal_year >= 2023 GROUP BY fiscal_year ORDER BY fiscal_year"
+        },
+        {
+          "label": "Rep. Steil press release (July 23, 2026)",
+          "url": "https://steil.house.gov/media/press-releases/wisconsin-congressmen-applaud-cms-rule-securing-historic-healthcare-funding-for-wisconsin-families"
+        },
+        {
+          "label": "Wisconsin Watch: Wisconsin Medicaid funding and the federal law (July 14, 2025)",
+          "url": "https://wisconsinwatch.org/2025/07/wisconsin-medicaid-funding-trump-budget-work-requirements-big-bill/"
+        }
+      ],
+      "check_run": "q224/askamerica/2026-12-01",
       "test": "True if federal Medicaid funding to Wisconsin rose by about $1 billion as a result of the 2025 reforms. False if Wisconsin's funding fell or rose far less. Cannot be determined if the change cannot be tied to the reforms."
     },
     {
@@ -2825,10 +2879,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "OMB historical data (via FRED) put federal receipts at 16.96 percent of GDP in fiscal 2025, against a 50-year average of 17.06 percent. Outlays were 22.05, 22.98 and 22.71 percent of GDP in fiscal 2023-2025, well above their long-run average of about 20.2 percent.",
+      "evidence": [
+        {
+          "label": "OMB Historical Table 1.2 via FRED: receipts and outlays as a share of GDP",
+          "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=FYFRGDA188S,FYONGDA188S&cosd=1970-01-01"
+        }
+      ],
+      "check_run": "q225/askamerica/2026-12-01",
       "test": "True if federal revenue as a share of GDP is near its 50-year average while outlays are rising. False if revenue is well below or above its historical average. Cannot be determined if the averaging period changes the answer."
     },
     {
