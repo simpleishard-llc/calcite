@@ -2735,10 +2735,10 @@ FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/t
       WHERE geo_level NOT IN ('world', 'bloc', 'continent', 'country'));
 
 INSERT INTO dq_results
-SELECT 'econ', 'trade_imports_by_state', 'expected_values', 'fail', 'state, hs6, values', 'state is -/2 letters, hs6 is 6 digits, values present and >= 0',
+SELECT 'econ', 'trade_imports_by_state', 'expected_values', 'fail', 'state, hs6, values', 'state is 2 letters, hs6 is 6 digits, values present and >= 0',
   CAST(COUNT(*) AS VARCHAR) || ' bad rows'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_imports_by_state', allow_moved_paths := true)
-WHERE NOT regexp_full_match(state, '-|[A-Z]{2}') OR NOT regexp_full_match(hs6, '[0-9]{6}')
+WHERE NOT regexp_full_match(state, '[A-Z]{2}') OR NOT regexp_full_match(hs6, '[0-9]{6}')
    OR value_usd IS NULL OR consumption_value_usd IS NULL
    OR LEAST(value_usd, consumption_value_usd, vessel_value_usd, air_value_usd, container_value_usd) < 0
    OR vessel_value_usd + air_value_usd > value_usd OR container_value_usd > vessel_value_usd
@@ -2754,9 +2754,9 @@ SELECT 'econ', 'trade_imports_by_state', 'state_and_country_sums',
   'sum over states of the all-countries rows, and sum over countries and states, both equal the U.S. total row'
 FROM (
   SELECT year, month,
-    SUM(value_usd) FILTER (WHERE state = '-' AND geo_level = 'world') AS us_total,
-    SUM(value_usd) FILTER (WHERE state <> '-' AND geo_level = 'world') AS state_sum,
-    SUM(value_usd) FILTER (WHERE state <> '-' AND geo_level = 'country') AS country_sum
+    SUM(value_usd) FILTER (WHERE state = 'US' AND geo_level = 'world') AS us_total,
+    SUM(value_usd) FILTER (WHERE state <> 'US' AND geo_level = 'world') AS state_sum,
+    SUM(value_usd) FILTER (WHERE state <> 'US' AND geo_level = 'country') AS country_sum
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_imports_by_state', allow_moved_paths := true)
   GROUP BY year, month
 );

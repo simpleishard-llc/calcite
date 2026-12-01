@@ -11761,11 +11761,13 @@ partitionedTables:
       with vessel, air and containerized-vessel values. The state is the state of
       destination reported on the import entry, which is not necessarily where the
       goods are finally used. Besides the states and DC the state column carries PR,
-      VI, XX (unidentified) and '-' (U.S. total roll-up); country_code='-' rows are
-      all-countries totals, and trade-bloc and continental aggregate rows are
-      interleaved on the country axis (see geo_level). Filter state <> '-' AND
-      geo_level = 'country' for state-by-country detail. Export counterpart:
-      trade_by_state. Duty rates by HS code: usitc_tariffs (national).
+      VI, XX (unidentified) and 'US' (U.S. total roll-up); country_code='ALL' rows
+      are all-countries totals, and trade-bloc and continental aggregate rows are
+      interleaved on the country axis (see geo_level). Filter state <> 'US' AND
+      geo_level = 'country' for state-by-country detail. A month also lists
+      state, commodity and country combinations traded earlier in that year, with
+      zero values. Export counterpart: trade_by_state. Duty rates by HS code:
+      usitc_tariffs (national).
 
     dimensions:
       type:
@@ -11793,15 +11795,17 @@ partitionedTables:
       - name: state
         type: string
         nullable: true
-        expression: 'src."STATE"'
+        expression: >
+          CASE WHEN src."STATE" = '-' THEN 'US' ELSE src."STATE" END
         comment: >
           State of destination (USPS 2-char abbreviation, including DC, PR and VI);
-          'XX' = unidentified; '-' = U.S. total roll-up
+          'XX' = unidentified; 'US' = U.S. total roll-up over all states
       - name: country_code
         type: string
         nullable: true
-        expression: 'src."CTY_CODE"'
-        comment: Country of origin code (4-char Census); '-' = all-countries roll-up
+        expression: >
+          CASE WHEN src."CTY_CODE" = '-' THEN 'ALL' ELSE src."CTY_CODE" END
+        comment: Country of origin code (4-char Census); 'ALL' = all-countries roll-up
       - name: country_name
         type: string
         nullable: true
@@ -11819,10 +11823,10 @@ partitionedTables:
           END
         comment: >
           Row granularity on the country axis, from Census's CTY_CODE conventions:
-          'world' for CTY_CODE='-' (TOTAL FOR ALL COUNTRIES), 'bloc' for the 0xxx
+          'world' for country_code='ALL' (TOTAL FOR ALL COUNTRIES), 'bloc' for the 0xxx
           trade-organization aggregates, 'continent' for the NXXX regional
           aggregates, 'country' for individual countries and territories. Combined
-          with the state='-' U.S.-total roll-up, filter both state <> '-' AND
+          with the state='US' U.S.-total roll-up, filter both state <> 'US' AND
           geo_level = 'country' before summing value columns.
       - name: hs6
         type: string
@@ -13128,7 +13132,7 @@ constraints:
           - state_abbr
         comment: >
           State of destination (USPS abbreviation) links to geo.states for state name/FIPS.
-          Metadata only; the state='-' U.S.-total and 'XX' unidentified rows do not resolve.
+          Metadata only; the state='US' U.S.-total and 'XX' unidentified rows do not resolve.
       - columns:
           - country_code
         targetSchema: "${REF_SCHEMA_NAME:ref}"
@@ -13137,7 +13141,7 @@ constraints:
           - census_cty_code
         comment: >
           Origin country (Census code) links to ref.countries for ISO/FIPS/region.
-          Metadata only; the country_code='-' all-countries roll-up rows do not resolve.
+          Metadata only; the country_code='ALL' all-countries roll-up rows do not resolve.
   # UN Comtrade bilateral trade (int'l feed). Tall grain: one row per reporter x
   # partner x flow x HS-6 commodity x HS vintage x year. Both country codes are ISO
   # alpha-3 -> ref.countries; the 'WLD'/aggregate partner rows (is_aggregate=true) do
