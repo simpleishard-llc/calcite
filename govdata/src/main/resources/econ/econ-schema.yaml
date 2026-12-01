@@ -11474,8 +11474,9 @@ partitionedTables:
       - name: country_code
         type: string
         nullable: true
-        expression: 'src."CTY_CODE"'
-        comment: Destination country code
+        expression: >
+          CASE WHEN src."CTY_CODE" = '-' THEN 'ALL' ELSE src."CTY_CODE" END
+        comment: Destination country code (4-char Census); 'ALL' = all-countries roll-up
       - name: country_name
         type: string
         nullable: true
@@ -11493,7 +11494,7 @@ partitionedTables:
           END
         comment: >
           Row granularity, derived from Census's own CTY_CODE conventions (verified live
-          against the full 252-code domain): 'world' for CTY_CODE='-' (TOTAL FOR ALL
+          against the full 252-code domain): 'world' for country_code='ALL' (TOTAL FOR ALL
           COUNTRIES), 'bloc' for the 0xxx-range trade-organization aggregates (EU, USMCA,
           OECD, NATO, etc.), 'continent' for the NXXX regional aggregates (1XXX North
           America, 2XXX Central America, ... 7XXX Africa), 'country' for every individual
@@ -11624,8 +11625,9 @@ partitionedTables:
       - name: country_code
         type: string
         nullable: true
-        expression: 'src."CTY_CODE"'
-        comment: Origin country code
+        expression: >
+          CASE WHEN src."CTY_CODE" = '-' THEN 'ALL' ELSE src."CTY_CODE" END
+        comment: Origin country code (4-char Census); 'ALL' = all-countries roll-up
       - name: country_name
         type: string
         nullable: true
@@ -11643,7 +11645,7 @@ partitionedTables:
           END
         comment: >
           Row granularity, derived from Census's own CTY_CODE conventions (verified live
-          against the full 252-code domain): 'world' for CTY_CODE='-' (TOTAL FOR ALL
+          against the full 252-code domain): 'world' for country_code='ALL' (TOTAL FOR ALL
           COUNTRIES), 'bloc' for the 0xxx-range trade-organization aggregates (EU, USMCA,
           OECD, NATO, etc.), 'continent' for the NXXX regional aggregates (1XXX North
           America, 2XXX Central America, ... 7XXX Africa), 'country' for every individual
@@ -11722,8 +11724,8 @@ partitionedTables:
   # exports (there is no state-level import origin), so this is exports-only and
   # carries no `direction` partition. One fetch per (year, month) returns full
   # state x country x commodity detail (~2.1M rows / ~100 MB per month, verified
-  # live 2026-07-08) plus roll-up rows: STATE='-' is the U.S. total and
-  # CTY_CODE='-' is the all-countries total — filter both out for detail-grain
+  # live 2026-07-08) plus roll-up rows: STATE='-' is the U.S. total (stored as 'US')
+  # and CTY_CODE='-' the all-countries total ('ALL') — filter both out for detail-grain
   # analysis. Like /hs, the statehs endpoint requires discrete YEAR=/MONTH=
   # predicates (a time=YYYY-MM predicate is rejected), so month is a full list
   # dimension and each (year, month) is one overwrite partition.
@@ -11750,10 +11752,10 @@ partitionedTables:
     comment: >
       Monthly U.S. goods exports by origin state, HS-6 commodity, and
       destination country (Census International Trade timeseries, statehs
-      endpoint). state='-' rows are U.S. totals; country_code='-' rows are
+      endpoint). state='US' rows are U.S. totals; country_code='ALL' rows are
       all-countries totals. Also interleaves trade-bloc and continental
       aggregate rows on the country axis (see geo_level) — filter
-      state != '-' AND geo_level = 'country' for true state-by-country detail.
+      state <> 'US' AND geo_level = 'country' for true state-by-country detail.
 
     dimensions:
       type:
@@ -11781,13 +11783,15 @@ partitionedTables:
       - name: state
         type: string
         nullable: true
-        expression: 'src."STATE"'
-        comment: Origin state (USPS 2-char abbreviation); '-' = U.S. total roll-up
+        expression: >
+          CASE WHEN src."STATE" = '-' THEN 'US' ELSE src."STATE" END
+        comment: Origin state (USPS 2-char abbreviation); 'US' = U.S. total roll-up over all states
       - name: country_code
         type: string
         nullable: true
-        expression: 'src."CTY_CODE"'
-        comment: Destination country code (4-char Census); '-' = all-countries roll-up
+        expression: >
+          CASE WHEN src."CTY_CODE" = '-' THEN 'ALL' ELSE src."CTY_CODE" END
+        comment: Destination country code (4-char Census); 'ALL' = all-countries roll-up
       - name: country_name
         type: string
         nullable: true
@@ -11806,12 +11810,12 @@ partitionedTables:
         comment: >
           Row granularity, derived from Census's own CTY_CODE conventions (verified live
           against the full 251-code domain returned by this endpoint): 'world' for
-          CTY_CODE='-' (TOTAL FOR ALL COUNTRIES), 'bloc' for the 0xxx-range
+          country_code='ALL' (TOTAL FOR ALL COUNTRIES), 'bloc' for the 0xxx-range
           trade-organization aggregates (EU, USMCA, OECD, NATO, etc.), 'continent' for
           the NXXX regional aggregates (1XXX North America, 2XXX Central America, ...
           7XXX Africa), 'country' for every individual country/territory row. Combined
-          with the existing state='-' U.S.-total roll-up, a caller must filter both
-          state != '-' AND geo_level = 'country' to get true state-by-country detail
+          with the existing state='US' U.S.-total roll-up, a caller must filter both
+          state <> 'US' AND geo_level = 'country' to get true state-by-country detail
           rows — summing without both filters double(-plus)-counts.
       - name: hs6
         type: string
@@ -11967,8 +11971,9 @@ partitionedTables:
       - name: country_code
         type: string
         nullable: true
-        expression: 'src."CTY_CODE"'
-        comment: Origin country code
+        expression: >
+          CASE WHEN src."CTY_CODE" = '-' THEN 'ALL' ELSE src."CTY_CODE" END
+        comment: Origin country code (4-char Census); 'ALL' = all-countries roll-up
       - name: country_name
         type: string
         nullable: true
@@ -11986,7 +11991,7 @@ partitionedTables:
           END
         comment: >
           Row granularity, same Census CTY_CODE convention as trade_imports: 'world' for
-          CTY_CODE='-', 'bloc' for 0xxx trade-organization aggregates, 'continent' for
+          country_code='ALL', 'bloc' for 0xxx trade-organization aggregates, 'continent' for
           NXXX regional aggregates, 'country' for individual country/territory rows.
           Filter geo_level = 'country' before summing.
       - name: hs10
@@ -12120,8 +12125,9 @@ partitionedTables:
       - name: country_code
         type: string
         nullable: true
-        expression: 'src."CTY_CODE"'
-        comment: Destination country code
+        expression: >
+          CASE WHEN src."CTY_CODE" = '-' THEN 'ALL' ELSE src."CTY_CODE" END
+        comment: Destination country code (4-char Census); 'ALL' = all-countries roll-up
       - name: country_name
         type: string
         nullable: true
@@ -12139,7 +12145,7 @@ partitionedTables:
           END
         comment: >
           Row granularity, same Census CTY_CODE convention as trade_exports: 'world' for
-          CTY_CODE='-', 'bloc' for 0xxx trade-organization aggregates, 'continent' for
+          country_code='ALL', 'bloc' for 0xxx trade-organization aggregates, 'continent' for
           NXXX regional aggregates, 'country' for individual country/territory rows.
           Filter geo_level = 'country' before summing.
       - name: hs10
@@ -13326,7 +13332,7 @@ constraints:
           - census_cty_code
         comment: >
           Destination country (Census code) links to ref.countries for ISO/FIPS/region.
-          Metadata only; the country_code='-' all-countries roll-up rows do not resolve.
+          Metadata only; the country_code='ALL' all-countries roll-up rows do not resolve.
   trade_imports:
     primaryKey: [year, month, hs6, country_code]
     foreignKeys:
@@ -13338,7 +13344,7 @@ constraints:
           - census_cty_code
         comment: >
           Origin country (Census code) links to ref.countries for ISO/FIPS/region.
-          Metadata only; the country_code='-' all-countries roll-up rows do not resolve.
+          Metadata only; the country_code='ALL' all-countries roll-up rows do not resolve.
   # HS-10 critical-mineral chapters, curated (Census intltrade HS-10, unit-price analysis)
   trade_exports_critical_minerals:
     primaryKey: [year, month, hs10, country_code]
@@ -13351,7 +13357,7 @@ constraints:
           - census_cty_code
         comment: >
           Destination country (Census code) links to ref.countries for ISO/FIPS/region.
-          Metadata only; the country_code='-' all-countries roll-up rows do not resolve.
+          Metadata only; the country_code='ALL' all-countries roll-up rows do not resolve.
   trade_imports_critical_minerals:
     primaryKey: [year, month, hs10, country_code]
     foreignKeys:
@@ -13363,7 +13369,7 @@ constraints:
           - census_cty_code
         comment: >
           Origin country (Census code) links to ref.countries for ISO/FIPS/region.
-          Metadata only; the country_code='-' all-countries roll-up rows do not resolve.
+          Metadata only; the country_code='ALL' all-countries roll-up rows do not resolve.
   # State-level HS-6 exports (Census intltrade statehs)
   trade_by_state:
     primaryKey: [year, month, state, hs6, country_code]
@@ -13376,7 +13382,7 @@ constraints:
           - state_abbr
         comment: >
           Origin state (USPS abbreviation) links to geo.state_ref for state name/FIPS (geo.states carries boundary geometry per TIGER vintage year).
-          Metadata only; the state='-' U.S.-total roll-up rows do not resolve.
+          Metadata only; the state='US' U.S.-total roll-up rows do not resolve.
       - columns:
           - country_code
         targetSchema: "${REF_SCHEMA_NAME:ref}"
@@ -13385,7 +13391,7 @@ constraints:
           - census_cty_code
         comment: >
           Destination country (Census code) links to ref.countries for ISO/FIPS/region.
-          Metadata only; the country_code='-' all-countries roll-up rows do not resolve.
+          Metadata only; the country_code='ALL' all-countries roll-up rows do not resolve.
   # UN Comtrade bilateral trade (int'l feed). Tall grain: one row per reporter x
   # partner x flow x HS-6 commodity x HS vintage x year. Both country codes are ISO
   # alpha-3 -> ref.countries; the 'WLD'/aggregate partner rows (is_aggregate=true) do
