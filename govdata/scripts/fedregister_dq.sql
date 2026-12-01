@@ -130,16 +130,24 @@ FROM (SELECT AVG(CASE WHEN signing_date IS NOT NULL THEN 1.0 ELSE 0.0 END) AS pc
       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_documents', allow_moved_paths := true)
       WHERE doc_type = 'PRESDOC' AND NOT REGEXP_MATCHES(document_number, '^C\d*-'));
 
--- T7: signing_date is a date on PRESDOC rows only, and does not follow publication
+-- T7: signing_date is a date, on PRESDOC rows only
 INSERT INTO dq_results
 SELECT 'fedregister', 'fr_documents', 'T7_signing_date_valid',
   CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
-  bad, 0, 'signing_date malformed, after publication_date, or set on a non-PRESDOC row'
+  bad, 0, 'signing_date malformed or set on a non-PRESDOC row'
 FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_documents', allow_moved_paths := true)
       WHERE signing_date IS NOT NULL
         AND (doc_type <> 'PRESDOC'
-          OR NOT REGEXP_MATCHES(signing_date, '^\d{4}-\d{2}-\d{2}$')
-          OR signing_date > publication_date));
+          OR NOT REGEXP_MATCHES(signing_date, '^\d{4}-\d{2}-\d{2}$')));
+
+-- T7: a document is signed before it is published. GPO prints a few headings with a mistyped
+-- year, which are carried as published.
+INSERT INTO dq_results
+SELECT 'fedregister', 'fr_documents', 'T7_signing_date_order',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'warn' END,
+  bad, 0, 'signing_date after publication_date'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_documents', allow_moved_paths := true)
+      WHERE signing_date > publication_date);
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: fr_document_text
