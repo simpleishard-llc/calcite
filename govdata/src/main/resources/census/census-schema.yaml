@@ -153,24 +153,21 @@ dimension_values:
     excludeYears: [2021]
 
   # --- Year Range for Decennial Census (every 10 years from 2000) ---
-  # Stepped cadence anchored at 2000: emits census (vintage) years 2000, 2010, 2020, ...
-  # The `year` axis IS the vintage — what users query and what the tables partition on.
-  # dataLag: 0 so effective_year == year == vintage (no publish-lag shift); a census not yet
-  # published (e.g. 2030 before ~2032) fast-fails HTTP 404, handled by skipOn:[404] on each
-  # decennial source. (Previously dataLag:2 stored the 2020 census under year=2018.)
+  # Census years every 10 years on a fixed 2000 anchor, so a run window that starts between
+  # editions requests no year without a census. The `year` axis IS the vintage — what users query
+  # and what the tables partition on; dataLag: 0 so effective_year == year == vintage.
+  # publicationLagMonths: the redistricting (pl) file the tables read was released 12 August 2021
+  # for 2020; edition Y is requested from October of Y+1. A 404 for a requested edition fails.
   decennial_years: &decennial_years
     type: yearRange
-    start: "${GOVDATA_START_YEAR:2010}"            # cadence anchor (feed-began): aligns the decennial step at 2000/2010/2020
+    cadenceStart: 2000
+    cadenceLength: 10
+    start: "${GOVDATA_START_YEAR:2010}"
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
-    # Literal, not "${GOVDATA_START_YEAR:...}" - minYear only ever raises `start` (never
-    # lowers it), so binding it to the operator run-window variable meant any process that
-    # exported GOVDATA_START_YEAR above 2000 (its unset default resolves to 2010) silently
-    # raised this floor above the cadence anchor, permanently excluding the 2000 vintage from
-    # a fresh rebuild with no tracker row and no error - exactly the risk that orphaned FEC's
-    # 2010/2012 cycles (kenstott/govdata-ops#104). 2000 is this table's own feed-began anchor,
-    # so pinning minYear there makes the clamp a permanent no-op rather than a live risk.
+    # Literal, not "${GOVDATA_START_YEAR:...}": minYear only ever raises `start`, so binding it
+    # to the operator run window would exclude the 2000 edition from a rebuild.
     minYear: 2000
-    step: 10
+    publicationLagMonths: 21
     dataLag: 0             # vintage-axis: partition year = census year, not census year - lag
 
   # --- Geography Levels ---
@@ -929,7 +926,6 @@ partitionedTables:
       rateLimit:
         requestsPerSecond: 2.0
         retryOn: [429, 503]
-        skipOn: [404]          # a not-yet-published decennial (e.g. 2030 before ~2032) 404s; skip, don't fail
       rawCache:
         enabled: true
 
@@ -5102,7 +5098,6 @@ partitionedTables:
       rateLimit:
         requestsPerSecond: 2.0
         retryOn: [429, 503]
-        skipOn: [404]          # a not-yet-published decennial (e.g. 2030 before ~2032) 404s; skip, don't fail
       rawCache:
         enabled: true
 
@@ -7341,20 +7336,20 @@ partitionedTables:
     dimensions:
       type:
         - ecn
-      # QUINQUENNIAL stepped cadence: emits census (vintage) years 2017, 2022, 2027, ...
-      # The `year` axis IS the vintage — the year users query and the table partitions on.
-      # dataLag: 0 so effective_year == year == vintage (no publish-lag shift); a census edition
-      # not yet published (e.g. 2027 before ~2030) fast-fails HTTP 404, handled by skipOn:[404]
-      # on the source. (Previously dataLag:3 stored the 2022 census under year=2019.)
+      # Quinquennial editions (2017, 2022, 2027, ...) on a fixed 2017 anchor, so a run window
+      # that starts between editions requests no year without a census. The `year` axis IS the
+      # vintage; dataLag: 0 so effective_year == year == vintage. publicationLagMonths: the
+      # geographic area statistics this table reads began in December 2024 for 2022, so edition
+      # Y is requested from January of Y+3. A 404 for a requested edition fails.
       year:
         type: yearRange
-        start: "${GOVDATA_START_YEAR:2010}"            # cadence anchor (feed-began): quinquennial step 2017/2022/2027
-        # Literal, not "${GOVDATA_START_YEAR:...}" - see decennial_years above for why binding
-        # this to the run-window variable is a live risk (kenstott/govdata-ops#104). 2017 is
-        # this table's own feed-began anchor.
+        cadenceStart: 2017
+        cadenceLength: 5
+        start: "${GOVDATA_START_YEAR:2010}"
+        # Literal for the reason given at decennial_years.
         minYear: 2017
-        step: 5
         end: "${GOVDATA_END_YEAR:current}"
+        publicationLagMonths: 36
         dataLag: 0             # vintage-axis: partition year = census year, not census year - lag
         descending: true
       geography: *all_geographies
@@ -7401,7 +7396,6 @@ partitionedTables:
       rateLimit:
         requestsPerSecond: 2.0
         retryOn: [429, 503]
-        skipOn: [404]          # a not-yet-published census edition (e.g. 2027 before ~2030) 404s; skip, don't fail
       rawCache:
         enabled: true
 
@@ -8425,14 +8419,16 @@ partitionedTables:
   - name: lodes_workplace
     # LODES reissues corrected per-state-year files under a new data vintage (LODESTechDoc 8.3:
     # "New or corrected data may cause newer vintages of data to be released"). With dataLag: 3
-    # a 4-period lookback reopens data years P-6..P-3, covering observed backfill depth.
+    # a 7-period lookback also reaches the oldest state-years LEHD has yet to publish (AK from
+    # 2017, MI from 2022) and requests them again each run. A file LEHD adds for a year older
+    # than the lookback is loaded by a forced reprocess of that year.
     # Probes the data file itself, not the per-state version.txt: verified 2026-08-31 the
     # sidecar is 14 months newer than an unchanged year's CSV, so keying on it would re-ingest
     # every year whenever anything in the state changed.
     # Does NOT cover a format-version recast (LODES 8.0 recast 2002+ into 2020 blocks) --
     # that needs a full-table reprocess.
     # https://lehd.ces.census.gov/data/lodes/LODES8/LODESTechDoc8.3.pdf
-    lookbackPeriods: 4
+    lookbackPeriods: 7
     freshness:
       type: last_modified
     pattern: "type=lodes/year=*/state=*/*.parquet"
@@ -8465,6 +8461,7 @@ partitionedTables:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
         end: "${GOVDATA_END_YEAR:current}"
+        minYear: 2005           # LODES8 begins with data year 2002 (publish year - dataLag)
         dataLag: 3
         descending: true
       state:
@@ -8572,8 +8569,9 @@ partitionedTables:
       rateLimit:
         requestsPerSecond: 2.0
         retryOn: [429, 503]
-        # LEHD publishes each state through its own last year (ak ends at 2016, mi at 2021),
-        # so a state-year beyond that has no file; skip that batch rather than fail the run.
+        # LEHD publishes each state through its own last year (ak ends at 2016, mi at 2021) and
+        # starts some late (az, dc, ms and nh have no 2002 file; dc none before 2010), so those
+        # state-years have no file.
         skipOn: [404]
       rawCache:
         enabled: true
@@ -8585,6 +8583,8 @@ partitionedTables:
       partition:
         columns: [type, year, state]
       iceberg:
+        # One fetch is one (year, state) partition, so a reload replaces it.
+        overwritePartitions: true
         warehousePath: "${GOVDATA_PARQUET_DIR}/census"
         tableName: lodes_workplace
         runMaintenance: true
@@ -9477,10 +9477,11 @@ partitionedTables:
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 1996           # earliest api.census.gov vintage; also sidesteps the 1994
                                  # file's PES3/PES4 variable-name mismatch (see comment above)
-        dataLag: 0               # vintage-axis: partition year = survey year, not survey
-                                 # year - lag (same convention as decennial_years above). A
-                                 # not-yet-published cycle (e.g. 2026 before ~early 2027) 404s,
-                                 # handled by rateLimit.skipOn below.
+        dataLag: 0               # vintage-axis: partition year = survey year
+        # The November survey's tables are released the following April (2022: April 2023,
+        # 2024: April 2025), so edition Y is requested from May of Y+1. A 404 for a requested
+        # edition fails.
+        publicationLagMonths: 16
 
     columns:
       - name: state
@@ -9538,7 +9539,6 @@ partitionedTables:
       rateLimit:
         requestsPerSecond: 2.0
         retryOn: [429, 503]
-        skipOn: [404]          # a not-yet-published cycle (e.g. 2026 before ~early 2027) 404s; skip, don't fail
       rawCache:
         enabled: true
 
