@@ -38,8 +38,8 @@ class NcuaFinancialsTransformerTest {
       + "68628,6/30/2026 0:00:00,\"2\",\"FAMILY, SAVINGS\",\"GADSDEN\",\"AL\",\"35901\",1950,6\n";
 
   private static final String FS220 = "\"CU_NUMBER\",\"CYCLE_DATE\",\"Acct_010\",\"ACCT_013\","
-      + "\"ACCT_018\",\"ACCT_025A\",\"ACCT_025B\",\"ACCT_083\"\n"
-      + "68628,6/30/2026 0:00:00,1176397278.00,999000000,999633401,50000,968414217,78572\n";
+      + "\"ACCT_018\",\"ACCT_025A\",\"ACCT_025B\",\"ACCT_083\",\"ACCT_550\"\n"
+      + "68628,6/30/2026 0:00:00,1176397278.00,999000000,999633401,50000,968414217,78572,32634.55\n";
 
   private static final String FS220A = "\"CU_NUMBER\",\"CYCLE_DATE\",\"Acct_997\",\"Acct_998\"\n"
       + "68628,6/30/2026 0:00:00,104232642,886\n";
@@ -74,9 +74,10 @@ class NcuaFinancialsTransformerTest {
     assertEquals("AL", row.get("state_abbr"));
     assertEquals(2, row.get("charter_type_code"));
     assertEquals(6, row.get("peer_group"));
-    assertEquals(1176397278L, row.get("total_assets"));
+    assertEquals(1176397278.0, row.get("total_assets"));
     assertEquals(78572L, row.get("members"));
-    assertEquals(104232642L, row.get("net_worth"));
+    assertEquals(104232642.0, row.get("net_worth"));
+    assertEquals(32634.55, row.get("charge_offs_ytd"));
     assertEquals(8.86, (Double) row.get("net_worth_ratio_pct"), 1e-9);
     assertNull(row.get("rssd_id"));
     assertNull(row.get("net_income_ytd"));
@@ -97,6 +98,12 @@ class NcuaFinancialsTransformerTest {
     assertThrows(IOException.class,
         () -> parse(zip("FOICU.txt", FOICU, "FS220.txt", FS220, "FS220A.txt",
             FS220A.replace("\n68628", "\n1")), 2026, 2));
+  }
+
+  @Test void rejectsAFractionalCount() throws IOException {
+    byte[] zip = zip("FOICU.txt", FOICU, "FS220.txt", FS220.replace(",78572,", ",78572.5,"),
+        "FS220A.txt", FS220A);
+    assertThrows(ArithmeticException.class, () -> parse(zip, 2026, 2));
   }
 
   @Test void derivesEachPublishedFileName() {

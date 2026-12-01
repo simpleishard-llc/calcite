@@ -1656,7 +1656,7 @@ partitionedTables:
       deposits, net worth and net worth ratio, delinquencies, charge-offs, recoveries, net
       income, borrowings, employees, with name, city, state and charter type. Use for
       credit union asset size, membership and growth over time, and for comparison with
-      banking.financials (which is in thousands of dollars; this table is in whole
+      banking.financials (which is in thousands of dollars; this table is in
       dollars). Balances are point-in-time, so filter to one cycle before summing; the
       _ytd columns accumulate within a calendar year. March and September quarters before
       September 2002 cover only the subset of credit unions that filed them, so use June
@@ -1709,53 +1709,53 @@ partitionedTables:
         nullable: true
         comment: "NCUA asset-size peer group as published that quarter (1 smallest to 6 largest)"
       - name: total_assets
-        type: long
+        type: double
         nullable: true
-        comment: "Total assets, whole US dollars (account 010)"
+        comment: "Total assets, US dollars (account 010)"
       - name: members
         type: long
         nullable: true
         comment: "Number of current members, not accounts (account 083)"
       - name: total_loans
-        type: long
+        type: double
         nullable: true
-        comment: "Total loans and leases, whole US dollars (account 025B)"
+        comment: "Total loans and leases, US dollars (account 025B)"
       - name: loan_count
         type: long
         nullable: true
         comment: "Number of loans and leases (account 025A)"
       - name: total_shares_and_deposits
-        type: long
+        type: double
         nullable: true
-        comment: "Total shares and deposits, member and non-member, whole US dollars (account 018)"
+        comment: "Total shares and deposits, member and non-member, US dollars (account 018)"
       - name: total_shares
-        type: long
+        type: double
         nullable: true
-        comment: "Total shares excluding non-member deposits, whole US dollars (account 013)"
+        comment: "Total shares excluding non-member deposits, US dollars (account 013)"
       - name: net_worth
-        type: long
+        type: double
         nullable: true
-        comment: "Total net worth, whole US dollars (account 997); null before the 2000 form"
+        comment: "Total net worth, US dollars (account 997); null before the 2000 form"
       - name: delinquent_loans
-        type: long
+        type: double
         nullable: true
-        comment: "Loans and leases two or more months delinquent, whole US dollars (account 041B)"
+        comment: "Loans and leases two or more months delinquent, US dollars (account 041B)"
       - name: charge_offs_ytd
-        type: long
+        type: double
         nullable: true
-        comment: "Loans charged off year-to-date, whole US dollars (account 550)"
+        comment: "Loans charged off year-to-date, US dollars (account 550)"
       - name: recoveries_ytd
-        type: long
+        type: double
         nullable: true
-        comment: "Recoveries on charged-off loans year-to-date, whole US dollars (account 551)"
+        comment: "Recoveries on charged-off loans year-to-date, US dollars (account 551)"
       - name: net_income_ytd
-        type: long
+        type: double
         nullable: true
-        comment: "Net income or loss year-to-date, whole US dollars (account 661A); null in early forms"
+        comment: "Net income or loss year-to-date, US dollars (account 661A); null in early forms"
       - name: borrowings
-        type: long
+        type: double
         nullable: true
-        comment: "Total borrowings, whole US dollars (account 860C)"
+        comment: "Total borrowings, US dollars (account 860C)"
       - name: full_time_employees
         type: long
         nullable: true

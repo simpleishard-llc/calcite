@@ -65,26 +65,34 @@ public class NcuaFinancialsTransformer implements StreamingResponseTransformer {
   private static final String FS220 = "fs220.txt";
   private static final String FS220A = "fs220a.txt";
 
-  /** Output column, account code; carried on every quarter's form. */
-  private static final String[][] REQUIRED_ACCOUNTS = {
-      {"total_assets", "ACCT_010"},
+  /** Output column, account code; counts carried on every quarter's form. */
+  private static final String[][] REQUIRED_COUNTS = {
       {"members", "ACCT_083"},
-      {"total_loans", "ACCT_025B"},
       {"loan_count", "ACCT_025A"},
+  };
+
+  /** Output column, account code; dollar amounts carried on every quarter's form. */
+  private static final String[][] REQUIRED_AMOUNTS = {
+      {"total_assets", "ACCT_010"},
+      {"total_loans", "ACCT_025B"},
       {"total_shares_and_deposits", "ACCT_018"},
       {"total_shares", "ACCT_013"},
   };
 
-  /** Output column, account code; absent from some quarters' forms. */
-  private static final String[][] OPTIONAL_ACCOUNTS = {
+  /** Output column, account code; counts absent from some quarters' forms. */
+  private static final String[][] OPTIONAL_COUNTS = {
+      {"full_time_employees", "ACCT_564A"},
+      {"part_time_employees", "ACCT_564B"},
+  };
+
+  /** Output column, account code; dollar amounts absent from some quarters' forms. */
+  private static final String[][] OPTIONAL_AMOUNTS = {
       {"net_worth", "ACCT_997"},
       {"delinquent_loans", "ACCT_041B"},
       {"charge_offs_ytd", "ACCT_550"},
       {"recoveries_ytd", "ACCT_551"},
       {"net_income_ytd", "ACCT_661A"},
       {"borrowings", "ACCT_860C"},
-      {"full_time_employees", "ACCT_564A"},
-      {"part_time_employees", "ACCT_564B"},
   };
 
   /** Net worth ratio, published in basis points. */
@@ -237,20 +245,32 @@ public class NcuaFinancialsTransformer implements StreamingResponseTransformer {
     row.put("rssd_id", wholeNumber(profile.get("RSSD")));
     row.put("year_opened", smallNumber(profile.get("YEAR_OPENED")));
     row.put("peer_group", smallNumber(profile.get("PEER_GROUP")));
-    for (String[] account : REQUIRED_ACCOUNTS) {
-      if (!accounts.containsKey(account[1])) {
-        throw new IOException("NCUA " + year + "-Q" + quarter + ": credit union "
-            + profile.get("CU_NUMBER") + " has no " + account[1]);
-      }
+    for (String[] account : REQUIRED_COUNTS) {
+      row.put(account[0], wholeNumber(required(accounts, account[1], profile, year, quarter)));
+    }
+    for (String[] account : REQUIRED_AMOUNTS) {
+      row.put(account[0], amount(required(accounts, account[1], profile, year, quarter)));
+    }
+    for (String[] account : OPTIONAL_COUNTS) {
       row.put(account[0], wholeNumber(accounts.get(account[1])));
     }
-    for (String[] account : OPTIONAL_ACCOUNTS) {
-      row.put(account[0], wholeNumber(accounts.get(account[1])));
+    for (String[] account : OPTIONAL_AMOUNTS) {
+      row.put(account[0], amount(accounts.get(account[1])));
     }
     String basisPoints = accounts.get(NET_WORTH_RATIO_ACCOUNT);
     row.put("net_worth_ratio_pct", basisPoints == null ? null
         : Double.valueOf(new BigDecimal(basisPoints).movePointLeft(2).doubleValue()));
     return row;
+  }
+
+  private static String required(Map<String, String> accounts, String account,
+      Map<String, String> profile, int year, int quarter) throws IOException {
+    String value = accounts.get(account);
+    if (value == null) {
+      throw new IOException("NCUA " + year + "-Q" + quarter + ": credit union "
+          + profile.get("CU_NUMBER") + " has no " + account);
+    }
+    return value;
   }
 
   /** Rejects a file whose own {@code CYCLE_DATE} (M/d/yy or M/d/yyyy) is another quarter. */
@@ -264,12 +284,17 @@ public class NcuaFinancialsTransformer implements StreamingResponseTransformer {
     }
   }
 
+  /** Parses a dollar amount; some credit unions report cents. */
+  private static Double amount(String raw) {
+    return raw == null ? null : Double.valueOf(new BigDecimal(raw).doubleValue());
+  }
+
   private static Integer smallNumber(String raw) {
     Long value = wholeNumber(raw);
     return value == null ? null : Integer.valueOf(Math.toIntExact(value));
   }
 
-  /** Parses a whole number, which some quarters write with a {@code .00} suffix. */
+  /** Parses a count or code, which some quarters write with a {@code .00} suffix. */
   private static Long wholeNumber(String raw) {
     if (raw == null || raw.trim().isEmpty()) {
       return null;
