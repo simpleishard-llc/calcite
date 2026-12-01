@@ -4172,10 +4172,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "Wikipedia's table of Olympic boxing medalists lists Ray Mercer of the United States as the 1988 heavyweight champion and no American gold medalist in the division at any Games from 1992 through 2024; Americans won bronze in 1996 and 2008.",
+      "evidence": [
+        {
+          "label": "Wikipedia: list of Olympic medalists in boxing",
+          "url": "https://en.wikipedia.org/wiki/List_of_Olympic_medalists_in_boxing"
+        }
+      ],
+      "check_run": "q244/askamerica/2026-12-01",
       "test": "True if no American has won the Olympic heavyweight boxing gold medal since 1988 (Ray Mercer). False if an American has won it since."
     },
     {
@@ -4204,10 +4209,17 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "AskAmerica's bill data record H.R. 4624 as passed by the House by voice vote under suspension of the rules on March 24, 2026.",
+      "evidence": [
+        {
+          "label": "law.bill_actions (H.R. 4624 actions)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+          "askamerica": true,
+          "sql": "SELECT action_seq, action_date, text FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=4624 ORDER BY action_seq"
+        }
+      ],
+      "check_run": "q244/askamerica/2026-12-01",
       "test": "True if the House passed the Muhammad Ali American Boxing Revival Act on March 24, 2026 by voice vote. False if it passed on a different date or by recorded vote."
     },
     {
@@ -4236,10 +4248,19 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The bill's later text sets \"a minimum of $50,000 in medical coverage for any injuries sustained in the match\" (the introduced version said $25,000). Current law, 15 U.S.C. 6304, requires health insurance for bout injuries but sets no dollar amount.",
+      "evidence": [
+        {
+          "label": "H.R. 4624, engrossed in House (govinfo)",
+          "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr4624eh/html/BILLS-119hr4624eh.htm"
+        },
+        {
+          "label": "15 U.S.C. 6304 (govinfo)",
+          "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title15/html/USCODE-2023-title15-chap89-sec6304.htm"
+        }
+      ],
+      "check_run": "q244/askamerica/2026-12-01",
       "test": "True if the bill sets a national minimum of $50,000 in health coverage for bout injuries and no federal minimum existed before. False if the bill sets a different minimum or one already existed."
     },
     {
@@ -4268,10 +4289,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "Sportcal reports ESPN's deal with Top Rank lapsed after a July 26, 2025 card with no replacement, but also that DAZN holds U.S. rights to Matchroom, Queensberry, Golden Boy and other promotions, so professional boxing as a whole kept U.S. distribution.",
+      "evidence": [
+        {
+          "label": "Sportcal: Top Rank and ESPN deal lapses",
+          "url": "https://www.sportcal.com/news/top-rank-espn-deal-lapses-with-no-return-to-linear-tv-for-boxing-in-sight/"
+        }
+      ],
+      "check_run": "q244/askamerica/2026-12-01",
       "test": "True if ESPN's contract with Top Rank (or another leading promotion) ended in 2025 without renewal, leaving no U.S. distributor for that promotion. False if it was renewed. Cannot be determined if whether other U.S. distributors remained cannot be settled."
     },
     {
@@ -4302,10 +4328,19 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "contradicted",
+      "finding": "The House-passed text of H.R. 4624 amends the Professional Boxing Safety Act, but its section 4(c) rewrites section 16 (judges and referees) and section 4(d) strikes \"or reasonable expenses in connection therewith\" from section 17, both provisions enacted by the Ali Act of 2000 (Public Law 106-210). What remains open: the bill is not law, and the Senate may change its text.",
+      "evidence": [
+        {
+          "label": "H.R. 4624, engrossed in House (govinfo)",
+          "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr4624eh/html/BILLS-119hr4624eh.htm"
+        },
+        {
+          "label": "Muhammad Ali Boxing Reform Act, Public Law 106-210 (govinfo)",
+          "url": "https://www.govinfo.gov/content/pkg/PLAW-106publ210/html/PLAW-106publ210.htm"
+        }
+      ],
+      "check_run": "q245/askamerica/2026-12-01",
       "test": "True if the bill amends the Professional Boxing Safety Act of 1996 and leaves the Ali Act's provisions unchanged. False if the bill text changes or limits Ali Act provisions."
     },
     {
