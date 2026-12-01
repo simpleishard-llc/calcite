@@ -26,7 +26,7 @@ materializeDirectory: "${GOVDATA_PARQUET_DIR}"
 
 comment: >
   USDA agricultural economics: crop production and livestock inventory (NASS
-  QuickStats), Census of Agriculture farm counts/size and NASS Land Values
+  QuickStats), monthly oilseed crush and fats and oils (NASS), Census of Agriculture farm counts/size and NASS Land Values
   survey (NASS QuickStats), farm income and wealth (ERS), and crop insurance
   experience (RMA Summary of Business); USDA FAS weekly Export Sales Reporting
   (net sales, outstanding sales, and shipments by commodity and destination
@@ -793,6 +793,202 @@ partitionedTables:
         catalogType: hadoop
         targetFileSizeBytes: 134217728
         batchPartitionColumns: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # NASS_FATS_OILS — monthly oilseed crush, oils, meals and rendered fats (NASS QuickStats)
+  # ---------------------------------------------------------------------------
+  # The monthly "Fats and Oils: Oilseed Crushings, Production, Consumption and Stocks" report.
+  # One request per year: QuickStats ORs a repeated query parameter, so the commodity, statistic
+  # category and aggregation level lists are spelled out in the url (the parameters map cannot
+  # repeat a key). About 1,500 rows per year, far under the 50,000-row cap. The combinations the
+  # cross product pulls in from other NASS programs are dropped by NassFatsOilsTransformer. The
+  # monthly series starts May 2015.
+  - name: nass_fats_oils
+    # NASS revises earlier months, and restates the prior year in March.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=nass_fats_oils/year=*/*.parquet"
+    partitions: *nass_partitions
+    comment: >
+      USDA NASS Fats and Oils monthly report (Oilseed Crushings, Production, Consumption and
+      Stocks), national, from May 2015: soybeans crushed, canola crushed, cottonseed crushed;
+      crude and once-refined soybean, canola, corn, cottonseed and other vegetable oil
+      production, stocks and removal for processing; soybean and other oilseed cake and meal
+      production and stocks; soybean millfeed; and tallow, lard, grease, poultry fat and
+      rendered meal. This is the public government counterpart to the member-only NOPA monthly
+      crush: it covers all crushers, so its soybean crush runs above NOPA's. Soybeans crushed
+      is in short tons (short_desc 'SOYBEANS - CRUSHED, MEASURED IN TONS'; multiply by
+      2000/60 for bushels). One row per (short_desc, domaincat_desc, geography, month). Filter
+      short_desc for one series and agg_level_desc to one level: soybean crush and some meal
+      and oil series also carry REGION : MULTI-STATE rows that subdivide the NATIONAL figure.
+      Many stock and production series are reported only by operation type (domain_desc 'TYPE
+      OF OPERATION'), and 'OIL, SOYBEAN, CRUDE - STOCKS, MEASURED IN LB' has separate CRUSHER
+      and REFINER rows, so group by domaincat_desc before comparing months. Series names that
+      differ only by ONSITE & OFFSITE or OFFSITE overlap and must not be added together. Months
+      are revised after first release; the table holds the latest vintage (load_time).
+
+    dimensions:
+      type:
+        - nass_fats_oils
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        minYear: 2015
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        dataLag: 0
+
+    columns:
+      - name: year
+        type: integer
+        source: year
+        nullable: false
+        comment: "Calendar year of the reported month (partition column)"
+      - name: month
+        type: integer
+        source: month
+        nullable: false
+        comment: "Calendar month of the figure, 1-12"
+      - name: reference_period_desc
+        type: string
+        source: reference_period_desc
+        nullable: true
+        comment: "Month abbreviation as NASS labels it (JAN ... DEC)"
+      - name: commodity_desc
+        type: string
+        source: commodity_desc
+        nullable: true
+        comment: "Commodity: SOYBEANS, CANOLA, COTTON (cottonseed) for crush; OIL, CAKE & MEAL, MILLFEED (soybean hulls); TALLOW, LARD, GREASE, POULTRY FATS, MEAL, POULTRY BY-PRODUCT MEALS"
+      - name: class_desc
+        type: string
+        source: class_desc
+        nullable: true
+        comment: "Commodity class: oilseed or oil type (SOYBEAN, CANOLA, CORN, ...) or fat/meal type"
+      - name: util_practice_desc
+        type: string
+        source: util_practice_desc
+        nullable: true
+        comment: "Utilization or processing stage (CRUDE, ONCE REFINED, ONSITE & OFFSITE, ...)"
+      - name: prodn_practice_desc
+        type: string
+        source: prodn_practice_desc
+        nullable: true
+        comment: "Production practice (ALL PRODUCTION PRACTICES)"
+      - name: statisticcat_desc
+        type: string
+        source: statisticcat_desc
+        nullable: true
+        comment: "CRUSHED, PRODUCTION, STOCKS, or REMOVAL FOR PROCESSING (including its EDIBLE USE and INEDIBLE USE categories)"
+      - name: short_desc
+        type: string
+        source: short_desc
+        nullable: true
+        comment: "Full NASS data-item label, e.g. SOYBEANS - CRUSHED, MEASURED IN TONS; the series identifier"
+      - name: unit_desc
+        type: string
+        source: unit_desc
+        nullable: true
+        comment: "Unit of value: TONS (short tons) or LB"
+      - name: domain_desc
+        type: string
+        source: domain_desc
+        nullable: true
+        comment: "TOTAL, or TYPE OF OPERATION for rows split by reporting plant type"
+      - name: domaincat_desc
+        type: string
+        source: domaincat_desc
+        nullable: true
+        comment: "NOT SPECIFIED, or the operation type: CRUSHER, REFINER, WAREHOUSE or a combination"
+      - name: source_desc
+        type: string
+        source: source_desc
+        nullable: true
+        comment: "Program source (SURVEY)"
+      - name: sector_desc
+        type: string
+        source: sector_desc
+        nullable: true
+        comment: "NASS sector (CROPS or ANIMALS & PRODUCTS)"
+      - name: group_desc
+        type: string
+        source: group_desc
+        nullable: true
+        comment: "NASS commodity group"
+      - name: agg_level_desc
+        type: string
+        source: agg_level_desc
+        nullable: true
+        comment: "NATIONAL, or REGION : MULTI-STATE"
+      - name: region_desc
+        type: string
+        source: region_desc
+        nullable: true
+        comment: "Multi-state region name (ILLINOIS, IOWA, NORTH CENTRAL, ...); null on NATIONAL rows"
+      - name: value
+        type: double
+        source: value
+        nullable: true
+        comment: "Quantity for the month in unit_desc; null when NASS suppressed it (see value_flag)"
+      - name: value_flag
+        type: string
+        source: value_flag
+        nullable: true
+        comment: "Suppression marker when value is null: (D) withheld to avoid disclosure, (NA), (X), (Z)"
+      - name: load_time
+        type: string
+        source: load_time
+        nullable: true
+        comment: "Date and time NASS loaded this vintage; later than the first release when a month was revised"
+
+    source:
+      type: http
+      url: "https://quickstats.nass.usda.gov/api/api_GET/?agg_level_desc=NATIONAL&agg_level_desc=REGION%20%3A%20MULTI-STATE&commodity_desc=SOYBEANS&commodity_desc=CANOLA&commodity_desc=COTTON&commodity_desc=OIL&commodity_desc=CAKE%20%26%20MEAL&commodity_desc=MILLFEED&commodity_desc=TALLOW&commodity_desc=LARD&commodity_desc=GREASE&commodity_desc=POULTRY%20FATS&commodity_desc=POULTRY%20BY-PRODUCT%20MEALS&commodity_desc=MEAL&statisticcat_desc=CRUSHED&statisticcat_desc=PRODUCTION&statisticcat_desc=STOCKS&statisticcat_desc=REMOVAL%20FOR%20PROCESSING&statisticcat_desc=REMOVAL%20FOR%20PROCESSING%2C%20EDIBLE%20USE&statisticcat_desc=REMOVAL%20FOR%20PROCESSING%2C%20INEDIBLE%20USE"
+      method: GET
+      parameters:
+        key: "${AGR_NASS_API_KEY}"
+        format: "JSON"
+        source_desc: "SURVEY"
+        freq_desc: "MONTHLY"
+        year: "{year}"
+      response:
+        format: json
+      rateLimit:
+        # Same Azure gateway throttling as nass_crop_production; see its rateLimit comment.
+        requestsPerSecond: 1
+        hostWide: true
+        retryOn: [429, 403, 500, 503]
+        maxRetries: 8
+        retryBackoffMs: 5000
+        # HTTP 400 for a year with no records yet (January, before the first month publishes).
+        skipOn: [400]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.ag.NassFatsOilsTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=nass_fats_oils/year=*/"
+      partition:
+        columns: [type, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        batchPartitionColumns: [year]
+        # Each run re-reads whole years to pick up revisions; replace the year's partition.
         overwritePartitions: true
         runMaintenance: true
         snapshotRetentionDays: 7

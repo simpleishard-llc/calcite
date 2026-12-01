@@ -297,6 +297,67 @@ FROM (SELECT COUNT(*) AS n FROM (
   HAVING COUNT(*) > 1));
 
 -- ------------------------------------------------------------
+-- TABLE: nass_fats_oils (partition cols: type, year; PK id col: short_desc)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'nass_fats_oils', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fats_oils', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_fats_oils', 'T2_row_count',
+  CASE WHEN n >= 500 THEN 'pass' ELSE 'fail' END, n, 500, 'Expected >=500 rows (about 1,500 per full year)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fats_oils', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fats_oils', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'ag', 'nass_fats_oils', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fats_oils', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year', 'value_flag')));
+-- source_desc is pinned to SURVEY by the request; prodn_practice_desc is always
+-- 'ALL PRODUCTION PRACTICES' for processor reporting; value_flag is mostly null.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_fats_oils', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fats_oils', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'source_desc', 'prodn_practice_desc', 'value_flag')));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_fats_oils', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL short_desc or month rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fats_oils', allow_moved_paths := true) WHERE short_desc IS NULL OR month IS NULL);
+INSERT INTO dq_results
+SELECT 'ag', 'nass_fats_oils', 'T7_month_range',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows with month outside 1-12'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fats_oils', allow_moved_paths := true) WHERE month NOT BETWEEN 1 AND 12);
+-- US soybean crush runs 4 to 9 million short tons a month.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_fats_oils', 'T8_soybean_crush_range',
+  CASE WHEN n > 0 AND bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'National soybean crush months outside 3-10 million tons (or none present)'
+FROM (SELECT COUNT(*) AS n, COUNT(*) FILTER (WHERE value IS NULL OR value NOT BETWEEN 3000000 AND 10000000) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fats_oils', allow_moved_paths := true) WHERE short_desc = 'SOYBEANS - CRUSHED, MEASURED IN TONS' AND agg_level_desc = 'NATIONAL');
+INSERT INTO dq_results
+SELECT 'ag', 'nass_fats_oils', 'T8_soybean_oil_present',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'National crude soybean oil production rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fats_oils', allow_moved_paths := true) WHERE short_desc = 'OIL, SOYBEAN, CRUDE - PRODUCTION, MEASURED IN LB' AND agg_level_desc = 'NATIONAL');
+-- Only soybean millfeed belongs to this program; cotton, soybean and canola rows are crush only.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_fats_oils', 'T8_other_programs_excluded',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows from other NASS programs'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fats_oils', allow_moved_paths := true) WHERE (commodity_desc IN ('SOYBEANS', 'CANOLA', 'COTTON') AND statisticcat_desc <> 'CRUSHED') OR (commodity_desc = 'MILLFEED' AND class_desc <> 'SOYBEAN'));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_fats_oils', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate natural-key groups'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fats_oils', allow_moved_paths := true)
+  GROUP BY year, month, short_desc, agg_level_desc, region_desc, domaincat_desc
+  HAVING COUNT(*) > 1));
+
+-- ------------------------------------------------------------
 -- TABLE: nass_land_values (partition cols: type, year; PK id col: short_desc)
 -- ------------------------------------------------------------
 INSERT INTO dq_results
