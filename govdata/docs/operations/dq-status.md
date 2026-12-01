@@ -516,7 +516,7 @@ TIGER/Line 2010 annual shapefiles use `{field}10`-suffixed column names (`GEOID1
 | committee_contributions | T5_all_same_value | `memo_cd` single-value (all NULL) — not present in pas2 source file |
 | communication_costs | T4_all_null_cols | `purpose` column fully null — not populated in FEC communication cost filings |
 | communication_costs | T5_all_same_value | `purpose` single-value (all NULL) — same as above |
-| communication_costs | T7_support_oppose | 560 rows with support_oppose outside S/O — communication_costs uses form type codes, not S/O values |
+| communication_costs | T7_support_oppose | resolved: support_oppose now loaded from SUPPORT_OPPOSE_IND (#1832) |
 | intercommittee_transactions | T5_all_same_value | `memo_cd` single-value (all NULL) — not populated in oth source file |
 
 ### Fixed (2026-05-17)

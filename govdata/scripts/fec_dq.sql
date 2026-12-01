@@ -897,13 +897,13 @@ FROM (
 
 -- T6: skipped — all columns are nullable per fec-schema.yaml
 
--- T7: support_oppose indicator (communication_costs uses type codes: S=Support, O=Oppose, DM=Direct Mail, M=Media, L=Literature)
+-- T7: support_oppose indicator (S=Support, O=Oppose)
 INSERT INTO dq_results
 SELECT 'fec', 'communication_costs', 'T7_support_oppose',
   CASE WHEN bad = 0 THEN 'pass' ELSE 'warn' END,
-  bad, 0, 'support_oppose outside known FEC communication cost types (S, O, DM, M, L)'
+  bad, 0, 'support_oppose outside S/O'
 FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/communication_costs', allow_moved_paths := true)
-      WHERE support_oppose IS NOT NULL AND support_oppose NOT IN ('S', 'O', 'DM', 'M', 'L'));
+      WHERE support_oppose IS NOT NULL AND support_oppose NOT IN ('S', 'O'));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: candidate_summaries
