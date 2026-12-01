@@ -116,7 +116,7 @@ public class CongressAmendmentTextProvider implements StorageAwareDataProvider {
   }
 
   /** True when DQ sample mode is active; GOVDATA_DQ is an allowed global run flag. */
-  private static boolean isDqSampleMode() {
+  static boolean isDqSampleMode() {
     String v = System.getProperty("GOVDATA_DQ");
     if (v == null) {
       v = System.getenv("GOVDATA_DQ");

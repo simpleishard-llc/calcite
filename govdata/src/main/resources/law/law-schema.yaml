@@ -726,6 +726,7 @@ partitionedTables:
         X-Api-Key: "${API_DATA_GOV}"
       parameters:
         apiUrl: "https://api.congress.gov/v3/bill"
+        dq_record_limit: "300"
       response:
         format: json
       # One request per bill. The key's observed limit is 20,000 requests an hour

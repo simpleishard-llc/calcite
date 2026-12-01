@@ -55,7 +55,7 @@ final class CongressApiBills {
 
   static Iterator<Map<String, Object>> fetch(String apiUrl, String congress, String billType,
       Map<String, String> headers, HttpSourceConfig.RateLimitConfig rateLimit,
-      StorageProvider sp, String cacheBaseDir) throws IOException {
+      StorageProvider sp, String cacheBaseDir, int recordLimit) throws IOException {
     String listUrl = apiUrl + "/" + congress + "/" + billType;
     Map<String, String> bills = new LinkedHashMap<String, String>();
     String next = listUrl + "?format=json&limit=" + PAGE_SIZE;
@@ -81,6 +81,9 @@ final class CongressApiBills {
 
     final Deque<Map.Entry<String, String>> pending =
         new ArrayDeque<Map.Entry<String, String>>(bills.entrySet());
+    while (recordLimit > 0 && pending.size() > recordLimit) {
+      pending.removeLast();
+    }
     return new Iterator<Map<String, Object>>() {
       @Override public boolean hasNext() {
         return !pending.isEmpty();
