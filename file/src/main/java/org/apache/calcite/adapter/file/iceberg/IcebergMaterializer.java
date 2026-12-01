@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.file.iceberg;
 // storage-provider-guard:allow-scheme - storage-dispatch layer: inspecting a URI scheme here is the legitimate job (provider dispatch / S3 path handling / endpoint SSL config), not a consumer branching local-vs-remote.
 
+import org.apache.calcite.adapter.file.DuckDbSpill;
 import org.apache.calcite.adapter.file.partition.IncrementalTracker;
 import org.apache.calcite.adapter.file.partition.PartitionedTableConfig;
 import org.apache.calcite.adapter.file.storage.StorageProvider;
@@ -99,17 +100,16 @@ public class IcebergMaterializer {
           ? System.getenv("DUCKDB_MEMORY_LIMIT") : "4GB";
 
   /**
-   * DuckDB spill directory: the DUCKDB_TEMP_DIR environment variable when an operator set it,
-   * else {@code duckdb} in the process's staging directory (REQ-1992); never the JVM temp
-   * directory.
+   * A DuckDB spill directory for one instance: under the DUCKDB_TEMP_DIR environment variable
+   * when an operator set it, else under the process's staging directory (REQ-1992); never the
+   * JVM temp directory.
    */
   private static String duckDbTempDir() {
     String override = System.getenv("DUCKDB_TEMP_DIR");
     if (override != null && !override.isEmpty()) {
-      return override;
+      return DuckDbSpill.newDirectory(new java.io.File(override));
     }
-    return new java.io.File(org.apache.calcite.adapter.file.StagingDirectory.get(), "duckdb")
-        .getPath();
+    return DuckDbSpill.newDirectory();
   }
 
   private final String warehousePath;
@@ -1560,10 +1560,6 @@ public class IcebergMaterializer {
     // Set DuckDB memory limit to prevent OOM
     try (Statement memStmt = conn.createStatement()) {
       memStmt.execute("SET memory_limit='" + DUCKDB_MEMORY_LIMIT + "'");
-      String tempDir = warehousePath != null
-          ? warehousePath + "/.duckdb_tmp"
-          : duckDbTempDir();
-      memStmt.execute("SET temp_directory='" + tempDir.replace("'", "''") + "'");
     }
 
     String accessionCol = config.getAccessionColumn();
@@ -3979,7 +3975,7 @@ public class IcebergMaterializer {
    * Creates a DuckDB connection with configured settings.
    */
   private Connection getDuckDBConnection(int threads) throws SQLException {
-    Connection conn = DriverManager.getConnection("jdbc:duckdb:");
+    Connection conn = DuckDbSpill.openInMemory();
 
     try (Statement stmt = conn.createStatement()) {
       stmt.execute("SET threads=" + threads);

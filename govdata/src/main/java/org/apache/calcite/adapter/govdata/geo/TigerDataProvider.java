@@ -195,6 +195,10 @@ public class TigerDataProvider implements StorageAwareDataProvider {
         tempDir = null;
       }
 
+      if ("tribal_areas".equals(tableName)) {
+        requireTribalAreaTypes(records, year);
+      }
+
       // Convert to Map records
       List<Map<String, Object>> result = new ArrayList<>();
       String[] columnNames = getColumnNamesForTable(tableName);
@@ -752,7 +756,7 @@ public class TigerDataProvider implements StorageAwareDataProvider {
 
     case "tribal_areas":
       // Uses TigerFieldNormalizer: AIANNHCE is the correct field; GEOID in AIANNH files is the same
-      // value but may be empty. All years use consistent field names (no vintage suffix).
+      // value but may be empty.
       final TigerFieldNormalizer tribalNormalizer = TigerFieldNormalizer.forTable("tribal_areas", year);
       return feature -> {
         Geometry geom = (Geometry) feature.getAttribute("_GEOMETRY_");
@@ -760,6 +764,7 @@ public class TigerDataProvider implements StorageAwareDataProvider {
             tribalNormalizer.getStringField(feature, "aiannhce"),
             tribalNormalizer.getStringField(feature, "name"),
             getAttrString(feature, "NAMELSAD"),
+            tribalAreaType(getAttrString(feature, "MTFCC"), getAttrString(feature, "AIANNHR")),
             tribalNormalizer.getDoubleField(feature, "land_area"),
             tribalNormalizer.getDoubleField(feature, "water_area"),
             geom != null ? geom.toText() : null
@@ -858,7 +863,7 @@ public class TigerDataProvider implements StorageAwareDataProvider {
       return new String[]{"cousub_fips", "state_fips", "county_fips", "cousub_name", "cousub_type",
           "land_area", "water_area", "geometry"};
     case "tribal_areas":
-      return new String[]{"aiannhce", "name", "namelsad",
+      return new String[]{"aiannhce", "name", "namelsad", "area_type",
           "land_area", "water_area", "geometry"};
     case "urban_areas":
       return new String[]{"uace", "name", "urban_type",
@@ -871,6 +876,55 @@ public class TigerDataProvider implements StorageAwareDataProvider {
           "land_area", "water_area", "geometry"};
     default:
       return new String[]{"geometry"};
+    }
+  }
+
+  /**
+   * Area type of an AIANNH feature, from its MAF/TIGER feature class code. Reservations carry both
+   * federal and state recognition under one class, told apart by the AIANNHR flag.
+   *
+   * @return the area type, or null when the codes name no known type
+   */
+  static String tribalAreaType(String mtfcc, String aiannhr) {
+    if (mtfcc == null) {
+      return null;
+    }
+    switch (mtfcc) {
+    case "G2101":
+      if ("F".equals(aiannhr)) {
+        return "Federal American Indian reservation";
+      }
+      return "S".equals(aiannhr) ? "State American Indian reservation" : null;
+    case "G2102":
+      return "Off-reservation trust land";
+    case "G2120":
+      return "Hawaiian home land";
+    case "G2130":
+      return "Alaska Native village statistical area";
+    case "G2140":
+      return "Oklahoma tribal statistical area";
+    case "G2150":
+      return "State designated tribal statistical area";
+    case "G2160":
+      return "Tribal designated statistical area";
+    case "G2170":
+      return "Joint-use area";
+    default:
+      return null;
+    }
+  }
+
+  /**
+   * Fails the batch when a tribal area has no area type. Checked after parsing because the parser
+   * drops a feature whose mapper throws.
+   */
+  private static void requireTribalAreaTypes(List<Object[]> records, String year)
+      throws IOException {
+    for (Object[] record : records) {
+      if (record[3] == null) {
+        throw new IOException("TIGER AIANNH vintage " + year + ": unrecognised MTFCC/AIANNHR "
+            + "codes for area " + record[0] + " (" + record[2] + ")");
+      }
     }
   }
 

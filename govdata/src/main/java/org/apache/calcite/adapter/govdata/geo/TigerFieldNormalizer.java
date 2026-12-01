@@ -187,7 +187,7 @@ public class TigerFieldNormalizer {
     // ================================================================================
     // TRIBAL AREAS (AIANNH — American Indian/Alaska Native/Native Hawaiian Areas)
     // ================================================================================
-    // All years: AIANNHCE (5-digit AIANNH census code), GEOID = AIANNHCE (same value)
+    // All years (2010 suffix stripped by TigerDataProvider): AIANNHCE (5-digit AIANNH census code), GEOID = AIANNHCE (same value)
     // GEOID is present but may be empty in some AIANNH shapefiles; use AIANNHCE directly
     // ================================================================================
     TableFieldConfig tribalAreas = new TableFieldConfig("tribal_areas");

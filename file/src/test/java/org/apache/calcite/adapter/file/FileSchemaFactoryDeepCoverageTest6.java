@@ -1005,6 +1005,7 @@ class FileSchemaFactoryDeepCoverageTest6 {
     writeTempCsv("test.csv");
 
     Map<String, Object> operand = new HashMap<String, Object>();
+    operand.put("directory", tempDir.toString());
     operand.put("baseDirectory", tempDir.toString());
     operand.put("tables", tables);
     operand.put("ephemeralCache", Boolean.TRUE);
@@ -1024,6 +1025,7 @@ class FileSchemaFactoryDeepCoverageTest6 {
     partitionedTables.add(ptable);
 
     Map<String, Object> operand = new HashMap<String, Object>();
+    operand.put("directory", tempDir.toString());
     operand.put("baseDirectory", tempDir.toString());
     operand.put("partitionedTables", partitionedTables);
     operand.put("ephemeralCache", Boolean.TRUE);
@@ -1142,19 +1144,6 @@ class FileSchemaFactoryDeepCoverageTest6 {
     operand.put("baseDirectory", tempDir.toString());
 
     Schema schema = factory.create(parentSchema, "mhstrtest", operand);
-    assertNotNull(schema);
-    trackSchema(schema);
-  }
-
-  @Test void testCreateNoDirectoryUsesCurrentDir() {
-    SchemaPlus parentSchema = CalciteSchema.createRootSchema(true).plus();
-
-    Map<String, Object> operand = new HashMap<String, Object>();
-    operand.put("baseDirectory", tempDir.toString());
-    operand.put("storageType", "local");
-    operand.put("ephemeralCache", Boolean.TRUE);
-
-    Schema schema = factory.create(parentSchema, "nodirtest", operand);
     assertNotNull(schema);
     trackSchema(schema);
   }

@@ -15,6 +15,7 @@ import org.apache.calcite.adapter.file.storage.StorageProvider;
 import org.apache.calcite.adapter.file.util.LocalPaths;
 
 import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -1891,15 +1892,21 @@ public class HttpSource implements DataSource {
       }
 
       return null; // No error found (or no errorPath configured)
+    } catch (JsonProcessingException e) {
+      throw new MalformedBodyException(apiCheckFailure(respConfig, e), e);
     } catch (Exception e) {
       // This response was declared JSON format and already passed HTTP-success checks, so a
       // parse/navigation failure here means the body is not the well-formed JSON we expected
       // (truncated, HTML error page, etc). Silently treating that as "no error" would let a
       // broken response get cached as valid — and the raw cache is immutable, so a bad entry
       // would cause repeated downstream failures with no signal of the real cause.
-      throw new IOException("Failed to check for API error in response (format=JSON, "
-          + "errorPath=" + respConfig.getErrorPath() + "): " + SecretRedaction.redact(e.getMessage()), e);
+      throw new IOException(apiCheckFailure(respConfig, e), e);
     }
+  }
+
+  private static String apiCheckFailure(HttpSourceConfig.ResponseConfig respConfig, Exception e) {
+    return "Failed to check for API error in response (format=JSON, errorPath="
+        + respConfig.getErrorPath() + "): " + SecretRedaction.redact(e.getMessage());
   }
 
   /**
@@ -3559,6 +3566,13 @@ public class HttpSource implements DataSource {
     return false;
   }
 
+  /** A 2xx response declared as JSON whose body does not parse. */
+  private static final class MalformedBodyException extends IOException {
+    MalformedBodyException(String message, Throwable cause) {
+      super(message, cause);
+    }
+  }
+
   /**
    * Checks if we should retry based on the error.
    */
@@ -3572,6 +3586,13 @@ public class HttpSource implements DataSource {
     // may be temporarily slow or the connection was idle-closed between pages.
     if (e instanceof java.net.SocketTimeoutException) {
       return true;
+    }
+
+    // A body that does not parse was damaged on its way out of the server or in transit, and
+    // nothing of it has been cached or yielded: an idempotent GET is requested again, within
+    // maxRetries, and the parse failure still propagates when the retries are exhausted.
+    if (e instanceof MalformedBodyException) {
+      return config.getMethod() == HttpSourceConfig.HttpMethod.GET;
     }
 
     // A response body that the server cut off mid-stream (chunked transfer ended early, or the

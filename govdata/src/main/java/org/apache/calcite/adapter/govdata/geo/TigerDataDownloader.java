@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.govdata.geo;
 // storage-provider-guard:ignore-file - audited: all filesystem operations here target genuinely-local paths (temp / local cache / spill / local config), not object-store URIs.
 
+import org.apache.calcite.adapter.file.DuckDbSpill;
 import org.apache.calcite.adapter.file.etl.NetworkOutageWait;
 import org.apache.calcite.adapter.file.storage.StorageProvider;
 import org.apache.calcite.adapter.file.storage.StorageProvider.FileEntry;
@@ -2065,7 +2066,7 @@ public class TigerDataDownloader extends AbstractGeoDataDownloader {
     String sql = buildDuckDBConversionSQL(zipFilePath, shapefileName, targetFilePath, dataType, dimensions, mapper);
 
     // Execute conversion via DuckDB
-    try (java.sql.Connection conn = java.sql.DriverManager.getConnection("jdbc:duckdb:")) {
+    try (java.sql.Connection conn = DuckDbSpill.openInMemory()) {
       // Load spatial extension (pre-extracted from bundled resources)
       try (java.sql.Statement stmt = conn.createStatement()) {
         String spatialPath = org.apache.calcite.adapter.govdata.DuckDbExtensionInstaller

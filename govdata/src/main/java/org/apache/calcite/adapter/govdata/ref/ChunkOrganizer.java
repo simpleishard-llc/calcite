@@ -10,6 +10,7 @@
  */
 package org.apache.calcite.adapter.govdata.ref;
 
+import org.apache.calcite.adapter.file.DuckDbSpill;
 import org.apache.calcite.adapter.file.partition.PGPipelineTracker;
 import org.apache.calcite.adapter.govdata.sec.SemanticTextChunker;
 
@@ -1010,13 +1011,10 @@ public class ChunkOrganizer {
    *  {@code TableContext}'s {@code StorageProvider} -- there is no TableContext outside an
    *  actual schema ETL run. */
   static Connection openDuckDbStandalone() throws SQLException {
-    Connection conn = DriverManager.getConnection("jdbc:duckdb:");
+    Connection conn = DuckDbSpill.openInMemory();
     try (Statement stmt = conn.createStatement()) {
       stmt.execute("SET threads=2");
       stmt.execute("SET memory_limit='2GB'");
-      // DuckDB spill in the run's staging directory (REQ-1992), never the JVM temp directory
-      String tempDir = new java.io.File(org.apache.calcite.adapter.file.StagingDirectory.get(), "chunk-organizer-duckdb").getPath();
-      stmt.execute("SET temp_directory='" + tempDir.replace("'", "''") + "'");
       try {
         stmt.execute("INSTALL parquet");
         stmt.execute("LOAD parquet");

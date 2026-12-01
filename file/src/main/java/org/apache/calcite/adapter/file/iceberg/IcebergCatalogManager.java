@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.file.iceberg;
 // storage-provider-guard:allow-scheme - storage-dispatch layer: inspecting a URI scheme here is the legitimate job (provider dispatch / S3 path handling / endpoint SSL config), not a consumer branching local-vs-remote.
 
+import org.apache.calcite.adapter.file.DuckDbSpill;
 import org.apache.calcite.adapter.file.util.LocalPaths;
 
 import org.apache.hadoop.conf.Configuration;
@@ -488,7 +489,7 @@ public class IcebergCatalogManager {
     List<ColumnDef> columns = new ArrayList<ColumnDef>();
     String escaped = parquetPath.replace("'", "''");
     String sql = "DESCRIBE SELECT * FROM read_parquet('" + escaped + "')";
-    try (Connection conn = DriverManager.getConnection("jdbc:duckdb:");
+    try (Connection conn = DuckDbSpill.openInMemory();
          Statement stmt = conn.createStatement();
          ResultSet rs = stmt.executeQuery(sql)) {
       while (rs.next()) {
