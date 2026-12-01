@@ -26,7 +26,7 @@ comment: >
   Bureau of Justice Statistics (BJS). CDE tables cover law enforcement agencies, summarized
   offense rates, agency-level offenses, arrests, supplementary homicide reports (SHR), police
   employment, hate crimes, use of force, LEOKA (officers killed/assaulted), cargo theft,
-  human trafficking, agency participation rates, and estimated crime counts. BJS tables cover
+  NIBRS human trafficking offenses and victim breakdowns, agency participation rates, and estimated crime counts. BJS tables cover
   NIBRS national crime estimates, NCVS personal and household victimization, and NCVS
   population data. All state-level tables join with geo.state_ref via state_abbr.
 
@@ -160,6 +160,66 @@ dimension_values:
     - 'WV'
     - 'WI'
     - 'WY'
+
+  # NIBRS route areas: every state plus the 'national' total (served by its own URL)
+  nibrs_areas: &nibrs_areas
+    - 'national'
+    - 'AL'
+    - 'AK'
+    - 'AZ'
+    - 'AR'
+    - 'CA'
+    - 'CO'
+    - 'CT'
+    - 'DE'
+    - 'DC'
+    - 'FL'
+    - 'GA'
+    - 'HI'
+    - 'ID'
+    - 'IL'
+    - 'IN'
+    - 'IA'
+    - 'KS'
+    - 'KY'
+    - 'LA'
+    - 'ME'
+    - 'MD'
+    - 'MA'
+    - 'MI'
+    - 'MN'
+    - 'MS'
+    - 'MO'
+    - 'MT'
+    - 'NE'
+    - 'NV'
+    - 'NH'
+    - 'NJ'
+    - 'NM'
+    - 'NY'
+    - 'NC'
+    - 'ND'
+    - 'OH'
+    - 'OK'
+    - 'OR'
+    - 'PA'
+    - 'RI'
+    - 'SC'
+    - 'SD'
+    - 'TN'
+    - 'TX'
+    - 'UT'
+    - 'VT'
+    - 'VA'
+    - 'WA'
+    - 'WV'
+    - 'WI'
+    - 'WY'
+
+  # NIBRS human trafficking offense codes
+  nibrs_trafficking_offenses: &nibrs_trafficking_offenses
+    - '64A'   # Human Trafficking, Commercial Sex Acts
+    - '64B'   # Human Trafficking, Involuntary Servitude
 
   # UCR offense codes for summarized crime data
   # Aggregate categories
@@ -412,6 +472,215 @@ partitionedTables:
       iceberg:
         warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
         tableName: cde_offenses
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  # ---------------------------------------------------------------------------
+  # CDE NIBRS - Human trafficking offenses and victim/offender breakdowns
+  # ---------------------------------------------------------------------------
+  - name: cde_nibrs_offenses
+    pattern: "type=nibrs_offense/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      FBI CDE NIBRS human trafficking offenses and clearances by month, state and national
+      total: commercial sex acts (NIBRS 64A) and involuntary servitude (NIBRS 64B). Counts
+      cover only agencies that reported for the month, so read them with
+      population_coverage_pct; a month with no reporting agency has null counts and rates.
+      The UCR program began collecting human trafficking in January 2013, so earlier years
+      hold only sparse records. Recent months change as agencies submit late reports. One row
+      per state + offense_code + month. Victim and offender demographics are in
+      cde_nibrs_offense_breakdowns.
+
+    dimensions:
+      type:
+        - nibrs_offense
+      year:
+        <<: *crime_year_range
+        monthlyYTD: true
+      state_abbr: *nibrs_areas
+      offense: *nibrs_trafficking_offenses
+
+    columns:
+      - <<: *state_abbr_column
+        comment: >
+          2-letter state abbreviation (e.g., 'CA'), or 'national' for the United States
+          total. Exclude 'national' when summing across states.
+      - name: offense_code
+        type: string
+        nullable: false
+        comment: >
+          NIBRS offense code: '64A' = Human Trafficking, Commercial Sex Acts; '64B' = Human Trafficking, Involuntary Servitude.
+      - <<: *year_column
+      - name: month
+        type: string
+        nullable: false
+        comment: MM-YYYY format
+      - name: offenses
+        type: long
+        nullable: true
+        comment: >
+          Offenses reported for the month; null when no agency reported or the source publishes no value.
+      - name: clearances
+        type: long
+        nullable: true
+        comment: >
+          Offenses cleared in the month; null on the same terms as offenses.
+      - name: offense_rate
+        type: double
+        nullable: true
+        comment: >
+          Offenses per 100k population for this month only (not annualized). SUM across a year's months for the annual rate.
+      - name: clearance_rate
+        type: double
+        nullable: true
+        comment: >
+          Clearances per 100k population for this month only.
+      - name: population
+        type: long
+        nullable: true
+        comment: >
+          Total resident population of the state or United States.
+      - name: participated_population
+        type: long
+        nullable: true
+        comment: >
+          Population covered by agencies that reported for the month.
+      - name: population_coverage_pct
+        type: double
+        nullable: true
+        comment: >
+          Percentage of population covered by reporting agencies.
+
+    source:
+      type: http
+      url: "https://cde.ucr.cjis.gov/LATEST/nibrs/state/{state_abbr}/{offense}?from=01-{year}&to={month}-{year}&type=counts"
+      urlRules:
+        - variableMatch:
+            state_abbr: national
+          url: "https://cde.ucr.cjis.gov/LATEST/nibrs/national/{offense}?from=01-{year}&to={month}-{year}&type=counts"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 10.0
+        retryOn: [403, 429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.CdeNibrsOffenseTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=nibrs_offense/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: cde_nibrs_offenses
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  - name: cde_nibrs_offense_breakdowns
+    pattern: "type=nibrs_breakdown/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      FBI CDE NIBRS human trafficking victim, offender and incident breakdowns by year, state
+      and national total, for commercial sex acts (NIBRS 64A) and involuntary servitude
+      (NIBRS 64B). section is victim, offender or offense; category is the breakdown
+      (victim: age, sex, race, ethnicity, location, relationship; offender: age, sex, race,
+      ethnicity; offense: weapons, related_offenses). Always filter one section and one
+      category before summing count: each category is a separate view of the same records.
+      A state-year with no records has no rows; for reporting coverage and zero counts use
+      cde_nibrs_offenses. The current year is year-to-date. One row per state + offense_code
+      + year + section + category + label.
+
+    dimensions:
+      type:
+        - nibrs_breakdown
+      year:
+        <<: *crime_year_range
+        monthlyYTD: true
+      state_abbr: *nibrs_areas
+      offense: *nibrs_trafficking_offenses
+
+    columns:
+      - <<: *state_abbr_column
+        comment: >
+          2-letter state abbreviation (e.g., 'CA'), or 'national' for the United States
+          total. Exclude 'national' when summing across states.
+      - name: offense_code
+        type: string
+        nullable: false
+        comment: >
+          NIBRS offense code: '64A' = Human Trafficking, Commercial Sex Acts; '64B' = Human Trafficking, Involuntary Servitude.
+      - <<: *year_column
+      - name: section
+        type: string
+        nullable: false
+        comment: >
+          victim, offender or offense.
+      - name: category
+        type: string
+        nullable: false
+        comment: >
+          Breakdown within the section (age, sex, race, ethnicity, location, relationship, weapons, related_offenses).
+      - name: label
+        type: string
+        nullable: false
+        comment: >
+          Value within the category (e.g., '10-19', 'Female', 'Hotel/Motel/Etc.').
+      - name: count
+        type: long
+        nullable: false
+        comment: >
+          Number of records carrying this label.
+
+    source:
+      type: http
+      url: "https://cde.ucr.cjis.gov/LATEST/nibrs/state/{state_abbr}/{offense}?from=01-{year}&to={month}-{year}&type=totals"
+      urlRules:
+        - variableMatch:
+            state_abbr: national
+          url: "https://cde.ucr.cjis.gov/LATEST/nibrs/national/{offense}?from=01-{year}&to={month}-{year}&type=totals"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 10.0
+        retryOn: [403, 429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.CdeNibrsBreakdownTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=nibrs_breakdown/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: cde_nibrs_offense_breakdowns
         runMaintenance: true
         snapshotRetentionDays: 7
         catalogType: hadoop
@@ -2942,6 +3211,22 @@ partitionedTables:
 constraints:
   cde_agencies:
     primaryKey: [ori]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: geo
+        targetTable: state_ref
+        targetColumns: [state_abbr]
+
+  cde_nibrs_offenses:
+    primaryKey: [state_abbr, offense_code, month]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: geo
+        targetTable: state_ref
+        targetColumns: [state_abbr]
+
+  cde_nibrs_offense_breakdowns:
+    primaryKey: [state_abbr, offense_code, year, section, category, label]
     foreignKeys:
       - columns: [state_abbr]
         targetSchema: geo

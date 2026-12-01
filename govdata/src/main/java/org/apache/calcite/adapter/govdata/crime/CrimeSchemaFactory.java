@@ -59,6 +59,8 @@ public class CrimeSchemaFactory implements GovDataSubSchemaFactory {
           Arrays.asList(
               "cde_agencies",
               "cde_offenses",
+              "cde_nibrs_offenses",
+              "cde_nibrs_offense_breakdowns",
               "cde_police_employment",
               "cde_hate_crimes",
               "cde_use_of_force",
@@ -75,7 +77,6 @@ public class CrimeSchemaFactory implements GovDataSubSchemaFactory {
       new HashSet<>(
           Arrays.asList(
               "cde_cargo_theft",       // 403 route not migrated
-              "cde_human_trafficking", // 403 route not migrated
               "cde_participation",     // 404 route not migrated
               "cde_estimates"));       // 403 route not migrated
 
