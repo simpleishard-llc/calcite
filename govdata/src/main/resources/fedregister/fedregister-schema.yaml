@@ -175,7 +175,10 @@ partitionedTables:
       - name: signing_date
         type: string
         nullable: true
-        comment: Presidential document signing date (YYYY-MM-DD)
+        comment: >
+          Presidential document signing date (YYYY-MM-DD), PRESDOC rows only. NULL for
+          correction notices (document_number prefixed C1-) and for a document whose heading and
+          signature block state no date.
     source:
       type: http
       url: "https://www.govinfo.gov/bulkdata/FR/{year}/{month:02d}/FR-{year}-{month:02d}.zip"
