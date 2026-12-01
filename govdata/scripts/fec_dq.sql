@@ -38,43 +38,116 @@ CREATE TEMP TABLE dq_results (
 -- FEC, or a download failure prevented any writes from committing.
 -- ─────────────────────────────────────────────────────────────
 INSERT INTO dq_results
-SELECT 'fec', tbl, 'T0_iceberg_snapshots',
-  CASE WHEN snap_count = 0 THEN 'warn' ELSE 'pass' END,
-  snap_count::DOUBLE, 1.0,
+SELECT 'fec', 'candidates', 'T0_iceberg_snapshots',
+  CASE WHEN COUNT(*) = 0 THEN 'warn' ELSE 'pass' END,
+  COUNT(*)::DOUBLE, 1.0,
   'Iceberg snapshot count (0 = catalog initialized but ETL never wrote data — worker likely terminated before FEC was scheduled)'
-FROM (
-  SELECT 'candidates'                  AS tbl, COUNT(*) AS snap_count FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/candidates')
-  UNION ALL
-  SELECT 'committees',                          COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/committees')
-  UNION ALL
-  SELECT 'candidate_committee_linkages',        COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/candidate_committee_linkages')
-  UNION ALL
-  SELECT 'individual_contributions',            COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/individual_contributions')
-  UNION ALL
-  SELECT 'committee_contributions',             COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/committee_contributions')
-  UNION ALL
-  SELECT 'intercommittee_transactions',         COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/intercommittee_transactions')
-  UNION ALL
-  SELECT 'operating_expenditures',             COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/operating_expenditures')
-  UNION ALL
-  SELECT 'independent_expenditures',            COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/independent_expenditures')
-  UNION ALL
-  SELECT 'electioneering_communications',       COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/electioneering_communications')
-  UNION ALL
-  SELECT 'communication_costs',                 COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/communication_costs')
-  UNION ALL
-  SELECT 'candidate_summaries',                 COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/candidate_summaries')
-  UNION ALL
-  SELECT 'committee_summaries',                 COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/committee_summaries')
-  UNION ALL
-  SELECT 'ca_contributions',                    COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/ca_contributions')
-  UNION ALL
-  SELECT 'ca_expenditures',                     COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/ca_expenditures')
-  UNION ALL
-  SELECT 'ca_independent_expenditures',         COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/ca_independent_expenditures')
-  UNION ALL
-  SELECT 'ca_filers',                           COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/ca_filers')
-);
+FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/candidates');
+
+INSERT INTO dq_results
+SELECT 'fec', 'committees', 'T0_iceberg_snapshots',
+  CASE WHEN COUNT(*) = 0 THEN 'warn' ELSE 'pass' END,
+  COUNT(*)::DOUBLE, 1.0,
+  'Iceberg snapshot count (0 = catalog initialized but ETL never wrote data — worker likely terminated before FEC was scheduled)'
+FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/committees');
+
+INSERT INTO dq_results
+SELECT 'fec', 'candidate_committee_linkages', 'T0_iceberg_snapshots',
+  CASE WHEN COUNT(*) = 0 THEN 'warn' ELSE 'pass' END,
+  COUNT(*)::DOUBLE, 1.0,
+  'Iceberg snapshot count (0 = catalog initialized but ETL never wrote data — worker likely terminated before FEC was scheduled)'
+FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/candidate_committee_linkages');
+
+INSERT INTO dq_results
+SELECT 'fec', 'individual_contributions', 'T0_iceberg_snapshots',
+  CASE WHEN COUNT(*) = 0 THEN 'warn' ELSE 'pass' END,
+  COUNT(*)::DOUBLE, 1.0,
+  'Iceberg snapshot count (0 = catalog initialized but ETL never wrote data — worker likely terminated before FEC was scheduled)'
+FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/individual_contributions');
+
+INSERT INTO dq_results
+SELECT 'fec', 'committee_contributions', 'T0_iceberg_snapshots',
+  CASE WHEN COUNT(*) = 0 THEN 'warn' ELSE 'pass' END,
+  COUNT(*)::DOUBLE, 1.0,
+  'Iceberg snapshot count (0 = catalog initialized but ETL never wrote data — worker likely terminated before FEC was scheduled)'
+FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/committee_contributions');
+
+INSERT INTO dq_results
+SELECT 'fec', 'intercommittee_transactions', 'T0_iceberg_snapshots',
+  CASE WHEN COUNT(*) = 0 THEN 'warn' ELSE 'pass' END,
+  COUNT(*)::DOUBLE, 1.0,
+  'Iceberg snapshot count (0 = catalog initialized but ETL never wrote data — worker likely terminated before FEC was scheduled)'
+FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/intercommittee_transactions');
+
+INSERT INTO dq_results
+SELECT 'fec', 'operating_expenditures', 'T0_iceberg_snapshots',
+  CASE WHEN COUNT(*) = 0 THEN 'warn' ELSE 'pass' END,
+  COUNT(*)::DOUBLE, 1.0,
+  'Iceberg snapshot count (0 = catalog initialized but ETL never wrote data — worker likely terminated before FEC was scheduled)'
+FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/operating_expenditures');
+
+INSERT INTO dq_results
+SELECT 'fec', 'independent_expenditures', 'T0_iceberg_snapshots',
+  CASE WHEN COUNT(*) = 0 THEN 'warn' ELSE 'pass' END,
+  COUNT(*)::DOUBLE, 1.0,
+  'Iceberg snapshot count (0 = catalog initialized but ETL never wrote data — worker likely terminated before FEC was scheduled)'
+FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/independent_expenditures');
+
+INSERT INTO dq_results
+SELECT 'fec', 'electioneering_communications', 'T0_iceberg_snapshots',
+  CASE WHEN COUNT(*) = 0 THEN 'warn' ELSE 'pass' END,
+  COUNT(*)::DOUBLE, 1.0,
+  'Iceberg snapshot count (0 = catalog initialized but ETL never wrote data — worker likely terminated before FEC was scheduled)'
+FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/electioneering_communications');
+
+INSERT INTO dq_results
+SELECT 'fec', 'communication_costs', 'T0_iceberg_snapshots',
+  CASE WHEN COUNT(*) = 0 THEN 'warn' ELSE 'pass' END,
+  COUNT(*)::DOUBLE, 1.0,
+  'Iceberg snapshot count (0 = catalog initialized but ETL never wrote data — worker likely terminated before FEC was scheduled)'
+FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/communication_costs');
+
+INSERT INTO dq_results
+SELECT 'fec', 'candidate_summaries', 'T0_iceberg_snapshots',
+  CASE WHEN COUNT(*) = 0 THEN 'warn' ELSE 'pass' END,
+  COUNT(*)::DOUBLE, 1.0,
+  'Iceberg snapshot count (0 = catalog initialized but ETL never wrote data — worker likely terminated before FEC was scheduled)'
+FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/candidate_summaries');
+
+INSERT INTO dq_results
+SELECT 'fec', 'committee_summaries', 'T0_iceberg_snapshots',
+  CASE WHEN COUNT(*) = 0 THEN 'warn' ELSE 'pass' END,
+  COUNT(*)::DOUBLE, 1.0,
+  'Iceberg snapshot count (0 = catalog initialized but ETL never wrote data — worker likely terminated before FEC was scheduled)'
+FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/committee_summaries');
+
+INSERT INTO dq_results
+SELECT 'fec', 'ca_contributions', 'T0_iceberg_snapshots',
+  CASE WHEN COUNT(*) = 0 THEN 'warn' ELSE 'pass' END,
+  COUNT(*)::DOUBLE, 1.0,
+  'Iceberg snapshot count (0 = catalog initialized but ETL never wrote data — worker likely terminated before FEC was scheduled)'
+FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/ca_contributions');
+
+INSERT INTO dq_results
+SELECT 'fec', 'ca_expenditures', 'T0_iceberg_snapshots',
+  CASE WHEN COUNT(*) = 0 THEN 'warn' ELSE 'pass' END,
+  COUNT(*)::DOUBLE, 1.0,
+  'Iceberg snapshot count (0 = catalog initialized but ETL never wrote data — worker likely terminated before FEC was scheduled)'
+FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/ca_expenditures');
+
+INSERT INTO dq_results
+SELECT 'fec', 'ca_independent_expenditures', 'T0_iceberg_snapshots',
+  CASE WHEN COUNT(*) = 0 THEN 'warn' ELSE 'pass' END,
+  COUNT(*)::DOUBLE, 1.0,
+  'Iceberg snapshot count (0 = catalog initialized but ETL never wrote data — worker likely terminated before FEC was scheduled)'
+FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/ca_independent_expenditures');
+
+INSERT INTO dq_results
+SELECT 'fec', 'ca_filers', 'T0_iceberg_snapshots',
+  CASE WHEN COUNT(*) = 0 THEN 'warn' ELSE 'pass' END,
+  COUNT(*)::DOUBLE, 1.0,
+  'Iceberg snapshot count (0 = catalog initialized but ETL never wrote data — worker likely terminated before FEC was scheduled)'
+FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/ca_filers');
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: candidates
