@@ -33,7 +33,8 @@ comment: >
   Mine Safety and Health Administration (MSHA). Covers electricity generation and retail
   prices, utility operations, power plant inventory, generator capacity changes, fossil
   fuel production, state energy consumption, natural gas storage, petroleum stocks, crude
-  oil imports, refinery operations, and coal mine production. All state-level tables join
+  oil imports, refinery operations, coal mine production, and power outages (DOE OE-417
+  disturbance events and EAGLE-I county customers-out time series). All state-level tables join
   with geo.state_ref via state_abbr. EIA API tables use OFFSET pagination against v2 endpoints.
   Bulk tables (EIA-860, EIA-861, EIA-860M, EIA-814) use TEXT format with transformers that
   download, extract, and parse XLSX/ZIP archives.
@@ -168,6 +169,24 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 1
     releaseMonth: 10
+
+  # DOE OE-417 annual summaries. dataLag: 1 — DOE publishes a year's workbook after year end; a
+  # year it has not posted is skipped (see Doe417DisturbanceProvider). Spreadsheets start at 2002.
+  oe417_years: &oe417_years
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    minYear: 2002
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 1
+
+  # EAGLE-I county outage files, one per year from November 2014. dataLag: 1 — ORNL adds a year
+  # early in the following year; a year not listed yet is skipped (see EagleiCountyOutageProvider).
+  eaglei_years: &eaglei_years
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    minYear: 2014
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 1
 
   # EIA-860 power plant annual year range.
   # dataLag: 3 — the eia860{effective_year}.zip archive only publishes through
@@ -1147,6 +1166,225 @@ partitionedTables:
       iceberg:
         <<: *iceberg_common
         tableName: eia_utility_reliability
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  # ---------------------------------------------------------------------------
+  # DOE OE-417 - Electric emergency incident and disturbance reports
+  # ---------------------------------------------------------------------------
+  - name: doe_electric_disturbances
+    # DOE regenerates the annual workbooks as reports are amended.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=doe_electric_disturbances/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Major electric power disturbance and outage events reported to the U.S. Department of
+      Energy on Form OE-417 (DOE-417): blackouts, severe-weather outages (hurricanes, winter
+      storms, wind, ice, heat), load shedding, public appeals, physical attacks, vandalism and
+      cyber events. One row per reported event with the date and time it began, restoration date
+      and time, area affected, the states named, NERC region (through 2023), alert criteria (2015
+      onward), event type, demand loss in megawatts and number of customers affected. Annual
+      files, 2002 onward, published after year end. Reporting utilities file separately, so one
+      storm is usually several rows; the customer figures are preliminary estimates, may overlap
+      between filers, are often Unknown and include filing errors (a 50-million-customer entry
+      appears in 2024), so neither a sum nor a maximum over rows is a measured peak. Some events
+      have no date and some late-2023 rows give a utility name as the area. For a measured count of customers without power at a given time use eaglei_county_outages.
+
+    dimensions:
+      type:
+        - doe_electric_disturbances
+      year: *oe417_years
+
+    columns:
+      - name: report_year
+        type: integer
+        nullable: false
+        comment: "Calendar year of the DOE annual summary that lists the event"
+      - name: event_seq
+        type: integer
+        nullable: false
+        comment: "Position of the event within that annual summary, starting at 1. Not a stable identifier: DOE can renumber rows when it revises a summary"
+      - name: event_date
+        type: date
+        nullable: true
+        comment: "Date the event began, local time as reported; null for the few events DOE lists without one"
+      - name: event_time
+        type: string
+        nullable: true
+        comment: "Time the event began as HH:MM (24-hour, local time as reported); the source wording (e.g. Evening) where no clock time was given"
+      - name: restoration_date
+        type: date
+        nullable: true
+        comment: "Date service was restored; null where unknown or not written as a date. For 2006-2010 text that names a month and day only, the year is the first such date on or after event_date"
+      - name: restoration_time
+        type: string
+        nullable: true
+        comment: "Time service was restored, HH:MM (24-hour, local time); null or source wording where not a clock time"
+      - name: restoration_text
+        type: string
+        nullable: true
+        comment: "Restoration date and time as the source states them"
+      - name: area_affected
+        type: string
+        nullable: true
+        comment: "Area affected as written in the source: states, counties or utility service areas"
+      - name: state_abbrs
+        type: string
+        nullable: true
+        comment: "Comma-separated 2-letter codes of the states named in area_affected, derived by matching state names (filter with LIKE, e.g. state_abbrs LIKE '%FL%'). Null where the text names no state (common before 2011, and rows that give only a utility name)"
+      - name: nerc_region
+        type: string
+        nullable: true
+        comment: "NERC reliability region as reported (e.g. SERC, WECC, TRE); not published from 2024"
+      - name: alert_criteria
+        type: string
+        nullable: true
+        comment: "OE-417 reporting criterion that triggered the report, e.g. Loss of electric service to more than 50,000 customers for 1 hour or more; 2015 onward"
+      - name: event_type
+        type: string
+        nullable: true
+        comment: "Cause or type of disturbance as reported (e.g. Severe Weather, Vandalism, System Operations); wording differs between years"
+      - name: demand_loss_mw
+        type: double
+        nullable: true
+        comment: "Peak demand lost in megawatts; null where the source value is not a single number"
+      - name: demand_loss_text
+        type: string
+        nullable: true
+        comment: "Demand loss as the source states it (e.g. Unknown, 500-600)"
+      - name: customers_affected
+        type: long
+        nullable: true
+        comment: "Number of customers affected; null where the source value is not a single whole number (Unknown, Approx. 100,000, a range)"
+      - name: customers_affected_text
+        type: string
+        nullable: true
+        comment: "Customers affected as the source states it"
+
+    source:
+      type: http
+      # The provider appends .xls (through 2023) or .xlsx (2024 on).
+      url: "https://doe417.pnnl.gov/summaries/{effective_year}_Annual_Summary"
+      method: GET
+      parallel: 1
+      rawCache:
+        enabled: true
+        keyVars: [effective_year]
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.energy.Doe417DisturbanceProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=doe_electric_disturbances/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        <<: *iceberg_common
+        tableName: doe_electric_disturbances
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  # ---------------------------------------------------------------------------
+  # EAGLE-I - County electric customers without power, 15-minute snapshots
+  # ---------------------------------------------------------------------------
+  - name: eaglei_county_outages
+    # No lookbackPeriods: a year's file is about 1.4 GB and ORNL publishes it once, complete. A
+    # year already loaded is replaced only by a force-reprocess.
+    pattern: "type=eaglei_county_outages/year=*/*.parquet"
+    # DQ sample cap (GOVDATA_DQ mode): a year is up to ~26 million rows.
+    dqRowLimit: 25000
+    partitions: *standard_partitions
+    comment: >
+      Power outage counts: electric customers without power by U.S. county every 15 minutes, from
+      November 2014, collected from utility public outage maps by DOE's EAGLE-I program at Oak
+      Ridge National Laboratory (published historical files, CC BY 4.0, doi
+      10.6084/m9.figshare.24237376). Annual releases; the newest year is the previous calendar
+      year. Use it for blackout and storm outage peaks, e.g. how many customers lost power in a
+      hurricane or winter storm. A state or national count is SUM(customers_out) over counties at
+      ONE run_start_time; its peak is the MAX of those sums over time. Never add customers_out
+      across timestamps (that counts the same customer repeatedly; multiply by 0.25 for
+      customer-hours instead). Counties with zero customers out have no row, and a missing row can
+      also mean the utility was not being collected: coverage is partial, especially before 2018,
+      so totals are lower bounds and can differ from commercial trackers such as PowerOutage.us.
+      Timestamps are UTC. Filter on year.
+
+    dimensions:
+      type:
+        - eaglei_county_outages
+      year: *eaglei_years
+
+    columns:
+      - name: county_fips
+        type: string
+        nullable: false
+        comment: "5-digit county FIPS code"
+      - name: county_name
+        type: string
+        nullable: true
+        comment: "County or county-equivalent name as published"
+      - name: state_fips
+        type: string
+        nullable: false
+        comment: "2-digit state FIPS code (first two digits of county_fips)"
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: "2-letter state or territory code"
+      - name: state_name
+        type: string
+        nullable: true
+        comment: "State or territory name as published"
+      - name: run_start_time
+        type: timestamp
+        nullable: false
+        comment: "Start of the 15-minute collection run, UTC"
+      - name: outage_date
+        type: date
+        nullable: false
+        comment: "UTC calendar date of run_start_time"
+      - name: customers_out
+        type: long
+        nullable: true
+        comment: "Electric customers (meters, not people) without power in the county at run_start_time; null where the source field is empty"
+      - name: total_customers
+        type: long
+        nullable: true
+        comment: "Total electric customers in the county; published only in some annual files (2024), null otherwise"
+
+    source:
+      type: http
+      # Figshare article API; the provider reads each year's file location from its file list.
+      url: "https://api.figshare.com/v2/articles/24237376"
+      method: GET
+      parallel: 1
+      rawCache:
+        enabled: true
+        keyVars: [effective_year]
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.energy.EagleiCountyOutageProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eaglei_county_outages/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        <<: *iceberg_common
+        tableName: eaglei_county_outages
         runMaintenance: true
         snapshotRetentionDays: 7
         batchPartitionColumns: [year]
@@ -4194,6 +4432,21 @@ constraints:
       - columns: [utility_id]
         targetTable: eia_utility_annual
         targetColumns: [utility_id]
+
+  doe_electric_disturbances:
+    primaryKey: [report_year, event_seq]
+
+  eaglei_county_outages:
+    primaryKey: [county_fips, run_start_time]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: geo
+        targetTable: state_ref
+        targetColumns: [state_abbr]
+      - columns: [county_fips]
+        targetSchema: geo
+        targetTable: counties
+        targetColumns: [county_fips]
 
   eia_power_plants:
     primaryKey: [plant_id, generator_id, report_year]

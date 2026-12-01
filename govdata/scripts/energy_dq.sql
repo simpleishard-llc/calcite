@@ -9,7 +9,8 @@
 --         eia_state_energy_consumption, eia_natural_gas_storage,
 --         eia_petroleum_stocks, eia_retail_gasoline_prices, eia_crude_oil_imports, eia_refinery_operations,
 --         eia_coal_mines, ev_charging_stations, eia_drilling_activity,
---         pjm_capacity_auction_prices, ercot_wholesale_prices
+--         pjm_capacity_auction_prices, ercot_wholesale_prices,
+--         doe_electric_disturbances, eaglei_county_outages
 -- Storage: Iceberg (iceberg_scan)
 --
 -- Worker coverage verified by T8 checks:
@@ -2476,6 +2477,180 @@ SELECT 'energy', 'eia_drilling_activity', 'T10_pk_duplicates',
 FROM (
   SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_drilling_activity', allow_moved_paths := true)
   GROUP BY series_id, period HAVING COUNT(*) > 1
+) d;
+
+-- ============================================================
+-- doe_electric_disturbances
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'doe_electric_disturbances', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/doe_electric_disturbances', allow_moved_paths := true);
+
+-- T2: row_count
+INSERT INTO dq_results
+SELECT
+  'energy', 'doe_electric_disturbances', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 500 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 500, 'expected >= 500 rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/doe_electric_disturbances', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/doe_electric_disturbances', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'doe_electric_disturbances', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/doe_electric_disturbances', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'year')
+) t;
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT
+  'energy', 'doe_electric_disturbances', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/doe_electric_disturbances', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'year')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'doe_electric_disturbances', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'report_year IS NULL OR event_seq IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/doe_electric_disturbances', allow_moved_paths := true)
+WHERE report_year IS NULL OR event_seq IS NULL;
+
+-- T7: expected_values
+INSERT INTO dq_results
+SELECT
+  'energy', 'doe_electric_disturbances', 'T7_expected_values',
+  CASE WHEN MAX(customers_affected) >= 500000 AND SUM(CASE WHEN customers_affected < 0 OR demand_loss_mw < 0 OR year(event_date) NOT BETWEEN report_year - 1 AND report_year THEN 1 ELSE 0 END) = 0 AND COUNT(state_abbrs) >= 0.9 * COUNT(*) AND COUNT(event_date) >= 0.99 * COUNT(*) THEN 'pass' ELSE 'fail' END,
+  MAX(customers_affected), 500000,
+  'a >= 500k-customer event, no negative figures, event_date within report year or the year before and >= 99% filled, state derived for >= 90% of events'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/doe_electric_disturbances', allow_moved_paths := true);
+
+-- T8: worker_coverage (annual, published after year end)
+INSERT INTO dq_results
+SELECT 'energy', 'doe_electric_disturbances', 'T8_worker_coverage',
+  CASE WHEN MIN(report_year) <= 2024 AND MAX(report_year) >= 2025 THEN 'pass' ELSE 'fail' END,
+  MAX(report_year), 2025,
+  printf('MIN=%d MAX=%d | historical: MIN<=2024, MAX>=2025', MIN(report_year), MAX(report_year))
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/doe_electric_disturbances', allow_moved_paths := true);
+
+-- T10: PK duplicates
+INSERT INTO dq_results
+SELECT 'energy', 'doe_electric_disturbances', 'T10_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (report_year, event_seq) groups'
+FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/doe_electric_disturbances', allow_moved_paths := true)
+  GROUP BY report_year, event_seq HAVING COUNT(*) > 1
+) d;
+
+-- ============================================================
+-- eaglei_county_outages
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'eaglei_county_outages', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eaglei_county_outages', allow_moved_paths := true);
+
+-- T2: row_count
+INSERT INTO dq_results
+SELECT
+  'energy', 'eaglei_county_outages', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 40000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 40000, 'expected >= 40000 rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eaglei_county_outages', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eaglei_county_outages', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'eaglei_county_outages', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eaglei_county_outages', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'year')
+) t;
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT
+  'energy', 'eaglei_county_outages', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eaglei_county_outages', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'year')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'eaglei_county_outages', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'county_fips IS NULL OR run_start_time IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eaglei_county_outages', allow_moved_paths := true)
+WHERE county_fips IS NULL OR run_start_time IS NULL;
+
+-- T7: expected_values
+INSERT INTO dq_results
+SELECT
+  'energy', 'eaglei_county_outages', 'T7_expected_values',
+  CASE WHEN COUNT(DISTINCT state_abbr) >= 5 AND SUM(CASE WHEN customers_out < 0 OR length(county_fips) <> 5 OR CAST(run_start_time AS DATE) <> outage_date OR year(outage_date) <> year THEN 1 ELSE 0 END) = 0 AND COUNT(customers_out) >= 0.9 * COUNT(*) THEN 'pass' ELSE 'fail' END,
+  COUNT(DISTINCT state_abbr), 5,
+  'non-negative counts, 5-digit FIPS, timestamps within the partition year, customers_out >= 90% filled (DQ sample is the first rows of each year file)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eaglei_county_outages', allow_moved_paths := true);
+
+-- T8: worker_coverage (annual, published after year end)
+INSERT INTO dq_results
+SELECT 'energy', 'eaglei_county_outages', 'T8_worker_coverage',
+  CASE WHEN MIN(year) <= 2024 AND MAX(year) >= 2025 THEN 'pass' ELSE 'fail' END,
+  MAX(year), 2025,
+  printf('MIN=%d MAX=%d | historical: MIN<=2024, MAX>=2025', MIN(year), MAX(year))
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eaglei_county_outages', allow_moved_paths := true);
+
+-- T10: PK duplicates
+INSERT INTO dq_results
+SELECT 'energy', 'eaglei_county_outages', 'T10_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (county_fips, run_start_time) groups'
+FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eaglei_county_outages', allow_moved_paths := true)
+  GROUP BY county_fips, run_start_time HAVING COUNT(*) > 1
 ) d;
 
 -- Show T8 results separately for clear worker verification
