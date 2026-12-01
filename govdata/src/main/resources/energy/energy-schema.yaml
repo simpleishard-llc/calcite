@@ -296,6 +296,14 @@ dimension_values:
     # https://www.eia.gov/petroleum/supply/monthly/pdf/psmnotes.pdf
     dataMonthLag: 2
 
+  # EIA petroleum exports by destination (petroleum/move/expc): monthly by country from 1981
+  # (earlier years carry only the U.S. total). Petroleum Supply Monthly, about two months behind.
+  eia_pet_exports_years: &eia_pet_exports_years
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:1981}"
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataMonthLag: 2
+
   # EIA refinery operations year range
   eia_refinery_years: &eia_refinery_years
     type: yearRange
@@ -3420,6 +3428,131 @@ partitionedTables:
         batchPartitionColumns: []
 
   # ---------------------------------------------------------------------------
+  # EIA PETROLEUM EXPORTS BY DESTINATION - Monthly crude and product exports by country
+  # ---------------------------------------------------------------------------
+  - name: eia_petroleum_exports
+    timeColumn: period  # YYYY-MM observation month; no daily column
+    # Petroleum Supply Monthly: revisions affect the current year and up to two prior years,
+    # finalized by the PSA each August.
+    # https://www.eia.gov/petroleum/supply/monthly/pdf/psmnotes.pdf
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=eia_pet_exports/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      EIA API v2 U.S. exports of crude oil and petroleum products by destination country
+      (route petroleum/move/expc, "Exports by Destination"), monthly, by country since 1981.
+      One row per series and month. Each product and destination has two series: total
+      volume in thousand barrels (volume_kbbl) and daily average in thousand barrels per
+      day (volume_kbbl_per_day); each row fills one of the two. Answers crude oil and
+      refined product exports to a country or a country group (sum the member countries,
+      e.g. the EU members by destination_iso3), year over year. Crude oil is product_code
+      EPC0. Products nest (EP00 crude oil and products, EPP0 total petroleum products,
+      and their components), so filter one product_code. U.S. total rows
+      (is_us_total = true) and country rows coexist: filter one or the other before
+      summing. Published country rows may not add up exactly to the U.S. total.
+
+    dimensions:
+      type:
+        - eia_pet_exports
+      year: *eia_pet_exports_years
+
+    columns:
+      - name: period
+        type: string
+        nullable: false
+        comment: "Reporting month, YYYY-MM"
+      - name: export_year
+        type: integer
+        nullable: false
+        comment: "Calendar year of the period"
+      - name: export_month
+        type: integer
+        nullable: false
+        comment: "Calendar month (1-12)"
+      - name: series_id
+        type: string
+        nullable: false
+        comment: "EIA series identifier, e.g. MCREXUS1 = U.S. crude oil exports (thousand barrels), MCREXUS2 = the same in thousand barrels per day"
+      - name: series_description
+        type: string
+        nullable: false
+        comment: "Full EIA series description"
+      - name: destination_code
+        type: string
+        nullable: false
+        comment: "EIA duoarea code: NUS-Z00 = U.S. total (all destinations), otherwise NUS-N<xx> for the destination"
+      - name: destination_iso3
+        type: string
+        nullable: true
+        comment: "ISO3 country code of the destination as published by EIA; null on U.S. total rows and for the destinations EIA publishes without a code (e.g. Cuba, Curacao, Martinique), which destination_country names"
+      - name: destination_country
+        type: string
+        nullable: true
+        comment: "Destination country name taken from the series description; null on U.S. total rows. A name can change over the years, so join or filter on destination_code or destination_iso3"
+      - name: is_us_total
+        type: boolean
+        nullable: false
+        comment: "true on the U.S. total (all destinations) rows"
+      - name: product_code
+        type: string
+        nullable: false
+        comment: "EIA product code, e.g. EPC0 crude oil, EP00 crude oil and petroleum products, EPP0 total petroleum products, EPD0 distillate, EPM0F finished motor gasoline, EPJK jet fuel, EPLLPA propane"
+      - name: product_name
+        type: string
+        nullable: false
+        comment: "EIA product name"
+      - name: volume_kbbl
+        type: double
+        nullable: true
+        comment: "Exports during the month in thousand barrels; null on per-day series rows and where EIA publishes no value"
+      - name: volume_kbbl_per_day
+        type: double
+        nullable: true
+        comment: "Average exports in thousand barrels per day; null on monthly-volume series rows and where EIA publishes no value"
+      - name: units
+        type: string
+        nullable: false
+        comment: "Unit code as published: MBBL (thousand barrels) or MBBL/D (thousand barrels per day)"
+
+    source:
+      type: http
+      url: "https://api.eia.gov/v2/petroleum/move/expc/data/?frequency=monthly&start={year}-01&end={year}-12&data[0]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
+      method: GET
+      parameters:
+        api_key: "${ENERGY_EIA_API_KEY:}"
+        length: "5000"
+      response:
+        format: json
+        dataPath: "$.response.data"
+        pagination:
+          type: OFFSET
+          totalPath: "$.response.total"
+          pageSize: 5000
+          limitParam: "length"
+          offsetParam: "offset"
+      rateLimit: *eia_rate_limit
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.EiaPetroleumExportsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eia_pet_exports/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *iceberg_common
+        tableName: eia_petroleum_exports
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  # ---------------------------------------------------------------------------
   # EIA CRUDE OIL IMPORTS - EIA-814 Monthly Import Survey
   # ---------------------------------------------------------------------------
   - name: eia_crude_oil_imports
@@ -4272,6 +4405,9 @@ constraints:
     primaryKey: [series_id, report_date]
 
   eia_natural_gas_trade:
+    primaryKey: [series_id, period]
+
+  eia_petroleum_exports:
     primaryKey: [series_id, period]
 
   eia_crude_oil_imports:

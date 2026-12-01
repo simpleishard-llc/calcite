@@ -7,7 +7,7 @@
 --         eia_utility_annual, eia_utility_reliability, eia_service_territory, eia_power_plants, eia_plant_generation, gas_pipelines,
 --         interconnection_queue, eia_capacity_changes, eia_fossil_fuel_production,
 --         eia_state_energy_consumption, eia_natural_gas_storage,
---         eia_petroleum_stocks, eia_retail_gasoline_prices, eia_crude_oil_imports, eia_refinery_operations,
+--         eia_petroleum_stocks, eia_petroleum_exports, eia_retail_gasoline_prices, eia_crude_oil_imports, eia_refinery_operations,
 --         eia_coal_mines, ev_charging_stations, eia_drilling_activity,
 --         pjm_capacity_auction_prices, ercot_wholesale_prices
 -- Storage: Iceberg (iceberg_scan)
@@ -1873,6 +1873,108 @@ SELECT
   'duplicate (series_id, period) groups'
 FROM (
   SELECT series_id, period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_natural_gas_trade', allow_moved_paths := true)
+  GROUP BY series_id, period HAVING COUNT(*) > 1
+) t;
+
+-- ============================================================
+-- eia_petroleum_exports
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_exports', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_exports', allow_moved_paths := true);
+
+-- T2: row_count
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_exports', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 20000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 20000, 'expected >= 20000 series-months (one recent year alone has ~35,000)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_exports', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_exports', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_exports', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_exports', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+) t;
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_exports', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_exports', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_exports', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'series_id IS NULL OR period IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_exports', allow_moved_paths := true)
+WHERE series_id IS NULL OR period IS NULL;
+
+-- T7: expected_values - U.S. total exports are near 375,000 kbbl (12,000 kbbl/d) a month
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_exports', 'T7_expected_values',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  'volume outside [0, 600000] kbbl or [0, 20000] kbbl/d, or a country row without a name'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_exports', allow_moved_paths := true)
+WHERE (volume_kbbl IS NOT NULL AND (volume_kbbl < 0 OR volume_kbbl > 600000))
+   OR (volume_kbbl_per_day IS NOT NULL AND (volume_kbbl_per_day < 0 OR volume_kbbl_per_day > 20000))
+   OR (NOT is_us_total AND destination_country IS NULL);
+
+-- T7b: crude destination rows reconcile with the published U.S. total
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_exports', 'T7b_crude_country_vs_total',
+  CASE WHEN COUNT(*) > 0 AND COUNT(*) FILTER (WHERE ABS(countries - total) > 0.01 * total + 50) = 0
+       THEN 'pass' ELSE 'fail' END,
+  COUNT(*) FILTER (WHERE ABS(countries - total) > 0.01 * total + 50), 0,
+  'months since 2016 where crude country rows differ from the U.S. total by more than 1%'
+FROM (
+  SELECT period,
+    SUM(volume_kbbl) FILTER (WHERE NOT is_us_total) AS countries,
+    SUM(volume_kbbl) FILTER (WHERE is_us_total) AS total
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_exports', allow_moved_paths := true)
+  WHERE product_code = 'EPC0' AND export_year >= 2016
+  GROUP BY period
+) t;
+
+-- T8: pk_duplication guard
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_exports', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'duplicate (series_id, period) groups'
+FROM (
+  SELECT series_id, period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_exports', allow_moved_paths := true)
   GROUP BY series_id, period HAVING COUNT(*) > 1
 ) t;
 
