@@ -72,6 +72,7 @@ INSERT INTO dq_existence_counts SELECT 'federal_debt',         (SELECT COUNT(*) 
 INSERT INTO dq_existence_counts SELECT 'world_indicators',     (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/world_indicators',     allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'fred_indicators',      (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fred_indicators',      allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'national_accounts',    (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_accounts',    allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_existence_counts SELECT 'private_fixed_investment', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/private_fixed_investment', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'state_personal_income',(SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_personal_income',allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'state_gdp',            (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_gdp',            allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'state_quarterly_income',(SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_quarterly_income',allow_moved_paths := true) LIMIT 1) t);
@@ -139,6 +140,7 @@ INSERT INTO dq_row_count_counts SELECT 'federal_debt',          (SELECT COUNT(*)
 INSERT INTO dq_row_count_counts SELECT 'world_indicators',      (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/world_indicators',      allow_moved_paths := true)), 400;
 INSERT INTO dq_row_count_counts SELECT 'fred_indicators',       (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fred_indicators',       allow_moved_paths := true)), 3000;
 INSERT INTO dq_row_count_counts SELECT 'national_accounts',     (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_accounts',     allow_moved_paths := true)), 100;
+INSERT INTO dq_row_count_counts SELECT 'private_fixed_investment', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/private_fixed_investment', allow_moved_paths := true)), 100;
 INSERT INTO dq_row_count_counts SELECT 'state_personal_income', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_personal_income', allow_moved_paths := true)), 300;
 INSERT INTO dq_row_count_counts SELECT 'state_gdp',             (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_gdp',             allow_moved_paths := true)), 300;
 INSERT INTO dq_row_count_counts SELECT 'state_quarterly_income',(SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_quarterly_income',allow_moved_paths := true)), 1000;
@@ -214,6 +216,7 @@ SELECT 'federal_debt'           AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_B
 SELECT 'world_indicators'       AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/world_indicators',       allow_moved_paths := true) LIMIT 1;
 SELECT 'fred_indicators'        AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fred_indicators',        allow_moved_paths := true) LIMIT 1;
 SELECT 'national_accounts'      AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_accounts',      allow_moved_paths := true) LIMIT 1;
+SELECT 'private_fixed_investment' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/private_fixed_investment', allow_moved_paths := true) LIMIT 1;
 SELECT 'state_personal_income'  AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_personal_income',  allow_moved_paths := true) LIMIT 1;
 SELECT 'state_gdp'              AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_gdp',              allow_moved_paths := true) LIMIT 1;
 SELECT 'state_quarterly_income' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_quarterly_income', allow_moved_paths := true) LIMIT 1;
@@ -630,6 +633,21 @@ JOIN (VALUES ('line_number', 'INTEGER'), ('value', 'DOUBLE')) AS t(name, expecte
   ON column_name = name
 WHERE column_type <> expected;
 
+-- private_fixed_investment
+INSERT INTO dq_results
+SELECT 'econ', 'private_fixed_investment', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/private_fixed_investment', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'private_fixed_investment', 'column_type', 'fail',
+  column_name || ' ' || column_type, expected, 'numeric column is not stored with its numeric type'
+FROM (DESCRIBE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/private_fixed_investment', allow_moved_paths := true))
+JOIN (VALUES ('line_number', 'INTEGER'), ('value', 'DOUBLE')) AS t(name, expected)
+  ON column_name = name
+WHERE column_type <> expected;
+
 -- state_personal_income
 INSERT INTO dq_results
 SELECT 'econ', 'state_personal_income', 'all_null_cols', 'fail',
@@ -1021,6 +1039,14 @@ FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/natio
 WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type'
   AND column_name NOT IN ('type', 'frequency', 'year', 'latest', 'table_name',
                           'industry_classification', 'src_line_nbr', 'unit_mult');
+
+-- private_fixed_investment
+INSERT INTO dq_results
+SELECT 'econ', 'private_fixed_investment', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has only 1 distinct value across all rows — may be a constant or ingestion issue'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/private_fixed_investment', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('type', 'frequency', 'year', 'unit_mult');
 
 -- state_personal_income
 INSERT INTO dq_results
@@ -2589,6 +2615,52 @@ FROM (SELECT COUNT(*) AS bad FROM (
         SELECT series, year, period, COUNT(*) AS c
         FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/new_vehicles_cpi', allow_moved_paths := true)
         GROUP BY series, year, period HAVING COUNT(*) > 1));
+
+-- private_fixed_investment: primary key, annual-only tables, chained-dollar floor, and the
+-- information processing equipment line (Y034*) present with a plausible value in every loaded
+-- table, frequency and year that table publishes.
+INSERT INTO dq_results
+SELECT 'econ', 'private_fixed_investment', 'pk_duplicates', 'fail', 'table_id, line_number, time_period', 'no duplicate keys',
+  CAST(COUNT(*) AS VARCHAR) || ' duplicated keys'
+FROM (SELECT table_id, line_number, time_period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/private_fixed_investment', allow_moved_paths := true) GROUP BY table_id, line_number, time_period HAVING COUNT(*) > 1)
+HAVING COUNT(*) > 0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'private_fixed_investment', 'pk_nulls', 'fail', CAST(COUNT(*) AS VARCHAR), '0', 'rows with a NULL key column'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/private_fixed_investment', allow_moved_paths := true)
+WHERE table_id IS NULL OR line_number IS NULL OR time_period IS NULL
+HAVING COUNT(*) > 0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'private_fixed_investment', 'frequency_coverage', 'fail', table_id || ' ' || frequency,
+  'annual-only equipment tables carry no Q rows; chained dollars start 2007', CAST(COUNT(*) AS VARCHAR) || ' rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/private_fixed_investment', allow_moved_paths := true)
+WHERE (frequency = 'Q' AND table_id IN ('T50501', 'T50505', 'T50506'))
+   OR (year < 2007 AND table_id IN ('T50306', 'T50506'))
+GROUP BY table_id, frequency;
+
+INSERT INTO dq_results
+WITH loaded AS (
+  SELECT table_id, frequency, time_period,
+         COUNT(*) FILTER (WHERE series_code IN ('Y034RC', 'Y034RL', 'Y034RA', 'Y034RX')) AS n,
+         COUNT(*) FILTER (WHERE series_code IN ('Y034RC', 'Y034RA', 'Y034RX') AND NOT value > 0) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/private_fixed_investment', allow_moved_paths := true)
+  GROUP BY table_id, frequency, time_period
+)
+SELECT 'econ', 'private_fixed_investment', 'expected_values',
+  CASE WHEN COUNT(*) > 0 AND COUNT(*) FILTER (WHERE n <> 1 OR bad > 0) = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(COUNT(*) FILTER (WHERE n <> 1 OR bad > 0) AS VARCHAR) || ' of ' || CAST(COUNT(*) AS VARCHAR) || ' table-periods bad',
+  '0 bad', 'information processing equipment present once per table-period with positive levels'
+FROM loaded;
+
+-- every table the run should have loaded is there (chained dollars only when a year >= 2007 loaded)
+INSERT INTO dq_results
+SELECT 'econ', 'private_fixed_investment', 'tables_present', 'fail', 'table_id', 'all by-type and equipment tables',
+  'missing ' || string_agg(e.table_id, ', ')
+FROM (VALUES ('T50301'), ('T50303'), ('T50305'), ('T50306'), ('T50501'), ('T50505'), ('T50506')) AS e(table_id)
+WHERE e.table_id NOT IN (SELECT DISTINCT table_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/private_fixed_investment', allow_moved_paths := true))
+  AND (e.table_id NOT IN ('T50306', 'T50506') OR (SELECT MAX(year) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/private_fixed_investment', allow_moved_paths := true)) >= 2007)
+HAVING COUNT(*) > 0;
 
 -- ============================================================================
 -- RESULTS SUMMARY

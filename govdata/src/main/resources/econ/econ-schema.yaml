@@ -351,6 +351,15 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 0
 
+  year_range_fixed_investment: &year_range_fixed_investment
+    type: yearRange
+    # NIPA Section 5 (private_fixed_investment). 1947 is the first year of the by-type tables
+    # (T50301/T50303/T50305); the equipment tables T50501/T50505 reach 1929/1930 and are loaded
+    # from 1947 with the rest. Quarters of the current year are published within it, so no lag.
+    start: "${GOVDATA_START_YEAR:1947}"
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
   year_range_from_2000: &year_range_from_2000
     type: yearRange
     start: "${GOVDATA_START_YEAR:2010}"
@@ -8679,7 +8688,7 @@ partitionedTables:
         - name: tablename
           type: VARCHAR
     comment: >
-      National Income and Product Accounts (NIPA) data from BEA for a curated set of 18 tables, listed in the tablename dimension (query national_accounts_tables for the description of each table_id): GDP and its real/chained forms (T10101, T10105, T10301, T10303), personal income and consumption (T20100, T20305), government receipts and expenditures (T30100, T30200), foreign transactions (T40100, T40205B), national income by type of income including corporate profits with IVA and CCAdj and profits after tax (T11200), corporate-business gross value added and unit profit (T11400, T11500), corporate profits by industry (T61600D before/after adjustments, T61700D before tax, T61900D after tax, T62100D undistributed) and the NIPA-to-IRS profits reconciliation (T71600). T61700D, T61900D, T62100D and T71600 are annual only (frequency A). Other NIPA tables are not loaded.
+      National Income and Product Accounts (NIPA) data from BEA for a curated set of 18 tables, listed in the tablename dimension (query national_accounts_tables for the description of each table_id): GDP and its real/chained forms (T10101, T10105, T10301, T10303), personal income and consumption (T20100, T20305), government receipts and expenditures (T30100, T30200), foreign transactions (T40100, T40205B), national income by type of income including corporate profits with IVA and CCAdj and profits after tax (T11200), corporate-business gross value added and unit profit (T11400, T11500), corporate profits by industry (T61600D before/after adjustments, T61700D before tax, T61900D after tax, T62100D undistributed) and the NIPA-to-IRS profits reconciliation (T71600). T61700D, T61900D, T62100D and T71600 are annual only (frequency A). Private fixed investment by type (NIPA Section 5, T50xxx, including information processing equipment) is in private_fixed_investment, not here. Other NIPA tables are not loaded.
     columns:
       # Source columns from NationalAccountsTransformer output (snake_case)
       - name: table_name
@@ -8872,6 +8881,192 @@ partitionedTables:
         warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
         catalogType: hadoop
         targetFileSizeBytes: 134217728  # 128MB target for optimal read performance
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # --- PRIVATE FIXED INVESTMENT (NIPA Section 5) ---
+  - name: private_fixed_investment
+    # Same BEA revision cycle as national_accounts.
+    lookbackPeriods: 6
+    freshness:
+      type: hash
+    pattern: "type=private_fixed_investment/frequency=*/year=*/tablename=*/private_fixed_investment.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+        - name: frequency
+          type: VARCHAR
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+        - name: tablename
+          type: VARCHAR
+    comment: >
+      U.S. private fixed investment (business capital spending, capex) by type of asset from BEA
+      NIPA Section 5: structures, equipment (information processing equipment, computers and
+      peripheral equipment, industrial, transportation), intellectual property products
+      (software, research and development) and residential investment. national, annual
+      (frequency A) and quarterly (frequency Q). tablename/table_id selects the measure:
+      T50305 current dollars (A and Q, from 1947); T50301 percent change in real investment from
+      the preceding period (A from 1948, Q from 1947Q2, quarterly at an annual rate); T50303 real
+      quantity indexes 2017=100 (A and Q, from 1947); T50306 real investment in chained 2017
+      dollars (A and Q, from 2007 only, and chained dollars do not add across lines); T50505
+      current dollars, T50501 real percent change and T50506 chained 2017 dollars (from 2007) for
+      the detailed equipment-by-type breakdown, annual only. For growth before 2007 in real terms
+      use T50301 or ratios of T50303; nominal growth is the ratio of T50305 levels, annualized
+      for quarters as (value / previous quarter)^4 - 1. Select a line by series_code (or
+      line_number within one table): descriptions such as Equipment repeat, and line numbers
+      differ between tables. Information processing equipment is series Y034RC (current dollars),
+      Y034RL (real percent change), Y034RA (quantity index) and Y034RX (chained dollars). The
+      5.5 equipment tables are revised on a different BEA schedule from the 5.3 tables, so the
+      same line can differ between them for recent years.
+    columns:
+      # Source columns from NationalAccountsTransformer output (snake_case)
+      - name: table_name
+        type: string
+        source: table_name
+        nullable: true
+        comment: BEA table identifier (e.g., 'T50305')
+      - name: line_number_raw
+        type: string
+        source: line_number_raw
+        nullable: true
+        comment: Line number within the BEA table (raw string)
+      - name: line_description
+        type: string
+        source: line_description
+        nullable: true
+        comment: Asset type of the investment line (e.g., 'Information processing equipment')
+      - name: series_code
+        type: string
+        source: series_code
+        nullable: true
+        comment: BEA series code; the last letter pair identifies the measure
+      - name: time_period
+        type: string
+        source: time_period
+        nullable: true
+        comment: BEA time period (e.g., '2025' for annual, '2025Q1' for quarterly)
+      - name: data_value
+        type: string
+        source: data_value
+        nullable: true
+        comment: Raw data value from BEA API
+      - name: cl_unit
+        type: string
+        source: cl_unit
+        nullable: true
+        comment: Units of measurement as published by BEA
+      - name: unit_mult
+        type: string
+        source: unit_mult
+        nullable: true
+        comment: Power-of-ten unit multiplier (6 = millions of dollars)
+      - name: note_ref
+        type: string
+        source: note_ref
+        nullable: true
+        comment: Note reference
+      - name: table_id
+        expression: "table_name"
+        comment: BEA NIPA table identifier
+      - name: line_number
+        type: integer
+        expression: "CAST(line_number_raw AS INTEGER)"
+        comment: Line number within the BEA table
+      - name: year
+        type: integer
+        expression: "CAST(SUBSTR(time_period, 1, 4) AS INTEGER)"
+        comment: Year extracted from time period
+      - name: value
+        type: double
+        expression: "CASE WHEN data_value IN ('(NA)', '(D)', '(NM)', '---') THEN NULL ELSE CAST(REPLACE(data_value, ',', '') AS DOUBLE) END"
+        comment: >
+          Value in the table's measure: millions of dollars (T50305, T50505), millions of chained
+          2017 dollars (T50306, T50506), percent (T50301, T50501) or index 2017=100 (T50303)
+      - name: units
+        expression: "cl_unit"
+        comment: Units of measurement
+      - name: frequency
+        expression: "CASE WHEN time_period LIKE '%Q%' THEN 'Q' WHEN LENGTH(time_period) = 4 THEN 'A' ELSE NULL END"
+        comment: Data frequency (A=Annual, Q=Quarterly)
+
+    source:
+      type: http
+      url: "https://apps.bea.gov/api/data"
+      method: GET
+      parameters:
+        UserID: "{env:BEA_API_KEY}"
+        method: "GetData"
+        DataSetName: "NIPA"
+        TableName: "{tablename}"
+        Frequency: "{frequency}"
+        Year: "{effective_year}"
+        ResultFormat: "JSON"
+      response:
+        format: json
+        errorPath: "BEAAPI.Results.Error|BEAAPI.Error"
+      rateLimit:
+        requestsPerSecond: 1.5
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.econ.NationalAccountsTransformer"
+
+    dimensions:
+      type:
+        - private_fixed_investment
+      frequency: *bea_frequencies
+      year: *year_range_fixed_investment
+      tablename:
+        - T50301   # Percent change in real private fixed investment by type
+        - T50303   # Real private fixed investment by type, quantity indexes
+        - T50305   # Private fixed investment by type, current dollars
+        - T50306   # Real private fixed investment by type, chained dollars (2007 on)
+        - T50501   # Percent change in real equipment investment by type (annual only)
+        - T50505   # Equipment investment by type, current dollars (annual only)
+        - T50506   # Real equipment investment by type, chained dollars (annual only, 2007 on)
+    excludeCombinations:
+      # BEA answers a quarterly request for an annual-only table with error 201; never ask.
+      - frequency: Q
+        tablename: [T50501, T50505, T50506]
+      # Chained-dollar detail starts in 2007; earlier years answer error 201, and BEA throttles a
+      # key that returns many errors per minute.
+      - tablename: [T50306, T50506]
+        year: [1947, 1948, 1949, 1950, 1951, 1952, 1953, 1954, 1955, 1956,
+               1957, 1958, 1959, 1960, 1961, 1962, 1963, 1964, 1965, 1966,
+               1967, 1968, 1969, 1970, 1971, 1972, 1973, 1974, 1975, 1976,
+               1977, 1978, 1979, 1980, 1981, 1982, 1983, 1984, 1985, 1986,
+               1987, 1988, 1989, 1990, 1991, 1992, 1993, 1994, 1995, 1996,
+               1997, 1998, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006]
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=private_fixed_investment/frequency=*/year=*/tablename=*/"
+      partition:
+        columns: [type, frequency, year, tablename]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
         batchPartitionColumns: [year]
         incrementalKeys: [year]
         runMaintenance: true
@@ -13396,6 +13591,19 @@ constraints:
         targetColumns:
           - table_name
         comment: Links national accounts data to the NIPA table catalog for table descriptions
+  private_fixed_investment:
+    primaryKey:
+      - table_id
+      - line_number
+      - time_period
+    foreignKeys:
+      - columns:
+          - table_id
+        targetSchema: "${ECON_REFERENCE_SCHEMA_NAME:econ_reference}"
+        targetTable: nipa_tables
+        targetColumns:
+          - table_name
+        comment: Links fixed investment data to the NIPA table catalog for table descriptions
 
   gdp_statistics:
     primaryKey:

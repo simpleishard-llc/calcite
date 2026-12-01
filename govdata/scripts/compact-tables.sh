@@ -61,6 +61,7 @@ TABLES=(
   "gdp_statistics|s3a://govdata-parquet-v1/econ|3"
   "wage_growth|s3a://govdata-parquet-v1/econ|3"
   "national_accounts|s3a://govdata-parquet-v1/econ|3"
+  "private_fixed_investment|s3a://govdata-parquet-v1/econ|3"
   # Geo
   "state_legislative_lower|s3a://govdata-parquet-v1/geo|3"
   "state_legislative_upper|s3a://govdata-parquet-v1/geo|3"

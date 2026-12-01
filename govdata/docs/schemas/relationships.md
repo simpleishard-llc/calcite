@@ -1030,6 +1030,7 @@ See `docs/schemas/sec.md`'s "Search and Analytics Tables" note.
 | `world_indicators` | `type, frequency, year` | - | World Bank data |
 | `fred_indicators` | `type, series, year` | → `econ_ref.fred_series` | FRED time series |
 | `national_accounts` | `table_id, line_number, year, frequency` | → `econ_ref.nipa_tables` | NIPA tables |
+| `private_fixed_investment` | `table_id, line_number, time_period` | → `econ_ref.nipa_tables` | NIPA Section 5 investment by type |
 | `gdp_statistics` | `type, frequency, year` | - | GDP statistics |
 | `regional_income` | `geo_fips, table_name, line_code, year` | → `geo.states`, → `econ_ref.regional_linecodes` | BEA regional income |
 | `state_gdp` | `geo_fips, table_name, line_code, year` | → `geo.states`, → `econ_ref.regional_linecodes` | BEA state GDP |
