@@ -40,6 +40,7 @@ import java.io.StringReader;
 import java.io.UncheckedIOException;
 import java.net.URL;
 import java.net.URLEncoder;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -507,7 +508,8 @@ public class HttpSource implements DataSource {
             && responseTransformer instanceof PerRecordResponseTransformer) {
           char delimiter = resolveDelimiter(respConfig);
           LOGGER.info("Streaming CSV with per-record transformer from raw cache: {}", rawCacheFilePath);
-          return streamDelimitedFromRawCache(rawCacheFilePath, delimiter, url, params, variables,
+          return transformEachRecord(
+              parseDelimitedResponseStreaming(rawCacheFilePath, delimiter), url, params, variables,
               (PerRecordResponseTransformer) responseTransformer);
         }
         if (respConfig.getFormat() == HttpSourceConfig.ResponseFormat.FIXED_WIDTH
@@ -553,28 +555,36 @@ public class HttpSource implements DataSource {
     HttpSourceConfig.PaginationConfig pagination = config.getResponse().getPagination();
 
     if (pagination.getType() == HttpSourceConfig.PaginationType.NONE) {
-      // Single request - response is cached in doRequest, returns cache path
+      // Single request. With the raw cache enabled the result is the cache path doRequest wrote;
+      // with it disabled the result is the response body itself.
       String cachePath = executeRequest(url, params, variables, rawCacheFilePath);
 
-      // For CSV/TSV without a transformer, stream directly from cache
+      // For CSV/TSV without a transformer, stream rows
       HttpSourceConfig.ResponseConfig respConfig = config.getResponse();
       if ((respConfig.getFormat() == HttpSourceConfig.ResponseFormat.CSV
           || respConfig.getFormat() == HttpSourceConfig.ResponseFormat.TSV)
           && responseTransformer == null) {
         char delimiter = resolveDelimiter(respConfig);
-        return parseDelimitedResponseStreaming(cachePath, delimiter);
+        return rawCacheFilePath == null
+            ? parseDelimitedBodyStreaming(cachePath, url, delimiter)
+            : parseDelimitedResponseStreaming(cachePath, delimiter);
       }
       // For CSV/TSV with a per-record transformer, stream rows and apply transformer per-row
       if ((respConfig.getFormat() == HttpSourceConfig.ResponseFormat.CSV
           || respConfig.getFormat() == HttpSourceConfig.ResponseFormat.TSV)
           && responseTransformer instanceof PerRecordResponseTransformer) {
         char delimiter = resolveDelimiter(respConfig);
-        return streamDelimitedFromRawCache(cachePath, delimiter, url, params, variables,
+        Iterator<Map<String, Object>> rows = rawCacheFilePath == null
+            ? parseDelimitedBodyStreaming(cachePath, url, delimiter)
+            : parseDelimitedResponseStreaming(cachePath, delimiter);
+        return transformEachRecord(rows, url, params, variables,
             (PerRecordResponseTransformer) responseTransformer);
       }
       if (respConfig.getFormat() == HttpSourceConfig.ResponseFormat.FIXED_WIDTH
           && responseTransformer == null) {
-        return parseFixedWidthResponseStreaming(cachePath);
+        return rawCacheFilePath == null
+            ? parseFixedWidthBodyStreaming(cachePath)
+            : parseFixedWidthResponseStreaming(cachePath);
       }
 
       // For JSON, read from cache, transform, and parse.
@@ -1735,6 +1745,14 @@ public class HttpSource implements DataSource {
           responseStream = new GZIPInputStream(responseStream);
         }
 
+        // An uncached fixed-width body is decoded here, so it must use the configured encoding
+        if (rawCachePath == null
+            && respConfig.getFormat() == HttpSourceConfig.ResponseFormat.FIXED_WIDTH
+            && responseTransformer == null) {
+          return readResponse(responseStream,
+              fixedWidthCharset(requireFixedWidthConfig()));
+        }
+
         // For non-JSON formats, cache raw bytes directly — no API error check needed
         if (respConfig.getFormat() != HttpSourceConfig.ResponseFormat.JSON) {
           return cacheResponse(responseStream, rawCachePath);
@@ -2409,7 +2427,7 @@ public class HttpSource implements DataSource {
     if (respConfig.getFormat() == HttpSourceConfig.ResponseFormat.FIXED_WIDTH
         && responseTransformer == null) {
       throw new IOException(
-          "FIXED_WIDTH format must be served from raw cache; raw cache must be enabled");
+          "FIXED_WIDTH format is supported only for unpaginated, unbatched requests");
     }
     if (respConfig.getFormat() != HttpSourceConfig.ResponseFormat.JSON
         && respConfig.getFormat() != HttpSourceConfig.ResponseFormat.TEXT
@@ -2516,16 +2534,46 @@ public class HttpSource implements DataSource {
         respConfig.isHasHeader(), respConfig.getColumnNames(), respConfig.isQuoted());
   }
 
+  private Iterator<Map<String, Object>> parseDelimitedBodyStreaming(String body, String url,
+      char delimiter) throws IOException {
+    HttpSourceConfig.ResponseConfig respConfig = config.getResponse();
+    return new LazyCSVIterator(new StringReader(body),
+        "response from " + SecretRedaction.redact(url), null, delimiter,
+        config.getRowFilter(), config.getWideToNarrow(),
+        respConfig.isHasHeader(), respConfig.getColumnNames(), respConfig.isQuoted());
+  }
+
   private Iterator<Map<String, Object>> parseFixedWidthResponseStreaming(String cachePath)
       throws IOException {
     LOGGER.info("Streaming fixed-width from cache: {}", cachePath);
+    HttpSourceConfig.FixedWidthConfig fwConfig = requireFixedWidthConfig();
+    Charset charset = fixedWidthCharset(fwConfig);
+    InputStream inputStream = storageProvider.openInputStream(cachePath);
+    return new LazyFixedWidthIterator(new InputStreamReader(inputStream, charset),
+        fwConfig);
+  }
+
+  private Iterator<Map<String, Object>> parseFixedWidthBodyStreaming(String body)
+      throws IOException {
+    return new LazyFixedWidthIterator(new StringReader(body), requireFixedWidthConfig());
+  }
+
+  private HttpSourceConfig.FixedWidthConfig requireFixedWidthConfig() throws IOException {
     HttpSourceConfig.FixedWidthConfig fwConfig = config.getFixedWidth();
     if (fwConfig == null || fwConfig.getColumns().isEmpty()) {
       throw new IOException(
           "FIXED_WIDTH format requires fixedWidth.columns configuration");
     }
-    InputStream inputStream = storageProvider.openInputStream(cachePath);
-    return new LazyFixedWidthIterator(inputStream, cachePath, fwConfig);
+    return fwConfig;
+  }
+
+  private static Charset fixedWidthCharset(HttpSourceConfig.FixedWidthConfig fwConfig)
+      throws IOException {
+    try {
+      return Charset.forName(fwConfig.getEncoding());
+    } catch (IllegalArgumentException e) {
+      throw new IOException("Unknown encoding: " + fwConfig.getEncoding(), e);
+    }
   }
 
   /**
@@ -2540,18 +2588,12 @@ public class HttpSource implements DataSource {
     private boolean exhausted;
     private int lineNumber;
 
-    LazyFixedWidthIterator(InputStream inputStream, String cachePath,
+    LazyFixedWidthIterator(Reader source,
         HttpSourceConfig.FixedWidthConfig fwConfig) throws IOException {
       this.columns = fwConfig.getColumns();
       this.exhausted = false;
       this.lineNumber = 0;
-      java.nio.charset.Charset charset;
-      try {
-        charset = java.nio.charset.Charset.forName(fwConfig.getEncoding());
-      } catch (Exception e) {
-        throw new IOException("Unknown encoding: " + fwConfig.getEncoding(), e);
-      }
-      this.reader = new BufferedReader(new InputStreamReader(inputStream, charset));
+      this.reader = new BufferedReader(source);
       // Skip header/trailer lines
       for (int i = 0; i < fwConfig.getSkipLines(); i++) {
         if (reader.readLine() == null) {
@@ -2635,6 +2677,8 @@ public class HttpSource implements DataSource {
     private final boolean quoted;
     private final boolean joinSplitRecords;
     private final boolean strictRecords;
+    private final String sourceName;
+    /** Raw cache file being read, or null when reading an uncached response body. */
     private final String cachePath;
     private final String[] headers;
     private final int filterColumnIndex;
@@ -2659,14 +2703,22 @@ public class HttpSource implements DataSource {
         HttpSourceConfig.RowFilterConfig filter,
         HttpSourceConfig.WideToNarrowConfig wideToNarrow,
         boolean hasHeader, String columnNames, boolean quoted) throws IOException {
+      this(new InputStreamReader(inputStream, StandardCharsets.UTF_8), cachePath, cachePath,
+          delimiter, filter, wideToNarrow, hasHeader, columnNames, quoted);
+    }
+
+    LazyCSVIterator(Reader source, String sourceName, String cachePath, char delimiter,
+        HttpSourceConfig.RowFilterConfig filter,
+        HttpSourceConfig.WideToNarrowConfig wideToNarrow,
+        boolean hasHeader, String columnNames, boolean quoted) throws IOException {
+      this.sourceName = sourceName;
       this.delimiter = delimiter;
       this.quoted = quoted;
       this.strictRecords = config.getResponse().isStrictRecords();
       this.joinSplitRecords = config.getResponse().isJoinSplitRecords();
       this.cachePath = cachePath;
       this.wideToNarrow = wideToNarrow;
-      this.reader =
-          new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
+      this.reader = new BufferedReader(source);
       this.exhausted = false;
       this.lineNumber = 0;
       this.matchedRows = 0;
@@ -2683,8 +2735,8 @@ public class HttpSource implements DataSource {
       if (!hasHeader && columnNames != null && !columnNames.isEmpty()) {
         // Headerless file with explicit column names from config
         this.headers = parseDelimitedLine(columnNames, delimiter, quoted);
-        LOGGER.info("Using {} explicit column names for headerless CSV (from cache: {})",
-            headers.length, cachePath);
+        LOGGER.info("Using {} explicit column names for headerless CSV (from {})",
+            headers.length, sourceName);
       } else if (hasHeader) {
         // Read header row from file
         String headerLine = CsvRecordReader.readRecord(reader, quoted);
@@ -2705,7 +2757,7 @@ public class HttpSource implements DataSource {
           headerLine = headerLine.substring(1);
         }
         this.headers = parseDelimitedLine(headerLine, delimiter, quoted);
-        LOGGER.debug("Parsed {} columns from header (from cache: {})", headers.length, cachePath);
+        LOGGER.debug("Parsed {} columns from header (from {})", headers.length, sourceName);
       } else {
         // Headerless file without explicit names — peek first line for column count
         String firstLine = CsvRecordReader.readRecord(reader, quoted);
@@ -2932,7 +2984,7 @@ public class HttpSource implements DataSource {
         exhausted = true;
         nextRow = null;
         UncheckedIOException failure =
-            new UncheckedIOException("Error reading CSV " + cachePath + " after line "
+            new UncheckedIOException("Error reading CSV " + sourceName + " after line "
                 + lineNumber + ": " + SecretRedaction.redact(e.getMessage()), e);
         try {
           close();
@@ -2955,8 +3007,8 @@ public class HttpSource implements DataSource {
       exhausted = true;
       nextRow = null;
       close();
-      boolean removed = storageProvider.delete(cachePath);
-      throw new IllegalStateException("Incomplete CSV body " + cachePath + ": record at line "
+      boolean removed = cachePath != null && storageProvider.delete(cachePath);
+      throw new IllegalStateException("Incomplete CSV body " + sourceName + ": record at line "
           + lineNumber + " has " + fieldCount + " of " + headers.length + " fields"
           + (openQuote ? " and an unterminated quote" : "")
           + (removed ? "; the cached body was removed" : "; no cached body was removed")
@@ -3640,13 +3692,17 @@ public class HttpSource implements DataSource {
    * Reads response body from input stream.
    */
   private String readResponse(InputStream input) throws IOException {
+    return readResponse(input, StandardCharsets.UTF_8);
+  }
+
+  private String readResponse(InputStream input, Charset charset) throws IOException {
     if (input == null) {
       return "";
     }
 
     StringBuilder response = new StringBuilder();
     try (BufferedReader reader =
-        new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8))) {
+        new BufferedReader(new InputStreamReader(input, charset))) {
       String line;
       while ((line = reader.readLine()) != null) {
         response.append(line).append('\n');
@@ -4189,19 +4245,16 @@ public class HttpSource implements DataSource {
   }
 
   /**
-   * Streams a delimited (CSV/TSV) cache file, applying a per-record transformer to each row.
-   *
-   * <p>Combines {@link #parseDelimitedResponseStreaming} (lazy, unbuffered) with a wrapping
-   * iterator that calls {@link PerRecordResponseTransformer#transformRecord} per row. This avoids
-   * loading the entire file into memory before transformation.
+   * Wraps a lazy delimited-row iterator so that
+   * {@link PerRecordResponseTransformer#transformRecord} is applied to each row as it is read,
+   * without loading the whole body before transformation.
    */
-  private Iterator<Map<String, Object>> streamDelimitedFromRawCache(
-      final String cachePath,
-      final char delimiter,
+  private Iterator<Map<String, Object>> transformEachRecord(
+      final Iterator<Map<String, Object>> base,
       final String url,
       final Map<String, String> params,
       final Map<String, String> variables,
-      final PerRecordResponseTransformer transformer) throws IOException {
+      final PerRecordResponseTransformer transformer) {
 
     final RequestContext context = RequestContext.builder()
         .url(url)
@@ -4209,9 +4262,6 @@ public class HttpSource implements DataSource {
         .headers(config.getHeaders())
         .dimensionValues(variables)
         .build();
-
-    final Iterator<Map<String, Object>> base =
-        parseDelimitedResponseStreaming(cachePath, delimiter);
 
     return new Iterator<Map<String, Object>>() {
       @Override public boolean hasNext() {
