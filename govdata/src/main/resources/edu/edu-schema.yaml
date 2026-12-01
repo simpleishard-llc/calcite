@@ -4486,8 +4486,8 @@ partitionedTables:
       sticker price). Also average net price for Title IV aid recipients and for grant
       recipients over three years (*_yr2 = the survey year, yr1/yr0 earlier). year is the
       academic-year-ending vintage (2023 = 2022-23). Joins to ipeds_institutions via unitid;
-      sticker prices are in ipeds_tuition. Not by income band beyond net price — this table
-      carries no per-income-quintile breakdown. Source: SFA{yy1}{yy2}.zip (revised _rv file
+      sticker prices are in ipeds_tuition. Net price and grant aid by family income band
+      are in ipeds_net_price_by_income. Source: SFA{yy1}{yy2}.zip (revised _rv file
       preferred), published about 3 years in arrears.
 
     columns:
@@ -4677,6 +4677,138 @@ partitionedTables:
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2016
         # SFA2223 is the latest published file (SFA2324 → 404 on 2026-11-15); lag 3 as ipeds_financials.
+        dataLag: 3
+      fiscal_yy1:
+        type: custom
+        dataLag: 3   # IpedsFinancialsDimensionResolver derives the file-name pair from (year - dataLag)
+      fiscal_yy2:
+        type: custom
+        dataLag: 3
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [year]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+
+  # ==========================================================================
+  # IPEDS NET PRICE BY FAMILY INCOME BAND — the income-level columns of the same NCES SFA
+  # file as ipeds_financial_aid, unpivoted to one row per institution, year and band.
+  # Same column names in every file SFA1213..SFA2223 (checked 2026-12-01). Gap: sourcing #1652.
+  # ==========================================================================
+  - name: ipeds_net_price_by_income
+    releaseWindow:
+      months: [11]
+    pattern: "year={year}"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+
+    comment: >
+      NCES IPEDS net price by family income band (Student Financial Aid and Net Price survey,
+      SFA). One row per (unitid, year, income_band) for full-time first-time degree/certificate-
+      seeking undergraduates awarded Title IV federal student aid: average net price (total cost
+      of attendance minus federal, state/local and institutional grant aid), number of students in
+      the band, number awarded grant aid, and total and average grant dollars. Income bands:
+      '0-30000', '30001-48000', '48001-75000', '75001-110000', '110001+' (US dollars).
+      net_price_basis says which NCES column family the row comes from: 'public_in_state' =
+      public institutions reporting by academic year, students paying the in-state or in-district
+      rate; 'private_or_program_reporter' = private institutions and institutions of any control
+      that report by program. For public four-year in-state comparisons filter
+      net_price_basis = 'public_in_state' and join ipeds_institutions (sector = 1) on
+      (unitid, year). avg_net_price is NULL where NCES reports no value (for example an empty
+      band) and can be negative where grants exceed cost of attendance. year is the
+      academic-year-ending vintage (2023 = 2022-23). Averages across all incomes are in
+      ipeds_financial_aid. Source: SFA{yy1}{yy2}.zip (revised _rv file preferred), published
+      about 3 years in arrears.
+
+    columns:
+      - name: unitid
+        type: int
+        nullable: false
+        comment: IPEDS unit ID — PK component; FK to ipeds_institutions.unitid
+      - name: year
+        type: int
+        nullable: false
+        comment: Academic-year-ending vintage (2023 = 2022-23) — PK component; injected from effective_year
+      - name: income_band
+        type: string
+        nullable: false
+        comment: Family income band in US dollars — PK component; one of '0-30000', '30001-48000', '48001-75000', '75001-110000', '110001+'
+      - name: income_min_usd
+        type: int
+        nullable: false
+        comment: Lower bound of the family income band in US dollars (use to order bands)
+      - name: income_max_usd
+        type: int
+        nullable: true
+        comment: Upper bound of the family income band in US dollars; NULL for the open-ended top band
+      - name: net_price_basis
+        type: string
+        nullable: false
+        comment: "'public_in_state' (public academic-year reporters, in-state/in-district students; NCES NPIS4*/GIS4* columns) or 'private_or_program_reporter' (private and program-reporting institutions; NPT4*/GRN4* columns)"
+      - name: avg_net_price
+        type: int
+        nullable: true
+        comment: Average annual net price in US dollars for Title IV aid recipients in this income band (cost of attendance minus grant aid; may be negative)
+      - name: title_iv_students_n
+        type: int
+        nullable: true
+        comment: Number of full-time first-time undergraduates awarded Title IV federal student aid in this income band
+      - name: grant_recipients_n
+        type: int
+        nullable: true
+        comment: Of those students, the number awarded federal, state/local or institutional grant or scholarship aid
+      - name: grant_aid_total
+        type: int
+        nullable: true
+        comment: Total grant and scholarship dollars awarded to Title IV students in this income band
+      - name: grant_aid_avg
+        type: int
+        nullable: true
+        comment: Average grant and scholarship dollars for this income band, as published by NCES
+
+    source:
+      type: http
+      url: "https://nces.ed.gov/ipeds/datacenter/data/SFA{fiscal_yy1}{fiscal_yy2}.zip"
+      method: GET
+      response:
+        format: csv
+      rateLimit:
+        requestsPerSecond: 0.5
+        maxRetries: 3
+        retryOn: [500, 503]
+        skipOn: [404]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.edu.IpedsNetPriceByIncomeResponseTransformer"
+      dimensionResolver: "org.apache.calcite.adapter.govdata.edu.IpedsFinancialsDimensionResolver"
+
+    dimensions:
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2016
+        # Same file and publication lag as ipeds_financial_aid.
         dataLag: 3
       fiscal_yy1:
         type: custom
