@@ -4952,7 +4952,7 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/c
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: cdc_wonder_drug_overdose_deaths_by_drug_class
--- (11 drug classes per year, 1999 onward)
+-- (9 drug classes per year, 1999 onward)
 -- ─────────────────────────────────────────────────────────────
 
 INSERT INTO dq_results
@@ -4963,8 +4963,8 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/c
 
 INSERT INTO dq_results
 SELECT 'health', 'cdc_wonder_drug_overdose_deaths_by_drug_class', 'T2_row_count',
-  CASE WHEN n >= 286 THEN 'pass' ELSE 'fail' END,
-  n, 286, 'At least 11 classes x 26 years'
+  CASE WHEN n >= 234 THEN 'pass' ELSE 'fail' END,
+  n, 234, 'At least 9 classes x 26 years'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_drug_overdose_deaths_by_drug_class', allow_moved_paths := true));
 
 -- T3: sample
@@ -5021,8 +5021,8 @@ FROM (SELECT MIN(year) AS lo, MAX(year) AS hi, COUNT(DISTINCT year) AS k FROM ic
 INSERT INTO dq_results
 SELECT 'health', 'cdc_wonder_drug_overdose_deaths_by_drug_class', 'T7_classes_per_year',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
-  n, 0, 'Years without all 11 drug classes'
-FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_drug_overdose_deaths_by_drug_class', allow_moved_paths := true) GROUP BY year HAVING COUNT(DISTINCT drug_class) <> 11));
+  n, 0, 'Years without all 9 drug classes'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_drug_overdose_deaths_by_drug_class', allow_moved_paths := true) GROUP BY year HAVING COUNT(DISTINCT drug_class) <> 9));
 
 INSERT INTO dq_results
 SELECT 'health', 'cdc_wonder_drug_overdose_deaths_by_drug_class', 'T7_database_by_year',
@@ -5035,12 +5035,6 @@ SELECT 'health', 'cdc_wonder_drug_overdose_deaths_by_drug_class', 'T7_class_with
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
   n, 0, 'Drug-class rows not below that year total of overdose deaths'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_drug_overdose_deaths_by_drug_class', allow_moved_paths := true) c JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_drug_overdose_deaths_by_drug_class', allow_moved_paths := true) t ON c.year = t.year AND t.drug_class = 'All drug overdose deaths' AND c.drug_class <> t.drug_class WHERE c.deaths >= t.deaths);
-
-INSERT INTO dq_results
-SELECT 'health', 'cdc_wonder_drug_overdose_deaths_by_drug_class', 'T7_opioid_within_any_opioid',
-  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
-  n, 0, 'Opioid-class rows above that year any-opioid deaths'
-FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_drug_overdose_deaths_by_drug_class', allow_moved_paths := true) c JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_drug_overdose_deaths_by_drug_class', allow_moved_paths := true) o ON c.year = o.year AND o.drug_class = 'Any opioid' WHERE c.drug_class IN ('Synthetic opioids other than methadone', 'Heroin', 'Natural and semisynthetic opioids', 'Methadone', 'Other and unspecified narcotics') AND c.deaths > o.deaths);
 
 INSERT INTO dq_results
 SELECT 'health', 'cdc_wonder_drug_overdose_deaths_by_drug_class', 'T7_t404_anchor',

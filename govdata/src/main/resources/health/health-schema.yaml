@@ -6081,15 +6081,16 @@ partitionedTables:
     comment: >
       National U.S. drug overdose deaths by drug class and year, 1999 onward: fentanyl and other
       synthetic opioids (ICD-10 T40.4), heroin, prescription (natural and semisynthetic) opioids,
-      methadone, any opioid, cocaine, methamphetamine and other psychostimulants,
-      benzodiazepines, antidepressants, and all drug overdose deaths, each with deaths,
+      methadone, other narcotics, cocaine, methamphetamine and other psychostimulants,
+      benzodiazepines, and all drug overdose deaths, each with deaths,
       population, crude rate and age-adjusted death rate per 100,000 (2000 U.S. standard
       population). NCHS definition: underlying cause X40-X44, X60-X64, X85 or Y10-Y14, with the
       drug's T code listed anywhere on the death certificate. Drug classes overlap (one death can
       name several drugs), so never sum them; 'All drug overdose deaths' is the total. From NVSS
       via CDC WONDER databases D77 (years through 2017) and D157 (2018 onward). T40.4 covers
       synthetic opioids other than methadone, mostly illicitly manufactured fentanyl but also
-      tramadol and prescribed fentanyl; death certificates do not separate them. National only;
+      tramadol and prescribed fentanyl; death certificates do not separate them. There is no 'any
+      opioid' class: WONDER cannot combine several T codes as a union. National only;
       for states from 2019 use cdc_state_drug_overdose_deaths.
     columns:
       - name: year
@@ -6099,11 +6100,11 @@ partitionedTables:
       - name: drug_class
         type: string
         nullable: false
-        comment: "Drug class: 'All drug overdose deaths', 'Any opioid', 'Synthetic opioids other than methadone', 'Heroin', 'Natural and semisynthetic opioids', 'Methadone', 'Other and unspecified narcotics', 'Cocaine', 'Psychostimulants with abuse potential', 'Benzodiazepines', 'Antidepressants'. Classes overlap; do not sum"
+        comment: "Drug class: 'All drug overdose deaths', 'Synthetic opioids other than methadone', 'Heroin', 'Natural and semisynthetic opioids', 'Methadone', 'Other and unspecified narcotics', 'Cocaine', 'Psychostimulants with abuse potential', 'Benzodiazepines'. Classes overlap; do not sum"
       - name: icd_codes
         type: string
         nullable: true
-        comment: "ICD-10 multiple-cause T codes that define the class, e.g. T40.4; 'Any opioid' is T40.0-T40.4 and T40.6. NULL for 'All drug overdose deaths'"
+        comment: "ICD-10 multiple-cause T codes that define the class, e.g. T40.4. NULL for 'All drug overdose deaths'"
       - name: deaths
         type: bigint
         nullable: false
