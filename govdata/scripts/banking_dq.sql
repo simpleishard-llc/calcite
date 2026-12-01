@@ -634,7 +634,7 @@ SELECT 'banking', 'consumer_complaints', 'expected_values',
 FROM (SELECT COUNT(DISTINCT product) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/consumer_complaints', allow_moved_paths := true));
 
 -- ============================================================================
--- ncua_branch_locations (NCUA credit union branches; quarterly, 2017-03 to 2026-03)
+-- ncua_branch_locations (NCUA credit union branches; quarterly from 2010-09)
 -- ============================================================================
 
 -- T1: existence
@@ -644,12 +644,11 @@ SELECT 'banking', 'ncua_branch_locations', 'existence',
   n, 1, 'row count'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/ncua_branch_locations', allow_moved_paths := true));
 
--- T2: row_count. ~5,000-6,000 branches per quarter x 37 quarters queried; skipOn:[404]
--- may drop a handful of early quarters, so the floor is generously below the naive product.
+-- T2: row_count. ~19,000-23,000 sites per quarter, 64 quarters from 2010-09 to 2026-06.
 INSERT INTO dq_results
 SELECT 'banking', 'ncua_branch_locations', 'row_count',
-  CASE WHEN n < 100000 THEN 'fail' ELSE 'pass' END,
-  n, 100000, 'Expected >=100,000 rows across ~37 quarterly cycles (~5-6K branches/quarter)'
+  CASE WHEN n < 1200000 THEN 'fail' ELSE 'pass' END,
+  n, 1200000, 'Expected >=1,200,000 rows across the quarterly cycles from 2010-09'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/ncua_branch_locations', allow_moved_paths := true));
 
 -- T3: sample
@@ -691,12 +690,23 @@ FROM (
   )
 );
 
--- T7: cycle_count. Some early quarters may 404; expect most of the 37 requested cycles present.
+-- T7: cycle_count. 64 quarters are published from 2010-09 to 2026-06.
 INSERT INTO dq_results
 SELECT 'banking', 'ncua_branch_locations', 'cycle_count',
-  CASE WHEN n < 25 THEN 'fail' ELSE 'pass' END,
-  n, 25, 'Distinct cycle values present (37 quarters requested, 2017-03 to 2026-03)'
+  CASE WHEN n < 64 THEN 'fail' ELSE 'pass' END,
+  n, 64, 'Distinct cycle values present (every quarter from 2010-09)'
 FROM (SELECT COUNT(DISTINCT cycle) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/ncua_branch_locations', allow_moved_paths := true));
+
+-- T8: encoding. No replacement characters in the text columns.
+INSERT INTO dq_results
+SELECT 'banking', 'ncua_branch_locations', 'replacement_chars',
+  CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END,
+  n, 0, 'Rows with U+FFFD in a text column'
+FROM (
+  SELECT COUNT(*) AS n
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/ncua_branch_locations', allow_moved_paths := true)
+  WHERE contains(concat_ws('|', cu_name, site_name, address, city, county_name), chr(65533))
+);
 
 -- ============================================================================
 -- cra_small_business_lending (FFIEC CRA aggregate A1-1 - small biz originations
