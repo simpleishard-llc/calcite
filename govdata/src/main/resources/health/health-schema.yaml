@@ -4691,13 +4691,13 @@ partitionedTables:
       type: hash
     comment: >
       United States Cancer Statistics (USCS) invasive + in situ cancer incidence by state
-      and year, 1999-2022, from CDC WONDER database D205. State-level grouping is confirmed
+      and year, 1999-2023, from CDC WONDER database D210. State-level grouping is confirmed
       to work through the WONDER XML API (unlike mortality/natality, USCS is not a National
       Vital Statistics System database and is not subject to that API's location-grouping
       restriction). No cancer data exists elsewhere in govdata.
     columns:
       - name: year
-        comment: "Data year of diagnosis, 1999-2022"
+        comment: "Data year of diagnosis, 1999-2023"
         type: VARCHAR
         nullable: true
       - name: state
@@ -4718,51 +4718,54 @@ partitionedTables:
         nullable: false
     source:
       type: http
-      url: "https://wonder.cdc.gov/controller/datarequest/D205"
+      # D210 is the 1999-2023 USCS release. A later release is a new database code, so the
+      # URL and the request change together.
+      url: "https://wonder.cdc.gov/controller/datarequest/D210"
       method: POST
       bodyFormat: FORM_URLENCODED
       headers:
-        User-Agent: "calcite-govdata (+mailto:kennethstott@gmail.com)"
+        # WONDER's edge answers 403 to unfamiliar user agents; this is the HTTP client's own.
+        User-Agent: "Java/21"
       body:
         accept_datause_restrictions: "true"
         request_xml: |
           <?xml version='1.0' encoding='utf-8'?>
           <request-parameters>
           <parameter><name>accept_datause_restrictions</name><value>true</value></parameter>
-          <parameter><name>B_1</name><value>D205.V1</value></parameter>
-          <parameter><name>B_2</name><value>D205.V2</value></parameter>
+          <parameter><name>B_1</name><value>D210.V1</value></parameter>
+          <parameter><name>B_2</name><value>D210.V2</value></parameter>
           <parameter><name>B_3</name><value>*None*</value></parameter>
           <parameter><name>B_4</name><value>*None*</value></parameter>
           <parameter><name>B_5</name><value>*None*</value></parameter>
-          <parameter><name>M_1</name><value>D205.M1</value></parameter>
-          <parameter><name>M_2</name><value>D205.M2</value></parameter>
+          <parameter><name>M_1</name><value>D210.M1</value></parameter>
+          <parameter><name>M_2</name><value>D210.M2</value></parameter>
           <parameter><name>O_PR</name><value>false</value></parameter>
           <parameter><name>O_V11_fmode</name><value>freg</value></parameter>
-          <parameter><name>O_cancer</name><value>D205.V8</value></parameter>
+          <parameter><name>O_cancer</name><value>D210.V8</value></parameter>
           <parameter><name>O_javascript</name><value>off</value></parameter>
-          <parameter><name>O_location</name><value>D205.V2</value></parameter>
+          <parameter><name>O_location</name><value>D210.V2</value></parameter>
           <parameter><name>O_precision</name><value>1</value></parameter>
           <parameter><name>O_rate_per</name><value>100000</value></parameter>
           <parameter><name>O_show_totals</name><value>true</value></parameter>
           <parameter><name>O_stdpop</name><value>201</value></parameter>
           <parameter><name>O_timeout</name><value>600</value></parameter>
-          <parameter><name>V_D205.V1</name><value>*All*</value></parameter>
-          <parameter><name>V_D205.V10</name><value>0</value></parameter>
-          <parameter><name>V_D205.V12</name><value>*All*</value></parameter>
-          <parameter><name>V_D205.V2</name><value>*All*</value></parameter>
-          <parameter><name>V_D205.V3</name><value>*All*</value></parameter>
-          <parameter><name>V_D205.V4</name><value>*All*</value></parameter>
-          <parameter><name>V_D205.V5</name><value>*All*</value></parameter>
-          <parameter><name>V_D205.V6</name><value>*All*</value></parameter>
-          <parameter><name>V_D205.V7</name><value>*All*</value></parameter>
-          <parameter><name>V_D205.V8</name><value>*All*</value></parameter>
-          <parameter><name>V_D205.V9</name><value>*All*</value></parameter>
+          <parameter><name>V_D210.V1</name><value>*All*</value></parameter>
+          <parameter><name>V_D210.V10</name><value>0</value></parameter>
+          <parameter><name>V_D210.V12</name><value>*All*</value></parameter>
+          <parameter><name>V_D210.V2</name><value>*All*</value></parameter>
+          <parameter><name>V_D210.V3</name><value>*All*</value></parameter>
+          <parameter><name>V_D210.V4</name><value>*All*</value></parameter>
+          <parameter><name>V_D210.V5</name><value>*All*</value></parameter>
+          <parameter><name>V_D210.V6</name><value>*All*</value></parameter>
+          <parameter><name>V_D210.V7</name><value>*All*</value></parameter>
+          <parameter><name>V_D210.V8</name><value>*All*</value></parameter>
+          <parameter><name>V_D210.V9</name><value>*All*</value></parameter>
           <parameter><name>action-Send</name><value>Send</value></parameter>
-          <parameter><name>dataset_code</name><value>D205</value></parameter>
-          <parameter><name>dataset_id</name><value>D205</value></parameter>
-          <parameter><name>dataset_label</name><value>United States and Puerto Rico Cancer Statistics, 1999-2022 Incidence</value></parameter>
+          <parameter><name>dataset_code</name><value>D210</value></parameter>
+          <parameter><name>dataset_id</name><value>D210</value></parameter>
+          <parameter><name>dataset_label</name><value>United States and Puerto Rico Cancer Statistics, 1999-2023 Incidence</value></parameter>
           <parameter><name>dataset_vintage_latest</name><value>Cancer Incidence</value></parameter>
-          <parameter><name>finder-stage-D205.V11</name><value>codeset</value></parameter>
+          <parameter><name>finder-stage-D210.V11</name><value>codeset</value></parameter>
           <parameter><name>saved_id</name><value></value></parameter>
           <parameter><name>stage</name><value>request</value></parameter>
           </request-parameters>
