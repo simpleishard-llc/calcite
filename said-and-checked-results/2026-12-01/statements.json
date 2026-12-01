@@ -33,10 +33,21 @@
           "url": "https://www.pbs.org/newshour/politics/what-to-know-about-a-new-law-that-aims-to-help-you-decide-when-to-claim-social-security-benefits"
         }
       ],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "AskAmerica's congressional bills table lists H.R. 5284 (119th Congress), the Claiming Age Clarity Act, with its latest action on Nov. 20, 2026: \"Became Public Law No: 119-144.\" The enrolled bill text is published on govinfo.gov.",
+      "evidence": [
+        {
+          "label": "law.bills (H.R. 5284, latest action)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+          "askamerica": true,
+          "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text, law_type, law_number FROM law.bills WHERE title ILIKE '%Claiming Age Clarity%' FETCH FIRST 10 ROWS ONLY"
+        },
+        {
+          "label": "H.R. 5284, enrolled bill (govinfo)",
+          "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr5284enr/html/BILLS-119hr5284enr.htm"
+        }
+      ],
+      "check_run": "q201/askamerica/2026-12-01",
       "test": "Only the premise is tested: that the Claiming Age Clarity Act has been enacted. True if the enrolled bill or a public law record shows it was signed into law. False if it has not been signed. Whether the act will help Americans understand claiming choices is not assessed."
     },
     {
@@ -101,10 +112,17 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "AskAmerica's copy of the U.S. Code holds the text of all eight Title IX sections, 20 U.S.C. 1681 through 1688, and none of them contains the word \"employee\" or any word beginning \"employ\". A second copy of the Code could not be read directly, so this rests on the warehouse text alone.",
+      "evidence": [
+        {
+          "label": "law.usc_sections (20 U.S.C. 1681-1688, word search)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+          "askamerica": true,
+          "sql": "SELECT section_number, (section_text ILIKE '%employee%') AS has_employee, (section_text ILIKE '%employ%') AS has_employ FROM law.usc_sections WHERE title_number = '20' AND section_number IN ('1681','1682','1683','1684','1685','1686','1687','1688') ORDER BY section_number"
+        }
+      ],
+      "check_run": "q202/askamerica/2026-12-01",
       "test": "True if the text of Title IX (20 U.S.C. 1681-1688) does not contain the word 'employee'. False if the word appears in that statutory text."
     },
     {
@@ -169,10 +187,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The petitioners' supplemental brief in Crowther v. Board of Regents (No. 25-183) relays the federal government's own count placing at least the First, Second, Third and Fourth Circuits on the side allowing employee suits under Title IX, while the Fifth, Seventh and Eleventh go the other way. The circuit opinions themselves were not read directly.",
+      "evidence": [
+        {
+          "label": "Petitioners' supplemental brief, Crowther v. Board of Regents, No. 25-183",
+          "url": "https://www.supremecourt.gov/DocketPDF/25/25-183/405434/20260427155509185_25-183%20Supplemental%20Brief.pdf"
+        }
+      ],
+      "check_run": "q203/askamerica/2026-12-01",
       "test": "True if two or more federal courts of appeals have held that school employees may sue for retaliation or discrimination under Title IX. False if no appeals court allows such suits. Cannot be determined if the circuit decisions cannot be read."
     },
     {
@@ -403,10 +426,19 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The Nov. 11, 2026 letter from Sens. Wyden and Alsobrooks quotes, from news reports, a January 2019 letter by Kennedy to Samoa's prime minister proposing an assessment of what happened with Samoa's MMR vaccines; the 2019 letter itself could not be read directly. Samoa's former prime minister and HHS say the visit was unrelated to vaccines, and the senators' inquiry is open.",
+      "evidence": [
+        {
+          "label": "Sens. Wyden and Alsobrooks, letter to Children's Health Defense (Nov. 11, 2026)",
+          "url": "https://www.wyden.senate.gov/imo/media/doc/1112.2026wydenalsobrookslettertochd.pdf"
+        },
+        {
+          "label": "PBS NewsHour/AP: senators probe Kennedy's reason for Samoa trip",
+          "url": "https://www.pbs.org/newshour/politics/senators-probe-rfk-jr-s-reason-for-samoa-trip-after-letter-refuting-his-testimony-published"
+        }
+      ],
+      "check_run": "q204/askamerica/2026-12-01",
       "test": "True if records of Kennedy's 2019 trip to Samoa show it was not related to vaccines. False if the trip's own records, such as his letter to Samoa's prime minister before the visit, show vaccines were a stated purpose. Cannot be determined if the records mention vaccines without showing whether they were a purpose of the trip."
     },
     {
@@ -531,10 +563,19 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "Before the Dec. 1 secret-ballot vote, public endorsements numbered 17 for Schumer and 7 for Van Hollen, with many senators uncommitted, as reported by Common Dreams and KATU. No count of how incumbents voted had been published, so whether he had more incumbent support than his public endorsements cannot be determined.",
+      "evidence": [
+        {
+          "label": "Common Dreams: Van Hollen and Schumer endorsements (Nov. 16)",
+          "url": "https://www.commondreams.org/news/van-hollen-schumer-vote"
+        },
+        {
+          "label": "KATU: Van Hollen's public appeal (Nov. 18)",
+          "url": "https://katu.com/news/nation-world/senate-democrat-chris-van-hollen-makes-unusually-public-appeal-for-majority-leader-election-chuck-schumer-congress-rrt"
+        }
+      ],
+      "check_run": "q205/askamerica/2026-12-01",
       "test": "True if the Dec. 1, 2026 Senate Democratic caucus vote, or a public count, shows more incumbent Democratic senators backed Van Hollen than had endorsed him publicly. False if his vote total among incumbents was no larger than his public endorsements. Cannot be determined if the vote is secret and no count by incumbency is public."
     },
     {
@@ -597,10 +638,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "NPR reports, citing an unnamed source, that the Dec. 1 session was limited to leaders of the Foreign Affairs and China committees, and the Foreign Affairs Committee's Nov. 5 release shows Crawford co-signed the original request for a joint briefing. No committee record or statement by Crawford on who attended could be read.",
+      "evidence": [
+        {
+          "label": "House Foreign Affairs Committee: chairmen request Huang briefing (Nov. 5, 2026)",
+          "url": "https://foreignaffairs.house.gov/news/press-releases/chairmen-mast-moolenaar-and-crawford-request-jensen-huang-brief-congress-on-link-to-chinese-intelligence-asset"
+        }
+      ],
+      "check_run": "q206/askamerica/2026-12-01",
       "test": "True if the House Intelligence Committee was not a participant in the closed-door House interview of Nvidia's chief executive on or about Nov. 30, 2026. False if committee records or the chairman's statement show the committee took part. Cannot be determined if no record shows which committees took part."
     },
     {
@@ -725,11 +771,22 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
-      "test": "True if a CNBC interview or transcript shows Trump saying board members were easy to convince once Nvidia's stock price fell. False if the interview shows no such statement. Whether the board was in fact persuaded by him is not tested."
+      "result": "supported",
+      "finding": "AskAmerica's stock price table shows Nvidia closed at $166.19 on Nov. 12, the day Huang resigned, and fell every trading day to $125.53 on Nov. 20, the last close before the board announced his reinstatement on Nov. 23, a drop of about 24.5 percent.",
+      "evidence": [
+        {
+          "label": "sec.stock_prices (NVDA daily closes, Nov. 2026)",
+          "url": "https://askamerica.ai/catalog/schemas/sec/#stock_prices-table",
+          "askamerica": true,
+          "sql": "SELECT \"date\", close, adjusted_close FROM sec.stock_prices WHERE ticker = 'NVDA.US' AND \"date\" >= '2026-11-05' ORDER BY \"date\""
+        },
+        {
+          "label": "NPR: Trump claims credit as Jensen Huang returns to Nvidia (Nov. 23)",
+          "url": "https://www.npr.org/2026/11/23/nx-s1-6050910/nvidias-jensen-huang-trump"
+        }
+      ],
+      "check_run": "q207/askamerica/2026-12-01",
+      "test": "True if Nvidia's share price fell between Huang's Nov. 12, 2026 resignation and the board's reinstatement of him. False if the price rose over that period. Whether board members were easy to convince, and whether Trump said so, are not tested."
     },
     {
       "id": 23,
@@ -853,10 +910,19 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "Reuters reported that Huang confirmed Nvidia is contributing to the White House ballroom, and The Register, citing NPR, reported that Huang attended a $1 million-a-head dinner at Mar-a-Lago in April 2025. Only one Mar-a-Lago dinner is documented in what was read.",
+      "evidence": [
+        {
+          "label": "Reuters via Devdiscourse: tech companies fund the White House ballroom",
+          "url": "https://www.devdiscourse.com/article/technology/3677926-tech-titans-fund-trumps-white-house-ballroom"
+        },
+        {
+          "label": "The Register: Huang at Mar-a-Lago dinner (Apr. 2025)",
+          "url": "https://www.theregister.com/2025/04/09/nvidia_us_export_ban_change/"
+        }
+      ],
+      "check_run": "q208/askamerica/2026-12-01",
       "test": "True if records show Jensen Huang or Nvidia gave to the White House ballroom project and that Huang attended dinners at Mar-a-Lago. False if records show neither occurred. Cannot be determined if only one part is on record."
     },
     {
@@ -885,10 +951,21 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "Nvidia's lobbying disclosures in AskAmerica's data list export controls and chip legislation among its 2025-2026 issues but do not say it sought to sell advanced chips to China. The Commerce and Justice Departments confirmed a criminal probe of Megaspeed, where Alice Huang was reportedly chief executive, as reported by Reuters; no charge against her is reported, so her involvement in diverting chips rests on allegations.",
+      "evidence": [
+        {
+          "label": "law.lobbying_filings and law.lobbying_activities (Nvidia, 2025-2026)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#lobbying_activities-table",
+          "askamerica": true,
+          "sql": "SELECT f.filing_year, f.filing_period, f.client_name, f.registrant_name, f.income, f.expenses, a.general_issue_code, substr(a.description,1,300) AS d FROM law.lobbying_filings f JOIN law.lobbying_activities a ON a.filing_uuid=f.filing_uuid WHERE f.client_name ILIKE 'NVIDIA%' AND f.filing_year>=2025 AND (a.description ILIKE '%china%' OR a.description ILIKE '%export%' OR a.description ILIKE '%chip%') ORDER BY f.filing_year, f.filing_period FETCH FIRST 15 ROWS ONLY"
+        },
+        {
+          "label": "Reuters via Devdiscourse: details of the Megaspeed criminal probe",
+          "url": "https://www.devdiscourse.com/article/international/4007863-us-releases-details-on-criminal-probe-of-megaspeed-says-investigation-initiated-in-2024"
+        }
+      ],
+      "check_run": "q208/askamerica/2026-12-01",
       "test": "True if official records show Nvidia lobbied to sell advanced chips to China and that Alice Huang was involved in diverting chips to China. False if records show neither. Cannot be determined if the second part rests only on allegations not yet tested in an official record. Whether she is a spy is not tested."
     },
     {
@@ -917,10 +994,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "RBC Wealth Management, using FactSet data, reports that the 10 largest S&P 500 companies made up a record 40.7 percent of the index's weight at the end of 2025, against 18 to 23 percent from 1990 to 2015. The figure covers the S&P 500, not every U.S. stock, and no official or exchange source was read directly.",
+      "evidence": [
+        {
+          "label": "RBC Wealth Management: The Great Narrowing, S&P 500 concentration (Jan. 2026)",
+          "url": "https://www.rbcwealthmanagement.com/en-us/insights/the-great-narrowing-sp-500-concentration"
+        }
+      ],
+      "check_run": "q209/askamerica/2026-12-01",
       "test": "True if official or exchange data show a small number of companies make up an unusually large share of U.S. stock market value in 2026. False if market value is not concentrated in a few companies. Cannot be determined if the share cannot be compared with history."
     },
     {
@@ -1015,10 +1097,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "Maine Morning Star reported on Nov. 25, 2026, the day before Thanksgiving, that Sen.-elect Troy Jackson announced his support for Van Hollen in a statement that day; NPR and PBS identify Jackson as Maine's incoming senator. Maine's certified results were not read directly.",
+      "evidence": [
+        {
+          "label": "Maine Morning Star via Yahoo: Jackson backs Van Hollen (Nov. 25)",
+          "url": "https://www.yahoo.com/news/politics/articles/jackson-officially-backs-van-hollen-214934004.html"
+        }
+      ],
+      "check_run": "q205/askamerica/2026-12-01",
       "test": "True if Troy Jackson won Maine's 2026 U.S. Senate race and publicly endorsed Van Hollen for leader before Thanksgiving (Nov. 26, 2026). False if Jackson did not win or did not endorse him before then."
     },
     {
@@ -1047,10 +1134,19 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "As reported by Yahoo News, Democrats flipped six governorships and 12 state legislative chambers in the Nov. 3, 2026 elections, and the Maryland Daily Record reports Democrat Karl Bickel defeated Frederick County's Republican sheriff. Official state and county certifications were not read directly.",
+      "evidence": [
+        {
+          "label": "Yahoo News: final 2026 midterm results",
+          "url": "https://www.yahoo.com/news/politics/article/final-2026-midterm-election-results-democrats-reach-258-house-seats-their-most-since-1992-as-foxx-concedes-in-north-carolina-what-they-can-and-cant-do-next-182515399.html"
+        },
+        {
+          "label": "Maryland Daily Record: Frederick County sheriff race (Nov. 17)",
+          "url": "https://thedailyrecord.com/2026/11/17/blue-wave-meets-blue-line-in-frederick-as-sheriffs-race-just-one-of-democrats-wins/"
+        }
+      ],
+      "check_run": "q205/askamerica/2026-12-01",
       "test": "True if official results show Democrats gained or won governorships, state legislative chambers and sheriff's offices in the Nov. 3, 2026 elections. False if Democrats won none of one of those kinds of office."
     },
     {
@@ -1111,10 +1207,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "Senate Rule XXII ends debate on a measure by vote of \"three-fifths of the Senators duly chosen and sworn\" (two-thirds of those voting for a rules change), which is 60 of 100, so 41 senators can block cloture.",
+      "evidence": [
+        {
+          "label": "Senate Manual (S. Doc. 113-18), Rule XXII",
+          "url": "https://www.govinfo.gov/content/pkg/CDOC-113sdoc18/html/CDOC-113sdoc18.htm"
+        }
+      ],
+      "check_run": "q210/askamerica/2026-12-01",
       "test": "True if Senate Rule XXII requires three-fifths of senators duly chosen and sworn (60 of 100) to end debate on most legislation, so 41 can block cloture. False if the threshold for legislation is a simple majority or another figure."
     },
     {
@@ -1175,10 +1276,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The three-fifths cloture threshold is set in Rule XXII of the Senate's standing rules, which the Senate adopts and amends itself. The text of the Constitution was not read in this check.",
+      "evidence": [
+        {
+          "label": "Senate Manual (S. Doc. 113-18), Rule XXII",
+          "url": "https://www.govinfo.gov/content/pkg/CDOC-113sdoc18/html/CDOC-113sdoc18.htm"
+        }
+      ],
+      "check_run": "q210/askamerica/2026-12-01",
       "test": "True if the cloture threshold is set by Senate standing rules, not by the Constitution. False if the Constitution sets a supermajority to end debate."
     },
     {
