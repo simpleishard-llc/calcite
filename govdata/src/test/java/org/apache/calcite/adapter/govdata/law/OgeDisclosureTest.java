@@ -240,6 +240,24 @@ class OgeDisclosureTest {
     assertEquals(1, parser.unreadableRows());
   }
 
+  @Test void testSkewedScanLineStaysWhole() {
+    // Word positions from a skewed page of a scanned 278-T: one row drifting 3.6 points, and the
+    // next row 14 points below it.
+    List<OgePdfLines.PlacedWord> words = new ArrayList<OgePdfLines.PlacedWord>();
+    double[][] at = {{117.0, 92.3}, {119.5, 464.7}, {120.6, 647.9}, {131.0, 91.8},
+        {134.6, 644.7}};
+    String[] text = {"199", "purchase", "$250,000", "200", "$50,000"};
+    for (int i = 0; i < at.length; i++) {
+      words.add(
+          new OgePdfLines.PlacedWord((float) at[i][0],
+          new OgePdfLines.Word((float) at[i][1], text[i])));
+    }
+    List<OgePdfLines.Line> lines = OgePdfLines.lines(words);
+    assertEquals(2, lines.size());
+    assertEquals("199 purchase $250,000", lines.get(0).text());
+    assertEquals("200 $50,000", lines.get(1).text());
+  }
+
   @Test void testSchedulePagesAreSkipped() {
     Rows rows = new Rows();
     OgeReportParser parser = new OgeReportParser(false, false, LATEST, rows);
