@@ -2682,6 +2682,86 @@ FROM (SELECT COUNT(*) AS n FROM (
     AND c < 0.7 * (SELECT MEDIAN(c2) FROM (SELECT COUNT(*) AS c2 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fdi_activities', allow_moved_paths := true) GROUP BY substr(time_period, 1, 4))));
 
 -- ============================================================================
+-- trade_imports_by_state: Census imports/statehs, state of destination x HS-6 x origin country
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'econ', 'trade_imports_by_state', 'existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '1',
+  CASE WHEN n > 0 THEN 'readable' ELSE 'NO ROWS — table unreadable or never written' END
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_imports_by_state', allow_moved_paths := true) LIMIT 1));
+
+-- one published month is ~3.0M rows
+INSERT INTO dq_results
+SELECT 'econ', 'trade_imports_by_state', 'row_count',
+  CASE WHEN n >= 2000000 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '2000000',
+  'at least one full month of state detail'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_imports_by_state', allow_moved_paths := true));
+
+SELECT 'trade_imports_by_state' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_imports_by_state', allow_moved_paths := true) LIMIT 1;
+
+INSERT INTO dq_results
+SELECT 'econ', 'trade_imports_by_state', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_imports_by_state', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'trade_imports_by_state', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has only 1 distinct value across all rows — may be a constant or ingestion issue'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_imports_by_state', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  -- type is constant by design
+  AND column_name NOT IN ('type');
+
+INSERT INTO dq_results
+SELECT 'econ', 'trade_imports_by_state', 'pk_nulls', 'fail', 'year, month, state, hs6, country_code', '0 null keys',
+  CAST(COUNT(*) AS VARCHAR) || ' rows with a null key column'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_imports_by_state', allow_moved_paths := true)
+WHERE year IS NULL OR month IS NULL OR state IS NULL OR hs6 IS NULL OR country_code IS NULL
+HAVING COUNT(*) > 0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'trade_imports_by_state', 'pk_duplicates', 'fail', 'year, month, state, hs6, country_code', '0 duplicates',
+  CAST(COUNT(*) AS VARCHAR) || ' duplicated keys'
+FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_imports_by_state', allow_moved_paths := true) GROUP BY year, month, state, hs6, country_code HAVING COUNT(*) > 1)
+HAVING COUNT(*) > 0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'trade_imports_by_state', 'geo_level_domain',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, CAST(bad AS VARCHAR), '0',
+  'rows with geo_level outside (world, bloc, continent, country)'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_imports_by_state', allow_moved_paths := true)
+      WHERE geo_level NOT IN ('world', 'bloc', 'continent', 'country'));
+
+INSERT INTO dq_results
+SELECT 'econ', 'trade_imports_by_state', 'expected_values', 'fail', 'state, hs6, values', 'state is -/2 letters, hs6 is 6 digits, values present and >= 0',
+  CAST(COUNT(*) AS VARCHAR) || ' bad rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_imports_by_state', allow_moved_paths := true)
+WHERE NOT regexp_full_match(state, '-|[A-Z]{2}') OR NOT regexp_full_match(hs6, '[0-9]{6}')
+   OR value_usd IS NULL OR consumption_value_usd IS NULL
+   OR LEAST(value_usd, consumption_value_usd, vessel_value_usd, air_value_usd, container_value_usd) < 0
+   OR vessel_value_usd + air_value_usd > value_usd OR container_value_usd > vessel_value_usd
+HAVING COUNT(*) > 0;
+
+-- identities, per month: states sum to the U.S. total row, and countries sum to the all-countries row
+INSERT INTO dq_results
+SELECT 'econ', 'trade_imports_by_state', 'state_and_country_sums',
+  CASE WHEN COUNT(*) > 0 AND COUNT(*) FILTER (WHERE us_total IS NULL OR us_total <> state_sum OR us_total <> country_sum) = 0
+       THEN 'pass' ELSE 'fail' END,
+  CAST(COUNT(*) FILTER (WHERE us_total IS NULL OR us_total <> state_sum OR us_total <> country_sum) AS VARCHAR) || ' of ' || CAST(COUNT(*) AS VARCHAR) || ' months off',
+  '0 months off',
+  'sum over states of the all-countries rows, and sum over countries and states, both equal the U.S. total row'
+FROM (
+  SELECT year, month,
+    SUM(value_usd) FILTER (WHERE state = '-' AND geo_level = 'world') AS us_total,
+    SUM(value_usd) FILTER (WHERE state <> '-' AND geo_level = 'world') AS state_sum,
+    SUM(value_usd) FILTER (WHERE state <> '-' AND geo_level = 'country') AS country_sum
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_imports_by_state', allow_moved_paths := true)
+  GROUP BY year, month
+);
+
+-- ============================================================================
 -- federal_outlays_by_agency (OMB Historical Table 4.1)
 -- ============================================================================
 

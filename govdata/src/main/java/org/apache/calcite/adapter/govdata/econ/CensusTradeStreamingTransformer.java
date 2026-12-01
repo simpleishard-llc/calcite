@@ -44,7 +44,8 @@ import java.util.regex.Pattern;
 
 /**
  * True end-to-end streaming transformer for the large Census International Trade timeseries
- * tables ({@code trade_by_state}, {@code trade_exports}, {@code trade_imports}).
+ * tables ({@code trade_by_state}, {@code trade_imports_by_state}, {@code trade_exports},
+ * {@code trade_imports}).
  *
  * <p>The Census data API returns a single JSON array-of-arrays — a header row followed by data
  * rows: {@code [["STATE","CTY_CODE",...],["06","1220",...],...]}. A {@code statehs} month is
