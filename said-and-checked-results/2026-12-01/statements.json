@@ -3972,10 +3972,10 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
+      "result": "unsupported",
+      "finding": "No public record was found of the FBI granting criminal history access to one New England physician board and denying it to another; the floor remarks name neither board nor state. The search covered one web search and the Congressional Record; FBI and state board records were not searched.",
       "evidence": [],
-      "check_run": null,
+      "check_run": "q242/askamerica/2026-12-01",
       "test": "True if a public record documents the FBI granting criminal history access to one New England physician board and denying it to another with similar state authority. False if the record shows otherwise. Cannot be determined if no record is available."
     },
     {
@@ -4004,10 +4004,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The Congressional Research Service's summary of the Balanced Budget Act of 1997 describes its provision for direct Medicare payment to nurse practitioners in all settings; earlier law allowed direct payment only in rural areas and nursing facilities.",
+      "evidence": [
+        {
+          "label": "Congressional Research Service, 97-802: Medicare provisions of the Balanced Budget Act of 1997",
+          "url": "https://www.everycrsreport.com/reports/97-802.html"
+        }
+      ],
+      "check_run": "q242/askamerica/2026-12-01",
       "test": "True if Medicare has allowed nurse practitioners to bill directly since 1997 (Balanced Budget Act of 1997). False if direct billing began in another year."
     },
     {
@@ -4036,10 +4041,19 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The VA's December 2016 final rule granted full practice authority to nurse practitioners and other advanced practice nurses but excluded physician assistants. It does not say when either group began serving as primary care providers at the VA.",
+      "evidence": [
+        {
+          "label": "VA final rule: advanced practice registered nurses, Federal Register (Dec. 14, 2016)",
+          "url": "https://www.govinfo.gov/content/pkg/FR-2016-12-14/pdf/2016-29950.pdf"
+        },
+        {
+          "label": "Federal Practitioner: physician assistants at the VA",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6370449"
+        }
+      ],
+      "check_run": "q242/askamerica/2026-12-01",
       "test": "True if the VA has allowed nurse practitioners and physician assistants to serve as primary care providers since about 2016. False if the VA policy began materially earlier or later."
     },
     {
@@ -4068,10 +4082,25 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "contradicted",
+      "finding": "The Horseracing Integrity and Safety Act (15 U.S.C. chapter 57A) gives a federally overseen authority \"independent and exclusive national authority\" over the safety, integrity and anti-doping rules of covered horseraces, and AskAmerica's copy of the U.S. Code also holds the Sports Broadcasting Act covering professional football, baseball, basketball and hockey telecasts. What remains open is whether horse racing is counted as a professional sport and whether a broadcasting law counts as regulation.",
+      "evidence": [
+        {
+          "label": "law.usc_sections (Title 15 sports and horseracing sections)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+          "askamerica": true,
+          "sql": "SELECT * FROM law.usc_sections WHERE title_number = 15 AND (heading ILIKE '%professional sports%' OR heading ILIKE '%Sports Broadcasting%' OR heading ILIKE '%horseracing%') FETCH FIRST 10 ROWS ONLY"
+        },
+        {
+          "label": "15 U.S.C. chapter 57A, Horseracing Integrity and Safety (govinfo)",
+          "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title15/html/USCODE-2023-title15-chap57A.htm"
+        },
+        {
+          "label": "15 U.S.C. chapter 32, telecasting of professional sports (govinfo)",
+          "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title15/html/USCODE-2023-title15-chap32.htm"
+        }
+      ],
+      "check_run": "q243/askamerica/2026-12-01",
       "test": "True if boxing is the only professional sport regulated by federal law (the Professional Boxing Safety Act and the Ali Act). False if another professional sport is regulated by federal law. Cannot be determined if 'regulated' cannot be pinned down."
     },
     {
@@ -4102,11 +4131,20 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
-      "test": "True if the committee and floor record show few or no statements from boxing managers, promoters or boxers while the 2000 Ali Act moved through Congress. False if the record shows many. Cannot be determined if the record does not settle it."
+      "result": "unsettled",
+      "finding": "Rep. Omar's remarks at the House subcommittee's Dec. 4, 2025 hearing name boxers including Evander Holyfield, Oscar De La Hoya and Claressa Shields as speaking out against the bill, and trade press reports a promoter and a boxer testified at the Senate Commerce hearing in April 2026. Whether that is \"largely silent\" turns on the loose word \"largely\"; no statements by managers were found.",
+      "evidence": [
+        {
+          "label": "Rep. Omar, opening remarks at subcommittee hearing on American boxing (Dec. 4, 2025)",
+          "url": "https://democrats-edworkforce.house.gov/media/press-releases/ranking-member-omar-opening-remarks-at-subcommittee-hearing-on-revitalizing-american-boxing"
+        },
+        {
+          "label": "BoxingInsider: Senate Commerce Committee boxing hearing",
+          "url": "https://www.boxinginsider.com/headlines/senate-commerce-committee-boxing-hearing-ali-revival-act/"
+        }
+      ],
+      "check_run": "q243/askamerica/2026-12-01",
+      "test": "True if the committee and public record on the Muhammad Ali American Boxing Revival Act (H.R. 4624) shows few or no statements by boxing managers, promoters or boxers while it moved through Congress. False if the record shows such people testified or commented in numbers. Cannot be determined if the record does not settle it."
     },
     {
       "id": 110,
