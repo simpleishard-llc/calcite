@@ -755,6 +755,18 @@ SELECT 'fec', 'electioneering_communications', 'T7_amount_nonneg',
 FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/electioneering_communications', allow_moved_paths := true)
       WHERE amount IS NOT NULL AND amount < 0);
 
+-- T8: electioneering_communications row grain
+INSERT INTO dq_results
+SELECT 'fec', 'electioneering_communications', 'T8_date_and_image_populated',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Rows without image_num, plus one if a date column is entirely null'
+FROM (SELECT COUNT(*) FILTER (WHERE image_num IS NULL) + CASE WHEN COUNT(communication_date) = 0 OR COUNT(disbursement_date) = 0 THEN 1 ELSE 0 END AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/electioneering_communications', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'fec', 'electioneering_communications', 'T8_dates_every_year',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Years whose disbursement_date is entirely null'
+FROM (SELECT COUNT(*) FILTER (WHERE dates = 0) AS bad FROM (SELECT year, COUNT(disbursement_date) AS dates FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/electioneering_communications', allow_moved_paths := true) GROUP BY year));
+
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: communication_costs
 -- ─────────────────────────────────────────────────────────────
@@ -817,6 +829,13 @@ SELECT 'fec', 'communication_costs', 'T7_support_oppose',
   bad, 0, 'support_oppose outside known FEC communication cost types (S, O, DM, M, L)'
 FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/communication_costs', allow_moved_paths := true)
       WHERE support_oppose IS NOT NULL AND support_oppose NOT IN ('S', 'O', 'DM', 'M', 'L'));
+
+-- T8: communication_costs row grain
+INSERT INTO dq_results
+SELECT 'fec', 'communication_costs', 'T8_pk_unique',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Repeated or null (year, sub_id)'
+FROM (SELECT COUNT(*) - COUNT(DISTINCT (year, sub_id)) + COUNT(*) FILTER (WHERE sub_id IS NULL) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/communication_costs', allow_moved_paths := true));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: candidate_summaries
@@ -999,6 +1018,13 @@ SELECT 'fec', 'committee_summaries', 'T7_committee_type_coverage',
   n, 5, 'Distinct committee_type values (expect at least 5 types)'
 FROM (SELECT COUNT(DISTINCT committee_type) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/committee_summaries', allow_moved_paths := true)
       WHERE committee_type IS NOT NULL);
+
+-- T8: committee_summaries row grain
+INSERT INTO dq_results
+SELECT 'fec', 'committee_summaries', 'T8_no_identical_rows',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Rows identical to another row in every column'
+FROM (SELECT COUNT(*) - COUNT(DISTINCT x) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/committee_summaries', allow_moved_paths := true) x);
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: ca_contributions
@@ -1335,6 +1361,13 @@ SELECT 'fec', 'ca_filers', 'T7_filer_id_format',
   n, 0, 'filer_id values that are not purely numeric'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/ca_filers', allow_moved_paths := true)
       WHERE filer_id IS NOT NULL AND NOT regexp_matches(filer_id, '^[0-9]+$'));
+
+-- T8: ca_filers row grain
+INSERT INTO dq_results
+SELECT 'fec', 'ca_filers', 'T8_no_identical_rows',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Rows identical to another row in every column'
+FROM (SELECT COUNT(*) - COUNT(DISTINCT x) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/ca_filers', allow_moved_paths := true) x);
 
 -- ─────────────────────────────────────────────────────────────
 -- Final results
