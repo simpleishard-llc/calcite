@@ -10,23 +10,29 @@
  */
 package org.apache.calcite.adapter.govdata.health;
 
-import org.apache.calcite.adapter.file.etl.DataProvider;
+import org.apache.calcite.adapter.file.etl.CachingDataProvider;
 import org.apache.calcite.adapter.file.etl.EtlPipelineConfig;
+import org.apache.calcite.adapter.file.etl.RawCache;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.w3c.dom.Element;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.math.BigInteger;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -34,6 +40,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
@@ -60,10 +67,15 @@ import java.util.regex.Pattern;
  * grouping level in WONDER (its finest levels are the codes themselves, whose small counts
  * are suppressed), so each category total is its own filtered request.
  *
+ * <p>Responses are kept in the pipeline's raw cache. The bridged-race databases are closed, so
+ * their responses never go stale; a single-race response is keyed by the latest year its
+ * database publishes (asked live on every run), so a new annual release, which also carries any
+ * revisions, is fetched afresh.
+ *
  * <p>The request bodies are the {@code health/cdc-wonder/<database>.xml} resources, with the
  * grouping and filter parameters replaced per request.
  */
-public class CdcWonderIcd10DataProvider implements DataProvider {
+public class CdcWonderIcd10DataProvider implements CachingDataProvider {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(CdcWonderIcd10DataProvider.class);
   private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -76,6 +88,8 @@ public class CdcWonderIcd10DataProvider implements DataProvider {
   private static final int FIRST_SINGLE_RACE_YEAR = 2018;
   /** First year of the bridged-race databases (D76, D77). */
   private static final int FIRST_YEAR = 1999;
+  /** Raw-cache version for the bridged-race databases, which no longer change. */
+  private static final String CLOSED_DATABASE = "closed-1999-2020";
 
   /** WONDER requires at least 15 seconds between consecutive API requests. */
   private static final long MIN_REQUEST_SPACING_MS = 16_000L;
@@ -119,7 +133,7 @@ public class CdcWonderIcd10DataProvider implements DataProvider {
   }
 
   @Override public Iterator<Map<String, Object>> fetch(EtlPipelineConfig config,
-      Map<String, String> variables) throws IOException {
+      Map<String, String> variables, RawCache rawCache) throws IOException {
     String baseUrl = config.getSource() != null ? config.getSource().getUrl() : null;
     Transport t = transport;
     if (t == null) {
@@ -128,10 +142,11 @@ public class CdcWonderIcd10DataProvider implements DataProvider {
       }
       t = new WonderTransport(baseUrl);
     }
-    return fetchTable(config.getName(), variables.get("type"), t).iterator();
+    return fetchTable(config.getName(), variables.get("type"), new Source(t, rawCache))
+        .iterator();
   }
 
-  static List<Map<String, Object>> fetchTable(String table, String type, Transport t)
+  static List<Map<String, Object>> fetchTable(String table, String type, Source t)
       throws IOException {
     List<Map<String, Object>> rows;
     if (BY_CODE.equals(table)) {
@@ -154,34 +169,40 @@ public class CdcWonderIcd10DataProvider implements DataProvider {
   // Request plans
   // ---------------------------------------------------------------------
 
-  private static List<Map<String, Object>> byCode(Transport t) throws IOException {
+  private static List<Map<String, Object>> byCode(Source t) throws IOException {
     List<Map<String, Object>> rows = new ArrayList<>();
     for (int year = FIRST_YEAR; year < FIRST_SINGLE_RACE_YEAR; year++) {
-      codeYear(t, "D76", year, rows);
+      codeYear(t, "D76", CLOSED_DATABASE, year, rows);
     }
-    for (int year : singleRaceYears(t)) {
-      codeYear(t, "D158", year, rows);
+    TreeSet<Integer> published = singleRaceYears(t, "D158");
+    for (int year : published) {
+      codeYear(t, "D158", vintage(published), year, rows);
     }
     return rows;
   }
 
-  /** The years the single-race database currently publishes, read from the database itself. */
-  private static TreeSet<Integer> singleRaceYears(Transport t) throws IOException {
-    String xml = template("D158");
+  /** The years a single-race database currently publishes; always asked live. */
+  private static TreeSet<Integer> singleRaceYears(Source t, String db) throws IOException {
+    String xml = template(db);
     xml = setParameter(xml, "B_2", "*None*");
     xml = setParameter(xml, "O_show_totals", "false");
     TreeSet<Integer> years = new TreeSet<>();
-    for (JsonNode r : query(t, "D158", xml, new Levels(new String[] {"year"}, null))) {
+    for (JsonNode r : query(t, db, null, xml, new Levels(new String[] {"year"}, null))) {
       years.add(parseYear(r));
     }
     if (years.isEmpty() || years.first() != FIRST_SINGLE_RACE_YEAR) {
-      throw new IOException("CDC WONDER D158: expected years from " + FIRST_SINGLE_RACE_YEAR
-          + ", got " + years);
+      throw new IOException("CDC WONDER " + db + ": expected years from "
+          + FIRST_SINGLE_RACE_YEAR + ", got " + years);
     }
     return years;
   }
 
-  private static void codeYear(Transport t, String db, int year,
+  /** Raw-cache version of a single-race database's responses. */
+  private static String vintage(TreeSet<Integer> publishedYears) {
+    return "through-" + publishedYears.last();
+  }
+
+  private static void codeYear(Source t, String db, String version, int year,
       List<Map<String, Object>> rows) throws IOException {
     String xml = template(db);
     xml = setParameter(xml, "B_2", db + ".V2-level3");
@@ -189,7 +210,7 @@ public class CdcWonderIcd10DataProvider implements DataProvider {
     xml = setParameter(xml, "O_show_suppressed", "true");
     xml = setParameter(xml, "O_show_totals", "false");
     List<JsonNode> result =
-        query(t, db, xml, new Levels(new String[] {"year", "cause"}, "icd_code"));
+        query(t, db, version, xml, new Levels(new String[] {"year", "cause"}, "icd_code"));
     if (result.isEmpty()) {
       throw new IOException("CDC WONDER " + db + ": no rows for year " + year);
     }
@@ -206,7 +227,7 @@ public class CdcWonderIcd10DataProvider implements DataProvider {
     }
   }
 
-  private static List<Map<String, Object>> by113Cause(Transport t) throws IOException {
+  private static List<Map<String, Object>> by113Cause(Source t) throws IOException {
     List<Map<String, Object>> rows = new ArrayList<>();
     for (String db : new String[] {"D76", "D158"}) {
       String xml = template(db);
@@ -217,7 +238,8 @@ public class CdcWonderIcd10DataProvider implements DataProvider {
       if ("D76".equals(db)) {
         xml = setParameter(xml, "F_D76.V1", years(FIRST_YEAR, FIRST_SINGLE_RACE_YEAR - 1));
       }
-      List<JsonNode> result = query(t, db, xml,
+      String version = "D76".equals(db) ? CLOSED_DATABASE : vintage(singleRaceYears(t, db));
+      List<JsonNode> result = query(t, db, version, xml,
           new Levels(new String[] {"year", "cause"}, null));
       if (result.isEmpty()) {
         throw new IOException("CDC WONDER " + db + ": no 113 Cause List rows");
@@ -243,7 +265,7 @@ public class CdcWonderIcd10DataProvider implements DataProvider {
     return rows;
   }
 
-  private static List<Map<String, Object>> byPregnancyCategory(Transport t) throws IOException {
+  private static List<Map<String, Object>> byPregnancyCategory(Source t) throws IOException {
     List<Map<String, Object>> rows = new ArrayList<>();
     // {database, cause basis, filter parameter suffix}
     String[][] plans = {
@@ -255,6 +277,7 @@ public class CdcWonderIcd10DataProvider implements DataProvider {
     for (String[] plan : plans) {
       String db = plan[0];
       boolean bridged = "D76".equals(db) || "D77".equals(db);
+      String version = bridged ? CLOSED_DATABASE : vintage(singleRaceYears(t, db));
       for (Map.Entry<String, String> category : PREGNANCY_CATEGORIES.entrySet()) {
         String xml = template(db);
         xml = setParameter(xml, "B_2", "*None*");
@@ -262,7 +285,8 @@ public class CdcWonderIcd10DataProvider implements DataProvider {
         xml = setParameter(xml, "O_show_suppressed", "true");
         xml = setParameter(xml, "O_show_totals", "false");
         // A category with no deaths in any year legitimately returns an empty table.
-        for (JsonNode r : query(t, db, xml, new Levels(new String[] {"year"}, null))) {
+        for (JsonNode r : query(t, db, version, xml,
+            new Levels(new String[] {"year"}, null))) {
           int year = parseYear(r);
           if (bridged && year >= FIRST_SINGLE_RACE_YEAR) {
             continue;
@@ -317,14 +341,23 @@ public class CdcWonderIcd10DataProvider implements DataProvider {
       return causeList && level == 1 ? "hierarchy_level" : null;
     }
 
-    @Override protected String extraAttribute(int level, org.w3c.dom.Element labelCell) {
+    @Override protected String extraAttribute(int level, Element labelCell) {
       return labelCell.hasAttribute("h") ? labelCell.getAttribute("h") : null;
     }
   }
 
-  private static List<JsonNode> query(Transport t, String db, String requestXml, Levels levels)
-      throws IOException {
-    String response = t.post(db, requestXml);
+  private static List<JsonNode> query(Source source, String db, String version,
+      String requestXml, Levels levels) throws IOException {
+    String response = source.fetch(db, version, requestXml);
+    List<JsonNode> rows = new ArrayList<>();
+    for (JsonNode r : MAPPER.readTree(levels.transform(response, null))) {
+      rows.add(r);
+    }
+    return rows;
+  }
+
+  /** The response, if it is a complete data table; error pages never reach the cache. */
+  private static String requireComplete(String db, String response) throws IOException {
     if (!response.contains("<data-table")) {
       throw new IOException("CDC WONDER " + db + ": response has no data table: "
           + messages(response));
@@ -333,11 +366,42 @@ public class CdcWonderIcd10DataProvider implements DataProvider {
       throw new IOException("CDC WONDER " + db + ": result too long, suppressed rows were "
           + "omitted: " + messages(response));
     }
-    List<JsonNode> rows = new ArrayList<>();
-    for (JsonNode r : MAPPER.readTree(levels.transform(response, null))) {
-      rows.add(r);
+    return response;
+  }
+
+  /** Live requests read through the raw cache. */
+  static final class Source {
+    private final Transport transport;
+    private final RawCache cache;
+
+    Source(Transport transport, RawCache cache) {
+      this.transport = transport;
+      this.cache = cache;
     }
-    return rows;
+
+    /** @param version raw-cache version of the response, or null to always ask the database */
+    String fetch(String db, String version, String requestXml) throws IOException {
+      if (version == null) {
+        return requireComplete(db, transport.post(db, requestXml));
+      }
+      String key = db + "/" + version + "/" + sha256(requestXml);
+      // WONDER declares ISO-8859-1, which round-trips every byte.
+      try (InputStream in = cache.openStream(key, () -> new ByteArrayInputStream(
+          requireComplete(db, transport.post(db, requestXml))
+              .getBytes(StandardCharsets.ISO_8859_1)))) {
+        return new String(in.readAllBytes(), StandardCharsets.ISO_8859_1);
+      }
+    }
+  }
+
+  private static String sha256(String text) {
+    try {
+      byte[] digest = MessageDigest.getInstance("SHA-256")
+          .digest(text.getBytes(StandardCharsets.UTF_8));
+      return String.format(Locale.ROOT, "%064x", new BigInteger(1, digest));
+    } catch (NoSuchAlgorithmException e) {
+      throw new IllegalStateException(e);
+    }
   }
 
   private static String messages(String response) {
@@ -410,7 +474,7 @@ public class CdcWonderIcd10DataProvider implements DataProvider {
   // ---------------------------------------------------------------------
 
   static String template(String db) throws IOException {
-    String name = "/health/cdc-wonder/" + db.toLowerCase(java.util.Locale.ROOT) + ".xml";
+    String name = "/health/cdc-wonder/" + db.toLowerCase(Locale.ROOT) + ".xml";
     try (InputStream in = CdcWonderIcd10DataProvider.class.getResourceAsStream(name)) {
       if (in == null) {
         throw new IOException("CDC WONDER: missing request template " + name);

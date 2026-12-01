@@ -10,11 +10,16 @@
  */
 package org.apache.calcite.adapter.govdata.health;
 
+import org.apache.calcite.adapter.file.etl.RawCache;
+
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -33,6 +38,42 @@ class CdcWonderIcd10DataProviderTest {
   private static String page(String rows) {
     return "<?xml version=\"1.0\"?><page><response><data-table>" + rows
         + "</data-table></response></page>";
+  }
+
+  private static List<Map<String, Object>> fetch(String table,
+      CdcWonderIcd10DataProvider.Transport t) throws IOException {
+    return CdcWonderIcd10DataProvider.fetchTable(table, "x",
+        new CdcWonderIcd10DataProvider.Source(t, RawCache.passthrough()));
+  }
+
+  /** The ungrouped, unfiltered request that asks which years a database publishes. */
+  private static boolean isYearsQuestion(String xml) {
+    return "*None*".equals(value(xml, "B_2")) && !xml.contains("<value>O0");
+  }
+
+  /** An in-memory raw cache that commits an entry only when its supplier succeeds. */
+  private static final class MapCache implements RawCache {
+    final Map<String, byte[]> entries = new HashMap<>();
+
+    @Override public InputStream openStream(String url) {
+      throw new UnsupportedOperationException(url);
+    }
+
+    @Override public InputStream openStream(String key, ContentSupplier onMiss)
+        throws IOException {
+      byte[] bytes = entries.get(key);
+      if (bytes == null) {
+        try (InputStream in = onMiss.open()) {
+          bytes = in.readAllBytes();
+        }
+        entries.put(key, bytes);
+      }
+      return new ByteArrayInputStream(bytes);
+    }
+
+    @Override public boolean isEnabled() {
+      return true;
+    }
   }
 
   private static String value(String xml, String name) {
@@ -61,8 +102,8 @@ class CdcWonderIcd10DataProviderTest {
               "Suppressed", "Suppressed")
           + row("<c l=\"Stroke\" cd=\"I64\"/>", "1,234", "12.3"));
     };
-    List<Map<String, Object>> rows = CdcWonderIcd10DataProvider.fetchTable(
-        CdcWonderIcd10DataProvider.BY_CODE, "x", t);
+    List<Map<String, Object>> rows = fetch(
+        CdcWonderIcd10DataProvider.BY_CODE, t);
 
     assertEquals(21, asked.size());
     assertEquals("D76:1999", asked.get(0));
@@ -87,8 +128,8 @@ class CdcWonderIcd10DataProviderTest {
   @Test void byCodeRejectsAnIgnoredYearFilter() {
     CdcWonderIcd10DataProvider.Transport t = (db, xml) ->
         page(row("<c l=\"2020\"/><c l=\"Stroke\" cd=\"I64\"/>", "12", "Unreliable"));
-    assertThrows(IOException.class, () -> CdcWonderIcd10DataProvider.fetchTable(
-        CdcWonderIcd10DataProvider.BY_CODE, "x", t));
+    assertThrows(IOException.class, () -> fetch(
+        CdcWonderIcd10DataProvider.BY_CODE, t));
   }
 
   @Test void truncatedResultAndMissingTableAreRejected() {
@@ -97,20 +138,23 @@ class CdcWonderIcd10DataProviderTest {
     CdcWonderIcd10DataProvider.Transport error = (db, xml) ->
         "<page><message>too many rows</message></page>";
     for (CdcWonderIcd10DataProvider.Transport t : List.of(truncated, error)) {
-      assertThrows(IOException.class, () -> CdcWonderIcd10DataProvider.fetchTable(
-          CdcWonderIcd10DataProvider.BY_113_CAUSE, "x", t));
+      assertThrows(IOException.class, () -> fetch(
+          CdcWonderIcd10DataProvider.BY_113_CAUSE, t));
     }
   }
 
   @Test void causeListSplitsTitleCodesLevelAndRankFlag() throws IOException {
     CdcWonderIcd10DataProvider.Transport t = (db, xml) -> {
+      if (isYearsQuestion(xml)) {
+        return page(row("<c l=\"2018\"/>", "5,000", "1.0"));
+      }
       assertEquals(db + ".V4", value(xml, "O_ucd"));
       return page(row("<c l=\"2014\"/><c l=\"#Tuberculosis (A16-A19)\" h=\"1\"/>", "493", "0.2")
           + row("<c l=\"Other (and unspecified) tuberculosis (A17-A19)\" h=\"2\"/>",
               "154", "0.0"));
     };
-    List<Map<String, Object>> rows = CdcWonderIcd10DataProvider.fetchTable(
-        CdcWonderIcd10DataProvider.BY_113_CAUSE, "x", t);
+    List<Map<String, Object>> rows = fetch(
+        CdcWonderIcd10DataProvider.BY_113_CAUSE, t);
     assertEquals(4, rows.size());
     assertEquals("Tuberculosis", rows.get(0).get("cause_113"));
     assertEquals("A16-A19", rows.get(0).get("icd_codes"));
@@ -124,14 +168,17 @@ class CdcWonderIcd10DataProviderTest {
   @Test void pregnancyCategoriesTakeEachYearFromOneDatabase() throws IOException {
     CdcWonderIcd10DataProvider.Transport t = (db, xml) -> {
       boolean multiple = "D77".equals(db) || "D157".equals(db);
+      if (isYearsQuestion(xml)) {
+        return page(row("<c l=\"2018\"/>", "5,000", "1.0"));
+      }
       String filter = multiple ? "V_" + db + ".V13" : "F_" + db + ".V2";
       assertNotNull(value(xml, filter));
       assertEquals("*None*", value(xml, "B_2"));
       return page(row("<c l=\"2017\"/>", "11", "Unreliable")
           + row("<c l=\"2018\"/>", "25", "0.0"));
     };
-    List<Map<String, Object>> rows = CdcWonderIcd10DataProvider.fetchTable(
-        CdcWonderIcd10DataProvider.BY_PREGNANCY_CATEGORY, "x", t);
+    List<Map<String, Object>> rows = fetch(
+        CdcWonderIcd10DataProvider.BY_PREGNANCY_CATEGORY, t);
     // Bridged databases contribute only 2017; single-race ones answer with both years here.
     assertEquals(2 * 9 * 3, rows.size());
     assertTrue(rows.stream().noneMatch(r -> (Integer) r.get("year") == 2018
@@ -141,8 +188,49 @@ class CdcWonderIcd10DataProviderTest {
   @Test void pregnancyCategoriesRejectAllCauseTotals() {
     CdcWonderIcd10DataProvider.Transport t = (db, xml) ->
         page(row("<c l=\"2014\"/>", "2,600,000", "800.0"));
-    assertThrows(IOException.class, () -> CdcWonderIcd10DataProvider.fetchTable(
-        CdcWonderIcd10DataProvider.BY_PREGNANCY_CATEGORY, "x", t));
+    assertThrows(IOException.class, () -> fetch(
+        CdcWonderIcd10DataProvider.BY_PREGNANCY_CATEGORY, t));
+  }
+
+  @Test void cachedResponsesAreReusedUntilANewYearIsPublished() throws IOException {
+    int[] latest = {2018};
+    List<String> live = new ArrayList<>();
+    CdcWonderIcd10DataProvider.Transport t = (db, xml) -> {
+      live.add(db);
+      if (isYearsQuestion(xml)) {
+        StringBuilder years = new StringBuilder();
+        for (int y = 2018; y <= latest[0]; y++) {
+          years.append(row("<c l=\"" + y + "\"/>", "5,000", "1.0"));
+        }
+        return page(years.toString());
+      }
+      return page(row("<c l=\"2014\"/><c l=\"#Tuberculosis (A16-A19)\" h=\"1\"/>",
+          "493", "0.2"));
+    };
+    MapCache cache = new MapCache();
+    CdcWonderIcd10DataProvider.Source source =
+        new CdcWonderIcd10DataProvider.Source(t, cache);
+    String table = CdcWonderIcd10DataProvider.BY_113_CAUSE;
+
+    CdcWonderIcd10DataProvider.fetchTable(table, "x", source);
+    assertEquals(List.of("D76", "D158", "D158"), live);
+
+    live.clear();
+    CdcWonderIcd10DataProvider.fetchTable(table, "x", source);
+    assertEquals(List.of("D158"), live, "only the published-years question is live");
+
+    live.clear();
+    latest[0] = 2019;
+    CdcWonderIcd10DataProvider.fetchTable(table, "x", source);
+    assertEquals(List.of("D158", "D158"), live);
+  }
+
+  @Test void errorPagesAreNotCached() {
+    MapCache cache = new MapCache();
+    CdcWonderIcd10DataProvider.Source source = new CdcWonderIcd10DataProvider.Source(
+        (db, xml) -> "<page><message>too many rows</message></page>", cache);
+    assertThrows(IOException.class, () -> source.fetch("D76", "closed", "<x/>"));
+    assertTrue(cache.entries.isEmpty());
   }
 
   @Test void setParameterReplacesEveryOccurrence() throws IOException {
