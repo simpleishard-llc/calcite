@@ -18,7 +18,7 @@ The schema is served by `CrimeSchemaFactory` via `GovDataSchemaFactory` and is d
 | Table | Description | Primary source | Cadence |
 |---|---|---|---|
 | `cde_agencies` | Law enforcement agency roster: ORI, name, type, county, NIBRS status and start date, lat/lon | FBI CDE `/cde/agency/byStateAbbr/{state}` | Annual |
-| `cde_offenses` | Monthly state-level offense and clearance rates per 100k population across all UCR offense codes | FBI CDE `/LATEST/summarized/state/{state}/{offense}` | Monthly |
+| `cde_offenses` | Monthly state-level offense and clearance rates per 100k population for ten UCR offense categories (violent and property crime) | FBI CDE `/LATEST/summarized/state/{state}/{offense}` | Monthly |
 | `cde_police_employment` | Annual sworn officer and civilian employee counts by state with officers-per-1,000 ratio | FBI CDE `/LATEST/pe` | Annual |
 | `cde_hate_crimes` | Annual hate crime counts by state, bias motivation, and offense type | FBI CDE `/LATEST/hate-crime/state/{state}` | Annual |
 | `cde_use_of_force` | Use-of-force incidents reported to FBI by agency, year, and outcome type | FBI CDE use-of-force endpoint | Annual |
@@ -26,8 +26,8 @@ The schema is served by `CrimeSchemaFactory` via `GovDataSchemaFactory` and is d
 | `cde_arrests` | Annual arrest counts by state, offense, and age/sex/race demographics | FBI CDE arrests endpoint | Annual |
 | `cde_shr` | Supplemental Homicide Reports: homicide circumstances, weapon, victim/offender relationship | FBI CDE SHR endpoint | Annual |
 | `cde_leoka` | Law Enforcement Officers Killed and Assaulted: annual fatalities and assaults by circumstance | FBI CDE LEOKA endpoint | Annual |
-| `cde_trends` | Multi-year offense trend data by state and offense code | FBI CDE trends endpoint | Annual |
-| `cde_supplemental` | Supplemental crime data (arson, cargo theft, human trafficking, etc.) | FBI CDE supplemental endpoint | Annual |
+| `cde_trends` | National year-over-year percentage change for major offense categories (latest snapshot) | FBI CDE trends endpoint | Annual |
+| `cde_supplemental` | Stolen and recovered property values by property category, state and year | FBI CDE supplemental endpoint | Annual |
 | `bjs_nibrs_estimates` | BJS national NIBRS-based crime estimates; adjusts for non-reporting agencies | BJS statistics API | Annual |
 | `bjs_ncvs_personal` | National Crime Victimization Survey — personal crimes (assault, robbery, rape/sexual assault) by year, type, and demographic | BJS NCVS tables | Annual |
 | `bjs_ncvs_personal_pop` | NCVS personal crime population denominators (survey coverage estimates) | BJS NCVS tables | Annual |
