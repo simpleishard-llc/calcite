@@ -1,7 +1,6 @@
 -- dq-lookback: 2
 -- Crime Data Quality Check
 -- Sources: FBI Crime Data Explorer (CDE) + Bureau of Justice Statistics (BJS)
--- Tables: 16 partitioned tables (11 CDE + 5 BJS)
 -- Run: source .env.prod && envsubst < scripts/crime_dq.sql | duckdb
 
 INSTALL iceberg; LOAD iceberg;
@@ -562,6 +561,182 @@ SELECT 'crime', 'cde_arrests', 'T8_worker_coverage',
   MAX(CAST(year AS INT)), 2026,
   'MIN=' || MIN(year) || ' MAX=' || MAX(year) || ' | historical: MIN<=2025, daily: MAX>=2026'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_arrests', allow_moved_paths := true);
+
+-- ============================================================================
+-- cde_nibrs_offenses (FBI CDE NIBRS human trafficking; partitioned by type/year)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'crime', 'cde_nibrs_offenses', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_nibrs_offenses', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'crime', 'cde_nibrs_offenses', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 2000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 2000, '52 areas x 2 offense codes x 12 months x 2+ years'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_nibrs_offenses', allow_moved_paths := true);
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_nibrs_offenses', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'crime', 'cde_nibrs_offenses', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_nibrs_offenses', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'year')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'cde_nibrs_offenses', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_nibrs_offenses', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    -- type is a single-value partition column by design
+    AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'cde_nibrs_offenses', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'state_abbr / offense_code / year / month IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_nibrs_offenses', allow_moved_paths := true)
+WHERE state_abbr IS NULL OR offense_code IS NULL OR year IS NULL OR month IS NULL;
+
+INSERT INTO dq_results
+SELECT 'crime', 'cde_nibrs_offenses', 'T6_pk_dupes',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (state_abbr, offense_code, month) rows'
+FROM (
+  SELECT state_abbr, offense_code, month
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_nibrs_offenses', allow_moved_paths := true)
+  GROUP BY state_abbr, offense_code, month HAVING COUNT(*) > 1
+);
+
+INSERT INTO dq_results
+SELECT 'crime', 'cde_nibrs_offenses', 'T7_expected_values',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'negative measure, coverage > 100, or unknown offense_code'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_nibrs_offenses', allow_moved_paths := true)
+WHERE offenses < 0 OR clearances < 0 OR offense_rate < 0 OR clearance_rate < 0
+   OR population_coverage_pct < 0 OR population_coverage_pct > 100
+   OR offense_code NOT IN ('64A', '64B');
+
+INSERT INTO dq_results
+SELECT 'crime', 'cde_nibrs_offenses', 'T7_all_areas_both_offenses',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'years without all 52 areas (51 states + national) x 2 offense codes'
+FROM (
+  SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_nibrs_offenses', allow_moved_paths := true)
+  GROUP BY year HAVING COUNT(DISTINCT state_abbr || offense_code) <> 104
+);
+
+INSERT INTO dq_results
+SELECT 'crime', 'cde_nibrs_offenses', 'T8_worker_coverage',
+  CASE WHEN MIN(CAST(year AS INT)) <= 2025 AND MAX(CAST(year AS INT)) >= 2026 THEN 'pass' ELSE 'warn' END,
+  MAX(CAST(year AS INT)), 2026,
+  'MIN=' || MIN(year) || ' MAX=' || MAX(year) || ' | historical: MIN<=2025, daily: MAX>=2026'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_nibrs_offenses', allow_moved_paths := true);
+
+-- ============================================================================
+-- cde_nibrs_offense_breakdowns (FBI CDE NIBRS human trafficking; partitioned by type/year)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'crime', 'cde_nibrs_offense_breakdowns', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_nibrs_offense_breakdowns', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'crime', 'cde_nibrs_offense_breakdowns', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 10000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 10000, 'state-years with records x about 200 labels'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_nibrs_offense_breakdowns', allow_moved_paths := true);
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_nibrs_offense_breakdowns', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'crime', 'cde_nibrs_offense_breakdowns', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_nibrs_offense_breakdowns', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'year')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'cde_nibrs_offense_breakdowns', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_nibrs_offense_breakdowns', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    -- type is a single-value partition column by design
+    AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'cde_nibrs_offense_breakdowns', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'state_abbr / offense_code / year / section / category / label IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_nibrs_offense_breakdowns', allow_moved_paths := true)
+WHERE state_abbr IS NULL OR offense_code IS NULL OR year IS NULL OR section IS NULL OR category IS NULL OR label IS NULL;
+
+INSERT INTO dq_results
+SELECT 'crime', 'cde_nibrs_offense_breakdowns', 'T6_pk_dupes',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (state_abbr, offense_code, year, section, category, label) rows'
+FROM (
+  SELECT state_abbr, offense_code, year, section, category, label
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_nibrs_offense_breakdowns', allow_moved_paths := true)
+  GROUP BY state_abbr, offense_code, year, section, category, label HAVING COUNT(*) > 1
+);
+
+INSERT INTO dq_results
+SELECT 'crime', 'cde_nibrs_offense_breakdowns', 'T7_expected_values',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'negative count, unknown section, or unknown offense_code'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_nibrs_offense_breakdowns', allow_moved_paths := true)
+WHERE count < 0 OR section NOT IN ('victim', 'offender', 'offense')
+   OR offense_code NOT IN ('64A', '64B');
+
+-- national victim-by-sex records reconcile to the national monthly offense counts
+INSERT INTO dq_results
+SELECT 'crime', 'cde_nibrs_offense_breakdowns', 'T7_victims_match_offenses',
+  CASE WHEN COUNT(*) > 0 AND COUNT(*) FILTER (WHERE ABS(v.n - o.n) > 0.01 * o.n) = 0
+       THEN 'pass' ELSE 'warn' END,
+  COUNT(*) FILTER (WHERE ABS(v.n - o.n) > 0.01 * o.n), 0,
+  'national year + offense_code where victim sex total differs from offenses by over 1%'
+FROM (
+  SELECT CAST(year AS INT) AS y, offense_code, SUM(count) AS n
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_nibrs_offense_breakdowns', allow_moved_paths := true)
+  WHERE state_abbr = 'national' AND section = 'victim' AND category = 'sex'
+  GROUP BY 1, 2
+) v
+JOIN (
+  SELECT CAST(year AS INT) AS y, offense_code, SUM(offenses) AS n
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_nibrs_offenses', allow_moved_paths := true)
+  WHERE state_abbr = 'national'
+  GROUP BY 1, 2
+) o ON v.y = o.y AND v.offense_code = o.offense_code;
+
+INSERT INTO dq_results
+SELECT 'crime', 'cde_nibrs_offense_breakdowns', 'T8_worker_coverage',
+  CASE WHEN MIN(CAST(year AS INT)) <= 2025 AND MAX(CAST(year AS INT)) >= 2026 THEN 'pass' ELSE 'warn' END,
+  MAX(CAST(year AS INT)), 2026,
+  'MIN=' || MIN(year) || ' MAX=' || MAX(year) || ' | historical: MIN<=2025, daily: MAX>=2026'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_nibrs_offense_breakdowns', allow_moved_paths := true);
 
 -- ============================================================================
 -- cde_shr (Supplementary Homicide Reports; partitioned by type/year)
