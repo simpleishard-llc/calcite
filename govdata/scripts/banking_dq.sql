@@ -551,8 +551,10 @@ FROM (
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/financials', allow_moved_paths := true)
 );
 
--- T10: deposit composition columns are populated. Report dates from 1995 on, where these items
--- are near-universal. Retirement accounts are reported from 2006-06-30.
+-- T11: deposit composition columns are populated. Report dates from 1995 on, where these items
+-- are near-universal. Retirement accounts are reported from 2006-06-30. The institution-reported
+-- uninsured figure is null for most smaller banks in some years (2017 to mid-2019), so it is
+-- only required to be present on some rows.
 INSERT INTO dq_results
 SELECT 'banking', 'financials', 'deposit_composition_populated',
   CASE WHEN n_null > n * 0.01 OR n_ret_null > n_ret * 0.01 OR n_ni = 0 OR n_unins = 0
@@ -564,7 +566,6 @@ FROM (
                         OR interest_bearing_deposits_thousands IS NULL
                         OR insured_deposits_thousands IS NULL
                         OR uninsured_deposits_thousands IS NULL
-                        OR reported_uninsured_deposits_thousands IS NULL
                         OR brokered_deposits_thousands IS NULL
                         OR deposit_accounts_within_limit_thousands IS NULL
                         OR deposit_accounts_over_limit_thousands IS NULL) AS n_null,
@@ -580,7 +581,7 @@ FROM (
   WHERE repdte >= DATE '1995-01-01'
 );
 
--- T11: deposit composition identities, which catch a swapped or mismapped field. From 1995:
+-- T12: deposit composition identities, which catch a swapped or mismapped field. From 1995:
 -- noninterest-bearing + interest-bearing = domestic deposits, and the four account-size amounts
 -- = insured + uninsured. A few source rows differ, so each fails only above 1% of rows.
 INSERT INTO dq_results
