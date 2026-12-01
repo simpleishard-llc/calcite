@@ -53,13 +53,26 @@ class PlainTextFilingTest {
     org.apache.calcite.adapter.file.etl.ModelOperand.capture("sec", operand);
   }
 
-  @BeforeAll static void serveSubmissionsLocally() {
+  @BeforeAll static void serveSubmissionsLocally() throws ReflectiveOperationException {
+    // Seed the CIK-to-tickers lookup (company_tickers.json) as freshly loaded and empty.
+    setTickerCache(new java.util.HashMap<String, List<String>>(), System.currentTimeMillis());
     org.apache.calcite.adapter.file.etl.DocumentSource.registerLocalContentResolver(
         "https://data.sec.gov/submissions/",
         url -> "{\"name\":\"Example Shell Co\",\"filings\":{\"recent\":{}}}");
   }
 
-  @AfterAll static void clearSecOperand() {
+  private static void setTickerCache(Object cache, long loadedAt)
+      throws ReflectiveOperationException {
+    java.lang.reflect.Field map = SecDataFetcher.class.getDeclaredField("cikToTickersCache");
+    map.setAccessible(true);
+    map.set(null, cache);
+    java.lang.reflect.Field time = SecDataFetcher.class.getDeclaredField("cikToTickersCacheTime");
+    time.setAccessible(true);
+    time.setLong(null, loadedAt);
+  }
+
+  @AfterAll static void clearSecOperand() throws ReflectiveOperationException {
+    setTickerCache(null, 0L);
     org.apache.calcite.adapter.file.etl.DocumentSource.clearLocalContentResolvers();
     org.apache.calcite.adapter.file.etl.ModelOperand.capture("sec",
         new java.util.HashMap<String, Object>());
