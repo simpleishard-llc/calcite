@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.govdata.econ;
 
 import org.apache.calcite.adapter.file.etl.RequestContext;
+import org.apache.calcite.adapter.file.etl.UnusableResponseException;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -117,13 +118,13 @@ class CfoiStateIndustryRatesTransformerTest {
 
   @Test void rejectsAPageForADifferentReferenceYear() throws Exception {
     String page = fixture("state-industry-2024.htm");
-    IllegalStateException e = assertThrows(IllegalStateException.class,
+    IllegalStateException e = assertThrows(UnusableResponseException.class,
         () -> transformer.transform(page, context("2023")));
     assertTrue(e.getMessage().contains("2024 Overall Rate"), e.getMessage());
   }
 
   @Test void rejectsAPageThatIsNotADataTable() {
-    assertThrows(IllegalStateException.class,
+    assertThrows(UnusableResponseException.class,
         () -> transformer.transform("<html><body><p>BLS home</p></body></html>",
             context("2024")));
   }

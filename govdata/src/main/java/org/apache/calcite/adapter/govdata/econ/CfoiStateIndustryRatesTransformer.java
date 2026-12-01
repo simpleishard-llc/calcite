@@ -12,6 +12,7 @@ package org.apache.calcite.adapter.govdata.econ;
 
 import org.apache.calcite.adapter.file.etl.RequestContext;
 import org.apache.calcite.adapter.file.etl.ResponseTransformer;
+import org.apache.calcite.adapter.file.etl.UnusableResponseException;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -61,7 +62,7 @@ public class CfoiStateIndustryRatesTransformer implements ResponseTransformer {
     }
     Matcher overall = OVERALL_HEADER.matcher(table.headers.get(1));
     if (!overall.matches() || Integer.parseInt(overall.group(1)) != year) {
-      throw new IllegalStateException("CFOI " + source + ": first data column '"
+      throw new UnusableResponseException("CFOI " + source + ": first data column '"
           + table.headers.get(1) + "' is not the " + year + " overall rate");
     }
 
