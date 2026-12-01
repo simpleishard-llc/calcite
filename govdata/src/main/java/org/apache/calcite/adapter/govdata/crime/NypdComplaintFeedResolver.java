@@ -25,10 +25,10 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.net.HttpURLConnection;
 import java.net.URI;
-import java.net.URLEncoder;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Chooses the NYPD complaint dataset that holds a report year.
@@ -36,10 +36,11 @@ import java.util.Map;
  * <p>NYC Open Data splits complaints into a Historic dataset (complete report years) and a
  * Current Year-To-Date dataset. Exactly one of them is read for each year, so a year that moves
  * from the year-to-date dataset into the Historic one replaces its partition instead of being
- * stored twice. A year is read from the Historic dataset when that dataset holds any record
- * reported in it, and from the year-to-date dataset otherwise.
+ * stored twice. Years up to the newest report date in the Historic dataset are read from it, and
+ * later years from the year-to-date dataset. The newest report date comes from the dataset's
+ * published column statistics, which answer without scanning its ten million rows.
  *
- * <p>Dimension properties: {@code resourceBaseUrl}, {@code historicDataset},
+ * <p>Dimension properties: {@code metadataBaseUrl}, {@code historicDataset},
  * {@code currentDataset}.
  */
 public class NypdComplaintFeedResolver implements DimensionResolver {
@@ -53,6 +54,9 @@ public class NypdComplaintFeedResolver implements DimensionResolver {
 
   private final ObjectMapper mapper = new ObjectMapper();
 
+  /** Newest report year of the Historic dataset, by metadata URL. */
+  private final Map<String, Integer> lastHistoricYears = new ConcurrentHashMap<String, Integer>();
+
   @Override public List<String> resolve(String dimensionName, DimensionConfig config,
       Map<String, String> context, StorageProvider storageProvider) {
     String year = context.get("year");
@@ -62,29 +66,26 @@ public class NypdComplaintFeedResolver implements DimensionResolver {
     }
     String historic = property(config, "historicDataset");
     String current = property(config, "currentDataset");
-    String url = historicProbeUrl(property(config, "resourceBaseUrl"), historic,
-        Integer.parseInt(year));
-    return Collections.singletonList(feedFor(fetch(url), historic, current));
+    String url = property(config, "metadataBaseUrl") + "/" + historic + ".json";
+    int lastHistoricYear =
+        lastHistoricYears.computeIfAbsent(url, u -> lastReportYear(fetch(u)));
+    return Collections.singletonList(
+        Integer.parseInt(year) <= lastHistoricYear ? historic : current);
   }
 
-  static String historicProbeUrl(String resourceBaseUrl, String historicDataset, int year) {
-    String where = "rpt_dt between '" + year + "-01-01T00:00:00' and '"
-        + year + "-12-31T23:59:59'";
-    try {
-      return resourceBaseUrl + "/" + historicDataset + ".json?$select=cmplnt_num&$limit=1&$where="
-          + URLEncoder.encode(where, "UTF-8").replace("+", "%20");
-    } catch (IOException e) {
-      throw new UncheckedIOException(e);
+  /** Returns the year of the newest {@code rpt_dt} in a dataset's metadata document. */
+  static int lastReportYear(JsonNode metadata) {
+    for (JsonNode column : metadata.path("columns")) {
+      if ("rpt_dt".equals(column.path("fieldName").asText())) {
+        String largest = column.path("cachedContents").path("largest").asText();
+        if (!largest.matches("\\d{4}-.*")) {
+          break;
+        }
+        return Integer.parseInt(largest.substring(0, 4));
+      }
     }
-  }
-
-  /** Returns the dataset to read, given the one-row probe of the Historic dataset. */
-  static String feedFor(JsonNode historicProbe, String historicDataset, String currentDataset) {
-    if (!historicProbe.isArray()) {
-      throw new IllegalStateException("Expected a JSON array from " + historicDataset
-          + ", got: " + historicProbe);
-    }
-    return historicProbe.size() > 0 ? historicDataset : currentDataset;
+    throw new IllegalStateException("Dataset metadata carries no newest rpt_dt: id="
+        + metadata.path("id").asText() + " name=" + metadata.path("name").asText());
   }
 
   private static String property(DimensionConfig config, String name) {
@@ -96,7 +97,7 @@ public class NypdComplaintFeedResolver implements DimensionResolver {
     return value;
   }
 
-  /** GETs the probe, retrying throttling and server errors before failing. */
+  /** GETs a metadata document, retrying throttling and server errors before failing. */
   private JsonNode fetch(String url) {
     try {
       for (int attempt = 1;; attempt++) {
@@ -122,7 +123,7 @@ public class NypdComplaintFeedResolver implements DimensionResolver {
         pause(RETRY_BACKOFF_MS * attempt);
       }
     } catch (IOException e) {
-      throw new UncheckedIOException("NYPD complaint dataset probe failed: " + url, e);
+      throw new UncheckedIOException("NYPD complaint dataset metadata read failed: " + url, e);
     }
   }
 
@@ -135,7 +136,7 @@ public class NypdComplaintFeedResolver implements DimensionResolver {
       Thread.sleep(millis);
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
-      throw new IllegalStateException("Interrupted while retrying the NYPD dataset probe", e);
+      throw new IllegalStateException("Interrupted while retrying the NYPD dataset metadata read", e);
     }
   }
 }
