@@ -4018,9 +4018,7 @@ partitionedTables:
         overwritePartitions: true
 
   - name: faa_opsnet_airport_operations
-    # Freshness gate: the report has no Last-Modified, so the response is hashed.
-    freshness:
-      type: hash
+    # No freshness gate: only finalized months are fetched, so a loaded month is skipped by the tracker.
     pattern: "type=faa_opsnet_airport_operations/year=*/month=*/*.parquet"
     partitions: *month_partitions
     comment: >
@@ -4175,9 +4173,7 @@ partitionedTables:
         overwritePartitions: true
 
   - name: faa_opsnet_delays
-    # Freshness gate: the report has no Last-Modified, so the response is hashed.
-    freshness:
-      type: hash
+    # No freshness gate: only finalized months are fetched, so a loaded month is skipped by the tracker.
     pattern: "type=faa_opsnet_delays/year=*/month=*/*.parquet"
     partitions: *month_partitions
     comment: >
