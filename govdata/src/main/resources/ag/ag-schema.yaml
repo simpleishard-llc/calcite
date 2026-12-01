@@ -818,7 +818,7 @@ partitionedTables:
     partitions: *nass_partitions
     comment: >
       USDA NASS Fats and Oils monthly report (Oilseed Crushings, Production, Consumption and
-      Stocks), national, from May 2015: soybeans crushed, canola crushed, cottonseed crushed;
+      Stocks), national, from May 2015 (corn oil production, in tons, from January 2015): soybeans crushed, canola crushed, cottonseed crushed;
       crude and once-refined soybean, canola, corn, cottonseed and other vegetable oil
       production, stocks and removal for processing; soybean and other oilseed cake and meal
       production and stocks; soybean millfeed; and tallow, lard, grease, poultry fat and
@@ -830,9 +830,10 @@ partitionedTables:
       and oil series also carry REGION : MULTI-STATE rows that subdivide the NATIONAL figure.
       Many stock and production series are reported only by operation type (domain_desc 'TYPE
       OF OPERATION'), and 'OIL, SOYBEAN, CRUDE - STOCKS, MEASURED IN LB' has separate CRUSHER
-      and REFINER rows, so group by domaincat_desc before comparing months. Series names that
-      differ only by ONSITE & OFFSITE or OFFSITE overlap and must not be added together. Months
-      are revised after first release; the table holds the latest vintage (load_time).
+      and REFINER rows, so group by domaincat_desc before comparing months. Total crude
+      soybean oil stocks are 'OIL, SOYBEAN, ONSITE & OFFSITE, CRUDE - STOCKS, MEASURED IN LB',
+      which already includes the CRUSHER and REFINER rows and the 'OIL, SOYBEAN, OFFSITE,
+      CRUDE' warehouse row, so do not add them to it. Months are revised after first release; the table holds the latest vintage (load_time).
 
     dimensions:
       type:
