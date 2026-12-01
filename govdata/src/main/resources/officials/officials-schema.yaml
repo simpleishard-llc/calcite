@@ -38,8 +38,14 @@
 #     Congress.gov member endpoint instead)
 #   - GPO Plum Book — official but published as a quadrennial PDF; govinfo.gov's
 #     structured collection endpoint is currently erroring server-side. Revisit.
-#   - State-level elected/appointed officials — no federal aggregator exists; each
-#     state runs its own SOS/legislature system. Separate future effort.
+#   - State-level elected/appointed officials other than governors' election returns and the
+#     current state legislator roster — no federal aggregator exists; each state runs its own
+#     SOS/legislature system.
+#
+#   - Open States (open.pluralpolicy.com, CC0) — current legislators of the 50 state
+#     legislatures; state_legislators table. A civic-data aggregator of official state
+#     legislature websites. NCSL publishes seat counts by party under copyright and without
+#     gender, so it is not used.
 #
 # Auth: API_DATA_GOV (free key from api.data.gov/signup) — already used by crime, edu
 # ============================================================================
@@ -50,7 +56,7 @@ dataLagYears: 0
 materializeDirectory: "${GOVDATA_PARQUET_DIR}"
 
 comment: >
-  Federally elected and federally appointed officeholders. `members` covers every
+  Federally elected and federally appointed officeholders, and sitting state legislators. `members` covers every
   person who has served in the House or Senate (Congress.gov API, the modernized
   successor to the Biographical Directory of the U.S. Congress). `nominations` covers
   PAS nominations — the live pipeline of Senate-confirmed appointed officials, from
@@ -68,7 +74,8 @@ comment: >
   candidate-level election returns, with the views
   `house_race_results`, `senate_race_results` and `election_seats_won` giving winner, two-party
   margin and seats won per cycle. `governor_election_results` (2006-2024, Cha and Kuriwaki,
-  Harvard Dataverse) holds governor returns by state, year and candidate.
+  Harvard Dataverse) holds governor returns by state, year and candidate. `state_legislators`
+  (Open States) is the current roster of the 50 state legislatures with party and gender.
 
 # ============================================================================
 # COLUMN TEMPLATES
@@ -2103,6 +2110,117 @@ partitionedTables:
         snapshotRetentionDays: 7
 
   # ---------------------------------------------------------------------------
+  # STATE_LEGISLATORS — sitting state legislators, Open States current rosters
+  # ---------------------------------------------------------------------------
+  - name: state_legislators
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=state_legislators/*.parquet"
+    partitions: *type_partition
+    comment: >
+      Sitting state legislators of all 50 states: state legislature composition by party and
+      gender, such as the number of women state legislators, Democratic and Republican seats by
+      state and chamber (state senate, state house or assembly), and the share of women in each
+      statehouse. One row per legislator currently in office, from the Open States "current
+      legislators" files (data.openstates.org, public domain CC0), a civic-data project that
+      collects from official state legislature websites; it is not a government system of record.
+      About 7,320 rows against 7,386 authorised seats (vacant seats have no row). Count seats with
+      COUNT(*) grouped by state_postal, chamber, party_major or gender; women are gender =
+      'Female'. Current roster only: it is replaced when the source changes, so it carries no
+      past sessions, no year column and cannot answer how composition changed over time (for
+      example against 1990). Newly elected members appear once their term starts and Open States
+      records it. District of Columbia and territories are not included. Joins: state_fips to
+      geo.state_ref.state_fips. Members of Congress are in members and current_members. Source:
+      https://open.pluralpolicy.com/data/.
+
+    dimensions:
+      type:
+        - state_legislators
+
+    columns:
+      - name: person_id
+        type: string
+        nullable: false
+        comment: "Open States person id (ocd-person/...); PK"
+      - name: state_fips
+        type: string
+        nullable: false
+        comment: "2-digit state FIPS code (FK to geo.state_ref.state_fips)"
+      - name: state_postal
+        type: string
+        nullable: false
+        comment: "2-letter postal abbreviation"
+      - name: state_name
+        type: string
+        nullable: false
+        comment: "State name (join key to geo.state_ref.state_name)"
+      - name: chamber
+        type: string
+        nullable: false
+        comment: "upper (senate), lower (house or assembly) or legislature (Nebraska's single nonpartisan chamber)"
+      - name: district
+        type: string
+        nullable: false
+        comment: "District label as published: a number in most states, a name in some (e.g. Massachusetts, Vermont, New Hampshire); several members can share a multi-member district"
+      - name: full_name
+        type: string
+        nullable: false
+        comment: "Legislator name as published"
+      - name: given_name
+        type: string
+        nullable: true
+        comment: "Given name; null where not recorded"
+      - name: family_name
+        type: string
+        nullable: true
+        comment: "Family name; null where not recorded"
+      - name: party_published
+        type: string
+        nullable: false
+        comment: "Party as published, including fusion labels (Democratic/Working Families, Republican/Conservative), Democratic-Farmer-Labor, Nonpartisan and Independent"
+      - name: party_major
+        type: string
+        nullable: false
+        comment: "D, R or OTHER: a fusion label counts as its first-listed party, Democratic-Farmer-Labor is D; Nonpartisan (all of Nebraska) and independents are OTHER"
+      - name: gender
+        type: string
+        nullable: true
+        comment: "Female, Male or X as recorded by Open States; null where not recorded (some Vermont members)"
+      - name: birth_date
+        type: string
+        nullable: true
+        comment: "Birth date as published (YYYY-MM-DD); null for about half of members"
+
+    source:
+      type: http
+      # Placeholder URL: StateLegislatorsProvider downloads the 50 per-state CSVs itself.
+      url: "https://data.openstates.org/people/current/"
+      method: GET
+      response:
+        format: json  # ignored: StateLegislatorsProvider returns rows directly
+      rawCache:
+        enabled: false
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.officials.StateLegislatorsProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=state_legislators/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/officials"
+        tableName: state_legislators
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  # ---------------------------------------------------------------------------
   # FEDERAL_WORKFORCE_BY_AGENCY — OPM Federal Workforce Data, monthly Status snapshot
   # ---------------------------------------------------------------------------
   - name: federal_workforce_by_agency
@@ -2330,6 +2448,13 @@ constraints:
         targetTable: state_ref
         targetColumns: [state_fips]
     # No FK to members, as for house_election_results.
+  state_legislators:
+    primaryKey: [person_id]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
   governor_election_results:
     primaryKey: [year, state_fips, special, line_no]
     foreignKeys:

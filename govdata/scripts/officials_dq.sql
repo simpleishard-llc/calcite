@@ -3,7 +3,8 @@
 -- Schema: officials
 -- Tables: members, nominations, federal_judges, committees, committee_membership,
 -- electoral_college_votes, presidential_election_results, house_election_results,
--- senate_election_results, presidential_state_returns, federal_workforce_by_agency
+-- senate_election_results, presidential_state_returns, federal_workforce_by_agency,
+-- state_legislators
 -- All tables are Iceberg; reads via iceberg_scan.
 -- No `year` dimension anywhere in this schema — members/nominations partition by
 -- `congress` (bounded by GOVDATA_START_CONGRESS/GOVDATA_END_CONGRESS, default 117-119,
@@ -1375,6 +1376,108 @@ SELECT 'officials', 'senate_election_results', 'T7_georgia_2020_first_rounds_not
 FROM (SELECT COUNT(*) AS n FROM senate_race_results WHERE year = 2020 AND state_postal = 'GA' AND is_decisive);
 
 
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: state_legislators (Open States current rosters, 50 states)
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'officials', 'state_legislators', 'T0_iceberg_snapshots',
+  CASE WHEN n = 0 THEN 'warn' ELSE 'pass' END,
+  n, 1, 'Iceberg snapshot count (0 = catalog initialized but ETL never wrote data)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/state_legislators'));
+
+INSERT INTO dq_results
+SELECT 'officials', 'state_legislators', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/state_legislators', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'officials', 'state_legislators', 'T2_row_count',
+  CASE WHEN n BETWEEN 7000 AND 7386 THEN 'pass' ELSE 'fail' END,
+  n, 7000, '7,386 authorised seats less vacancies'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/state_legislators', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/state_legislators', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'officials', 'state_legislators', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Offending columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/state_legislators', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+      AND column_name NOT IN ('type')
+  )
+);
+
+INSERT INTO dq_results
+SELECT 'officials', 'state_legislators', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No constant columns' ELSE 'Offending columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/state_legislators', allow_moved_paths := true))
+    WHERE approx_unique = 1
+      AND column_name NOT IN ('type')
+  )
+);
+
+INSERT INTO dq_results
+SELECT 'officials', 'state_legislators', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'No null person_id'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/state_legislators', allow_moved_paths := true) WHERE person_id IS NULL);
+
+INSERT INTO dq_results
+SELECT 'officials', 'state_legislators', 'T6_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'No duplicate person_id'
+FROM (SELECT COUNT(*) AS n FROM (SELECT person_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/state_legislators', allow_moved_paths := true) GROUP BY person_id HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'officials', 'state_legislators', 'T7_states',
+  CASE WHEN n = 50 THEN 'pass' ELSE 'fail' END,
+  n, 50, 'All 50 states present'
+FROM (SELECT COUNT(DISTINCT state_fips) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/state_legislators', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'officials', 'state_legislators', 'T7_values',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'chamber, gender and party_major within their code lists'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/state_legislators', allow_moved_paths := true) WHERE chamber NOT IN ('upper','lower','legislature') OR gender NOT IN ('Female','Male','X') OR party_major NOT IN ('D','R','OTHER'));
+
+INSERT INTO dq_results
+SELECT 'officials', 'state_legislators', 'T7_gender_recorded',
+  CASE WHEN n <= 75 THEN 'pass' ELSE 'fail' END,
+  n, 75, 'At most 1 percent of members lack a recorded gender'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/state_legislators', allow_moved_paths := true) WHERE gender IS NULL);
+
+INSERT INTO dq_results
+SELECT 'officials', 'state_legislators', 'T7_women_share',
+  CASE WHEN n BETWEEN 0.25 AND 0.45 THEN 'pass' ELSE 'fail' END,
+  n, 0.25, 'Women share of seats (about one third)'
+FROM (SELECT AVG(CASE WHEN gender = 'Female' THEN 1.0 ELSE 0.0 END) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/state_legislators', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'officials', 'state_legislators', 'T7_nebraska_unicameral',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'chamber is legislature for Nebraska and only Nebraska'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/state_legislators', allow_moved_paths := true) WHERE (state_postal = 'NE') <> (chamber = 'legislature'));
+
+INSERT INTO dq_results
+SELECT 'officials', 'state_legislators', 'T7_chamber_seats',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'No state chamber above its authorised size (CA 80/40, NE 49, NH house 400)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT state_postal, chamber, COUNT(*) AS c FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/state_legislators', allow_moved_paths := true) GROUP BY state_postal, chamber) WHERE (state_postal='CA' AND chamber='lower' AND c>80) OR (state_postal='CA' AND chamber='upper' AND c>40) OR (state_postal='NE' AND c>49) OR (state_postal='NH' AND chamber='lower' AND c>400));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: federal_workforce_by_agency (OPM Federal Workforce Data, monthly Status snapshot)
