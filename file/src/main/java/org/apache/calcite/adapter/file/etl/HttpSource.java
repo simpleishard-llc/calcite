@@ -475,6 +475,8 @@ public class HttpSource implements DataSource {
       return ((StreamingResponseTransformer) responseTransformer).fetchAndTransform(ctx);
     }
 
+    requireRawCacheForFileResponse();
+
     // Check raw cache first (persistent storage-based)
     String rawCacheFilePath = null;
     if (isRawCacheEnabled()) {
@@ -3986,6 +3988,49 @@ public class HttpSource implements DataSource {
     FetchResumeStore store = resumeStore();
     if (store != null) {
       store.clear();
+    }
+  }
+
+  /**
+   * Refuses a configuration whose response is read from the raw cache file when there is none.
+   *
+   * <p>A zip entry ({@code extractPattern}), and a delimited or fixed-width body that is parsed
+   * row by row, are streamed to the raw cache and read back from it. {@code csv_stream}
+   * pagination reads its response without it; other pagination types hold each page in memory,
+   * so they cannot extract a zip entry at all.
+   */
+  private void requireRawCacheForFileResponse() {
+    HttpSourceConfig.ResponseConfig respConfig = config.getResponse();
+    HttpSourceConfig.PaginationType pagination = respConfig.getPagination().getType();
+    if (pagination == HttpSourceConfig.PaginationType.CSV_STREAM) {
+      return;
+    }
+    String extractPattern = config.getExtractPattern();
+    boolean extracts = extractPattern != null && !extractPattern.isEmpty();
+    if (pagination != HttpSourceConfig.PaginationType.NONE) {
+      if (extracts) {
+        throw new IllegalArgumentException("extractPattern '" + extractPattern
+            + "' needs pagination none with rawCache enabled, or csv_stream pagination; got "
+            + pagination + " pagination");
+      }
+      return;
+    }
+    if (isRawCacheEnabled()) {
+      return;
+    }
+    if (extracts) {
+      throw new IllegalArgumentException("extractPattern '" + extractPattern
+          + "' requires rawCache to be enabled: the extracted entry is read from the raw cache");
+    }
+    HttpSourceConfig.ResponseFormat format = respConfig.getFormat();
+    boolean delimited = format == HttpSourceConfig.ResponseFormat.CSV
+        || format == HttpSourceConfig.ResponseFormat.TSV;
+    boolean rowStreamed = delimited
+        ? responseTransformer == null || responseTransformer instanceof PerRecordResponseTransformer
+        : format == HttpSourceConfig.ResponseFormat.FIXED_WIDTH && responseTransformer == null;
+    if (rowStreamed) {
+      throw new IllegalArgumentException(format + " response requires rawCache to be enabled: "
+          + "its rows are streamed from the raw cache");
     }
   }
 
