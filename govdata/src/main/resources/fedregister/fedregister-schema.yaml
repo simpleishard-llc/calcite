@@ -340,12 +340,18 @@ partitionedTables:
       vs. routine rules. Also carries each document's printed page position
       (start_page, end_page, page_length; every document type, not only rules).
       Annual Federal Register page count: pages are numbered continuously through a
-      calendar year (one volume per year), so MAX(end_page) grouped by year is the
-      highest page number printed that year. That total includes blank pages, which
-      OFR's published "pages published" statistic excludes, so it runs about 1%
-      above OFR's figure. SUM(page_length) is NOT a page count: documents share
-      pages, so a shared page is counted once per document. SUM(page_length) is the
-      right measure only for the relative length of documents or groups of documents.
+      calendar year (one volume per year). The closest match to the published annual
+      page total (within about 0.1% for 2016 and 2024, e.g. 106,010 against 106,109 for
+      2024) counts each page covered by any document once: SELECT "year", SUM(CASE WHEN
+      end_page > prev_end THEN end_page - GREATEST(start_page - 1, prev_end) ELSE 0 END)
+      FROM (SELECT "year", start_page, end_page, COALESCE(MAX(end_page) OVER (PARTITION
+      BY "year" ORDER BY start_page, end_page ROWS BETWEEN UNBOUNDED PRECEDING AND 1
+      PRECEDING), 0) AS prev_end FROM fr_significance) t GROUP BY "year". MAX(end_page)
+      by year is a simpler upper figure (the highest page number printed), which
+      includes pages no document occupies and runs about 1% above the published total.
+      SUM(page_length) is NOT a page count: documents share pages, so a shared page is
+      counted once per document. Use it only to compare the length of documents or
+      groups of documents.
 
     dimensions:
       year: *fr_year_range
@@ -379,7 +385,8 @@ partitionedTables:
         nullable: true
         comment: >
           Last Federal Register page of the document. MAX(end_page) by year is the highest page
-          number printed that year (the annual page total including blank pages).
+          number printed that year, about 1% above the published annual page total (see the
+          table comment).
       - name: page_length
         type: integer
         nullable: true
