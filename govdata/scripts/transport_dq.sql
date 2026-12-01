@@ -1,7 +1,7 @@
 -- dq-lookback: 1
 -- U.S. Transportation Data Quality Checks
 -- Schema: transport
--- Tables: vehicle_recalls, safety_complaints, fatal_crashes, airline_ontime,
+-- Tables: vehicle_recalls, safety_complaints, fatal_crashes, fatal_crash_alcohol, airline_ontime,
 --         airports, bridge_hazard_exposure, transit_ridership, t100_segments, vehicle_registrations
 -- All tables are Iceberg; reads via iceberg_scan (single-nested path).
 -- T4/T5 exclude partition columns ('type' for all; also 'year'/'month' where present).
@@ -144,6 +144,69 @@ SELECT 'transport', 'fatal_crashes', 'T7_minute_range',
 FROM (SELECT COUNT(*) FILTER (WHERE minute < 0 OR minute > 59) AS bad,
              COUNT(minute) AS populated
       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crashes', allow_moved_paths := true));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: fatal_crash_alcohol (FARS MI-BAC driver file; partition cols: type, year)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'transport', 'fatal_crash_alcohol', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crash_alcohol', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'transport', 'fatal_crash_alcohol', 'T2_row_count',
+  CASE WHEN n >= 25000 THEN 'pass' ELSE 'fail' END, n, 25000, 'Smallest year, expected >=25000 crashes with a driver'
+FROM (SELECT MIN(c) AS n FROM (SELECT year, COUNT(*) AS c FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crash_alcohol', allow_moved_paths := true) GROUP BY year));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crash_alcohol', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'transport', 'fatal_crash_alcohol', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crash_alcohol', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+
+INSERT INTO dq_results
+SELECT 'transport', 'fatal_crash_alcohol', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crash_alcohol', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')));
+
+INSERT INTO dq_results
+SELECT 'transport', 'fatal_crash_alcohol', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL st_case or state_fips rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crash_alcohol', allow_moved_paths := true) WHERE st_case IS NULL OR state_fips IS NULL);
+
+INSERT INTO dq_results
+SELECT 'transport', 'fatal_crash_alcohol', 'T7_bac_range',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows with an imputed BAC missing or outside 0-94'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crash_alcohol', allow_moved_paths := true)
+      WHERE bac_imputation_1 IS NULL OR bac_imputation_1 NOT BETWEEN 0 AND 94 OR bac_imputation_2 IS NULL OR bac_imputation_2 NOT BETWEEN 0 AND 94 OR bac_imputation_3 IS NULL OR bac_imputation_3 NOT BETWEEN 0 AND 94 OR bac_imputation_4 IS NULL OR bac_imputation_4 NOT BETWEEN 0 AND 94 OR bac_imputation_5 IS NULL OR bac_imputation_5 NOT BETWEEN 0 AND 94 OR bac_imputation_6 IS NULL OR bac_imputation_6 NOT BETWEEN 0 AND 94 OR bac_imputation_7 IS NULL OR bac_imputation_7 NOT BETWEEN 0 AND 94 OR bac_imputation_8 IS NULL OR bac_imputation_8 NOT BETWEEN 0 AND 94 OR bac_imputation_9 IS NULL OR bac_imputation_9 NOT BETWEEN 0 AND 94 OR bac_imputation_10 IS NULL OR bac_imputation_10 NOT BETWEEN 0 AND 94);
+
+INSERT INTO dq_results
+SELECT 'transport', 'fatal_crash_alcohol', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (year, st_case) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, st_case FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crash_alcohol', allow_moved_paths := true) GROUP BY year, st_case HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'transport', 'fatal_crash_alcohol', 'T9_orphan_crashes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows with no fatal_crashes row of the same year, st_case and state_fips'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crash_alcohol', allow_moved_paths := true) a
+      ANTI JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crashes', allow_moved_paths := true) f
+        ON f.year = a.year AND f.st_case = a.st_case AND f.state_fips = a.state_fips);
+
+INSERT INTO dq_results
+SELECT 'transport', 'fatal_crash_alcohol', 'T10_impaired_share',
+  CASE WHEN bad = 0 AND years > 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Years whose national alcohol-impaired fatality share is outside 0.27-0.35; years checked=' || years
+FROM (SELECT COUNT(*) AS years, COUNT(*) FILTER (WHERE share IS NULL OR share NOT BETWEEN 0.27 AND 0.35) AS bad
+      FROM (SELECT f.year, SUM(f.fatalities * a.prob_alcohol_impaired) / SUM(f.fatalities) AS share
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crashes', allow_moved_paths := true) f LEFT JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crash_alcohol', allow_moved_paths := true) a ON a.year = f.year AND a.st_case = f.st_case
+        WHERE f.year IN (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crash_alcohol', allow_moved_paths := true))
+        GROUP BY f.year));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: airline_ontime (BTS on-time; partition cols: type, year, month)

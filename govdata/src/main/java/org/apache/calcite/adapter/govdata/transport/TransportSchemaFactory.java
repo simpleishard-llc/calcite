@@ -29,7 +29,8 @@ import java.util.Set;
  * <p>Consolidates transportation data across eight keyless federal sources:
  * <ul>
  *   <li><b>NHTSA</b> — {@code vehicle_recalls} (Socrata), {@code safety_complaints}
- *       (FLAT_CMPL.zip), {@code fatal_crashes} (FARS per-year zips)</li>
+ *       (FLAT_CMPL.zip), {@code fatal_crashes} (FARS per-year zips),
+ *       {@code fatal_crash_alcohol} (FARS multiple-imputation driver BAC, same zips)</li>
  *   <li><b>BTS</b> — {@code airline_ontime} (PREZIP monthly zip),
  *       {@code t100_segments} (TranStats postback DataProvider)</li>
  *   <li><b>FAA</b> — {@code airports} (NTAD ArcGIS, paginated), and the aircraft registry as
@@ -59,6 +60,7 @@ public class TransportSchemaFactory implements GovDataSubSchemaFactory {
     m.put("vehicle_recalls", "nhtsa");
     m.put("safety_complaints", "nhtsa");
     m.put("fatal_crashes", "nhtsa");
+    m.put("fatal_crash_alcohol", "nhtsa");
     m.put("airline_ontime", "bts");
     m.put("t100_segments", "bts");
     m.put("airports", "faa");

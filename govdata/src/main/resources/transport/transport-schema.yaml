@@ -4,7 +4,7 @@
 # Data Sources (all verified live 2026-07-13):
 #   - NHTSA vehicle recalls — DOT Socrata dataset 6axg-epim (JSON, snapshot) — no key
 #   - NHTSA consumer complaints — static.nhtsa.gov FLAT_CMPL.zip (TAB flat file) — no key
-#   - NHTSA FARS fatal crashes — per-year National CSV zip (accident.csv) — no key
+#   - NHTSA FARS fatal crashes — per-year National CSV zip (accident.csv, MIDRVACC.csv) — no key
 #   - BTS airline On-Time Performance — TranStats PREZIP monthly zip — no key
 #   - FAA airports — NTAD ArcGIS FeatureServer (paginated JSON snapshot) — no key
 #   - FTA transit ridership — DOT Socrata dataset 8bui-9xvu (JSON, monthly long) — no key
@@ -602,7 +602,8 @@ partitionedTables:
       lat/lon, and decoded conditions (weather, light, manner of collision,
       roadway function). Delta by year: past years immutable, newest complete
       year (effective_year = year - 2) re-fetched. Joins to geo.counties via
-      county_fips; see fatal_crashes_by_state_year for the state x year rollup.
+      county_fips; see fatal_crashes_by_state_year for the state x year rollup and
+      fatal_crash_alcohol for driver blood alcohol (drunk driving).
       Source: static.nhtsa.gov/nhtsa/downloads/FARS/{year}/National/FARS{year}NationalCSV.zip.
 
     dimensions:
@@ -740,6 +741,173 @@ partitionedTables:
       iceberg:
         warehousePath: "${GOVDATA_PARQUET_DIR}/transport"
         tableName: fatal_crashes
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # NHTSA FARS MULTIPLE-IMPUTATION DRIVER BAC — per-year National zip / MIDRVACC.csv (delta)
+  # ---------------------------------------------------------------------------
+  - name: fatal_crash_alcohol
+    # NHTSA reissues a crash year as a Final File with the MI-BAC files recomputed, so the same
+    # reissue window as fatal_crashes applies.
+    lookbackPeriods: 4
+    freshness:
+      type: last_modified
+    pattern: "type=fatal_crash_alcohol/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Drunk-driving / alcohol involvement per fatal crash: NHTSA FARS multiple-imputation
+      blood alcohol concentration (MI-BAC) of drivers, one row per fatal crash that involved a
+      driver or motorcycle rider (MIDRVACC.csv, grain ST_CASE). NHTSA imputes BAC where it was
+      not tested or not reported and publishes ten imputed values of the highest driver BAC in
+      each crash; the official alcohol-impaired-driving fatality count is the fatalities in
+      crashes with a driver at .08 g/dL or higher, averaged over the ten, which is
+      SUM(fatal_crashes.fatalities * prob_alcohol_impaired) joined on year and st_case. These are
+      statistical estimates, so counts are fractional until rounded. Crashes with no driver have
+      no row. See alcohol_impaired_fatalities_by_state_year for the rollup.
+      Source: static.nhtsa.gov/nhtsa/downloads/FARS/{year}/National/FARS{year}NationalCSV.zip.
+
+    dimensions:
+      type:
+        - fatal_crash_alcohol
+      year: *fars_year_range
+
+    columns:
+      - name: st_case
+        type: integer
+        nullable: false
+        expression: 'TRY_CAST(src."ST_CASE" AS INTEGER)'
+        comment: FARS crash case number (unique within data year) — PK; joins fatal_crashes
+      - <<: *state_fips_column
+        expression: 'lpad(CAST(TRY_CAST(src."ST_CASE" AS INTEGER) // 10000 AS VARCHAR), 2, ''0'')'
+        comment: 2-digit state FIPS code, the leading digits of ST_CASE (FK to geo.state_ref)
+      - name: bac_imputation_1
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."A1" AS INTEGER)'
+        comment: >
+          Highest driver BAC in the crash, imputation 1 of 10, in hundredths of g/dL
+          (8 = .08; 94 = .94 or higher). Known test results are repeated across all ten.
+      - name: bac_imputation_2
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."A2" AS INTEGER)'
+        comment: >
+          Highest driver BAC in the crash, imputation 2 of 10, in hundredths of g/dL
+          (8 = .08; 94 = .94 or higher). Known test results are repeated across all ten.
+      - name: bac_imputation_3
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."A3" AS INTEGER)'
+        comment: >
+          Highest driver BAC in the crash, imputation 3 of 10, in hundredths of g/dL
+          (8 = .08; 94 = .94 or higher). Known test results are repeated across all ten.
+      - name: bac_imputation_4
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."A4" AS INTEGER)'
+        comment: >
+          Highest driver BAC in the crash, imputation 4 of 10, in hundredths of g/dL
+          (8 = .08; 94 = .94 or higher). Known test results are repeated across all ten.
+      - name: bac_imputation_5
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."A5" AS INTEGER)'
+        comment: >
+          Highest driver BAC in the crash, imputation 5 of 10, in hundredths of g/dL
+          (8 = .08; 94 = .94 or higher). Known test results are repeated across all ten.
+      - name: bac_imputation_6
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."A6" AS INTEGER)'
+        comment: >
+          Highest driver BAC in the crash, imputation 6 of 10, in hundredths of g/dL
+          (8 = .08; 94 = .94 or higher). Known test results are repeated across all ten.
+      - name: bac_imputation_7
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."A7" AS INTEGER)'
+        comment: >
+          Highest driver BAC in the crash, imputation 7 of 10, in hundredths of g/dL
+          (8 = .08; 94 = .94 or higher). Known test results are repeated across all ten.
+      - name: bac_imputation_8
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."A8" AS INTEGER)'
+        comment: >
+          Highest driver BAC in the crash, imputation 8 of 10, in hundredths of g/dL
+          (8 = .08; 94 = .94 or higher). Known test results are repeated across all ten.
+      - name: bac_imputation_9
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."A9" AS INTEGER)'
+        comment: >
+          Highest driver BAC in the crash, imputation 9 of 10, in hundredths of g/dL
+          (8 = .08; 94 = .94 or higher). Known test results are repeated across all ten.
+      - name: bac_imputation_10
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."A10" AS INTEGER)'
+        comment: >
+          Highest driver BAC in the crash, imputation 10 of 10, in hundredths of g/dL
+          (8 = .08; 94 = .94 or higher). Known test results are repeated across all ten.
+      - name: prob_driver_bac_positive
+        type: double
+        nullable: true
+        expression: '((TRY_CAST(src."A1" AS INTEGER) >= 1)::INTEGER + (TRY_CAST(src."A2" AS INTEGER) >= 1)::INTEGER + (TRY_CAST(src."A3" AS INTEGER) >= 1)::INTEGER + (TRY_CAST(src."A4" AS INTEGER) >= 1)::INTEGER + (TRY_CAST(src."A5" AS INTEGER) >= 1)::INTEGER + (TRY_CAST(src."A6" AS INTEGER) >= 1)::INTEGER + (TRY_CAST(src."A7" AS INTEGER) >= 1)::INTEGER + (TRY_CAST(src."A8" AS INTEGER) >= 1)::INTEGER + (TRY_CAST(src."A9" AS INTEGER) >= 1)::INTEGER + (TRY_CAST(src."A10" AS INTEGER) >= 1)::INTEGER) / 10.0'
+        comment: >
+          Share of the ten imputations in which the highest driver BAC is .01 or higher (0.0-1.0).
+          SUM(fatal_crashes.fatalities * prob_driver_bac_positive) gives the estimated fatalities in such crashes.
+      - name: prob_alcohol_impaired
+        type: double
+        nullable: true
+        expression: '((TRY_CAST(src."A1" AS INTEGER) >= 8)::INTEGER + (TRY_CAST(src."A2" AS INTEGER) >= 8)::INTEGER + (TRY_CAST(src."A3" AS INTEGER) >= 8)::INTEGER + (TRY_CAST(src."A4" AS INTEGER) >= 8)::INTEGER + (TRY_CAST(src."A5" AS INTEGER) >= 8)::INTEGER + (TRY_CAST(src."A6" AS INTEGER) >= 8)::INTEGER + (TRY_CAST(src."A7" AS INTEGER) >= 8)::INTEGER + (TRY_CAST(src."A8" AS INTEGER) >= 8)::INTEGER + (TRY_CAST(src."A9" AS INTEGER) >= 8)::INTEGER + (TRY_CAST(src."A10" AS INTEGER) >= 8)::INTEGER) / 10.0'
+        comment: >
+          Share of the ten imputations in which the highest driver BAC is .08 or higher (NHTSA's alcohol-impaired-driving definition) (0.0-1.0).
+          SUM(fatal_crashes.fatalities * prob_alcohol_impaired) gives the estimated fatalities in such crashes.
+      - name: prob_driver_bac_15_plus
+        type: double
+        nullable: true
+        expression: '((TRY_CAST(src."A1" AS INTEGER) >= 15)::INTEGER + (TRY_CAST(src."A2" AS INTEGER) >= 15)::INTEGER + (TRY_CAST(src."A3" AS INTEGER) >= 15)::INTEGER + (TRY_CAST(src."A4" AS INTEGER) >= 15)::INTEGER + (TRY_CAST(src."A5" AS INTEGER) >= 15)::INTEGER + (TRY_CAST(src."A6" AS INTEGER) >= 15)::INTEGER + (TRY_CAST(src."A7" AS INTEGER) >= 15)::INTEGER + (TRY_CAST(src."A8" AS INTEGER) >= 15)::INTEGER + (TRY_CAST(src."A9" AS INTEGER) >= 15)::INTEGER + (TRY_CAST(src."A10" AS INTEGER) >= 15)::INTEGER) / 10.0'
+        comment: >
+          Share of the ten imputations in which the highest driver BAC is .15 or higher (0.0-1.0).
+          SUM(fatal_crashes.fatalities * prob_driver_bac_15_plus) gives the estimated fatalities in such crashes.
+
+    source:
+      type: http
+      url: "https://static.nhtsa.gov/nhtsa/downloads/FARS/{effective_year}/National/FARS{effective_year}NationalCSV.zip"
+      method: GET
+      # Crash-level highest driver BAC. MIACC.CSV (all persons) and MIPER.CSV (person level)
+      # are different grains. Casing and folder prefix vary by year.
+      extractPattern: "*[mM][iI][dD][rR][vV][aA][cC][cC].[cC][sS][vV]"
+      response:
+        format: csv
+        hasHeader: true
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=fatal_crash_alcohol/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/transport"
+        tableName: fatal_crash_alcohol
         runMaintenance: true
         snapshotRetentionDays: 7
         catalogType: hadoop
@@ -6219,6 +6387,17 @@ constraints:
         targetTable: counties
         targetColumns: [county_fips]
 
+  fatal_crash_alcohol:
+    primaryKey: [year, st_case]
+    foreignKeys:
+      - columns: [year, st_case]
+        targetTable: fatal_crashes
+        targetColumns: [year, st_case]
+      - columns: [state_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+
   airline_ontime:
     primaryKey: [flight_date, reporting_airline, flight_number, origin, dest, crs_dep_time]
     foreignKeys:
@@ -6491,6 +6670,30 @@ views:
         SUM(f.fatalities)    AS fatalities,
         SUM(f.pedestrians)   AS pedestrians_involved
       FROM fatal_crashes f
+      GROUP BY f.year, f.state_fips, f.state_name
+
+  - name: alcohol_impaired_fatalities_by_state_year
+    # year passes through fatal_crashes.year, stored as text: served as INTEGER (GOV-075).
+    columnDefinitions:
+      - {name: year, type: INTEGER, storedDigits: 4}
+    comment: >
+      Drunk-driving deaths by state and year: NHTSA alcohol-impaired-driving fatalities
+      (a driver with BAC .08 g/dL or higher, multiple-imputation estimate), total traffic
+      fatalities, and the alcohol-impaired share (0.0-1.0). Estimates are fractional; round
+      to compare with NHTSA's published whole numbers. National figures are the sums over
+      states. Covers the years loaded in fatal_crash_alcohol.
+    sql: >
+      SELECT
+        f.year,
+        f.state_fips,
+        f.state_name,
+        SUM(f.fatalities)                                     AS fatalities,
+        SUM(f.fatalities * a.prob_alcohol_impaired)           AS alcohol_impaired_fatalities,
+        SUM(f.fatalities * a.prob_alcohol_impaired)
+          / NULLIF(SUM(f.fatalities), 0)                      AS alcohol_impaired_share
+      FROM fatal_crashes f
+      JOIN (SELECT year FROM fatal_crash_alcohol GROUP BY year) y ON y.year = f.year
+      LEFT JOIN fatal_crash_alcohol a ON a.year = f.year AND a.st_case = f.st_case
       GROUP BY f.year, f.state_fips, f.state_name
 
   - name: transit_ridership_by_agency_year
