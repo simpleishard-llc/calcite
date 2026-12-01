@@ -174,18 +174,8 @@ public class FedRegisterDocumentTextDataProvider implements StorageAwareDataProv
     }
   }
 
-  private static String docTagFor(String containerTag) {
-    for (String[] c : FedRegisterBulkXmlDataProvider.CONTAINER_TYPES) {
-      if (c[0].equals(containerTag)) {
-        return c[1];
-      }
-    }
-    return null;
-  }
-
   private static void readDocuments(XMLStreamReader xml, Deque<Map<String, Object>> out,
       Set<String> seen) throws XMLStreamException {
-    String docTag = null;
     boolean presDoc = false;
     int docDepth = 0;
     StringBuilder summary = null;
@@ -201,11 +191,9 @@ public class FedRegisterDocumentTextDataProvider implements StorageAwareDataProv
       if (event == XMLStreamConstants.START_ELEMENT) {
         String name = xml.getLocalName();
         if (docDepth == 0) {
-          String candidate = docTagFor(name);
-          if (candidate != null) {
-            docTag = candidate;
-            presDoc = "PRESDOCU".equals(candidate);
-          } else if (docTag != null && name.equals(docTag)) {
+          String docType = FedRegisterBulkXmlDataProvider.docTypeFor(name);
+          if (docType != null) {
+            presDoc = "PRESDOC".equals(docType);
             docDepth = 1;
             summary = new StringBuilder();
             body = new StringBuilder();
@@ -301,8 +289,8 @@ public class FedRegisterDocumentTextDataProvider implements StorageAwareDataProv
       LOGGER.warn("fr_document_text: dropping reprint of document_number={}", docNumber);
       return;
     }
-    String summaryText = normalize(summary).replaceFirst("(?i)^SUMMARY:\\s*", "");
-    String bodyText = normalize(body).replaceFirst("(?i)^SUPPLEMENTARY INFORMATION:\\s*", "");
+    String summaryText = normalize(summary).replaceFirst("(?i)^(?:SUMMARY:\\s*)+", "");
+    String bodyText = normalize(body).replaceFirst("(?i)^(?:SUPPLEMENTARY INFORMATION:\\s*)+", "");
     Map<String, Object> row = new HashMap<String, Object>();
     row.put("document_number", docNumber);
     row.put("summary", summaryText.isEmpty() ? null : summaryText);

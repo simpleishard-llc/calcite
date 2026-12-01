@@ -23,6 +23,8 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 
+import org.xml.sax.SAXException;
+
 import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -57,7 +59,9 @@ import javax.xml.parsers.ParserConfigurationException;
  *
  * <p>Each ZIP contains one XML file per publication day (e.g. FR-2025-01-02.xml).
  * Each daily XML contains RULE, PRORULE, NOTICE, and PRESDOC elements for that day.
- * All four document types are extracted from a single monthly batch.
+ * All four document types are extracted from a single monthly batch. A document is identified by
+ * its own element name wherever it sits: GPO places presidential documents under {@code PRESDOCS}
+ * or {@code PRESDOC}, optionally inside {@code NEWPART}, and not always inside a container at all.
  *
  * <p>Fields present in bulk XML: document_number, title, doc_type, publication_date,
  * effective_on, action, agency_names, cfr_references, rin, docket_ids, signing_date.
@@ -95,13 +99,19 @@ public class FedRegisterBulkXmlDataProvider implements StorageAwareDataProvider 
   static final Pattern FILENAME_DATE_PATTERN =
       Pattern.compile("FR-(\\d{4}-\\d{2}-\\d{2})\\.xml$");
 
-  // [containerTag, docTag, docType]
-  static final String[][] CONTAINER_TYPES = {
-      {"RULES",    "RULE",    "RULE"},
-      {"PRORULES", "PRORULE", "PRORULE"},
-      {"NOTICES",  "NOTICE",  "NOTICE"},
-      {"PRESDOCS", "PRESDOCU", "PRESDOC"}
-  };
+  /** Returns the doc_type of a document element, or null when the element is not a document. */
+  static String docTypeFor(String tagName) {
+    switch (tagName) {
+    case "RULE":
+    case "PRORULE":
+    case "NOTICE":
+      return tagName;
+    case "PRESDOCU":
+      return "PRESDOC";
+    default:
+      return null;
+    }
+  }
 
   @Override
   public Iterator<Map<String, Object>> fetch(EtlPipelineConfig config,
@@ -210,8 +220,8 @@ public class FedRegisterBulkXmlDataProvider implements StorageAwareDataProvider 
             xmlDoc = builder.parse(in);
           }
           parseXmlDocument(xmlDoc.getDocumentElement(), pubDate, rows, seenDocNumbers);
-        } catch (Exception e) {
-          LOGGER.warn("Failed to parse {}: {}", xmlFile.getName(), e.getMessage());
+        } catch (ParserConfigurationException | SAXException e) {
+          throw new IOException("fr_documents: cannot parse " + xmlFile.getName(), e);
         }
       }
     } finally {
@@ -220,35 +230,35 @@ public class FedRegisterBulkXmlDataProvider implements StorageAwareDataProvider 
   }
 
 
-  private void parseXmlDocument(Element root, String pubDate,
+  static List<Map<String, Object>> parseDocuments(Element root, String pubDate) {
+    List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
+    new FedRegisterBulkXmlDataProvider()
+        .parseXmlDocument(root, pubDate, rows, new HashSet<String>());
+    return rows;
+  }
+
+  private void parseXmlDocument(Element parent, String pubDate,
       List<Map<String, Object>> rows, Set<String> seenDocNumbers) {
-
-    for (String[] containerInfo : CONTAINER_TYPES) {
-      String containerTag = containerInfo[0];
-      String docTag       = containerInfo[1];
-      String docType      = containerInfo[2];
-
-      NodeList containers = root.getElementsByTagName(containerTag);
-      for (int ci = 0; ci < containers.getLength(); ci++) {
-        Element container = (Element) containers.item(ci);
-        NodeList docs = container.getElementsByTagName(docTag);
-        for (int di = 0; di < docs.getLength(); di++) {
-          Element doc = (Element) docs.item(di);
-          // Only direct children of the container (not nested)
-          if (!doc.getParentNode().isSameNode(container)) {
-            continue;
-          }
-          Map<String, Object> row = extractDocument(doc, docType, pubDate);
-          Object docNumber = row.get("document_number");
-          if (docNumber != null) {
-            if (seenDocNumbers.add((String) docNumber)) {
-              rows.add(row);
-            } else {
-              LOGGER.warn("fr_documents: dropping reprint of document_number={} "
-                  + "(publication_date={}) -- already captured earlier this month", docNumber,
-                  pubDate);
-            }
-          }
+    NodeList children = parent.getChildNodes();
+    for (int i = 0; i < children.getLength(); i++) {
+      if (!(children.item(i) instanceof Element)) {
+        continue;
+      }
+      Element child = (Element) children.item(i);
+      String docType = docTypeFor(child.getTagName());
+      if (docType == null) {
+        parseXmlDocument(child, pubDate, rows, seenDocNumbers);
+        continue;
+      }
+      Map<String, Object> row = extractDocument(child, docType, pubDate);
+      Object docNumber = row.get("document_number");
+      if (docNumber != null) {
+        if (seenDocNumbers.add((String) docNumber)) {
+          rows.add(row);
+        } else {
+          LOGGER.warn("fr_documents: dropping reprint of document_number={} "
+              + "(publication_date={}) -- already captured earlier this month", docNumber,
+              pubDate);
         }
       }
     }
