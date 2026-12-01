@@ -167,6 +167,8 @@ class OgeDisclosureTest {
         line(175, 35, "5.10.1.", 78.4, "Great Plains NP Holdings, LLC (multi-family", 329.8,
             "See Endnote", 382.6, "N/A", 469.4, "$1,001 - $15,000"),
         line(185, 35, "2", 78.4, "real estate development)"),
+        // A blank row of the form that a scan shows as a dash.
+        line(210, 35, "15.", 78.4, "-"),
         line(559, 706.9, "Bessent, Scott - Page 4")));
 
     assertEquals(2, rows.assets.size());
