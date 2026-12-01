@@ -4715,7 +4715,8 @@ FROM (
     SELECT column_name, approx_unique
     FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_pregnancy_category', allow_moved_paths := true))
     WHERE approx_unique <= 1
-      AND column_name NOT IN ('type')
+      -- crude_rate: causes this rare round to 0.0 per 100,000 wherever CDC publishes a rate
+      AND column_name NOT IN ('type', 'crude_rate')
   )
 );
 
