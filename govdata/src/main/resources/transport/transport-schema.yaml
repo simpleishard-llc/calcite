@@ -1427,6 +1427,78 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # MTA MONTHLY RIDERSHIP — data.ny.gov Socrata xfre-bxip (snapshot, JSON)
+  # ---------------------------------------------------------------------------
+  - name: mta_monthly_ridership
+    timeColumn: ride_month  # observation time; this table has no column named 'year'
+    dataset_type: snapshot
+    pattern: "type=mta_monthly_ridership/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      New York MTA monthly ridership and bridge/tunnel traffic by operating agency, as the MTA
+      publishes it: one row per month and agency. agency 'Subway' is New York City subway
+      ridership, monthly from January 2018; other values are 'SIR' (Staten Island Railway),
+      'NYCT Bus', 'MTA Bus', 'Bus' (2018 only), 'LIRR', 'MNR' (Metro-North, from 2008), 'AAR'
+      (Access-A-Ride), 'B&T' and 'BT' (bridges and tunnels traffic, under two labels in
+      different periods). MTA subway ridership is far below the FTA unlinked passenger trips in
+      transit_ridership, which count every boarding including transfers; do not mix the two in
+      one rate. Divide NYPD subway complaint counts (crime.nypd_subway_complaints_monthly) by
+      agency 'Subway' for crime per million rides. Source: data.ny.gov/resource/xfre-bxip.json.
+
+    dimensions:
+      type:
+        - mta_monthly_ridership
+
+    columns:
+      - name: ride_month
+        type: date
+        nullable: false
+        expression: 'CAST(CAST(src."month" AS TIMESTAMP) AS DATE)'
+        comment: Observation month (first of month); PK with agency
+      - name: agency
+        type: string
+        nullable: false
+        expression: 'src."agency"'
+        comment: MTA operating agency or service label (e.g. Subway, NYCT Bus, LIRR, MNR); PK with ride_month
+      - name: ridership
+        type: double
+        nullable: true
+        expression: 'CAST(src."ridership" AS DOUBLE)'
+        comment: Rides in the month; vehicle crossings for the bridges and tunnels labels
+
+    source:
+      type: http
+      # About 1K rows, growing by about ten a month: one response, below the SODA page cap.
+      url: "https://data.ny.gov/resource/xfre-bxip.json?$limit=50000&$order=month,agency"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=mta_monthly_ridership/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/transport"
+        tableName: mta_monthly_ridership
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+
+
+  # ---------------------------------------------------------------------------
   # BTS T-100 DOMESTIC SEGMENT — TranStats DownLoad postback (delta by year)
   # ---------------------------------------------------------------------------
   - name: t100_segments
@@ -6263,6 +6335,9 @@ constraints:
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
         targetTable: state_ref
         targetColumns: [state_abbr]
+
+  mta_monthly_ridership:
+    primaryKey: [ride_month, agency]
 
   t100_segments:
     # service_class is part of the grain: T-100 publishes separate rows per
