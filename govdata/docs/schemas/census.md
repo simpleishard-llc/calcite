@@ -360,20 +360,23 @@ Primary key: `(geoid, year)`
 | uninsured_rate | DOUBLE | Uninsured rate |
 
 #### `acs_language`
-Language spoken at home and English proficiency.
+Population 5+ by language group spoken at home (ACS 5-year table B16004), state and county.
 
-Primary key: `(geoid, year)`
+Primary key: `(year, geography, state, county)`
 
 | Column | Type | Description |
 |--------|------|-------------|
-| geoid | VARCHAR | Geographic identifier |
-| year | INTEGER | Survey year |
-| population_5_plus | INTEGER | Population 5 years and over |
-| english_only | INTEGER | Speak only English |
-| spanish | INTEGER | Speak Spanish |
-| other_indo_european | INTEGER | Other Indo-European languages |
-| asian_pacific_island | INTEGER | Asian and Pacific Island languages |
-| speak_english_less_than_well | INTEGER | Limited English proficiency |
+| geography | VARCHAR | state or county |
+| year | VARCHAR | ACS 5-year vintage |
+| population_5_plus | BIGINT | Population 5 years and over |
+| english_only | BIGINT | Speak only English |
+| spanish | BIGINT | Speak Spanish |
+| spanish_limited_english | BIGINT | Speak Spanish and English less than very well |
+| other_indo_european | BIGINT | Indo-European languages other than Spanish |
+| asian_pacific_languages | BIGINT | Asian and Pacific Island languages |
+| other_languages | BIGINT | All other languages |
+
+Each estimate has a `_moe` column (90% margin of error).
 
 #### `acs_disability`
 Disability status by type.
