@@ -109,16 +109,6 @@ dimension_values:
     dataLag: 2
     descending: true
 
-  # Monthly year range for sources fetched per (year, month); dataLag 1 fetches only
-  # fully-complete prior years, so the monthly fan-out never requests an unpublished month.
-  ontime_year_range: &ontime_year_range
-    type: yearRange
-    start: "${GOVDATA_START_YEAR:2010}"
-    minYear: 1987
-    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
-    dataLag: 1
-    descending: true
-
   # BTS On-Time PREZIP publishes each month roughly three months after it closes
   # (verified 2026-11-15: 2026-08 posted 2026-10-26, 2026-09 not yet posted). The
   # current year is therefore requested; months not yet posted answer 404 and are
@@ -129,6 +119,17 @@ dimension_values:
     minYear: 1987
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataMonthLag: 3
+    descending: true
+
+  # FTA publishes each NTD Monthly Module month about five weeks after it closes (verified
+  # 2026-12-01: 2026-09 served, last update 2026-11-03). The current year is therefore
+  # requested; a month not yet published returns no rows, is marked empty and asked again.
+  transit_monthly_year_range: &transit_monthly_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    minYear: 2002
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataMonthLag: 2
     descending: true
 
   # T-100 Domestic Segment: full monthly history; the DownLoad_Table.asp POST is
@@ -1291,6 +1292,10 @@ partitionedTables:
   # FTA TRANSIT RIDERSHIP — DOT Socrata 8bui-9xvu (delta by month, JSON)
   # ---------------------------------------------------------------------------
   - name: transit_ridership
+    # FTA revises already-published months as agencies correct their reports (observed 2026-12-01:
+    # totals and row counts changed for months up to 18 behind the newest). The newest 24
+    # published months are re-fetched each run; the hash gate skips the unchanged ones.
+    lookbackPeriods: 24
     # Freshness gate: Socrata SODA JSON query API has no meaningful Last-Modified, so this
     # hashes the response body post-fetch to skip the materialize/commit when unchanged
     # (fails open on a missing prior token).
@@ -1310,13 +1315,15 @@ partitionedTables:
       adjustments and estimates). Long format: one row per transit agency ×
       mode × type-of-service × month with unlinked passenger trips (upt),
       vehicles operated in max service (voms), and vehicle revenue hours/miles
-      (vrh/vrm). Delta by (year, month) sliced from the Socrata `date` field.
+      (vrh/vrm). Delta by (year, month) sliced from the Socrata `date` field; the current
+      year is included, with months appearing about five weeks after they close. Published
+      figures are revised, and the newest 24 months are re-checked on each run.
       Source: data.transportation.gov/resource/8bui-9xvu.json.
 
     dimensions:
       type:
         - transit_ridership
-      year: *ontime_year_range
+      year: *transit_monthly_year_range
       month: *all_months
 
     columns:

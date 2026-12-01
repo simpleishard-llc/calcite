@@ -2552,9 +2552,14 @@ public class EtlPipeline {
         LOGGER.info("Pipeline '{}' batch {}: hash freshness UNCHANGED (hash={}) — skipping write",
             pipelineName, processedCount, currentHash);
         // No write, no snapshot — return 0 rows for this batch
-        // Mark all combos in the unit processed with 0 so they are not re-queued immediately
         synchronized (writeLock) {
-          markCombosProcessed(fetchUnit, config, pipelineName, 0);
+          if (scannedRows[0] == 0) {
+            // The source returned nothing, so the unit stays 'empty' and is asked for again.
+            markCombosEmpty(fetchUnit, config, pipelineName);
+          } else {
+            // Mark all combos in the unit processed with 0 so they are not re-queued immediately
+            markCombosProcessed(fetchUnit, config, pipelineName, 0);
+          }
         }
         return 0;
       }
