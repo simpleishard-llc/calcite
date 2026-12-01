@@ -658,6 +658,25 @@ SELECT 'econ', 'state_quarterly_gdp', 'all_null_cols', 'fail',
 FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_quarterly_gdp', allow_moved_paths := true))
 WHERE null_percentage = 100.0;
 
+-- state_consumption: the auto-insurance line named in the table comment is present for all
+-- 50 states + DC in every year, with positive published values
+INSERT INTO dq_results
+SELECT 'econ', 'state_consumption', 'auto_insurance_line_116',
+  CASE WHEN n_years > 0 AND bad_years = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n_years AS VARCHAR) || ' years, ' || CAST(bad_years AS VARCHAR) || ' incomplete',
+  '51 states with positive values in every year',
+  'SAPCE4 line 116 (net motor vehicle and other transportation insurance) by state'
+FROM (
+  SELECT COUNT(*) AS n_years, COUNT(*) FILTER (WHERE states <> 51) AS bad_years
+  FROM (
+    SELECT year, COUNT(DISTINCT geo_fips) FILTER (WHERE data_value > 0
+             AND geo_fips BETWEEN '01000' AND '56000') AS states
+    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_consumption', allow_moved_paths := true)
+    WHERE table_name = 'SAPCE4' AND line_code = '116'
+    GROUP BY year
+  )
+);
+
 -- state_consumption
 INSERT INTO dq_results
 SELECT 'econ', 'state_consumption', 'all_null_cols', 'fail',
@@ -1066,7 +1085,9 @@ FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state
 WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type'
   AND column_name NOT IN ('type', 'frequency', 'year', 'latest', 'table_name',
                           'industry_classification', 'src_line_nbr', 'unit_mult',
-                          'unit');
+                          'unit',
+                          -- BEA publishes only the '(L)' flag in the SAPCE files
+                          'value_flag');
 
 -- regional_income
 INSERT INTO dq_results
