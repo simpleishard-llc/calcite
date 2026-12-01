@@ -102,14 +102,14 @@ SELECT 'fedregister', 'fr_documents', 'T7_doc_type_coverage',
   n, 4, 'Distinct doc_type values (expect all 4: RULE, PRORULE, NOTICE, PRESDOC)'
 FROM (SELECT COUNT(DISTINCT doc_type) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_documents', allow_moved_paths := true));
 
--- T7: document_number format (YYYY-NNNNN)
+-- T7: document_number format (YYYY-NNNNN, with a C1-/R1- style prefix on correction notices)
 INSERT INTO dq_results
 SELECT 'fedregister', 'fr_documents', 'T7_document_number_format',
   CASE WHEN bad = 0 THEN 'pass' ELSE 'warn' END,
   bad, 0, 'document_number not matching expected YYYY-NNNNN format'
 FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_documents', allow_moved_paths := true)
       WHERE document_number IS NOT NULL
-        AND NOT REGEXP_MATCHES(document_number, '^\d{4}-\d+$'));
+        AND NOT REGEXP_MATCHES(document_number, '^([A-Z]\d*-)?\d{4}-\d+$'));
 
 -- T7: publication_date format (YYYY-MM-DD)
 INSERT INTO dq_results
@@ -295,14 +295,14 @@ SELECT 'fedregister', 'fr_significance', 'T6_pk_nulls',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_significance', allow_moved_paths := true)
       WHERE document_number IS NULL OR publication_date IS NULL);
 
--- T7: document_number format (YYYY-NNNNN)
+-- T7: document_number format (YYYY-NNNNN, with a C1-/R1- style prefix on correction notices)
 INSERT INTO dq_results
 SELECT 'fedregister', 'fr_significance', 'T7_document_number_format',
   CASE WHEN bad = 0 THEN 'pass' ELSE 'warn' END,
   bad, 0, 'document_number not matching expected YYYY-NNNNN format'
 FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_significance', allow_moved_paths := true)
       WHERE document_number IS NOT NULL
-        AND NOT REGEXP_MATCHES(document_number, '^\d{4}-\d+$'));
+        AND NOT REGEXP_MATCHES(document_number, '^([A-Z]\d*-)?\d{4}-\d+$'));
 
 -- T7: at least some documents are flagged significant=true (sanity that the field is
 -- actually being populated, not just always null/false)
