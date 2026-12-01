@@ -11,7 +11,7 @@
 package org.apache.calcite.adapter.govdata.health;
 
 /**
- * Parses CDC WONDER United States Cancer Statistics incidence responses (database D205),
+ * Parses CDC WONDER United States Cancer Statistics incidence responses (database D210),
  * grouped by Year (B_1) then State (B_2), measure Case Count (M_1).
  */
 public class CdcWonderCancerIncidenceResponseTransformer extends AbstractCdcWonderResponseTransformer {

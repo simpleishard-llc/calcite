@@ -43,9 +43,11 @@ import javax.xml.parsers.DocumentBuilderFactory;
  * so each level's current label/code is carried forward until a row restates it. (Some
  * responses set {@code show-all-labels="true"} and restate every level on every row — the
  * same carry-forward logic handles that shape too, since every row simply overwrites all
- * levels.) A row whose first cell lacks an {@code l} attribute (it has {@code c=} or
- * {@code dt=} instead) is a subtotal/grand-total row and is dropped — it is redundant with
- * {@code SUM()} over the detail rows and would double-count if included.
+ * levels.) A subtotal or grand-total row carries a {@code <c c="N"/>} cell spanning the
+ * label columns it totals over, either first ({@code <c c="1"/><c dt=.../>}) or after the
+ * labels of the group it closes ({@code <c l="1999"/><c c="1"/><c dt=.../>}). Such rows are
+ * dropped: they are redundant with {@code SUM()} over the detail rows and would double-count
+ * if included.
  *
  * <p>Subclasses declare the table's group levels (outermost first, matching {@code B_1},
  * {@code B_2}, ...) and measure columns (matching {@code M_1}, {@code M_2}, ... in request
@@ -108,8 +110,7 @@ public abstract class AbstractCdcWonderResponseTransformer implements ResponseTr
       for (int i = 0; i < rows.getLength(); i++) {
         Element row = (Element) rows.item(i);
         NodeList cells = row.getElementsByTagName("c");
-        if (cells.getLength() == 0 || !((Element) cells.item(0)).hasAttribute("l")) {
-          // Subtotal/grand-total row (first cell has c= or dt= instead of l=) — skip.
+        if (cells.getLength() == 0 || isTotalsRow(cells)) {
           continue;
         }
 
@@ -155,6 +156,16 @@ public abstract class AbstractCdcWonderResponseTransformer implements ResponseTr
     } catch (Exception e) {
       throw new RuntimeException("Failed to transform CDC WONDER response", e);
     }
+  }
+
+  /** Whether any cell of the row spans label columns ({@code c=}), which only totals rows do. */
+  private static boolean isTotalsRow(NodeList cells) {
+    for (int i = 0; i < cells.getLength(); i++) {
+      if (((Element) cells.item(i)).hasAttribute("c")) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private static Document parseXml(String response) throws Exception {

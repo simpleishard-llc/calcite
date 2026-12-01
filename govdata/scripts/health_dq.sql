@@ -4490,3 +4490,66 @@ SELECT 'health', 'msha_mnm_health_samples', 'T8_pk_duplication',
   n, 0, 'Duplicate sample_no (source key)'
 FROM (SELECT COUNT(*) AS n FROM (SELECT sample_no FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/msha_mnm_health_samples', allow_moved_paths := true) GROUP BY sample_no HAVING COUNT(*) > 1));
 
+
+-- ============================================================================
+-- TABLE: cdc_wonder_cancer_incidence (USCS, CDC WONDER D210) — one row per year x state
+-- ============================================================================
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_cancer_incidence', 'T1_existence', CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_cancer_incidence', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_cancer_incidence', 'T2_row_count', CASE WHEN n BETWEEN 1260 AND 1275 THEN 'pass' ELSE 'fail' END, n, 1260, '25 diagnosis years of 49 to 51 jurisdictions'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_cancer_incidence', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_cancer_incidence', 'T6_pk_nulls', CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL year/state/state_fips/cases (totals rows must not be loaded)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_cancer_incidence', allow_moved_paths := true) WHERE year IS NULL OR state IS NULL OR state_fips IS NULL OR TRY_CAST(cases AS BIGINT) IS NULL);
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_cancer_incidence', 'T7_years', CASE WHEN n = 25 THEN 'pass' ELSE 'fail' END, n, 25, 'Diagnosis years 1999-2023, each with at least 49 jurisdictions'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_cancer_incidence', allow_moved_paths := true) WHERE CAST(year AS INTEGER) BETWEEN 1999 AND 2023 GROUP BY year HAVING COUNT(DISTINCT state_fips) >= 49));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_cancer_incidence', 'T8_pk_duplicates', CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (year, state_fips) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, state_fips FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_cancer_incidence', allow_moved_paths := true) GROUP BY ALL HAVING COUNT(*) > 1));
+
+
+-- TABLE: cdc_wonder_tb: a WONDER totals row has a label but no code or measure
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_tb', 'T2_row_count', CASE WHEN n >= 1600 THEN 'pass' ELSE 'fail' END, n, 1600, 'Detail rows of the release'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_tb', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_tb', 'T6_totals_rows', CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL year/state/state_fips/cases (totals rows must not be loaded)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_tb', allow_moved_paths := true) WHERE year IS NULL OR state IS NULL OR state_fips IS NULL OR cases IS NULL);
+
+
+-- TABLE: cdc_wonder_cause_of_death: a WONDER totals row has a label but no code or measure
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_cause_of_death', 'T2_row_count', CASE WHEN n >= 3300 THEN 'pass' ELSE 'fail' END, n, 3300, 'Detail rows of the release'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_cause_of_death', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_cause_of_death', 'T6_totals_rows', CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL year/icd_subchapter_code/deaths (totals rows must not be loaded)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_cause_of_death', allow_moved_paths := true) WHERE year IS NULL OR icd_subchapter_code IS NULL OR deaths IS NULL);
+
+
+-- TABLE: cdc_wonder_cause_of_death_2018_2024: a WONDER totals row has a label but no code or measure
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_cause_of_death_2018_2024', 'T2_row_count', CASE WHEN n >= 1000 THEN 'pass' ELSE 'fail' END, n, 1000, 'Detail rows of the release'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_cause_of_death_2018_2024', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_cause_of_death_2018_2024', 'T6_totals_rows', CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL year/icd_subchapter_code/deaths (totals rows must not be loaded)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_cause_of_death_2018_2024', allow_moved_paths := true) WHERE year IS NULL OR icd_subchapter_code IS NULL OR deaths IS NULL);
+
+
+-- TABLE: cdc_wonder_vaers: a WONDER totals row has a label but no code or measure
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_vaers', 'T2_row_count', CASE WHEN n >= 2100 THEN 'pass' ELSE 'fail' END, n, 2100, 'Detail rows of the release'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_vaers', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_vaers', 'T6_totals_rows', CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL events (totals rows must not be loaded)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_vaers', allow_moved_paths := true) WHERE events IS NULL);
