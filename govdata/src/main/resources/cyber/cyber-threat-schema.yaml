@@ -166,7 +166,7 @@ partitionedTables:
   # ==========================================================================
   - name: ioc_urls
     pattern: "type=ioc_urls/first_seen=${first_seen}.parquet"
-    dataset_type: snapshot          # full URLhaus dump re-fetched; overwrite replaces each first_seen partition
+    dataset_type: snapshot          # URLhaus recent export re-fetched; overwrite replaces each first_seen partition
     # DQ sample cap (GOVDATA_DQ mode): the URLhaus full dump is hundreds of thousands of URLs;
     # cap the DQ sample so materialization stays fast. Cache-safe — the zip body is cached in
     # full during fetch (before the iterator), so the cap only trims rows written to Iceberg.
@@ -184,7 +184,8 @@ partitionedTables:
     comment: >
       URLhaus (abuse.ch) malicious URL indicators, one row per reported URL, with
       online/offline status, threat classification, and reporter tags, partitioned
-      by first_seen date. Snapshot re-fetched and overwritten per partition each run.
+      by first_seen date. Each run replaces the first_seen days present in the URLhaus
+      recent-additions export (about 30 days); days that have left the export are retained.
       See active_threat_intel below for a normalized cross-indicator view spanning
       ioc_urls, ioc_ips, and ioc_hashes.
 
@@ -264,7 +265,7 @@ partitionedTables:
       output:
         pattern: ""
       partition:
-        columns: [type]
+        columns: [type, first_seen]   # first_seen is the replace unit: the export is a moving window
       options:
         compression: snappy
       iceberg:
