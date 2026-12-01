@@ -3618,6 +3618,213 @@ partitionedTables:
         catalogType: hadoop
         overwritePartitions: true
 
+  - name: rail_operations_monthly
+    timeColumn: report_month  # observation month; this table has no partition column named 'year'
+    freshness:
+      type: etag
+    pattern: "type=rail_operations_monthly/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      Monthly rail operations reported to the Federal Railroad Administration on Form 6180.55,
+      1975 to the latest posted month: Amtrak intercity passenger rail ridership (passengers and
+      passenger-miles), commuter, tourist and Alaska Railroad ridership, and every reporting
+      railroad's train miles, yard switching miles and employee hours. For Amtrak national
+      ridership filter railroad_code = 'ATK', one row per month; passenger counts start in 1976.
+      Amtrak's fiscal year runs October to September: group on report_year plus one for months
+      10-12. Monthly sums are FRA operational reports and can differ slightly from the totals in
+      Amtrak press releases. Amtrak totals for 1987-1996 are far above the adjacent years, so
+      check for that break before comparing with later years. No route, station or state ridership:
+      state and county are the reporting location. Rows are as published: railroad, month and
+      location do not form a unique key (some older months repeat), and a railroad can file
+      several locations in one month, so aggregate before comparing. Rail transit not under FRA
+      jurisdiction is in transit_ridership. The whole dataset is refetched when its ETag changes.
+      Source: data.transportation.gov/resource/m8i6-zdsy.csv (safetydata.fra.dot.gov).
+
+    dimensions:
+      type:
+        - rail_operations_monthly
+
+    columns:
+      - name: report_month
+        type: date
+        nullable: true
+        expression: 'CAST(src."year" || ''-'' || src."reportmonth" || ''-01'' AS DATE)'
+        comment: "First day of the report month; null on the few source rows that carry no year"
+      - name: report_year
+        type: integer
+        nullable: true
+        expression: 'CAST(src."year" AS INTEGER)'
+        comment: "Calendar year of the report (Amtrak fiscal year runs October to September)"
+      - name: railroad_code
+        type: string
+        nullable: true
+        expression: 'src."railroadcode"'
+        comment: "FRA reporting railroad code; ATK is Amtrak, ARR is Alaska Railroad"
+      - name: railroad_name
+        type: string
+        nullable: true
+        expression: 'src."railroadname"'
+        comment: "Name of the reporting railroad"
+      - name: state_fips
+        type: string
+        nullable: true
+        expression: 'src."statecode"'
+        comment: "2-digit state FIPS code of the reporting location, not where the traffic occurred (Amtrak reports its national total under DC, 11)"
+      - name: state_name
+        type: string
+        nullable: true
+        expression: 'src."statename"'
+        comment: "State name of the reporting location"
+      - name: county_fips
+        type: string
+        nullable: true
+        expression: 'src."statecode" || LPAD(src."countycode", 3, ''0'')'
+        comment: "5-digit county FIPS code of the reporting location, not where the traffic occurred"
+      - name: county_name
+        type: string
+        nullable: true
+        expression: 'src."countyname"'
+        comment: "County name of the reporting location"
+      - name: passengers
+        type: long
+        nullable: true
+        expression: 'NULLIF(CAST(src."passengerstransported" AS BIGINT), -11111)'
+        comment: "Passengers transported during the month"
+      - name: passenger_miles
+        type: long
+        nullable: true
+        expression: 'NULLIF(CAST(src."passengermiles" AS BIGINT), -11111)'
+        comment: "Passenger-miles during the month"
+      - name: passenger_train_miles
+        type: long
+        nullable: true
+        expression: 'NULLIF(CAST(src."passengertrainmiles" AS BIGINT), -11111)'
+        comment: "Train miles in passenger service; zero before 1993, when it was not reported separately"
+      - name: freight_train_miles
+        type: long
+        nullable: true
+        expression: 'NULLIF(CAST(src."freighttrainmiles" AS BIGINT), -11111)'
+        comment: "Train miles in freight service; zero before 1993, when it was not reported separately"
+      - name: yard_switching_miles
+        type: long
+        nullable: true
+        expression: 'NULLIF(CAST(src."yardswitchingmiles" AS BIGINT), -11111)'
+        comment: "Yard switching miles"
+      - name: other_train_miles
+        type: long
+        nullable: true
+        expression: 'NULLIF(CAST(src."othertrainmiles" AS BIGINT), -11111)'
+        comment: "Train miles not classed as freight, passenger or yard switching"
+      - name: total_miles
+        type: long
+        nullable: true
+        expression: 'NULLIF(CAST(src."totalmiles" AS BIGINT), -11111)'
+        comment: "Total train miles as reported on the form"
+      - name: employee_hours
+        type: long
+        nullable: true
+        expression: 'NULLIF(CAST(src."employeemanhours" AS BIGINT), -11111)'
+        comment: "Employee hours worked during the month"
+      - name: locomotive_train_miles
+        type: long
+        nullable: true
+        expression: 'NULLIF(CAST(src."locomotivetrainmiles" AS BIGINT), -11111)'
+        comment: "Locomotive train miles, the pre-1993 breakdown; zero in later years"
+      - name: motor_train_miles
+        type: long
+        nullable: true
+        expression: 'NULLIF(CAST(src."motortrainmiles" AS BIGINT), -11111)'
+        comment: "Motor train miles, the pre-1993 breakdown; zero in later years"
+      - name: railroad_type_code
+        type: string
+        nullable: true
+        expression: 'src."railroadtype"'
+        comment: "FRA railroad type code as published; the first character is the class (1, 2 or 3)"
+      - name: fra_district
+        type: string
+        nullable: true
+        expression: 'src."district"'
+        comment: "FRA geographic district"
+      - name: railroad_class
+        type: string
+        nullable: true
+        expression: 'src."reporting_railroad_individual_class"'
+        comment: "Railroad class (Class I, II or III); Unassigned or Not Assigned where FRA records none"
+      - name: parent_railroad_code
+        type: string
+        nullable: true
+        expression: 'src."reporting_parent_railroad_code"'
+        comment: "Code of the parent railroad"
+      - name: parent_railroad_name
+        type: string
+        nullable: true
+        expression: 'src."reporting_parent_railroad_name"'
+        comment: "Name of the parent railroad"
+      - name: holding_company
+        type: string
+        nullable: true
+        expression: 'src."reporting_railroad_holding_company"'
+        comment: "Holding company of the railroad"
+      - name: passenger_railroad_flag
+        type: string
+        nullable: true
+        expression: 'src."reporting_railroad_passenger"'
+        comment: "FRA passenger-railroad flag (Yes, Unassigned or Not Assigned)."
+      - name: commuter_railroad_flag
+        type: string
+        nullable: true
+        expression: 'src."reporting_railroad_commuter"'
+        comment: "FRA commuter-railroad flag (Yes, Unassigned or Not Assigned)"
+      - name: tourist_railroad_flag
+        type: string
+        nullable: true
+        expression: 'src."reporting_railroad_tourist"'
+        comment: "FRA tourist-railroad flag (Yes, Unassigned or Not Assigned)"
+      - name: narrative
+        type: string
+        nullable: true
+        expression: 'src."narrative"'
+        comment: "Free-text note filed with the monthly report; mostly empty"
+
+    source:
+      type: http
+      # SODA2 CSV, no app token required. $limit is set above the dataset size (about 400,000
+      # rows) so one request returns every row.
+      url: "https://data.transportation.gov/resource/m8i6-zdsy.csv?$limit=100000000"
+      method: GET
+      headers:
+        Accept-Encoding: gzip
+      response:
+        format: csv
+        hasHeader: true
+        compressed: gzip
+        # A body cut short, or ended by the server's error JSON after HTTP 200, fails the load.
+        strictRecords: true
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=rail_operations_monthly/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/transport"
+        tableName: rail_operations_monthly
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        overwritePartitions: true
+        # Whole-file snapshot: a short download must not replace the table. FRA amends
+        # earlier reports, hence the tolerance.
+        failOnPartitionShrink: true
+        maxPartitionShrinkFraction: 0.01
+
   - name: barge_rates_weekly
     timeColumn: rate_date  # observation week; this table has no column named 'year'
     freshness:
