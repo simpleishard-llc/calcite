@@ -8749,6 +8749,13 @@ constraints:
     # Two short cases can start on the same page, so (volume, first_page) is not unique.
     primaryKey: [granule_id]
 
+  clemency_grants:
+    # No primaryKey and no foreign key: a grant is identified by (grant_date, recipient_name,
+    # clemency_type, district, offense, group_description), and clemency_type is null on the mixed
+    # days of the 2025-present page, so no column set is a non-null key. No other law table is
+    # referenced: recipients are free-text names.
+    foreignKeys: []
+
   member_roll_call_votes:
     # No primaryKey and no foreign key: older House files carry no bioguide_id, so a member is not
     # identified by one column across the whole table, and bill_recorded_votes declares no primary
