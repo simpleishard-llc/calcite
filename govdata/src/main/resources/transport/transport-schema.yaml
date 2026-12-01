@@ -3800,6 +3800,9 @@ partitionedTables:
         compressed: gzip
         # A body cut short, or ended by the server's error JSON after HTTP 200, fails the load.
         strictRecords: true
+        # Codes read only inside column expressions: keep their text, or the leading zero of
+        # a state FIPS code is lost.
+        rawFields: [statecode, countycode, railroadcode, reporting_parent_railroad_code]
       rateLimit:
         requestsPerSecond: 1.0
         retryOn: [429, 500, 503]
