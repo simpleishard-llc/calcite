@@ -59,6 +59,10 @@ import javax.xml.parsers.ParserConfigurationException;
  * header text, so a changed layout fails the fetch. ZIP Codes are stored as numbers and are
  * left-padded to five digits. Fully blank trailing rows are formatting only and yield nothing;
  * a row that is partly filled fails the fetch.
+ *
+ * <p>Texas insurers did not report renewals or cancellations to the data call (Treasury report,
+ * January 2025), and the workbook carries zeros in those three columns for every Texas ZIP Code.
+ * They are emitted as null. A non-zero value there means the source changed and fails the fetch.
  */
 public class FioHomeownersInsuranceZipProvider implements CachingDataProvider {
 
@@ -84,6 +88,11 @@ public class FioHomeownersInsuranceZipProvider implements CachingDataProvider {
       {"Nonrenewal Rate", "nonrenewal_rate"},
       {"Nonpayment Cancellation Rate", "nonpayment_cancellation_rate"},
       {"Other than Nonpayment Cancellation Rate", "other_cancellation_rate"},
+  };
+
+  /** Columns the Texas insurers did not report; the workbook holds zeros for them. */
+  private static final String[] TEXAS_UNREPORTED_COLUMNS = {
+      "nonrenewal_rate", "nonpayment_cancellation_rate", "other_cancellation_rate",
   };
 
   @Override public Iterator<Map<String, Object>> fetch(EtlPipelineConfig config,
@@ -173,6 +182,12 @@ public class FioHomeownersInsuranceZipProvider implements CachingDataProvider {
     return handler.rows;
   }
 
+  /** USPS ZIP Code ranges assigned to Texas: 733xx, 750xx-799xx and 885xx. */
+  static boolean isTexasZip(int zip) {
+    int prefix = zip / 100;
+    return prefix == 733 || prefix == 885 || prefix >= 750 && prefix <= 799;
+  }
+
   /** Returns numeric cells at full precision instead of the workbook's display format. */
   private static final class RawNumberFormatter extends DataFormatter {
     @Override public String formatRawCellContents(double value, int formatIndex,
@@ -223,6 +238,16 @@ public class FioHomeownersInsuranceZipProvider implements CachingDataProvider {
       }
       for (String[] c : METRIC_COLUMNS) {
         row.put(c[1], number(c[0], rowNum));
+      }
+      if (isTexasZip(zip)) {
+        for (String column : TEXAS_UNREPORTED_COLUMNS) {
+          if ((Double) row.get(column) != 0d) {
+            throw new IllegalStateException("fio homeowners insurance: row " + (rowNum + 1)
+                + " Texas ZIP Code " + zip + " carries a value for " + column
+                + ", which the source documents as not reported for Texas");
+          }
+          row.put(column, null);
+        }
       }
       rows.add(row);
     }

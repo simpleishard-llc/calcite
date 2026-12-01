@@ -893,9 +893,9 @@ INSERT INTO dq_results
 SELECT 'housing', 'homeowners_insurance_zip', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL key or measure rows'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_zip', allow_moved_paths := true)
-  WHERE zip IS NULL OR data_year IS NULL OR policy_count_decile IS NULL OR claim_frequency IS NULL OR claim_severity_usd IS NULL OR paid_loss_ratio IS NULL OR premium_per_policy_usd IS NULL OR nonrenewal_rate IS NULL OR nonpayment_cancellation_rate IS NULL OR other_cancellation_rate IS NULL);
+  WHERE zip IS NULL OR data_year IS NULL OR policy_count_decile IS NULL OR claim_frequency IS NULL OR claim_severity_usd IS NULL OR paid_loss_ratio IS NULL OR premium_per_policy_usd IS NULL);
 
--- T7: ZIP format, year and decile domains, positive premium, non-negative policy-count rates.
+-- T7: ZIP format, year and decile domains, positive premium, and policy-count rates within [0,1].
 -- claim_severity_usd, paid_loss_ratio and claim_frequency are legitimately negative or large
 -- in the published file (recoveries, very small ZIP books) and are not range-checked per row.
 INSERT INTO dq_results
@@ -909,6 +909,19 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/
     OR nonrenewal_rate NOT BETWEEN 0 AND 1
     OR nonpayment_cancellation_rate NOT BETWEEN 0 AND 1
     OR other_cancellation_rate NOT BETWEEN 0 AND 1);
+
+-- T7a: the three renewal/cancellation rates are null for Texas ZIP Codes (not reported) and
+-- present everywhere else.
+INSERT INTO dq_results
+SELECT 'housing', 'homeowners_insurance_zip', 'T7_texas_unreported_rates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Texas rows with a rate, or other rows missing one'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT nonrenewal_rate, nonpayment_cancellation_rate, other_cancellation_rate,
+    (zip LIKE '733%' OR zip LIKE '885%' OR SUBSTRING(zip, 1, 3) BETWEEN '750' AND '799') AS is_tx
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_zip', allow_moved_paths := true))
+  WHERE (is_tx AND COALESCE(nonrenewal_rate, nonpayment_cancellation_rate, other_cancellation_rate) IS NOT NULL)
+    OR (NOT is_tx AND (nonrenewal_rate IS NULL OR nonpayment_cancellation_rate IS NULL
+      OR other_cancellation_rate IS NULL)));
 
 -- T7b: the national median ZIP premium is about 1,500 USD; a column mix-up moves it far off.
 INSERT INTO dq_results

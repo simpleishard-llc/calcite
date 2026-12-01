@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /** Tests the workbook parsing of {@link FioHomeownersInsuranceZipProvider}. */
@@ -68,6 +69,34 @@ class FioHomeownersInsuranceZipProviderTest {
     String[] header = HEADER.clone();
     header[6] = "Premium";
     File file = workbook(header, new Double[] {1001d, 2018d, 8d, 1d, 1d, 1d, 1d, 0d, 0d, 0d});
+
+    assertThrows(IllegalStateException.class,
+        () -> FioHomeownersInsuranceZipProvider.parse(file));
+  }
+
+  @Test void nullsTheRatesTexasDidNotReport() throws IOException {
+    File file = workbook(HEADER,
+        new Double[] {75001d, 2018d, 8d, 0.04, 100d, 0.5, 2000d, 0d, 0d, 0d});
+
+    Map<String, Object> row = FioHomeownersInsuranceZipProvider.parse(file).get(0);
+
+    assertNull(row.get("nonrenewal_rate"));
+    assertNull(row.get("nonpayment_cancellation_rate"));
+    assertNull(row.get("other_cancellation_rate"));
+    assertEquals(2000d, row.get("premium_per_policy_usd"));
+  }
+
+  @Test void keepsGenuineZeroRatesOutsideTexas() throws IOException {
+    File file = workbook(HEADER,
+        new Double[] {74999d, 2018d, 8d, 0.04, 100d, 0.5, 2000d, 0d, 0d, 0d});
+
+    assertEquals(0d,
+        FioHomeownersInsuranceZipProvider.parse(file).get(0).get("nonrenewal_rate"));
+  }
+
+  @Test void failsWhenTexasCarriesARate() throws IOException {
+    File file = workbook(HEADER,
+        new Double[] {88501d, 2018d, 8d, 0.04, 100d, 0.5, 2000d, 0.01, 0d, 0d});
 
     assertThrows(IllegalStateException.class,
         () -> FioHomeownersInsuranceZipProvider.parse(file));

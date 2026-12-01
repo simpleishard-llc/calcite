@@ -1889,7 +1889,10 @@ partitionedTables:
       from these rows; see the housing_homeowners_premium_by_state view for state
       figures computed across ZIP Codes. Treasury states it did not validate individual
       ZIP Code values: some carry negative claim amounts or extreme loss ratios, so use
-      medians for comparisons. Joins to geo.zip_county_crosswalk on zip, and through it to
+      medians for comparisons. Texas insurers did not report renewals or cancellations,
+      so nonrenewal_rate, nonpayment_cancellation_rate and other_cancellation_rate are
+      null for every Texas ZIP Code. Florida coverage is limited (the data call holds
+      under half of that state's premium). Joins to geo.zip_county_crosswalk on zip, and through it to
       disasters.disaster_declarations by county. Snapshot table: the whole workbook is
       re-read and overwritten. Source: home.treasury.gov Supporting Underlying Metrics
       for Analyses of U.S. Homeowners Insurance Markets, 2018-2022.
@@ -1929,16 +1932,16 @@ partitionedTables:
         comment: Written premium divided by policies in force at year end, nominal USD per policy
       - name: nonrenewal_rate
         type: double
-        nullable: false
-        comment: Insurer nonrenewals divided by policies in force at year end (fraction)
+        nullable: true
+        comment: Insurer nonrenewals divided by policies in force at year end (fraction); null for Texas, which did not report it
       - name: nonpayment_cancellation_rate
         type: double
-        nullable: false
-        comment: Cancellations for nonpayment divided by policies in force at year end (fraction)
+        nullable: true
+        comment: Cancellations for nonpayment divided by policies in force at year end (fraction); null for Texas, which did not report it
       - name: other_cancellation_rate
         type: double
-        nullable: false
-        comment: Insurer-initiated cancellations for reasons other than nonpayment divided by policies in force at year end (fraction)
+        nullable: true
+        comment: Insurer-initiated cancellations for reasons other than nonpayment divided by policies in force at year end (fraction); null for Texas, which did not report it
 
     source:
       type: http
@@ -3051,7 +3054,9 @@ views:
       report, because the source publishes no policy counts. Each ZIP Code is assigned to
       the one state holding the largest share of its residential addresses in
       geo.zip_county_crosswalk for the same year; ZIP Codes absent from that crosswalk
-      are left out. Coverage varies by state with the source's publication threshold.
+      are left out. Coverage varies by state with the source's publication threshold,
+      and is limited for Florida. median_zip_nonrenewal_rate is null for Texas, which
+      did not report non-renewals.
       Requires the geo schema present in the same Calcite model.
     sql: >
       WITH zip_state AS (
