@@ -219,6 +219,16 @@ dimension_values:
     dataLag: 0
     releaseMonth: 10
 
+  # Presidential clemency grants the Office of the Pardon Attorney lists in its per-president
+  # pages: Trump's first term (first grant August 2017) to the current year. Earlier
+  # administrations are in a different, older page layout and are not read.
+  clemency_year_range: &clemency_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2017}"
+    minYear: 2017  # earliest year the parser covers; GOVDATA_START_YEAR cannot reach below it
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
   # Lobbying filings are fetched one calendar quarter at a time by the date they were POSTED
   # (backfill_period: quarterly supplies period_start/period_end to LdaApiProvider). Past quarters
   # are immutable, so completion markers skip them; the current quarter is re-read each run.
@@ -4995,6 +5005,117 @@ partitionedTables:
         catalogType: hadoop
         warehousePath: "${GOVDATA_PARQUET_DIR}/law"
         tableName: scotus_slip_opinions
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  # ---------------------------------------------------------------------------
+  # CLEMENCY_GRANTS — presidential pardons and commutations, DOJ Office of the Pardon Attorney
+  # ---------------------------------------------------------------------------
+  # Source: justice.gov/pardon per-president pages (pardons-granted-president-*,
+  # commutations-granted-president-*, clemency-grants-president-donald-j-trump-2025-present).
+  # ClemencyGrantsProvider reads the five pages for 2017 onward and keeps the grants dated in the
+  # requested year.
+  - name: clemency_grants
+    pattern: "type=clemency_grants/year=*/*.parquet"
+    partitions: *scotus_year_partitions
+    dataset_type: delta
+    comment: >
+      Presidential pardons and commutations of sentence published by the U.S. Department of
+      Justice Office of the Pardon Attorney, grants dated 2017 to the current year (Trump's first
+      term, Biden, and Trump's second term). One row per person granted clemency, partitioned by
+      `year` of the grant date; with `warrant_url` linking the signed clemency warrant PDF. Where
+      the Office lists a mass grant as a single line (Biden's December 12, 2024 commutation of
+      1,499 individuals, January 17, 2025 commutation of 2,490) the row has `recipient_name` null,
+      `recipient_count` the number of people and `group_description` the Office's wording; its
+      individual recipients are on separate DOJ pages not read here. `sentence` and `offense` are
+      the Office's own text of the sentence and offense of conviction (the sentence line often
+      includes restitution and fines, e.g. "$350,000 restitution"). `clemency_type` is pardon or
+      commutation; it is null for a grant on a day the 2025-present page lists pardons and
+      commutations together (e.g. May 28, 2025: 16 pardons and 6 commutations), because that page
+      does not say which row is which. `amended` is true where the Office's heading marks the
+      entry as amended. Earlier administrations (Nixon through Obama) are not covered.
+
+    dimensions:
+      type:
+        - clemency_grants
+      year: *clemency_year_range
+
+    columns:
+      - name: grant_date
+        type: string
+        nullable: false
+        comment: Date the grant was signed, as the Office's page heading gives it (YYYY-MM-DD)
+      - name: president
+        type: string
+        nullable: false
+        comment: President who granted clemency (Donald J. Trump, Joseph R. Biden Jr.)
+      - name: clemency_type
+        type: string
+        nullable: true
+        comment: pardon or commutation; null on a day where the 2025-present page lists both types together and does not distinguish the rows
+      - name: recipient_name
+        type: string
+        nullable: true
+        comment: Name of the person granted clemency as the Office lists it; null for a group grant
+      - name: recipient_count
+        type: integer
+        nullable: false
+        comment: People covered by the row, 1 for an individual and the stated count for a group grant
+      - name: group_description
+        type: string
+        nullable: true
+        comment: The Office's description of a group grant (e.g. "Commutation granted to 1,499 individuals"); null for an individual row
+      - name: district
+        type: string
+        nullable: true
+        comment: Federal judicial district of conviction as listed (e.g. Southern District of New York); null for a group grant and where the page has no district column
+      - name: sentence
+        type: string
+        nullable: true
+        comment: The sentence imposed, in the Office's words, with the sentencing date in parentheses; may include restitution and fine amounts; null for a group grant
+      - name: offense
+        type: string
+        nullable: true
+        comment: Offense of conviction in the Office's words; null for a group grant
+      - name: warrant_url
+        type: string
+        nullable: true
+        comment: justice.gov URL of the signed clemency warrant PDF, from the row or, where the Office publishes one warrant for the whole day, that warrant; for a group grant the first warrant listed
+      - name: amended
+        type: boolean
+        nullable: false
+        comment: True where the Office's date heading is marked Amended
+      - name: source_url
+        type: string
+        nullable: false
+        comment: justice.gov page the row was read from
+
+    backfill_period: annual
+
+    source:
+      type: http
+      url: "https://www.justice.gov/pardon/clemency-grants-president-donald-j-trump-2025-present"
+      method: GET
+      response:
+        format: json
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.law.ClemencyGrantsProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=clemency_grants/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/law"
+        tableName: clemency_grants
         batchPartitionColumns: [year]
         incrementalKeys: [year]
         overwritePartitions: true
