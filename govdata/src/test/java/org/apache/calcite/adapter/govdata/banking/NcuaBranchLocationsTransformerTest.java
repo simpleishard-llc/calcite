@@ -13,7 +13,6 @@ package org.apache.calcite.adapter.govdata.banking;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.StringReader;
 import java.util.ArrayList;
@@ -34,7 +33,7 @@ class NcuaBranchLocationsTransformerTest {
 
   private static List<Map<String, Object>> parse(String body) throws IOException {
     Iterator<Map<String, Object>> rows = new NcuaBranchLocationsTransformer().parseMember(
-        new BufferedReader(new StringReader(HEADER + body)), "2013-06", "test");
+        new StringReader(HEADER + body), "2013-06", "test");
     List<Map<String, Object>> out = new ArrayList<Map<String, Object>>();
     while (rows.hasNext()) {
       out.add(rows.next());
@@ -49,8 +48,11 @@ class NcuaBranchLocationsTransformerTest {
   }
 
   @Test void displacedQuoteIsRepaired() throws IOException {
-    Map<String, Object> row = parse(
-        "14692,40231,\"2372 Saint Claude Ave,\"\",\"New Orleans\",\"LA\"\r\n").get(0);
+    List<Map<String, Object>> rows = parse(
+        "14692,40231,\"2372 Saint Claude Ave,\"\",\"New Orleans\",\"LA\"\r\n"
+            + "12,46800,\"927 Farmington Ave\",\"\",\"West Hartford\",\"CT\"\r\n");
+    assertEquals(2, rows.size());
+    Map<String, Object> row = rows.get(0);
     assertEquals("2372 Saint Claude Ave", row.get("address"));
     assertEquals("New Orleans", row.get("city"));
     assertEquals("LA", row.get("state_abbr"));

@@ -23,6 +23,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.Reader;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.nio.charset.Charset;
@@ -62,7 +63,7 @@ public class NcuaBranchLocationsTransformer implements StreamingResponseTransfor
 
   /**
    * A quoted field closed one character late, as in {@code "Main St,"","City"}: the June 2013
-   * file has such a record. Matches the stray comma and the doubled quote.
+   * file has such a line. Matches the stray comma and the doubled quote.
    */
   private static final Pattern DISPLACED_QUOTE = Pattern.compile("([^\",]),\"\",\"");
 
@@ -70,14 +71,14 @@ public class NcuaBranchLocationsTransformer implements StreamingResponseTransfor
       throws IOException {
     final String url = context.getUrl();
     final String cycle = context.getDimensionValues().get("cycle");
-    final BufferedReader reader = new BufferedReader(
-        new InputStreamReader(openNamedZipEntry(url, ENTRY_NAME), ENCODING));
-    return parseMember(reader, cycle, url);
+    return parseMember(
+        new InputStreamReader(openNamedZipEntry(url, ENTRY_NAME), ENCODING), cycle, url);
   }
 
-  /** Streams the rows of the branch member, closing {@code reader} once it is drained. */
-  Iterator<Map<String, Object>> parseMember(final BufferedReader reader, final String cycle,
+  /** Streams the rows of the branch member, closing {@code member} once it is drained. */
+  Iterator<Map<String, Object>> parseMember(Reader member, final String cycle,
       final String url) throws IOException {
+    final BufferedReader reader = new QuoteRepairingReader(member, url);
     final String headerLine = CsvRecordReader.readRecord(reader);
     if (headerLine == null) {
       reader.close();
@@ -127,21 +128,49 @@ public class NcuaBranchLocationsTransformer implements StreamingResponseTransfor
     };
   }
 
+  /**
+   * Restores the quote balance of a line holding a displaced quote. This has to happen line by
+   * line: an unbalanced line makes the record reader join every following line to it.
+   */
+  private static final class QuoteRepairingReader extends BufferedReader {
+    private final String url;
+
+    QuoteRepairingReader(Reader in, String url) {
+      super(in);
+      this.url = url;
+    }
+
+    @Override public String readLine() throws IOException {
+      String line = super.readLine();
+      if (line == null || !hasOddQuotes(line)) {
+        return line;
+      }
+      String repaired = DISPLACED_QUOTE.matcher(line).replaceAll("$1\",\"\",\"");
+      if (hasOddQuotes(repaired)) {
+        return line;
+      }
+      LOGGER.warn("NCUA: repaired a displaced quote in a line of {}: {}", url, line);
+      return repaired;
+    }
+
+    private static boolean hasOddQuotes(String line) {
+      boolean odd = false;
+      for (int i = line.indexOf('"'); i >= 0; i = line.indexOf('"', i + 1)) {
+        odd = !odd;
+      }
+      return odd;
+    }
+  }
+
   /** Splits one record, rejecting any whose field count differs from the header's. */
   private static List<String> splitRecord(String record, int expected, String url)
       throws IOException {
     List<String> fields = CsvRecordReader.splitFields(record, ',');
-    if (fields.size() == expected) {
-      return fields;
-    }
-    String repaired = DISPLACED_QUOTE.matcher(record).replaceAll("$1\",\"\",\"");
-    List<String> repairedFields = CsvRecordReader.splitFields(repaired, ',');
-    if (repairedFields.size() != expected) {
+    if (fields.size() != expected) {
       throw new IOException("NCUA branch record has " + fields.size() + " fields, header has "
           + expected + " (" + url + "): " + record);
     }
-    LOGGER.warn("NCUA: repaired a displaced quote in a record of {}: {}", url, record);
-    return repairedFields;
+    return fields;
   }
 
   private Map<String, Object> mapRow(String[] headers, String[] values, String cycle) {
