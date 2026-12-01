@@ -10,6 +10,8 @@
  */
 package org.apache.calcite.adapter.govdata.econ;
 
+import org.apache.calcite.adapter.file.etl.UnusableResponseException;
+
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -74,7 +76,7 @@ final class CfoiHtmlTable {
     Document doc = Jsoup.parse(html);
     Elements tables = doc.select("table");
     if (tables.size() != 1) {
-      throw new IllegalStateException("CFOI " + source + ": expected exactly one table, found "
+      throw new UnusableResponseException("CFOI " + source + ": expected exactly one table, found "
           + tables.size() + " (a moved page answers with a non-data page)");
     }
     Element table = tables.first();

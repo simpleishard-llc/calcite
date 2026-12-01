@@ -3743,6 +3743,10 @@ public class HttpSource implements DataSource {
         LOGGER.debug("ResponseTransformer transformed response for {}", SecretRedaction.redact(url));
       }
       return transformed;
+    } catch (UnusableResponseException e) {
+      invalidateRawCache(dimensionValues);
+      LOGGER.warn("ResponseTransformer rejected the body for {}: {}", SecretRedaction.redact(url), SecretRedaction.redact(e.getMessage()));
+      throw e;
     } catch (RuntimeException e) {
       // ResponseTransformer threw an exception - this is how it signals API errors
       LOGGER.warn("ResponseTransformer threw exception for {}: {}", SecretRedaction.redact(url), SecretRedaction.redact(e.getMessage()));
