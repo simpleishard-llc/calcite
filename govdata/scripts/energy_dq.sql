@@ -2543,9 +2543,9 @@ WHERE report_year IS NULL OR event_seq IS NULL;
 INSERT INTO dq_results
 SELECT
   'energy', 'doe_electric_disturbances', 'T7_expected_values',
-  CASE WHEN MAX(customers_affected) >= 500000 AND SUM(CASE WHEN customers_affected < 0 OR demand_loss_mw < 0 OR year(event_date) NOT BETWEEN report_year - 1 AND report_year THEN 1 ELSE 0 END) = 0 AND COUNT(state_abbrs) >= 0.9 * COUNT(*) AND COUNT(event_date) >= 0.99 * COUNT(*) THEN 'pass' ELSE 'fail' END,
+  CASE WHEN MAX(customers_affected) >= 500000 AND SUM(CASE WHEN customers_affected < 0 OR demand_loss_mw < 0 OR year(event_date) NOT BETWEEN report_year - 1 AND report_year THEN 1 ELSE 0 END) = 0 AND COUNT(state_abbrs) >= 0.9 * COUNT(*) AND COUNT(event_date) >= 0.97 * COUNT(*) THEN 'pass' ELSE 'fail' END,
   MAX(customers_affected), 500000,
-  'a >= 500k-customer event, no negative figures, event_date within report year or the year before and >= 99% filled, state derived for >= 90% of events'
+  'a >= 500k-customer event, no negative figures, event_date within report year or the year before and >= 97% filled (DOE leaves some 2023 dates blank), state derived for >= 90% of events'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/doe_electric_disturbances', allow_moved_paths := true);
 
 -- T8: worker_coverage (annual, published after year end)
