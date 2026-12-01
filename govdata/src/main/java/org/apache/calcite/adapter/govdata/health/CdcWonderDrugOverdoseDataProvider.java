@@ -39,8 +39,10 @@ import java.util.TreeSet;
  * their classes, so classes overlap.
  *
  * <p>Years through 2017 come from D77 (bridged race) and 2018 onward from D157 (single race).
- * Each class is its own request, because a class spanning several T codes counts a death once
- * and WONDER's by-code grouping cannot be summed into that.
+ * Each class is its own request with one T code. WONDER combines several multiple-cause codes
+ * with AND, never OR (T40.0 through T40.6 together return only deaths naming all of them), and
+ * counts a death naming two codes of a union twice if summed, so a class spanning several T
+ * codes, such as any opioid, cannot be asked for and is not offered.
  *
  * <p>Request pacing, block handling and raw caching are those of
  * {@link CdcWonderIcd10DataProvider}.
@@ -64,7 +66,6 @@ public class CdcWonderDrugOverdoseDataProvider implements CachingDataProvider {
     Map<String, List<String>> m = new LinkedHashMap<>();
     // First, so that every class can be checked against it.
     m.put(ALL_OVERDOSES, Collections.<String>emptyList());
-    m.put("Any opioid", Arrays.asList("T40.0", "T40.1", "T40.2", "T40.3", "T40.4", "T40.6"));
     m.put("Synthetic opioids other than methadone", Arrays.asList("T40.4"));
     m.put("Heroin", Arrays.asList("T40.1"));
     m.put("Natural and semisynthetic opioids", Arrays.asList("T40.2"));
@@ -73,7 +74,6 @@ public class CdcWonderDrugOverdoseDataProvider implements CachingDataProvider {
     m.put("Cocaine", Arrays.asList("T40.5"));
     m.put("Psychostimulants with abuse potential", Arrays.asList("T43.6"));
     m.put("Benzodiazepines", Arrays.asList("T42.4"));
-    m.put("Antidepressants", Arrays.asList("T43.0", "T43.1", "T43.2"));
     DRUG_CLASSES = Collections.unmodifiableMap(m);
   }
 
