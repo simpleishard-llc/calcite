@@ -72,6 +72,19 @@ class FreshnessSkipGateTest {
       }
     }
 
+    final List<String> emptyMarks = new ArrayList<String>();
+    final List<String> completeMarks = new ArrayList<String>();
+
+    @Override public void markProcessedEmpty(String alternateName, String sourceTable,
+        Map<String, String> keyValues) {
+      emptyMarks.add(keyValues.get("year"));
+    }
+
+    @Override public void markProcessedWithRowCount(String alternateName, String sourceTable,
+        Map<String, String> keyValues, String targetPattern, long rowCount) {
+      completeMarks.add(keyValues.get("year"));
+    }
+
     /** Test accessor: snapshot of all currently-stored token keys. */
     Set<String> tokenKeys() {
       return new HashSet<String>(freshnessTokens.keySet());
@@ -413,6 +426,31 @@ class FreshnessSkipGateTest {
     }
     assertTrue(tracker.tokenKeys().contains("freshness_test_pipeline::@scope=2024"));
     assertTrue(tracker.tokenKeys().contains("freshness_test_pipeline::@scope=2026"));
+  }
+
+  /**
+   * A period the source has not published yet hashes the same on every run. The unchanged hash
+   * must leave it recorded as empty, so later runs keep asking for it.
+   */
+  @Test void testUnchangedEmptyUnitStaysEmpty() throws IOException {
+    StorageProvider sp = new LocalFileStorageProvider();
+    MemoryFreshnessTracker tracker = new MemoryFreshnessTracker();
+    CountingDataProvider provider =
+        new CountingDataProvider(Collections.<Map<String, Object>>emptyList());
+    CountingDataWriter writer = new CountingDataWriter();
+    FreshnessConfig hash =
+        FreshnessConfig.fromMap(Collections.<String, Object>singletonMap("type", "hash"));
+    StubHttpSource stubSource = new StubHttpSource(
+        HttpSourceConfig.builder().url("https://example.invalid/api/{year}").build(),
+        new HttpSource.ProbeResult(new HashMap<String, String>(), null));
+
+    for (Integer lookback : new Integer[] {1, 1, null, null}) {
+      new StubProbePipeline(buildPeriodConfig(hash, 2023, 2024, lookback), sp, tempDir.toString(),
+          tracker, provider, writer, stubSource).execute();
+    }
+
+    assertEquals(Collections.emptyList(), tracker.completeMarks);
+    assertEquals(8, tracker.emptyMarks.size(), "each run records both periods as empty");
   }
 
   @Test void testScopeResolvingToEmptyIsRejected() {
