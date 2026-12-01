@@ -496,6 +496,55 @@ FROM (
      OR domestic_deposits_thousands > total_deposits_thousands
 );
 
+-- T10: deposit composition columns are populated. Report dates from 1995 on, where these items
+-- are near-universal. Retirement accounts are reported from 2006-06-30.
+INSERT INTO dq_results
+SELECT 'banking', 'financials', 'deposit_composition_populated',
+  CASE WHEN n_null > n * 0.01 OR n_ret_null > n_ret * 0.01 OR n_ni = 0 OR n_unins = 0
+            OR n_una = 0 OR n_bro = 0 THEN 'fail' ELSE 'pass' END,
+  n_null, 0, 'rows missing a deposit composition field, of ' || n || '; retirement missing ' || n_ret_null || ' of ' || n_ret
+FROM (
+  SELECT COUNT(*) AS n,
+    COUNT(*) FILTER (WHERE noninterest_bearing_deposits_thousands IS NULL
+                        OR interest_bearing_deposits_thousands IS NULL
+                        OR insured_deposits_thousands IS NULL
+                        OR uninsured_deposits_thousands IS NULL
+                        OR reported_uninsured_deposits_thousands IS NULL
+                        OR brokered_deposits_thousands IS NULL
+                        OR deposit_accounts_within_limit_thousands IS NULL
+                        OR deposit_accounts_over_limit_thousands IS NULL) AS n_null,
+    COUNT(*) FILTER (WHERE repdte >= DATE '2006-06-30') AS n_ret,
+    COUNT(*) FILTER (WHERE repdte >= DATE '2006-06-30'
+                       AND (retirement_accounts_within_limit_thousands IS NULL
+                         OR retirement_accounts_over_limit_thousands IS NULL)) AS n_ret_null,
+    COUNT(*) FILTER (WHERE noninterest_bearing_deposits_thousands > 0) AS n_ni,
+    COUNT(*) FILTER (WHERE uninsured_deposits_thousands > 0) AS n_unins,
+    COUNT(*) FILTER (WHERE reported_uninsured_deposits_thousands > 0) AS n_una,
+    COUNT(*) FILTER (WHERE brokered_deposits_thousands > 0) AS n_bro
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/financials', allow_moved_paths := true)
+  WHERE repdte >= DATE '1995-01-01'
+);
+
+-- T11: deposit composition identities, which catch a swapped or mismapped field. From 1995:
+-- noninterest-bearing + interest-bearing = domestic deposits, and the four account-size amounts
+-- = insured + uninsured. A few source rows differ, so each fails only above 1% of rows.
+INSERT INTO dq_results
+SELECT 'banking', 'financials', 'deposit_composition_identities',
+  CASE WHEN n_split > n * 0.01 OR n_size > n * 0.01 THEN 'fail' ELSE 'pass' END,
+  n_split + n_size, 0, 'split mismatches ' || n_split || ', account-size mismatches ' || n_size || ', of ' || n
+FROM (
+  SELECT COUNT(*) AS n,
+    COUNT(*) FILTER (WHERE ABS(noninterest_bearing_deposits_thousands
+        + interest_bearing_deposits_thousands - domestic_deposits_thousands) > 2) AS n_split,
+    COUNT(*) FILTER (WHERE ABS(deposit_accounts_within_limit_thousands
+        + deposit_accounts_over_limit_thousands
+        + COALESCE(retirement_accounts_within_limit_thousands, 0)
+        + COALESCE(retirement_accounts_over_limit_thousands, 0)
+        - insured_deposits_thousands - uninsured_deposits_thousands) > 2) AS n_size
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/financials', allow_moved_paths := true)
+  WHERE repdte >= DATE '1995-01-01'
+);
+
 -- ============================================================================
 -- summary (industry-wide rollup, ~8,107 rows; grain year x state, state_abbr nullable for
 -- nationwide row; partitions: type, year)

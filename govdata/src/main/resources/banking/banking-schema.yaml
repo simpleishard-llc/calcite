@@ -968,7 +968,11 @@ partitionedTables:
       loan balances by property type (nonfarm-nonresidential, construction/land
       development, multifamily), total risk-based capital, total deposits, and the loan
       book (net and total loans and leases, plus real estate, commercial and industrial,
-      consumer and agricultural loans), per institution per report date. Supports
+      consumer and agricultural loans), and deposit composition (noninterest-bearing and
+      interest-bearing deposits, estimated insured and uninsured deposits, brokered
+      deposits, deposits in accounts within and over the insurance limit), per institution
+      per report date. Noninterest-bearing share of domestic deposits is
+      noninterest_bearing_deposits_thousands / domestic_deposits_thousands. Supports
       loan-to-deposit ratios and loans by bank size: group on total_assets_thousands,
       filter to one repdte (balances are point-in-time, so never sum across report dates),
       and compute SUM(net_loans_and_leases_thousands) / SUM(total_deposits_thousands). One row per (cert, repdte). VERY LARGE (millions of rows
@@ -1101,6 +1105,80 @@ partitionedTables:
           Agricultural production loans — Call Report item LNAG (USD thousands). Farmland-
           secured loans are in real_estate_loans_thousands, not here. Null where the
           institution does not report the item (more common in 2010-2011).
+      - name: noninterest_bearing_deposits_thousands
+        type: long
+        nullable: true
+        comment: >
+          Noninterest-bearing deposits in domestic offices — Call Report item DEPNIDOM (USD
+          thousands). Divide by domestic_deposits_thousands for the noninterest-bearing
+          share. Null where the institution does not report the split (common for savings
+          institutions before 1990).
+      - name: interest_bearing_deposits_thousands
+        type: long
+        nullable: true
+        comment: >
+          Interest-bearing deposits in domestic offices — Call Report item DEPIDOM (USD
+          thousands). With the noninterest-bearing column it adds to
+          domestic_deposits_thousands from the 1990s on; some earlier rows do not add up in
+          the source.
+      - name: insured_deposits_thousands
+        type: long
+        nullable: true
+        comment: >
+          Estimated insured deposits — FDIC item DEPINS (USD thousands). Covers domestic
+          offices and insured branches in US territories, so it is not a part of
+          domestic_deposits_thousands alone. Null in many pre-1990 rows.
+      - name: uninsured_deposits_thousands
+        type: long
+        nullable: true
+        comment: >
+          Estimated uninsured deposits, populated for filers of all sizes — FDIC item
+          DEPUNINS (USD thousands). Same basis as insured_deposits_thousands, so the
+          uninsured share is uninsured / (insured + uninsured). Use this column for
+          cross-bank comparisons. A few source values are negative.
+      - name: reported_uninsured_deposits_thousands
+        type: long
+        nullable: true
+        comment: >
+          Uninsured deposits as estimated and reported by the institution — Call Report item
+          DEPUNA (USD thousands). Required mainly of institutions with $1 billion or more in
+          assets: 0 for most smaller banks means not reported, NOT that none are uninsured
+          (use uninsured_deposits_thousands). Not available before the 1990s.
+      - name: brokered_deposits_thousands
+        type: long
+        nullable: true
+        comment: >
+          Brokered deposits — Call Report item BRO (USD thousands). 0 where the institution
+          holds none.
+      - name: deposit_accounts_within_limit_thousands
+        type: long
+        nullable: true
+        comment: >
+          Amount held in deposit accounts at or below the size limit — Call Report item
+          DEPSMAMT (USD thousands). The limit is $100,000 for report dates through
+          2009-06-30 and $250,000 from 2009-09-30. From 2006-06-30 retirement accounts are
+          excluded and held in the retirement_accounts_* columns. A size band, not the
+          insured amount.
+      - name: deposit_accounts_over_limit_thousands
+        type: long
+        nullable: true
+        comment: >
+          Amount held in deposit accounts larger than the size limit — Call Report item
+          DEPLGAMT (USD thousands); the whole balance of those accounts, not only the excess
+          over the limit. Same limit and retirement-account rules as
+          deposit_accounts_within_limit_thousands.
+      - name: retirement_accounts_within_limit_thousands
+        type: long
+        nullable: true
+        comment: >
+          Amount held in retirement deposit accounts of $250,000 or less — Call Report item
+          DEPSMRA (USD thousands). Reported from 2006-06-30; null before.
+      - name: retirement_accounts_over_limit_thousands
+        type: long
+        nullable: true
+        comment: >
+          Amount held in retirement deposit accounts of more than $250,000 — Call Report
+          item DEPLGRA (USD thousands). Reported from 2006-06-30; null before.
 
     backfill_period: annual
 
@@ -1118,7 +1196,7 @@ partitionedTables:
       method: GET
       parameters:
         filters: "REPDTE:[{year}0101 TO {year}1231]"
-        fields: "CERT,REPDTE,ASSET,DEPDOM,NETINC,LIAB,NUMEMP,EQV,NIMY,EINTEXP,LNRENRES,LNRECONS,LNREMULT,RBC,RBCT1,DEP,LNLSNET,LNLSGR,LNRE,LNCI,LNCON,LNAG"
+        fields: "CERT,REPDTE,ASSET,DEPDOM,NETINC,LIAB,NUMEMP,EQV,NIMY,EINTEXP,LNRENRES,LNRECONS,LNREMULT,RBC,RBCT1,DEP,LNLSNET,LNLSGR,LNRE,LNCI,LNCON,LNAG,DEPNIDOM,DEPIDOM,DEPINS,DEPUNINS,DEPUNA,BRO,DEPSMAMT,DEPLGAMT,DEPSMRA,DEPLGRA"
         format: "json"
       response:
         format: json
