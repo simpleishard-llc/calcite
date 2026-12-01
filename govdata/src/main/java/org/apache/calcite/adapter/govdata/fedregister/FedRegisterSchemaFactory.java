@@ -40,7 +40,8 @@ import java.util.Set;
  *   <li>{@code fr_significance} — OIRA EO 12866 economic-significance flag per document,
  *       keyed by document_number (join to fr_documents); sourced directly from the
  *       Federal Register API's own {@code significant} JSON field, which fr_documents'
- *       govinfo.gov bulk-XML source does not carry.</li>
+ *       govinfo.gov bulk-XML source does not carry. Also holds each document's
+ *       {@code start_page}, {@code end_page} and {@code page_length} from the same API.</li>
  *   <li>{@code presidential_documents} — remarks, statements, interviews and messages from GPO's
  *       Daily Compilation of Presidential Documents (needs {@code API_DATA_GOV}).</li>
  *   <li>{@code fr_agencies} — static agency registry with slug join key.</li>
