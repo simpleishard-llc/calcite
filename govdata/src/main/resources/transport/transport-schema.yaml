@@ -215,6 +215,25 @@ dimension_values:
     dataLag: 0
     descending: true
 
+  # FAA OPSNET: one request per month; a month is open to users without a login from the 20th
+  # of the following month (the provider reports later months as unavailable). Airport
+  # operations start at 1990 and delays at 2000 (both verified 2026-11-30).
+  opsnet_operations_year_range: &opsnet_operations_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    minYear: 1990
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataMonthLag: 1
+    descending: true
+
+  opsnet_delays_year_range: &opsnet_delays_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    minYear: 2000
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataMonthLag: 1
+    descending: true
+
   # Full 12-month cadence: one fetch per (year, month) = one overwrite partition.
   all_months: &all_months
     type: list
@@ -3998,6 +4017,292 @@ partitionedTables:
         incrementalKeys: [year]
         overwritePartitions: true
 
+  - name: faa_opsnet_airport_operations
+    # Freshness gate: the report has no Last-Modified, so the response is hashed.
+    freshness:
+      type: hash
+    pattern: "type=faa_opsnet_airport_operations/year=*/month=*/*.parquet"
+    partitions: *month_partitions
+    comment: >
+      FAA Operations Network (OPSNET) airport operations — daily takeoffs and landings counted by air
+      traffic control towers (FAA and federal contract towers), one row per (operation_date, airport),
+      split IFR / VFR itinerant and local, and by air carrier, air taxi, general aviation and
+      military. The official daily count of air traffic activity: national daily totals are
+      SUM(total_operations) by operation_date, and holiday-peak or "busiest day in N years" claims can
+      be ranked from 1990. These are airport operations at towered airports (an arrival and a departure
+      count separately), not flights handled by the whole airspace system and not passengers (see
+      tsa_checkpoint_daily). Finalized data only: a month appears from the 20th of the following month,
+      so the series runs three to seven weeks behind. Source: www.aspm.faa.gov/opsnet/sys/Airport.asp
+      (Airport Operations, Standard Report).
+
+    dimensions:
+      type:
+        - faa_opsnet_airport_operations
+      year: *opsnet_operations_year_range
+      month: *all_months
+
+    columns:
+      - name: operation_date
+        type: date
+        nullable: false
+        comment: Calendar day reported
+      - name: facility_id
+        type: string
+        nullable: false
+        comment: FAA location identifier of the airport (matches airports.arpt_id)
+      - name: state_abbr
+        type: string
+        nullable: true
+        comment: USPS state or territory abbreviation of the facility; null where OPSNET has no facility record
+      - name: faa_region
+        type: string
+        nullable: true
+        comment: FAA region identifier (AAL, ACE, AEA, AGL, ANE, ANM, ASO, ASW, AWP)
+      - name: facility_class
+        type: string
+        nullable: true
+        comment: OPSNET facility classification (e.g. Towers with Radar, Federal Contract Tower, Air Route Traffic Control Center)
+      - name: ifr_itinerant_air_carrier
+        type: long
+        nullable: true
+        comment: IFR itinerant arrivals and departures, air carrier (more than 60 seats or 18,000 lb payload)
+      - name: ifr_itinerant_air_taxi
+        type: long
+        nullable: true
+        comment: IFR itinerant arrivals and departures, air taxi (60 seats or fewer)
+      - name: ifr_itinerant_general_aviation
+        type: long
+        nullable: true
+        comment: IFR itinerant arrivals and departures, general aviation
+      - name: ifr_itinerant_military
+        type: long
+        nullable: true
+        comment: IFR itinerant arrivals and departures, military
+      - name: ifr_itinerant_total
+        type: long
+        nullable: true
+        comment: IFR itinerant arrivals and departures, all user classes
+      - name: vfr_itinerant_air_carrier
+        type: long
+        nullable: true
+        comment: VFR itinerant arrivals and departures, air carrier (more than 60 seats or 18,000 lb payload)
+      - name: vfr_itinerant_air_taxi
+        type: long
+        nullable: true
+        comment: VFR itinerant arrivals and departures, air taxi (60 seats or fewer)
+      - name: vfr_itinerant_general_aviation
+        type: long
+        nullable: true
+        comment: VFR itinerant arrivals and departures, general aviation
+      - name: vfr_itinerant_military
+        type: long
+        nullable: true
+        comment: VFR itinerant arrivals and departures, military
+      - name: vfr_itinerant_total
+        type: long
+        nullable: true
+        comment: VFR itinerant arrivals and departures, all user classes
+      - name: itinerant_air_carrier
+        type: long
+        nullable: true
+        comment: Itinerant (IFR plus VFR) arrivals and departures, air carrier (more than 60 seats or 18,000 lb payload)
+      - name: itinerant_air_taxi
+        type: long
+        nullable: true
+        comment: Itinerant (IFR plus VFR) arrivals and departures, air taxi (60 seats or fewer)
+      - name: itinerant_general_aviation
+        type: long
+        nullable: true
+        comment: Itinerant (IFR plus VFR) arrivals and departures, general aviation
+      - name: itinerant_military
+        type: long
+        nullable: true
+        comment: Itinerant (IFR plus VFR) arrivals and departures, military
+      - name: itinerant_total
+        type: long
+        nullable: true
+        comment: Itinerant (IFR plus VFR) arrivals and departures, all user classes
+      - name: local_civil
+        type: long
+        nullable: true
+        comment: Local operations (staying in the airport traffic pattern or practice area), civil
+      - name: local_military
+        type: long
+        nullable: true
+        comment: Local operations, military
+      - name: local_total
+        type: long
+        nullable: true
+        comment: Local operations, all
+      - name: total_operations
+        type: long
+        nullable: false
+        comment: All airport operations (itinerant plus local); each arrival and each departure counts as one
+
+    source:
+      type: http
+      # Form endpoint behind Airport.asp; the DataProvider posts the report for one month.
+      url: "https://www.aspm.faa.gov/opsnet/sys/opsnet-server-x.asp"
+      method: POST
+      parallel: 1
+      response:
+        format: text
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.transport.FaaOpsnetDataProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=faa_opsnet_airport_operations/year=*/month=*/"
+      partition:
+        columns: [type, year, month]
+        valueSource:
+          year: effective_year
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/transport"
+        tableName: faa_opsnet_airport_operations
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [year, month]
+        incrementalKeys: [year, month]
+        overwritePartitions: true
+
+  - name: faa_opsnet_delays
+    # Freshness gate: the report has no Last-Modified, so the response is hashed.
+    freshness:
+      type: hash
+    pattern: "type=faa_opsnet_delays/year=*/month=*/*.parquet"
+    partitions: *month_partitions
+    comment: >
+      FAA Operations Network (OPSNET) delays by cause — daily air traffic control delays of 15 minutes
+      or more to instrument-flight-rules traffic, one row per (operation_date, causal facility), with
+      counts and minutes for weather, volume, equipment, runway and other causes (ATC staffing falls
+      under volume or other as the facility reported it; OPSNET publishes no separate staffing cause in
+      this report). National cause shares are SUM(weather_delays) / SUM(total_delays) over a date
+      range. These are delays attributed to the air traffic system by the facility that caused them;
+      airline-caused delays are not included (see airline_ontime for carrier-reported delay causes).
+      Rows with zero delays are published and kept. Finalized data only: a month appears from the 20th
+      of the following month, so the series runs three to seven weeks behind. Available from 2000.
+      Source: www.aspm.faa.gov/opsnet/sys/Delays.asp (Delay By Cause Report).
+
+    dimensions:
+      type:
+        - faa_opsnet_delays
+      year: *opsnet_delays_year_range
+      month: *all_months
+
+    columns:
+      - name: operation_date
+        type: date
+        nullable: false
+        comment: Calendar day reported
+      - name: facility_id
+        type: string
+        nullable: false
+        comment: FAA location identifier of the causal air traffic control facility (airport tower, TRACON or ARTCC)
+      - name: state_abbr
+        type: string
+        nullable: true
+        comment: USPS state or territory abbreviation of the facility; null where OPSNET has no facility record
+      - name: faa_region
+        type: string
+        nullable: true
+        comment: FAA region identifier (AAL, ACE, AEA, AGL, ANE, ANM, ASO, ASW, AWP)
+      - name: facility_class
+        type: string
+        nullable: true
+        comment: OPSNET facility classification (e.g. Towers with Radar, Federal Contract Tower, Air Route Traffic Control Center)
+      - name: total_delays
+        type: long
+        nullable: false
+        comment: Reportable delays (15 minutes or more) charged to this facility
+      - name: total_delay_minutes
+        type: long
+        nullable: true
+        comment: Total minutes of those delays
+      - name: weather_delays
+        type: long
+        nullable: true
+        comment: Delays caused by weather (wind, rain, snow/ice, ceilings, visibility, thunderstorms)
+      - name: weather_delay_minutes
+        type: long
+        nullable: true
+        comment: Delay minutes caused by weather (wind, rain, snow/ice, ceilings, visibility, thunderstorms)
+      - name: volume_delays
+        type: long
+        nullable: true
+        comment: Delays caused by traffic volume with the airport in optimum configuration
+      - name: volume_delay_minutes
+        type: long
+        nullable: true
+        comment: Delay minutes caused by traffic volume with the airport in optimum configuration
+      - name: equipment_delays
+        type: long
+        nullable: true
+        comment: Delays caused by equipment failure or outage
+      - name: equipment_delay_minutes
+        type: long
+        nullable: true
+        comment: Delay minutes caused by equipment failure or outage
+      - name: runway_delays
+        type: long
+        nullable: true
+        comment: Delays caused by runway or taxiway closure or configuration change
+      - name: runway_delay_minutes
+        type: long
+        nullable: true
+        comment: Delay minutes caused by runway or taxiway closure or configuration change
+      - name: other_delays
+        type: long
+        nullable: true
+        comment: Delays caused by all other causes (e.g. emergencies, military operations, security events)
+      - name: other_delay_minutes
+        type: long
+        nullable: true
+        comment: Delay minutes caused by all other causes (e.g. emergencies, military operations, security events)
+
+    source:
+      type: http
+      # Form endpoint behind Delays.asp; the DataProvider posts the report for one month.
+      url: "https://www.aspm.faa.gov/opsnet/sys/opsnet-server-x.asp"
+      method: POST
+      parallel: 1
+      response:
+        format: text
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.transport.FaaOpsnetDataProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=faa_opsnet_delays/year=*/month=*/"
+      partition:
+        columns: [type, year, month]
+        valueSource:
+          year: effective_year
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/transport"
+        tableName: faa_opsnet_delays
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [year, month]
+        incrementalKeys: [year, month]
+        overwritePartitions: true
+
   - name: faa_atcscc_advisories
     pattern: "type=faa_atcscc_advisories/year=*/*.parquet"
     observedCoverage:  # auto-generated by update-coverage-metadata.sh — do not hand-edit
@@ -6396,6 +6701,22 @@ constraints:
 
   bts_port_teu:
     primaryKey: [type, port_code, report_date]
+
+  faa_opsnet_airport_operations:
+    primaryKey: [operation_date, facility_id]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_abbr]
+
+  faa_opsnet_delays:
+    primaryKey: [operation_date, facility_id]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_abbr]
 
   faa_atcscc_advisories:
     primaryKey: [advisory_date, advisory_number, facility, sent_time_utc]

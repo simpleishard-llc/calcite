@@ -440,6 +440,116 @@ SELECT 'transport', 'tvt_state_monthly', 'T8_pk_duplicates',
 FROM (SELECT COUNT(*) AS n FROM (SELECT year, month, state_fips FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/tvt_state_monthly', allow_moved_paths := true) GROUP BY 1, 2, 3 HAVING COUNT(*) > 1));
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: faa_opsnet_airport_operations (FAA OPSNET facility-day; partition cols: type, year, month)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'transport', 'faa_opsnet_airport_operations', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_opsnet_airport_operations', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'transport', 'faa_opsnet_airport_operations', 'T2_row_count',
+  CASE WHEN n >= 12000 THEN 'pass' ELSE 'fail' END, n, 12000, 'Expected >=12000 facility-day rows in the smallest month (about 500 facilities)'
+FROM (SELECT MIN(c) AS n FROM (SELECT year, month, COUNT(*) AS c FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_opsnet_airport_operations', allow_moved_paths := true) GROUP BY 1, 2));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_opsnet_airport_operations', allow_moved_paths := true) ORDER BY operation_date DESC, facility_id LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'transport', 'faa_opsnet_airport_operations', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_opsnet_airport_operations', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year', 'month')));
+
+INSERT INTO dq_results
+SELECT 'transport', 'faa_opsnet_airport_operations', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_opsnet_airport_operations', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'month')));
+
+INSERT INTO dq_results
+SELECT 'transport', 'faa_opsnet_airport_operations', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL operation_date or facility_id rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_opsnet_airport_operations', allow_moved_paths := true) WHERE operation_date IS NULL OR facility_id IS NULL OR facility_id = '');
+
+INSERT INTO dq_results
+SELECT 'transport', 'faa_opsnet_airport_operations', 'T7_arithmetic',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows where total <> itinerant + local, itinerant <> IFR + VFR, or total outside 0..6000'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_opsnet_airport_operations', allow_moved_paths := true) WHERE total_operations <> itinerant_total + local_total OR itinerant_total <> ifr_itinerant_total + vfr_itinerant_total OR total_operations < 0 OR total_operations > 6000);
+
+INSERT INTO dq_results
+SELECT 'transport', 'faa_opsnet_airport_operations', 'T7_complete_days',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Months missing a calendar day, or dated outside their partition'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, month FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_opsnet_airport_operations', allow_moved_paths := true) GROUP BY 1, 2
+  HAVING COUNT(DISTINCT operation_date) <> DAY(LAST_DAY(MAKE_DATE(year, CAST(month AS INTEGER), 1)))
+    OR MIN(operation_date) <> MAKE_DATE(year, CAST(month AS INTEGER), 1)));
+
+INSERT INTO dq_results
+SELECT 'transport', 'faa_opsnet_airport_operations', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (operation_date, facility_id) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT operation_date, facility_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_opsnet_airport_operations', allow_moved_paths := true) GROUP BY 1, 2 HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: faa_opsnet_delays (FAA OPSNET facility-day; partition cols: type, year, month)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'transport', 'faa_opsnet_delays', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_opsnet_delays', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'transport', 'faa_opsnet_delays', 'T2_row_count',
+  CASE WHEN n >= 12000 THEN 'pass' ELSE 'fail' END, n, 12000, 'Expected >=12000 facility-day rows in the smallest month (about 500 facilities)'
+FROM (SELECT MIN(c) AS n FROM (SELECT year, month, COUNT(*) AS c FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_opsnet_delays', allow_moved_paths := true) GROUP BY 1, 2));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_opsnet_delays', allow_moved_paths := true) ORDER BY operation_date DESC, facility_id LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'transport', 'faa_opsnet_delays', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_opsnet_delays', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year', 'month')));
+
+INSERT INTO dq_results
+SELECT 'transport', 'faa_opsnet_delays', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_opsnet_delays', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'month')));
+
+INSERT INTO dq_results
+SELECT 'transport', 'faa_opsnet_delays', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL operation_date or facility_id rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_opsnet_delays', allow_moved_paths := true) WHERE operation_date IS NULL OR facility_id IS NULL OR facility_id = '');
+
+INSERT INTO dq_results
+SELECT 'transport', 'faa_opsnet_delays', 'T7_arithmetic',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows where causes do not sum to the totals or minutes < 15 per delay'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_opsnet_delays', allow_moved_paths := true) WHERE total_delays <> weather_delays + volume_delays + equipment_delays + runway_delays + other_delays OR total_delay_minutes <> weather_delay_minutes + volume_delay_minutes + equipment_delay_minutes + runway_delay_minutes + other_delay_minutes OR total_delay_minutes < total_delays * 15);
+
+INSERT INTO dq_results
+SELECT 'transport', 'faa_opsnet_delays', 'T7_complete_days',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Months missing a calendar day, or dated outside their partition'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, month FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_opsnet_delays', allow_moved_paths := true) GROUP BY 1, 2
+  HAVING COUNT(DISTINCT operation_date) <> DAY(LAST_DAY(MAKE_DATE(year, CAST(month AS INTEGER), 1)))
+    OR MIN(operation_date) <> MAKE_DATE(year, CAST(month AS INTEGER), 1)));
+
+INSERT INTO dq_results
+SELECT 'transport', 'faa_opsnet_delays', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (operation_date, facility_id) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT operation_date, facility_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_opsnet_delays', allow_moved_paths := true) GROUP BY 1, 2 HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
 -- TABLE: urbanized_area_vmt (FHWA HM-71 urbanized-area miles and daily VMT; partition cols: type, year)
 -- ─────────────────────────────────────────────────────────────
 INSERT INTO dq_results
