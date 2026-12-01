@@ -39,11 +39,11 @@ final class UsCourtsModsParser {
   }
 
   /** The case-level fields of one package, and the docket text of each of its documents. */
-  static final class Package {
+  static final class CaseRecord {
     final Map<String, Object> caseFields;
     private final Map<String, String> docketTexts;
 
-    Package(Map<String, Object> caseFields, Map<String, String> docketTexts) {
+    CaseRecord(Map<String, Object> caseFields, Map<String, String> docketTexts) {
       this.caseFields = caseFields;
       this.docketTexts = docketTexts;
     }
@@ -60,7 +60,7 @@ final class UsCourtsModsParser {
     }
   }
 
-  static Package parse(InputStream in) throws IOException {
+  static CaseRecord parse(InputStream in) throws IOException {
     Element root = document(in).getDocumentElement();
     Map<String, Object> fields = new LinkedHashMap<String, Object>();
     Map<String, String> docketTexts = new LinkedHashMap<String, String>();
@@ -116,7 +116,7 @@ final class UsCourtsModsParser {
         throw new IOException("MODS record has no " + required);
       }
     }
-    return new Package(fields, docketTexts);
+    return new CaseRecord(fields, docketTexts);
   }
 
   private static void put(Map<String, Object> fields, String key, String value) {

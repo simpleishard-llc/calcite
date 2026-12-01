@@ -353,7 +353,7 @@ public class AppellateOpinionsProvider implements DataProvider {
   private static List<Map<String, Object>> readPackage(YearMonth month, List<Listed> documents)
       throws IOException {
     String packageId = documents.get(0).packageId;
-    UsCourtsModsParser.Package mods;
+    UsCourtsModsParser.CaseRecord mods;
     File modsFile = org.apache.calcite.adapter.file.StagingDirectory.newTempFile("uscourts-mods-",
         ".xml");
     try {
@@ -389,7 +389,7 @@ public class AppellateOpinionsProvider implements DataProvider {
   }
 
   static Map<String, Object> row(YearMonth month, Listed document,
-      UsCourtsModsParser.Package mods, String pdfUrl, int pageCount, String text)
+      UsCourtsModsParser.CaseRecord mods, String pdfUrl, int pageCount, String text)
       throws IOException {
     Map<String, Object> row = new LinkedHashMap<String, Object>();
     row.put("year", Integer.valueOf(month.getYear()));
