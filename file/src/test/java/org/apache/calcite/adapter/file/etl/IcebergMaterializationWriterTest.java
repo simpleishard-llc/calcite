@@ -369,36 +369,63 @@ public class IcebergMaterializationWriterTest {
     assertEquals(2, rowCount, "a pure column addition must keep the rows already committed");
   }
 
-  @Test public void testNonAdditiveSchemaChangeStillTriggersDropAndRecreate() throws Exception {
-    // A change that is not a pure addition (here "name" is replaced by "extra") cannot be told
-    // from data loss by the schema alone, so it keeps the drop-and-recreate behaviour.
-    File warehouseDir = new File(tempDir, "warehouse_drift_missing");
+  @Test public void testColumnAdditionWithDeclaredPartitionColumnsEvolvesInPlace()
+      throws Exception {
+    // Partition columns declared only through partition.columnDefinitions (not in columns) must
+    // not turn a pure column addition into a drop and recreate.
+    File warehouseDir = new File(tempDir, "warehouse_pure_addition_declared_partitions");
     warehouseDir.mkdirs();
 
     writer = new IcebergMaterializationWriter(storageProvider, warehouseDir.getAbsolutePath(), null, tempDir);
-    MaterializeConfig configV1 =
-        buildIcebergConfig(warehouseDir, "drift_missing_table", Arrays.asList(
-            createColumnConfig("id", "INTEGER"),
-            createColumnConfig("name", "VARCHAR")),
-        Collections.<String>emptyList());
-    writer.initialize(configV1);
+    writer.initialize(buildPartitionedConfig(warehouseDir, "declared_partitions_table",
+        Arrays.asList(createColumnConfig("id", "INTEGER"), createColumnConfig("name", "VARCHAR")), "VARCHAR"));
     Map<String, Object> row = new HashMap<String, Object>();
     row.put("id", 1);
     row.put("name", "first");
+    Map<String, String> v1Partition = new HashMap<String, String>();
+    v1Partition.put("type", "t");
+    v1Partition.put("year", "2024");
+    writer.writeBatch(Collections.singletonList(row).iterator(), v1Partition);
+    writer.commit();
+    writer.close();
+
+    writer = new IcebergMaterializationWriter(storageProvider, warehouseDir.getAbsolutePath(), null, tempDir);
+    writer.initialize(buildPartitionedConfig(warehouseDir, "declared_partitions_table",
+        Arrays.asList(createColumnConfig("id", "INTEGER"), createColumnConfig("name", "VARCHAR"),
+            createColumnConfig("extra", "VARCHAR"), createColumnConfig("extra_date", "DATE")), "INTEGER"));
+    assertFalse(writer.isRebuildPending(), "a pure column addition must not schedule a rebuild");
+  }
+
+  @Test public void testUndeclaredExistingColumnDoesNotBlockInPlaceEvolution() throws Exception {
+    // A column the table has and the config no longer declares is kept, so adding a column in
+    // the same run evolves the table instead of purging it.
+    File warehouseDir = new File(tempDir, "warehouse_retained_column");
+    warehouseDir.mkdirs();
+
+    writer = new IcebergMaterializationWriter(storageProvider, warehouseDir.getAbsolutePath(), null, tempDir);
+    writer.initialize(buildIcebergConfig(warehouseDir, "retained_column_table", Arrays.asList(
+        createColumnConfig("id", "INTEGER"),
+        createColumnConfig("year", "INTEGER"),
+        createColumnConfig("legacy", "VARCHAR")),
+        Collections.singletonList("year")));
+    Map<String, Object> row = new HashMap<String, Object>();
+    row.put("id", 1);
+    row.put("year", 2024);
+    row.put("legacy", "old");
     writer.writeBatch(Collections.singletonList(row).iterator(), Collections.<String, String>emptyMap());
     writer.commit();
     writer.close();
 
-    // Second writer's config expects a column ("extra") the existing table does not have.
     writer = new IcebergMaterializationWriter(storageProvider, warehouseDir.getAbsolutePath(), null, tempDir);
-    MaterializeConfig configV2 =
-        buildIcebergConfig(warehouseDir, "drift_missing_table", Arrays.asList(
-            createColumnConfig("id", "INTEGER"),
-            createColumnConfig("extra", "VARCHAR")),
-        Collections.<String>emptyList());
-    writer.initialize(configV2);
+    writer.initialize(buildIcebergConfig(warehouseDir, "retained_column_table", Arrays.asList(
+        createColumnConfig("id", "INTEGER"),
+        createColumnConfig("year", "INTEGER"),
+        createColumnConfig("extra", "VARCHAR")),
+        Collections.singletonList("year")));
+    assertFalse(writer.isRebuildPending(), "an added column must not schedule a rebuild");
     Map<String, Object> row2 = new HashMap<String, Object>();
     row2.put("id", 2);
+    row2.put("year", 2025);
     row2.put("extra", "x");
     writer.writeBatch(Collections.singletonList(row2).iterator(), Collections.<String, String>emptyMap());
     writer.commit();
@@ -410,8 +437,8 @@ public class IcebergMaterializationWriterTest {
     for (org.apache.iceberg.types.Types.NestedField f : reloaded.schema().columns()) {
       columnNames.add(f.name());
     }
-    assertEquals(2, columnNames.size(), "table rebuilt with the newly-expected columns");
-    assertTrue(columnNames.contains("extra"), "missing expected column must trigger a rebuild");
+    assertEquals(4, columnNames.size(), "undeclared column kept, new column added");
+    assertTrue(columnNames.contains("legacy") && columnNames.contains("extra"));
     int rowCount = 0;
     try (org.apache.iceberg.io.CloseableIterable<org.apache.iceberg.data.Record> records =
              org.apache.iceberg.data.IcebergGenerics.read(reloaded).build()) {
@@ -419,15 +446,13 @@ public class IcebergMaterializationWriterTest {
         rowCount++;
       }
     }
-    assertEquals(1, rowCount,
-        "a genuinely missing expected column must still purge prior data once the first batch "
-            + "is committed; only the new batch's row remains");
+    assertEquals(2, rowCount, "rows already committed must be kept");
   }
 
   @Test public void testDriftWithNoBatchLeavesExistingTableUntouched() throws Exception {
-    // A run whose every batch fails never reaches a flush. A non-additive drift (name replaced
-    // by extra) drops and recreates the table with a physical purge, so it must not happen until
-    // a batch has rows to commit.
+    // A run whose every batch fails never reaches a flush. A non-additive drift (a partition
+    // column the table is not partitioned by) drops and recreates the table with a physical
+    // purge, so it must not happen until a batch has rows to commit.
     File warehouseDir = new File(tempDir, "warehouse_drift_deferred");
     warehouseDir.mkdirs();
 
@@ -449,9 +474,10 @@ public class IcebergMaterializationWriterTest {
     MaterializeConfig configV2 =
         buildIcebergConfig(warehouseDir, "drift_deferred_table", Arrays.asList(
             createColumnConfig("id", "INTEGER"),
-            createColumnConfig("extra", "VARCHAR")),
-        Collections.<String>emptyList());
+            createColumnConfig("name", "VARCHAR")),
+        Collections.singletonList("id"));
     writer.initialize(configV2);
+    assertTrue(writer.isRebuildPending(), "the partition change is pending, not yet applied");
     writer.commit();
     writer.close();
 
@@ -1067,6 +1093,29 @@ public class IcebergMaterializationWriterTest {
     map.put("name", name);
     map.put("type", type);
     return ColumnConfig.fromMap(map);
+  }
+
+  private MaterializeConfig buildPartitionedConfig(File warehouseDir, String tableName,
+      List<ColumnConfig> columns, String yearType) {
+    return MaterializeConfig.builder()
+        .enabled(true)
+        .format(MaterializeConfig.Format.ICEBERG)
+        .name(tableName)
+        .targetTableId(tableName)
+        .output(MaterializeOutputConfig.builder().build())
+        .columns(columns)
+        .partition(MaterializePartitionConfig.builder()
+            .columns(Arrays.asList("type", "year"))
+            .columnDefinitions(Arrays.asList(
+                new MaterializePartitionConfig.ColumnDefinition("type", "VARCHAR"),
+                new MaterializePartitionConfig.ColumnDefinition("year", yearType)))
+            .build())
+        .iceberg(MaterializeConfig.IcebergConfig.builder()
+            .catalogType(MaterializeConfig.IcebergConfig.CatalogType.HADOOP)
+            .warehousePath(warehouseDir.getAbsolutePath())
+            .namespace("default")
+            .build())
+        .build();
   }
 
   private MaterializeConfig buildIcebergConfig(File warehouseDir, String tableName,

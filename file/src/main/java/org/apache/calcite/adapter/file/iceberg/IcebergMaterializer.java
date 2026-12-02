@@ -3066,6 +3066,16 @@ public class IcebergMaterializer {
    */
   public static String pureColumnAdditions(Schema existingSchema,
       List<IcebergCatalogManager.ColumnDef> expectedColumns) {
+    return pureColumnAdditions(existingSchema, expectedColumns, false);
+  }
+
+  /**
+   * As {@link #pureColumnAdditions(Schema, List)}, with {@code retainUndeclared} choosing whether
+   * a column the table has and {@code expectedColumns} omits is tolerated (kept in the table) or
+   * disqualifies the change.
+   */
+  public static String pureColumnAdditions(Schema existingSchema,
+      List<IcebergCatalogManager.ColumnDef> expectedColumns, boolean retainUndeclared) {
     Map<String, IcebergCatalogManager.ColumnDef> expectedByName =
         new LinkedHashMap<String, IcebergCatalogManager.ColumnDef>();
     for (IcebergCatalogManager.ColumnDef col : expectedColumns) {
@@ -3075,6 +3085,9 @@ public class IcebergMaterializer {
     for (Types.NestedField existingField : existingSchema.columns()) {
       IcebergCatalogManager.ColumnDef expected = expectedByName.get(existingField.name());
       if (expected == null) {
+        if (retainUndeclared) {
+          continue;
+        }
         return null;
       }
       Type expectedType = IcebergCatalogManager.mapToIcebergType(expected.getType());
