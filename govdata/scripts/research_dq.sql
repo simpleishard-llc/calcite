@@ -118,7 +118,7 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/research
 
 INSERT INTO dq_results
 SELECT 'research', 'nsf_federal_rd_by_state', 'T2_row_count',
-  CASE WHEN n >= 3800 THEN 'pass' ELSE 'fail' END, n, 3800, 'Expected >=3800 rows (FY2019-2024: ~60 locations x 11-12 agencies per year)'
+  CASE WHEN n >= 5600 THEN 'pass' ELSE 'fail' END, n, 5600, 'Expected >=5600 rows (FY2016-2024: ~60 locations x 11-12 agencies per year)'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/research/nsf_federal_rd_by_state', allow_moved_paths := true));
 
 SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/research/nsf_federal_rd_by_state', allow_moved_paths := true) LIMIT 3;
@@ -153,7 +153,7 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/research
 
 INSERT INTO dq_results
 SELECT 'research', 'nsf_federal_rd_by_state', 'T8_years_covered',
-  CASE WHEN n >= 6 THEN 'pass' ELSE 'fail' END, n, 6, 'Distinct fiscal years (FY2019-2024 editions)'
+  CASE WHEN n >= 9 THEN 'pass' ELSE 'fail' END, n, 9, 'Distinct fiscal years (FY2016-2024 editions)'
 FROM (SELECT COUNT(DISTINCT year) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/research/nsf_federal_rd_by_state', allow_moved_paths := true));
 
 INSERT INTO dq_results

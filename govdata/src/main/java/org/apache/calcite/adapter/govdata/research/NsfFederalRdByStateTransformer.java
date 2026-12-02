@@ -51,6 +51,8 @@ public class NsfFederalRdByStateTransformer extends EiaBulkXlsxTransformer {
   private static final int DATA_START_ROW = 4;
 
   private static final int HTML_AGENCY_COUNT = 11;
+  private static final int ARCHIVE_MAX_ATTEMPTS = 6;
+  private static final long ARCHIVE_RETRY_PAUSE_MS = 15000L;
   private static final Pattern HTML_TITLE_PATTERN =
       Pattern.compile("Table 91\\.[^<]*?(?:<[^>]*>\\s*)*FY\\s*(\\d{4})", Pattern.DOTALL);
   private static final Pattern HTML_ROW_PATTERN =
@@ -117,7 +119,7 @@ public class NsfFederalRdByStateTransformer extends EiaBulkXlsxTransformer {
    */
   private String transformHtml(String url) {
     try {
-      String html = new String(downloadBytes(url), java.nio.charset.StandardCharsets.UTF_8);
+      String html = new String(downloadArchiveBytes(url), java.nio.charset.StandardCharsets.UTF_8);
       Matcher titleMatcher = HTML_TITLE_PATTERN.matcher(html);
       if (!titleMatcher.find()) {
         throw new IllegalStateException("no 'Table 91 ... FY <year>' title found");
@@ -163,6 +165,28 @@ public class NsfFederalRdByStateTransformer extends EiaBulkXlsxTransformer {
       return result.toString();
     } catch (Exception e) {
       throw new RuntimeException("Failed to parse NSF Federal R&D by state HTML from " + url, e);
+    }
+  }
+
+  /**
+   * The archive-it host answers 429/503 under load (the nine vintages are fetched
+   * concurrently), so retry those statuses a bounded number of times with growing pauses
+   * and then fail loudly; any other error is not retried.
+   */
+  private byte[] downloadArchiveBytes(String url) throws Exception {
+    for (int attempt = 1;; attempt++) {
+      try {
+        return downloadBytes(url);
+      } catch (java.io.IOException e) {
+        String msg = String.valueOf(e.getMessage());
+        boolean busy = msg.startsWith("HTTP 429") || msg.startsWith("HTTP 503");
+        if (!busy || attempt >= ARCHIVE_MAX_ATTEMPTS) {
+          throw e;
+        }
+        LOGGER.warn("NSF Federal R&D by state: {} (attempt {}/{}), retrying", msg, attempt,
+            ARCHIVE_MAX_ATTEMPTS);
+        Thread.sleep(ARCHIVE_RETRY_PAUSE_MS * attempt);
+      }
     }
   }
 
