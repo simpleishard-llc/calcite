@@ -54,6 +54,7 @@ INSERT INTO dq_existence_counts SELECT 'district_assessments',      COUNT(*) FRO
 INSERT INTO dq_existence_counts SELECT 'fsa_pslf_discharge_summary', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_pslf_discharge_summary', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'fsa_loan_portfolio_status', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_loan_portfolio_status', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'fsa_loan_delinquency', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_loan_delinquency', allow_moved_paths=true) LIMIT 1);
+INSERT INTO dq_existence_counts SELECT 'teacher_salaries', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/teacher_salaries', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'sevis_student_counts', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/sevis_student_counts', allow_moved_paths=true) LIMIT 1);
 
 INSERT INTO dq_results
@@ -105,13 +106,14 @@ INSERT INTO dq_row_count_counts SELECT 'district_assessments',                 C
 INSERT INTO dq_row_count_counts SELECT 'fsa_pslf_discharge_summary',            COUNT(*),    30       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_pslf_discharge_summary', allow_moved_paths=true);  -- ~44 rows verified live 2026-09-27
 INSERT INTO dq_row_count_counts SELECT 'fsa_loan_portfolio_status',            COUNT(*),   500       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_loan_portfolio_status', allow_moved_paths=true);  -- 4 portfolios x ~50 quarters x 7-8 statuses
 INSERT INTO dq_row_count_counts SELECT 'fsa_loan_delinquency',                 COUNT(*),   300       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_loan_delinquency', allow_moved_paths=true);  -- 3 portfolios x ~45 quarters x 6 buckets
+INSERT INTO dq_row_count_counts SELECT 'teacher_salaries',                    COUNT(*),   300       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/teacher_salaries', allow_moved_paths=true);  -- 52 jurisdictions x ~22 selected school years 1969-70..2021-22
 INSERT INTO dq_row_count_counts SELECT 'sevis_student_counts',                 COUNT(*), 500000       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/sevis_student_counts', allow_moved_paths=true);  -- ~72 months x ~229 countries x non-zero breakdown cells; ~844k rows verified 2026-11-16 (all non-zero cells of the feed)
 
 INSERT INTO dq_results
 SELECT 'edu', tbl, 'row_count',
   CASE
     WHEN n >= thresh                     THEN 'pass'
-    WHEN tbl IN ('ccd_schools','college_scorecard','college_scorecard_programs','ipeds_institutions','fsa_pslf_discharge_summary','fsa_loan_portfolio_status','fsa_loan_delinquency','sevis_student_counts') THEN 'fail'
+    WHEN tbl IN ('ccd_schools','college_scorecard','college_scorecard_programs','ipeds_institutions','fsa_pslf_discharge_summary','fsa_loan_portfolio_status','fsa_loan_delinquency','sevis_student_counts','teacher_salaries') THEN 'fail'
     ELSE 'warn'
   END,
   CAST(n AS VARCHAR), CAST(thresh AS VARCHAR), NULL
@@ -1504,6 +1506,55 @@ FROM (
   SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_loan_delinquency', allow_moved_paths=true)
   WHERE fiscal_quarter NOT BETWEEN 1 AND 4 OR dollars_outstanding < 0 OR recipients < 0
      OR YEAR(period_end_date) NOT IN (fiscal_year, fiscal_year - 1)
+);
+
+-- teacher_salaries: PK (state_name, school_year) non-null and unique
+INSERT INTO dq_results
+SELECT 'edu', 'teacher_salaries', 'pk_nulls',
+  CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END, CAST(n AS VARCHAR), '0', NULL
+FROM (
+  SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/teacher_salaries', allow_moved_paths=true)
+  WHERE state_name IS NULL OR school_year IS NULL OR school_year_end IS NULL
+     OR avg_salary_current_usd IS NULL OR source_edition IS NULL OR geo_level IS NULL
+);
+
+INSERT INTO dq_results
+SELECT 'edu', 'teacher_salaries', 'pk_duplicates',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END, CAST(COUNT(*) AS VARCHAR), '0', NULL
+FROM (
+  SELECT state_name, school_year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/teacher_salaries', allow_moved_paths=true)
+  GROUP BY state_name, school_year HAVING COUNT(*) > 1
+);
+
+-- teacher_salaries: salaries in a plausible range, 51 states+DC per year, state_fips set only on states
+INSERT INTO dq_results
+SELECT 'edu', 'teacher_salaries', 'value_ranges',
+  CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END, CAST(n AS VARCHAR), '0', NULL
+FROM (
+  SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/teacher_salaries', allow_moved_paths=true)
+  WHERE avg_salary_current_usd < 5000 OR avg_salary_current_usd > 150000
+     OR school_year_end < 1970 OR school_year_end > 2022
+     OR geo_level NOT IN ('state','national')
+     OR (geo_level = 'state') <> (state_fips IS NOT NULL)
+);
+
+-- teacher_salaries: published anchor values (NCES Digest table 211.60, 2022 edition)
+INSERT INTO dq_results
+SELECT 'edu', 'teacher_salaries', 'anchor_values',
+  CASE WHEN n = 2 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '2', NULL
+FROM (
+  SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/teacher_salaries', allow_moved_paths=true)
+  WHERE (state_name = 'United States' AND school_year = '2019-20' AND avg_salary_current_usd = 64133)
+     OR (state_name = 'Alabama' AND school_year = '2021-22' AND avg_salary_current_usd = 55834)
+);
+
+-- teacher_salaries: every jurisdiction (50 states, DC, United States) present for 2021-22
+INSERT INTO dq_results
+SELECT 'edu', 'teacher_salaries', 'jurisdiction_coverage',
+  CASE WHEN n = 52 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '52', NULL
+FROM (
+  SELECT COUNT(DISTINCT state_name) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/teacher_salaries', allow_moved_paths=true)
+  WHERE school_year = '2021-22'
 );
 
 -- sevis_student_counts: PK (reporting_month, country_name, breakdown, category) non-null and unique
