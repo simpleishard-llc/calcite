@@ -1500,3 +1500,151 @@ FROM (
   HAVING ABS(SUM(CASE WHEN geo_level = 'region' THEN removals_total END)
              - SUM(CASE WHEN geo_level = 'total' THEN removals_total END)) > 100
 );
+
+-- ============================================================================
+-- atf_trace_international (ATF firearms trace data abroad, Mexico/Canada/Caribbean/Central America; partitioned by type/year)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'crime', 'atf_trace_international', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/atf_trace_international', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'crime', 'atf_trace_international', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 200 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 200, '2020-2025 x 4 regions; at least 200 rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/atf_trace_international', allow_moved_paths := true);
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/atf_trace_international', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'crime', 'atf_trace_international', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/atf_trace_international', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    -- type is a single-value partition column by design
+    AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'atf_trace_international', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/atf_trace_international', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    -- type is a single-value partition column by design
+    AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'atf_trace_international', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'year/country/section/group/category IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/atf_trace_international', allow_moved_paths := true)
+WHERE year IS NULL OR recovery_country IS NULL OR section IS NULL OR category_group IS NULL OR category IS NULL;
+
+INSERT INTO dq_results
+SELECT 'crime', 'atf_trace_international', 'T6_pk_dupes',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (year, recovery_country, section, category_group, category) rows'
+FROM (
+  SELECT 1
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/atf_trace_international', allow_moved_paths := true)
+  GROUP BY year, recovery_country, section, category_group, category HAVING COUNT(*) > 1
+);
+
+INSERT INTO dq_results
+SELECT 'crime', 'atf_trace_international', 'T7_mexico_us_sourced_2022',
+  CASE WHEN COUNT(*) = 1 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'Mexico 2022 U.S.-sourced subtotal = 17849 of 27444 traces (ATF Mexico 2020-2025 table)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/atf_trace_international', allow_moved_paths := true)
+WHERE year = 2022 AND recovery_country = 'Mexico' AND section = 'source_country' AND category_group = 'U.S. Sourced Firearms' AND category = 'Subtotal' AND traces = 17849;
+
+INSERT INTO dq_results
+SELECT 'crime', 'atf_trace_international', 'T7_mexico_total_2025',
+  CASE WHEN COUNT(*) = 1 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'Mexico 2025 total traces = 32144 (ATF Mexico 2020-2025 table)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/atf_trace_international', allow_moved_paths := true)
+WHERE year = 2025 AND recovery_country = 'Mexico' AND section = 'source_country' AND category = 'Total' AND traces = 32144;
+
+
+-- ============================================================================
+-- atf_trace_state (ATF firearms trace data by recovery jurisdiction; partitioned by type/year)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'crime', 'atf_trace_state', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/atf_trace_state', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'crime', 'atf_trace_state', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 1000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1000, '54 jurisdictions x years; at least 1000 rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/atf_trace_state', allow_moved_paths := true);
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/atf_trace_state', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'crime', 'atf_trace_state', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/atf_trace_state', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    -- type is a single-value partition column by design
+    AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'atf_trace_state', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/atf_trace_state', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    -- type is a single-value partition column by design
+    AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'atf_trace_state', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'year/recovery_state/section/category IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/atf_trace_state', allow_moved_paths := true)
+WHERE year IS NULL OR recovery_state IS NULL OR section IS NULL OR category IS NULL;
+
+INSERT INTO dq_results
+SELECT 'crime', 'atf_trace_state', 'T6_pk_dupes',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (year, recovery_state, section, category) rows'
+FROM (
+  SELECT 1
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/atf_trace_state', allow_moved_paths := true)
+  GROUP BY year, recovery_state, section, category HAVING COUNT(*) > 1
+);
+
+INSERT INTO dq_results
+SELECT 'crime', 'atf_trace_state', 'T7_alabama_total_2025',
+  CASE WHEN COUNT(*) = 1 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'Alabama 2025 firearms recovered and traced = 12516 (ATF Alabama 2025 page)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/atf_trace_state', allow_moved_paths := true)
+WHERE year = 2025 AND recovery_state = 'Alabama' AND section = 'total' AND traces = 12516;
+
+INSERT INTO dq_results
+SELECT 'crime', 'atf_trace_state', 'T7_alabama_source_georgia_2025',
+  CASE WHEN COUNT(*) = 1 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'Alabama 2025 source state Georgia = 446 traces (ATF Alabama 2025 page)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/atf_trace_state', allow_moved_paths := true)
+WHERE year = 2025 AND recovery_state = 'Alabama' AND section = 'source_state' AND category = 'Georgia' AND traces = 446;
+
