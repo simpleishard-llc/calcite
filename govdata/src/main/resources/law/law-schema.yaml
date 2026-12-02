@@ -28,7 +28,8 @@
 #
 # Data Source (court statistics):
 #   - Administrative Office of the U.S. Courts, Table F-2 (uscourts.gov/data-news/data-tables):
-#     federal_bankruptcy_filings. No API key needed.
+#     federal_bankruptcy_filings; and the Federal Court Management Statistics district profiles:
+#     federal_district_court_profiles. No API key needed.
 #
 # Data Source (lobbying):
 #   - LDA.gov REST API (lda.gov/api/v1) — U.S. Senate Office of Public Records. Registrations
@@ -107,7 +108,10 @@ comment: >
   the lobbying data or analyses derived from it after retrieval from LDA.gov.
   Court statistics: `federal_bankruptcy_filings` — bankruptcy cases filed by federal judicial
   district and chapter (including Chapter 12 family-farm cases), 12-month totals at each quarter
-  end since 2001, from the Administrative Office of the U.S. Courts.
+  end since 2001, from the Administrative Office of the U.S. Courts; and
+  `federal_district_court_profiles` — each district court's caseload, authorized judgeships,
+  filings per judgeship, median disposition times and civil cases over three years old, since
+  2016.
 
 # ============================================================================
 # COLUMN TEMPLATES
@@ -270,6 +274,15 @@ dimension_values:
     type: yearRange
     start: "${GOVDATA_START_YEAR:2001}"
     minYear: 2001  # earliest year the source has data (observed); GOVDATA_START_YEAR cannot reach below it
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
+  # Federal Court Management Statistics district profiles: spreadsheets from the quarter ending
+  # March 31, 2016.
+  federal_court_profile_year_range: &federal_court_profile_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2016}"
+    minYear: 2016  # earliest year the source has data (observed); GOVDATA_START_YEAR cannot reach below it
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 0
 
@@ -6892,6 +6905,153 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  # Source: Administrative Office of the U.S. Courts, Federal Court Management Statistics district
+  # profile spreadsheets (uscourts.gov). Keyless. Only the latest of each file's six periods is read.
+  # No lookbackPeriods: the engine reopens the most recent completed period on every run, which
+  # picks up the December quarter, published after its year has ended.
+  - name: federal_district_court_profiles
+    pattern: "type=federal_district_court_profiles/year=*/*.parquet"
+    partitions: *scotus_year_partitions
+    dataset_type: delta
+    backfill_period: annual
+    comment: >
+      Workload of each of the 94 U.S. District Courts, from the Courts' Federal Court Management
+      Statistics district profiles: cases filed, terminated and pending; authorized judgeships
+      and vacant judgeship months; filings, weighted filings, pending cases, terminations and
+      trials per judgeship; median months to disposition and to trial; and civil cases pending
+      more than three years. One row per district and period. EVERY ROW COVERS THE 12 MONTHS
+      ENDING ON `period_end`, a calendar quarter end, so periods overlap: filter to one
+      period_end before summing or ranking. Coverage: periods ending March 2016 onward, except
+      March 2017, December 2022 and March, September and December 2023, for which no usable
+      district profile is published; the Northern Mariana Islands court is also absent for
+      December 2024, where the published file repeats the September figures. district_code
+      matches federal_bankruptcy_filings (which codes Arkansas as one court, AR, from September
+      2018). Figures are as published for the period; later releases revise them.
+
+    dimensions:
+      type:
+        - federal_district_court_profiles
+      year: *federal_court_profile_year_range
+
+    columns:
+      - <<: *partition_type
+      - <<: *partition_year
+      - name: period_end
+        type: string
+        nullable: false
+        comment: Last day (YYYY-MM-DD) of the 12-month period; a calendar quarter end
+      - name: district_code
+        type: string
+        nullable: false
+        comment: Judicial district code, e.g. NY,S (New York Southern), CA,C (California Central), VT
+      - name: district_name
+        type: string
+        nullable: false
+        comment: District as the profile names it, e.g. NEW YORK SOUTHERN
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: State or territory postal code of the district
+      - name: filings
+        type: long
+        nullable: false
+        comment: Civil, criminal felony (including transfers) and supervised release hearing filings in the 12 months
+      - name: terminations
+        type: long
+        nullable: true
+        comment: Cases terminated in the 12 months, on the same basis as filings
+      - name: pending_cases
+        type: long
+        nullable: true
+        comment: Cases pending at the end of the period
+      - name: authorized_judgeships
+        type: double
+        nullable: true
+        comment: Authorized district judgeships (senior judges excluded); fractional where a judgeship is shared between districts
+      - name: vacant_judgeship_months
+        type: double
+        nullable: true
+        comment: Months in the period that authorized judgeships were unfilled, summed over judgeships
+      - name: filings_per_judgeship
+        type: long
+        nullable: true
+        comment: Total filings divided by authorized judgeships
+      - name: civil_filings_per_judgeship
+        type: long
+        nullable: true
+        comment: Civil filings per authorized judgeship
+      - name: criminal_felony_filings_per_judgeship
+        type: long
+        nullable: true
+        comment: Criminal felony filings (including transfers) per authorized judgeship
+      - name: supervised_release_hearings_per_judgeship
+        type: long
+        nullable: true
+        comment: Supervised release modification and revocation hearings per authorized judgeship
+      - name: pending_cases_per_judgeship
+        type: long
+        nullable: true
+        comment: Pending cases per authorized judgeship
+      - name: weighted_filings_per_judgeship
+        type: double
+        nullable: true
+        comment: Filings weighted by case complexity, per authorized judgeship; null where not published (territorial courts)
+      - name: terminations_per_judgeship
+        type: long
+        nullable: true
+        comment: Terminations per authorized judgeship
+      - name: trials_completed_per_judgeship
+        type: long
+        nullable: true
+        comment: Trials completed per authorized judgeship; null where not published
+      - name: median_months_criminal_felony
+        type: double
+        nullable: true
+        comment: Median months from filing to disposition, criminal felony defendants; null where not computed
+      - name: median_months_civil
+        type: double
+        nullable: true
+        comment: Median months from filing to disposition, civil cases; null where not computed
+      - name: median_months_civil_to_trial
+        type: double
+        nullable: true
+        comment: Median months from filing to trial, civil cases; null where not computed (few trials)
+      - name: civil_cases_over_3_years
+        type: long
+        nullable: true
+        comment: Civil cases pending more than three years, as the profile reports them; null where not published
+      - name: civil_cases_over_3_years_pct
+        type: double
+        nullable: true
+        comment: Those cases as a percentage of pending civil cases
+
+    source:
+      type: http
+      url: "https://www.uscourts.gov/data-news/data-tables/{year}/12/31/federal-court-management-statistics/n-a-1"
+      method: GET
+      response:
+        format: json
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.law.FederalDistrictCourtProfileProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=federal_district_court_profiles/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/law"
+        tableName: federal_district_court_profiles
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
 # ============================================================================
 # VIEWS
 # ============================================================================
@@ -6951,6 +7111,15 @@ views:
 constraints:
 
   federal_bankruptcy_filings:
+    primaryKey: [period_end, district_code]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_abbr]
+        comment: "Non-enforcing: state_ref covers the 50 states and DC only, so territorial courts (PR, VI, GU, MP) do not resolve. Expected, not a data error."
+
+  federal_district_court_profiles:
     primaryKey: [period_end, district_code]
     foreignKeys:
       - columns: [state_abbr]

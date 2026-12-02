@@ -9,6 +9,7 @@
 --         bill_cbo_cost_estimates, bill_committee_reports, bill_notes, scotus_reports_cases,
 --         scotus_slip_opinions, scotus_dockets, scotus_docket_entries, member_stock_transactions,
 --         member_roll_call_votes, federal_bankruptcy_filings,
+--         federal_district_court_profiles,
 --         fd_filings, fd_assets, fd_income, fd_transactions, fd_liabilities, fd_gifts, fd_travel,
 --         fd_positions, fd_agreements, fd_compensation (Senate eFD financial disclosures)
 -- All tables are Iceberg; reads via iceberg_scan.
@@ -5239,6 +5240,97 @@ FROM (SELECT COUNT(*) AS n FROM (
         GROUP BY period_end) s
       JOIN (VALUES ('2015-12-31', 844495, 407), ('2025-12-31', 574314, 315)) p(period_end, total, ch12) USING (period_end)
       WHERE s.total <> p.total OR s.ch12 <> p.ch12);
+
+-- ─────────────────────────────────────────────────────────────
+-- federal_district_court_profiles
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'law', 'federal_district_court_profiles', 'T1_exists',
+  CASE WHEN n >= 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Table is readable'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_district_court_profiles', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_district_court_profiles', 'T2_row_count',
+  CASE WHEN n >= 93 THEN 'pass' ELSE 'fail' END,
+  n, 93, 'At least one period of districts'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_district_court_profiles', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_district_court_profiles', 'T3_sample',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Vermont rows readable'
+FROM (SELECT COUNT(*) AS n FROM (SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_district_court_profiles', allow_moved_paths := true) WHERE district_code = 'VT' LIMIT 5));
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_district_court_profiles', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_district_court_profiles', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'year')
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_district_court_profiles', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_district_court_profiles', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND null_percentage < 100.0
+    AND column_name NOT IN ('type', 'year')
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_district_court_profiles', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Null key columns'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_district_court_profiles', allow_moved_paths := true) WHERE period_end IS NULL OR district_code IS NULL OR state_abbr IS NULL OR filings IS NULL);
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_district_court_profiles', 'T6_pk_unique',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (period_end, district_code)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT period_end, district_code FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_district_court_profiles', allow_moved_paths := true) GROUP BY 1, 2 HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_district_court_profiles', 'T7_districts_per_period',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Periods without 94 districts (93 for 2024-12-31)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT period_end FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_district_court_profiles', allow_moved_paths := true) GROUP BY 1 HAVING COUNT(*) <> CASE WHEN period_end = '2024-12-31' THEN 93 ELSE 94 END));
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_district_court_profiles', 'T7_judgeships_national',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Periods whose judgeships do not sum to a national total near 677'
+FROM (SELECT COUNT(*) AS n FROM (SELECT period_end FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_district_court_profiles', allow_moved_paths := true) GROUP BY 1 HAVING SUM(authorized_judgeships) NOT BETWEEN 660 AND 760));
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_district_court_profiles', 'T7_over_3_years_pct_range',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Percentages outside 0-100'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_district_court_profiles', allow_moved_paths := true) WHERE civil_cases_over_3_years_pct < 0 OR civil_cases_over_3_years_pct > 100);
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_district_court_profiles', 'T7_year_matches_period',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'year differs from period_end'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_district_court_profiles', allow_moved_paths := true) WHERE CAST(year AS VARCHAR) <> SUBSTR(period_end, 1, 4));
+
+-- National figures on the profile files' own National sheet: filings and civil cases over 3 years old.
+-- A period outside the loaded years contributes no row and is not checked.
+INSERT INTO dq_results
+SELECT 'law', 'federal_district_court_profiles', 'T8_published_national_totals',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Loaded periods whose national sums differ from the published figures'
+FROM (SELECT COUNT(*) AS n FROM (SELECT period_end, SUM(filings) AS f, SUM(civil_cases_over_3_years) AS o FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_district_court_profiles', allow_moved_paths := true) GROUP BY period_end) s
+      JOIN (VALUES ('2019-12-31', 412820, 57889), ('2021-06-30', 469750, 68193)) p(period_end, f, o) USING (period_end)
+      WHERE s.f <> p.f OR s.o <> p.o);
 
 -- ─────────────────────────────────────────────────────────────
 -- Final results

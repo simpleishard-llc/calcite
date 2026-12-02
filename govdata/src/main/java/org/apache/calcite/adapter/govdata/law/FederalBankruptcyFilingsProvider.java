@@ -127,7 +127,7 @@ public class FederalBankruptcyFilingsProvider implements CachingDataProvider {
   }
 
   /** The page's HTML, or null when the site has no page there. */
-  private static String page(String url) throws IOException {
+  static String page(String url) throws IOException {
     IOException last = null;
     for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
       try {
@@ -178,7 +178,7 @@ public class FederalBankruptcyFilingsProvider implements CachingDataProvider {
     return SITE + links.iterator().next();
   }
 
-  private static byte[] readThroughCache(RawCache rawCache, String url) throws IOException {
+  static byte[] readThroughCache(RawCache rawCache, String url) throws IOException {
     try (InputStream in = rawCache.openStream(url,
         () -> ResumableHttpStream.open("U.S. Courts Table F-2", USER_AGENT, url, BACKOFF_MS))) {
       return readAll(in);
