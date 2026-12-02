@@ -13,10 +13,14 @@ package org.apache.calcite.adapter.govdata.lands;
 import org.apache.calcite.adapter.file.etl.CompleteBody;
 import org.apache.calcite.adapter.file.etl.NetworkOutageWait;
 import org.apache.calcite.adapter.file.etl.RequestContext;
+import org.apache.calcite.adapter.file.etl.RetryableHttp;
 import org.apache.calcite.adapter.file.etl.StreamingResponseTransformer;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -55,6 +59,8 @@ import java.util.concurrent.TimeoutException;
  */
 public class PadusFederalFeeLandsStreamingTransformer implements StreamingResponseTransformer {
 
+  private static final Logger LOGGER =
+      LoggerFactory.getLogger(PadusFederalFeeLandsStreamingTransformer.class);
   private static final ObjectMapper MAPPER = new ObjectMapper();
 
   // Small page size: a handful of federal administrative units (e.g. BLM's Alaska Arctic
@@ -79,23 +85,48 @@ public class PadusFederalFeeLandsStreamingTransformer implements StreamingRespon
 
   @Override public Iterator<Map<String, Object>> fetchAndTransform(RequestContext context)
       throws IOException {
-    return new FeatureIterator(context.getUrl());
+    return new FeatureIterator(context);
   }
 
   /** Lazily pages the FeatureServer via resultOffset, one page of features at a time. */
   private static final class FeatureIterator implements Iterator<Map<String, Object>> {
     private final String baseUrl;
+    private final RequestContext context;
+    // Halved whenever a page fails mid-body, so a response that is too large for the service to
+    // deliver intact is re-requested as smaller slices of the same offset range.
+    private int pageSize = PAGE_SIZE;
     private int offset;
     private JsonNode features;
     private int featureIdx;
     private boolean exhausted;
 
-    FeatureIterator(String baseUrl) throws IOException {
-      this.baseUrl = baseUrl;
+    FeatureIterator(RequestContext context) throws IOException {
+      this.context = context;
+      this.baseUrl = context.getUrl();
       fetchPage();
     }
 
+    /** Fetches the current page, re-requesting it with a halved size after a mid-body failure. */
     private void fetchPage() throws IOException {
+      int maxRetries = context.getRateLimit().getMaxRetries();
+      for (int attempt = 0;; attempt++) {
+        try {
+          fetchPageOnce();
+          return;
+        } catch (IOException e) {
+          if (attempt >= maxRetries) {
+            throw new IOException("padus_federal_fee_lands: page at offset " + offset
+                + " failed after " + (attempt + 1) + " attempts", e);
+          }
+          pageSize = Math.max(1, pageSize / 2);
+          LOGGER.warn("padus_federal_fee_lands: {} at offset {} (attempt {}/{}), retrying with "
+              + "page size {}", e.toString(), offset, attempt + 1, maxRetries + 1, pageSize);
+          RetryableHttp.backoffBeforeRetry(attempt, context.getRateLimit());
+        }
+      }
+    }
+
+    private void fetchPageOnce() throws IOException {
       String url = baseUrl
           + (baseUrl.contains("?") ? "&" : "?")
           + "where=" + enc("1=1")
@@ -103,7 +134,7 @@ public class PadusFederalFeeLandsStreamingTransformer implements StreamingRespon
           + "&returnGeometry=true&outSR=4326&f=json"
           + "&orderByFields=" + enc("OBJECTID")
           + "&maxAllowableOffset=" + MAX_ALLOWABLE_OFFSET
-          + "&resultRecordCount=" + PAGE_SIZE
+          + "&resultRecordCount=" + pageSize
           + "&resultOffset=" + offset;
       HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
       conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
@@ -173,10 +204,10 @@ public class PadusFederalFeeLandsStreamingTransformer implements StreamingRespon
       Map<String, Object> row = mapFeature(feature);
       if (featureIdx >= features.size()) {
         // Page consumed; a full page implies there may be more.
-        if (features.size() < PAGE_SIZE) {
+        if (features.size() < pageSize) {
           exhausted = true;
         } else {
-          offset += PAGE_SIZE;
+          offset += pageSize;
           try {
             fetchPage();
           } catch (IOException e) {
