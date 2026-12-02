@@ -911,10 +911,9 @@ FROM (
 INSERT INTO dq_results
 SELECT 'crime', 'ice_arrests_monthly', 'T6_pk_nulls',
   CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
-  COUNT(*), 0, 'month_start, area_of_responsibility, criminality or arrest_method IS NULL'
+  COUNT(*), 0, 'month_start, criminality or arrest_method IS NULL (area_of_responsibility is nullable: blank in source)'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_arrests_monthly', allow_moved_paths := true)
-WHERE month_start IS NULL OR area_of_responsibility IS NULL OR criminality IS NULL
-   OR arrest_method IS NULL;
+WHERE month_start IS NULL OR criminality IS NULL OR arrest_method IS NULL;
 
 -- T6: pk_dupes
 INSERT INTO dq_results

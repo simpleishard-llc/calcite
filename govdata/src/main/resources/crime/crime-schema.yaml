@@ -2005,7 +2005,8 @@ partitionedTables:
       'Pending Criminal Charges' or 'Other Immigration Violator' (recorded at arrest).
       arrest_method is the project's simplified method: 'At-Large Arrest', 'Custodial Arrest',
       '287(g) Program' or 'Other'. Sum across all dimensions for the monthly total. One row per
-      month + AOR + criminality + arrest method.
+      month + AOR + criminality + arrest method; no primary key is declared because AOR is
+      blank in some source records.
 
     dimensions:
       type:
@@ -2018,8 +2019,8 @@ partitionedTables:
         comment: First day of the calendar month in which the arrest took place
       - name: area_of_responsibility
         type: string
-        nullable: false
-        comment: ICE ERO area of responsibility (field office) that made the arrest, as named in the release
+        nullable: true
+        comment: ICE ERO area of responsibility (field office) that made the arrest, as named in the release; NULL where the release leaves it blank (about 8,000 of 896,000 arrests)
       - name: criminality
         type: string
         nullable: false
@@ -3119,9 +3120,6 @@ constraints:
 
   ice_detention_population_by_criminality:
     primaryKey: [snapshot_date, arresting_agency, criminality]
-
-  ice_arrests_monthly:
-    primaryKey: [month_start, area_of_responsibility, criminality, arrest_method]
 
   bjs_nibrs_estimates:
     primaryKey:
