@@ -302,6 +302,12 @@ class Irs990ProviderTest {
     assertTrue(e.getMessage().contains("[102]"), e.getMessage());
   }
 
+  @Test void knownAbsentResourceLoadsEveryEntry() {
+    assertEquals(747, Irs990Provider.KNOWN_ABSENT.size());
+    assertTrue(Irs990Provider.KNOWN_ABSENT.containsKey("201723459349300702"));
+    assertTrue(Irs990Provider.KNOWN_ABSENT.containsKey("202313409349100901"));
+  }
+
   @Test void returnTheIndexDoesNotListFails() throws IOException {
     StubCache cache = new StubCache();
     cache.zips.put(BASE + "2025/2025_TEOS_XML_05A.zip", zip("100", xml("1"), "999", xml("2")));
