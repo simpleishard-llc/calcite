@@ -1617,6 +1617,175 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # EPA AIR POLLUTANT EMISSIONS TRENDS — national and state Tier 1 XLSX (snapshot)
+  # ---------------------------------------------------------------------------
+  - name: epa_emissions_trends
+    # Freshness gate: landing-page scrape (the workbook URL embeds a publish date). A
+    # Last-Modified probe skips the re-download and re-materialize on unchanged runs.
+    freshness:
+      type: last_modified
+    pattern: "type=epa_emissions_trends/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      EPA Air Pollutant Emissions Trends, national Tier 1 summary — annual US emissions of the
+      criteria pollutants and precursors by Tier 1 source category, in thousand short tons.
+      Pollutants: SO2, NOX (nitrogen oxides), CO, VOC, NH3, PM10-PRI and PM25-PRI (primary
+      particulates), plus Black Carbon and Organic Carbon. Years: 1970, 1975, 1980, 1985, then
+      every year from 1990 through the latest published (2025 as of the September 2026 update);
+      the pre-1990 years are sparse by source design. Categories (row_kind=tier1) are the 13
+      EPA Tier 1 groups (fuel combustion electric utility / industrial / other, chemical and
+      allied product mfg, metals processing, petroleum and related, other industrial processes,
+      solvent utilization, storage and transport, waste disposal and recycling, highway
+      vehicles, off-highway, miscellaneous); row_kind=total carries the national Total, the
+      wildfire line and the without-wildfire totals; row_kind=group carries the four summary
+      groups (stationary fuel combustion, industrial and other processes, transportation,
+      miscellaneous). Filter on row_kind to avoid double counting. The national SO2 total is
+      31,218 kt in 1970 and 1,642 kt in 2025. Estimates are revised across the whole series in
+      each EPA update (2022-2025 are modeled platform values, not final NEI), so the table is a
+      full snapshot replaced on every EPA release. Lead is not in this workbook. Biogenic
+      emissions are excluded. Source: EPA OAQPS, national_tier1_caps workbook on
+      https://www.epa.gov/air-emissions-inventories/air-pollutant-emissions-trends-data.
+
+    dimensions:
+      type:
+        - epa_emissions_trends
+
+    columns:
+      - <<: *year_column
+      - name: pollutant
+        type: string
+        nullable: false
+        comment: "SO2, NOX, CO, VOC, NH3, PM10-PRI, PM25-PRI, Black Carbon or Organic Carbon; PK component"
+      - name: row_kind
+        type: string
+        nullable: false
+        comment: "tier1 (Tier 1 source category), total (national total and wildfire variants) or group (four summary groups); PK component"
+      - name: source_category
+        type: string
+        nullable: false
+        comment: "Source category label exactly as published (upper case for tier1 rows); PK component"
+      - name: emissions_kt
+        type: double
+        nullable: false
+        comment: "Annual national emissions, thousand short tons"
+
+    source:
+      type: http
+      url: "https://www.epa.gov/air-emissions-inventories/air-pollutant-emissions-trends-data"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.environment.EpaEmissionsTrendsNationalTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=epa_emissions_trends/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/environment"
+        tableName: epa_emissions_trends
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        overwritePartitions: true
+
+  - name: epa_emissions_trends_state
+    # Freshness gate: landing-page scrape (the workbook URL embeds a publish date). A
+    # Last-Modified probe skips the re-download and re-materialize on unchanged runs.
+    freshness:
+      type: last_modified
+    pattern: "type=epa_emissions_trends_state/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      EPA Air Pollutant Emissions Trends, state Tier 1 summary — annual emissions by state, Tier 1
+      source category and pollutant, in thousand short tons, 1990 and 1996 through the latest
+      published year (2025 as of the September 2026 update; no 1991-1995 values exist). One row
+      per state (54 jurisdictions incl. territories), Tier 1 category (15 including wildfires),
+      pollutant (SO2, NOX, CO, VOC, NH3, PM10-PRI, PM25-PRI, Black Carbon, Organic Carbon) and
+      year with a published value. Sums across states and categories approximate the national
+      table epa_emissions_trends; a full snapshot replaced on every EPA release because EPA
+      revises the whole series. Biogenic emissions are excluded. Source: EPA OAQPS,
+      state_tier1_1990 workbook on
+      https://www.epa.gov/air-emissions-inventories/air-pollutant-emissions-trends-data.
+
+    dimensions:
+      type:
+        - epa_emissions_trends_state
+
+    columns:
+      - <<: *year_column
+      - name: state_fips
+        type: string
+        nullable: false
+        comment: "2-digit state FIPS code (FK to geo.state_ref); PK component"
+      - name: state
+        type: string
+        nullable: false
+        comment: "State postal abbreviation"
+      - name: tier1_code
+        type: string
+        nullable: false
+        comment: "EPA Tier 1 category code; PK component"
+      - name: tier1_description
+        type: string
+        nullable: false
+        comment: "EPA Tier 1 category description"
+      - name: pollutant
+        type: string
+        nullable: false
+        comment: "SO2, NOX, CO, VOC, NH3, PM10-PRI, PM25-PRI, Black Carbon or Organic Carbon; PK component"
+      - name: emissions_kt
+        type: double
+        nullable: false
+        comment: "Annual emissions, thousand short tons"
+
+    source:
+      type: http
+      url: "https://www.epa.gov/air-emissions-inventories/air-pollutant-emissions-trends-data"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.environment.EpaEmissionsTrendsStateTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=epa_emissions_trends_state/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/environment"
+        tableName: epa_emissions_trends_state
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # USGS WATER SITES — NWIS site RDB (per-state snapshot, transformer)
   # ---------------------------------------------------------------------------
   - name: water_sites
@@ -3851,6 +4020,17 @@ constraints:
 
   egrid_emission_rates:
     primaryKey: [year, subregion_acronym]
+
+  epa_emissions_trends:
+    primaryKey: [year, pollutant, row_kind, source_category]
+
+  epa_emissions_trends_state:
+    primaryKey: [year, state_fips, tier1_code, pollutant]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
 
   water_sites:
     primaryKey: [site_no]
