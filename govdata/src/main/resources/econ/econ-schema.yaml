@@ -3769,6 +3769,13 @@ partitionedTables:
       state_industry, for metros metro_industry; for first-print versus revised national payroll
       use ces_revision_vintages. One row per (series, year, period); a self-join must match on
       series, year and period or it fans out. Hours and earnings series are not included.
+      COVERAGE LIMIT: BLS CES publishes only some detailed industries. Within primary metals
+      (31330000/31331000) it carries iron and steel mills (31331100), steel products
+      (31331200), nonferrous metal production (31331400), foundries (31331500) and their
+      subsectors, but no separate alumina and aluminum production series (NAICS 3313 has no
+      CES series; confirmed absent from the BLS ce.data.0.AllCESSeries file 2026-12-02). For
+      aluminum employment use national_wages (QCEW annual averages), industry_code '3313',
+      own_code '5', agglvl_code '16'.
 
     # Dimension definitions for iteration
     dimensions:
