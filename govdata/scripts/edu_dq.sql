@@ -1058,6 +1058,21 @@ FROM (
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/naep_scores', allow_moved_paths=true)
 );
 
+-- naep_scores: disability-status (IEP) rows present, and no NAEP suppression sentinel (999) kept as a score
+INSERT INTO dq_results
+SELECT 'edu', 'naep_scores', 'iep_and_sentinel',
+  CASE WHEN iep_rows = 0 OR sentinel > 0 OR out_of_range > 0 THEN 'fail' ELSE 'pass' END,
+  'iep_rows=' || CAST(iep_rows AS VARCHAR) || ' sentinel=' || CAST(sentinel AS VARCHAR)
+    || ' out_of_range=' || CAST(out_of_range AS VARCHAR),
+  'iep_rows>0 sentinel=0 out_of_range=0',
+  'IEP variable ingested; avg_score within 0-500 scale, suppressed cells null'
+FROM (
+  SELECT SUM(CASE WHEN variable_type = 'IEP' THEN 1 ELSE 0 END) AS iep_rows,
+         SUM(CASE WHEN avg_score = 999 THEN 1 ELSE 0 END) AS sentinel,
+         SUM(CASE WHEN avg_score < 0 OR avg_score > 500 THEN 1 ELSE 0 END) AS out_of_range
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/naep_scores', allow_moved_paths=true)
+);
+
 -- naep_achievement_levels: level must be one of 4 known values
 INSERT INTO dq_results
 SELECT 'edu', 'naep_achievement_levels', 'level_values',
