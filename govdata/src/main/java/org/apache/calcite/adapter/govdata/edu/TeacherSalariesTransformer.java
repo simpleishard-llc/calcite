@@ -110,7 +110,8 @@ public class TeacherSalariesTransformer implements ResponseTransformer {
     for (Element tr : doc.select("tr")) {
       List<String> cells = new ArrayList<String>();
       for (Element c : tr.select("th, td")) {
-        cells.add(c.text().replace(' ', ' ').trim());
+        // A label such as "1999-<br />2000" reads back as "1999- 2000"; rejoin it.
+        cells.add(c.text().replace('\u00a0', ' ').trim().replaceAll("(\\d)-\\s+(\\d)", "$1-$2"));
       }
       if (years == null) {
         List<String> labels = new ArrayList<String>();

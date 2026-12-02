@@ -106,7 +106,7 @@ INSERT INTO dq_row_count_counts SELECT 'district_assessments',                 C
 INSERT INTO dq_row_count_counts SELECT 'fsa_pslf_discharge_summary',            COUNT(*),    30       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_pslf_discharge_summary', allow_moved_paths=true);  -- ~44 rows verified live 2026-09-27
 INSERT INTO dq_row_count_counts SELECT 'fsa_loan_portfolio_status',            COUNT(*),   500       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_loan_portfolio_status', allow_moved_paths=true);  -- 4 portfolios x ~50 quarters x 7-8 statuses
 INSERT INTO dq_row_count_counts SELECT 'fsa_loan_delinquency',                 COUNT(*),   300       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_loan_delinquency', allow_moved_paths=true);  -- 3 portfolios x ~45 quarters x 6 buckets
-INSERT INTO dq_row_count_counts SELECT 'teacher_salaries',                    COUNT(*),   300       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/teacher_salaries', allow_moved_paths=true);  -- 52 jurisdictions x ~22 selected school years 1969-70..2021-22
+INSERT INTO dq_row_count_counts SELECT 'teacher_salaries',                    COUNT(*),   300       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/teacher_salaries', allow_moved_paths=true);  -- 52 jurisdictions x 12 school years = 624 rows verified in DQ 2026-12-02
 INSERT INTO dq_row_count_counts SELECT 'sevis_student_counts',                 COUNT(*), 500000       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/sevis_student_counts', allow_moved_paths=true);  -- ~72 months x ~229 countries x non-zero breakdown cells; ~844k rows verified 2026-11-16 (all non-zero cells of the feed)
 
 INSERT INTO dq_results
