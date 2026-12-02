@@ -21,6 +21,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.DataFormatter;
+import org.apache.poi.ss.usermodel.FormulaEvaluator;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -123,24 +124,30 @@ abstract class EpaEmissionsTrendsTransformer implements ResponseTransformer {
     return sheet;
   }
 
-  /** Text of a cell, or null when blank. */
-  static String text(Cell cell) {
+  /**
+   * Text of a cell, or null when blank. Total rows are SUM() formulas with no cached
+   * value, so formulas are evaluated rather than read as text.
+   */
+  static String text(Cell cell, FormulaEvaluator ev) {
     if (cell == null) {
       return null;
     }
-    String s = FORMATTER.formatCellValue(cell).trim();
+    String s = FORMATTER.formatCellValue(cell, ev).trim();
     return s.isEmpty() ? null : s;
   }
 
   /** Numeric value of a cell; null for blank or the source's "NA" marker. */
-  static Double number(Cell cell) {
+  static Double number(Cell cell, FormulaEvaluator ev) {
     if (cell == null) {
       return null;
     }
     if (cell.getCellType() == CellType.NUMERIC) {
       return cell.getNumericCellValue();
     }
-    String s = text(cell);
+    if (cell.getCellType() == CellType.FORMULA) {
+      return ev.evaluate(cell).getNumberValue();
+    }
+    String s = text(cell, ev);
     if (s == null || "NA".equalsIgnoreCase(s)) {
       return null;
     }
@@ -151,7 +158,7 @@ abstract class EpaEmissionsTrendsTransformer implements ResponseTransformer {
     return MAPPER.createObjectNode();
   }
 
-  static String cellLabel(Row row, int col) {
-    return row == null ? null : text(row.getCell(col));
+  static String cellLabel(Row row, int col, FormulaEvaluator ev) {
+    return row == null ? null : text(row.getCell(col), ev);
   }
 }
