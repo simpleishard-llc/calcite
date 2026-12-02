@@ -298,7 +298,7 @@ partitionedTables:
       institutions. "Undistributed" carries a value for only DOD and the grand
       total; every other agency column is NA there and is not emitted as a row.
 
-      Fiscal years 2019-2024, one per NCSES annual edition: each edition
+      Fiscal years 2016-2024, one per NCSES annual edition: each edition
       publishes only its own latest fiscal year at this state x agency grain
       (there is no multi-year state x agency table), so the history is
       assembled by reading the same table from each archived edition —
@@ -326,6 +326,9 @@ partitionedTables:
         - fy2021
         - fy2020
         - fy2019
+        - fy2018
+        - fy2017
+        - fy2016
 
     columns:
       - name: year
@@ -380,6 +383,18 @@ partitionedTables:
         - url: "https://ncses.nsf.gov/pubs/nsf21329/assets/data-tables/tables/nsf21329-tab091.xlsx"
           variableMatch:
             vintage: fy2019
+        # FY2016-FY2018: the legacy ncsesdata.nsf.gov HTML Table 91 (same eleven-agency layout as
+        # FY2019-20), now served only from NCSES's own archive-it web-archive snapshots (verified
+        # live 2026-12-02). NsfFederalRdByStateTransformer parses ".html" URLs as HTML.
+        - url: "https://wayback.archive-it.org/5902/20240828182345/https://ncsesdata.nsf.gov/fedfunds/2018/html/ffs18-dt-tab091.html"
+          variableMatch:
+            vintage: fy2018
+        - url: "https://wayback.archive-it.org/5902/20240828182345/https://ncsesdata.nsf.gov/fedfunds/2017/html/ffs17-dt-tab091.html"
+          variableMatch:
+            vintage: fy2017
+        - url: "https://wayback.archive-it.org/5902/20240828182322/https://ncsesdata.nsf.gov/fedfunds/2016/html/ffs2016_dst_091.html"
+          variableMatch:
+            vintage: fy2016
     hooks:
       responseTransformer: "org.apache.calcite.adapter.govdata.research.NsfFederalRdByStateTransformer"
 

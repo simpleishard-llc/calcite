@@ -483,17 +483,18 @@ FROM (
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/financials', allow_moved_paths := true)
 );
 
--- T9: net loans never exceed total loans, and deposits are never below domestic deposits
--- (both hold on every row of the 2010, 2015 and 2025 year-end API pulls).
+-- Domestic deposits never exceed total deposits. Net loans exceed gross loans only where the
+-- source reports a negative loan-loss allowance, so more than 0.1% of rows indicates swapped or
+-- mismapped columns.
 INSERT INTO dq_results
 SELECT 'banking', 'financials', 'loan_deposit_ordering',
-  CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END,
-  n, 0, 'rows with net loans > total loans, or domestic deposits > total deposits'
+  CASE WHEN dep > 0 OR net > 0.001 * total THEN 'fail' ELSE 'pass' END,
+  dep + net, 0, 'rows with domestic deposits > total deposits, plus rows with net loans > total loans (allowed up to 0.1% of rows)'
 FROM (
-  SELECT COUNT(*) AS n
+  SELECT COUNT(*) AS total,
+    COUNT(*) FILTER (WHERE net_loans_and_leases_thousands > total_loans_and_leases_thousands) AS net,
+    COUNT(*) FILTER (WHERE domestic_deposits_thousands > total_deposits_thousands) AS dep
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/financials', allow_moved_paths := true)
-  WHERE net_loans_and_leases_thousands > total_loans_and_leases_thousands
-     OR domestic_deposits_thousands > total_deposits_thousands
 );
 
 -- ============================================================================

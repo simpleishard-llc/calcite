@@ -110,6 +110,8 @@ public class ConsolidatedScreeningListTransformer implements ResponseTransformer
 
   private static final Pattern ISO = Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
   private static final Pattern US = Pattern.compile("(\\d{1,2})/(\\d{1,2})/(\\d{4})");
+  /** The list publishes some M/D/YYYY dates with the first slash after the day: "1022/2026". */
+  private static final Pattern US_SLASH_AFTER_DAY = Pattern.compile("(\\d{2})(\\d{2})/(\\d{4})");
 
   /** Normalizes a list date to yyyy-MM-dd; the Denied Persons List prints M/D/YYYY with padding. */
   static String isoDate(JsonNode v) {
@@ -121,7 +123,16 @@ public class ConsolidatedScreeningListTransformer implements ResponseTransformer
       return t;
     }
     Matcher m = US.matcher(t);
+    if (!m.matches()) {
+      m = US_SLASH_AFTER_DAY.matcher(t);
+    }
     if (m.matches()) {
+      int month = Integer.parseInt(m.group(1));
+      int day = Integer.parseInt(m.group(2));
+      if (month < 1 || month > 12 || day < 1 || day > 31) {
+        throw new IllegalStateException(
+            "consolidated_screening_list: unrecognised date '" + t + "'");
+      }
       return String.format("%s-%02d-%02d", m.group(3), Integer.parseInt(m.group(1)),
           Integer.parseInt(m.group(2)));
     }

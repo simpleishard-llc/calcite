@@ -498,6 +498,14 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_reta', allow_moved_paths 
 -- cde_arrests (arrests by state/offense/demographics; partitioned by type/year)
 -- ============================================================================
 
+-- T0: response metadata (cde_properties) must not be loaded as rows
+INSERT INTO dq_results
+SELECT 'crime', 'cde_arrests', 'T0_no_metadata_rows',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'rows with section = cde_properties'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_arrests', allow_moved_paths := true)
+WHERE section = 'cde_properties';
+
 -- T1: existence
 INSERT INTO dq_results
 SELECT 'crime', 'cde_arrests', 'T1_existence',
@@ -515,6 +523,7 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_arrests', allow_moved_pat
 -- T3: sample
 SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_arrests', allow_moved_paths := true) LIMIT 3;
 
+-- category is NULL for every arrest row: the response goes straight from section to label
 -- T4: all_null_cols
 INSERT INTO dq_results
 SELECT 'crime', 'cde_arrests', 'T4_all_null_cols',
@@ -524,7 +533,7 @@ FROM (
   SELECT column_name
   FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_arrests', allow_moved_paths := true))
   WHERE null_percentage = 100.0
-    AND column_name NOT IN ('type', 'year')
+    AND column_name NOT IN ('type', 'year', 'category')
 ) t;
 
 -- T5: all_same_value
@@ -536,7 +545,7 @@ FROM (
   SELECT column_name
   FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_arrests', allow_moved_paths := true))
   WHERE approx_unique <= 1
-    AND column_name NOT IN ('type', 'year')
+    AND column_name NOT IN ('type', 'year', 'category')
 ) t;
 
 -- T6: pk_nulls (state_abbr, year NOT NULL)
@@ -566,6 +575,14 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_arrests', allow_moved_pat
 -- ============================================================================
 -- cde_shr (Supplementary Homicide Reports; partitioned by type/year)
 -- ============================================================================
+
+-- T0: response metadata (cde_properties) must not be loaded as rows
+INSERT INTO dq_results
+SELECT 'crime', 'cde_shr', 'T0_no_metadata_rows',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'rows with section = cde_properties'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_shr', allow_moved_paths := true)
+WHERE section = 'cde_properties';
 
 -- T1: existence
 INSERT INTO dq_results
