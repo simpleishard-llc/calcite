@@ -2073,10 +2073,25 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Senate nomination record PN1505 lists \"T. Elliot Gaiser, of Ohio\" for a Northern District of Texas judgeship, withdrawn Nov. 30, 2026. The AP reported Nov. 18 that he had not been through the bipartisan evaluation committee Texas senators traditionally use; Gaiser describes himself as an Ohio native whose legal career began in Texas.",
+   "evidence": [
+    {
+     "label": "officials.nominations (PN1505, Texas district judge nominations, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#nominations-table",
+     "askamerica": true,
+     "sql": "SELECT citation, description, latest_action_text, latest_action_date, congress FROM officials.nominations WHERE description ILIKE '%Gaiser%' OR description ILIKE '%Sullivan%' OR description ILIKE '%Fahey%' FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "PBS/AP, Trump withdraws judge nomination after Cornyn objected",
+     "url": "https://www.pbs.org/newshour/politics/trump-withdraws-judge-nomination-after-outgoing-texas-republican-sen-john-cornyn-objected"
+    },
+    {
+     "label": "PBS/AP, Cornyn blocks Justice Department official nominated for Texas judgeship",
+     "url": "https://www.pbs.org/newshour/politics/cornyn-blocks-top-justice-department-official-nominated-for-judicial-vacancy-in-texas"
+    }
+   ],
+   "check_run": "q209/askamerica/2026-12-02",
    "test": "True if records show Elliot Gaiser was not from Texas and had not been vetted through Cornyn's Texas judicial selection process when nominated. False if records show Gaiser was from Texas or had gone through that process. Cannot be determined if records do not show his residence history or vetting."
   },
   {
@@ -2107,10 +2122,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The claim is limited to what Cornyn knew. A web search found no public report of the conduct the American Bar Association cited before its rating, but the ABA's ratings page refused the request, so its reasons could not be read directly.",
+   "evidence": [
+    {
+     "label": "PBS/AP, Trump withdraws judge nomination after Cornyn objected",
+     "url": "https://www.pbs.org/newshour/politics/trump-withdraws-judge-nomination-after-outgoing-texas-republican-sen-john-cornyn-objected"
+    }
+   ],
+   "check_run": "q209/askamerica/2026-12-02",
    "test": "True if no public record shows prior concerns about James Sullivan of the kind the American Bar Association cited. False if a public record before the ABA rating raised such concerns. Cannot be determined if the ABA's reasons are not public; the claim is limited to Cornyn's knowledge."
   },
   {
