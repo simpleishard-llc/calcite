@@ -12,6 +12,7 @@ package org.apache.calcite.adapter.govdata.econ;
 
 import org.apache.calcite.adapter.file.etl.NetworkOutageWait;
 import org.apache.calcite.adapter.file.etl.RequestContext;
+import org.apache.calcite.adapter.file.etl.SecretRedaction;
 import org.apache.calcite.adapter.file.etl.StreamingResponseTransformer;
 
 import com.fasterxml.jackson.core.JsonFactory;
@@ -91,7 +92,7 @@ public class CensusTradeStreamingTransformer implements StreamingResponseTransfo
     private final int status;
 
     CensusHttpException(int status, String url) {
-      super("HTTP " + status + " from " + url);
+      super("HTTP " + status + " from " + SecretRedaction.redact(url));
       this.status = status;
     }
 
@@ -161,7 +162,8 @@ public class CensusTradeStreamingTransformer implements StreamingResponseTransfo
     }
     if (t1 != JsonToken.START_ARRAY) {
       close(parser, spool);
-      throw new IOException("Census trade: unexpected top-level token " + t1 + " for " + url);
+      throw new IOException("Census trade: unexpected top-level token " + t1 + " for "
+          + SecretRedaction.redact(url));
     }
     JsonToken t2 = parser.nextToken();
     if (t2 == JsonToken.END_ARRAY) {
@@ -176,7 +178,8 @@ public class CensusTradeStreamingTransformer implements StreamingResponseTransfo
     }
     if (t2 != JsonToken.START_ARRAY) {
       close(parser, spool);
-      throw new IOException("Census trade: expected header row array, got " + t2 + " for " + url);
+      throw new IOException("Census trade: expected header row array, got " + t2 + " for "
+          + SecretRedaction.redact(url));
     }
 
     // t2 is the header row's START_ARRAY. Read the (small) header, then stream data rows.
@@ -220,7 +223,8 @@ public class CensusTradeStreamingTransformer implements StreamingResponseTransfo
         || lower.contains("did not return any results")
         || lower.contains("no data")
         || (lower.contains("invalid") && lower.contains("geography"))) {
-      LOGGER.debug("Census trade: no results for {}{} - {}", context.getUrl(), dims, message);
+      LOGGER.debug("Census trade: no results for {}{} - {}",
+          SecretRedaction.redact(context.getUrl()), dims, message);
       return Collections.<Map<String, Object>>emptyList().iterator();
     }
     throw new RuntimeException("Census API error: " + message + dims);
@@ -261,7 +265,8 @@ public class CensusTradeStreamingTransformer implements StreamingResponseTransfo
         }
         last = e;
         LOGGER.warn("Census trade: body fetch failed (attempt {}/{}) for {}: {}", attempt,
-            MAX_RETRIES, url, e.toString());
+            MAX_RETRIES, SecretRedaction.redact(url),
+            SecretRedaction.redact(e.toString()));
         sleep(attempt);
       } finally {
         if (conn != null) {
@@ -269,7 +274,8 @@ public class CensusTradeStreamingTransformer implements StreamingResponseTransfo
         }
       }
     }
-    throw new IOException("Census trade: read failed after " + MAX_RETRIES + " attempts for " + url,
+    throw new IOException("Census trade: read failed after " + MAX_RETRIES + " attempts for "
+        + SecretRedaction.redact(url),
         last);
   }
 
@@ -307,13 +313,15 @@ public class CensusTradeStreamingTransformer implements StreamingResponseTransfo
       }
       conn.disconnect();
       if (status == 429 || status == 503) {
-        LOGGER.warn("Census trade: HTTP {} (attempt {}/{}) for {}", status, attempt, MAX_RETRIES, url);
+        LOGGER.warn("Census trade: HTTP {} (attempt {}/{}) for {}", status, attempt, MAX_RETRIES,
+            SecretRedaction.redact(url));
         sleep(attempt);
         continue;
       }
       throw new CensusHttpException(status, url);
     }
-    throw last != null ? last : new IOException("Census trade: retries exhausted for " + url);
+    throw last != null ? last : new IOException("Census trade: retries exhausted for "
+        + SecretRedaction.redact(url));
   }
 
   private static void sleep(int attempt) {
@@ -434,7 +442,8 @@ public class CensusTradeStreamingTransformer implements StreamingResponseTransfo
         finish();
       } catch (IOException e) {
         finish();
-        throw new RuntimeException("Census trade: read failed for " + url, e);
+        throw new RuntimeException("Census trade: read failed for "
+            + SecretRedaction.redact(url), e);
       }
     }
 
@@ -444,7 +453,8 @@ public class CensusTradeStreamingTransformer implements StreamingResponseTransfo
       }
       closed = true;
       close(parser, spool);
-      LOGGER.debug("Census trade: streamed {} data rows from {}", rowCount, url);
+      LOGGER.debug("Census trade: streamed {} data rows from {}", rowCount,
+          SecretRedaction.redact(url));
     }
 
     @Override public boolean hasNext() {

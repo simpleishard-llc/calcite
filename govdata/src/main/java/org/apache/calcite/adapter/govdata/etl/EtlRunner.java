@@ -72,6 +72,7 @@ public class EtlRunner {
    * Main entry point.
    */
   public static void main(String[] args) {
+    SecretRedaction.redactStandardStreams();
     int exitCode = EXIT_FAILED;
 
     try {

@@ -11,6 +11,8 @@
 package org.apache.calcite.adapter.govdata.etl;
 // storage-provider-guard:ignore-file - audited: all filesystem operations here target genuinely-local paths (temp / local cache / spill / local config), not object-store URIs.
 
+import org.apache.calcite.adapter.file.etl.SecretRedaction;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -79,6 +81,7 @@ public class EtlVerifier {
    * Main entry point.
    */
   public static void main(String[] args) {
+    SecretRedaction.redactStandardStreams();
     File modelFile = null;
     String schemaName = null;
     boolean verbose = false;

@@ -16,6 +16,11 @@
  */
 package org.apache.calcite.adapter.file.etl;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.io.PrintStream;
+import java.nio.charset.Charset;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.regex.Matcher;
@@ -91,6 +96,73 @@ public final class SecretRedaction {
     if (value != null && value.length() >= MIN_REGISTERED_LENGTH
         && CREDENTIAL_VARIABLE.matcher(name).matches()) {
       REGISTERED_VALUES.add(value);
+    }
+  }
+
+  /**
+   * Replaces {@code System.out} and {@code System.err} with redacting streams, so that direct
+   * prints and stack traces are covered as well as logger output. Command-line entry points call
+   * this before they print anything or capture either stream.
+   */
+  public static void redactStandardStreams() {
+    final PrintStream out = redactingStream(System.out);
+    final PrintStream err = redactingStream(System.err);
+    System.setOut(out);
+    System.setErr(err);
+    // an unterminated last line is still held back when the JVM exits
+    Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+      out.close();
+      err.close();
+    }));
+  }
+
+  /**
+   * Returns a stream that writes to {@code target} one whole line at a time, redacted. A partial
+   * line is held until its newline (or {@code close()}) rather than written on flush, because a
+   * flush can fall between a parameter name and its value.
+   */
+  public static PrintStream redactingStream(OutputStream target) {
+    return new PrintStream(new LineRedactingOutputStream(target), true);
+  }
+
+  /** Buffers bytes up to a newline and redacts each completed line. */
+  private static final class LineRedactingOutputStream extends OutputStream {
+    private final OutputStream target;
+    private final ByteArrayOutputStream line = new ByteArrayOutputStream();
+
+    LineRedactingOutputStream(OutputStream target) {
+      this.target = target;
+    }
+
+    @Override public synchronized void write(int b) throws IOException {
+      line.write(b);
+      if (b == '\n') {
+        emit();
+      }
+    }
+
+    @Override public synchronized void write(byte[] bytes, int off, int len) throws IOException {
+      for (int i = off; i < off + len; i++) {
+        write(bytes[i]);
+      }
+    }
+
+    @Override public synchronized void flush() throws IOException {
+      target.flush();
+    }
+
+    @Override public synchronized void close() throws IOException {
+      emit();
+      target.flush();
+    }
+
+    private void emit() throws IOException {
+      if (line.size() == 0) {
+        return;
+      }
+      Charset charset = Charset.defaultCharset();
+      target.write(redact(new String(line.toByteArray(), charset)).getBytes(charset));
+      line.reset();
     }
   }
 
