@@ -139,7 +139,9 @@ def issues(ttl):
         os.replace(tmp, _GH_CACHE_FILE)
     for i in _gh_cache["data"]:
         i["labelset"] = {l["name"] for l in i["labels"]}
-    return _gh_cache["data"]
+    # An open status:rejected issue is data that cannot be sourced, not a work item: it appears in no
+    # count and no table.
+    return [i for i in _gh_cache["data"] if not is_rejected(i)]
 
 
 def daemon():
@@ -561,16 +563,26 @@ def guarded(fn, *args):
         return None, "%s: %s" % (type(e).__name__, e)
 
 
+def is_rejected(issue):
+    return issue["state"] == "OPEN" and "status:rejected" in issue["labelset"]
+
+
+# An issue with several status labels is counted once, under the first label in this tuple, so the most
+# active state wins: live work first, then waiting states, then parked states.  No status label is "none".
+STATUS_PRECEDENCE = ("status:investigating", "status:needs-dq", "status:ready-to-run", "status:running",
+                     "status:blocked", "status:waiting-resources", "status:pending-etl", "status:on-hold",
+                     "status:watch", "status:open", "status:partial")
+
+
 def status_of(issue):
-    for s in ("status:investigating", "status:needs-dq", "status:ready-to-run", "status:running",
-              "status:blocked", "status:waiting-resources", "status:open", "status:partial"):
+    for s in STATUS_PRECEDENCE:
         if s in issue["labelset"]:
             return s[len("status:"):]
     return "none"
 
 
 def type_of(issue):
-    for t in ("defect", "remediation", "sourcing"):
+    for t in ("defect", "remediation", "sourcing", "infra"):
         if "type:" + t in issue["labelset"]:
             return t
     return "other"
@@ -719,7 +731,7 @@ def render(ttl):
     if iss_err:
         out.append(red("  " + iss_err))
     else:
-        for t in ("defect", "sourcing", "remediation"):
+        for t in ("defect", "sourcing", "remediation", "infra"):
             counts = {}
             for i in iss:
                 if i["state"] == "OPEN" and type_of(i) == t:

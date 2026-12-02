@@ -26,6 +26,29 @@ def _git(repo, *args):
     subprocess.run(["git", "-C", repo] + list(args), check=True, capture_output=True)
 
 
+def _lbl(n, *labels, state="OPEN"):
+    return {"number": n, "state": state, "labelset": set(labels)}
+
+
+class StatusCountingTest(unittest.TestCase):
+    def test_added_statuses_are_named_not_none(self):
+        for s in ("watch", "pending-etl", "on-hold"):
+            self.assertEqual(s, rd.status_of(_lbl(1, "status:" + s)))
+        self.assertEqual("none", rd.status_of(_lbl(2, "type:defect")))
+
+    def test_two_status_labels_count_once_by_precedence(self):
+        self.assertEqual("running", rd.status_of(_lbl(3, "status:watch", "status:running")))
+        self.assertEqual("on-hold", rd.status_of(_lbl(4, "status:watch", "status:on-hold")))
+
+    def test_open_rejected_is_excluded_closed_is_kept_by_filter(self):
+        self.assertTrue(rd.is_rejected(_lbl(5, "status:rejected")))
+        self.assertFalse(rd.is_rejected(_lbl(6, "status:rejected", state="CLOSED")))
+        self.assertFalse(rd.is_rejected(_lbl(7, "status:watch")))
+
+    def test_infra_is_its_own_type(self):
+        self.assertEqual("infra", rd.type_of(_lbl(8, "type:infra")))
+
+
 class UnfetchedPrHeadTest(unittest.TestCase):
     def test_unknown_head_keeps_every_row(self):
         with tempfile.TemporaryDirectory() as repo:
