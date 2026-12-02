@@ -1558,7 +1558,7 @@
    "speaker": "Hakeem Jeffries",
    "office": "House Democratic Leader; U.S. Representative",
    "party": "D",
-   "context": "Jeffries told reporters on Dec. 1, 2026, how House Democrats viewed the permitting reform bill.",
+   "context": "Jeffries told reporters on Nov. 30, 2026, how House Democrats viewed the permitting reform bill the House passed the next day.",
    "topic": "Permitting reform bill",
    "broad_topic": "Energy",
    "speaker_state": "NY",
@@ -1579,10 +1579,25 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "On the Dec. 1, 2026 passage vote (House roll call 332, 249-176), 165 of the 211 Democrats who voted (78%) voted no and 46 voted yes, a large Democratic majority opposed. \"Overwhelming\" has no fixed threshold, and the vote record does not show what concerns the 46 yes-voters held.",
+   "evidence": [
+    {
+     "label": "law.member_roll_call_votes (House roll 332, Dec. 1, 2026, by party)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT roll_number, vote_date, source_url, party, vote_cast, COUNT(*) AS n FROM law.member_roll_call_votes WHERE chamber='House' AND vote_date >= '2026-11-15' GROUP BY roll_number, vote_date, source_url, party, vote_cast ORDER BY vote_date, roll_number, party, vote_cast"
+    },
+    {
+     "label": "House Clerk, roll call 332, Dec. 1, 2026",
+     "url": "https://clerk.house.gov/evs/2026/roll332.xml"
+    },
+    {
+     "label": "NPR, House sends permitting bill to Trump's desk",
+     "url": "https://www.npr.org/2026/12/01/nx-s1-6060144/house-permitting-reform-bill-baaja"
+    }
+   ],
+   "check_run": "q205/askamerica/2026-12-02",
    "test": "True if the House roll call on the permitting bill on Dec. 1, 2026, or other records show a large majority of House Democrats opposed or raised concerns about it. False if most House Democrats voted for it without recorded concerns. Cannot be determined if the vote record does not speak to concerns; 'overwhelming majority' and 'real concerns' are loose."
   },
   {
