@@ -817,8 +817,11 @@ public class IcebergMaterializationWriter implements MaterializationWriter {
     if (!existingPartitionColumnNames.containsAll(partitionColumnNames)) {
       return null;
     }
+    // A column the table has and the config no longer declares is retained, never dropped (see
+    // schemaDriftReason: the table having MORE columns is not drift), so it does not make a column
+    // addition a removal.
     final String added = org.apache.calcite.adapter.file.iceberg.IcebergMaterializer
-        .pureColumnAdditions(existingTable.schema(), expectedColumns);
+        .pureColumnAdditions(existingTable.schema(), expectedColumns, true);
     if (added == null) {
       return null;
     }
