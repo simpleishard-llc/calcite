@@ -463,11 +463,12 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/e
 -- Form 990 expense/compensation fields (calcite#565): filed on return_type 990 only.
 INSERT INTO dq_results
 SELECT 'fiscal', 'exempt_org_990', 'T7_part_ix_total_matches_part_i',
-  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
-  'Form 990 rows whose Part IX line 25 col A differs from Part I total expenses by more than $1'
-FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/exempt_org_990', allow_moved_paths := true)
-  WHERE return_type = '990' AND functional_expenses_total IS NOT NULL AND total_expenses IS NOT NULL
-    AND abs(functional_expenses_total - total_expenses) > 1);
+  CASE WHEN pct <= 1 THEN 'pass' ELSE 'fail' END, pct, 1,
+  'Percent of Form 990 rows where Part IX line 25 col A differs from Part I total expenses by more than $1 (filed returns can disagree with themselves; a higher rate means a parsing fault)'
+FROM (SELECT 100.0 * COUNT(*) FILTER (WHERE abs(functional_expenses_total - total_expenses) > 1)
+         / NULLIF(COUNT(*), 0) AS pct
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/exempt_org_990', allow_moved_paths := true)
+  WHERE return_type = '990' AND functional_expenses_total IS NOT NULL AND total_expenses IS NOT NULL);
 
 INSERT INTO dq_results
 SELECT 'fiscal', 'exempt_org_990', 'T8_part_ix_columns_sum',
@@ -481,11 +482,12 @@ FROM (SELECT 100.0 * COUNT(*) FILTER (WHERE abs(functional_expenses_program + fu
 
 INSERT INTO dq_results
 SELECT 'fiscal', 'exempt_org_990', 'T9_line15_16b_within_total_expenses',
-  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
-  'Form 990 rows where Part I line 15 or line 16b exceeds total expenses'
-FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/exempt_org_990', allow_moved_paths := true)
-  WHERE return_type = '990' AND total_expenses IS NOT NULL
-    AND (salaries_comp_benefits > total_expenses + 1 OR fundraising_expenses_16b > total_expenses + 1));
+  CASE WHEN pct <= 1 THEN 'pass' ELSE 'fail' END, pct, 1,
+  'Percent of Form 990 rows where Part I line 15 or line 16b exceeds total expenses (filed returns can disagree with themselves; a higher rate means a parsing fault)'
+FROM (SELECT 100.0 * COUNT(*) FILTER (WHERE salaries_comp_benefits > total_expenses + 1 OR fundraising_expenses_16b > total_expenses + 1)
+         / NULLIF(COUNT(*), 0) AS pct
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/exempt_org_990', allow_moved_paths := true)
+  WHERE return_type = '990' AND total_expenses IS NOT NULL);
 
 INSERT INTO dq_results
 SELECT 'fiscal', 'exempt_org_990', 'T10_form990_new_fields_populated',
