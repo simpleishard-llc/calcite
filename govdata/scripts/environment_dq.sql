@@ -249,6 +249,106 @@ SELECT 'environment', 'egrid_emission_rates', 'T6_pk_nulls',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/egrid_emission_rates', allow_moved_paths := true) WHERE subregion_acronym IS NULL);
 
 -- ------------------------------------------------------------
+-- TABLE: epa_emissions_trends (partition col: type)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'environment', 'epa_emissions_trends', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_emissions_trends', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'environment', 'epa_emissions_trends', 'T2_row_count',
+  CASE WHEN n >= 2000 THEN 'pass' ELSE 'fail' END, n, 2000, 'Expected >=2000 rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_emissions_trends', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_emissions_trends', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'environment', 'epa_emissions_trends', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_emissions_trends', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+INSERT INTO dq_results
+SELECT 'environment', 'epa_emissions_trends', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_emissions_trends', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type')));
+INSERT INTO dq_results
+SELECT 'environment', 'epa_emissions_trends', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL PK rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_emissions_trends', allow_moved_paths := true) WHERE year IS NULL OR pollutant IS NULL OR row_kind IS NULL OR source_category IS NULL);
+INSERT INTO dq_results
+SELECT 'environment', 'epa_emissions_trends', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (year, pollutant, row_kind, source_category) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, pollutant, row_kind, source_category FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_emissions_trends', allow_moved_paths := true) GROUP BY year, pollutant, row_kind, source_category HAVING COUNT(*) > 1));
+-- T7: published anchor values. National SO2 total: 31,218 kt in 1970 (EPA trends workbook;
+-- matches the ~31 Mt peak OWID cites); the series must reach 1990 and a year >= 2022.
+INSERT INTO dq_results
+SELECT 'environment', 'epa_emissions_trends', 'T7_so2_total_1970',
+  CASE WHEN v BETWEEN 30000 AND 32500 THEN 'pass' ELSE 'fail' END, v, 31218, 'SO2 national Total 1970 (kt)'
+FROM (SELECT MAX(emissions_kt) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_emissions_trends', allow_moved_paths := true)
+  WHERE pollutant = 'SO2' AND row_kind = 'total' AND source_category = 'Total' AND year = 1970);
+INSERT INTO dq_results
+SELECT 'environment', 'epa_emissions_trends', 'T7_year_span',
+  CASE WHEN lo = 1970 AND hi >= 2022 THEN 'pass' ELSE 'fail' END, hi, 2022, 'year range ' || lo || '-' || hi
+FROM (SELECT MIN(year) AS lo, MAX(year) AS hi FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_emissions_trends', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'environment', 'epa_emissions_trends', 'T7_pollutant_count',
+  CASE WHEN n = 9 THEN 'pass' ELSE 'fail' END, n, 9, 'Expected 9 pollutants'
+FROM (SELECT COUNT(DISTINCT pollutant) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_emissions_trends', allow_moved_paths := true));
+
+-- ------------------------------------------------------------
+-- TABLE: epa_emissions_trends_state (partition col: type)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'environment', 'epa_emissions_trends_state', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_emissions_trends_state', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'environment', 'epa_emissions_trends_state', 'T2_row_count',
+  CASE WHEN n >= 50000 THEN 'pass' ELSE 'fail' END, n, 50000, 'Expected >=50000 rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_emissions_trends_state', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_emissions_trends_state', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'environment', 'epa_emissions_trends_state', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_emissions_trends_state', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+INSERT INTO dq_results
+SELECT 'environment', 'epa_emissions_trends_state', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_emissions_trends_state', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type')));
+INSERT INTO dq_results
+SELECT 'environment', 'epa_emissions_trends_state', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL PK rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_emissions_trends_state', allow_moved_paths := true) WHERE year IS NULL OR state_fips IS NULL OR tier1_code IS NULL OR pollutant IS NULL);
+INSERT INTO dq_results
+SELECT 'environment', 'epa_emissions_trends_state', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (year, state_fips, tier1_code, pollutant) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, state_fips, tier1_code, pollutant FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_emissions_trends_state', allow_moved_paths := true) GROUP BY year, state_fips, tier1_code, pollutant HAVING COUNT(*) > 1));
+-- T7: 54 jurisdictions, 9 pollutants, years from 1990, and the state SO2 sum for 1990
+-- tracks the national total (23,077 kt) within 5% (state workbook rounds/derives separately).
+INSERT INTO dq_results
+SELECT 'environment', 'epa_emissions_trends_state', 'T7_state_count',
+  CASE WHEN n >= 50 THEN 'pass' ELSE 'fail' END, n, 50, 'Distinct states/territories'
+FROM (SELECT COUNT(DISTINCT state_fips) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_emissions_trends_state', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'environment', 'epa_emissions_trends_state', 'T7_so2_sum_1990',
+  CASE WHEN v BETWEEN 23077*0.95 AND 23077*1.05 THEN 'pass' ELSE 'fail' END, v, 23077, 'Sum of state SO2 1990 (kt) vs national 23,077'
+FROM (SELECT SUM(emissions_kt) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_emissions_trends_state', allow_moved_paths := true)
+  WHERE pollutant = 'SO2' AND year = 1990);
+
+-- ------------------------------------------------------------
 -- TABLE: water_sites (partition cols: type, state)
 -- ------------------------------------------------------------
 INSERT INTO dq_results
