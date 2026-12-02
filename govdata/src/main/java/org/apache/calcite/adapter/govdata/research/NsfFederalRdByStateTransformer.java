@@ -50,6 +50,14 @@ public class NsfFederalRdByStateTransformer extends EiaBulkXlsxTransformer {
   private static final int TITLE_ROW_COUNT = 3;
   private static final int DATA_START_ROW = 4;
 
+  private static final int HTML_AGENCY_COUNT = 11;
+  private static final Pattern HTML_TITLE_PATTERN =
+      Pattern.compile("Table 91\\.[^<]*?(?:<[^>]*>\\s*)*FY\\s*(\\d{4})", Pattern.DOTALL);
+  private static final Pattern HTML_ROW_PATTERN =
+      Pattern.compile("<tr[^>]*>(.*?)</tr>", Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
+  private static final Pattern HTML_CELL_PATTERN =
+      Pattern.compile("<t[dh][^>]*>(.*?)</t[dh]>", Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
+
   private static final Pattern YEAR_PATTERN = Pattern.compile("(\\d{4})");
 
   // Column order verified against the published file; the header row's own abbreviations
@@ -78,6 +86,9 @@ public class NsfFederalRdByStateTransformer extends EiaBulkXlsxTransformer {
   @Override
   public String transform(String response, RequestContext context) {
     String url = context.getUrl();
+    if (url.endsWith(".html")) {
+      return transformHtml(url);
+    }
     XSSFWorkbook workbook = null;
     try {
       byte[] bytes = downloadBytes(url);
@@ -96,6 +107,62 @@ public class NsfFederalRdByStateTransformer extends EiaBulkXlsxTransformer {
           LOGGER.warn("Failed to close workbook for {}: {}", url, e.getMessage());
         }
       }
+    }
+  }
+
+  /**
+   * FY2016-FY2018 editions exist only as HTML Table 91 (state or location x eleven agencies,
+   * no "Other agencies" column) in the NCSES web archive. Same row layout as the XLSX
+   * Table 91 of FY2019-20: label, Total, then the first eleven agency columns.
+   */
+  private String transformHtml(String url) {
+    try {
+      String html = new String(downloadBytes(url), java.nio.charset.StandardCharsets.UTF_8);
+      Matcher titleMatcher = HTML_TITLE_PATTERN.matcher(html);
+      if (!titleMatcher.find()) {
+        throw new IllegalStateException("no 'Table 91 ... FY <year>' title found");
+      }
+      int year = Integer.parseInt(titleMatcher.group(1));
+      ArrayNode result = MAPPER.createArrayNode();
+      Matcher rowMatcher = HTML_ROW_PATTERN.matcher(html);
+      while (rowMatcher.find()) {
+        java.util.List<String> cells = new java.util.ArrayList<String>();
+        Matcher cellMatcher = HTML_CELL_PATTERN.matcher(rowMatcher.group(1));
+        while (cellMatcher.find()) {
+          cells.add(cellMatcher.group(1).replaceAll("<[^>]*>", "").replace("&nbsp;", " ")
+              .replace("&amp;", "&").trim());
+        }
+        // Data rows: label + Total + eleven agencies; header/footnote rows have other shapes.
+        if (cells.size() != HTML_AGENCY_COUNT + 2 || "State or location".equals(cells.get(0))) {
+          continue;
+        }
+        String stateLocation = stripFootnoteLetter(cells.get(0));
+        String stateFips = STATE_NAME_TO_FIPS.get(stateLocation);
+        for (int i = 0; i < HTML_AGENCY_COUNT; i++) {
+          String v = cells.get(2 + i);
+          if (v.isEmpty() || "NA".equalsIgnoreCase(v)) {
+            continue;
+          }
+          double value = "*".equals(v) ? 0.0 : Double.parseDouble(v.replace(",", ""));
+          ObjectNode out = MAPPER.createObjectNode();
+          out.put("year", year);
+          out.put("state_location", stateLocation);
+          if (stateFips != null) {
+            out.put("state_fips", stateFips);
+          } else {
+            out.putNull("state_fips");
+          }
+          out.put("funding_agency", AGENCY_LABELS[i]);
+          out.put("obligations_usd_thousand", value);
+          result.add(out);
+        }
+      }
+      if (result.size() == 0) {
+        throw new IllegalStateException("no data rows parsed");
+      }
+      return result.toString();
+    } catch (Exception e) {
+      throw new RuntimeException("Failed to parse NSF Federal R&D by state HTML from " + url, e);
     }
   }
 
