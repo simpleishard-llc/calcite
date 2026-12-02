@@ -2257,10 +2257,31 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Fortune reported that U.S. stock futures fell about 5% overnight on election night 2016 and trading was halted, while AskAmerica's daily closes show the SPY and DIA funds closed higher on Nov. 9. Soros Fund Management's 13F filings are quarter-end snapshots of long stock positions that exclude futures, and no record read shows who was selling that night.",
+   "evidence": [
+    {
+     "label": "sec.stock_prices (SPY and DIA daily closes, Nov. 7-10, 2016)",
+     "url": "https://askamerica.ai/catalog/schemas/sec/#stock_prices-table",
+     "askamerica": true,
+     "sql": "SELECT ticker, \"date\", open, close FROM sec.stock_prices WHERE ticker IN ('SPY.US','DIA.US','QQQ.US') AND \"date\" BETWEEN '2016-11-07' AND '2016-11-10' ORDER BY ticker, \"date\""
+    },
+    {
+     "label": "sec.institutional_holdings (Soros Fund Management 13F filings, 2016-2017)",
+     "url": "https://askamerica.ai/catalog/schemas/sec/#institutional_holdings-table",
+     "askamerica": true,
+     "sql": "SELECT report_period, filing_date, COUNT(*) n, SUM(value_thousands) v FROM sec.institutional_holdings WHERE manager_cik='0001029160' AND report_period BETWEEN '2016-06-30' AND '2017-03-31' GROUP BY report_period, filing_date ORDER BY report_period"
+    },
+    {
+     "label": "Fortune, Dow futures halted, Nov. 9, 2016",
+     "url": "https://fortune.com/2016/11/09/donald-trump-dow-futures-stocks-presidential-election-results/"
+    },
+    {
+     "label": "CNBC, Soros reportedly lost nearly $1 billion in Trump rally, Jan. 12, 2017",
+     "url": "https://www.cnbc.com/2017/01/12/billionaire-george-soros-reportedly-lost-nearly-1-billion-during-trump-rally.html"
+    }
+   ],
+   "check_run": "q210/askamerica/2026-12-02",
    "test": "True if market data show U.S. stock futures fell sharply on election night 2016 and a primary record shows Soros's fund was selling then. False if futures did not fall that night. Cannot be determined if the market fell but no record shows who was selling."
   },
   {
@@ -2289,10 +2310,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Treasury's Dec. 2, 2026 release says Iran sold its remaining oil already loaded on vessels and none remains on the water outside the U.S. blockade, a narrower scope than NPR's wording. No independent late-November measurement of Iranian oil in floating storage was found, so the underlying fact could not be confirmed.",
+   "evidence": [
+    {
+     "label": "Treasury, 100 Days of Operation Economic Outcast (sb0701), Dec. 2, 2026",
+     "url": "https://home.treasury.gov/news/press-releases/sb0701"
+    },
+    {
+     "label": "Rudaw, on Bessent's post about Iranian oil, Nov. 26, 2026",
+     "url": "https://www.rudaw.net/english/categories/iran/1080324"
+    }
+   ],
+   "check_run": "q211/askamerica/2026-12-02",
    "test": "True if official U.S. or reliable primary data show Iran had sold the last of its oil held on tankers at sea by late November 2026. False if primary data show substantial Iranian oil still in floating storage then. Cannot be determined if no primary data on Iranian floating storage is available."
   },
   {
