@@ -2546,15 +2546,16 @@ SELECT 'energy', 'eia_international_petroleum_production', 'T6_pk_nulls',
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_international_petroleum_production', allow_moved_paths := true)
 WHERE country_code IS NULL OR product_code IS NULL OR production_year IS NULL OR production_month IS NULL;
 
--- T7: expected_values - volumes are non-negative thousand barrels per day, and Iran
--- crude production sits in a plausible 1,000-5,000 TBPD band
+-- T7: expected_values - crude and NGPL volumes are non-negative thousand barrels per day (total
+-- petroleum and other liquids, product 53, is legitimately slightly negative for a few small
+-- non-producers: EIA nets processing loss into it), and Iran crude sits in a 1,000-5,000 TBPD band
 INSERT INTO dq_results
 SELECT 'energy', 'eia_international_petroleum_production', 'T7_expected_values',
   CASE WHEN bad = 0 THEN 'pass' ELSE 'warn' END, bad, 0,
-  'production_volume < 0, or Iran crude outside 1000-5000 TBPD'
+  'crude/NGPL production_volume < 0, or Iran crude outside 1000-5000 TBPD'
 FROM (
   SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_international_petroleum_production', allow_moved_paths := true)
-  WHERE production_volume < 0
+  WHERE (product_code IN ('57', '58') AND production_volume < 0)
      OR (country_code = 'IRN' AND product_code = '57' AND production_year >= 2010
          AND (production_volume < 1000 OR production_volume > 5000))
 ) t;
