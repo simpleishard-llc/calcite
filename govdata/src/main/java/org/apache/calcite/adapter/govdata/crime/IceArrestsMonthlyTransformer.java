@@ -10,6 +10,7 @@
  */
 package org.apache.calcite.adapter.govdata.crime;
 
+import org.apache.calcite.adapter.file.DuckDbSpill;
 import org.apache.calcite.adapter.file.etl.NetworkOutageWait;
 import org.apache.calcite.adapter.file.etl.RequestContext;
 import org.apache.calcite.adapter.file.etl.ResponseTransformer;
@@ -29,7 +30,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.regex.Matcher;
@@ -101,7 +101,7 @@ public class IceArrestsMonthlyTransformer implements ResponseTransformer {
 
   private static String aggregate(Path file) throws java.sql.SQLException {
     ArrayNode result = MAPPER.createArrayNode();
-    try (Connection conn = DriverManager.getConnection("jdbc:duckdb:");
+    try (Connection conn = DuckDbSpill.openInMemory();
          PreparedStatement ps = conn.prepareStatement(AGGREGATE_SQL)) {
       ps.setString(1, file.toString());
       try (ResultSet rs = ps.executeQuery()) {
