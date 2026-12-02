@@ -1846,10 +1846,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "House roll call 333 on Dec. 1, 2026 passed 419-4, with 208 Republicans voting yes and 4 voting no. No leadership whip notice or count was found, so the point rests on the vote pattern.",
+   "evidence": [
+    {
+     "label": "law.member_roll_call_votes (House roll 333, Dec. 1, 2026, by party)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT party, vote_cast, count(*) n FROM law.member_roll_call_votes WHERE chamber='House' AND \"year\"=2026 AND roll_number=333 GROUP BY party, vote_cast ORDER BY party, vote_cast"
+    },
+    {
+     "label": "PBS/AP, House passes bill to compel release of more Epstein records",
+     "url": "https://www.pbs.org/newshour/politics/house-overwhelmingly-passes-bill-to-compel-the-release-of-more-epstein-records"
+    }
+   ],
+   "check_run": "q207/askamerica/2026-12-02",
    "test": "True if records show House Republican leaders did not whip members to vote against the Epstein files bill, for instance a vote record with broad Republican support. False if a primary record shows leaders whipped against it. Cannot be determined if no record of whip activity is found."
   },
   {
@@ -1912,10 +1923,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Justice Department's Jan. 30, 2026 release says redactions were to be limited to protecting victims and their families, but its letter to Congress says about 200,000 pages were also redacted or withheld under legal privileges. Whether the redactions are \"minor\" is not measured in these records.",
+   "evidence": [
+    {
+     "label": "Justice Department press release, Jan. 30, 2026",
+     "url": "https://www.justice.gov/opa/pr/department-justice-publishes-35-million-responsive-pages-compliance-epstein-files"
+    },
+    {
+     "label": "Justice Department letter to Congress, Jan. 30, 2026",
+     "url": "https://www.justice.gov/letter-to-congress.pdf"
+    }
+   ],
+   "check_run": "q207/askamerica/2026-12-02",
    "test": "True if Justice Department releases of Epstein files show only limited redactions made to protect victims. False if official records show the released files were heavily redacted or withheld for other reasons. Cannot be determined if records do not show the extent or purpose of redactions; 'minor' is loose."
   },
   {
