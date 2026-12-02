@@ -151,19 +151,38 @@ public class Irs990Provider implements CachingDataProvider {
   }
 
   /**
-   * Indexed OBJECT_IDs the IRS lists but publishes in no zip, each with the evidence. Checked
-   * 2026-10-18 against every published XML zip for receipt years 2021 through 2026 (by
-   * object id and by the 18-digit id) and against index_2024 and later, which do not list them.
-   * An id here is excluded from the completeness check only when it is not found in a zip,
-   * and each exclusion is logged and counted; any other indexed filing missing from the zips
-   * still fails the load. Remove an entry once the IRS publishes the filing.
+   * Indexed OBJECT_IDs the IRS lists but publishes in no zip, each with a reason; the evidence is
+   * recorded in {@value #KNOWN_ABSENT_RESOURCE}. An id here is excluded from the completeness
+   * check only when it is not found in a zip, and each exclusion is logged and counted; any other
+   * indexed filing missing from the zips still fails the load.
    */
-  static final Map<String, String> KNOWN_ABSENT = buildKnownAbsent();
+  static final Map<String, String> KNOWN_ABSENT = readKnownAbsent();
 
-  private static Map<String, String> buildKnownAbsent() {
-    Map<String, String> m = new java.util.LinkedHashMap<String, String>();
-    m.put("202313409349100901", "Aurora Care Foundation Inc, Form 990-PF, receipt year 2023");
-    m.put("202301929339300110", "Northwestern Memorial Hospital, Form 990-T, receipt year 2023");
+  private static final String KNOWN_ABSENT_RESOURCE = "/fiscal/irs990-known-absent.tsv";
+
+  private static Map<String, String> readKnownAbsent() {
+    InputStream in = Irs990Provider.class.getResourceAsStream(KNOWN_ABSENT_RESOURCE);
+    if (in == null) {
+      throw new IllegalStateException("exempt_org_990: missing resource " + KNOWN_ABSENT_RESOURCE);
+    }
+    Map<String, String> m = new LinkedHashMap<String, String>();
+    try (BufferedReader reader =
+        new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
+      String line;
+      while ((line = reader.readLine()) != null) {
+        if (line.isEmpty() || line.charAt(0) == '#') {
+          continue;
+        }
+        int tab = line.indexOf('\t');
+        if (tab <= 0 || tab == line.length() - 1
+            || m.put(line.substring(0, tab), line.substring(tab + 1)) != null) {
+          throw new IllegalStateException("exempt_org_990: bad or repeated line in "
+              + KNOWN_ABSENT_RESOURCE + ": " + line);
+        }
+      }
+    } catch (IOException e) {
+      throw new IllegalStateException("exempt_org_990: cannot read " + KNOWN_ABSENT_RESOURCE, e);
+    }
     return Collections.unmodifiableMap(m);
   }
 

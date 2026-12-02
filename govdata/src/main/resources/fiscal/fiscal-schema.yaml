@@ -3091,10 +3091,11 @@ partitionedTables:
       functional_expenses_mgmt_general + functional_expenses_fundraising over
       functional_expenses_total. NTEE is not in the XML — join to exempt_org_master on
       ein. Joins to ref/EIN. Source: apps.irs.gov/pub/epostcard/990/xml/{YEAR}/.
-      Two indexed receipt-2023 filings, 202313409349100901 (Aurora Care Foundation Inc,
-      990-PF) and 202301929339300110 (Northwestern Memorial Hospital, 990-T), are in no
-      published IRS zip and are absent from the table; the load logs and counts each as
-      known absent and fails on any other indexed filing it cannot find.
+      Some filings the IRS index lists are in no published IRS zip and are absent from the
+      table: 745 of receipt year 2018 and two of receipt year 2023 (202313409349100901, Aurora
+      Care Foundation Inc, 990-PF; 202301929339300110, Northwestern Memorial Hospital, 990-T).
+      The load logs and counts each as known absent and fails on any other indexed filing it
+      cannot find.
     dqRowLimit: 5000
 
     dimensions:
@@ -3252,7 +3253,7 @@ partitionedTables:
       Hospital facility names and addresses (Part V) are not loaded; only their count.
       Hospitals file one Schedule H per organization, so a system filing for several facilities
       appears as one row. Joins exempt_org_990 on ein + tax_year (and object_id within a receipt
-      year) and exempt_org_master on ein. Receipt years 2019 on, as exempt_org_990.
+      year) and exempt_org_master on ein. Receipt years 2018 on, as exempt_org_990.
       Source: apps.irs.gov/pub/epostcard/990/xml/{YEAR}/.
     dqRowLimit: 5000
 
