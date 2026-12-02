@@ -20,6 +20,7 @@ import org.jsoup.nodes.Element;
 
 import java.io.IOException;
 import java.time.Year;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -67,7 +68,7 @@ public class AtfTraceInternationalTransformer implements StreamingResponseTransf
           html = session.fetchText(url);
         }
         if (html == null) {
-          if (year >= Year.now().getValue() - 1) {
+          if (year >= Year.now(ZoneOffset.UTC).getValue() - 1) {
             return out.iterator();
           }
           throw new IllegalStateException(TABLE + ": no " + region + " page covers " + year);
