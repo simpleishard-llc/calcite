@@ -521,8 +521,13 @@ partitionedTables:
   # CDO STATIONS - Climate observation station metadata (requires NOAA_CDO_TOKEN)
   # ---------------------------------------------------------------------------
   - name: cdo_stations
+    # Station coverage dates advance with GHCND, so its published maxdate is the version of the
+    # station list: one metadata request decides whether the 51 paginated state fetches (which
+    # count against the CDO daily token quota) are needed.
     freshness:
-      type: hash
+      type: version
+      probe_url: "https://www.ncdc.noaa.gov/cdo-web/api/v2/datasets/GHCND"
+      version_field: "maxdate"
     pattern: "type=cdo_station/state_fips=*/*.parquet"
     partitions: *cdo_station_partitions
     comment: >
@@ -1342,6 +1347,12 @@ partitionedTables:
   # CLIMATE NORMALS MONTHLY - NOAA 1981-2010 normals (requires NOAA_CDO_TOKEN)
   # ---------------------------------------------------------------------------
   - name: climate_normals_monthly
+    # Static dataset: one metadata request skips the whole table while the dataset's maxdate is
+    # unchanged, keeping the paginated state fetches off the CDO daily token quota.
+    freshness:
+      type: version
+      probe_url: "https://www.ncdc.noaa.gov/cdo-web/api/v2/datasets/NORMAL_MLY"
+      version_field: "maxdate"
     pattern: "type=climate_normals/state_fips=*/*.parquet"
     partitions: *normals_partitions
     comment: >
