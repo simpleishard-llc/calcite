@@ -145,7 +145,9 @@ public class NaepScoresResponseTransformer implements ResponseTransformer {
       row.put("variable_type", record.path("variable").asText("TOTAL"));
       row.put("subgroup_name", record.path("varValueLabel").asText("All students"));
 
-      if (record.has("value") && !record.path("value").isNull()) {
+      // NAEP reports 999 with isStatDisplayable=0 for suppressed cells (small samples)
+      if (record.has("value") && !record.path("value").isNull()
+          && record.path("isStatDisplayable").asInt(1) != 0) {
         row.put("avg_score", record.path("value").asDouble());
       } else {
         row.putNull("avg_score");

@@ -159,7 +159,9 @@ public class NaepAchievementLevelsResponseTransformer implements ResponseTransfo
       row.put("subgroup_name", record.path("varValueLabel").asText("All students"));
       row.put("level", level);
 
-      if (record.has("value") && !record.path("value").isNull()) {
+      // NAEP reports 999 with isStatDisplayable=0 for suppressed cells (small samples)
+      if (record.has("value") && !record.path("value").isNull()
+          && record.path("isStatDisplayable").asInt(1) != 0) {
         row.put("pct", record.path("value").asDouble());
       } else {
         row.putNull("pct");
