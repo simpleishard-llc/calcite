@@ -34,7 +34,7 @@
 #   fedregister   <historical|daily>
 #   fisheries     <historical|daily|YYYY|YYYY-YYYY>
 #   econ_reference <daily>          — BLS area/industry codes (year-agnostic)
-#   law           <daily|historical|year|range> — legal corpus: U.S. Code (year-agnostic snapshot), congressional bills, Supreme Court opinions, lobbying disclosures, bankruptcy filings (by Congress)
+#   law           <daily|historical|year|range> — legal corpus: U.S. Code (year-agnostic snapshot), congressional bills, Supreme Court opinions, lobbying disclosures, bankruptcy filings, district court profiles (by Congress)
 #   officials     <historical|daily|year|range> — Congress.gov members/nominations, FJC judges
 #
 # Complex schemas (delegate to specialty worker scripts):
