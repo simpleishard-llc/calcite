@@ -2497,3 +2497,74 @@ SELECT
   SUM(CASE WHEN status = 'pass' THEN 1 ELSE 0 END) AS passes
 FROM dq_results
 GROUP BY schema;
+
+-- ============================================================
+-- eia_international_petroleum_production
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'energy', 'eia_international_petroleum_production', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END, COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_international_petroleum_production', allow_moved_paths := true);
+
+-- T2: row_count (3 products x ~200 countries/regions x 12 months per year)
+INSERT INTO dq_results
+SELECT 'energy', 'eia_international_petroleum_production', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 5000 THEN 'pass' ELSE 'fail' END, COUNT(*), 5000,
+  'expected >= 5000 country-product-month rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_international_petroleum_production', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_international_petroleum_production', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT 'energy', 'eia_international_petroleum_production', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END, COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_international_petroleum_production', allow_moved_paths := true))
+  WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')
+) t;
+
+-- T5: all_same_value (production_unit is always TBPD by the request filter, so it is excluded)
+INSERT INTO dq_results
+SELECT 'energy', 'eia_international_petroleum_production', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END, COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_international_petroleum_production', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'production_unit')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT 'energy', 'eia_international_petroleum_production', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END, COUNT(*), 0,
+  'country_code, product_code, production_year or production_month IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_international_petroleum_production', allow_moved_paths := true)
+WHERE country_code IS NULL OR product_code IS NULL OR production_year IS NULL OR production_month IS NULL;
+
+-- T7: expected_values - volumes are non-negative thousand barrels per day, and Iran
+-- crude production sits in a plausible 1,000-5,000 TBPD band
+INSERT INTO dq_results
+SELECT 'energy', 'eia_international_petroleum_production', 'T7_expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'warn' END, bad, 0,
+  'production_volume < 0, or Iran crude outside 1000-5000 TBPD'
+FROM (
+  SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_international_petroleum_production', allow_moved_paths := true)
+  WHERE production_volume < 0
+     OR (country_code = 'IRN' AND product_code = '57' AND production_year >= 2010
+         AND (production_volume < 1000 OR production_volume > 5000))
+) t;
+
+-- T10: pk duplicates
+INSERT INTO dq_results
+SELECT 'energy', 'eia_international_petroleum_production', 'T10_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END, COUNT(*), 0,
+  'duplicate (country_code, product_code, production_year, production_month) groups'
+FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_international_petroleum_production', allow_moved_paths := true)
+  GROUP BY country_code, product_code, production_year, production_month HAVING COUNT(*) > 1
+) d;
