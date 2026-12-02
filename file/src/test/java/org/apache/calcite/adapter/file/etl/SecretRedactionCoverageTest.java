@@ -19,7 +19,10 @@ package org.apache.calcite.adapter.file.etl;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.PrintStream;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -30,6 +33,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -55,6 +59,31 @@ public class SecretRedactionCoverageTest {
         + "https://api.stlouisfed.org/fred/series/observations?api_key=abcdef0123&file_type=json";
     String actual = SecretRedaction.redact(msg);
     assertTrue(actual.contains("api_key=<redacted>&file_type=json"), actual);
+  }
+
+  @Test void redactingStreamCoversPrintsAndStackTraces() {
+    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+    PrintStream stream = SecretRedaction.redactingStream(bytes);
+    String url = "https://api.census.gov/data?get=NAME&key=SECRETKEY123&time=2020";
+    stream.println("WARN: ETL_FAILED: read failed for " + url + " (fetch={})");
+    new IOException("read failed for " + url).printStackTrace(stream);
+    String out = new String(bytes.toByteArray(), Charset.defaultCharset());
+    assertFalse(out.contains("SECRETKEY123"), out);
+    assertTrue(out.contains("key=<redacted>&time=2020 (fetch={})"), out);
+    assertTrue(out.contains("IOException: read failed for"), out);
+  }
+
+  @Test void redactingStreamHoldsAPartialLineAcrossFlushes() {
+    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+    PrintStream stream = SecretRedaction.redactingStream(bytes);
+    stream.print("https://x.test/a?key=");
+    stream.flush();
+    stream.print("SECRETKEY123");
+    stream.flush();
+    assertEquals(0, bytes.size());
+    stream.close();
+    assertEquals("https://x.test/a?key=<redacted>",
+        new String(bytes.toByteArray(), Charset.defaultCharset()));
   }
 
   @Test void noEmitterPrintsUnredactedUrlOrMessage() throws IOException {

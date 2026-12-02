@@ -16,6 +16,8 @@
  */
 package org.apache.calcite.adapter.govdata;
 
+import org.apache.calcite.adapter.file.etl.SecretRedaction;
+
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.core.impl.Log4jLogEvent;
 import org.apache.logging.log4j.core.layout.PatternLayout;
@@ -32,6 +34,7 @@ import java.nio.file.Paths;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -50,6 +53,17 @@ public class LogRedactionLayoutTest {
       Log4jLogEvent event = Log4jLogEvent.newBuilder().setLoggerName("t")
           .setLevel(Level.WARN).setMessage(new SimpleMessage(message)).setThrown(thrown).build();
       return pl.toSerializable(event);
+    }
+  }
+
+  @Test void layoutAndSecretRedactionCoverTheSameParameters() throws Exception {
+    String[] names = {"api_key", "api-key", "apikey", "key", "token", "access_token", "auth",
+        "secret", "password", "passwd", "pwd", "signature", "sig", "UserID"};
+    for (String name : names) {
+      String url = "https://x.test/a?" + name + "=SECRETKEY123&b=1";
+      String expected = "https://x.test/a?" + name + "=<redacted>&b=1";
+      assertTrue(render(url, null).contains(expected), "log4j2.xml: " + name);
+      assertEquals(expected, SecretRedaction.redact(url));
     }
   }
 
