@@ -1976,6 +1976,97 @@ partitionedTables:
         compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
+  # ICE ADMINISTRATIVE ARRESTS BY MONTH - Deportation Data Project FOIA release
+  # ---------------------------------------------------------------------------
+  - name: ice_arrests_monthly
+    timeColumn: month_start  # observation time; this table has no column named 'year'
+    # Snapshot table: the source is one record-level file that is replaced wholesale on each
+    # release. The configured URL is the file's Git LFS pointer, whose sha256 oid changes exactly
+    # when the file does, so the hash freshness gate skips the download and write otherwise.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=ice_arrests/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      ICE ERO administrative arrests counted by month of arrest, area of responsibility (AOR),
+      criminal-history category and arrest method, aggregated from the record-level ICE arrest
+      data that the Deportation Data Project (UC Berkeley Law) obtained from ICE under FOIA and
+      releases under CC0. Covers 2022-10 onward; the newest release runs through early August
+      2026, so the final month is partial. Rows the project flags as duplicate episodes are
+      excluded. Individually-hosted-but-public-domain source (a GitHub repository, not a
+      government domain; the FOIA release itself is ICE data): re-verify if the URL 404s, same
+      risk pattern as ice_detention_population_by_criminality. Arrests, not book-ins: for people
+      held in detention see ice_detention_population_by_criminality, and for removals see
+      dhs_removals_by_criminal_status (FY2023 only). criminality is 'Convicted Criminal',
+      'Pending Criminal Charges' or 'Other Immigration Violator' (recorded at arrest).
+      arrest_method is the project's simplified method: 'At-Large Arrest', 'Custodial Arrest',
+      '287(g) Program' or 'Other'. Sum across all dimensions for the monthly total. One row per
+      month + AOR + criminality + arrest method.
+
+    dimensions:
+      type:
+        - ice_arrests
+
+    columns:
+      - name: month_start
+        type: date
+        nullable: false
+        comment: First day of the calendar month in which the arrest took place
+      - name: area_of_responsibility
+        type: string
+        nullable: false
+        comment: ICE ERO area of responsibility (field office) that made the arrest, as named in the release
+      - name: criminality
+        type: string
+        nullable: false
+        comment: "Criminal-history category recorded at arrest: 'Convicted Criminal', 'Pending Criminal Charges' or 'Other Immigration Violator'"
+      - name: arrest_method
+        type: string
+        nullable: false
+        comment: "Simplified arrest method: 'At-Large Arrest', 'Custodial Arrest', '287(g) Program' or 'Other'"
+      - name: arrests
+        type: long
+        nullable: false
+        comment: Number of arrests in this month + AOR + criminality + method, duplicate episodes removed
+
+    source:
+      type: http
+      url: "https://raw.githubusercontent.com/deportationdata/ice/main/data/arrests-latest.parquet"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.IceArrestsMonthlyTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=ice_arrests/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: ice_arrests_monthly
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
   # DHS REMOVALS AND RETURNS - OHSS Yearbook of Immigration Statistics, Table 39
   # ---------------------------------------------------------------------------
   - name: dhs_repatriations_by_year
@@ -3028,6 +3119,9 @@ constraints:
 
   ice_detention_population_by_criminality:
     primaryKey: [snapshot_date, arresting_agency, criminality]
+
+  ice_arrests_monthly:
+    primaryKey: [month_start, area_of_responsibility, criminality, arrest_method]
 
   bjs_nibrs_estimates:
     primaryKey:
