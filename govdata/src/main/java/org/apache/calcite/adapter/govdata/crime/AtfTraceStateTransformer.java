@@ -23,6 +23,7 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.time.Year;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -102,7 +103,7 @@ public class AtfTraceStateTransformer implements StreamingResponseTransformer {
           html = session.fetchText(url + "-0");
         }
         if (html == null) {
-          if (i == 0 && year >= Year.now().getValue() - 1) {
+          if (i == 0 && year >= Year.now(ZoneOffset.UTC).getValue() - 1) {
             // ATF publishes a calendar year's pages in the following spring
             return out.iterator();
           }
