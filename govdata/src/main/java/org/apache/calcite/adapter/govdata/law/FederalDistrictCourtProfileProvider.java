@@ -209,7 +209,7 @@ public class FederalDistrictCourtProfileProvider implements CachingDataProvider 
       List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
       Set<String> seen = new HashSet<String>();
       for (Row row : sheet) {
-        if (!isBlockTitle(fmt, row)) {
+        if (!isBlockTitle(row)) {
           continue;
         }
         if (STALE_PERIOD.equals(period)
@@ -232,7 +232,7 @@ public class FederalDistrictCourtProfileProvider implements CachingDataProvider 
     }
   }
 
-  private static boolean isBlockTitle(DataFormatter fmt, Row row) {
+  private static boolean isBlockTitle(Row row) {
     for (Cell cell : row) {
       if (cell.getCellType() == CellType.STRING
           && cell.getStringCellValue().contains("Judicial Caseload Profile")) {
@@ -282,7 +282,7 @@ public class FederalDistrictCourtProfileProvider implements CachingDataProvider 
       if (row == null) {
         continue;
       }
-      if (isBlockTitle(fmt, row)) {
+      if (isBlockTitle(row)) {
         break;
       }
       if (!ROWS[next][0].equals(label(fmt, row))) {
