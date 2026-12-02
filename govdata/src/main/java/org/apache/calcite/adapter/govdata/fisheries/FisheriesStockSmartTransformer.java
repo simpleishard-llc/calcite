@@ -24,6 +24,8 @@ import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -53,6 +55,8 @@ import java.util.Map;
  */
 public class FisheriesStockSmartTransformer implements ResponseTransformer {
 
+  private static final Logger LOGGER =
+      LoggerFactory.getLogger(FisheriesStockSmartTransformer.class);
   private static final ObjectMapper MAPPER = new ObjectMapper();
   private static final String EXPORT_URL =
       "https://apps-st.fisheries.noaa.gov/stocksmart/data-export-servlet";
@@ -277,16 +281,42 @@ public class FisheriesStockSmartTransformer implements ResponseTransformer {
     }
   }
 
+  /** Attempts per export; the servlet answers 502/503/504 while it builds the workbook under load. */
+  private static final int MAX_ATTEMPTS = 5;
+  private static final long BASE_BACKOFF_MS = 15000L;
+
+  private static boolean isOverload(int status) {
+    return status == 502 || status == 503 || status == 504;
+  }
+
   private static byte[] download(String url) throws IOException {
-    HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
-    conn.setConnectTimeout(30000);
-    conn.setReadTimeout(300000);
-    conn.setRequestProperty("User-Agent", "GovData/1.0");
-    NetworkOutageWait.connect(conn);
-    int status = conn.getResponseCode();
-    if (status != 200) {
-      throw new IOException("HTTP " + status + " from Stock SMART export");
+    for (int attempt = 1;; attempt++) {
+      HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
+      conn.setConnectTimeout(30000);
+      conn.setReadTimeout(300000);
+      conn.setRequestProperty("User-Agent", "GovData/1.0");
+      NetworkOutageWait.connect(conn);
+      int status = conn.getResponseCode();
+      if (status == 200) {
+        return read(conn);
+      }
+      if (!isOverload(status) || attempt == MAX_ATTEMPTS) {
+        throw new IOException("HTTP " + status + " from Stock SMART export after "
+            + attempt + " attempt(s)");
+      }
+      long wait = BASE_BACKOFF_MS * (1L << (attempt - 1));
+      LOGGER.warn("Stock SMART export returned HTTP {} (attempt {}/{}); retrying in {}ms",
+          status, attempt, MAX_ATTEMPTS, wait);
+      try {
+        Thread.sleep(wait);
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+        throw new IOException("Interrupted while waiting to retry Stock SMART export", e);
+      }
     }
+  }
+
+  private static byte[] read(HttpURLConnection conn) throws IOException {
     InputStream is = conn.getInputStream();
     ByteArrayOutputStream baos = new ByteArrayOutputStream();
     try {
