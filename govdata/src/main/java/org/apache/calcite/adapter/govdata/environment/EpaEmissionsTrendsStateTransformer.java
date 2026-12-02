@@ -13,6 +13,7 @@ package org.apache.calcite.adapter.govdata.environment;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import org.apache.poi.ss.usermodel.FormulaEvaluator;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -35,6 +36,7 @@ public class EpaEmissionsTrendsStateTransformer extends EpaEmissionsTrendsTransf
   }
 
   @Override ArrayNode parseWorkbook(XSSFWorkbook workbook) {
+    FormulaEvaluator ev = workbook.getCreationHelper().createFormulaEvaluator();
     Sheet sheet = requireSheet(workbook, SHEET);
     Row header = sheet.getRow(0);
     if (header == null) {
@@ -43,7 +45,7 @@ public class EpaEmissionsTrendsStateTransformer extends EpaEmissionsTrendsTransf
     Map<String, Integer> fixed = new HashMap<>();
     Map<Integer, Integer> yearCols = new HashMap<>();
     for (int c = 0; c < header.getLastCellNum(); c++) {
-      String h = cellLabel(header, c);
+      String h = cellLabel(header, c, ev);
       if (h == null) {
         continue;
       }
@@ -65,26 +67,26 @@ public class EpaEmissionsTrendsStateTransformer extends EpaEmissionsTrendsTransf
     ArrayNode out = MAPPER.createArrayNode();
     for (int r = 1; r <= sheet.getLastRowNum(); r++) {
       Row row = sheet.getRow(r);
-      String pollutant = cellLabel(row, pol);
+      String pollutant = cellLabel(row, pol, ev);
       if (pollutant == null) {
         continue;
       }
-      Double fipsNum = number(row.getCell(fips));
+      Double fipsNum = number(row.getCell(fips), ev);
       if (fipsNum == null) {
         throw new IllegalStateException(
             "EPA emissions trends: missing State FIPS at row " + (r + 1));
       }
       for (Map.Entry<Integer, Integer> y : yearCols.entrySet()) {
-        Double value = number(row.getCell(y.getKey()));
+        Double value = number(row.getCell(y.getKey()), ev);
         if (value == null) {
           continue;
         }
         ObjectNode o = newRow();
         o.put("year", y.getValue());
         o.put("state_fips", String.format("%02d", fipsNum.intValue()));
-        o.put("state", cellLabel(row, state));
-        o.put("tier1_code", cellLabel(row, code));
-        o.put("tier1_description", cellLabel(row, desc));
+        o.put("state", cellLabel(row, state, ev));
+        o.put("tier1_code", cellLabel(row, code, ev));
+        o.put("tier1_description", cellLabel(row, desc, ev));
         o.put("pollutant", pollutant);
         o.put("emissions_kt", value);
         out.add(o);

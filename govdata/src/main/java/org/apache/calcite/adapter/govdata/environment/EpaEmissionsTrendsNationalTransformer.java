@@ -13,6 +13,7 @@ package org.apache.calcite.adapter.govdata.environment;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import org.apache.poi.ss.usermodel.FormulaEvaluator;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -39,17 +40,19 @@ public class EpaEmissionsTrendsNationalTransformer extends EpaEmissionsTrendsTra
   }
 
   @Override ArrayNode parseWorkbook(XSSFWorkbook workbook) {
+    FormulaEvaluator ev = workbook.getCreationHelper().createFormulaEvaluator();
     ArrayNode out = MAPPER.createArrayNode();
     for (Map.Entry<String, String> e : SHEETS.entrySet()) {
-      parseSheet(requireSheet(workbook, e.getKey()), e.getValue(), out);
+      parseSheet(requireSheet(workbook, e.getKey()), e.getValue(), out, ev);
     }
     return out;
   }
 
-  private void parseSheet(Sheet sheet, String pollutant, ArrayNode out) {
+  private void parseSheet(Sheet sheet, String pollutant, ArrayNode out,
+      FormulaEvaluator ev) {
     int headerIdx = -1;
     for (int r = 0; r <= Math.min(sheet.getLastRowNum(), 12); r++) {
-      if ("Source Category".equalsIgnoreCase(cellLabel(sheet.getRow(r), 0))) {
+      if ("Source Category".equalsIgnoreCase(cellLabel(sheet.getRow(r), 0, ev))) {
         headerIdx = r;
         break;
       }
@@ -63,7 +66,7 @@ public class EpaEmissionsTrendsNationalTransformer extends EpaEmissionsTrendsTra
     boolean inBlock = true;
     for (int r = headerIdx + 1; r <= sheet.getLastRowNum(); r++) {
       Row row = sheet.getRow(r);
-      String label = cellLabel(row, 0);
+      String label = cellLabel(row, 0, ev);
       if (label == null) {
         if (inBlock) {
           block++;
@@ -77,11 +80,11 @@ public class EpaEmissionsTrendsNationalTransformer extends EpaEmissionsTrendsTra
             + (r + 1) + " of sheet for " + pollutant);
       }
       for (int c = 1; c < header.getLastCellNum(); c++) {
-        Double year = number(header.getCell(c));
+        Double year = number(header.getCell(c), ev);
         if (year == null) {
           continue;
         }
-        Double value = number(row.getCell(c));
+        Double value = number(row.getCell(c), ev);
         if (value == null) {
           continue;
         }
