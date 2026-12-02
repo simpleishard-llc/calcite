@@ -39,6 +39,8 @@ import java.util.Map;
  *       {@code bill_summaries}, {@code bill_cbo_cost_estimates},
  *       {@code bill_committee_reports}, {@code bill_notes}) — one XML file per bill, read by
  *       {@link CongressBillStatusProvider}, fanned out by Congress and bill type.</li>
+ *   <li>{@code federal_bankruptcy_filings} — bankruptcy cases filed by judicial district and
+ *       chapter, read by {@link FederalBankruptcyFilingsProvider}, fanned out by year.</li>
  * </ul>
  *
  * <p>Example model configuration:

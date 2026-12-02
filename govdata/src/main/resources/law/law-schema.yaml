@@ -26,6 +26,10 @@
 #   - Congress.gov API (api.congress.gov/v3) — Library of Congress. bill_amendment_text_versions
 #     (Congressional Record URLs of each amendment's text). Keyed with API_DATA_GOV.
 #
+# Data Source (court statistics):
+#   - Administrative Office of the U.S. Courts, Table F-2 (uscourts.gov/data-news/data-tables):
+#     federal_bankruptcy_filings. No API key needed.
+#
 # Data Source (lobbying):
 #   - LDA.gov REST API (lda.gov/api/v1) — U.S. Senate Office of Public Records. Registrations
 #     (LD-1), quarterly activity reports (LD-2) and political-contribution reports (LD-203),
@@ -101,6 +105,9 @@ comment: >
   `lobbying_government_entity_codes`, `lobbying_filing_types` and
   `lobbying_contribution_item_types`. The Senate Office of Public Records cannot vouch for
   the lobbying data or analyses derived from it after retrieval from LDA.gov.
+  Court statistics: `federal_bankruptcy_filings` — bankruptcy cases filed by federal judicial
+  district and chapter (including Chapter 12 family-farm cases), 12-month totals at each quarter
+  end since 2001, from the Administrative Office of the U.S. Courts.
 
 # ============================================================================
 # COLUMN TEMPLATES
@@ -255,6 +262,14 @@ dimension_values:
     type: yearRange
     start: "${GOVDATA_START_YEAR:1989}"
     minYear: 1989  # earliest year the source has data (observed); GOVDATA_START_YEAR cannot reach below it
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
+  # Table F-2 of the U.S. Courts: the first quarter end with a published page is March 31, 2001.
+  federal_bankruptcy_year_range: &federal_bankruptcy_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2001}"
+    minYear: 2001  # earliest year the source has data (observed); GOVDATA_START_YEAR cannot reach below it
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 0
 
@@ -6762,6 +6777,121 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  # Source: Administrative Office of the U.S. Courts, Table F-2 (uscourts.gov), one spreadsheet per
+  # quarter end, linked from a page at a fixed address. Keyless.
+  # No lookbackPeriods: the engine reopens the most recent completed period on every run, which
+  # picks up the December quarter, published after its year has ended.
+  - name: federal_bankruptcy_filings
+    pattern: "type=federal_bankruptcy_filings/year=*/*.parquet"
+    partitions: *scotus_year_partitions
+    dataset_type: delta
+    backfill_period: annual
+    comment: >
+      Bankruptcy cases filed in the U.S. Bankruptcy Courts by federal judicial district and
+      Bankruptcy Code chapter, from Table F-2 of the Administrative Office of the U.S. Courts:
+      one row per district and period. EVERY ROW COVERS THE 12 MONTHS ENDING ON `period_end`,
+      and period_end is each calendar quarter end, so the periods overlap: filter to a single
+      period_end before summing (period_end ending -12-31 gives a calendar year; summing a
+      whole `year` partition counts filings up to four times). `chapter_7_filings`
+      (liquidation), `chapter_9_filings` (municipalities), `chapter_11_filings`
+      (reorganization), `chapter_12_filings` (family farmers and fishermen),
+      `chapter_13_filings` (individual repayment plans) and `chapter_15_filings`
+      (cross-border), plus the business / nonbusiness split by predominant nature of debt.
+      Sum by `state_abbr` for state totals. Coverage: periods ending March 2001 onward, except
+      December 2004 and March 2005, which the Courts published only as PDF. Chapters 9 and 15
+      are null for periods ending before September 2018, when they are not published by
+      district. From September 2018 Arkansas is one court (district_code AR); before that it
+      is AR,E and AR,W. Includes the territorial courts (PR, VI, GU, MP). The Courts revise
+      their database continually, so figures are as published for that period.
+
+    dimensions:
+      type:
+        - federal_bankruptcy_filings
+      year: *federal_bankruptcy_year_range
+
+    columns:
+      - <<: *partition_type
+      - <<: *partition_year
+      - name: period_end
+        type: string
+        nullable: false
+        comment: Last day (YYYY-MM-DD) of the 12-month period the counts cover; a calendar quarter end
+      - name: circuit
+        type: string
+        nullable: false
+        comment: Federal judicial circuit, '1' through '11', or 'DC'
+      - name: district_code
+        type: string
+        nullable: false
+        comment: Judicial district as the Courts code it, e.g. NY,S (New York Southern), CA,C (California Central), VT
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: State or territory postal code of the district; sum over it for state totals
+      - name: total_filings
+        type: long
+        nullable: false
+        comment: Cases filed under all chapters in the 12 months
+      - name: chapter_7_filings
+        type: long
+        nullable: false
+        comment: Chapter 7 (liquidation) cases filed
+      - name: chapter_9_filings
+        type: long
+        nullable: true
+        comment: Chapter 9 (municipality) cases filed; null for periods ending before September 2018
+      - name: chapter_11_filings
+        type: long
+        nullable: false
+        comment: Chapter 11 (reorganization) cases filed
+      - name: chapter_12_filings
+        type: long
+        nullable: false
+        comment: Chapter 12 (family farmer and fisherman) cases filed
+      - name: chapter_13_filings
+        type: long
+        nullable: false
+        comment: Chapter 13 (individual repayment plan) cases filed
+      - name: chapter_15_filings
+        type: long
+        nullable: true
+        comment: Chapter 15 (cross-border) cases filed; null for periods ending before September 2018
+      - name: business_filings
+        type: long
+        nullable: false
+        comment: Cases of any chapter whose debts are predominantly business debts
+      - name: nonbusiness_filings
+        type: long
+        nullable: false
+        comment: Cases of any chapter whose debts are predominantly consumer or other nonbusiness debts
+
+    source:
+      type: http
+      url: "https://www.uscourts.gov/data-news/data-tables/{year}/12/31/bankruptcy-filings/f-2"
+      method: GET
+      response:
+        format: json
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.law.FederalBankruptcyFilingsProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=federal_bankruptcy_filings/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/law"
+        tableName: federal_bankruptcy_filings
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
 # ============================================================================
 # VIEWS
 # ============================================================================
@@ -6819,6 +6949,15 @@ views:
 # Cross-schema targets use the ${..._SCHEMA_NAME:default} form so a renamed schema still resolves.
 
 constraints:
+
+  federal_bankruptcy_filings:
+    primaryKey: [period_end, district_code]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_abbr]
+        comment: "Non-enforcing: state_ref covers the 50 states and DC only, so territorial courts (PR, VI, GU, MP) do not resolve. Expected, not a data error."
 
   usc_sections:
     primaryKey: [title_number, section_number, section_seq]
