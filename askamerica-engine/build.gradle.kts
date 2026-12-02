@@ -519,7 +519,8 @@ tasks.shadowJar {
                         (name.startsWith("org/apache/calcite/adapter/file/") &&
                             name.endsWith(".class") &&
                             !name.startsWith("org/apache/calcite/adapter/file/etl/VariableResolver") &&
-                            !name.startsWith("org/apache/calcite/adapter/file/etl/PeriodFormat")) ||
+                            !name.startsWith("org/apache/calcite/adapter/file/etl/PeriodFormat") &&
+                            !name.startsWith("org/apache/calcite/adapter/file/etl/SecretRedaction")) ||
                         (name.startsWith("org/apache/calcite/adapter/govdata/") &&
                             name.endsWith(".class") &&
                             sharedGovdata.none { shared ->
