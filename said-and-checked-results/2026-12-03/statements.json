@@ -3090,10 +3090,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Hawaii Governor's Office figures, as reported by the Honolulu Star-Advertiser, are 267 homes affected on Hawaii Island by Hurricane Lala, 29 destroyed and 82 with major damage; no FEMA or state document was read directly.",
+   "evidence": [
+    {
+     "label": "Honolulu Star-Advertiser, Oct. 31, 2026",
+     "url": "https://www.staradvertiser.com/2026/10/31/hawaii-news/fema-denies-individual-aid-to-hurricane-victims/"
+    },
+    {
+     "label": "Honolulu Star-Advertiser, Oct. 14, 2026",
+     "url": "https://www.staradvertiser.com/2026/10/14/hawaii-news/federal-aid-for-individuals-after-lala-lowell-still-pending/"
+    }
+   ],
+   "check_run": "q223/askamerica/2026-12-03",
    "test": "True if Hawaii or FEMA damage assessments show Hurricane Lala damaged 267 homes on Hawaii Island, destroying 29 and leaving 82 with major damage. False if the official figures differ materially. Cannot be determined if no official assessment is found."
   },
   {
@@ -3124,10 +3133,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Governor's Office figures, as reported by the Star-Advertiser, are 247 homes affected by Hurricane Lowell, 10 destroyed and 67 with major damage, on Kauai. The Record prints 'Ka'u', but the same speech says Lowell struck Kauai, and AskAmerica's FEMA data show the Lowell declaration (DR-4952) covering Kauai and Maui counties.",
+   "evidence": [
+    {
+     "label": "disasters.disaster_declarations (Hawaii declarations DR-4951 and DR-4952, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#disaster_declarations-table",
+     "askamerica": true,
+     "sql": "SELECT disaster_number, fema_declaration_string, declaration_title, incident_type, declaration_date, incident_begin_date, incident_end_date, designated_area, ih_program_declared, pa_program_declared FROM disasters.disaster_declarations WHERE state_fips='15' AND declaration_date >= DATE '2026-01-01' ORDER BY declaration_date, designated_area"
+    },
+    {
+     "label": "Honolulu Star-Advertiser, Oct. 31, 2026",
+     "url": "https://www.staradvertiser.com/2026/10/31/hawaii-news/fema-denies-individual-aid-to-hurricane-victims/"
+    }
+   ],
+   "check_run": "q223/askamerica/2026-12-03",
    "test": "True if official damage assessments show Hurricane Lowell damaged 247 homes in Ka'u, destroying 10 and severely damaging 67. False if official figures differ materially. Cannot be determined if no official assessment is found."
   },
   {
@@ -3158,10 +3178,25 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "AskAmerica's FEMA data show individual assistance not declared for any county under DR-4951 (Lala) or DR-4952 (Lowell), both declared Oct. 7, 2026, and county officials confirmed the denials, as reported by the Star-Advertiser and Hawaii Public Radio. The state is appealing.",
+   "evidence": [
+    {
+     "label": "disasters.disaster_declarations (Hawaii declarations DR-4951 and DR-4952, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#disaster_declarations-table",
+     "askamerica": true,
+     "sql": "SELECT disaster_number, fema_declaration_string, declaration_title, incident_type, declaration_date, incident_begin_date, incident_end_date, designated_area, ih_program_declared, pa_program_declared FROM disasters.disaster_declarations WHERE state_fips='15' AND declaration_date >= DATE '2026-01-01' ORDER BY declaration_date, designated_area"
+    },
+    {
+     "label": "Honolulu Star-Advertiser, Oct. 31, 2026",
+     "url": "https://www.staradvertiser.com/2026/10/31/hawaii-news/fema-denies-individual-aid-to-hurricane-victims/"
+    },
+    {
+     "label": "Hawaii Public Radio, Oct. 29, 2026",
+     "url": "https://www.hawaiipublicradio.org/local-news/2026-10-29/fema-denies-request-for-lala-assistance-state-plans-appeal"
+    }
+   ],
+   "check_run": "q223/askamerica/2026-12-03",
    "test": "True if FEMA denied individual assistance for Hurricanes Lala and Lowell in Hawaii. False if FEMA approved individual assistance. Cannot be determined if no official record of the decision is found."
   },
   {
@@ -3192,10 +3227,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "FEMA's rule (44 CFR 206.48(b)(1)) makes state fiscal capacity, measured by total taxable resources and per capita income, a principal factor for individual assistance, weighed with uninsured losses; whether it fully accounts for isolation was not assessed.",
+   "evidence": [
+    {
+     "label": "44 CFR 206.48 (Cornell LII)",
+     "url": "https://www.law.cornell.edu/cfr/text/44/206.48"
+    }
+   ],
+   "check_run": "q223/askamerica/2026-12-03",
    "test": "True if FEMA's individual assistance factors (44 CFR 206.48) weigh damage against state fiscal capacity. False if the regulation contains no fiscal-capacity factor. Whether it fully accounts for isolation is not assessed."
   },
   {
@@ -3226,10 +3266,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The governor's office put Hawaii's 2026 disaster costs at about $686 million in damage and recovery plus at least $319 million in proposed resilience projects, roughly $1 billion, as reported by Hawaii News Now on Sept. 24; the state called the figures preliminary.",
+   "evidence": [
+    {
+     "label": "Hawaii News Now, Sept. 24, 2026",
+     "url": "https://www.hawaiinewsnow.com/2026/09/24/hawaii-governor-2026-disasters-so-far-cost-state-1b-damage-recovery/"
+    },
+    {
+     "label": "Governor of Hawaii press release, Mar. 24, 2026",
+     "url": "https://governor.hawaii.gov/?p=11119"
+    }
+   ],
+   "check_run": "q224/askamerica/2026-12-03",
    "test": "True if a Hawaii state estimate puts this year's disaster costs at up to $1 billion. False if the state's estimate is materially lower. Cannot be determined if no state estimate is found."
   },
   {
