@@ -892,6 +892,7 @@ public class SecSchemaFactory implements GovDataSubSchemaFactory {
 
           // Create document tracker using SecFilingCache (tracker-only decisions)
           final SecFilingCache cache = this.filingCache;
+          final boolean tableScoped = readEnabledTables(operand) != null;
           // Always false: SEC no longer generates its own vectorized chunks (see the
           // isEnabled hook above and isVectorizedChunksEnabled's removal).
           final boolean vectorizationEnabled = false;
@@ -911,7 +912,7 @@ public class SecSchemaFactory implements GovDataSubSchemaFactory {
                       ((XbrlToParquetConverter) documentConverter).takeAbsentOutputs(accession);
                   final String form = formType != null ? formType : "UNKNOWN";
                   if (outputFiles == null || outputFiles.isEmpty()) {
-                    cache.markNoXbrl(cik, accession, form, "");
+                    cache.recordEmptyConversion(cik, accession, form, tableScoped);
                   } else {
                     final FileInventory inventory =
                         buildInventoryFromOutputFiles(outputFiles, absentOutputs);
