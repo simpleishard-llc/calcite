@@ -3879,10 +3879,17 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "AskAmerica's Census ACS 2020-2024 data on 119th Congress district lines show Florida's 17th, Steube's district, with 290,474 residents aged 65 and over (35.1 percent), the most of any of the 435 voting districts by count and share; Florida's 19th is next with 272,943. Only Puerto Rico's at-large seat has a larger count.",
+   "evidence": [
+    {
+     "label": "census.acs_congressional_district (population 65 and over by district, ACS 2020-2024)",
+     "url": "https://askamerica.ai/catalog/schemas/census/#acs_congressional_district-table",
+     "askamerica": true,
+     "sql": "(SELECT 'count' k, year, congress, cd_fips, geo_name, total_population, population_65_plus, population_65_plus_pct FROM census.acs_congressional_district WHERE year=2024 AND cd_fips<>'9898' ORDER BY population_65_plus DESC FETCH FIRST 6 ROWS ONLY) UNION ALL (SELECT 'pct', year, congress, cd_fips, geo_name, total_population, population_65_plus, population_65_plus_pct FROM census.acs_congressional_district WHERE year=2024 ORDER BY population_65_plus_pct DESC FETCH FIRST 6 ROWS ONLY) UNION ALL (SELECT 'fl17', year, congress, cd_fips, geo_name, total_population, population_65_plus, population_65_plus_pct FROM census.acs_congressional_district WHERE year=2024 AND cd_fips='1217')"
+    }
+   ],
+   "check_run": "q230/askamerica/2026-12-03",
    "test": "True if Census data show Steube's district has the largest population aged 65 and over of any congressional district. False if another district has a larger 65+ population. Cannot be determined if 'senior' is defined differently."
   },
   {
