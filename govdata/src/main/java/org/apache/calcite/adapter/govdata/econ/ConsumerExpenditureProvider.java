@@ -27,6 +27,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
@@ -59,6 +60,7 @@ public class ConsumerExpenditureProvider implements DataProvider {
   private static final int SERIES_PER_REQUEST = 50;
   private static final int YEARS_PER_REQUEST = 20;
   private static final long REQUEST_INTERVAL_MS = 1100L;
+  private static final ZoneId BLS_ZONE = ZoneId.of("America/New_York");
 
   /** BLS series title, e.g. "Food by Income Quintiles: All Consumer Units". */
   private static final Pattern TITLE =
@@ -74,7 +76,7 @@ public class ConsumerExpenditureProvider implements DataProvider {
       throw new IOException("BLS CE: BLS_API_KEY is not set");
     }
     int firstYear = Integer.parseInt(requiredParameter(config, "firstYear"));
-    int lastYear = LocalDate.now().getYear();
+    int lastYear = LocalDate.now(BLS_ZONE).getYear();
 
     List<String> series = seriesIds(readSeriesResource());
     List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
