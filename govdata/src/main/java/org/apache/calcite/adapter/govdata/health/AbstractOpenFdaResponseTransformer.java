@@ -58,7 +58,8 @@ import java.util.zip.ZipInputStream;
  *       pagination cap. The download retries throttling and server errors, and a body that
  *       fails part-way, per the source's {@code rateLimit}. A subclass that implements
  *       {@code StreamingResponseTransformer} returns {@link #streamBulkRows}, which is the
- *       only request made for the file and holds one record at a time.</li>
+ *       only request made for the file and holds one record at a time. A streamed file must
+ *       yield every record its own {@code meta.results.limit} declares, or the read fails.</li>
  * </ul>
  *
  * <p>Subclasses implement {@link #flattenRecord} to map one {@code results[i]} object
@@ -103,7 +104,7 @@ abstract class AbstractOpenFdaResponseTransformer implements ResponseTransformer
   private String transformBulkZip(String url, HttpSourceConfig.RateLimitConfig rateLimit)
       throws IOException {
     ArrayNode out = MAPPER.createArrayNode();
-    try (BulkRows rows = new BulkRows(url, rateLimit)) {
+    try (BulkRows rows = new BulkRows(url, rateLimit, false)) {
       while (rows.hasNext()) {
         out.add(MAPPER.valueToTree(rows.next()));
       }
@@ -115,23 +116,31 @@ abstract class AbstractOpenFdaResponseTransformer implements ResponseTransformer
    * Downloads the bulk partition ZIP of {@code context}'s URL and returns its flattened rows
    * lazily. The returned iterator is {@link Closeable} and removes the downloaded file when it
    * is exhausted or closed.
+   *
+   * <p>Reading fails when a record cannot be flattened, or when the number of records read
+   * differs from the file's {@code meta.results.limit}.
    */
   protected Iterator<Map<String, Object>> streamBulkRows(RequestContext context)
       throws IOException {
-    return new BulkRows(context.getUrl(), context.getRateLimit());
+    return new BulkRows(context.getUrl(), context.getRateLimit(), true);
   }
 
   /** Rows of one downloaded partition ZIP, parsed one {@code results[]} element at a time. */
   private final class BulkRows implements Iterator<Map<String, Object>>, Closeable {
     private final String url;
     private final File zip;
+    private final boolean complete;
+    private long declared = -1;
+    private long read;
     private final ArrayDeque<Map<String, Object>> pending = new ArrayDeque<Map<String, Object>>();
     private ZipInputStream zipStream;
     private JsonParser parser;
     private boolean done;
 
-    BulkRows(String url, HttpSourceConfig.RateLimitConfig rateLimit) throws IOException {
+    BulkRows(String url, HttpSourceConfig.RateLimitConfig rateLimit, boolean complete)
+        throws IOException {
       this.url = url;
+      this.complete = complete;
       this.zip = org.apache.calcite.adapter.file.StagingDirectory.newTempFile("openfda-", ".zip");
       boolean opened = false;
       try {
@@ -152,12 +161,21 @@ abstract class AbstractOpenFdaResponseTransformer implements ResponseTransformer
       while ((entry = zipStream.getNextEntry()) != null) {
         if (entry.getName().toLowerCase().endsWith(".json")) {
           parser = MAPPER.getFactory().createParser(zipStream);
-          if (!seekResultsArray(parser)) {
+          ResultsHeader header = seekResultsArray(parser);
+          declared = header.declaredRecords;
+          if (complete && (!header.found || declared < 0)) {
+            close();
+            throw new IOException("No meta.results.limit and results[] array in " + url);
+          }
+          if (!header.found) {
             close();
           }
           return;
         }
         zipStream.closeEntry();
+      }
+      if (complete) {
+        throw new IOException("No .json entry in ZIP from " + url);
       }
       LOGGER.warn("{} bulk: no .json entry in ZIP from {}",
           AbstractOpenFdaResponseTransformer.this.getClass().getSimpleName(), url);
@@ -172,15 +190,32 @@ abstract class AbstractOpenFdaResponseTransformer implements ResponseTransformer
             throw new IOException("results[] ends before its closing bracket in " + url);
           }
           if (token == JsonToken.END_ARRAY) {
+            if (complete) {
+              verifyRecordCount();
+            }
             close();
           } else {
             JsonNode record = MAPPER.readTree(parser);
-            flattenInto(record, pending);
+            if (complete) {
+              addRows(flattenRecords(record), pending);
+              read++;
+            } else {
+              flattenInto(record, pending);
+            }
           }
         }
       } catch (IOException e) {
         throw new UncheckedIOException("Failed reading openFDA partition " + url, e);
       }
+    }
+
+    private void verifyRecordCount() throws IOException {
+      if (read != declared) {
+        throw new IOException("Read " + read + " of the " + declared
+            + " records meta.results.limit declares in " + url);
+      }
+      LOGGER.info("openFDA partition complete: {} of {} declared records in {}",
+          read, declared, url);
     }
 
     @Override public boolean hasNext() {
@@ -213,22 +248,47 @@ abstract class AbstractOpenFdaResponseTransformer implements ResponseTransformer
     }
   }
 
+  /** What precedes a partition file's records. */
+  private static final class ResultsHeader {
+    /** Whether the parser is positioned inside the top-level {@code results} array. */
+    private final boolean found;
+    /** {@code meta.results.limit}, or -1 when the file does not state it. */
+    private final long declaredRecords;
+
+    ResultsHeader(boolean found, long declaredRecords) {
+      this.found = found;
+      this.declaredRecords = declaredRecords;
+    }
+  }
+
   /**
-   * Advances the parser to the top-level {@code results} ARRAY. openFDA also has a
-   * {@code meta.results} OBJECT ({@code {skip,limit,total}}) that appears first in the stream,
-   * so a {@code results} field that is not an array is skipped and scanning continues.
+   * Advances the parser to the top-level {@code results} ARRAY, reading the record count of
+   * the {@code meta} object on the way. openFDA also has a {@code meta.results} OBJECT
+   * ({@code {skip,limit,total}}) that appears first in the stream, so a {@code results} field
+   * that is not an array is skipped and scanning continues.
    */
-  private static boolean seekResultsArray(JsonParser parser) throws IOException {
+  private static ResultsHeader seekResultsArray(JsonParser parser) throws IOException {
+    long declared = -1;
     JsonToken token;
     while ((token = parser.nextToken()) != null) {
-      if (token == JsonToken.FIELD_NAME && "results".equals(parser.currentName())) {
+      if (token != JsonToken.FIELD_NAME) {
+        continue;
+      }
+      if ("meta".equals(parser.currentName())) {
+        parser.nextToken();
+        JsonNode meta = MAPPER.readTree(parser);
+        JsonNode limit = meta.path("results").path("limit");
+        if (limit.isIntegralNumber()) {
+          declared = limit.asLong();
+        }
+      } else if ("results".equals(parser.currentName())) {
         if (parser.nextToken() == JsonToken.START_ARRAY) {
-          return true;
+          return new ResultsHeader(true, declared);
         }
         parser.skipChildren();
       }
     }
-    return false;
+    return new ResultsHeader(false, declared);
   }
 
   private void flattenInto(JsonNode record, ArrayNode out) {
@@ -244,6 +304,11 @@ abstract class AbstractOpenFdaResponseTransformer implements ResponseTransformer
   private void flattenInto(JsonNode record, ArrayDeque<Map<String, Object>> out) {
     ArrayNode rows = MAPPER.createArrayNode();
     flattenInto(record, rows);
+    addRows(rows, out);
+  }
+
+  private static void addRows(Iterable<? extends JsonNode> rows,
+      ArrayDeque<Map<String, Object>> out) {
     for (JsonNode row : rows) {
       @SuppressWarnings("unchecked")
       Map<String, Object> map = MAPPER.convertValue(row, LinkedHashMap.class);
