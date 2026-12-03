@@ -5422,10 +5422,10 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
+   "result": "unsupported",
+   "finding": "No published count of vessels using shore power or capture systems in California in 2025 was found. Searched: AskAmerica's catalog, CARB's shore power enforcement page (whose counts sit in a dashboard that did not load, and count audited visits rather than vessels) and one web search.",
    "evidence": [],
-   "check_run": null,
+   "check_run": "q252/askamerica/2026-12-03",
    "test": "True if CARB data show about 3,400 vessels used shore power and 1,200 used capture-and-control systems in California last year. False if figures differ materially."
   },
   {
@@ -5456,10 +5456,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "A Sept. 2, 2026 federal district court opinion in California v. EPA found California likely to prevail on its argument that four waivers are orders, not rules; no second ruling this year was found, and the waivers covered do not include the ship waiver.",
+   "evidence": [
+    {
+     "label": "California v. EPA memorandum opinion, D.D.C., Sept. 2, 2026 (PDF)",
+     "url": "https://oag.ca.gov/system/files/attachments/press-docs/memorandum-opinion.pdf"
+    }
+   ],
+   "check_run": "q252/askamerica/2026-12-03",
    "test": "True if federal court rulings this year held the EPA waivers to be orders, not rules, under the Congressional Review Act. False if no such ruling exists. Cannot be determined if the rulings cannot be read."
   },
   {
@@ -5490,10 +5495,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "On May 21, 2025 the Senate adopted Majority Leader Thune's point of order making Congressional Review Act resolutions against GAO-contested waivers eligible for expedited votes, overruling the parliamentarian by majority vote, as recorded in the court opinion and reported by NPR. Whether it is the only reason was not assessed.",
+   "evidence": [
+    {
+     "label": "NPR, May 22, 2025",
+     "url": "https://www.npr.org/2025/05/22/nx-s1-5387729/senate-california-ev-air-pollution-waiver-revoked"
+    },
+    {
+     "label": "California v. EPA memorandum opinion (PDF)",
+     "url": "https://oag.ca.gov/system/files/attachments/press-docs/memorandum-opinion.pdf"
+    }
+   ],
+   "check_run": "q252/askamerica/2026-12-03",
    "test": "True if Senate Republicans changed Senate procedure by majority vote to allow CRA resolutions against such waivers. False if no such rule change occurred. Whether it is the only reason is not assessed."
   },
   {
@@ -5524,10 +5538,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "A 2022 NOAA Fisheries article describes only small, locally built training efforts with minimal funding and recommends a national program modeled on USDA's beginning-farmer program; no other federal young-fishermen training program was found, but no source read says none exists.",
+   "evidence": [
+    {
+     "label": "NOAA Fisheries, Building the next generation of U.S. commercial fishermen",
+     "url": "https://www.fisheries.noaa.gov/feature-story/building-next-generation-us-commercial-fishermen"
+    }
+   ],
+   "check_run": "q253/askamerica/2026-12-03",
    "test": "True if the Young Fishermen's Development Program is the only federal program designated to train young fishermen. False if another federal program does so."
   },
   {
@@ -5556,10 +5575,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "A USGS-published report for the Bureau of Land Management says roads and trails fragment habitat and threaten the long-term persistence of species such as grizzly and black bears, and a peer-reviewed study says roads isolate smaller populations; no federal source on current national fragmentation trends was found.",
+   "evidence": [
+    {
+     "label": "USGS Open-File Report 2007-1353 (PDF)",
+     "url": "https://pubs.usgs.gov/of/2007/1353/report.pdf"
+    },
+    {
+     "label": "PLOS One, road mitigation for ocelots (PMC)",
+     "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11262682/"
+    }
+   ],
+   "check_run": "q254/askamerica/2026-12-03",
    "test": "True if federal scientific sources show wildlife habitats fragmented by development and barriers, causing population declines and biodiversity loss. False if sources show no such effect."
   },
   {
@@ -6362,10 +6390,17 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "AskAmerica's NOAA landings data, as read by the check, put Alaska first by value and pounds every year from 2019 to 2024, with Massachusetts second by value in 2019, 2020 and 2022 but Maine second by value in 2021, 2023 and 2024, and Louisiana second by pounds. The rank depends on the year and measure.",
+   "evidence": [
+    {
+     "label": "fisheries.noaa_commercial_landings (state commercial landings by value and pounds, 2019-2024)",
+     "url": "https://askamerica.ai/catalog/schemas/fisheries/#noaa_commercial_landings-table",
+     "askamerica": true,
+     "sql": "SELECT landing_year, state_abbr, SUM(pounds) lb, SUM(dollars) usd FROM fisheries.noaa_commercial_landings WHERE collection='Commercial' AND is_state AND state_abbr IN ('AK','MA','LA','ME','VA','WA','TX') AND landing_year BETWEEN 2019 AND 2024 GROUP BY landing_year, state_abbr ORDER BY landing_year, usd DESC;\nSELECT landing_year, state_abbr, SUM(pounds) lb, SUM(dollars) usd FROM fisheries.noaa_commercial_landings WHERE collection='Commercial' AND is_state AND landing_year IN (2023,2024) GROUP BY landing_year, state_abbr ORDER BY landing_year, usd DESC FETCH FIRST 12 ROWS ONLY"
+    }
+   ],
+   "check_run": "q253/askamerica/2026-12-03",
    "test": "True if NOAA landings data rank Alaska first and Massachusetts second (by value or volume). False if another state ranks first or second. Cannot be determined if the ranking depends on value vs volume."
   },
   {
