@@ -2704,10 +2704,17 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Which votes count is undefined. In AskAmerica's roll-call records, 13 House passage votes on bills with 'Ukraine' in the title drew between about 54 and 99 percent support, averaging about 86 percent of members voting; Senate, amendment and procedural votes were not counted.",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (House roll calls on bills with Ukraine in the title, 117th-119th Congress)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT b.congress, b.bill_type, b.bill_number, b.title, v.vote_chamber, v.roll_number, v.action_text FROM law.bills b JOIN law.bill_recorded_votes v ON v.congress=b.congress AND v.bill_type=b.bill_type AND v.bill_number=b.bill_number WHERE b.title ILIKE '%Ukraine%' AND b.congress>=117 AND v.amendment_type IS NULL AND v.action_text ILIKE '%Yeas and Nays%' ORDER BY b.congress, b.bill_type, b.bill_number FETCH FIRST 80 ROWS ONLY"
+    }
+   ],
+   "check_run": "q220/askamerica/2026-12-03",
    "test": "True if House and Senate roll calls on Ukraine aid measures show more than 75 percent support on average. False if the average is at or below 75 percent. Cannot be determined if which votes count is undefined."
   },
   {
@@ -2736,10 +2743,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "On Oct. 9, 2026, three weeks after the Sept. 18 signing, Trump announced a deal for Russian diesel and Treasury issued a license easing diesel sanctions, as reported by AP. AP said the White House did not say who was paying, and later reports say the tankers turned away, so a U.S. government purchase is not shown.",
+   "evidence": [
+    {
+     "label": "PBS/AP, Oct. 9, 2026",
+     "url": "https://pbs.org/newshour/world/trump-strikes-deal-with-putin-for-russian-diesel-in-sharp-reversal-of-u-s-policy-ahead-of-midterms"
+    },
+    {
+     "label": "Kyiv Independent, Dec. 2, 2026",
+     "url": "https://kyivindependent.com/trumps-diesel-deal-with-moscow-falters-as-tankers-with-russian-fuel-sail-away-from-us/"
+    }
+   ],
+   "check_run": "q220/askamerica/2026-12-03",
    "test": "True if records show that about three weeks after the Sept. 18 sanctions bill signing, the administration did not impose expected Russia sanctions and the U.S. government purchased Russian diesel fuel. False if records show sanctions were imposed or no Russian diesel was purchased. Cannot be determined if records do not speak to the purchase."
   },
   {
@@ -2768,10 +2784,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Congress approved the $400 million in the December 2025 defense bill, about 11 months before the speech. As reported by the Kyiv Independent and Ukrainska Pravda, the Pentagon released the funds on April 28, 2026 and awarded contracts by Sept. 30, while Ukraine's chargé d'affaires said on Nov. 6 Kyiv had no information on deliveries; no record shows whether the aid had been delivered.",
+   "evidence": [
+    {
+     "label": "Kyiv Independent, Apr. 30, 2026",
+     "url": "https://kyivindependent.com/pentagon-releases-400-million-military-aid-package-for-ukraine/"
+    },
+    {
+     "label": "Ukrainska Pravda, Nov. 6, 2026",
+     "url": "https://www.pravda.com.ua/eng/news/2026/11/06/8061525/"
+    }
+   ],
+   "check_run": "q220/askamerica/2026-12-03",
    "test": "True if records show Congress authorized and appropriated $400 million in military aid to Ukraine about eight months ago and the administration had not delivered it by Dec. 2. False if records show it was delivered, or no such appropriation exists. Cannot be determined if delivery status is not public."
   },
   {
@@ -2800,10 +2825,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "AP reported on March 11, 2025 that the administration had suspended military aid and intelligence sharing with Ukraine about a week earlier and was lifting both after talks in Jeddah.",
+   "evidence": [
+    {
+     "label": "PBS/AP, Mar. 11, 2025",
+     "url": "https://www.pbs.org/newshour/world/u-s-will-immediately-resume-military-aid-to-ukraine-trump-administration-says"
+    }
+   ],
+   "check_run": "q220/askamerica/2026-12-03",
    "test": "True if official records show the U.S. suspended military assistance to and paused intelligence sharing with Ukraine in March 2025. False if records show neither happened then."
   },
   {
@@ -2832,10 +2862,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The UN General Assembly adopted resolution ES-11/7 on Feb. 24, 2025 by 93 to 18 with 65 abstentions; the United States voted against it alongside Russia, on a text citing Russia's full-scale invasion and calling for accountability.",
+   "evidence": [
+    {
+     "label": "UN News, Feb. 24, 2025",
+     "url": "https://www.ungeneva.org/en/news-media/news/2025/02/103667/ukraine-war-amid-shifting-alliances-general-assembly-passes"
+    },
+    {
+     "label": "Al Jazeera, roll call by country",
+     "url": "https://www.aljazeera.com/amp/news/2025/2/25/us-rejects-un-resolution-condemning-russias-war-how-your-country-voted"
+    }
+   ],
+   "check_run": "q221/askamerica/2026-12-03",
    "test": "True if the UN voting record shows the U.S. voted with Russia against a resolution condemning Russia's war on Ukraine. False if the record shows the U.S. voted for such a resolution or abstained. Cannot be determined if the record cannot be read."
   },
   {
@@ -2896,10 +2935,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "A Starshield speed cap affected Ukrainian terminals in October and again in November 2026, and Ukrainian officials said it caused mission failures, as reported by CNN and Al Jazeera; no record found establishes deaths resulting from it, and who imposed it is disputed.",
+   "evidence": [
+    {
+     "label": "CNN, Nov. 20, 2026",
+     "url": "https://www.cnn.com/2026/11/20/politics/himes-ukraine-starlink-slowdown"
+    },
+    {
+     "label": "Al Jazeera, Oct. 15, 2026",
+     "url": "https://www.aljazeera.com/news/2026/10/15/what-is-starshield-and-who-limited-ukraines-access-to-it"
+    }
+   ],
+   "check_run": "q221/askamerica/2026-12-03",
    "test": "True if records show Ukraine's access to Starlink and Starshield was restricted last month, hampering defense against Russian missiles and drones, and resulting in Ukrainian deaths. False if records show no restriction. Cannot be determined if records confirm the restriction but do not establish deaths caused by it."
   },
   {
