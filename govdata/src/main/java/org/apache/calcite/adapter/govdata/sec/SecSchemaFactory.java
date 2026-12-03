@@ -656,7 +656,13 @@ public class SecSchemaFactory implements GovDataSubSchemaFactory {
    * @return FileInventory tracking which output types were created
    */
   private FileInventory buildInventoryFromOutputFiles(List<String> outputFiles) {
-    FileInventory.Builder builder = FileInventory.builder();
+    return buildInventoryFromOutputFiles(outputFiles,
+        Collections.<FormType.OutputType>emptySet());
+  }
+
+  private FileInventory buildInventoryFromOutputFiles(List<String> outputFiles,
+      Set<FormType.OutputType> absentOutputs) {
+    FileInventory.Builder builder = FileInventory.builder().absentOutputs(absentOutputs);
 
     if (outputFiles != null) {
       for (String path : outputFiles) {
@@ -901,11 +907,14 @@ public class SecSchemaFactory implements GovDataSubSchemaFactory {
                 }
                 @Override public void markProcessed(String cik, String accession, String formType,
                     List<String> outputFiles) {
+                  final Set<FormType.OutputType> absentOutputs =
+                      ((XbrlToParquetConverter) documentConverter).takeAbsentOutputs(accession);
                   final String form = formType != null ? formType : "UNKNOWN";
                   if (outputFiles == null || outputFiles.isEmpty()) {
                     cache.markNoXbrl(cik, accession, form, "");
                   } else {
-                    final FileInventory inventory = buildInventoryFromOutputFiles(outputFiles);
+                    final FileInventory inventory =
+                        buildInventoryFromOutputFiles(outputFiles, absentOutputs);
                     stagingProvider.runWhenUploaded(outputFiles, new Runnable() {
                       @Override public void run() {
                         cache.markComplete(cik, accession, form, "", vectorizationEnabled,

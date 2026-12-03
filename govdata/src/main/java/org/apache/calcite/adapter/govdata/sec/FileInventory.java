@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.govdata.sec;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
@@ -31,6 +32,7 @@ public class FileInventory {
   private final boolean hasChunks;
   private final boolean hasInstitutionalHoldings;
   private final boolean hasBeneficialOwnership;
+  private final Set<FormType.OutputType> absentOutputs;
 
   private FileInventory(Builder builder) {
     this.hasNoXbrl = builder.hasNoXbrl;
@@ -46,6 +48,16 @@ public class FileInventory {
     this.hasChunks = builder.hasChunks;
     this.hasInstitutionalHoldings = builder.hasInstitutionalHoldings;
     this.hasBeneficialOwnership = builder.hasBeneficialOwnership;
+    this.absentOutputs = EnumSet.noneOf(FormType.OutputType.class);
+    this.absentOutputs.addAll(builder.absentOutputs);
+  }
+
+  /**
+   * Whether a conversion established that the filing's document cannot produce this output, so the
+   * filing does not owe it.
+   */
+  public boolean isAbsent(FormType.OutputType outputType) {
+    return absentOutputs.contains(outputType);
   }
 
   public boolean hasNoXbrl() {
@@ -127,7 +139,7 @@ public class FileInventory {
   public boolean isComplete(FormType formType, boolean vectorizationEnabled, String items) {
     Set<FormType.OutputType> expected = formType.getExpectedOutputs(vectorizationEnabled, items);
     for (FormType.OutputType output : expected) {
-      if (!has(output)) {
+      if (!has(output) && !isAbsent(output)) {
         return false;
       }
     }
@@ -183,7 +195,7 @@ public class FileInventory {
     List<FormType.OutputType> missing = new ArrayList<>();
     Set<FormType.OutputType> expected = formType.getExpectedOutputs(vectorizationEnabled);
     for (FormType.OutputType output : expected) {
-      if (!has(output)) {
+      if (!has(output) && !isAbsent(output)) {
         missing.add(output);
       }
     }
@@ -247,6 +259,9 @@ public class FileInventory {
     if (hasBeneficialOwnership) {
       present.add("13dg");
     }
+    for (FormType.OutputType output : absentOutputs) {
+      present.add("absent:" + output.getSuffix());
+    }
     sb.append(String.join(", ", present));
     sb.append("}");
     return sb.toString();
@@ -269,6 +284,13 @@ public class FileInventory {
     private boolean hasChunks;
     private boolean hasInstitutionalHoldings;
     private boolean hasBeneficialOwnership;
+    private final Set<FormType.OutputType> absentOutputs =
+        EnumSet.noneOf(FormType.OutputType.class);
+
+    public Builder absentOutputs(Set<FormType.OutputType> outputs) {
+      this.absentOutputs.addAll(outputs);
+      return this;
+    }
 
     public Builder hasNoXbrl(boolean hasNoXbrl) {
       this.hasNoXbrl = hasNoXbrl;

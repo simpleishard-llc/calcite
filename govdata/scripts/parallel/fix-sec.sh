@@ -41,6 +41,9 @@
 # an indexed filing of a form in the matrix with no filing_metadata row is a gap. Every gap is
 # reprocessed through the pool slot that owns its form type.
 #
+# A (filing, table) pair the tracker marks _absent_<output> is not a gap: a conversion established
+# that the filing's document cannot produce it (a proxy statement with no XBRL has no facts).
+#
 # WHY force-reprocess RATHER THAN DELETING TRACKER ROWS
 #   filterUnprocessed has a forceAccessions path that runs before any tracker read, so
 #   listed accessions are reprocessed regardless of their markers. That leaves tracker
@@ -323,6 +326,12 @@ _duck_ep="${AWS_ENDPOINT_OVERRIDE#http://}"; _duck_ep="${_duck_ep#https://}"
 command -v duckdb >/dev/null 2>&1 \
   || { echo "fix-sec: duckdb is required to read the Iceberg tables" >&2; exit 2; }
 
+export_absent_pairs() { # $1 = destination file
+  psql_q -c "\\copy ($(fix_sec_absent_query "$PG_SCHEMA")) TO '$1' WITH (DELIMITER '|')" >/dev/null \
+    || { echo "fix-sec: cannot read the absent-output markers from the tracker" >&2; exit 1; }
+}
+export_absent_pairs "${ACC_FILE}.absent"
+
 log_info "fix-sec: scanning Iceberg for filings missing a table their form should produce"
 
 {
@@ -378,6 +387,7 @@ log_info "fix-sec: scanning Iceberg for filings missing a table their form shoul
   echo "   WHERE i.form IN ('10-K','10-K/A','10-Q','10-Q/A') AND m.form IS DISTINCT FROM i.form"
   echo "     AND NOT EXISTS (SELECT 1 FROM meta m2 WHERE m2.acc = i.acc AND m2.form = i.form)"
   echo "     AND ('${ONLY_TABLE}' = '' OR '${ONLY_TABLE}' = 'filing_metadata');"
+  fix_sec_drop_absent_sql "${ACC_FILE}.absent"
   # Each gap accession is reprocessed through the pool slot that owns its form type.
   # EDGAR's indexed form decides the slot: a filing_metadata row can carry a wrong filing_type
   # (e.g. UNKNOWN), and routing on it sends the repair to a slot that never produces the row.
@@ -718,6 +728,7 @@ log_info "fix-sec: $batches batch(es) attempted, $failed failed"
 # Re-read the tables: a pair is closed only if its table now holds the row.
 POST="$ACC_FILE.post"
 sed -e "s#${ACC_FILE}#${POST}#g" "$WORK_DIR/enumerate-$STAMP.sql" > "$WORK_DIR/enumerate-post-$STAMP.sql"
+export_absent_pairs "${POST}.absent"
 if ! duckdb -noheader -list < "$WORK_DIR/enumerate-post-$STAMP.sql" > "$REPORT_FILE.post" 2>&1; then
   echo "fix-sec: post-pass Iceberg enumeration failed — see $REPORT_FILE.post" >&2
   exit 1

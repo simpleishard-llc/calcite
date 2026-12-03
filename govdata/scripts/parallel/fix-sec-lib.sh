@@ -28,3 +28,25 @@ fix_sec_cooldown_ended() {
   [ -n "${2:-}" ] && [ -f "$2" ] \
     && grep -aqE "Host cool-down|no sec\.gov requests from this host until" "$2"
 }
+
+# fix_sec_absent_query <tracker_schema>
+# Prints the tracker query listing "acc|table" pairs a conversion established the filing's document
+# cannot produce (the ETL's _absent_<output> markers, SecFilingCache).
+fix_sec_absent_query() {
+  printf '%s' "SELECT split_part(split_part(source_key, '__year=', 1), '=', 2), CASE table_name"
+  printf '%s' " WHEN '_absent_facts' THEN 'financial_line_items'"
+  printf '%s' " WHEN '_absent_contexts' THEN 'filing_contexts'"
+  printf '%s' " WHEN '_absent_relationships' THEN 'xbrl_relationships'"
+  printf '%s' " WHEN '_absent_mda' THEN 'mda_sections' END"
+  printf '%s' " FROM $1.pipeline_tracker WHERE phase = 'staging' AND state = 'complete'"
+  printf '%s\n' " AND table_name IN ('_absent_facts', '_absent_contexts', '_absent_relationships', '_absent_mda')"
+}
+
+# fix_sec_drop_absent_sql <absent_pairs>
+# Prints the duckdb statements removing those pairs from the gaps(acc, tbl) table.
+fix_sec_drop_absent_sql() {
+  echo "CREATE TEMP TABLE absent AS SELECT * FROM read_csv('$1', delim = '|', header = false, auto_detect = false,"
+  echo "  columns = {'acc': 'VARCHAR', 'tbl': 'VARCHAR'});"
+  echo "DELETE FROM gaps WHERE EXISTS"
+  echo "  (SELECT 1 FROM absent a WHERE a.acc = gaps.acc AND a.tbl = gaps.tbl);"
+}
