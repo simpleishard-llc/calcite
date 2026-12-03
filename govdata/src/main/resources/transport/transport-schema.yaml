@@ -4022,7 +4022,7 @@ partitionedTables:
       checkedAt: "2026-12-04T00:03:34Z"
     partitions: *standard_partitions
     comment: >
-      Every FAA Air Traffic Control System Command Center (ATCSCC) advisory since 2000, one row
+      FAA Air Traffic Control System Command Center (ATCSCC) advisories from 2010 onward, one row
       per advisory: ground stops, ground delay programs (including proposed and cancellation
       notices), airspace flow programs, reroutes, flow-constrained areas, airport delay and
       closure notices, and equipment or telecommunications outage notices. The event-level
@@ -4036,8 +4036,11 @@ partitionedTables:
       advisories appear with a Canadian facility code. advisory_number restarts at 001 each day,
       so a row is identified by advisory_date + advisory_number + sent_time_utc. FAA leaves the
       facility or subject cell blank on some advisories (those columns are then NULL). Times are
-      as published on the FAA list page (UTC). Source: fly.faa.gov/adv/adv_list (ATCSCC advisories database, HTML, one
-      request per day).
+      as published on the FAA list page (UTC). Filter and group by sent_time_utc: advisory_date is
+      entered in the advisory by its author and a small share carry a wrong day, month or year,
+      including dates years before or after the advisory was sent. Some calendar days have no
+      rows, so check day coverage before comparing counts across years. Source:
+      fly.faa.gov/adv/adv_list (ATCSCC advisories database, HTML, one request per day).
 
     dimensions:
       type:
@@ -4048,7 +4051,12 @@ partitionedTables:
       - name: advisory_date
         type: date
         nullable: false
-        comment: Calendar day the advisory was issued
+        comment: >
+          Advisory date as published by FAA, normally the day of sent_time_utc or the day before it.
+          The advisory's author enters it and the value is kept as received, so it contains typos,
+          including years in the future. Use sent_time_utc for time filters and ordering; rows where
+          advisory_date differs from CAST(sent_time_utc AS DATE) by more than one day have an
+          unreliable advisory_date.
       - name: advisory_number
         type: string
         nullable: false
