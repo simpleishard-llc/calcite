@@ -19,6 +19,9 @@ package org.apache.calcite.adapter.govdata.fiscal;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.StringReader;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.Collections;
@@ -46,13 +49,27 @@ class GovtFinanceProviderTest {
     return toRow(line, year, Collections.<String, String>emptyMap());
   }
 
-  @SuppressWarnings("unchecked")
+  /** Parses with a crosswalk that maps the record's own legacy ID to PID 123093. */
   private Map<String, Object> toRow(String line, String year, Map<String, String> unitCounties)
       throws Exception {
+    return toRow(line, year, unitCounties,
+        Collections.singletonMap(line.substring(0, 14), "123093"));
+  }
+
+  @SuppressWarnings("unchecked")
+  private Map<String, Object> toRow(String line, String year, Map<String, String> unitCounties,
+      Map<String, String> unitPids) throws Exception {
     Method m = GovtFinanceProvider.class.getDeclaredMethod("toRow", String.class, String.class,
-        Map.class);
+        Map.class, Map.class);
     m.setAccessible(true);
-    return (Map<String, Object>) m.invoke(null, line, year, unitCounties);
+    return (Map<String, Object>) m.invoke(null, line, year, unitCounties, unitPids);
+  }
+
+  @SuppressWarnings("unchecked")
+  private Map<String, String> parseCrosswalk(String text) throws Exception {
+    Method m = GovtFinanceProvider.class.getDeclaredMethod("parseCrosswalk", BufferedReader.class);
+    m.setAccessible(true);
+    return (Map<String, String>) m.invoke(null, new BufferedReader(new StringReader(text)));
   }
 
   @Test void testMatchesUnderscoreTitleCase2012And2017Plus() throws Exception {
@@ -139,11 +156,18 @@ class GovtFinanceProviderTest {
     assertEquals("1", row.get("gov_type_code"));
     assertEquals("County", row.get("gov_type_name"));
     assertEquals("001", row.get("county_fips"), "from the Fin_GID entry, not the ID's own county field");
-    assertEquals("001000", row.get("unit_id"));
+    assertEquals("123093", row.get("unit_id"), "the crosswalk PID for the 14-character legacy ID");
     assertEquals("19T", row.get("item_code"));
     assertEquals(411000L, row.get("amount_thousands"));
     assertEquals(2013, row.get("year"));
     assertEquals("I", row.get("imputation_flag"));
+  }
+
+  /** Fin_GID leaves a state government's county blank; it gets the 2017+ layout's "000". */
+  @Test void testOldLayoutStateGovernmentCountyMatchesNewLayout() throws Exception {
+    Map<String, Object> row = toRow("0600000000000019T      4110002013I", "2013",
+        Collections.singletonMap("060000000000", "08   "));
+    assertEquals("000", row.get("county_fips"));
   }
 
   /** A 2012-2016 unit ID with no matching Fin_GID entry is a loud failure, not a silent skip. */
@@ -152,6 +176,33 @@ class GovtFinanceProviderTest {
         () -> toRow("0610010010000019T      4110002013I", "2013",
             Collections.<String, String>emptyMap()));
     assertTrue(e.getCause() instanceof IllegalStateException);
+  }
+
+  /** A legacy ID absent from the crosswalk is a loud failure, not a fall-back to the ID's tail. */
+  @Test void testOldLayoutThrowsWhenUnitMissingFromCrosswalk() throws Exception {
+    InvocationTargetException e = assertThrows(InvocationTargetException.class,
+        () -> toRow("0610010010000019T      4110002013I", "2013",
+            Collections.singletonMap("061001001000", "08001"),
+            Collections.<String, String>emptyMap()));
+    assertTrue(e.getCause() instanceof IllegalStateException);
+  }
+
+  /** Real crosswalk lines. */
+  @Test void testParsesCrosswalk() throws Exception {
+    Map<String, String> pids = parseCrosswalk(
+        "100001 01100100100000 AUTAUGA                \n"
+            + "123093 05200100900000 OAKLAND                \n");
+    assertEquals(2, pids.size());
+    assertEquals("123093", pids.get("05200100900000"));
+  }
+
+  @Test void testCrosswalkRejectsNonCrosswalkContent() throws Exception {
+    InvocationTargetException e = assertThrows(InvocationTargetException.class,
+        () -> parseCrosswalk("<html><body>Not found</body></html>\n"));
+    assertTrue(e.getCause() instanceof IOException);
+    InvocationTargetException empty = assertThrows(InvocationTargetException.class,
+        () -> parseCrosswalk(""));
+    assertTrue(empty.getCause() instanceof IOException);
   }
 
   /** A Fin_GID entry whose own state disagrees with the ID's translated state is a data anomaly. */
