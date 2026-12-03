@@ -2375,6 +2375,115 @@ partitionedTables:
         batchPartitionColumns: [year]
         incrementalKeys: [year, month]
 
+  - name: eia_international_petroleum_production
+    # Country-level EIA series are revised retroactively as the IEA/OPEC/national reporters
+    # restate; 3 years of lookback re-fetches the window that still moves.
+    lookbackPeriods: 3
+    freshness:
+      type: hash
+    pattern: "type=eia_intl_prod/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      EIA International Energy Statistics (API v2 route international), monthly petroleum
+      PRODUCTION by country and region, in thousand barrels per day (TBPD). Three products:
+      'Crude oil including lease condensate' (57), 'NGPL' (58) and 'Total petroleum and other
+      liquids' (53). One row per country_code + product_code + year-month. region_type
+      distinguishes countries from aggregates such as World, OPEC and continents; summing
+      across region types double counts. Answers crude production for countries other than
+      the U.S. (Iran, Saudi Arabia, Russia, Venezuela). It holds production only: the v2
+      international route offers no exports activity, so country exports, tanker loadings
+      and floating storage are not here. U.S. state-level production is in
+      eia_crude_oil_production.
+
+    dimensions:
+      type:
+        - eia_intl_prod
+      year: *eia_fossil_years
+
+    columns:
+      - name: production_year
+        type: integer
+        nullable: false
+        comment: Calendar year of production
+      - name: production_month
+        type: integer
+        nullable: true
+        comment: Calendar month (1-12) of production
+      - name: country_code
+        type: string
+        nullable: false
+        comment: EIA country or region code (ISO alpha-3 for countries, e.g. IRN, SAU; aggregates such as WORL, OPEC)
+      - name: country_name
+        type: string
+        nullable: true
+        comment: Country or region name
+      - name: region_type
+        type: string
+        nullable: true
+        comment: Country, or an aggregate type (World, continent, OPEC, OECD etc.). Filter to Country to avoid double counting.
+      - name: product_code
+        type: string
+        nullable: false
+        comment: EIA product code - 57 crude oil including lease condensate, 58 NGPL, 53 total petroleum and other liquids
+      - name: product_name
+        type: string
+        nullable: true
+        comment: Product name
+      - name: production_volume
+        type: double
+        nullable: true
+        comment: Production in thousand barrels per day (production_unit TBPD)
+      - name: production_unit
+        type: string
+        nullable: true
+        comment: Unit code - always TBPD (thousand barrels per day) in this table
+      - name: data_flag
+        type: string
+        nullable: true
+        comment: EIA data flag description (for example estimated), null when unflagged
+
+    backfill_period: annual
+
+    source:
+      type: http
+      url: "https://api.eia.gov/v2/international/data/?frequency=monthly&start={effective_year}-01&end={effective_year}-12&data[]=value&facets[activityId][]=1&facets[productId][]=57&facets[productId][]=58&facets[productId][]=53&facets[unit][]=TBPD&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=countryRegionId&sort[1][direction]=asc&sort[2][column]=productId&sort[2][direction]=asc"
+      method: GET
+      parameters:
+        api_key: "${ENERGY_EIA_API_KEY:}"
+        length: "5000"
+      response:
+        format: json
+        dataPath: "$.response.data"
+        pagination:
+          type: OFFSET
+          totalPath: "$.response.total"
+          pageSize: 5000
+          limitParam: "length"
+          offsetParam: "offset"
+      rateLimit: *eia_rate_limit
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.EiaInternationalProductionTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eia_intl_prod/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        <<: *iceberg_common
+        tableName: eia_international_petroleum_production
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
   - name: eia_natural_gas_production
     # Natural gas production by state and month. Separate endpoint from crude oil with
     # different units (cubic feet vs barrels) and potential different state coverage.
