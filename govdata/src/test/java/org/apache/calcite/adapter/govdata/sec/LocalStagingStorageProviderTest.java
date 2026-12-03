@@ -32,6 +32,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -39,6 +40,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -149,6 +151,64 @@ class LocalStagingStorageProviderTest {
    * The drained paths are what materialization absorbs instead of listing the partition, so they
    * must name every batch file uploaded and nothing else.
    */
+  @Test
+  void testActionWaitsUntilEveryOutputIsUploaded() throws IOException {
+    String base = "/r2/sec/parquet/year=2026/0000320193_0000320193-26-000013";
+    List<String> outputs = new ArrayList<String>();
+    outputs.add(base + "_facts.parquet");
+    outputs.add(base + "_metadata.parquet");
+    for (String path : outputs) {
+      staging.writeAvroParquet(path, FACTS_SCHEMA,
+          makeRecords(FACTS_SCHEMA, "0000320193", 1), "XbrlFact");
+    }
+    final AtomicInteger runs = new AtomicInteger();
+    staging.runWhenUploaded(outputs, countingAction(runs));
+    assertEquals(0, runs.get(), "outputs are only staged locally");
+
+    staging.flushAll();
+    assertEquals(1, runs.get());
+    staging.flushAll();
+    assertEquals(1, runs.get(), "the action runs once");
+  }
+
+  @Test
+  void testActionRunsAtOnceWhenNothingIsStaged() throws IOException {
+    String path = "/r2/sec/parquet/year=2026/0000320193_0000320193-26-000013_facts.parquet";
+    staging.writeAvroParquet(path, FACTS_SCHEMA,
+        makeRecords(FACTS_SCHEMA, "0000320193", 1), "XbrlFact");
+    staging.flushAll();
+    final AtomicInteger runs = new AtomicInteger();
+    staging.runWhenUploaded(Collections.singletonList(path), countingAction(runs));
+    assertEquals(1, runs.get());
+  }
+
+  @Test
+  void testActionNeverRunsWhenUploadFails() throws IOException {
+    LocalStagingStorageProvider failing = new LocalStagingStorageProvider(
+        new CountingStorageProvider(uploadDir) {
+          @Override public void writeFile(String path, InputStream content) throws IOException {
+            throw new IOException("upload refused");
+          }
+        }, stagingDir);
+    String path = "/r2/sec/parquet/year=2026/0000320193_0000320193-26-000013_facts.parquet";
+    failing.writeAvroParquet(path, FACTS_SCHEMA,
+        makeRecords(FACTS_SCHEMA, "0000320193", 1), "XbrlFact");
+    final AtomicInteger runs = new AtomicInteger();
+    failing.runWhenUploaded(Collections.singletonList(path), countingAction(runs));
+
+    assertThrows(IOException.class, failing::flushAll);
+    failing.flushAll();
+    assertEquals(0, runs.get(), "the output was lost, so the filing must be offered again");
+  }
+
+  private static Runnable countingAction(final AtomicInteger runs) {
+    return new Runnable() {
+      @Override public void run() {
+        runs.incrementAndGet();
+      }
+    };
+  }
+
   @Test
   void testDrainReportsUploadedBatchPaths() throws IOException {
     String r2Base = "/r2/sec/parquet/year=2024";
