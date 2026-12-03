@@ -20,7 +20,9 @@ import java.nio.channels.FileLock;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -124,11 +126,19 @@ public final class CrossProcessRateLimiter {
    */
   public static long block(String key, long cooldownMs) {
     long until = System.currentTimeMillis() + cooldownMs;
+    Path file = blockFile(key);
+    // Readers take no lock, so the marker is written beside itself and renamed into place
+    Path tmp = file.resolveSibling(file.getFileName() + "." + UUID.randomUUID() + ".tmp");
     try {
-      Files.write(blockFile(key),
-          Long.toString(until).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+      try {
+        Files.write(tmp, Long.toString(until).getBytes(java.nio.charset.StandardCharsets.UTF_8),
+            StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
+        Files.move(tmp, file, StandardCopyOption.ATOMIC_MOVE);
+      } finally {
+        Files.deleteIfExists(tmp);
+      }
     } catch (IOException e) {
-      throw new IllegalStateException("Cannot write block marker " + blockFile(key), e);
+      throw new IllegalStateException("Cannot write block marker " + file, e);
     }
     return until;
   }
