@@ -1328,11 +1328,26 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
-   "test": "True if a primary record (hearing video, transcript or written testimony) shows Duffy attributed last month's nationwide ground stop to a faulty router installation by a government contractor. False if a primary record shows he gave a different cause. Cannot be determined if no primary record of his testimony is found. Whether the router caused the ground stop is not assessed."
+   "result": "unsettled",
+   "finding": "AskAmerica's FAA advisory data record the nationwide ground stop on Nov. 13, 2026 and its cancellation on Nov. 14 but carry no cause. The FAA's Nov. 15 Q&A says L3Harris was deploying a new router when data flooded the network, but does not call the installation faulty and says the FAA and L3Harris 'continue to investigate the root cause.'",
+   "evidence": [
+    {
+     "label": "transport.faa_atcscc_advisories (Nov. 13, 2026 nationwide ground stop advisory)",
+     "url": "https://askamerica.ai/catalog/schemas/transport/#faa_atcscc_advisories-table",
+     "askamerica": true,
+     "sql": "SELECT advisory_date, advisory_number, facility, subject, advisory_type FROM transport.faa_atcscc_advisories WHERE advisory_date >= DATE '2026-10-25' AND (subject ILIKE '%NATIONWIDE%' OR advisory_type = 'OUTAGE') ORDER BY advisory_date, advisory_number FETCH FIRST 60 ROWS ONLY"
+    },
+    {
+     "label": "FAA nationwide ground stop Q&A",
+     "url": "https://www.faa.gov/newsroom/nationwide-ground-stop-questions-and-answers"
+    },
+    {
+     "label": "AP via WBTV, Dec. 1",
+     "url": "https://www.wbtv.com/2026/12/01/nationwide-ground-stop-was-caused-by-incompatible-routers-faa-contractor-says/"
+    }
+   ],
+   "check_run": "q206/askamerica/2026-12-03",
+   "test": "True if FAA or DOT records attribute last month's nationwide ground stop to a faulty router installation by a government contractor. False if official records give a different cause. Cannot be determined if no official account of the cause is published or the investigation has not reached a finding."
   },
   {
    "id": 28,
@@ -1360,10 +1375,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "No FAA or DOT record found speaks to whether the contractor had given the FAA its network logs. Searched: the FAA's ground stop Q&A and newsroom and AskAmerica's catalog; the DOT briefing room page did not load, and no hearing transcript was found.",
+   "evidence": [
+    {
+     "label": "FAA nationwide ground stop Q&A",
+     "url": "https://www.faa.gov/newsroom/nationwide-ground-stop-questions-and-answers"
+    }
+   ],
+   "check_run": "q206/askamerica/2026-12-03",
    "test": "True if a primary record shows the contractor had not given the FAA access to its network logs from the day of the ground stop as of Dec. 2. False if a primary record shows the FAA had the logs. Cannot be determined if no primary record speaks to log access."
   },
   {
