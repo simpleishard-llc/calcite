@@ -4757,10 +4757,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "AskAmerica's funding-gap data, drawn from the Congressional Research Service, show the government-wide lapse from Oct. 1 to Nov. 12, 2025, 43 days counted inclusively (CRS counts 42 full days), longer than any other full shutdown (34 days in 2018-19); the only longer lapse, 75 days in 2026, affected only Homeland Security.",
+   "evidence": [
+    {
+     "label": "fiscal.federal_funding_gaps (federal funding gaps by length, from CRS)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#federal_funding_gaps-table",
+     "askamerica": true,
+     "sql": "SELECT fiscal_year, gap_start_date, gap_end_date, full_days FROM fiscal.federal_funding_gaps ORDER BY full_days DESC FETCH FIRST 6 ROWS ONLY"
+    },
+    {
+     "label": "CRS report RS20348, federal funding gaps",
+     "url": "https://www.everycrsreport.com/reports/RS20348.html"
+    }
+   ],
+   "check_run": "q244/askamerica/2026-12-03",
    "test": "True if the record shows a 43-day shutdown that is the longest full government shutdown in U.S. history. False if the shutdown was shorter or a longer full shutdown occurred. Who caused it is not assessed."
   },
   {
