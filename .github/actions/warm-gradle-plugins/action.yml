@@ -16,9 +16,9 @@
 #
 name: 'Warm Gradle plugins'
 description: >
-  Resolves the buildSrc plugins, the wrapper distribution and the project compile/runtime classpaths with
-  retries, so that a short outage of Maven Central, the Gradle Plugin Portal or services.gradle.org does not
-  fail the build step that follows.
+  Resolves the buildSrc plugins, the wrapper distribution and the project compile/runtime classpaths, from
+  the restored cache alone when it holds them and otherwise over the network with retries, so that an outage
+  of a repository host does not fail the build step that follows.
 inputs:
   working-directory:
     description: 'Directory holding the gradlew wrapper'
@@ -27,8 +27,8 @@ inputs:
 runs:
   using: composite
   steps:
-  # A job whose key hits needs no download from Maven Central, the Plugin Portal or services.gradle.org, so
-  # an outage of those hosts that outlasts the retries below only affects runs that miss (#1350).
+  # The cache is shared across jobs and runs. A job that it covers needs nothing from Maven Central, the Plugin
+  # Portal, the other declared repositories or services.gradle.org (#1350).
   - name: 'Restore Gradle plugin and wrapper cache'
     id: plugin-cache
     uses: actions/cache/restore@v4
@@ -39,15 +39,18 @@ runs:
       key: gradle-plugins-${{ runner.os }}-${{ hashFiles('**/buildSrc/*.kts', '**/buildSrc/*.properties', '**/buildSrc/subprojects/*/*.kts', '**/gradle/wrapper/gradle-wrapper.properties') }}-${{ hashFiles('**/build.gradle.kts', 'gradle.properties', 'bom/build.gradle.kts') }}
       restore-keys: |
         gradle-plugins-${{ runner.os }}-${{ hashFiles('**/buildSrc/*.kts', '**/buildSrc/*.properties', '**/buildSrc/subprojects/*/*.kts', '**/gradle/wrapper/gradle-wrapper.properties') }}-
-  - name: 'Resolve buildSrc plugins (retry)'
+  - name: 'Resolve plugins and classpaths (offline, then online with retry)'
     shell: bash
     working-directory: ${{ inputs.working-directory }}
     run: |
-      # Gradle's own repository retry covers transient I/O errors, but a plugin lookup that gets a
-      # not-found answer from every repository fails at once (about 22 s) and is not retried (#1350).
-      # Run the resolution here, with a growing pause, and fail loudly only when every attempt failed.
-      # Each attempt is capped at 10 minutes: a runner that cannot reach the hosts keeps failing, so the
-      # step gives up in about 32 minutes and a job-level rerun lands on a different runner.
+      # The resolution covers the buildSrc plugins and every project's classpaths: a dependency lookup that
+      # gets a not-found answer from every repository fails at once and Gradle does not retry it (#1350, #1421).
+      # It runs offline first. When the restored cache holds everything, no repository host is contacted, so a
+      # slow or unreachable host cannot hold up the step. A cache miss fails the offline run within the time
+      # Gradle takes to configure, and the online attempts then download what is missing.
+      # Each run is capped at 10 minutes. Gradle's own repository retries (gradle.properties) can spend the whole
+      # cap on one unresponsive host without reporting an error, so online attempts log at info level and a
+      # failed attempt prints its last requests and errors.
       # macOS runners have no GNU timeout: use timeout, else gtimeout, else run each attempt uncapped.
       if command -v timeout >/dev/null 2>&1; then
         cap=(timeout 600)
@@ -57,17 +60,38 @@ runs:
         cap=()
       fi
       echo "Per-attempt cap: ${cap[*]:-none (no timeout or gtimeout on PATH)}"
-      # A dependency lookup that gets a not-found answer (for guava, checker-qual, iceberg-api, apiguardian)
-      # fails at once and Gradle does not retry it, so the classpaths are resolved here too (#1421).
-      # The resolution runs once per attempt: plugins first, then every project's classpaths.
+      resolve=(./gradlew --no-daemon --console=plain -Porg.gradle.java.installations.fromEnv=JAVA_HOME_25_X64
+        -I "${GITHUB_ACTION_PATH//\\//}/resolve-classpaths.init.gradle" help warmClasspaths)
+      log="${RUNNER_TEMP//\\//}/warm-gradle-plugins.log"
+      # Prints the failure Gradle reported, then the last network lines, which name the host and artifact.
+      report() {
+        awk '/What went wrong:/ { show = 1 } /^\* Try:/ { show = 0 } show' "$log"
+        echo "Last repository requests and errors:"
+        awk '/https?:\/\// || /[Tt]imed out/ || /Exception/' "$log" | tail -n 30
+      }
+      rc=0
+      "${cap[@]}" "${resolve[@]}" --offline > "$log" 2>&1 || rc=$?
+      if [ "$rc" -eq 0 ]; then
+        echo "Gradle plugins and classpaths resolved from the cache, without network access"
+        exit 0
+      fi
+      echo "The cache does not resolve everything (exit $rc); resolving online"
+      awk '/What went wrong:/ { show = 1 } /^\* Try:/ { show = 0 } show' "$log"
       attempts=3
       for attempt in $(seq 1 "$attempts"); do
-        if "${cap[@]}" ./gradlew --no-daemon --console=plain -Porg.gradle.java.installations.fromEnv=JAVA_HOME_25_X64 \
-             -I "${GITHUB_ACTION_PATH//\\//}/resolve-classpaths.init.gradle" help warmClasspaths; then
-          echo "Gradle plugins and classpaths resolved on attempt $attempt"
+        rc=0
+        "${cap[@]}" "${resolve[@]}" --info > "$log" 2>&1 || rc=$?
+        if [ "$rc" -eq 0 ]; then
+          echo "Gradle plugins and classpaths resolved online on attempt $attempt"
           exit 0
         fi
-        echo "::warning::Gradle plugin and classpath resolution failed on attempt $attempt of $attempts"
+        if [ "$rc" -eq 124 ]; then
+          reason="did not finish within the 10 minute cap"
+        else
+          reason="failed with exit $rc"
+        fi
+        echo "::warning::Gradle plugin and classpath resolution attempt $attempt of $attempts $reason"
+        report
         if [ "$attempt" -lt "$attempts" ]; then
           sleep $((attempt * 20))
         fi

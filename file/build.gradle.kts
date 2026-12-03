@@ -53,7 +53,7 @@ dependencies {
     implementation("org.apache.poi:poi:5.3.0")
     implementation("org.apache.poi:poi-ooxml:5.3.0")
     implementation("com.fasterxml.jackson.core:jackson-core:2.17.2")
-    implementation("com.fasterxml.jackson.core:jackson-databind:2.17")
+    implementation("com.fasterxml.jackson.core:jackson-databind")
 
     // Query-time embedding for SEMANTIC_SEARCH / EMBED: ONNX Runtime only. The tokenizer is
     // implemented in-tree (BertWordPieceTokenizer) rather than pulled from DJL, so this stays
