@@ -4606,10 +4606,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "The check read the Social Security Administration's history page, which says the 1983 Amendments (P.L. 98-21) made 'comprehensive changes in Social Security coverage, financing, and benefit structure,' later than 1971; the runner's own fetch of that page was refused. What remains open is whether 'comprehensively addressed' was meant more narrowly, such as a benefit expansion.",
+   "evidence": [
+    {
+     "label": "SSA legislative history, 1983 Amendments",
+     "url": "https://www.ssa.gov/history/1983amend.html"
+    }
+   ],
+   "check_run": "q242/askamerica/2026-12-03",
    "test": "True if the last comprehensive Social Security legislation was in 1971 under Nixon. False if a later comprehensive reform exists (for example the 1977 or 1983 amendments). Cannot be determined if 'comprehensively addressed' is loose."
   },
   {
@@ -4638,10 +4643,17 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "AskAmerica's SSA data give about $271 million a month per district for December 2023, and SSA's October 2026 snapshot, as read by the check but not directly by the runner, gives about $321 million; $280 million fits some year between them, and the speech names none.",
+   "evidence": [
+    {
+     "label": "fiscal.ssa_benefits_by_geography (Social Security beneficiaries and benefits, 2017-2023)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#ssa_benefits_by_geography-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", SUM(num_beneficiaries) AS n, SUM(total_benefits_usd) AS dollars, SUM(total_benefits_usd)/435 AS per_district FROM fiscal.ssa_benefits_by_geography WHERE program='OASDI' AND beneficiary_type='total' GROUP BY \"year\" ORDER BY \"year\""
+    }
+   ],
+   "check_run": "q242/askamerica/2026-12-03",
    "test": "True if SSA data show average monthly benefits per congressional district are about $280 million. False if the average differs materially."
   },
   {
@@ -4670,10 +4682,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "SSA's October 2026 snapshot reports 71.76 million Social Security beneficiaries, and AskAmerica's SSA data show 66.26 million in December 2023. Beneficiaries live in every congressional district.",
+   "evidence": [
+    {
+     "label": "fiscal.ssa_benefits_by_geography (Social Security beneficiaries and benefits, 2017-2023)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#ssa_benefits_by_geography-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", SUM(num_beneficiaries) AS n, SUM(total_benefits_usd) AS dollars, SUM(total_benefits_usd)/435 AS per_district FROM fiscal.ssa_benefits_by_geography WHERE program='OASDI' AND beneficiary_type='total' GROUP BY \"year\" ORDER BY \"year\""
+    },
+    {
+     "label": "SSA monthly statistical snapshot",
+     "url": "https://www.ssa.gov/policy/docs/quickfacts/stat_snapshot/"
+    }
+   ],
+   "check_run": "q242/askamerica/2026-12-03",
    "test": "True if SSA data show over 70 million people receive Social Security benefits. False if the count is materially lower."
   },
   {
@@ -5599,10 +5622,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "SSA publishes no count of beneficiaries whose benefits fall below the poverty line. Its tables give averages, such as an average retired-worker benefit of about $2,092 a month against a 2026 poverty threshold for an older single person of about $1,287 a month, not a count below that level.",
+   "evidence": [
+    {
+     "label": "SSA Annual Statistical Supplement 2025, Table 5.A",
+     "url": "https://www.ssa.gov/policy/docs/statcomps/supplement/2025/5a.html"
+    },
+    {
+     "label": "SSA Fast Facts and Figures 2026",
+     "url": "https://www.ssa.gov/policy/docs/chartbooks/fast_facts/2026/fast_facts26.html"
+    }
+   ],
+   "check_run": "q242/askamerica/2026-12-03",
    "test": "True if SSA data show more than 5 million beneficiaries receive benefits below the poverty level. False if the count is materially lower."
   },
   {
@@ -5631,10 +5663,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The 2026 Trustees Report, also in AskAmerica's data, projects the retirement (OASI) fund running out in 2032, when income would pay 78 percent of scheduled benefits, a 22 percent cut; the combined retirement and disability fund runs out in 2034 with an 83 percent payable share, a 17 percent cut. The statement does not say which fund.",
+   "evidence": [
+    {
+     "label": "econ.social_security_trustees_projections (2026 Trustees Report depletion years and payable shares)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#social_security_trustees_projections-table",
+     "askamerica": true,
+     "sql": "SELECT report_year, fund, depletion_year, payable_benefits_pct_at_depletion FROM econ.social_security_trustees_projections WHERE report_year = 2026 ORDER BY fund"
+    },
+    {
+     "label": "2026 Trustees Report highlights",
+     "url": "https://www.ssa.gov/oact/tr/2026/II_A_highlights.html"
+    }
+   ],
+   "check_run": "q243/askamerica/2026-12-03",
    "test": "True if the Social Security Trustees project an across-the-board benefit cut of about 22 percent when the trust fund is depleted. False if the projection differs materially."
   },
   {
@@ -5663,10 +5706,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Social Security payroll tax applies to wages up to the taxable maximum ($184,500 in 2026), so a billionaire with wages pays some tax, while income from capital gains, dividends or business profits is not taxed for Social Security. How many billionaires have no covered wages is not published.",
+   "evidence": [
+    {
+     "label": "SSA contribution and benefit base",
+     "url": "https://www.ssa.gov/oact/cola/cbb.html"
+    }
+   ],
+   "check_run": "q243/askamerica/2026-12-03",
    "test": "True if billionaires pay no Social Security payroll tax. False if they pay tax on wages up to the taxable maximum. Cannot be determined if it turns on reading 'pay nothing' as proportional to income."
   },
   {
@@ -5674,12 +5722,12 @@
    "speaker": "John Larson",
    "office": "U.S. Representative",
    "party": "D",
-   "context": "In a House floor speech on Dec. 2 on Social Security, Larson described the program's administrative costs and payment record.",
+   "context": "In a House floor speech on Dec. 2 on Social Security, Larson described the program's payment record.",
    "topic": "Social Security",
    "broad_topic": "Congress and Government Spending",
    "speaker_state": "CT",
    "about_states": [],
-   "quote": "The government's most effective program has never missed a payment, and operates administratively at under 2 percent",
+   "quote": "The government's most effective program has never missed a payment",
    "reported_by": {
     "outlet": "Congressional Record",
     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-02/html/CREC-2026-12-02-pt1-PgH6515-5.htm"
@@ -5695,11 +5743,48 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
+   "result": "unsupported",
+   "finding": "No primary source on Social Security's payment history was read. Searched: the 2026 Trustees Report highlights, SSA Fast Facts and AskAmerica's catalog; SSA fact sheets returned errors.",
    "evidence": [],
-   "check_run": null,
-   "test": "True if SSA has never missed a payment and administrative costs are under 2 percent of outlays. False if a payment was missed or costs exceed 2 percent."
+   "check_run": "q243/askamerica/2026-12-03",
+   "test": "True if SSA records show Social Security has never missed a scheduled benefit payment. False if a record shows a missed payment. Cannot be determined if no record of the payment history is found."
+  },
+  {
+   "id": 160,
+   "speaker": "John Larson",
+   "office": "U.S. Representative",
+   "party": "D",
+   "context": "In a House floor speech on Dec. 2 on Social Security, Larson described the program's administrative costs.",
+   "topic": "Social Security",
+   "broad_topic": "Congress and Government Spending",
+   "speaker_state": "CT",
+   "about_states": [],
+   "quote": "operates administratively at under 2 percent",
+   "reported_by": {
+    "outlet": "Congressional Record",
+    "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-02/html/CREC-2026-12-02-pt1-PgH6515-5.htm"
+   },
+   "source": {
+    "status": "verbatim",
+    "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-02/html/CREC-2026-12-02-pt1-PgH6515-5.htm",
+    "note": ""
+   },
+   "kind": "factual",
+   "premise": null,
+   "counter_statements": [],
+   "counter_documents": [],
+   "self_contradictions": [],
+   "also_said": [],
+   "result": "supported",
+   "finding": "The 2026 Trustees Report shows administrative expenses of $7 billion out of $1,609 billion in total Social Security cost in 2025, about 0.4 percent.",
+   "evidence": [
+    {
+     "label": "2026 Trustees Report highlights",
+     "url": "https://www.ssa.gov/oact/tr/2026/II_A_highlights.html"
+    }
+   ],
+   "check_run": "q243/askamerica/2026-12-03",
+   "test": "True if SSA or Trustees data show Social Security's administrative costs are under 2 percent of total cost. False if they exceed 2 percent."
   },
   {
    "id": 145,
@@ -5727,10 +5812,10 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
+   "result": "unsettled",
+   "finding": "'Only benefit' is not a defined measure. SSA figures, seen only in a search summary and citing 2015 data, show 37 percent of men and 42 percent of women 65 and older get at least half their income from Social Security and 12 to 15 percent get 90 percent or more; these cover older beneficiaries, not the whole nation.",
    "evidence": [],
-   "check_run": null,
+   "check_run": "q243/askamerica/2026-12-03",
    "test": "True if data show about 40 percent of beneficiaries or Americans rely on Social Security as their only benefit or income. False if the share is materially different. Cannot be determined if 'only benefit' is not a defined measure."
   },
   {
