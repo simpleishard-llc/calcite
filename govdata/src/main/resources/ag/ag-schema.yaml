@@ -303,8 +303,8 @@ dimension_values:
   # state_alpha=US, state_fips_code=99). QuickStats answers HTTP 400 for every other
   # (agg_level, state) pairing with US or NATIONAL (NATIONAL x a real state, STATE/COUNTY x US),
   # which the table's skipOn:[400] already treats as an empty cell, so the cross product needs
-  # no pairing rule. NATIONAL FIELD CROPS is about 10,000 rows per year, far under the
-  # 50,000-row cap.
+  # no pairing rule. NATIONAL FIELD CROPS plus VEGETABLES is under 30,000 rows even in a
+  # census year, below the 50,000-row cap.
   nass_crop_agg_levels: &nass_crop_agg_levels
     type: list
     values: ["COUNTY", "STATE", "NATIONAL"]
@@ -326,8 +326,10 @@ partitionedTables:
   # ---------------------------------------------------------------------------
   # NASS_CROP_PRODUCTION — annual crop statistics by county/state (NASS QuickStats)
   # ---------------------------------------------------------------------------
-  # sector=CROPS + group=FIELD CROPS keeps census-year county chunks < 50k rows
-  # (verified: worst case census-year TX county FIELD CROPS = 25,154). Tall: one
+  # sector=CROPS + groups FIELD CROPS and VEGETABLES (potatoes are in VEGETABLES) keeps
+  # census-year county chunks < 50k rows (get_counts, 2026-12-03: worst case seen TX county
+  # 2007 = 44,505; NATIONAL 2022 = 28,556). Quick Stats ORs a repeated parameter, so both groups ride in the url, where
+  # a key can repeat; the parameters map cannot hold group_desc twice. Tall: one
   # row per commodity x data-item x geography x year (PRODUCTION, AREA HARVESTED,
   # AREA PLANTED, YIELD all present as distinct statisticcat_desc rows).
   - name: nass_crop_production
@@ -346,7 +348,9 @@ partitionedTables:
       checkedAt: "2026-12-02T22:26:24Z"
     partitions: *nass_partitions
     comment: >
-      USDA NASS QuickStats field-crop statistics — production, area planted, area
+      USDA NASS QuickStats field-crop and vegetable statistics (group_desc 'FIELD CROPS'
+      or 'VEGETABLES'; potatoes, sweet potatoes, onions, tomatoes and sweet corn are
+      VEGETABLES) — production, area planted, area
       harvested, yield, condition, and progress — by county, state, and nation
       (agg_level_desc COUNTY, STATE, NATIONAL; NATIONAL rows carry state_alpha 'US' and
       state_fips_code '99', with a null county_fips). NASS publishes its own national
@@ -366,7 +370,8 @@ partitionedTables:
       counties NASS suppresses from individual disclosure); filter to a single
       agg_level_desc before aggregating, since summing across levels multiplies the total.
       PRODUCTION additionally carries a parallel unit_desc='$' series (crop value)
-      alongside the physical unit_desc='BU' series for the same key; filter unit_desc to
+      alongside the physical series (unit_desc 'BU', 'CWT' for potatoes, 'TONS', etc.) for
+      the same key; filter unit_desc to
       one before summing — combining agg_level_desc and unit_desc unfiltered inflates a
       national PRODUCTION total roughly 5x. domain_desc/domaincat_desc and class_desc are
       further crosstab dimensions, not row-count noise — 'TOTAL'/'ALL CLASSES' is the
@@ -398,13 +403,12 @@ partitionedTables:
 
     source:
       type: http
-      url: "https://quickstats.nass.usda.gov/api/api_GET/"
+      url: "https://quickstats.nass.usda.gov/api/api_GET/?group_desc=FIELD%20CROPS&group_desc=VEGETABLES"
       method: GET
       parameters:
         key: "${AGR_NASS_API_KEY}"
         format: "JSON"
         sector_desc: "CROPS"
-        group_desc: "FIELD CROPS"
         agg_level_desc: "{agg_level_desc}"
         state_alpha: "{state_alpha}"
         year: "{effective_year}"
@@ -437,8 +441,8 @@ partitionedTables:
         # MA, ME among others; not a fixed list, varies by year. skipOn:[400] is the same idiom
         # already used for edu NAEP non-assessment years and census not-yet-published editions.
         # The "exceeds limit=50000" real error NassQuickStatsTransformer guards against is not
-        # at risk here — county-grain FIELD CROPS is verified bounded (worst case: census-year
-        # TX county = 25,154 rows, see comment above).
+        # at risk here — county-grain FIELD CROPS + VEGETABLES is bounded (worst case seen:
+        # TX county 2007 = 44,505 rows, see comment above).
         skipOn: [400]
       rawCache:
         enabled: true
@@ -496,7 +500,8 @@ partitionedTables:
       checkedAt: "2026-12-02T22:26:27Z"
     partitions: *nass_partitions
     comment: >
-      Latest in-season USDA NASS estimate of annual field-crop area planted, area harvested,
+      Latest in-season USDA NASS estimate of annual field-crop and vegetable (group_desc
+      'FIELD CROPS' or 'VEGETABLES', including potatoes) area planted, area harvested,
       production and yield for the CURRENT crop year, by state and nation (agg_level_desc
       STATE or NATIONAL; NATIONAL rows carry state_alpha 'US'). Fills the gap in
       nass_crop_production, which holds a crop year only once NASS publishes its January
@@ -531,13 +536,12 @@ partitionedTables:
 
     source:
       type: http
-      url: "https://quickstats.nass.usda.gov/api/api_GET/"
+      url: "https://quickstats.nass.usda.gov/api/api_GET/?group_desc=FIELD%20CROPS&group_desc=VEGETABLES"
       method: GET
       parameters:
         key: "${AGR_NASS_API_KEY}"
         format: "JSON"
         sector_desc: "CROPS"
-        group_desc: "FIELD CROPS"
         freq_desc: "ANNUAL"
         agg_level_desc: "{agg_level_desc}"
         state_alpha: "{state_alpha}"

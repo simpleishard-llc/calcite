@@ -37,9 +37,8 @@ FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
     FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_crop_production', allow_moved_paths := true))
     WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
 INSERT INTO dq_results
--- sector_desc/group_desc are excluded: this table is intentionally scoped to NASS's Crop
--- Production report (CROPS/FIELD CROPS only, e.g. corn/soybeans/wheat/cotton) — constant
--- across every year in production, not an ingestion gap. source_desc is NOT excluded here:
+-- sector_desc is excluded: the table is scoped to NASS sector CROPS, constant by design.
+-- group_desc (FIELD CROPS, VEGETABLES) is covered by T9. source_desc is NOT excluded here:
 -- it is genuinely single-valued only within a narrow DQ sample window that happens to land
 -- on a non-Census-of-Agriculture year; production holds both SURVEY and CENSUS values.
 SELECT 'ag', 'nass_crop_production', 'T5_all_same_value',
@@ -64,6 +63,36 @@ INSERT INTO dq_results
 SELECT 'ag', 'nass_crop_production', 'T7_no_forecast_vintages',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows with reference_period_desc LIKE ''YEAR - % FORECAST'''
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_crop_production', allow_moved_paths := true) WHERE reference_period_desc LIKE 'YEAR - % FORECAST');
+
+-- T8: potatoes sit in NASS group_desc VEGETABLES, requested alongside FIELD CROPS. Every year held
+-- carries Idaho's state potato area planted, area harvested, yield and production.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_crop_production', 'T8_idaho_potatoes_every_year',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Years lacking one of the four Idaho potato state measures'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_crop_production', allow_moved_paths := true)
+  GROUP BY year
+  HAVING COUNT(DISTINCT CASE WHEN commodity_desc = 'POTATOES' AND agg_level_desc = 'STATE' AND state_alpha = 'ID'
+      AND statisticcat_desc IN ('AREA PLANTED', 'AREA HARVESTED', 'YIELD', 'PRODUCTION')
+    THEN statisticcat_desc END) < 4));
+
+-- T9: both requested groups land in every year (the repeated group_desc parameter is ORed).
+INSERT INTO dq_results
+SELECT 'ag', 'nass_crop_production', 'T9_both_groups_every_year',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Years lacking FIELD CROPS or VEGETABLES rows'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_crop_production', allow_moved_paths := true)
+  GROUP BY year
+  HAVING COUNT(DISTINCT CASE WHEN group_desc IN ('FIELD CROPS', 'VEGETABLES') THEN group_desc END) < 2));
+
+INSERT INTO dq_results
+SELECT 'ag', 'nass_crop_production', 'T10_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate natural-key groups'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_crop_production', allow_moved_paths := true)
+  GROUP BY year, source_desc, agg_level_desc, state_fips_code, county_code, asd_code, short_desc,
+           domain_desc, domaincat_desc, reference_period_desc, freq_desc, week_ending
+  HAVING COUNT(*) > 1));
 
 -- ------------------------------------------------------------
 -- TABLE: nass_crop_progress (partition cols: type, year; PK id col: short_desc)
@@ -137,8 +166,9 @@ FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
   FROM (SELECT column_name, null_percentage
     FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_crop_estimates_current', allow_moved_paths := true))
     WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year', 'asd_code', 'asd_desc', 'county_ansi', 'county_code', 'county_fips', 'county_name', 'cv_pct', 'value_flag')));
--- sector_desc/group_desc/source_desc/freq_desc/reference_period_desc are constant by design: the
--- request is scoped to CROPS / FIELD CROPS / ANNUAL and only the latest ('YEAR') vintage lands.
+-- sector_desc/source_desc/freq_desc/reference_period_desc are constant by design: the request is
+-- scoped to CROPS / ANNUAL and only the latest ('YEAR') vintage lands. group_desc can be constant
+-- (FIELD CROPS) until the year's first vegetable estimate.
 -- year is a single value (the current crop year) by design. County columns (asd_*, county_*) are
 -- null by design (STATE/NATIONAL only); domain_desc/domaincat_desc are TOTAL/NOT SPECIFIED for the
 -- annual series requested; value_flag/cv_pct are null for the in-season estimates.
@@ -180,6 +210,15 @@ SELECT 'ag', 'nass_crop_estimates_current', 'T9_current_year_corn_planted',
   'Rows with commodity_desc=CORN, statisticcat_desc=AREA PLANTED, agg_level_desc=NATIONAL'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_crop_estimates_current', allow_moved_paths := true)
   WHERE commodity_desc = 'CORN' AND statisticcat_desc = 'AREA PLANTED' AND agg_level_desc = 'NATIONAL');
+
+-- T10: in-season potato estimates. 'warn', not 'fail': NASS publishes no potato estimate for a crop
+-- year until mid-year.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_crop_estimates_current', 'T10_current_year_idaho_potatoes',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'warn' END, n, 1,
+  'Rows with commodity_desc=POTATOES, statisticcat_desc=PRODUCTION, state_alpha=ID'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_crop_estimates_current', allow_moved_paths := true)
+  WHERE commodity_desc = 'POTATOES' AND statisticcat_desc = 'PRODUCTION' AND state_alpha = 'ID');
 
 -- ------------------------------------------------------------
 -- TABLE: nass_livestock_inventory (partition cols: type, year; PK id col: short_desc)
