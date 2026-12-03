@@ -673,10 +673,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "AskAmerica's price data show Nvidia fell about 42% from Oct. 15 to Nov. 20, 2026 (from $217.23 to $125.53) and SPY about 10.7%, then Nvidia rose 31.5% on Nov. 23, the day Huang was reinstated. Whether the reinstatement stopped the decline is not shown: PBS reports the stock was down more than 9% since Nov. 23 as of Dec. 2, and 'collapse' is loose.",
+   "evidence": [
+    {
+     "label": "sec.stock_prices (NVDA and SPY daily closes, Oct. 15 to Nov. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/sec/#stock_prices-table",
+     "askamerica": true,
+     "sql": "SELECT \"date\", close, volume FROM sec.stock_prices WHERE ticker IN ('NVDA','NVDA.US') AND \"date\" >= '2026-10-15' ORDER BY \"date\";\nSELECT \"date\", close FROM sec.stock_prices WHERE ticker IN ('SPY','SPY.US') AND \"date\" >= '2026-10-15' ORDER BY \"date\""
+    },
+    {
+     "label": "PBS NewsHour/AP, Huang Senate hearing",
+     "url": "https://www.pbs.org/newshour/politics/watch-live-nvidias-jensen-huang-expected-to-testify-in-senate-hearing-after-alleged-spy-affair"
+    }
+   ],
+   "check_run": "q202/askamerica/2026-12-03",
    "test": "True if market records show a broad or Nvidia-specific market collapse was under way and halted after Trump's intervention in Huang's reinstatement. False if records show no market collapse was in progress, for instance only ordinary price moves. Cannot be determined if market data do not speak to what would have happened; 'collapse' is loose."
   },
   {
