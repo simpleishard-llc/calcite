@@ -50,6 +50,30 @@ class ReadStallTest {
     assertTrue(m.contains("Cause: "), m);
   }
 
+  @Test void aDataServerSocketTimeoutIsNotReportedAsAnObjectStoreStall() {
+    SQLException e = new SQLException("An I/O error occurred while sending to the backend.",
+        "08006", new SocketTimeoutException("Read timed out"));
+    String m = McpServer.compactErrorMessage(e, 210_000);
+    assertTrue(m.startsWith("THE DATA SERVER DID NOT REPLY IN TIME"), m);
+    assertTrue(m.contains("Time spent on this call: 210s"), m);
+    assertFalse(m.contains("OBJECT STORE"), m);
+  }
+
+  @Test void aDataServerTimeoutNamesTheDescribeTableStep() {
+    Exception e = new ReadStall.StepFailure("describe_table step 'columns'", 31_000,
+        new SQLException("An I/O error occurred while sending to the backend.", "08006",
+            new SocketTimeoutException("Read timed out")));
+    String m = McpServer.compactErrorMessage(e);
+    assertTrue(m.startsWith("THE DATA SERVER DID NOT REPLY IN TIME"), m);
+    assertTrue(m.contains("Stalled step: describe_table step 'columns'"), m);
+  }
+
+  @Test void aCancelledStatementSaysItHitTheTimeBound() {
+    String m = McpServer.compactErrorMessage(
+        new SQLException("ERROR: canceling statement due to user request", "57014"), 181_000);
+    assertTrue(m.startsWith("The query was cancelled at its time bound after 181s"), m);
+  }
+
   @Test void describeTableStepIsNamed() {
     Exception e = new ReadStall.StepFailure("describe_table step 'columns'", 31_000,
         new SQLException(DUCKDB_TIMEOUT));
