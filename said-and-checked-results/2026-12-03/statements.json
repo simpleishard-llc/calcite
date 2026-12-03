@@ -2161,10 +2161,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "In AskAmerica's FBI homicide data, handguns account for 6,460 of 12,135 firearm homicide victims in 2024 (about 53%, and 91% of those with a named firearm type), far ahead of rifles (416); FBI Table 8 shows 6,368 of 10,258 in 2019. Suicides, over half of gun deaths, are not broken out by firearm type, and no official source separates semiautomatic handguns.",
+   "evidence": [
+    {
+     "label": "crime.cde_shr (FBI Supplementary Homicide Report, firearm homicides by weapon, 2024)",
+     "url": "https://askamerica.ai/catalog/schemas/crime/#cde_shr-table",
+     "askamerica": true,
+     "sql": "SELECT section, category, label, SUM(\"count\") AS n FROM crime.cde_shr WHERE \"year\"=2024 AND (section ILIKE '%weapon%' OR category ILIKE '%weapon%' OR category ILIKE '%firearm%') GROUP BY section, category, label ORDER BY n DESC FETCH FIRST 30 ROWS ONLY"
+    },
+    {
+     "label": "FBI expanded homicide data, Table 8, 2015-2019",
+     "url": "https://ucr.fbi.gov/crime-in-the-u.s/2019/crime-in-the-u.s.-2019/tables/expanded-homicide-data-table-8.xls"
+    }
+   ],
+   "check_run": "q213/askamerica/2026-12-03",
    "test": "True if official data show handguns, most of which are semiautomatic, account for most U.S. gun deaths (or gun homicides where the type is known). False if official data show another firearm type accounts for most gun deaths. Cannot be determined if data do not break out semiautomatic handguns; the record of firearm type is incomplete."
   },
   {
