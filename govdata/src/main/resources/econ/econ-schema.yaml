@@ -13095,8 +13095,12 @@ partitionedTables:
       type: http
       url: "https://www.dol.gov/sites/dolgov/files/WB/NDCP2022.xlsx"
       method: GET
+      # dol.gov answers 403 to unrecognised agent strings (measured 3 Dec 2026, including the
+      # loader's default). The header names the client that really makes the request, the Java
+      # runtime, which it accepts. It must be set: the freshness probe otherwise sends a browser
+      # string.
       headers:
-        User-Agent: "Apache-Calcite-GovData/1.0"
+        User-Agent: "Java/${java.version}"
       response:
         format: json  # ignored: ChildcarePricesProvider downloads and parses the workbook itself
       rawCache:
