@@ -80,7 +80,10 @@ class SecAbsentOutputsTest {
     metadata.setHint("form", "DEF 14A");
     metadata.setHint("filingDate", "2024-03-07");
     metadata.setHint("accession", ACC);
-    out.addAll(converter.convert(source.getAbsolutePath(), target.getAbsolutePath(), metadata));
+    // The converter reads storage paths, which separate with '/' on every platform.
+    out.addAll(
+        converter.convert(source.getAbsolutePath().replace(File.separatorChar, '/'),
+            target.getAbsolutePath(), metadata));
     return converter;
   }
 
