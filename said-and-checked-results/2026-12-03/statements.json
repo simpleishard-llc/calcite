@@ -4083,10 +4083,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The bill (H.R. 4382) prices coins at face value plus a surcharge plus design and issuing costs and requires no net cost to the government, and the House's estimate table in the Record, carrying CBO's figures, shows it reducing direct spending, with $22 million in collections over 2027-2036. 'Significant profit' has no defined threshold.",
+   "evidence": [
+    {
+     "label": "Congressional Record H6495 (bill text and estimate table)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-02/html/CREC-2026-12-02-pt1-PgH6495.htm"
+    }
+   ],
+   "check_run": "q234/askamerica/2026-12-03",
    "test": "True if the coin bill's text and CBO score show surcharges and pricing cover all costs and the bill has no net cost to taxpayers. False if CBO scores a net cost. Cannot be determined if 'significant profit' is loose."
   },
   {
@@ -4115,10 +4120,17 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "AskAmerica's bill records show 313 active cosponsors of H.R. 4382, 161 listed as Republicans and 152 as Democrats; one of the Republican-labeled cosponsors, Kevin Kiley, is listed as an independent in the members table.",
+   "evidence": [
+    {
+     "label": "law.bill_cosponsors (H.R. 4382 active cosponsors by party)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
+     "askamerica": true,
+     "sql": "SELECT m.party_name, count(*) n FROM law.bill_cosponsors c LEFT JOIN officials.members m ON m.bioguide_id=c.bioguide_id AND m.congress=119 WHERE c.congress=119 AND c.bill_type='hr' AND c.bill_number=4382 AND c.withdrawn_date IS NULL GROUP BY m.party_name;\nSELECT c.full_name, c.sponsorship_date, m.party_name FROM law.bill_cosponsors c LEFT JOIN officials.members m ON m.bioguide_id=c.bioguide_id AND m.congress=119 WHERE c.congress=119 AND c.bill_type='hr' AND c.bill_number=4382 AND c.withdrawn_date IS NULL AND (m.party_name NOT IN ('Democratic','Republican') OR m.party_name IS NULL);\nSELECT substr(full_name, instr(full_name,'[')+1, 1) AS p, count(*) n FROM law.bill_cosponsors WHERE congress=119 AND bill_type='hr' AND bill_number=4382 AND withdrawn_date IS NULL GROUP BY substr(full_name, instr(full_name,'[')+1, 1)"
+    }
+   ],
+   "check_run": "q234/askamerica/2026-12-03",
    "test": "True if the bill's record shows 161 Republican and 152 Democratic cosponsors. False if counts differ materially. Cannot be determined if no data source for the figure is found."
   },
   {
@@ -4213,10 +4225,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Army General Orders No. 5 of April 10, 1978 confirms the Presidential Unit Citation for the 761st Tank Battalion, signed by President Carter on Jan. 24, 1978; 'Black Panthers' is the battalion's nickname.",
+   "evidence": [
+    {
+     "label": "Wikisource, General Orders No. 5 (761st Presidential Unit Citation)",
+     "url": "https://en.wikisource.org/wiki/761st_PUC"
+    }
+   ],
+   "check_run": "q234/askamerica/2026-12-03",
    "test": "True if records show the 761st Tank Battalion (the Black Panthers) received the Presidential Unit Citation from President Carter in 1978. False if records show a different year or president."
   },
   {
