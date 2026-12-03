@@ -48,7 +48,8 @@ import java.util.NoSuchElementException;
  *
  * <p>The threads are the stations whose ids carry network type 9 (for example {@code "PHLthr 9"});
  * their ids are listed first, because asking ACIS for periods of record across every station of
- * every state takes minutes.
+ * every state takes minutes. Listing the ids alone still takes over a minute and a half, so the
+ * list is fetched once a day per JVM and shared by every batch.
  *
  * <p>Daily data takes two requests per year: {@code StnMeta} for the list of threaded station
  * ids, then one {@code MultiStnData} POST for all of them. {@code MultiStnData} returns each
@@ -81,6 +82,11 @@ public class ThreadExProvider implements CachingDataProvider {
   private static final String[] COLUMN_PREFIXES = {
       "tmax", "tmin", "tavg", "pcpn", "snow", "snwd"};
 
+  /** Thread ids and the day they were listed; guarded by {@link #IDS_LOCK}. */
+  private static String listedIds;
+  private static LocalDate listedOn;
+  private static final Object IDS_LOCK = new Object();
+
   /** Postal code to state FIPS for every state and territory that has a ThreadEx station. */
   static final Map<String, String> STATE_FIPS = buildStateFips();
 
@@ -100,7 +106,7 @@ public class ThreadExProvider implements CachingDataProvider {
     LocalDate end = year == today.getYear() ? today : LocalDate.of(year, 12, 31);
     String stamp = cacheStamp(year, today);
 
-    String ids = stationIds(rawCache, stamp, rateLimit);
+    String ids = stationIds(rawCache, today, rateLimit);
 
     ObjectNode request = MAPPER.createObjectNode();
     request.put("sids", ids);
@@ -112,8 +118,10 @@ public class ThreadExProvider implements CachingDataProvider {
     }
     request.putArray("meta").add("name").add("state").add("sids");
 
-    JsonNode response = readJson(rawCache, MULTI_STN_URL + "?year=" + year + stamp,
-        MULTI_STN_URL, MAPPER.writeValueAsString(request), rateLimit);
+    // The station set is part of the key: a response cached for a smaller set is a different one.
+    JsonNode response = readJson(rawCache,
+        MULTI_STN_URL + "?year=" + year + "&stations=" + ids.hashCode() + stamp, MULTI_STN_URL,
+        MAPPER.writeValueAsString(request), rateLimit);
     JsonNode stations = response.get("data");
     if (stations == null || !stations.isArray()) {
       throw new IOException("ThreadEx: MultiStnData for " + year + " has no 'data' array: "
@@ -127,11 +135,13 @@ public class ThreadExProvider implements CachingDataProvider {
       HttpSourceConfig.RateLimitConfig rateLimit) throws IOException {
     String stamp = "&asof=" + today;
     ObjectNode request = MAPPER.createObjectNode();
-    request.put("sids", stationIds(rawCache, stamp, rateLimit));
+    String ids = stationIds(rawCache, today, rateLimit);
+    request.put("sids", ids);
     request.putArray("meta").add("name").add("state").add("sids").add("valid_daterange");
     request.put("elems", String.join(",", ELEMENTS));
     return stationRows(
-        metaArray(rawCache, STN_META_URL + "?periods" + stamp, request, rateLimit));
+        metaArray(rawCache, STN_META_URL + "?periods&stations=" + ids.hashCode() + stamp, request,
+            rateLimit));
   }
 
   private static JsonNode metaArray(RawCache rawCache, String cacheKey, ObjectNode request,
@@ -155,23 +165,33 @@ public class ThreadExProvider implements CachingDataProvider {
     return year < today.getYear() - 1 ? "" : "&asof=" + today;
   }
 
-  private static String stationIds(RawCache rawCache, String stamp,
+  private static String stationIds(RawCache rawCache, LocalDate today,
       HttpSourceConfig.RateLimitConfig rateLimit) throws IOException {
-    ObjectNode request = MAPPER.createObjectNode();
-    request.put("state", String.join(",", STATE_FIPS.keySet()));
-    request.putArray("meta").add("sids");
-    JsonNode meta = metaArray(rawCache, STN_META_URL + "?threads" + stamp, request, rateLimit);
-    StringBuilder ids = new StringBuilder();
-    for (JsonNode station : meta) {
-      String id = threadedId(station);
-      if (id != null) {
-        ids.append(ids.length() == 0 ? "" : ",").append(id);
+    synchronized (IDS_LOCK) {
+      if (today.equals(listedOn)) {
+        return listedIds;
       }
+      ObjectNode request = MAPPER.createObjectNode();
+      String states = String.join(",", STATE_FIPS.keySet());
+      request.put("state", states);
+      request.putArray("meta").add("sids");
+      JsonNode meta = metaArray(rawCache,
+          STN_META_URL + "?threads&states=" + states.hashCode() + "&asof=" + today, request,
+          rateLimit);
+      StringBuilder ids = new StringBuilder();
+      for (JsonNode station : meta) {
+        String id = threadedId(station);
+        if (id != null) {
+          ids.append(ids.length() == 0 ? "" : ",").append(id);
+        }
+      }
+      if (ids.length() == 0) {
+        throw new IOException("ThreadEx: StnMeta lists no threaded station");
+      }
+      listedIds = ids.toString();
+      listedOn = today;
+      return listedIds;
     }
-    if (ids.length() == 0) {
-      throw new IOException("ThreadEx: StnMeta lists no threaded station");
-    }
-    return ids.toString();
   }
 
   /** One {@code threadex_stations} row per threaded entry of a {@code StnMeta} 'meta' array. */
@@ -236,7 +256,7 @@ public class ThreadExProvider implements CachingDataProvider {
     String pairs = "AL01 AK02 AZ04 AR05 CA06 CO08 CT09 DE10 DC11 FL12 GA13 HI15 ID16 IL17 IN18 "
         + "IA19 KS20 KY21 LA22 ME23 MD24 MA25 MI26 MN27 MS28 MO29 MT30 NE31 NV32 NH33 NJ34 "
         + "NM35 NY36 NC37 ND38 OH39 OK40 OR41 PA42 RI44 SC45 SD46 TN47 TX48 UT49 VT50 VA51 "
-        + "WA53 WV54 WI55 WY56 AS60 GU66 MP69 PR72 VI78";
+        + "WA53 WV54 WI55 WY56 AS60 FM64 GU66 MH68 MP69 PW70 PR72 UM74 VI78";
     Map<String, String> map = new LinkedHashMap<String, String>();
     for (String pair : pairs.split(" ")) {
       map.put(pair.substring(0, 2), pair.substring(2));
