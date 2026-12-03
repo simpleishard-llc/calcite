@@ -970,8 +970,13 @@ partitionedTables:
       Natural-hazard exposure of National Highway System bridges (BTS/USDOT NTAD, BETA
       layer, ~147.6k bridges, one row per bridge keyed by FHWA state FIPS + NBI structure
       number; joins bridges.state_code/structure_number). Carries NOAA SLOSH hurricane
-      storm-surge inundation flags for Category 1-5 (Yes/No/No Data; SLOSH evaluates only
-      coastal bridges, ~19%, the rest are No Data), plus county-level FEMA National Risk
+      storm-surge inundation flags for Category 1-5 (Yes/No/No Data). No Data means the
+      category has no SLOSH result at that location, not No and not necessarily inland:
+      about 19% of bridges have a result for some category, only about 8% for Category 5,
+      and none in Alaska, Washington or Oregon. Because coverage differs by category and
+      area, per-category Yes counts are not comparable (fewer Yes at Category 5 than at
+      Category 3 reflects coverage); measure surge exposure at any category as Yes in any
+      of the five surge_catN_inundated columns. Also carries county-level FEMA National Risk
       Index annualized event frequencies (riverine and coastal flooding, hurricane, wind,
       tornado, hail, lightning, ice storm, winter weather, cold/heat wave, drought),
       USDA wildfire burn probability and USGS sinkhole/landslide indices. The riverine
@@ -1013,23 +1018,23 @@ partitionedTables:
       - name: surge_cat1_inundated
         type: string
         nullable: true
-        comment: NOAA SLOSH Category 1 hurricane storm-surge inundation at the bridge — Yes / No / No Data (No Data = SLOSH did not evaluate the bridge, i.e. not a coastal bridge; only ~19% are evaluated)
+        comment: NOAA SLOSH Category 1 hurricane storm-surge inundation at the bridge — Yes (inundation present) / No (no inundation present) / No Data (no SLOSH result for Category 1 at this location). Coverage differs by category and area, so a bridge can be Yes at a lower category and No Data here, and Yes counts are not comparable across categories; for exposure at any category count bridges with Yes in any of surge_cat1_inundated..surge_cat5_inundated
       - name: surge_cat2_inundated
         type: string
         nullable: true
-        comment: NOAA SLOSH Category 2 hurricane storm-surge inundation at the bridge — Yes / No / No Data (No Data = SLOSH did not evaluate the bridge, i.e. not a coastal bridge; only ~19% are evaluated)
+        comment: NOAA SLOSH Category 2 hurricane storm-surge inundation at the bridge — Yes (inundation present) / No (no inundation present) / No Data (no SLOSH result for Category 2 at this location). Coverage differs by category and area, so a bridge can be Yes at a lower category and No Data here, and Yes counts are not comparable across categories; for exposure at any category count bridges with Yes in any of surge_cat1_inundated..surge_cat5_inundated
       - name: surge_cat3_inundated
         type: string
         nullable: true
-        comment: NOAA SLOSH Category 3 hurricane storm-surge inundation at the bridge — Yes / No / No Data (No Data = SLOSH did not evaluate the bridge, i.e. not a coastal bridge; only ~19% are evaluated)
+        comment: NOAA SLOSH Category 3 hurricane storm-surge inundation at the bridge — Yes (inundation present) / No (no inundation present) / No Data (no SLOSH result for Category 3 at this location). Coverage differs by category and area, so a bridge can be Yes at a lower category and No Data here, and Yes counts are not comparable across categories; for exposure at any category count bridges with Yes in any of surge_cat1_inundated..surge_cat5_inundated
       - name: surge_cat4_inundated
         type: string
         nullable: true
-        comment: NOAA SLOSH Category 4 hurricane storm-surge inundation at the bridge — Yes / No / No Data (No Data = SLOSH did not evaluate the bridge, i.e. not a coastal bridge; only ~19% are evaluated)
+        comment: NOAA SLOSH Category 4 hurricane storm-surge inundation at the bridge — Yes (inundation present) / No (no inundation present) / No Data (no SLOSH result for Category 4 at this location). Coverage differs by category and area, so a bridge can be Yes at a lower category and No Data here, and Yes counts are not comparable across categories; for exposure at any category count bridges with Yes in any of surge_cat1_inundated..surge_cat5_inundated
       - name: surge_cat5_inundated
         type: string
         nullable: true
-        comment: NOAA SLOSH Category 5 hurricane storm-surge inundation at the bridge — Yes / No / No Data (No Data = SLOSH did not evaluate the bridge, i.e. not a coastal bridge; only ~19% are evaluated)
+        comment: NOAA SLOSH Category 5 hurricane storm-surge inundation at the bridge — Yes (inundation present) / No (no inundation present) / No Data (no SLOSH result for Category 5 at this location). Coverage differs by category and area, so a bridge can be Yes at a lower category and No Data here, and Yes counts are not comparable across categories; for exposure at any category count bridges with Yes in any of surge_cat1_inundated..surge_cat5_inundated
       - name: latitude
         type: double
         nullable: true
