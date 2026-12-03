@@ -5750,6 +5750,18 @@ public class McpServer {
                     + " fault is recorded, and tell the reader plainly. Original error: " + msg;
             }
         }
+        // A statement the data server cancelled arrives as SQLSTATE 57014, whose text names
+        // neither the time bound nor what to change.
+        for (Throwable t = e; t != null; t = safeCause(t)) {
+            if (t instanceof java.sql.SQLException
+                && "57014".equals(((java.sql.SQLException) t).getSQLState())) {
+                return "The query was cancelled at its time bound"
+                    + (elapsedMillis >= 0 ? " after " + (elapsedMillis / 1000) + "s" : "")
+                    + ". It was not a crash and the data is not missing — the statement was"
+                    + " still running. Narrow it: filter on the partition columns, shorten the"
+                    + " year range, or aggregate in SQL rather than scanning rows.";
+            }
+        }
         // A query stopped by the time bound surfaces as DuckDB's own "INTERRUPT Error:
         // Interrupted!", which names neither the bound nor the fact that one exists. An agent
         // reading it cannot tell a timeout from a crash, so it retries the same shape and loses
@@ -11166,7 +11178,7 @@ public class McpServer {
      * cutting it to something like 30s would start failing real analytical queries. Zero or
      * negative disables the bound, for a caller who genuinely wants to wait.
      */
-    private static int queryTimeoutSeconds() {
+    static int queryTimeoutSeconds() {
         String raw = System.getProperty("askamerica.query.timeout.seconds");
         if (raw == null || raw.isEmpty()) {
             raw = System.getenv("ASKAMERICA_QUERY_TIMEOUT_SECONDS");

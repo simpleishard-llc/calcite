@@ -629,6 +629,29 @@ final class PgwireGovDataConnector {
     return null;
   }
 
+  /** How long the sign-in and the identity check wait for the server to reply. */
+  static final int PROBE_READ_TIMEOUT_SECONDS = 30;
+
+  /** How long past the query time bound a read still waits, so that the statement's own
+   *  cancel can be answered before the connection is dropped. */
+  static final int READ_TIMEOUT_MARGIN_SECONDS = 30;
+
+  /**
+   * The longest a verified connection waits for the server to reply, in seconds: the query
+   * time bound plus a margin, so the connection never cuts off a statement that is still
+   * inside its bound while a wedged server still cannot hold a call forever. Zero (no limit)
+   * when the query time bound is disabled.
+   */
+  static int dataReadTimeoutSeconds(int queryTimeoutSeconds) {
+    return queryTimeoutSeconds <= 0
+        ? 0 : Math.addExact(queryTimeoutSeconds, READ_TIMEOUT_MARGIN_SECONDS);
+  }
+
+  static void boundDataReads(Connection c, int queryTimeoutSeconds) throws SQLException {
+    c.setNetworkTimeout(Runnable::run,
+        Math.multiplyExact(dataReadTimeoutSeconds(queryTimeoutSeconds), 1000));
+  }
+
   private static Connection tryDirectConnect() {
     // A raw socket probe first: DriverManager.getConnection's own timeout handling for a
     // straight ECONNREFUSED varies by platform/driver version, and this needs to fail fast
@@ -646,10 +669,9 @@ final class PgwireGovDataConnector {
       // rule ignores the password.
       props.setProperty("password", requireApiKey());
       props.setProperty("connectTimeout", String.valueOf(CONNECT_TIMEOUT_MILLIS / 1000));
-      // Bounds EVERY query on this connection, not just the identity check below — a shared
-      // server that wedges mid-query must not silently freeze whatever MCP tool call is
-      // waiting on it forever.
-      props.setProperty("socketTimeout", "30");
+      // Bounds the sign-in and the identity check below; a verified connection is then given
+      // the data-query read bound (see boundDataReads).
+      props.setProperty("socketTimeout", String.valueOf(PROBE_READ_TIMEOUT_SECONDS));
       // Routes the identity check to pgwire-calcite's reserved probe connection, so it
       // reports "busy" only when the server truly is, never because a user scan holds the
       // main connection. Must equal pgwire_calcite.backend.PROBE_APPLICATION_NAME.
@@ -676,6 +698,7 @@ final class PgwireGovDataConnector {
         // The server is there and answered: waiting or spawning another will not help.
         throw new IllegalStateException(booleanEncodingMessage(host(), port()));
       }
+      boundDataReads(c, McpServer.queryTimeoutSeconds());
       return c;
     // Logged below, and null means "not connected," never confused with a real connection.
     // fallback-guard: allow -- see log line below

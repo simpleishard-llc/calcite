@@ -17,14 +17,16 @@
 package org.apache.calcite.adapter.askamerica;
 
 import java.net.SocketTimeoutException;
+import java.sql.SQLException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Turns an object-store read timeout (DuckDB httpfs / JDK socket "Read timed out") into an
- * error that says what stalled: the object, how long one read waits, that its retries were
- * used up, how long the call spent, and what to do. The cause text is carried, with signed
- * query strings and credential-looking values removed.
+ * Turns a read timeout into an error that says what stalled. For an object-store read (DuckDB
+ * httpfs / JDK socket "Read timed out"): the object, how long one read waits, that its
+ * retries were used up, how long the call spent, and what to do; the cause text is carried,
+ * with signed query strings and credential-looking values removed. For the connection to the
+ * data server: that the server did not reply within the connection's read limit.
  */
 final class ReadStall {
   /** The server's per-read wait: DuckDBJdbcSchemaFactory's {@code http_timeout}
@@ -67,10 +69,52 @@ final class ReadStall {
     return false;
   }
 
+  /** Whether the connection to the data server itself gave up waiting for a reply: the JDBC
+   *  driver reports a connection failure (SQLSTATE 08006) caused by its own socket. An
+   *  object-store timeout reaches the connector only as text in the server's error. */
+  static boolean isDataServerTimeout(Throwable e) {
+    boolean connectionFailure = false;
+    for (Throwable t = e; t != null; t = t.getCause() == t ? null : t.getCause()) {
+      if (t instanceof SQLException && "08006".equals(((SQLException) t).getSQLState())) {
+        connectionFailure = true;
+      } else if (connectionFailure && t instanceof SocketTimeoutException) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static String describeDataServer(Throwable e, long elapsedMillis) {
+    String step = null;
+    long elapsed = elapsedMillis;
+    for (Throwable t = e; t != null; t = t.getCause() == t ? null : t.getCause()) {
+      if (t instanceof StepFailure) {
+        step = ((StepFailure) t).step;
+        elapsed = ((StepFailure) t).elapsedMillis;
+        break;
+      }
+    }
+    StringBuilder sb = new StringBuilder("THE DATA SERVER DID NOT REPLY IN TIME: the "
+        + "connection to it reached its read limit and was dropped. This is not missing or "
+        + "empty data; the statement was most likely still running. ");
+    if (step != null) {
+      sb.append("Stalled step: ").append(step).append(". ");
+    }
+    if (elapsed >= 0) {
+      sb.append("Time spent on this call: ").append(elapsed / 1000).append("s. ");
+    }
+    sb.append("What to do: narrow the query (filter on year or another partition column, or "
+        + "aggregate in SQL) and run it again; the next call opens a new connection.");
+    return sb.toString();
+  }
+
   /** The message for a read timeout in {@code e}'s chain, or null when it holds none. */
   static String describe(Throwable e, long elapsedMillis) {
     if (!isReadTimeout(e)) {
       return null;
+    }
+    if (isDataServerTimeout(e)) {
+      return describeDataServer(e, elapsedMillis);
     }
     String step = null;
     long elapsed = elapsedMillis;
