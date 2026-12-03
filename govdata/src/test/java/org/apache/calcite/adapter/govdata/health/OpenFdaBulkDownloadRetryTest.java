@@ -23,6 +23,7 @@ import org.junit.jupiter.api.Test;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.io.UncheckedIOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -36,15 +37,17 @@ import java.util.zip.ZipOutputStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Retry and streaming behaviour of the openFDA bulk partition download. */
 @Tag("unit")
 class OpenFdaBulkDownloadRetryTest {
 
-  private static final String JSON = "{\"meta\":{\"results\":{\"total\":2}},\"results\":["
+  private static final String RECORDS = "\"results\":["
       + "{\"safetyreportid\":\"1\",\"receivedate\":\"20240105\"},"
       + "{\"safetyreportid\":\"2\",\"receivedate\":\"20231231\"}]}";
 
+  private String json = "{\"meta\":{\"results\":{\"limit\":2,\"total\":2}}," + RECORDS;
   private final AtomicInteger requests = new AtomicInteger();
   private final AtomicInteger throttled = new AtomicInteger();
   private final AtomicInteger truncated = new AtomicInteger();
@@ -52,7 +55,6 @@ class OpenFdaBulkDownloadRetryTest {
   private String url;
 
   @BeforeEach void start() throws IOException {
-    final byte[] zip = zip();
     server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
     server.createContext("/", exchange -> {
       int n = requests.incrementAndGet();
@@ -61,6 +63,7 @@ class OpenFdaBulkDownloadRetryTest {
         exchange.close();
         return;
       }
+      byte[] zip = zip(json);
       exchange.sendResponseHeaders(200, zip.length);
       OutputStream body = exchange.getResponseBody();
       body.write(zip, 0, n <= truncated.get() ? zip.length / 2 : zip.length);
@@ -93,6 +96,19 @@ class OpenFdaBulkDownloadRetryTest {
     assertEquals(3, requests.get());
   }
 
+  @Test void fileYieldingFewerRecordsThanItDeclaresFails() {
+    json = "{\"meta\":{\"results\":{\"limit\":3}}," + RECORDS;
+    UncheckedIOException e =
+        assertThrows(UncheckedIOException.class, () -> ids(fetch(0)));
+    assertTrue(e.getCause().getMessage().startsWith("Read 2 of the 3 records"),
+        e.getCause().getMessage());
+  }
+
+  @Test void fileWithoutDeclaredRecordCountFails() {
+    json = "{\"meta\":{}," + RECORDS;
+    assertThrows(IOException.class, () -> fetch(0));
+  }
+
   private Iterator<Map<String, Object>> fetch(int maxRetries) throws IOException {
     Map<String, Object> rateLimit = new HashMap<>();
     rateLimit.put("maxRetries", maxRetries);
@@ -111,11 +127,11 @@ class OpenFdaBulkDownloadRetryTest {
     return ids;
   }
 
-  private static byte[] zip() throws IOException {
+  private static byte[] zip(String json) throws IOException {
     ByteArrayOutputStream bytes = new ByteArrayOutputStream();
     try (ZipOutputStream out = new ZipOutputStream(bytes)) {
       out.putNextEntry(new ZipEntry("drug-event-0001-of-0001.json"));
-      out.write(JSON.getBytes(StandardCharsets.UTF_8));
+      out.write(json.getBytes(StandardCharsets.UTF_8));
       out.closeEntry();
     }
     return bytes.toByteArray();
