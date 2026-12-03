@@ -265,10 +265,16 @@ partitionedTables:
         type: custom
 
     columns:
+      - name: activity_cn
+        type: string
+        nullable: false
+        comment: FACTS activity record control number (PK), one per harvest activity row
       - name: facts_id
         type: string
         nullable: false
-        comment: FACTS activity unique ID (PK)
+        comment: >
+          FACTS ID of the area the activity belongs to. Not unique: one facts_id spans many
+          subunits, sales, activities and fiscal years. Use activity_cn to identify a row.
       - name: sale_name
         type: string
         nullable: true
@@ -340,7 +346,7 @@ partitionedTables:
 
     source:
       type: http
-      url: "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_TimberHarvest_01/MapServer/{layer}/query?where=FY_COMPLETED%3D%27{year}%27&outFields=FACTS_ID%2CSALE_NAME%2CFY_COMPLETED%2CFY_AWARDED%2CADMIN_REGION_CODE%2CADMIN_FOREST_CODE%2CADMIN_FOREST_NAME%2CADMIN_DISTRICT_CODE%2CADMIN_DISTRICT_NAME%2CSTATE_ABBR%2CGIS_ACRES%2CACTIVITY_CODE%2CACTIVITY_NAME%2CTREATMENT_TYPE%2CNBR_UNITS_ACCOMPLISHED%2CUOM%2CCOST_PER_UOM&f=json&resultRecordCount=5000"
+      url: "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_TimberHarvest_01/MapServer/{layer}/query?where=FY_COMPLETED%3D%27{year}%27&outFields=ACTIVITY_CN%2CFACTS_ID%2CSALE_NAME%2CFY_COMPLETED%2CFY_AWARDED%2CADMIN_REGION_CODE%2CADMIN_FOREST_CODE%2CADMIN_FOREST_NAME%2CADMIN_DISTRICT_CODE%2CADMIN_DISTRICT_NAME%2CSTATE_ABBR%2CGIS_ACRES%2CACTIVITY_CODE%2CACTIVITY_NAME%2CTREATMENT_TYPE%2CNBR_UNITS_ACCOMPLISHED%2CUOM%2CCOST_PER_UOM&f=json&resultRecordCount=5000"
       method: GET
       response:
         format: json
@@ -365,6 +371,7 @@ partitionedTables:
         warehousePath: "${GOVDATA_PARQUET_DIR}/lands"
         tableName: timber_sales
         runMaintenance: true
+        overwritePartitions: true
         snapshotRetentionDays: 7
         catalogType: hadoop
         runCompaction: true
@@ -1281,7 +1288,7 @@ partitionedTables:
       - name: eval_cn
         type: string
         nullable: true
-        comment: Evaluation control number — FK to fia_pop_evaluations
+        comment: Evaluation control number; joins fia_pop_evaluations.eval_cn (one row there per eval_type)
       - name: rscd
         type: integer
         nullable: true
@@ -1446,7 +1453,7 @@ partitionedTables:
       - name: eval_cn
         type: string
         nullable: true
-        comment: Evaluation control number — FK to fia_pop_evaluations
+        comment: Evaluation control number; joins fia_pop_evaluations.eval_cn (one row there per eval_type)
       - name: attribute_nbr
         type: integer
         nullable: true
@@ -1497,7 +1504,9 @@ partitionedTables:
       publish state estimates. Joins {ST}_POP_EVAL.csv with {ST}_POP_EVAL_TYP.csv
       on EVAL_CN to emit one row per (evaluation, evaluation type) pair. eval_type
       values include EXPVOL (volume), EXPCURR (current area), EXPGROW, EXPMORT,
-      EXPREMV, etc.
+      EXPREMV, etc. eval_cn alone repeats across evaluation types, so filter on
+      eval_type (or de-duplicate eval_cn) before joining fia_pop_estn_unit or
+      fia_pop_eval_attribute on eval_cn.
 
     dimensions:
       type:
@@ -1510,7 +1519,7 @@ partitionedTables:
       - name: eval_cn
         type: string
         nullable: false
-        comment: POP_EVAL.CN — PK for the evaluation record
+        comment: POP_EVAL.CN of the evaluation; part of the key with eval_type
       - name: eval_grp_cn
         type: string
         nullable: true
@@ -1573,7 +1582,10 @@ partitionedTables:
     comment: >
       National Park Service unit boundaries — parks, monuments, recreation areas,
       seashores, parkways, and all other NPS-designated units. ~430 units. Reference
-      and dimension table; FK target for nps_visitation.unit_code. Joins to geo.state_ref
+      and dimension table, one row per (unit_code, unit_type): a park or monument and
+      its adjoining preserve (e.g., DENA) share a unit_code, while nps_visitation
+      reports one combined series per unit_code, so reduce this table to one row per
+      unit_code before joining visitation. Joins to geo.state_ref
       and geo.counties for gateway-community economic impact analysis. Updated annually
       in April following annual report administrative updates. geometry_wkt carries the
       unit's own WGS84 boundary polygon, sourced from the same ArcGIS query at ingest
@@ -1708,7 +1720,7 @@ partitionedTables:
       - name: unit_code
         type: string
         nullable: false
-        comment: FK to nps_units (NPS 4-letter code)
+        comment: NPS 4-letter unit code; matches nps_units.unit_code, which repeats for park and preserve pairs
       - name: visit_year
         type: integer
         nullable: false
@@ -2640,7 +2652,7 @@ constraints:
     primaryKey: [region, forest_id]
 
   timber_sales:
-    primaryKey: [facts_id]
+    primaryKey: [activity_cn]
     foreignKeys:
       - columns: [region, forest_code]
         targetTable: national_forests
@@ -2713,7 +2725,7 @@ constraints:
         targetColumns: [state_fips]
 
   fia_pop_evaluations:
-    primaryKey: [eval_cn]
+    primaryKey: [eval_cn, eval_type]
     foreignKeys:
       - columns: [state_fips]
         targetSchema: geo
@@ -2721,7 +2733,7 @@ constraints:
         targetColumns: [state_fips]
 
   nps_units:
-    primaryKey: [unit_code]
+    primaryKey: [unit_code, unit_type]
     foreignKeys:
       - columns: [state_abbr]
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
@@ -2730,10 +2742,6 @@ constraints:
 
   nps_visitation:
     primaryKey: [unit_code, visit_year, visit_month]
-    foreignKeys:
-      - columns: [unit_code]
-        targetTable: nps_units
-        targetColumns: [unit_code]
 
   nps_deferred_maintenance:
     primaryKey: [park_name, fiscal_year]
@@ -2815,7 +2823,7 @@ views:
         ts.region                         AS fs_region,
         ts.treatment_type,
         ts.uom,
-        COUNT(ts.facts_id)                AS activity_count,
+        COUNT(ts.activity_cn)             AS activity_count,
         SUM(ts.gis_acres)                 AS total_gis_acres,
         SUM(ts.units_accomplished)        AS total_units_accomplished
       FROM timber_sales ts
@@ -2826,7 +2834,8 @@ views:
     comment: >
       Aggregates nps_visitation monthly recreation and non-recreation visit counts to
       annual totals per park unit, joined to nps_units for unit_name, unit_type, and
-      state_abbr. Same grain and result set as lands_nps_gateway_employment (which
+      state_abbr (a park or monument and preserve sharing a unit_code appear once, under
+      the park or monument name, with the combined visit counts). Same grain and result set as lands_nps_gateway_employment (which
       aliases visit_year as year); nps_units carries no county_fips, so any downstream
       employment/wage join must go through state_abbr rather than an exact county match.
     sql: >
@@ -2839,7 +2848,12 @@ views:
         SUM(v.recreation_visits)          AS annual_recreation_visits,
         SUM(v.non_recreation_visits)      AS annual_non_recreation_visits
       FROM nps_visitation v
-      JOIN nps_units u ON v.unit_code = u.unit_code
+      JOIN (
+        SELECT unit_code, MIN(unit_name) AS unit_name, MIN(unit_type) AS unit_type,
+          MIN(state_abbr) AS state_abbr
+        FROM nps_units
+        GROUP BY unit_code
+      ) u ON v.unit_code = u.unit_code
       GROUP BY v.visit_year, u.unit_code, u.unit_name, u.unit_type, u.state_abbr
 
   - name: lands_onrr_by_state_commodity
@@ -2882,7 +2896,12 @@ views:
         SUM(v.recreation_visits)                                  AS annual_recreation_visits,
         SUM(v.non_recreation_visits)                              AS annual_non_recreation_visits
       FROM nps_visitation v
-      JOIN nps_units u ON v.unit_code = u.unit_code
+      JOIN (
+        SELECT unit_code, MIN(unit_name) AS unit_name, MIN(unit_type) AS unit_type,
+          MIN(state_abbr) AS state_abbr
+        FROM nps_units
+        GROUP BY unit_code
+      ) u ON v.unit_code = u.unit_code
       GROUP BY v.visit_year, u.unit_code, u.unit_name, u.unit_type, u.state_abbr
 
   - name: lands_onrr_energy_revenues
