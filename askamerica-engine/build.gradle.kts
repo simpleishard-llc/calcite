@@ -80,9 +80,9 @@ dependencies {
     //
     // Calcite itself is here for its SQL parser only (ExclusionProbe, reserved words).
     implementation(project(":core"))
-    implementation("com.fasterxml.jackson.core:jackson-databind:2.17")
+    implementation("com.fasterxml.jackson.core:jackson-databind")
     // SnakeYAML, for YamlUtils (YAML anchors in the schema files).
-    implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.17")
+    implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-yaml")
     implementation("org.slf4j:slf4j-api")
     // ClaimsServer keeps the browser extension's reports in a local DuckDB file.
     implementation("org.duckdb:duckdb_jdbc:1.5.6.0")
