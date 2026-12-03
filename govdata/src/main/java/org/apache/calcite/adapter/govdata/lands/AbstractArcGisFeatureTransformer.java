@@ -65,6 +65,15 @@ abstract class AbstractArcGisFeatureTransformer implements StreamingResponseTran
   /** Maps one feature's {@code attributes} node to a schema-shaped row, or null to skip it. */
   protected abstract Map<String, Object> mapAttributes(JsonNode attrs);
 
+  /**
+   * Maps one whole feature to a row, or null to skip it. Subclasses that need the feature's
+   * {@code geometry} override this; the default reads {@code attributes} only.
+   */
+  protected Map<String, Object> mapFeature(JsonNode feature) {
+    JsonNode attrs = feature.path("attributes");
+    return attrs.isObject() ? mapAttributes(attrs) : null;
+  }
+
   @Override public Iterator<Map<String, Object>> fetchAndTransform(RequestContext context)
       throws IOException {
     String baseUrl = context.getUrl();
@@ -93,11 +102,7 @@ abstract class AbstractArcGisFeatureTransformer implements StreamingResponseTran
       nextRow = null;
       while (true) {
         while (page.hasNext()) {
-          JsonNode attrs = page.next().path("attributes");
-          if (!attrs.isObject()) {
-            continue;
-          }
-          Map<String, Object> row = mapAttributes(attrs);
+          Map<String, Object> row = mapFeature(page.next());
           if (row != null) {
             nextRow = row;
             return;

@@ -38,6 +38,9 @@ import java.util.Set;
  *   <li>{@code forest_inventory} — USDA FIA state-level forest area and carbon stock; partitioned by inventory_year</li>
  *   <li>{@code nps_units} — NPS unit boundaries (~430 units); static reference</li>
  *   <li>{@code nps_visitation} — NPS IRMA monthly visitation stats; partitioned by visit_year</li>
+ *   <li>{@code fs_grazing_allotments}, {@code fs_grazing_permit_lines} — USDA FS range allotments
+ *       and permitted use; current-state snapshots</li>
+ *   <li>{@code blm_grazing_allotments} — BLM grazing allotment polygons; current-state snapshot</li>
  *   <li>{@code blm_field_offices} — BLM administrative unit boundaries (~150 offices); static reference</li>
  *   <li>{@code onrr_revenues} — ONRR federal/tribal mineral royalties; partitioned by revenue_year</li>
  *   <li>{@code va_facilities} — HIFLD VHA facility roster (~1,046 facilities), geocoded; static reference</li>
@@ -73,7 +76,9 @@ public class LandsSchemaFactory implements GovDataSubSchemaFactory {
       new HashSet<>(Arrays.asList(
           "national_forests",
           "timber_sales",
-          "forest_inventory"));
+          "forest_inventory",
+          "fs_grazing_allotments",
+          "fs_grazing_permit_lines"));
 
   private static final Set<String> NPS_TABLES =
       new HashSet<>(Arrays.asList(
@@ -81,7 +86,7 @@ public class LandsSchemaFactory implements GovDataSubSchemaFactory {
           "nps_visitation"));
 
   private static final Set<String> BLM_TABLES =
-      new HashSet<>(Collections.singletonList("blm_field_offices"));
+      new HashSet<>(Arrays.asList("blm_field_offices", "blm_grazing_allotments"));
 
   private static final Set<String> ONRR_TABLES =
       new HashSet<>(Collections.singletonList("onrr_revenues"));
