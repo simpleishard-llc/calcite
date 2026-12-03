@@ -5,7 +5,7 @@
   "Nvidia was the day's most-quoted subject. House committee leaders described closed-door interviews with chief executive Jensen Huang and general counsel Tim Teter, Senate Banking Committee members questioned Huang in public, and senators and representatives spoke about chip export controls and the company's sales to China.",
   "Congress sent President Trump a second Epstein files bill after a unanimous Senate vote. Senators who spoke on the floor described what the first law required, how much of the files the Justice Department has released and what the new bill allows victims and state attorneys general to do.",
   "The Supreme Court heard argument over state bans on AR-15-style rifles, and several justices made assertions about how such weapons are used. Cabinet secretaries spoke about the nationwide air traffic ground stop, new school meal rules and a definition of ultraprocessed food, and NATO and Ukraine.",
-  "House and Senate floor speeches covered Medicare Advantage prior authorization, Social Security, SNAP, disaster aid for Hawaii, stock trading by officials, foreign student visas, artificial intelligence, Congressional Gold Medals and the fishing industry. Statements are checked one at a time against AskAmerica's warehouse and primary sources; those not yet checked are marked."
+  "House and Senate floor speeches covered Medicare Advantage prior authorization, Social Security, SNAP, disaster aid for Hawaii, stock trading by officials, foreign student visas, artificial intelligence, Congressional Gold Medals and the fishing industry. Each factual statement was checked against AskAmerica's warehouse and primary sources."
  ],
  "stories": [
   {
@@ -6419,10 +6419,17 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "AskAmerica's NOAA landings data, as read by the check, rank Alaska first by value every year from 2018 to 2024, with Massachusetts second in 2018-2020 and 2022 and Maine second in 2021, 2023 and 2024 (2024: Maine $714 million, Massachusetts $535 million). The rank depends on the year.",
+   "evidence": [
+    {
+     "label": "fisheries.noaa_commercial_landings (state commercial landings by value, 2018-2024)",
+     "url": "https://askamerica.ai/catalog/schemas/fisheries/#noaa_commercial_landings-table",
+     "askamerica": true,
+     "sql": "SELECT landing_year, state_abbr, SUM(dollars) AS usd, SUM(pounds) AS lbs, RANK() OVER (PARTITION BY landing_year ORDER BY SUM(dollars) DESC) AS rk_val FROM fisheries.noaa_commercial_landings WHERE collection='Commercial' AND is_state=true AND landing_year IN (2022,2023,2024) GROUP BY landing_year, state_abbr ORDER BY landing_year, usd DESC FETCH FIRST 24 ROWS ONLY;\nSELECT landing_year, state_abbr, SUM(dollars) AS usd, SUM(pounds) AS lbs FROM fisheries.noaa_commercial_landings WHERE collection='Commercial' AND is_state=true AND landing_year >= 2018 AND state_abbr IN ('AK','MA','ME','LA','WA') GROUP BY landing_year, state_abbr ORDER BY landing_year, usd DESC"
+    }
+   ],
+   "check_run": "q259/askamerica/2026-12-03",
    "test": "True if NOAA landings data rank Massachusetts and Alaska first and second among states (by value). False if another state ranks first or second by value. Cannot be determined if the ranking depends on value vs volume."
   },
   {
@@ -6497,10 +6504,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "NOAA's Fisheries of the United States reports New Bedford ranked first in catch value for the 24th consecutive year, driven by sea scallops, while Dutch Harbor, Alaska, leads by volume.",
+   "evidence": [
+    {
+     "label": "NOAA Fisheries of the United States",
+     "url": "https://www.fisheries.noaa.gov/national/sustainable-fisheries/fisheries-united-states"
+    }
+   ],
+   "check_run": "q259/askamerica/2026-12-03",
    "test": "True if NOAA data rank New Bedford the top U.S. fishing port by value of landings. False if another port ranks first by value. Cannot be determined if 'most productive' is judged by volume."
   }
  ]
