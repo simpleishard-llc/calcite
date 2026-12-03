@@ -13023,7 +13023,7 @@ constraints:
           HTS-8 list membership links to the statutory rate line. Metadata only.
 
   usitc_tariff_schedule:
-    primaryKey: [type, year, hts8]
+    # No primary key: several rows share one hts8 (one per statistical line under it).
     foreignKeys:
       - columns:
           - hs6
