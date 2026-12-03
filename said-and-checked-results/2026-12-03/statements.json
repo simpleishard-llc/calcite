@@ -1704,10 +1704,29 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "AskAmerica's bill records and the bill text show Roy and Spanberger introduced H.R. 7200 (TRUST in Congress Act) in June 2020, which requires blind trusts rather than banning trades. Earlier bills that bar members from trading exist, such as S. 3718 (2018) and H.R. 6401 (March 2020); whether any counts as 'significant' is a judgment the record does not settle.",
+   "evidence": [
+    {
+     "label": "law.bills (Spanberger and Roy bills, 116th-117th Congress; H.R. 7008)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, introduced_date, sponsor_full_name, latest_action_text FROM law.bills WHERE (title ILIKE '%stock%' OR title ILIKE '%insider trading%' OR title ILIKE '%trading%') AND (title ILIKE '%member%' OR title ILIKE '%congress%' OR title ILIKE '%official%' OR title ILIKE '%legislative%') ORDER BY introduced_date FETCH FIRST 120 ROWS ONLY;\nSELECT congress, bill_type, bill_number, title, introduced_date, sponsor_full_name, latest_action_date, latest_action_text FROM law.bills WHERE (congress=119 AND bill_type='hr' AND bill_number IN (7008,6731,8800)) OR (congress=116 AND (sponsor_full_name ILIKE '%Spanberger%' OR sponsor_full_name ILIKE '%Roy, Chip%') AND (title ILIKE '%stock%' OR title ILIKE '%trading%' OR title ILIKE '%member%')) OR (congress=117 AND (sponsor_full_name ILIKE '%Spanberger%' OR sponsor_full_name ILIKE '%Roy, Chip%') AND (title ILIKE '%stock%' OR title ILIKE '%trading%')) ORDER BY congress, bill_number;\nSELECT congress, bill_type, bill_number, title, introduced_date, sponsor_full_name FROM law.bills WHERE congress IN (113,114,115,116,117) AND (title ILIKE '%stock%' OR title ILIKE '%conflicted%' OR title ILIKE '%insider%') AND (title ILIKE '%Members of Congress%' OR title ILIKE '%congress%' OR title ILIKE '%conflict%' OR title ILIKE '%member%') ORDER BY introduced_date FETCH FIRST 60 ROWS ONLY;\nSELECT congress, bill_type, bill_number, title, introduced_date, sponsor_full_name FROM law.bills WHERE congress IN (116,117) AND (sponsor_full_name ILIKE '%Spanberger%' OR sponsor_full_name ILIKE '%Roy, Chip%') ORDER BY introduced_date FETCH FIRST 100 ROWS ONLY"
+    },
+    {
+     "label": "H.R. 7200 as introduced (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-116hr7200ih/html/BILLS-116hr7200ih.htm"
+    },
+    {
+     "label": "S. 3718 as introduced (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-115s3718is/html/BILLS-115s3718is.htm"
+    },
+    {
+     "label": "H.R. 6401 as introduced (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-116hr6401ih/html/BILLS-116hr6401ih.htm"
+    }
+   ],
+   "check_run": "q209/askamerica/2026-12-03",
    "test": "True if records show Roy and Abigail Spanberger introduced a bipartisan bill to ban congressional stock trading and it was the first significant such bill. False if earlier significant bills to ban congressional stock trading existed. Cannot be determined if 'first significant' cannot be pinned down; 'significant' is loose."
   },
   {
@@ -1736,10 +1755,25 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "H.R. 7008 as passed by the House bars a member's household from selling unless notice is publicly disclosed 7 to 14 calendar days before the sale, while SEC Rule 144 requires Form 144 to be filed concurrently with the sell order, and only above 5,000 shares or $50,000 in three months. Other SEC rules, such as those on 10b5-1 trading plans, were not compared, so that remains open.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (H.R. 7008 actions, including House passage July 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, action_seq, action_date, text FROM law.bill_actions WHERE (congress=119 AND bill_type='hr' AND bill_number=7008) OR (congress=119 AND bill_type='hres' AND bill_number IN (1656,1438)) ORDER BY bill_type, bill_number, action_seq"
+    },
+    {
+     "label": "H.R. 7008 as passed by the House (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7008eh/html/BILLS-119hr7008eh.htm"
+    },
+    {
+     "label": "17 CFR 230.144 (eCFR)",
+     "url": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-17?part=230&section=230.144"
+    }
+   ],
+   "check_run": "q209/askamerica/2026-12-03",
    "test": "True if the House Republican bill's disclosure requirement for stock sales matches an SEC rule for publicly traded companies or their insiders. False if the bill's requirement differs materially from any SEC rule. Cannot be determined if the bill text or the SEC rule cannot be read."
   },
   {
@@ -1768,10 +1802,27 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "H.R. 7008, which the House passed 232-198 on July 22, 2026, defines 'covered individual' as a member of Congress or a member's spouse or dependent child; it does not cover the president or Supreme Court justices.",
+   "evidence": [
+    {
+     "label": "law.bills (Spanberger and Roy bills, 116th-117th Congress; H.R. 7008)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, introduced_date, sponsor_full_name, latest_action_text FROM law.bills WHERE (title ILIKE '%stock%' OR title ILIKE '%insider trading%' OR title ILIKE '%trading%') AND (title ILIKE '%member%' OR title ILIKE '%congress%' OR title ILIKE '%official%' OR title ILIKE '%legislative%') ORDER BY introduced_date FETCH FIRST 120 ROWS ONLY;\nSELECT congress, bill_type, bill_number, title, introduced_date, sponsor_full_name, latest_action_date, latest_action_text FROM law.bills WHERE (congress=119 AND bill_type='hr' AND bill_number IN (7008,6731,8800)) OR (congress=116 AND (sponsor_full_name ILIKE '%Spanberger%' OR sponsor_full_name ILIKE '%Roy, Chip%') AND (title ILIKE '%stock%' OR title ILIKE '%trading%' OR title ILIKE '%member%')) OR (congress=117 AND (sponsor_full_name ILIKE '%Spanberger%' OR sponsor_full_name ILIKE '%Roy, Chip%') AND (title ILIKE '%stock%' OR title ILIKE '%trading%')) ORDER BY congress, bill_number;\nSELECT congress, bill_type, bill_number, title, introduced_date, sponsor_full_name FROM law.bills WHERE congress IN (113,114,115,116,117) AND (title ILIKE '%stock%' OR title ILIKE '%conflicted%' OR title ILIKE '%insider%') AND (title ILIKE '%Members of Congress%' OR title ILIKE '%congress%' OR title ILIKE '%conflict%' OR title ILIKE '%member%') ORDER BY introduced_date FETCH FIRST 60 ROWS ONLY;\nSELECT congress, bill_type, bill_number, title, introduced_date, sponsor_full_name FROM law.bills WHERE congress IN (116,117) AND (sponsor_full_name ILIKE '%Spanberger%' OR sponsor_full_name ILIKE '%Roy, Chip%') ORDER BY introduced_date FETCH FIRST 100 ROWS ONLY"
+    },
+    {
+     "label": "law.bill_actions (H.R. 7008 actions, including House passage July 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, action_seq, action_date, text FROM law.bill_actions WHERE (congress=119 AND bill_type='hr' AND bill_number=7008) OR (congress=119 AND bill_type='hres' AND bill_number IN (1656,1438)) ORDER BY bill_type, bill_number, action_seq"
+    },
+    {
+     "label": "H.R. 7008 as passed by the House (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7008eh/html/BILLS-119hr7008eh.htm"
+    }
+   ],
+   "check_run": "q209/askamerica/2026-12-03",
    "test": "True if the stock trading bill the House passed does not cover the president or Supreme Court justices. False if the passed bill covers either. Cannot be determined if the passed bill's text cannot be read."
   },
   {
@@ -1800,10 +1851,10 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
+   "result": "unsupported",
+   "finding": "No White House statement, official document or on-record White House source was found on conversations about extending a stock trading ban to the president. Searched: AskAmerica's catalog and one web search; private conversations would leave no public record.",
    "evidence": [],
-   "check_run": null,
+   "check_run": "q209/askamerica/2026-12-03",
    "test": "True if a primary record shows positive White House conversations about extending a stock trading ban to the president. False if a primary record shows the White House rejected it. Cannot be determined if no public record of such conversations exists."
   },
   {
