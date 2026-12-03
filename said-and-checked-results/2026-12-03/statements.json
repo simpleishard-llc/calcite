@@ -5616,10 +5616,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The U.S. Army's article on the 761st gives Nov. 8, 1944, at Vic-sur-Seille, as its first engagement and calls it the first African-American tank unit in combat; some secondary accounts give Nov. 7, and no earlier Black armored unit in combat was found.",
+   "evidence": [
+    {
+     "label": "U.S. Army, Come out fighting",
+     "url": "https://www.army.mil/article/181586"
+    },
+    {
+     "label": "National Park Service, 761st Tank Battalion",
+     "url": "https://www.nps.gov/articles/761sttankbattalion.htm"
+    }
+   ],
+   "check_run": "q255/askamerica/2026-12-03",
    "test": "True if records show the 761st entered combat on Nov. 8, 1944 as the first Black armored unit to do so. False if records show a different date or an earlier Black armored unit in combat."
   },
   {
@@ -5648,10 +5657,17 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "AskAmerica's bill records show 290 cosponsors of H.R. 1628, with none withdrawn.",
+   "evidence": [
+    {
+     "label": "law.bills (H.R. 1628 cosponsor count)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT cosponsor_count, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=1628"
+    }
+   ],
+   "check_run": "q255/askamerica/2026-12-03",
    "test": "True if the bill's record shows 290 cosponsors. False if the count differs materially."
   },
   {
