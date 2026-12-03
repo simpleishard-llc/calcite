@@ -29,8 +29,9 @@ import org.slf4j.LoggerFactory;
  * ArcGIS {@code maxRecordCount}); it flattens {@code features[].attributes} to one row
  * per bridge. It must not throw on {@code exceededTransferLimit} (true on every full
  * page; termination is a short final page). The SLOSH flags are Yes/No/No Data in the
- * source and are passed through unchanged; "No Data" means SLOSH did not evaluate the
- * bridge (inland), which is distinct from "No".
+ * source and are passed through unchanged; "No Data" means there is no SLOSH result for
+ * that category at the bridge's location, which is distinct from "No" and varies by
+ * category.
  */
 public class BridgeHazardExposureTransformer implements ResponseTransformer {
 
