@@ -2831,6 +2831,73 @@ FROM (SELECT COUNT(*) AS bad FROM (
         FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/average_prices', allow_moved_paths := true)
         GROUP BY series, year, period HAVING COUNT(*) > 1));
 
+-- ============================================================================
+-- consumer_expenditures (BLS Consumer Expenditure Surveys)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'econ', 'consumer_expenditures', 'existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '1',
+  'table is readable'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/consumer_expenditures', allow_moved_paths := true) LIMIT 1));
+
+-- 6 income-quintile groups x ~33 items x 40+ years alone is ~8k rows; income ranges roughly triple it
+INSERT INTO dq_results
+SELECT 'econ', 'consumer_expenditures', 'row_count',
+  CASE WHEN n >= 20000 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '20000',
+  'row count meets minimum'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/consumer_expenditures', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'econ', 'consumer_expenditures', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/consumer_expenditures', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'consumer_expenditures', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has only 1 distinct value'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/consumer_expenditures', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('type');
+
+-- Published BLS headline totals: 1984 = $21,975 and 2023 = $77,280
+INSERT INTO dq_results
+SELECT 'econ', 'consumer_expenditures', 'expected_values',
+  CASE WHEN n = 2 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '2',
+  'all-consumer-units total expenditures match the published 1984 and 2023 figures'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/consumer_expenditures', allow_moved_paths := true) WHERE series = 'CXUTOTALEXPLB0101M' AND ((year = 1984 AND value = 21975) OR (year = 2023 AND value = 77280)));
+
+INSERT INTO dq_results
+SELECT 'econ', 'consumer_expenditures', 'expected_values',
+  CASE WHEN missing = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(missing AS VARCHAR), '0',
+  'years between 1984 and the newest loaded year lacking any income quintile total'
+FROM (SELECT (MAX(year) - 1984 + 1) * 6 - COUNT(*) AS missing FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/consumer_expenditures', allow_moved_paths := true) WHERE item_code = 'TOTALEXP' AND demographic_code = 'LB01' AND value IS NOT NULL);
+
+-- Housing is about a third of the average budget and food about an eighth in every survey year
+INSERT INTO dq_results
+SELECT 'econ', 'consumer_expenditures', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'years where the all-units housing share is outside 25-40 percent or the food share outside 10-18 percent'
+FROM (SELECT COUNT(*) AS bad FROM (
+        SELECT year,
+               MAX(value) FILTER (WHERE item_code = 'HOUSING') / MAX(value) FILTER (WHERE item_code = 'TOTALEXP') AS housing,
+               MAX(value) FILTER (WHERE item_code = 'FOODTOTL') / MAX(value) FILTER (WHERE item_code = 'TOTALEXP') AS food
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/consumer_expenditures', allow_moved_paths := true) WHERE demographic_code = 'LB01' AND characteristic_code = '01' GROUP BY year)
+      WHERE housing IS NULL OR food IS NULL OR housing NOT BETWEEN 0.25 AND 0.40 OR food NOT BETWEEN 0.10 AND 0.18);
+
+INSERT INTO dq_results
+SELECT 'econ', 'consumer_expenditures', 'pk_duplication',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  '(series, year) pairs appearing more than once'
+FROM (SELECT COUNT(*) AS bad FROM (SELECT series, year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/consumer_expenditures', allow_moved_paths := true) GROUP BY series, year HAVING COUNT(*) > 1));
+
 SELECT
   'econ'                                                          AS schema_name,
   SUM(CASE WHEN status = 'fail' THEN 1 ELSE 0 END)               AS total_fails,

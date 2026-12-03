@@ -12866,6 +12866,122 @@ partitionedTables:
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 5
 
+  # --- BLS Consumer Expenditure Surveys ----------------------------------------
+  # Fetched whole by org.apache.calcite.adapter.govdata.econ.ConsumerExpenditureProvider.
+  - name: consumer_expenditures
+    dataset_type: snapshot
+    # One-request probe of the newest published year; the full pull (about 60 API requests) runs
+    # only when BLS publishes a new year (annual release, September).
+    freshness:
+      type: version
+      probe_url: "https://api.bls.gov/publicAPI/v2/timeseries/data/CXUTOTALEXPLB0101M?latest=true"
+      version_field: "Results.series[0].data[0].year"
+    pattern: "type=consumer_expenditures/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      BLS Consumer Expenditure Surveys (CE, LABSTAT survey CX): average annual expenditure per
+      consumer unit (household) in U.S. dollars by spending category, for all consumer units, by
+      income quintile and by before-tax income range, annual, 1984 onward, national. Categories
+      include total expenditures, food (at home, away from home), alcohol, housing (shelter, owned
+      and rented dwellings, other lodging, utilities, household operations, supplies,
+      furnishings), apparel, transportation (vehicle purchases, gasoline, other vehicle expenses,
+      public transportation), healthcare, entertainment, personal care, reading, education,
+      tobacco, miscellaneous, cash contributions, and personal insurance and pensions; plus income
+      before and after taxes, people per consumer unit and age of reference person. Use for
+      household budget shares (see the consumer_expenditure_shares view) and for how spending
+      differs between low and high income households. Long format: one row per (series, year);
+      ALWAYS filter on item_code, demographic_code and characteristic_code. Not a price index (see
+      inflation_metrics and food_cpi) and not the national-accounts PCE aggregate (see
+      national_accounts and fred_indicators). Gasoline: item GASOIL (gasoline, other fuels and
+      motor oil) is the long history; BLS replaced it with GASFUEL (gasoline and other fuels) for
+      recent years, and the GASOIL figures BLS publishes for 2023 are residual values of a few
+      dollars. Source: https://api.bls.gov/publicAPI/v2/timeseries/data/ (https://www.bls.gov/cex/).
+    dimensions:
+      type:
+        - consumer_expenditures
+    columns:
+      - name: series
+        type: string
+        nullable: false
+        comment: BLS CX series identifier (CXU + item code + demographic and characteristic code + M); PK with year
+      - name: year
+        type: integer
+        nullable: false
+        comment: Survey calendar year
+      - name: item_code
+        type: string
+        nullable: false
+        comment: BLS CE item code, e.g. TOTALEXP (all expenditures), FOODTOTL, HOUSING, TRANS, HEALTH, INCBEFTX (income before taxes)
+      - name: item_name
+        type: string
+        nullable: false
+        comment: BLS item title, e.g. "Average annual expenditures", "Food", "Housing"
+      - name: measure
+        type: string
+        nullable: false
+        comment: BLS measure type of the series; says whether value is an expenditure, an income or a consumer-unit characteristic
+      - name: demographic_code
+        type: string
+        nullable: false
+        comment: LB01 = income quintiles, LB02 = before-tax income ranges
+      - name: demographic_name
+        type: string
+        nullable: false
+        comment: '"Income Quintiles" or "Income Range"'
+      - name: characteristic_code
+        type: string
+        nullable: false
+        comment: >
+          Group within the demographic. LB01: 01 all consumer units, 02 lowest 20 percent through 06
+          highest 20 percent. LB02: 02-23 before-tax income ranges (the all-consumer-units total is
+          LB01/01 only)
+      - name: characteristic_name
+        type: string
+        nullable: false
+        comment: BLS label of the group, e.g. "All Consumer Units", "Lowest 20 percent income quintile", "$200,000 and more"; income ranges were redefined over time, so a range covers only some years
+      - name: value
+        type: double
+        nullable: true
+        comment: >
+          Mean per consumer unit: dollars per year for expenditure and income items; persons for item
+          980010; years of age for item 980020. Not inflation adjusted. NULL where BLS prints "-"
+      - name: footnotes
+        type: string
+        nullable: true
+        comment: BLS footnote codes, comma separated; 6 = relative standard error of 25 percent or more
+    source:
+      type: http
+      url: "https://api.bls.gov/publicAPI/v2/timeseries/data/"
+      method: POST
+      parameters:
+        registrationKey: "${BLS_API_KEY:}"
+        firstYear: "1984"
+      response:
+        format: json
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.econ.ConsumerExpenditureProvider"
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=consumer_expenditures/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+        batchSize: 100000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        overwritePartitions: true
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -13092,6 +13208,10 @@ constraints:
       - series
       - year
       - period
+  consumer_expenditures:
+    primaryKey:
+      - series
+      - year
 
   apparel_cpi:
     primaryKey:
@@ -13681,6 +13801,18 @@ tables:
       regional_cpi, which no ingestion path ever populated. Changes are NULL where the comparison
       period is missing from the loaded years. Pairs with metro_cpi_inflation for
       region-versus-metro cost-of-living divergence.
+
+  - name: consumer_expenditure_shares
+    type: view
+    sql: "SELECT e.year, e.item_code, e.item_name, e.demographic_code, e.demographic_name, e.characteristic_code, e.characteristic_name, e.value AS expenditure_dollars, t.value AS total_expenditure_dollars, e.value / NULLIF(t.value, 0) * 100 AS share_pct FROM ${ECON_SCHEMA_NAME:econ}.consumer_expenditures e JOIN ${ECON_SCHEMA_NAME:econ}.consumer_expenditures t ON t.year = e.year AND t.demographic_code = e.demographic_code AND t.characteristic_code = e.characteristic_code AND t.item_code = 'TOTALEXP' WHERE e.measure = 'Expenditures' AND e.item_code <> 'TOTALEXP'"
+    comment: >
+      Household budget shares from the BLS Consumer Expenditure Surveys: each spending category as
+      a percent of average annual expenditures, by year (1984 onward), for all consumer units
+      (demographic_code LB01, characteristic_code 01), by income quintile (LB01, 02-06) and by
+      before-tax income range (LB02). Columns: year, item_code, item_name, demographic_code,
+      demographic_name, characteristic_code, characteristic_name, expenditure_dollars,
+      total_expenditure_dollars, share_pct. Categories are nested (FOODTOTL contains FOODHOME and
+      FOODAWAY; HOUSING contains SHELTER and UTILS), so do not sum share_pct across all items.
 
   - name: pce_inflation
     type: view
