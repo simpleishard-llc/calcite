@@ -49,7 +49,7 @@ import org.slf4j.LoggerFactory;
  * - data_value:              STRING - Numeric value (null for suppressed/NA)
  * - cl_unit:                 STRING - Classification unit (e.g. 'USD')
  * - unit_mult:               STRING - Unit multiplier (e.g. '6' for millions)
- * - frequency:               STRING - Data frequency (A=Annual, Q=Quarterly)
+ * - frequency:               STRING - Data frequency (A, QNSA, QSA)
  * - note_ref:                STRING - Reference to explanatory notes
  * </pre>
  *
