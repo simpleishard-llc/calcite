@@ -85,13 +85,16 @@ FROM (SELECT COUNT(*) AS n FROM (
   GROUP BY year
   HAVING COUNT(DISTINCT CASE WHEN group_desc IN ('FIELD CROPS', 'VEGETABLES') THEN group_desc END) < 2));
 
+-- T10: one row per annual data item. Weekly and monthly rows are outside this check: NASS repeats a
+-- reference period within a crop year for them, told apart only by dates this table does not carry.
 INSERT INTO dq_results
 SELECT 'ag', 'nass_crop_production', 'T10_pk_duplication',
-  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate natural-key groups'
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate natural-key groups among annual rows'
 FROM (SELECT COUNT(*) AS n FROM (
   SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_crop_production', allow_moved_paths := true)
+  WHERE freq_desc = 'ANNUAL'
   GROUP BY year, source_desc, agg_level_desc, state_fips_code, county_code, asd_code, short_desc,
-           domain_desc, domaincat_desc, reference_period_desc, freq_desc, week_ending
+           domain_desc, domaincat_desc, reference_period_desc, freq_desc
   HAVING COUNT(*) > 1));
 
 -- ------------------------------------------------------------
