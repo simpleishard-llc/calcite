@@ -901,12 +901,17 @@ public class SecSchemaFactory implements GovDataSubSchemaFactory {
                 }
                 @Override public void markProcessed(String cik, String accession, String formType,
                     List<String> outputFiles) {
-                  String form = formType != null ? formType : "UNKNOWN";
+                  final String form = formType != null ? formType : "UNKNOWN";
                   if (outputFiles == null || outputFiles.isEmpty()) {
                     cache.markNoXbrl(cik, accession, form, "");
                   } else {
-                    FileInventory inventory = buildInventoryFromOutputFiles(outputFiles);
-                    cache.markComplete(cik, accession, form, "", vectorizationEnabled, inventory);
+                    final FileInventory inventory = buildInventoryFromOutputFiles(outputFiles);
+                    stagingProvider.runWhenUploaded(outputFiles, new Runnable() {
+                      @Override public void run() {
+                        cache.markComplete(cik, accession, form, "", vectorizationEnabled,
+                            inventory);
+                      }
+                    });
                   }
                 }
                 @Override public boolean areAllProcessed(String cik,
