@@ -49,6 +49,8 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -58,6 +60,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -93,8 +96,21 @@ public class XbrlToParquetConverter implements FileConverter {
   private final Set<String> enabledTables;
 
   // Override metadata for non-XBRL filings (e.g. 8-K plain HTML) is passed
-  // via ConversionMetadata hints instead of mutable instance fields, making
-  // this converter stateless and safe for concurrent use by multiple threads.
+  // via ConversionMetadata hints instead of mutable instance fields, so conversion
+  // is safe for concurrent use by multiple threads.
+
+  /** Outputs each converted accession's document cannot produce, until the caller takes them. */
+  private final Map<String, Set<FormType.OutputType>> absentOutputs =
+      new ConcurrentHashMap<String, Set<FormType.OutputType>>();
+
+  /**
+   * Returns, and forgets, the outputs the last conversion of {@code accession} established its
+   * document cannot produce. Empty when the conversion established none.
+   */
+  Set<FormType.OutputType> takeAbsentOutputs(String accession) {
+    Set<FormType.OutputType> absent = absentOutputs.remove(accession);
+    return absent != null ? absent : Collections.<FormType.OutputType>emptySet();
+  }
 
   public XbrlToParquetConverter(StorageProvider storageProvider) {
     this(storageProvider, false);
@@ -360,6 +376,8 @@ public class XbrlToParquetConverter implements FileConverter {
       Document doc = null;
       boolean isInlineXbrl = false;
       boolean usedJsoupFallback = false;
+      // False only while a companion instance may exist that this run did not obtain or read.
+      boolean xbrlAbsenceConfirmed = true;
 
       // Check if it's an HTML file (potential inline XBRL)
       if (fileName.endsWith(".htm") || fileName.endsWith(".html")) {
@@ -372,7 +390,9 @@ public class XbrlToParquetConverter implements FileConverter {
           // Pre-2019 filings: HTML has no inline XBRL — look for companion .xml
           LOGGER.debug("No inline XBRL in {}; searching for companion XBRL instance",
               fileName);
-          String xbrlPath = findCompanionXbrlFile(sourceFilePath);
+          CompanionXbrl companion = findCompanionXbrlFile(sourceFilePath);
+          String xbrlPath = companion.path;
+          xbrlAbsenceConfirmed = companion.confirmedAbsent;
           if (xbrlPath != null) {
             LOGGER.info("Found companion XBRL instance: {}",
                 xbrlPath.substring(xbrlPath.lastIndexOf('/') + 1));
@@ -424,7 +444,8 @@ public class XbrlToParquetConverter implements FileConverter {
       if (doc == null) {
         LOGGER.warn("No XBRL data found for: {} — continuing with non-XBRL metadata/MD&A extraction",
             fileName);
-        return processNoXbrlFallback(sourceFilePath, targetDirectoryPath, metadata);
+        return processNoXbrlFallback(sourceFilePath, targetDirectoryPath, metadata,
+            xbrlAbsenceConfirmed);
       }
 
       // Debug: Check document structure after successful parsing
@@ -2117,12 +2138,32 @@ public class XbrlToParquetConverter implements FileConverter {
     return ixElements;
   }
 
+  /** Outcome of looking for a filing's companion XBRL instance. */
+  private static final class CompanionXbrl {
+    /** The filing's listing names no instance. */
+    static final CompanionXbrl ABSENT = new CompanionXbrl(null, true);
+    /** A lookup or download went unanswered, so an instance may exist. */
+    static final CompanionXbrl UNANSWERED = new CompanionXbrl(null, false);
+
+    final String path;
+    final boolean confirmedAbsent;
+
+    private CompanionXbrl(String path, boolean confirmedAbsent) {
+      this.path = path;
+      this.confirmedAbsent = confirmedAbsent;
+    }
+
+    static CompanionXbrl found(String path) {
+      return new CompanionXbrl(path, false);
+    }
+  }
+
   /**
    * Finds and downloads a companion XBRL instance document (.xml) from SEC EDGAR.
    * Pre-2019 SEC filings store XBRL data in separate .xml files alongside the HTML.
    * Uses FilingSummary.xml (same approach as SecSchemaFactory) to identify the instance doc.
    */
-  private String findCompanionXbrlFile(String htmlPath) {
+  private CompanionXbrl findCompanionXbrlFile(String htmlPath) {
     try {
       String cik = extractCikFromPath(htmlPath);
       String parentDir = htmlPath.substring(0, htmlPath.lastIndexOf('/'));
@@ -2132,7 +2173,7 @@ public class XbrlToParquetConverter implements FileConverter {
       if (cik == null || accessionDir.isEmpty()) {
         LOGGER.debug("Cannot extract CIK/accession from path: {}",
             htmlPath);
-        return null;
+        return CompanionXbrl.UNANSWERED;
       }
 
       String cikNumeric = cik.replaceFirst("^0+", "");
@@ -2153,7 +2194,7 @@ public class XbrlToParquetConverter implements FileConverter {
         // rate is countable from a run's log rather than estimated: the two counts together are
         // every filing that needed a companion.
         LOGGER.info("Companion XBRL from cache (no EDGAR request): {}", cachedInstance);
-        return cachedInstance;
+        return CompanionXbrl.found(cachedInstance);
       }
 
       // Strategy 1: FilingSummary.xml (reliable when present).
@@ -2208,9 +2249,11 @@ public class XbrlToParquetConverter implements FileConverter {
       // Strategy 2: Parse filing index page for XBRL instance doc. Not cached — it is only
       // reached when a filing has no FilingSummary.xml, and once its instance doc is stored the
       // cache hit below short-circuits before either strategy runs again.
+      boolean indexRead = false;
       if (xbrlFileName == null) {
         String indexHtml = downloadFile(baseUrl + "/");
         if (indexHtml != null) {
+          indexRead = true;
           xbrlFileName = findXbrlInstanceInIndex(indexHtml);
         }
       }
@@ -2218,7 +2261,8 @@ public class XbrlToParquetConverter implements FileConverter {
       if (xbrlFileName == null) {
         LOGGER.debug("No companion XBRL found for {}/{}",
             cikNumeric, accessionDir);
-        return null;
+        // Absent only when the filing's own listing was read and names no instance.
+        return indexRead ? CompanionXbrl.ABSENT : CompanionXbrl.UNANSWERED;
       }
 
       String xbrlPath = storageProvider.resolvePath(parentDir, xbrlFileName);
@@ -2226,7 +2270,7 @@ public class XbrlToParquetConverter implements FileConverter {
       // The instance doc itself, if a previous pass already stored it.
       if (fileExists(xbrlPath)) {
         LOGGER.debug("Companion XBRL served from cache: {}", xbrlPath);
-        return xbrlPath;
+        return CompanionXbrl.found(xbrlPath);
       }
 
       // Download the XBRL instance file from EDGAR
@@ -2234,20 +2278,20 @@ public class XbrlToParquetConverter implements FileConverter {
       String xbrlContent = downloadFile(baseUrl + "/" + xbrlFileName);
       if (xbrlContent == null) {
         LOGGER.warn("Failed to download XBRL file: {}", xbrlFileName);
-        return null;
+        return CompanionXbrl.UNANSWERED;
       }
 
       // Store alongside the HTML file via storageProvider
       storageProvider.writeFile(xbrlPath,
           xbrlContent.getBytes(StandardCharsets.UTF_8));
 
-      return xbrlPath;
+      return CompanionXbrl.found(xbrlPath);
 
     // fallback-guard: allow documented safe at the caller (falls back to downloading from EDGAR); costs a request, never wrong data
     } catch (Exception e) {
       LOGGER.debug("Failed to find companion XBRL for {}: {}",
           htmlPath, e.getMessage());
-      return null;
+      return CompanionXbrl.UNANSWERED;
     }
   }
 
@@ -3004,7 +3048,7 @@ public class XbrlToParquetConverter implements FileConverter {
    * Extract MD&A from HTML using semantic chunking.
    * Finds Item 7 and Item 7A sections and extracts content using optimal chunk sizes.
    */
-  private void extractMDAWithChunker(String htmlPath, List<Map<String, Object>> dataList,
+  private boolean extractMDAWithChunker(String htmlPath, List<Map<String, Object>> dataList,
       String cik, String accessionNumber, String filingDate, String filingType,
       SemanticTextChunker chunker) {
     try {
@@ -3057,9 +3101,12 @@ public class XbrlToParquetConverter implements FileConverter {
       if (dataList.isEmpty()) {
         extractMDAAggressively(doc, dataList, cik, accessionNumber, filingDate, chunker);
       }
+      return true;
 
+    // fallback-guard: allow the false return keeps the filing owing mda_sections, so it is retried
     } catch (Exception e) {
       LOGGER.warn("Failed to extract MD&A from HTML using chunker: {}", e.getMessage(), e);
+      return false;
     }
   }
 
@@ -5377,9 +5424,13 @@ public class XbrlToParquetConverter implements FileConverter {
    * extraction is HTML-content driven (extractMDAWithChunker), not XBRL-driven, so it also
    * runs here. Tables that genuinely require XBRL facts (financial_line_items,
    * filing_contexts, xbrl_relationships) correctly produce nothing for this document.
+   *
+   * @param xbrlAbsenceConfirmed whether the document is established to have no XBRL, as opposed to
+   *     a companion instance having gone unanswered; only an established absence releases the
+   *     filing from its XBRL-derived outputs
    */
   private List<String> processNoXbrlFallback(String sourceFilePath, String targetDirectoryPath,
-      ConversionMetadata metadata) throws IOException {
+      ConversionMetadata metadata, boolean xbrlAbsenceConfirmed) throws IOException {
     List<String> outputFiles = new ArrayList<>();
 
     String hintCik = metadata != null ? metadata.getHint("cik") : null;
@@ -5416,10 +5467,13 @@ public class XbrlToParquetConverter implements FileConverter {
       outputFiles.add(metadataPath);
     }
 
+    // A non-HTML document has no MD&A markup to extract from.
+    boolean mdaAbsent = !isHtml;
     if (isHtml) {
       List<Map<String, Object>> mdaData = new ArrayList<>();
-      extractMDAWithChunker(sourceFilePath, mdaData, cik, accession, filingDate, filingType,
-          SemanticTextChunker.forMDA());
+      boolean extracted = extractMDAWithChunker(sourceFilePath, mdaData, cik, accession,
+          filingDate, filingType, SemanticTextChunker.forMDA());
+      mdaAbsent = extracted && mdaData.isEmpty() && isTableEnabled("mda_sections");
       if (!mdaData.isEmpty()) {
         String mdaPath = storageProvider.resolvePath(targetDirectoryPath,
             relativePartitionPath + "/" + String.format("%s_%s_mda.parquet", cik, uniqueId));
@@ -5428,6 +5482,15 @@ public class XbrlToParquetConverter implements FileConverter {
           outputFiles.add(mdaPath);
         }
       }
+    }
+
+    if (xbrlAbsenceConfirmed && accession != null && !accession.isEmpty()) {
+      Set<FormType.OutputType> absent = EnumSet.of(FormType.OutputType.FACTS,
+          FormType.OutputType.CONTEXTS, FormType.OutputType.RELATIONSHIPS);
+      if (mdaAbsent) {
+        absent.add(FormType.OutputType.MDA);
+      }
+      absentOutputs.put(accession, absent);
     }
 
     LOGGER.info("Processed no-XBRL fallback: cik={}, type={}, date={}, accession={}, outputs={}",

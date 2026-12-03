@@ -17,6 +17,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -60,6 +61,12 @@ public class SecFilingCache implements AutoCloseable {
 
   /** Special table name for filing metadata. */
   private static final String TABLE_FILING_META = "_filing_meta";
+  /**
+   * Prefix of the marker recording that the filing's document cannot produce one output, e.g.
+   * {@code _absent_facts}. The filing's other outputs stay owed, unlike {@link #TABLE_NO_XBRL},
+   * which retires the whole filing.
+   */
+  private static final String TABLE_ABSENT_PREFIX = "_absent_";
 
   private final PipelineTracker tracker;
 
@@ -675,12 +682,24 @@ public class SecFilingCache implements AutoCloseable {
     if (inventory.hasBeneficialOwnership()) {
       tracker.markComplete(key, "13dg", PHASE_STAGING, 1);
     }
+    for (FormType.OutputType output : FormType.OutputType.values()) {
+      if (inventory.isAbsent(output)) {
+        tracker.markComplete(key, TABLE_ABSENT_PREFIX + output.getSuffix(), PHASE_STAGING, 0);
+      }
+    }
   }
 
 
 
   private FileInventory inventoryFromCompletedTables(Set<String> tables) {
+    Set<FormType.OutputType> absent = EnumSet.noneOf(FormType.OutputType.class);
+    for (FormType.OutputType output : FormType.OutputType.values()) {
+      if (tables.contains(TABLE_ABSENT_PREFIX + output.getSuffix())) {
+        absent.add(output);
+      }
+    }
     return FileInventory.builder()
+        .absentOutputs(absent)
         .hasMetadata(tables.contains("metadata"))
         .hasFacts(tables.contains("facts"))
         .hasContexts(tables.contains("contexts"))
