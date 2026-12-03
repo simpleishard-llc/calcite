@@ -56,156 +56,225 @@ column_templates:
   # Canonical NASS QuickStats output columns (shared by crop + livestock; NASS
   # returns a uniform record shape across sectors). Emitted by NassQuickStatsTransformer.
   nass_columns: &nass_columns
-    - name: year
+    - &nass_col_year
+      name: year
       type: integer
       source: year
       nullable: false
       comment: Data year (partition column)
-    - name: source_desc
+    - &nass_col_source_desc
+      name: source_desc
       type: string
       source: source_desc
       nullable: true
       comment: "Program source: CENSUS (5-yearly, county-dense) or SURVEY (annual)"
-    - name: sector_desc
+    - &nass_col_sector_desc
+      name: sector_desc
       type: string
       source: sector_desc
       nullable: true
       comment: "NASS sector (CROPS or ANIMALS & PRODUCTS)"
-    - name: group_desc
+    - &nass_col_group_desc
+      name: group_desc
       type: string
       source: group_desc
       nullable: true
       comment: Commodity group (e.g. FIELD CROPS, LIVESTOCK, POULTRY)
-    - name: commodity_desc
+    - &nass_col_commodity_desc
+      name: commodity_desc
       type: string
       source: commodity_desc
       nullable: true
       comment: Commodity (CORN, SOYBEANS, CATTLE, HOGS, ...)
-    - name: class_desc
+    - &nass_col_class_desc
+      name: class_desc
       type: string
       source: class_desc
       nullable: true
       comment: Commodity class (e.g. ALL CLASSES, GRAIN)
-    - name: prodn_practice_desc
+    - &nass_col_prodn_practice_desc
+      name: prodn_practice_desc
       type: string
       source: prodn_practice_desc
       nullable: true
       comment: Production practice (e.g. ALL PRODUCTION PRACTICES, IRRIGATED)
-    - name: util_practice_desc
+    - &nass_col_util_practice_desc
+      name: util_practice_desc
       type: string
       source: util_practice_desc
       nullable: true
       comment: Utilization practice (e.g. GRAIN, SILAGE)
-    - name: statisticcat_desc
+    - &nass_col_statisticcat_desc
+      name: statisticcat_desc
       type: string
       source: statisticcat_desc
       nullable: true
       comment: "Statistic category (PRODUCTION, AREA HARVESTED, AREA PLANTED, YIELD, INVENTORY)"
-    - name: domain_desc
+    - &nass_col_domain_desc
+      name: domain_desc
       type: string
       source: domain_desc
       nullable: true
       comment: Domain (TOTAL or a breakdown dimension)
-    - name: domaincat_desc
+    - &nass_col_domaincat_desc
+      name: domaincat_desc
       type: string
       source: domaincat_desc
       nullable: true
       comment: Domain category value
-    - name: short_desc
+    - &nass_col_short_desc
+      name: short_desc
       type: string
       source: short_desc
       nullable: true
       comment: Full data-item description (the NASS "short_desc")
-    - name: unit_desc
+    - &nass_col_unit_desc
+      name: unit_desc
       type: string
       source: unit_desc
       nullable: true
       comment: Unit of the value (BU, LB, TONS, HEAD, ACRES, ...)
-    - name: agg_level_desc
+    - &nass_col_agg_level_desc
+      name: agg_level_desc
       type: string
       source: agg_level_desc
       nullable: true
       comment: Geographic aggregation level (COUNTY or STATE)
-    - name: state_alpha
+    - &nass_col_state_alpha
+      name: state_alpha
       type: string
       source: state_alpha
       nullable: true
       comment: USPS state abbreviation
-    - name: state_fips_code
+    - &nass_col_state_fips_code
+      name: state_fips_code
       type: string
       source: state_fips_code
       nullable: true
       comment: 2-digit state FIPS code (FK to geo.state_ref.state_fips)
-    - name: state_ansi
+    - &nass_col_state_ansi
+      name: state_ansi
       type: string
       source: state_ansi
       nullable: true
       comment: State ANSI code
-    - name: state_name
+    - &nass_col_state_name
+      name: state_name
       type: string
       source: state_name
       nullable: true
       comment: State name
-    - name: asd_code
+    - &nass_col_asd_code
+      name: asd_code
       type: string
       source: asd_code
       nullable: true
       comment: Agricultural statistics district code
-    - name: asd_desc
+    - &nass_col_asd_desc
+      name: asd_desc
       type: string
       source: asd_desc
       nullable: true
       comment: Agricultural statistics district name
-    - name: county_ansi
+    - &nass_col_county_ansi
+      name: county_ansi
       type: string
       source: county_ansi
       nullable: true
       comment: County ANSI code
-    - name: county_code
+    - &nass_col_county_code
+      name: county_code
       type: string
       source: county_code
       nullable: true
       comment: 3-digit county FIPS code within state
-    - name: county_fips
+    - &nass_col_county_fips
+      name: county_fips
       type: string
       source: county_fips
       nullable: true
       comment: 5-digit county FIPS (state+county, derived) — FK to geo.counties.county_fips
-    - name: county_name
+    - &nass_col_county_name
+      name: county_name
       type: string
       source: county_name
       nullable: true
       comment: County name (empty for state-level rows)
-    - name: value
+    - &nass_col_value
+      name: value
       type: double
       source: value
       nullable: true
       comment: Numeric statistic value (null when NASS suppressed it; see value_flag)
-    - name: value_flag
+    - &nass_col_value_flag
+      name: value_flag
       type: string
       source: value_flag
       nullable: true
       comment: "NASS suppression marker when value is null: (D) disclosure, (Z) rounds to zero, (X), (NA)"
-    - name: cv_pct
+    - &nass_col_cv_pct
+      name: cv_pct
       type: double
       source: cv_pct
       nullable: true
       comment: Coefficient of variation (%) of the estimate, when published
-    - name: freq_desc
+    - &nass_col_freq_desc
+      name: freq_desc
       type: string
       source: freq_desc
       nullable: true
       comment: Frequency (ANNUAL, ...)
-    - name: reference_period_desc
+    - &nass_col_reference_period_desc
+      name: reference_period_desc
       type: string
       source: reference_period_desc
       nullable: true
       comment: Reference period (YEAR, MARKETING YEAR, ...)
-    - name: load_time
+    - &nass_col_load_time
+      name: load_time
       type: string
       source: load_time
       nullable: true
       comment: NASS record load timestamp
+
+  # nass_crop_production adds week_ending to the canonical columns. YAML cannot concatenate
+  # lists, so each shared column is referenced by its own anchor.
+  nass_crop_columns: &nass_crop_columns
+    - *nass_col_year
+    - *nass_col_source_desc
+    - *nass_col_sector_desc
+    - *nass_col_group_desc
+    - *nass_col_commodity_desc
+    - *nass_col_class_desc
+    - *nass_col_prodn_practice_desc
+    - *nass_col_util_practice_desc
+    - *nass_col_statisticcat_desc
+    - *nass_col_domain_desc
+    - *nass_col_domaincat_desc
+    - *nass_col_short_desc
+    - *nass_col_unit_desc
+    - *nass_col_agg_level_desc
+    - *nass_col_state_alpha
+    - *nass_col_state_fips_code
+    - *nass_col_state_ansi
+    - *nass_col_state_name
+    - *nass_col_asd_code
+    - *nass_col_asd_desc
+    - *nass_col_county_ansi
+    - *nass_col_county_code
+    - *nass_col_county_fips
+    - *nass_col_county_name
+    - *nass_col_value
+    - *nass_col_value_flag
+    - *nass_col_cv_pct
+    - *nass_col_freq_desc
+    - *nass_col_reference_period_desc
+    - *nass_col_load_time
+    - name: week_ending
+      type: date
+      source: week_ending
+      nullable: true
+      comment: "Date the survey week ends, on WEEKLY rows (null otherwise); separates same-numbered weeks of one crop year, e.g. fall-planted wheat"
 
 # ============================================================================
 # DIMENSION VALUES
@@ -359,7 +428,11 @@ partitionedTables:
       filter statisticcat_desc for a specific measure and unit_desc for its unit;
       reference_period_desc is annual ('YEAR') for production/yield/area but weekly
       ('WEEK #nn') or monthly for condition/progress measures, so filter statisticcat_desc
-      before comparing reference_period_desc across rows. NassQuickStatsTransformer drops
+      before comparing reference_period_desc across rows. A crop year can repeat a WEEKLY
+      reference_period_desc (fall-planted crops are surveyed in the fall of two calendar
+      years), so identify a weekly observation by week_ending. A MONTHLY reference period can
+      carry two NASS records that differ only in load_time (seen on May cotton ginnings rows),
+      so pick one load_time before summing MONTHLY rows. NassQuickStatsTransformer drops
       the in-season vintages NASS also publishes for production/yield/area
       (reference_period_desc 'YEAR - AUG/SEP/OCT/NOV FORECAST' or 'YEAR - JAN/MAR/JUN/AUG/
       SEP/OCT/DEC ACREAGE') so this table carries only each year's final published annual
@@ -399,7 +472,7 @@ partitionedTables:
       state_alpha: *nass_crop_states
       year: *nass_year_range
 
-    columns: *nass_columns
+    columns: *nass_crop_columns
 
     source:
       type: http
@@ -513,8 +586,8 @@ partitionedTables:
       October/November Crop Production, and so on). Earlier vintages, such as the June
       Acreage figure that was later revised, are not kept. Estimates are provisional and are
       revised until the January final: when a year exists in nass_crop_production prefer
-      that table, and do not union the two for the same year. Same tall layout and column set
-      as nass_crop_production: filter statisticcat_desc (AREA PLANTED, AREA HARVESTED,
+      that table, and do not union the two for the same year. Same tall layout as
+      nass_crop_production, without its week_ending column (annual rows only): filter statisticcat_desc (AREA PLANTED, AREA HARVESTED,
       PRODUCTION, YIELD) and unit_desc, and pin domain_desc/class_desc/prodn_practice_desc
       to 'TOTAL'/'ALL CLASSES'/'ALL PRODUCTION PRACTICES' for a single figure. PRODUCTION
       also carries a '$' unit series alongside the physical one.
@@ -2798,18 +2871,24 @@ constraints:
           only; FAO regional/economic-group areas (is_aggregate=true) do not resolve.
 
   nass_crop_production:
-    # Uniqueness = program source x geography x full data-item (short_desc) x
-    # domain category x reference period x year.
+    # Uniqueness = program source x geography (county placeholder rows repeat per asd_code) x
+    # full data-item (short_desc) x domain category x frequency x reference period x year,
+    # then the observation date: week_ending on WEEKLY rows, and load_time for MONTHLY
+    # records NASS publishes twice under one reference period with no other distinction.
     primaryKey:
       - type
       - year
       - source_desc
       - agg_level_desc
       - state_fips_code
+      - asd_code
       - county_code
       - short_desc
       - domaincat_desc
+      - freq_desc
       - reference_period_desc
+      - week_ending
+      - load_time
     foreignKeys:
       - columns: [state_fips_code]
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
@@ -2823,7 +2902,8 @@ constraints:
         comment: Derived 5-digit county FIPS to geo.counties (county-level rows only)
 
   nass_crop_estimates_current:
-    # Latest vintage only, so uniqueness matches nass_crop_production's key.
+    # Latest vintage of annual STATE and NATIONAL rows only, so neither a date nor a sub-state
+    # geography column is needed.
     primaryKey:
       - type
       - year

@@ -85,17 +85,24 @@ FROM (SELECT COUNT(*) AS n FROM (
   GROUP BY year
   HAVING COUNT(DISTINCT CASE WHEN group_desc IN ('FIELD CROPS', 'VEGETABLES') THEN group_desc END) < 2));
 
--- T10: one row per annual data item. Weekly and monthly rows are outside this check: NASS repeats a
--- reference period within a crop year for them, told apart only by dates this table does not carry.
+-- T10: rows are unique on the declared primary key, at every frequency.
 INSERT INTO dq_results
 SELECT 'ag', 'nass_crop_production', 'T10_pk_duplication',
-  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate natural-key groups among annual rows'
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate primary-key groups'
 FROM (SELECT COUNT(*) AS n FROM (
   SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_crop_production', allow_moved_paths := true)
-  WHERE freq_desc = 'ANNUAL'
-  GROUP BY year, source_desc, agg_level_desc, state_fips_code, county_code, asd_code, short_desc,
-           domain_desc, domaincat_desc, reference_period_desc, freq_desc
+  GROUP BY type, year, source_desc, agg_level_desc, state_fips_code, asd_code, county_code,
+           short_desc, domaincat_desc, freq_desc, reference_period_desc, week_ending, load_time
   HAVING COUNT(*) > 1));
+
+-- T11: every weekly row is dated; no other frequency carries a week.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_crop_production', 'T11_week_ending_on_weekly',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'WEEKLY rows lacking week_ending, or other rows carrying one'
+FROM (SELECT COUNT(*) AS n
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_crop_production', allow_moved_paths := true)
+  WHERE (freq_desc = 'WEEKLY') <> (week_ending IS NOT NULL));
 
 -- ------------------------------------------------------------
 -- TABLE: nass_crop_progress (partition cols: type, year; PK id col: short_desc)
