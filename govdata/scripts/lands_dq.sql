@@ -162,13 +162,21 @@ FROM (
   )
 );
 
--- T6: pk_nulls (facts_id NOT NULL)
+-- T6: pk_nulls (activity_cn NOT NULL)
 INSERT INTO dq_results
 SELECT 'lands', 'timber_sales', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
-  n, 0, 'NULL facts_id rows'
+  n, 0, 'NULL activity_cn rows'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/timber_sales', allow_moved_paths := true)
-      WHERE facts_id IS NULL);
+      WHERE activity_cn IS NULL);
+
+-- T8: activity_cn uniqueness (declared primary key)
+INSERT INTO dq_results
+SELECT 'lands', 'timber_sales', 'T8_activity_cn_uniqueness',
+  CASE WHEN dups = 0 THEN 'pass' ELSE 'fail' END,
+  dups, 0, 'Rows beyond the first for a repeated activity_cn'
+FROM (SELECT COUNT(activity_cn) - COUNT(DISTINCT activity_cn) AS dups
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/timber_sales', allow_moved_paths := true));
 
 -- T7: every sale's (region, forest_code) resolves to a national_forests unit
 INSERT INTO dq_results
@@ -1054,6 +1062,21 @@ SELECT 'lands', 'fia_pop_evaluations', 'T6_pk_nulls',
   n, 0, 'NULL state_fips or eval_cn rows'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/fia_pop_evaluations', allow_moved_paths := true)
       WHERE state_fips IS NULL OR eval_cn IS NULL);
+
+-- T7: (eval_cn, eval_type) uniqueness (declared primary key)
+INSERT INTO dq_results
+SELECT 'lands', 'fia_pop_evaluations', 'T7_eval_cn_type_uniqueness',
+  CASE WHEN dups = 0 THEN 'pass' ELSE 'fail' END,
+  dups, 0, 'Duplicate (eval_cn, eval_type) pairs'
+FROM (
+  SELECT COUNT(*) AS dups
+  FROM (
+    SELECT eval_cn, eval_type
+    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/fia_pop_evaluations', allow_moved_paths := true)
+    GROUP BY eval_cn, eval_type
+    HAVING COUNT(*) > 1
+  )
+);
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: padus_federal_fee_lands (static snapshot; USGS PAD-US federal-fee layer)

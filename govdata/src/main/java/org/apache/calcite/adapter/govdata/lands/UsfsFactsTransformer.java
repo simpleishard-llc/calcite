@@ -29,6 +29,7 @@ import java.util.Map;
  *   "features": [
  *     {
  *       "attributes": {
+ *         "activity_cn": "5354848010602",
  *         "facts_id": "OR095000008",
  *         "sale_name": "Desolation Salvage",
  *         "fy_completed": "2022",
@@ -58,6 +59,7 @@ public class UsfsFactsTransformer extends AbstractArcGisFeatureTransformer {
 
   @Override protected Map<String, Object> mapAttributes(JsonNode attrs) {
     Map<String, Object> row = new LinkedHashMap<String, Object>();
+    row.put("activity_cn", text(attrs, "activity_cn"));
     row.put("facts_id", text(attrs, "facts_id"));
     row.put("sale_name", text(attrs, "sale_name"));
     row.put("fy_completed", intg(attrs.path("fy_completed")));
