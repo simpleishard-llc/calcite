@@ -5377,10 +5377,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The final rule (Federal Register doc. 2026-14439, effective Sept. 15, 2026), listed in AskAmerica's Federal Register data, admits F and J students for their program's length 'not to exceed 4 years,' plus 30 days; it is a four-year maximum rather than a flat term for every student.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (fixed time period of admission rule, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT publication_date, doc_type, title, effective_on, document_number FROM fedregister.fr_documents WHERE title LIKE '%Fixed Time Period of Admission%' ORDER BY publication_date FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "Federal Register final rule 2026-14439 (full text)",
+     "url": "https://www.federalregister.gov/documents/full_text/xml/2026/07/17/2026-14439.xml"
+    }
+   ],
+   "check_run": "q251/askamerica/2026-12-03",
    "test": "True if the administration's rule limits foreign student visas (F/J duration of status) to a fixed period of about four years. False if the rule sets no fixed term or a different one."
   },
   {
@@ -6028,10 +6039,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Niskanen Center reports a record 12.8 million pending USCIS cases at the end of June 2026, counting all form types.",
+   "evidence": [
+    {
+     "label": "Niskanen Center, October 2026 update",
+     "url": "https://www.niskanencenter.org/?p=17406"
+    },
+    {
+     "label": "American Immigration Council, USCIS processing trends 2026",
+     "url": "https://americanimmigrationcouncil.org/blog/uscis-immigration-processing-trends-2026"
+    }
+   ],
+   "check_run": "q251/askamerica/2026-12-03",
    "test": "True if USCIS data show about 12 million pending cases. False if the count differs materially."
   },
   {
@@ -6060,10 +6080,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Institute of International Education's Fall 2026 Snapshot, a preliminary survey of 809 institutions released Nov. 16, 2026, reports international graduate enrollment down 15 percent and total international enrollment down 9 percent.",
+   "evidence": [
+    {
+     "label": "IIE Fall 2026 Snapshot key findings (PDF)",
+     "url": "https://opendoorsdata.org/wp-content/uploads/2026/11/IIE_Fall-Snapshot_2026_Key-Findings_2026.pdf"
+    }
+   ],
+   "check_run": "q251/askamerica/2026-12-03",
    "test": "True if an official or institutional survey shows international graduate enrollment fell about 15 percent this fall. False if the decline differs materially."
   },
   {
@@ -6092,10 +6117,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "On Nov. 16, 2026, Judge F. Dennis Saylor of the District of Massachusetts set the rule aside as contrary to statutory authority and for failing to consider less burdensome alternatives, as reported by Bloomberg Law; AskAmerica's judges data show he was appointed by President George W. Bush. The order itself could not be read directly.",
+   "evidence": [
+    {
+     "label": "officials.federal_judges (Judge F. Dennis Saylor appointment record)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#federal_judges-table",
+     "askamerica": true,
+     "sql": "SELECT last_name, first_name, court_name_1, appointing_president_1, party_of_appointing_president_1, commission_date_1 FROM officials.federal_judges WHERE last_name = 'Saylor'"
+    },
+    {
+     "label": "Bloomberg Law, ruling report",
+     "url": "https://news.bloomberglaw.com/immigration/dhs-restrictions-on-f-1-foreign-students-stay-in-us-overturned"
+    }
+   ],
+   "check_run": "q251/askamerica/2026-12-03",
    "test": "True if a district court vacated the foreign student visa rule on Administrative Procedure Act grounds and the judge was appointed by a Republican president. False if no such ruling exists."
   },
   {
