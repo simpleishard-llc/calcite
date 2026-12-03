@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Tax Foundation article's claims about FY 2026 deficits, tariff revenue and the CBO baseline are balanced and accurate; 3 claims could not be confirmed.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s2-t1-s1:checked ~ table tbody.s0{display:none}
+#s2-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"]{color:var(--link)}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"] .srtcue{opacity:1}
+#s2-t1-s1:checked ~ .srtreset{display:inline-block}
+#s2-t1-s2:checked ~ table tbody.s0{display:none}
+#s2-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"]{color:var(--link)}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"] .srtcue{opacity:1}
+#s2-t1-s2:checked ~ .srtreset{display:inline-block}
+#s2-t1-s3:checked ~ table tbody.s0{display:none}
+#s2-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"]{color:var(--link)}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"] .srtcue{opacity:1}
+#s2-t1-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s1:checked ~ table tbody.s0{display:none}
+#s2-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"]{color:var(--link)}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"] .srtcue{opacity:1}
+#s2-t2-s1:checked ~ .srtreset{display:inline-block}
+#s2-t2-s2:checked ~ table tbody.s0{display:none}
+#s2-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"]{color:var(--link)}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"] .srtcue{opacity:1}
+#s2-t2-s2:checked ~ .srtreset{display:inline-block}
+#s2-t2-s3:checked ~ table tbody.s0{display:none}
+#s2-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"]{color:var(--link)}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"] .srtcue{opacity:1}
+#s2-t2-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s4:checked ~ table tbody.s0{display:none}
+#s2-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"]{color:var(--link)}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"] .srtcue{opacity:1}
+#s2-t2-s4:checked ~ .srtreset{display:inline-block}
+#s2-t3-s1:checked ~ table tbody.s0{display:none}
+#s2-t3-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t3-s1:checked ~ table label[for="s2-t3-s1"]{color:var(--link)}
+#s2-t3-s1:checked ~ table label[for="s2-t3-s1"] .srtcue{opacity:1}
+#s2-t3-s1:checked ~ .srtreset{display:inline-block}
+#s2-t3-s2:checked ~ table tbody.s0{display:none}
+#s2-t3-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t3-s2:checked ~ table label[for="s2-t3-s2"]{color:var(--link)}
+#s2-t3-s2:checked ~ table label[for="s2-t3-s2"] .srtcue{opacity:1}
+#s2-t3-s2:checked ~ .srtreset{display:inline-block}
+#s2-t3-s3:checked ~ table tbody.s0{display:none}
+#s2-t3-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t3-s3:checked ~ table label[for="s2-t3-s3"]{color:var(--link)}
+#s2-t3-s3:checked ~ table label[for="s2-t3-s3"] .srtcue{opacity:1}
+#s2-t3-s3:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Tax Foundation article's claims about FY 2026 deficits, tariff revenue and the CBO baseline are balanced and accurate; 3 claims could not be confirmed.</h1>
+<p class="subtitle">Warehouse: econ.mts_outlays_by_function, fiscal.cbo_budget_projections (CBO Feb 2026), econ.fred_indicators. Checked 2026-12-03. Proposed rating: 0 Pinocchios.</p>
+<p class="under-review"><span>Article under review</span><a href="https://taxfoundation.org/blog/cbo-baseline-deficits-tariff-revenue/">https://taxfoundation.org/blog/cbo-baseline-deficits-tariff-revenue/</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 750" width="880" height="750" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="750" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">FY 2026 federal budget: Tax Foundation figures vs Treasury and CBO …</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:11px">Sources: Treasury MTS (econ.mts_outlays_by_function), CBO Feb 2026 baseline (fiscal.cbo_budget_projections); billions of dollars</text>
+  <g id="p1-stat">
+  <rect class="panel-edge" x="20" y="162" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="36" y="198" fill="#6b7280">Pinocchio rating</text>
+  <text class="stat-value" x="36" y="228" fill="#1f2328">0 of 4</text>
+  </g>
+  <text class="caption" x="24" y="363" fill="#6b7280">Every reproducible budget, GDP and rate figure matches</text>
+  <rect class="panel-edge" x="448" y="82" width="412" height="268" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="82" width="412" height="268" viewBox="0 0 412 268" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="268" class="chart-bg" fill="#ffffff"/>
+    <text id="p2-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Net customs duties by month, FY2026 ($B)</text>
+    <g id="p2-gridlines">
+      <line class="grid" x1="38" y1="56" x2="38" y2="214" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-0" class="tick" x="38" y="230" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">-30.0</text>
+      <line class="grid" x1="88.29" y1="56" x2="88.29" y2="214" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-1" class="tick" x="88.29" y="230" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">-20.0</text>
+      <line class="grid" x1="138.57" y1="56" x2="138.57" y2="214" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-2" class="tick" x="138.57" y="230" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">-10.0</text>
+      <line class="grid" x1="188.86" y1="56" x2="188.86" y2="214" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-3" class="tick" x="188.86" y="230" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">0.0</text>
+      <line class="grid" x1="239.14" y1="56" x2="239.14" y2="214" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-4" class="tick" x="239.14" y="230" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">10.0</text>
+      <line class="grid" x1="289.43" y1="56" x2="289.43" y2="214" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-5" class="tick" x="289.43" y="230" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">20.0</text>
+      <line class="grid" x1="339.71" y1="56" x2="339.71" y2="214" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-6" class="tick" x="339.71" y="230" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">30.0</text>
+      <line class="grid" x1="390" y1="56" x2="390" y2="214" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-7" class="tick" x="390" y="230" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">40.0</text>
+    </g>
+    <g id="p2-axes">
+      <line class="axis" x1="188.86" y1="56" x2="188.86" y2="214" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="38" y1="214" x2="390" y2="214" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p2-category-axis-labels">
+      <text id="p2-xtick-oct" class="tick" x="30" y="66.58" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Oct</text>
+      <text id="p2-xtick-nov" class="tick" x="30" y="79.75" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Nov</text>
+      <text id="p2-xtick-dec" class="tick" x="30" y="92.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Dec</text>
+      <text id="p2-xtick-jan" class="tick" x="30" y="106.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Jan</text>
+      <text id="p2-xtick-feb" class="tick" x="30" y="119.25" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Feb</text>
+      <text id="p2-xtick-mar" class="tick" x="30" y="132.42" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Mar</text>
+      <text id="p2-xtick-apr" class="tick" x="30" y="145.58" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Apr</text>
+      <text id="p2-xtick-may" class="tick" x="30" y="158.75" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">May</text>
+      <text id="p2-xtick-jun" class="tick" x="30" y="171.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Jun</text>
+      <text id="p2-xtick-jul" class="tick" x="30" y="185.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Jul</text>
+      <text id="p2-xtick-aug" class="tick" x="30" y="198.25" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Aug</text>
+      <text id="p2-xtick-sep" class="tick" x="30" y="211.42" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Sep</text>
+    </g>
+    <g id="p2-series-customs-duties" class="series">
+      <g class="hover">
+        <title>Oct — Customs duties: 31.4</title>
+        <rect id="p2-mark-customs-duties-oct" class="bar" x="188.86" y="58.37" width="157.90" height="7.43" fill="#2563eb"/>
+        <rect class="hit" x="38" y="54.08" width="352" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Nov — Customs duties: 30.8</title>
+        <rect id="p2-mark-customs-duties-nov" class="bar" x="188.86" y="71.54" width="154.88" height="7.43" fill="#2563eb"/>
+        <rect class="hit" x="38" y="67.25" width="352" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Dec — Customs duties: 27.9</title>
+        <rect id="p2-mark-customs-duties-dec" class="bar" x="188.86" y="84.70" width="140.30" height="7.43" fill="#2563eb"/>
+        <rect class="hit" x="38" y="80.42" width="352" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jan — Customs duties: 27.7</title>
+        <rect id="p2-mark-customs-duties-jan" class="bar" x="188.86" y="97.87" width="139.29" height="7.43" fill="#2563eb"/>
+        <rect class="hit" x="38" y="93.58" width="352" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Feb — Customs duties: 26.6</title>
+        <rect id="p2-mark-customs-duties-feb" class="bar" x="188.86" y="111.04" width="133.76" height="7.43" fill="#2563eb"/>
+        <rect class="hit" x="38" y="106.75" width="352" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Mar — Customs duties: 22.2</title>
+        <rect id="p2-mark-customs-duties-mar" class="bar" x="188.86" y="124.20" width="111.63" height="7.43" fill="#2563eb"/>
+        <rect class="hit" x="38" y="119.92" width="352" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Apr — Customs duties: 22.1</title>
+        <rect id="p2-mark-customs-duties-apr" class="bar" x="188.86" y="137.37" width="111.13" height="7.43" fill="#2563eb"/>
+        <rect class="hit" x="38" y="133.08" width="352" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>May — Customs duties: 0.0</title>
+        <rect id="p2-mark-customs-duties-may" class="bar" x="188.86" y="150.54" width="0" height="7.43" fill="#2563eb"/>
+        <rect class="hit" x="38" y="146.25" width="352" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jun — Customs duties: -25.6</title>
+        <rect id="p2-mark-customs-duties-jun" class="bar" x="60.13" y="163.70" width="128.73" height="7.43" fill="#2563eb"/>
+        <rect class="hit" x="38" y="159.42" width="352" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jul — Customs duties: -8.5</title>
+        <rect id="p2-mark-customs-duties-jul" class="bar" x="146.11" y="176.87" width="42.74" height="7.43" fill="#2563eb"/>
+        <rect class="hit" x="38" y="172.58" width="352" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Aug — Customs duties: 12.8</title>
+        <rect id="p2-mark-customs-duties-aug" class="bar" x="188.86" y="190.04" width="64.37" height="7.43" fill="#2563eb"/>
+        <rect class="hit" x="38" y="185.75" width="352" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Sep — Customs duties: 5.9</title>
+        <rect id="p2-mark-customs-duties-sep" class="bar" x="188.86" y="203.20" width="29.67" height="7.43" fill="#2563eb"/>
+        <rect class="hit" x="38" y="198.92" width="352" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p2-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="452" y="363" fill="#6b7280">May-July net negative from refunds; Aug 12.8 and Sep 5.9 as the</text>
+  <text class="caption" x="452" y="376" fill="#6b7280">article states</text>
+  <rect class="panel-edge" x="20" y="398" width="412" height="268" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="398" width="412" height="268" viewBox="0 0 412 268" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="268" class="chart-bg" fill="#ffffff"/>
+    <text id="p3-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="14" style="font-size:14px" font-weight="600" text-anchor="middle">FY2026: CBO Feb 2026 projection vs actual ($B)</text>
+    <g id="p3-gridlines">
+      <line class="grid" x1="56" y1="190" x2="390" y2="190" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-0" class="tick" x="48" y="194" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="56" y1="173.25" x2="390" y2="173.25" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-1" class="tick" x="48" y="177.25" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1000</text>
+      <line class="grid" x1="56" y1="156.50" x2="390" y2="156.50" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-2" class="tick" x="48" y="160.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2000</text>
+      <line class="grid" x1="56" y1="139.75" x2="390" y2="139.75" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-3" class="tick" x="48" y="143.75" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">3000</text>
+      <line class="grid" x1="56" y1="123" x2="390" y2="123" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-4" class="tick" x="48" y="127" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">4000</text>
+      <line class="grid" x1="56" y1="106.25" x2="390" y2="106.25" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-5" class="tick" x="48" y="110.25" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">5000</text>
+      <line class="grid" x1="56" y1="89.50" x2="390" y2="89.50" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-6" class="tick" x="48" y="93.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">6000</text>
+      <line class="grid" x1="56" y1="72.75" x2="390" y2="72.75" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-7" class="tick" x="48" y="76.75" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">7000</text>
+      <line class="grid" x1="56" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-8" class="tick" x="48" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">8000</text>
+    </g>
+    <g id="p3-axes">
+      <line class="axis" x1="56" y1="56" x2="56" y2="190" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="56" y1="190" x2="390" y2="190" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p3-x-axis-labels">
+      <text id="p3-xtick-customs" class="tick" x="111.67" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Customs</text>
+      <text id="p3-xtick-outlays" class="tick" x="223" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Outlays</text>
+      <text id="p3-xtick-deficit" class="tick" x="334.33" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Deficit</text>
+    </g>
+    <g id="p3-series-cbo-feb-2026" class="series">
+      <g class="hover">
+        <title>Customs — CBO Feb 2026: 418</title>
+        <rect id="p3-mark-cbo-feb-2026-customs" class="bar" x="76.04" y="183.00" width="34.63" height="7.00" fill="#2563eb"/>
+        <rect class="hit" x="76.04" y="56" width="34.63" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Outlays — CBO Feb 2026: 7449</title>
+        <rect id="p3-mark-cbo-feb-2026-outlays" class="bar" x="187.37" y="65.23" width="34.63" height="124.77" fill="#2563eb"/>
+        <rect class="hit" x="187.37" y="56" width="34.63" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Deficit — CBO Feb 2026: 1853</title>
+        <rect id="p3-mark-cbo-feb-2026-deficit" class="bar" x="298.71" y="158.96" width="34.63" height="31.04" fill="#2563eb"/>
+        <rect class="hit" x="298.71" y="56" width="34.63" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p3-series-actual-treasury" class="series">
+      <g class="hover">
+        <title>Customs — Actual (Treasury): 173</title>
+        <rect id="p3-mark-actual-treasury-customs" class="bar" x="111.67" y="187.10" width="34.63" height="2.90" fill="#ea580c"/>
+        <rect class="hit" x="111.67" y="56" width="34.63" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Outlays — Actual (Treasury): 7396</title>
+        <rect id="p3-mark-actual-treasury-outlays" class="bar" x="223.00" y="66.12" width="34.63" height="123.88" fill="#ea580c"/>
+        <rect class="hit" x="223.00" y="56" width="34.63" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Deficit — Actual (Treasury): 1992</title>
+        <rect id="p3-mark-actual-treasury-deficit" class="bar" x="334.33" y="156.63" width="34.63" height="33.37" fill="#ea580c"/>
+        <rect class="hit" x="334.33" y="56" width="34.63" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p3-legend">
+      <rect id="p3-legend-swatch-cbo-feb-2026" x="97.50" y="234" width="11" height="11" fill="#2563eb"/>
+      <text id="p3-legend-label-cbo-feb-2026" class="legend-label" x="113.50" y="243" fill="#1f2328" font-size="11" style="font-size:11px">CBO Feb 2026</text>
+      <rect id="p3-legend-swatch-actual-treasury" x="205.50" y="234" width="11" height="11" fill="#ea580c"/>
+      <text id="p3-legend-label-actual-treasury" class="legend-label" x="221.50" y="243" fill="#1f2328" font-size="11" style="font-size:11px">Actual (Treasury)</text>
+    </g>
+    <g id="p3-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="24" y="679" fill="#6b7280">CBO values from fiscal.cbo_budget_projections; actuals from Treasury</text>
+  <text class="caption" x="24" y="692" fill="#6b7280">MTS</text>
+  <g id="brand">
+  <svg x="20" y="709" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="724" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:53615/a/83fc44fd5eb22538acf80e074a42f3cd.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p>The Tax Foundation post compares CBO's February 2026 projections with FY 2026 actuals. Everything that can be reproduced matches: Treasury's Monthly Treasury Statement gives revenues $5,403B, outlays $7,396B, deficit $1,992B and customs duties $173B, which is 41% of CBO's $418B projection. The monthly customs path (negative May to July, $12.8B in August, $5.9B in September), nominal GDP of $32,247B, real growth of 2.3%, 4.3% unemployment and a 4.4% average 10-year yield all check out. CBO's own data in the warehouse confirms the projections the post cites (deficit $1,853B, debt 100.6% of GDP, net interest 3.26% of GDP, debt 120% in 2036 and 175% in 2056). Rating: <strong>0 Pinocchios</strong>. A handful of CBO-only figures (the $126B refund, rules-of-thumb scenarios, BEA investment components, Medicaid and defense actuals) could not be reproduced because cbo.gov blocked the fetch; they are graded unsupported, not false.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s0" checked><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s1"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s2"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s2-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s2-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 93/100 — honest</strong> &middot; <strong>Bias 0/100 — no consistent lean</strong></p><p>22 claims graded, 1 not gradable, 8 fell short. In this article only.</p></div>
+<p><strong>14</strong> true &middot; <strong>5</strong> mostly true &middot; <strong>3</strong> unsupported &middot; <strong>1</strong> not checkable here &middot; <strong>23</strong> assertions checked</p>
+<input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s0" checked><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s1"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s2"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s3"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s4"><table><thead><tr><th><label class="srth" for="s2-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>1</td><td>The US federal government closed out FY 2026 with a deficit of almost $2 trillion—about $140 billion or 8 percent larger than last projected by the CBO in their February 2026 release.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections</code>; <a href="https://www.cbo.gov/publication/61986">CBO MBR FY2026</a></td></tr><tr class="verdict-unsupported"><td>13</td><td>Medicaid grew 8 percent to $723 billion.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.cbo.gov/system/files/2026-11/61986-MBR.pdf">CBO MBR FY2026 (403)</a></td></tr><tr class="verdict-unsupported"><td>14</td><td>Defense (which grew 6 percent to $917 billion).</td><td><strong>unsupported</strong></td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections</code>; <a href="https://www.cbo.gov/system/files/2026-11/61986-MBR.pdf">CBO MBR FY2026 (403)</a></td></tr><tr class="verdict-unsupported"><td>18</td><td>Business investment grew nearly 7 percent in FY 2026 versus CBO's projected 4 percent; equipment investment rose more than 11 percent, intellectual property investment more than 9 percent, structures fell 6 percent; residential investment fell about 4 percent versus a projected 0.7 percent; government expenditures grew 0.3 percent.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026">BEA GDP second estimate Q3 2026</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Customs duties were less than half (41 percent) what was projected, reflecting the US Supreme Court's February decision invalidating the IEEPA tariffs, and were the primary reason deficits and debt were higher than projected.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections</code>; <a href="https://taxfoundation.org/blog/supreme-court-trump-tariffs-ruling/">Tax Foundation Supreme Court ruling post</a></td></tr><tr class="verdict-mostly-true"><td>9</td><td>The drop in corporate taxes can be attributed in part to increased expensing under OBBBA and to diminishing payments of the 2017 deemed repatriation tax.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://taxfoundation.org/blog/three-facts-straightening-out-the-debate-over-bonus-depreciation/">Tax Foundation bonus depreciation post</a></td></tr><tr class="verdict-mostly-true"><td>17</td><td>Table 3 and text: real GDP 2.3% projected and actual; nominal GDP 5.2% projected and 5.8% actual; PCE price index 2.8% vs 3.2%; CPI 3.0% vs 3.4%; GDP price index 2.8% vs 3.4%; labor productivity 2.2% vs 2.4%; unemployment 4.6% vs 4.3%; 10-year Treasury 4.1% vs 4.4%.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators; BLS PRS85006092</code>; <a href="https://data.bls.gov/timeseries/PRS85006092">BLS productivity series</a>; <a href="https://data.bls.gov/timeseries/LNS14000000">BLS unemployment series</a></td></tr><tr class="verdict-mostly-true"><td>20</td><td>The higher yields are driven by many factors, including expectations of higher inflation and tighter monetary policy, increased borrowing demand caused by higher deficits and the AI boom, and increased uncertainty surrounding the conflict in the Middle East.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.ntu.org/publications/detail/why-are-interest-rates-rising">NTU</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>Following the IEEPA decision, the administration implemented temporary Section 122 tariffs, replaced in July with Section 301 tariffs of 10 to 12.5 percent on nearly every US trading partner and Section 338 tariffs of 50 percent on selected goods from Canada.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://taxfoundation.org/blog/tariff-refunds-wiped-out-tariff-revenue-since-may/">Tax Foundation tariff refunds post</a></td></tr><tr class="verdict-true"><td>2</td><td>The actual deficit was 6.2 percent versus a projected 5.8 percent of GDP, and also larger than the FY 2025 deficit of 5.8 percent of GDP.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections; econ.fred_indicators (GDP)</code>; <a href="https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026">BEA Q3 2026 second estimate</a></td></tr><tr class="verdict-true"><td>3</td><td>Debt held by the public rose to $32.2 trillion in FY 2026, about $150 billion or 0.5 percent higher than projected; as a share of GDP it reached 100 percent, less than the 100.6 percent projected, as nominal GDP came in about 1.1 percent higher than the projected $31.9 trillion; the debt rose from 99 percent of GDP in FY 2025 to 100 percent.</td><td><strong>true</strong></td><td>Checked against: <code>fiscal.cbo_budget_projections; econ.fred_indicators (GDP)</code>; <a href="https://www.crfb.org/papers/cbos-february-2026-budget-and-economic-outlook">CRFB on CBO Feb 2026</a></td></tr><tr class="verdict-true"><td>5</td><td>On net, customs duty revenue was negative in May, June, and July, followed by small positive amounts of $12.8 billion in August and $5.9 billion in September—less than half the peak levels collected in the first few months of FY 2026.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-true"><td>7</td><td>Individual income taxes were about 3 percent higher than projected, while payroll taxes were about 1 percent lower; corporate income taxes about 6 percent lower; actual federal revenues were $5.4 trillion, about 3 percent lower than the projected $5.6 trillion.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-true"><td>8</td><td>Relative to FY 2025, nominal revenues increased about 3 percent but fell as a share of GDP, from 17.2 percent to 16.8 percent; corporate taxes dropped from 1.5 percent of GDP to 1.2 percent.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function; econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>10</td><td>Federal spending in FY 2026 was almost $7.4 trillion, about 1 percent lower than projected; interest on the debt exceeded $1 trillion, was more than 1 percent higher than projected, and reached nearly 3.3 percent of GDP, a new record high that roughly matches the projected level.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections</code></td></tr><tr class="verdict-true"><td>11</td><td>Compared to FY 2025, total spending increased more than 5 percent but slightly decreased as a share of GDP, from 23 percent to 22.9 percent; interest increased more than 8 percent; program spending grew about 5 percent.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-true"><td>12</td><td>Social Security grew 5 percent to $1.7 trillion in FY 2026 and Medicare grew 8 percent to $1.1 trillion.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-true"><td>15</td><td>Table 1 and Table 2 figures: revenues $5,235/$5,596/$5,403B; individual $2,656/$2,751/$2,846B; payroll $1,748/$1,826/$1,812B; corporate $452/$404/$381B; customs $195/$418/$173B; other $183/$197/$191B; spending $7,010/$7,449/$7,396B; program $6,040/$6,410/$6,344B; net interest $970/$1,039/$1,052B; deficit $1,775/$1,853/$1,992B; debt $30,172/$32,095/$32,245B; GDP $30,478/$31,902/$32,247B; percent changes 3.4%, 3.2%, 7.2%, 0.7%, 3.6%, 5.7%, 15.6%, 58.7%, 11.1%, 2.9%, 4.4%, 5.5%, 7.5%, 12.2%, 6.9%, 1.1%, 1.0%, 5.0%, 1.3%, 8.5%, 0.5%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections; econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>16</td><td>Table 2 (percent of GDP): revenues 17.2%, 17.5%, 16.8%, -4.5%, -2.4%; individual 8.7%, 8.6%, 8.8%, 2.3%, 1.3%; payroll 5.7%, 5.7%, 5.6%, -1.8%, -2.0%; corporate 1.5%, 1.3%, 1.2%, -6.7%, -20.3%; customs 0.6%, 1.3%, 0.5%, -59.1%, -16.1%; other 0.6%, 0.6%, 0.6%, -3.9%, -1.5%; spending 23.0%, 23.3%, 22.9%, -1.8%, -0.3%; program 19.8%, 20.1%, 19.7%, -2.1%, -0.7%; net interest 3.2%, 3.3%, 3.3%, 0.2%, 2.5%; deficit 5.8%, 5.8%, 6.2%, 6.4%, 6.0%; debt 99.0%, 100.6%, 100.0%, -0.6%, 1.0%.</td><td><strong>true</strong></td><td>Checked against: <code>fiscal.cbo_budget_projections; econ.mts_outlays_by_function; econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>19</td><td>The 10-year Treasury yield averaged about 4.4 percent during FY 2026, and more recently has hovered around 5 percent, up nearly 100 basis points since the beginning of the year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://fred.stlouisfed.org/graph/?g=2024S">FRED DGS10</a>; <a href="https://www.ntu.org/publications/detail/why-are-interest-rates-rising">NTU</a></td></tr><tr class="verdict-true"><td>25</td><td>Tax Foundation's estimates, reflecting tariffs imposed and scheduled as of September 10, 2026, indicate the Trump tariffs will raise $1.4 trillion in net revenues over 2026 to 2035 on a conventional basis and just over $1.0 trillion dynamic, with an applied rate of 11.8 percent.</td><td><strong>true</strong></td><td>Checked against: <a href="https://taxfoundation.org/research/federal-tax/trump-tariffs-trade-war/">Tax Foundation tariff tracker</a></td></tr><tr class="verdict-true"><td>26</td><td>Additional tariffs are expected to be imposed on China, the European Union, and other economies.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.mercurynews.com/2026/11/25/trump-tariff-hikes/">AP via Mercury News</a>; <a href="https://www.bloomberg.com/news/articles/2026-11-24/us-readies-tariff-hike-on-china-eu-goods-as-soon-as-tuesday">Bloomberg (403)</a></td></tr><tr class="verdict-not-checkable-here"><td>27</td><td>Under current law the federal budget is on an unsustainable course.</td><td><strong>not checkable here</strong></td><td>Checked against: <a href="https://www.crfb.org/papers/cbos-february-2026-budget-and-economic-outlook">CRFB on CBO Feb 2026</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-not-checkable-here"><td>27</td><td>Under current law the federal budget is on an unsustainable course.</td><td><strong>not checkable here</strong></td><td>Checked against: <a href="https://www.crfb.org/papers/cbos-february-2026-budget-and-economic-outlook">CRFB on CBO Feb 2026</a></td></tr><tr class="verdict-true"><td>26</td><td>Additional tariffs are expected to be imposed on China, the European Union, and other economies.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.mercurynews.com/2026/11/25/trump-tariff-hikes/">AP via Mercury News</a>; <a href="https://www.bloomberg.com/news/articles/2026-11-24/us-readies-tariff-hike-on-china-eu-goods-as-soon-as-tuesday">Bloomberg (403)</a></td></tr><tr class="verdict-true"><td>25</td><td>Tax Foundation's estimates, reflecting tariffs imposed and scheduled as of September 10, 2026, indicate the Trump tariffs will raise $1.4 trillion in net revenues over 2026 to 2035 on a conventional basis and just over $1.0 trillion dynamic, with an applied rate of 11.8 percent.</td><td><strong>true</strong></td><td>Checked against: <a href="https://taxfoundation.org/research/federal-tax/trump-tariffs-trade-war/">Tax Foundation tariff tracker</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>Following the IEEPA decision, the administration implemented temporary Section 122 tariffs, replaced in July with Section 301 tariffs of 10 to 12.5 percent on nearly every US trading partner and Section 338 tariffs of 50 percent on selected goods from Canada.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://taxfoundation.org/blog/tariff-refunds-wiped-out-tariff-revenue-since-may/">Tax Foundation tariff refunds post</a></td></tr><tr class="verdict-mostly-true"><td>20</td><td>The higher yields are driven by many factors, including expectations of higher inflation and tighter monetary policy, increased borrowing demand caused by higher deficits and the AI boom, and increased uncertainty surrounding the conflict in the Middle East.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.ntu.org/publications/detail/why-are-interest-rates-rising">NTU</a></td></tr><tr class="verdict-true"><td>19</td><td>The 10-year Treasury yield averaged about 4.4 percent during FY 2026, and more recently has hovered around 5 percent, up nearly 100 basis points since the beginning of the year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://fred.stlouisfed.org/graph/?g=2024S">FRED DGS10</a>; <a href="https://www.ntu.org/publications/detail/why-are-interest-rates-rising">NTU</a></td></tr><tr class="verdict-unsupported"><td>18</td><td>Business investment grew nearly 7 percent in FY 2026 versus CBO's projected 4 percent; equipment investment rose more than 11 percent, intellectual property investment more than 9 percent, structures fell 6 percent; residential investment fell about 4 percent versus a projected 0.7 percent; government expenditures grew 0.3 percent.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026">BEA GDP second estimate Q3 2026</a></td></tr><tr class="verdict-mostly-true"><td>17</td><td>Table 3 and text: real GDP 2.3% projected and actual; nominal GDP 5.2% projected and 5.8% actual; PCE price index 2.8% vs 3.2%; CPI 3.0% vs 3.4%; GDP price index 2.8% vs 3.4%; labor productivity 2.2% vs 2.4%; unemployment 4.6% vs 4.3%; 10-year Treasury 4.1% vs 4.4%.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators; BLS PRS85006092</code>; <a href="https://data.bls.gov/timeseries/PRS85006092">BLS productivity series</a>; <a href="https://data.bls.gov/timeseries/LNS14000000">BLS unemployment series</a></td></tr><tr class="verdict-true"><td>16</td><td>Table 2 (percent of GDP): revenues 17.2%, 17.5%, 16.8%, -4.5%, -2.4%; individual 8.7%, 8.6%, 8.8%, 2.3%, 1.3%; payroll 5.7%, 5.7%, 5.6%, -1.8%, -2.0%; corporate 1.5%, 1.3%, 1.2%, -6.7%, -20.3%; customs 0.6%, 1.3%, 0.5%, -59.1%, -16.1%; other 0.6%, 0.6%, 0.6%, -3.9%, -1.5%; spending 23.0%, 23.3%, 22.9%, -1.8%, -0.3%; program 19.8%, 20.1%, 19.7%, -2.1%, -0.7%; net interest 3.2%, 3.3%, 3.3%, 0.2%, 2.5%; deficit 5.8%, 5.8%, 6.2%, 6.4%, 6.0%; debt 99.0%, 100.6%, 100.0%, -0.6%, 1.0%.</td><td><strong>true</strong></td><td>Checked against: <code>fiscal.cbo_budget_projections; econ.mts_outlays_by_function; econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>15</td><td>Table 1 and Table 2 figures: revenues $5,235/$5,596/$5,403B; individual $2,656/$2,751/$2,846B; payroll $1,748/$1,826/$1,812B; corporate $452/$404/$381B; customs $195/$418/$173B; other $183/$197/$191B; spending $7,010/$7,449/$7,396B; program $6,040/$6,410/$6,344B; net interest $970/$1,039/$1,052B; deficit $1,775/$1,853/$1,992B; debt $30,172/$32,095/$32,245B; GDP $30,478/$31,902/$32,247B; percent changes 3.4%, 3.2%, 7.2%, 0.7%, 3.6%, 5.7%, 15.6%, 58.7%, 11.1%, 2.9%, 4.4%, 5.5%, 7.5%, 12.2%, 6.9%, 1.1%, 1.0%, 5.0%, 1.3%, 8.5%, 0.5%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections; econ.fred_indicators</code></td></tr><tr class="verdict-unsupported"><td>14</td><td>Defense (which grew 6 percent to $917 billion).</td><td><strong>unsupported</strong></td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections</code>; <a href="https://www.cbo.gov/system/files/2026-11/61986-MBR.pdf">CBO MBR FY2026 (403)</a></td></tr><tr class="verdict-unsupported"><td>13</td><td>Medicaid grew 8 percent to $723 billion.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.cbo.gov/system/files/2026-11/61986-MBR.pdf">CBO MBR FY2026 (403)</a></td></tr><tr class="verdict-true"><td>12</td><td>Social Security grew 5 percent to $1.7 trillion in FY 2026 and Medicare grew 8 percent to $1.1 trillion.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-true"><td>11</td><td>Compared to FY 2025, total spending increased more than 5 percent but slightly decreased as a share of GDP, from 23 percent to 22.9 percent; interest increased more than 8 percent; program spending grew about 5 percent.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-true"><td>10</td><td>Federal spending in FY 2026 was almost $7.4 trillion, about 1 percent lower than projected; interest on the debt exceeded $1 trillion, was more than 1 percent higher than projected, and reached nearly 3.3 percent of GDP, a new record high that roughly matches the projected level.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections</code></td></tr><tr class="verdict-mostly-true"><td>9</td><td>The drop in corporate taxes can be attributed in part to increased expensing under OBBBA and to diminishing payments of the 2017 deemed repatriation tax.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://taxfoundation.org/blog/three-facts-straightening-out-the-debate-over-bonus-depreciation/">Tax Foundation bonus depreciation post</a></td></tr><tr class="verdict-true"><td>8</td><td>Relative to FY 2025, nominal revenues increased about 3 percent but fell as a share of GDP, from 17.2 percent to 16.8 percent; corporate taxes dropped from 1.5 percent of GDP to 1.2 percent.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function; econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>7</td><td>Individual income taxes were about 3 percent higher than projected, while payroll taxes were about 1 percent lower; corporate income taxes about 6 percent lower; actual federal revenues were $5.4 trillion, about 3 percent lower than the projected $5.6 trillion.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-true"><td>5</td><td>On net, customs duty revenue was negative in May, June, and July, followed by small positive amounts of $12.8 billion in August and $5.9 billion in September—less than half the peak levels collected in the first few months of FY 2026.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Customs duties were less than half (41 percent) what was projected, reflecting the US Supreme Court's February decision invalidating the IEEPA tariffs, and were the primary reason deficits and debt were higher than projected.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections</code>; <a href="https://taxfoundation.org/blog/supreme-court-trump-tariffs-ruling/">Tax Foundation Supreme Court ruling post</a></td></tr><tr class="verdict-true"><td>3</td><td>Debt held by the public rose to $32.2 trillion in FY 2026, about $150 billion or 0.5 percent higher than projected; as a share of GDP it reached 100 percent, less than the 100.6 percent projected, as nominal GDP came in about 1.1 percent higher than the projected $31.9 trillion; the debt rose from 99 percent of GDP in FY 2025 to 100 percent.</td><td><strong>true</strong></td><td>Checked against: <code>fiscal.cbo_budget_projections; econ.fred_indicators (GDP)</code>; <a href="https://www.crfb.org/papers/cbos-february-2026-budget-and-economic-outlook">CRFB on CBO Feb 2026</a></td></tr><tr class="verdict-true"><td>2</td><td>The actual deficit was 6.2 percent versus a projected 5.8 percent of GDP, and also larger than the FY 2025 deficit of 5.8 percent of GDP.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections; econ.fred_indicators (GDP)</code>; <a href="https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026">BEA Q3 2026 second estimate</a></td></tr><tr class="verdict-true"><td>1</td><td>The US federal government closed out FY 2026 with a deficit of almost $2 trillion—about $140 billion or 8 percent larger than last projected by the CBO in their February 2026 release.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections</code>; <a href="https://www.cbo.gov/publication/61986">CBO MBR FY2026</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>26</td><td>Additional tariffs are expected to be imposed on China, the European Union, and other economies.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.mercurynews.com/2026/11/25/trump-tariff-hikes/">AP via Mercury News</a>; <a href="https://www.bloomberg.com/news/articles/2026-11-24/us-readies-tariff-hike-on-china-eu-goods-as-soon-as-tuesday">Bloomberg (403)</a></td></tr><tr class="verdict-unsupported"><td>18</td><td>Business investment grew nearly 7 percent in FY 2026 versus CBO's projected 4 percent; equipment investment rose more than 11 percent, intellectual property investment more than 9 percent, structures fell 6 percent; residential investment fell about 4 percent versus a projected 0.7 percent; government expenditures grew 0.3 percent.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026">BEA GDP second estimate Q3 2026</a></td></tr><tr class="verdict-true"><td>11</td><td>Compared to FY 2025, total spending increased more than 5 percent but slightly decreased as a share of GDP, from 23 percent to 22.9 percent; interest increased more than 8 percent; program spending grew about 5 percent.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Customs duties were less than half (41 percent) what was projected, reflecting the US Supreme Court's February decision invalidating the IEEPA tariffs, and were the primary reason deficits and debt were higher than projected.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections</code>; <a href="https://taxfoundation.org/blog/supreme-court-trump-tariffs-ruling/">Tax Foundation Supreme Court ruling post</a></td></tr><tr class="verdict-true"><td>3</td><td>Debt held by the public rose to $32.2 trillion in FY 2026, about $150 billion or 0.5 percent higher than projected; as a share of GDP it reached 100 percent, less than the 100.6 percent projected, as nominal GDP came in about 1.1 percent higher than the projected $31.9 trillion; the debt rose from 99 percent of GDP in FY 2025 to 100 percent.</td><td><strong>true</strong></td><td>Checked against: <code>fiscal.cbo_budget_projections; econ.fred_indicators (GDP)</code>; <a href="https://www.crfb.org/papers/cbos-february-2026-budget-and-economic-outlook">CRFB on CBO Feb 2026</a></td></tr><tr class="verdict-unsupported"><td>14</td><td>Defense (which grew 6 percent to $917 billion).</td><td><strong>unsupported</strong></td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections</code>; <a href="https://www.cbo.gov/system/files/2026-11/61986-MBR.pdf">CBO MBR FY2026 (403)</a></td></tr><tr class="verdict-true"><td>10</td><td>Federal spending in FY 2026 was almost $7.4 trillion, about 1 percent lower than projected; interest on the debt exceeded $1 trillion, was more than 1 percent higher than projected, and reached nearly 3.3 percent of GDP, a new record high that roughly matches the projected level.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections</code></td></tr><tr class="verdict-mostly-true"><td>24</td><td>Following the IEEPA decision, the administration implemented temporary Section 122 tariffs, replaced in July with Section 301 tariffs of 10 to 12.5 percent on nearly every US trading partner and Section 338 tariffs of 50 percent on selected goods from Canada.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://taxfoundation.org/blog/tariff-refunds-wiped-out-tariff-revenue-since-may/">Tax Foundation tariff refunds post</a></td></tr><tr class="verdict-true"><td>7</td><td>Individual income taxes were about 3 percent higher than projected, while payroll taxes were about 1 percent lower; corporate income taxes about 6 percent lower; actual federal revenues were $5.4 trillion, about 3 percent lower than the projected $5.6 trillion.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-unsupported"><td>13</td><td>Medicaid grew 8 percent to $723 billion.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.cbo.gov/system/files/2026-11/61986-MBR.pdf">CBO MBR FY2026 (403)</a></td></tr><tr class="verdict-true"><td>5</td><td>On net, customs duty revenue was negative in May, June, and July, followed by small positive amounts of $12.8 billion in August and $5.9 billion in September—less than half the peak levels collected in the first few months of FY 2026.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-true"><td>8</td><td>Relative to FY 2025, nominal revenues increased about 3 percent but fell as a share of GDP, from 17.2 percent to 16.8 percent; corporate taxes dropped from 1.5 percent of GDP to 1.2 percent.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function; econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>12</td><td>Social Security grew 5 percent to $1.7 trillion in FY 2026 and Medicare grew 8 percent to $1.1 trillion.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-true"><td>15</td><td>Table 1 and Table 2 figures: revenues $5,235/$5,596/$5,403B; individual $2,656/$2,751/$2,846B; payroll $1,748/$1,826/$1,812B; corporate $452/$404/$381B; customs $195/$418/$173B; other $183/$197/$191B; spending $7,010/$7,449/$7,396B; program $6,040/$6,410/$6,344B; net interest $970/$1,039/$1,052B; deficit $1,775/$1,853/$1,992B; debt $30,172/$32,095/$32,245B; GDP $30,478/$31,902/$32,247B; percent changes 3.4%, 3.2%, 7.2%, 0.7%, 3.6%, 5.7%, 15.6%, 58.7%, 11.1%, 2.9%, 4.4%, 5.5%, 7.5%, 12.2%, 6.9%, 1.1%, 1.0%, 5.0%, 1.3%, 8.5%, 0.5%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections; econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>16</td><td>Table 2 (percent of GDP): revenues 17.2%, 17.5%, 16.8%, -4.5%, -2.4%; individual 8.7%, 8.6%, 8.8%, 2.3%, 1.3%; payroll 5.7%, 5.7%, 5.6%, -1.8%, -2.0%; corporate 1.5%, 1.3%, 1.2%, -6.7%, -20.3%; customs 0.6%, 1.3%, 0.5%, -59.1%, -16.1%; other 0.6%, 0.6%, 0.6%, -3.9%, -1.5%; spending 23.0%, 23.3%, 22.9%, -1.8%, -0.3%; program 19.8%, 20.1%, 19.7%, -2.1%, -0.7%; net interest 3.2%, 3.3%, 3.3%, 0.2%, 2.5%; deficit 5.8%, 5.8%, 6.2%, 6.4%, 6.0%; debt 99.0%, 100.6%, 100.0%, -0.6%, 1.0%.</td><td><strong>true</strong></td><td>Checked against: <code>fiscal.cbo_budget_projections; econ.mts_outlays_by_function; econ.fred_indicators</code></td></tr><tr class="verdict-mostly-true"><td>17</td><td>Table 3 and text: real GDP 2.3% projected and actual; nominal GDP 5.2% projected and 5.8% actual; PCE price index 2.8% vs 3.2%; CPI 3.0% vs 3.4%; GDP price index 2.8% vs 3.4%; labor productivity 2.2% vs 2.4%; unemployment 4.6% vs 4.3%; 10-year Treasury 4.1% vs 4.4%.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators; BLS PRS85006092</code>; <a href="https://data.bls.gov/timeseries/PRS85006092">BLS productivity series</a>; <a href="https://data.bls.gov/timeseries/LNS14000000">BLS unemployment series</a></td></tr><tr class="verdict-true"><td>25</td><td>Tax Foundation's estimates, reflecting tariffs imposed and scheduled as of September 10, 2026, indicate the Trump tariffs will raise $1.4 trillion in net revenues over 2026 to 2035 on a conventional basis and just over $1.0 trillion dynamic, with an applied rate of 11.8 percent.</td><td><strong>true</strong></td><td>Checked against: <a href="https://taxfoundation.org/research/federal-tax/trump-tariffs-trade-war/">Tax Foundation tariff tracker</a></td></tr><tr class="verdict-true"><td>19</td><td>The 10-year Treasury yield averaged about 4.4 percent during FY 2026, and more recently has hovered around 5 percent, up nearly 100 basis points since the beginning of the year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://fred.stlouisfed.org/graph/?g=2024S">FRED DGS10</a>; <a href="https://www.ntu.org/publications/detail/why-are-interest-rates-rising">NTU</a></td></tr><tr class="verdict-true"><td>2</td><td>The actual deficit was 6.2 percent versus a projected 5.8 percent of GDP, and also larger than the FY 2025 deficit of 5.8 percent of GDP.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections; econ.fred_indicators (GDP)</code>; <a href="https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026">BEA Q3 2026 second estimate</a></td></tr><tr class="verdict-mostly-true"><td>9</td><td>The drop in corporate taxes can be attributed in part to increased expensing under OBBBA and to diminishing payments of the 2017 deemed repatriation tax.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://taxfoundation.org/blog/three-facts-straightening-out-the-debate-over-bonus-depreciation/">Tax Foundation bonus depreciation post</a></td></tr><tr class="verdict-mostly-true"><td>20</td><td>The higher yields are driven by many factors, including expectations of higher inflation and tighter monetary policy, increased borrowing demand caused by higher deficits and the AI boom, and increased uncertainty surrounding the conflict in the Middle East.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.ntu.org/publications/detail/why-are-interest-rates-rising">NTU</a></td></tr><tr class="verdict-true"><td>1</td><td>The US federal government closed out FY 2026 with a deficit of almost $2 trillion—about $140 billion or 8 percent larger than last projected by the CBO in their February 2026 release.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections</code>; <a href="https://www.cbo.gov/publication/61986">CBO MBR FY2026</a></td></tr><tr class="verdict-not-checkable-here"><td>27</td><td>Under current law the federal budget is on an unsustainable course.</td><td><strong>not checkable here</strong></td><td>Checked against: <a href="https://www.crfb.org/papers/cbos-february-2026-budget-and-economic-outlook">CRFB on CBO Feb 2026</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>17</td><td>Table 3 and text: real GDP 2.3% projected and actual; nominal GDP 5.2% projected and 5.8% actual; PCE price index 2.8% vs 3.2%; CPI 3.0% vs 3.4%; GDP price index 2.8% vs 3.4%; labor productivity 2.2% vs 2.4%; unemployment 4.6% vs 4.3%; 10-year Treasury 4.1% vs 4.4%.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators; BLS PRS85006092</code>; <a href="https://data.bls.gov/timeseries/PRS85006092">BLS productivity series</a>; <a href="https://data.bls.gov/timeseries/LNS14000000">BLS unemployment series</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>Following the IEEPA decision, the administration implemented temporary Section 122 tariffs, replaced in July with Section 301 tariffs of 10 to 12.5 percent on nearly every US trading partner and Section 338 tariffs of 50 percent on selected goods from Canada.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://taxfoundation.org/blog/tariff-refunds-wiped-out-tariff-revenue-since-may/">Tax Foundation tariff refunds post</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Customs duties were less than half (41 percent) what was projected, reflecting the US Supreme Court's February decision invalidating the IEEPA tariffs, and were the primary reason deficits and debt were higher than projected.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections</code>; <a href="https://taxfoundation.org/blog/supreme-court-trump-tariffs-ruling/">Tax Foundation Supreme Court ruling post</a></td></tr><tr class="verdict-mostly-true"><td>9</td><td>The drop in corporate taxes can be attributed in part to increased expensing under OBBBA and to diminishing payments of the 2017 deemed repatriation tax.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://taxfoundation.org/blog/three-facts-straightening-out-the-debate-over-bonus-depreciation/">Tax Foundation bonus depreciation post</a></td></tr><tr class="verdict-mostly-true"><td>20</td><td>The higher yields are driven by many factors, including expectations of higher inflation and tighter monetary policy, increased borrowing demand caused by higher deficits and the AI boom, and increased uncertainty surrounding the conflict in the Middle East.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.ntu.org/publications/detail/why-are-interest-rates-rising">NTU</a></td></tr><tr class="verdict-not-checkable-here"><td>27</td><td>Under current law the federal budget is on an unsustainable course.</td><td><strong>not checkable here</strong></td><td>Checked against: <a href="https://www.crfb.org/papers/cbos-february-2026-budget-and-economic-outlook">CRFB on CBO Feb 2026</a></td></tr><tr class="verdict-true"><td>2</td><td>The actual deficit was 6.2 percent versus a projected 5.8 percent of GDP, and also larger than the FY 2025 deficit of 5.8 percent of GDP.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections; econ.fred_indicators (GDP)</code>; <a href="https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026">BEA Q3 2026 second estimate</a></td></tr><tr class="verdict-true"><td>3</td><td>Debt held by the public rose to $32.2 trillion in FY 2026, about $150 billion or 0.5 percent higher than projected; as a share of GDP it reached 100 percent, less than the 100.6 percent projected, as nominal GDP came in about 1.1 percent higher than the projected $31.9 trillion; the debt rose from 99 percent of GDP in FY 2025 to 100 percent.</td><td><strong>true</strong></td><td>Checked against: <code>fiscal.cbo_budget_projections; econ.fred_indicators (GDP)</code>; <a href="https://www.crfb.org/papers/cbos-february-2026-budget-and-economic-outlook">CRFB on CBO Feb 2026</a></td></tr><tr class="verdict-true"><td>5</td><td>On net, customs duty revenue was negative in May, June, and July, followed by small positive amounts of $12.8 billion in August and $5.9 billion in September—less than half the peak levels collected in the first few months of FY 2026.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-true"><td>7</td><td>Individual income taxes were about 3 percent higher than projected, while payroll taxes were about 1 percent lower; corporate income taxes about 6 percent lower; actual federal revenues were $5.4 trillion, about 3 percent lower than the projected $5.6 trillion.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-true"><td>8</td><td>Relative to FY 2025, nominal revenues increased about 3 percent but fell as a share of GDP, from 17.2 percent to 16.8 percent; corporate taxes dropped from 1.5 percent of GDP to 1.2 percent.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function; econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>10</td><td>Federal spending in FY 2026 was almost $7.4 trillion, about 1 percent lower than projected; interest on the debt exceeded $1 trillion, was more than 1 percent higher than projected, and reached nearly 3.3 percent of GDP, a new record high that roughly matches the projected level.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections</code></td></tr><tr class="verdict-true"><td>11</td><td>Compared to FY 2025, total spending increased more than 5 percent but slightly decreased as a share of GDP, from 23 percent to 22.9 percent; interest increased more than 8 percent; program spending grew about 5 percent.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-true"><td>12</td><td>Social Security grew 5 percent to $1.7 trillion in FY 2026 and Medicare grew 8 percent to $1.1 trillion.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-true"><td>15</td><td>Table 1 and Table 2 figures: revenues $5,235/$5,596/$5,403B; individual $2,656/$2,751/$2,846B; payroll $1,748/$1,826/$1,812B; corporate $452/$404/$381B; customs $195/$418/$173B; other $183/$197/$191B; spending $7,010/$7,449/$7,396B; program $6,040/$6,410/$6,344B; net interest $970/$1,039/$1,052B; deficit $1,775/$1,853/$1,992B; debt $30,172/$32,095/$32,245B; GDP $30,478/$31,902/$32,247B; percent changes 3.4%, 3.2%, 7.2%, 0.7%, 3.6%, 5.7%, 15.6%, 58.7%, 11.1%, 2.9%, 4.4%, 5.5%, 7.5%, 12.2%, 6.9%, 1.1%, 1.0%, 5.0%, 1.3%, 8.5%, 0.5%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections; econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>16</td><td>Table 2 (percent of GDP): revenues 17.2%, 17.5%, 16.8%, -4.5%, -2.4%; individual 8.7%, 8.6%, 8.8%, 2.3%, 1.3%; payroll 5.7%, 5.7%, 5.6%, -1.8%, -2.0%; corporate 1.5%, 1.3%, 1.2%, -6.7%, -20.3%; customs 0.6%, 1.3%, 0.5%, -59.1%, -16.1%; other 0.6%, 0.6%, 0.6%, -3.9%, -1.5%; spending 23.0%, 23.3%, 22.9%, -1.8%, -0.3%; program 19.8%, 20.1%, 19.7%, -2.1%, -0.7%; net interest 3.2%, 3.3%, 3.3%, 0.2%, 2.5%; deficit 5.8%, 5.8%, 6.2%, 6.4%, 6.0%; debt 99.0%, 100.6%, 100.0%, -0.6%, 1.0%.</td><td><strong>true</strong></td><td>Checked against: <code>fiscal.cbo_budget_projections; econ.mts_outlays_by_function; econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>19</td><td>The 10-year Treasury yield averaged about 4.4 percent during FY 2026, and more recently has hovered around 5 percent, up nearly 100 basis points since the beginning of the year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://fred.stlouisfed.org/graph/?g=2024S">FRED DGS10</a>; <a href="https://www.ntu.org/publications/detail/why-are-interest-rates-rising">NTU</a></td></tr><tr class="verdict-true"><td>25</td><td>Tax Foundation's estimates, reflecting tariffs imposed and scheduled as of September 10, 2026, indicate the Trump tariffs will raise $1.4 trillion in net revenues over 2026 to 2035 on a conventional basis and just over $1.0 trillion dynamic, with an applied rate of 11.8 percent.</td><td><strong>true</strong></td><td>Checked against: <a href="https://taxfoundation.org/research/federal-tax/trump-tariffs-trade-war/">Tax Foundation tariff tracker</a></td></tr><tr class="verdict-true"><td>26</td><td>Additional tariffs are expected to be imposed on China, the European Union, and other economies.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.mercurynews.com/2026/11/25/trump-tariff-hikes/">AP via Mercury News</a>; <a href="https://www.bloomberg.com/news/articles/2026-11-24/us-readies-tariff-hike-on-china-eu-goods-as-soon-as-tuesday">Bloomberg (403)</a></td></tr><tr class="verdict-true"><td>1</td><td>The US federal government closed out FY 2026 with a deficit of almost $2 trillion—about $140 billion or 8 percent larger than last projected by the CBO in their February 2026 release.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections</code>; <a href="https://www.cbo.gov/publication/61986">CBO MBR FY2026</a></td></tr><tr class="verdict-unsupported"><td>13</td><td>Medicaid grew 8 percent to $723 billion.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.cbo.gov/system/files/2026-11/61986-MBR.pdf">CBO MBR FY2026 (403)</a></td></tr><tr class="verdict-unsupported"><td>14</td><td>Defense (which grew 6 percent to $917 billion).</td><td><strong>unsupported</strong></td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections</code>; <a href="https://www.cbo.gov/system/files/2026-11/61986-MBR.pdf">CBO MBR FY2026 (403)</a></td></tr><tr class="verdict-unsupported"><td>18</td><td>Business investment grew nearly 7 percent in FY 2026 versus CBO's projected 4 percent; equipment investment rose more than 11 percent, intellectual property investment more than 9 percent, structures fell 6 percent; residential investment fell about 4 percent versus a projected 0.7 percent; government expenditures grew 0.3 percent.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026">BEA GDP second estimate Q3 2026</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-true"><td>26</td><td>Additional tariffs are expected to be imposed on China, the European Union, and other economies.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.mercurynews.com/2026/11/25/trump-tariff-hikes/">AP via Mercury News</a>; <a href="https://www.bloomberg.com/news/articles/2026-11-24/us-readies-tariff-hike-on-china-eu-goods-as-soon-as-tuesday">Bloomberg (403)</a></td></tr><tr class="verdict-unsupported"><td>18</td><td>Business investment grew nearly 7 percent in FY 2026 versus CBO's projected 4 percent; equipment investment rose more than 11 percent, intellectual property investment more than 9 percent, structures fell 6 percent; residential investment fell about 4 percent versus a projected 0.7 percent; government expenditures grew 0.3 percent.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026">BEA GDP second estimate Q3 2026</a></td></tr><tr class="verdict-unsupported"><td>13</td><td>Medicaid grew 8 percent to $723 billion.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.cbo.gov/system/files/2026-11/61986-MBR.pdf">CBO MBR FY2026 (403)</a></td></tr><tr class="verdict-not-checkable-here"><td>27</td><td>Under current law the federal budget is on an unsustainable course.</td><td><strong>not checkable here</strong></td><td>Checked against: <a href="https://www.crfb.org/papers/cbos-february-2026-budget-and-economic-outlook">CRFB on CBO Feb 2026</a></td></tr><tr class="verdict-mostly-true"><td>17</td><td>Table 3 and text: real GDP 2.3% projected and actual; nominal GDP 5.2% projected and 5.8% actual; PCE price index 2.8% vs 3.2%; CPI 3.0% vs 3.4%; GDP price index 2.8% vs 3.4%; labor productivity 2.2% vs 2.4%; unemployment 4.6% vs 4.3%; 10-year Treasury 4.1% vs 4.4%.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators; BLS PRS85006092</code>; <a href="https://data.bls.gov/timeseries/PRS85006092">BLS productivity series</a>; <a href="https://data.bls.gov/timeseries/LNS14000000">BLS unemployment series</a></td></tr><tr class="verdict-true"><td>19</td><td>The 10-year Treasury yield averaged about 4.4 percent during FY 2026, and more recently has hovered around 5 percent, up nearly 100 basis points since the beginning of the year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://fred.stlouisfed.org/graph/?g=2024S">FRED DGS10</a>; <a href="https://www.ntu.org/publications/detail/why-are-interest-rates-rising">NTU</a></td></tr><tr class="verdict-true"><td>5</td><td>On net, customs duty revenue was negative in May, June, and July, followed by small positive amounts of $12.8 billion in August and $5.9 billion in September—less than half the peak levels collected in the first few months of FY 2026.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-true"><td>7</td><td>Individual income taxes were about 3 percent higher than projected, while payroll taxes were about 1 percent lower; corporate income taxes about 6 percent lower; actual federal revenues were $5.4 trillion, about 3 percent lower than the projected $5.6 trillion.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-true"><td>11</td><td>Compared to FY 2025, total spending increased more than 5 percent but slightly decreased as a share of GDP, from 23 percent to 22.9 percent; interest increased more than 8 percent; program spending grew about 5 percent.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-true"><td>12</td><td>Social Security grew 5 percent to $1.7 trillion in FY 2026 and Medicare grew 8 percent to $1.1 trillion.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-true"><td>8</td><td>Relative to FY 2025, nominal revenues increased about 3 percent but fell as a share of GDP, from 17.2 percent to 16.8 percent; corporate taxes dropped from 1.5 percent of GDP to 1.2 percent.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function; econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>10</td><td>Federal spending in FY 2026 was almost $7.4 trillion, about 1 percent lower than projected; interest on the debt exceeded $1 trillion, was more than 1 percent higher than projected, and reached nearly 3.3 percent of GDP, a new record high that roughly matches the projected level.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections</code></td></tr><tr class="verdict-true"><td>1</td><td>The US federal government closed out FY 2026 with a deficit of almost $2 trillion—about $140 billion or 8 percent larger than last projected by the CBO in their February 2026 release.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections</code>; <a href="https://www.cbo.gov/publication/61986">CBO MBR FY2026</a></td></tr><tr class="verdict-unsupported"><td>14</td><td>Defense (which grew 6 percent to $917 billion).</td><td><strong>unsupported</strong></td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections</code>; <a href="https://www.cbo.gov/system/files/2026-11/61986-MBR.pdf">CBO MBR FY2026 (403)</a></td></tr><tr class="verdict-true"><td>15</td><td>Table 1 and Table 2 figures: revenues $5,235/$5,596/$5,403B; individual $2,656/$2,751/$2,846B; payroll $1,748/$1,826/$1,812B; corporate $452/$404/$381B; customs $195/$418/$173B; other $183/$197/$191B; spending $7,010/$7,449/$7,396B; program $6,040/$6,410/$6,344B; net interest $970/$1,039/$1,052B; deficit $1,775/$1,853/$1,992B; debt $30,172/$32,095/$32,245B; GDP $30,478/$31,902/$32,247B; percent changes 3.4%, 3.2%, 7.2%, 0.7%, 3.6%, 5.7%, 15.6%, 58.7%, 11.1%, 2.9%, 4.4%, 5.5%, 7.5%, 12.2%, 6.9%, 1.1%, 1.0%, 5.0%, 1.3%, 8.5%, 0.5%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections; econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>2</td><td>The actual deficit was 6.2 percent versus a projected 5.8 percent of GDP, and also larger than the FY 2025 deficit of 5.8 percent of GDP.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections; econ.fred_indicators (GDP)</code>; <a href="https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026">BEA Q3 2026 second estimate</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Customs duties were less than half (41 percent) what was projected, reflecting the US Supreme Court's February decision invalidating the IEEPA tariffs, and were the primary reason deficits and debt were higher than projected.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections</code>; <a href="https://taxfoundation.org/blog/supreme-court-trump-tariffs-ruling/">Tax Foundation Supreme Court ruling post</a></td></tr><tr class="verdict-true"><td>3</td><td>Debt held by the public rose to $32.2 trillion in FY 2026, about $150 billion or 0.5 percent higher than projected; as a share of GDP it reached 100 percent, less than the 100.6 percent projected, as nominal GDP came in about 1.1 percent higher than the projected $31.9 trillion; the debt rose from 99 percent of GDP in FY 2025 to 100 percent.</td><td><strong>true</strong></td><td>Checked against: <code>fiscal.cbo_budget_projections; econ.fred_indicators (GDP)</code>; <a href="https://www.crfb.org/papers/cbos-february-2026-budget-and-economic-outlook">CRFB on CBO Feb 2026</a></td></tr><tr class="verdict-true"><td>16</td><td>Table 2 (percent of GDP): revenues 17.2%, 17.5%, 16.8%, -4.5%, -2.4%; individual 8.7%, 8.6%, 8.8%, 2.3%, 1.3%; payroll 5.7%, 5.7%, 5.6%, -1.8%, -2.0%; corporate 1.5%, 1.3%, 1.2%, -6.7%, -20.3%; customs 0.6%, 1.3%, 0.5%, -59.1%, -16.1%; other 0.6%, 0.6%, 0.6%, -3.9%, -1.5%; spending 23.0%, 23.3%, 22.9%, -1.8%, -0.3%; program 19.8%, 20.1%, 19.7%, -2.1%, -0.7%; net interest 3.2%, 3.3%, 3.3%, 0.2%, 2.5%; deficit 5.8%, 5.8%, 6.2%, 6.4%, 6.0%; debt 99.0%, 100.6%, 100.0%, -0.6%, 1.0%.</td><td><strong>true</strong></td><td>Checked against: <code>fiscal.cbo_budget_projections; econ.mts_outlays_by_function; econ.fred_indicators</code></td></tr><tr class="verdict-mostly-true"><td>20</td><td>The higher yields are driven by many factors, including expectations of higher inflation and tighter monetary policy, increased borrowing demand caused by higher deficits and the AI boom, and increased uncertainty surrounding the conflict in the Middle East.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.ntu.org/publications/detail/why-are-interest-rates-rising">NTU</a></td></tr><tr class="verdict-mostly-true"><td>9</td><td>The drop in corporate taxes can be attributed in part to increased expensing under OBBBA and to diminishing payments of the 2017 deemed repatriation tax.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://taxfoundation.org/blog/three-facts-straightening-out-the-debate-over-bonus-depreciation/">Tax Foundation bonus depreciation post</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>Following the IEEPA decision, the administration implemented temporary Section 122 tariffs, replaced in July with Section 301 tariffs of 10 to 12.5 percent on nearly every US trading partner and Section 338 tariffs of 50 percent on selected goods from Canada.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://taxfoundation.org/blog/tariff-refunds-wiped-out-tariff-revenue-since-may/">Tax Foundation tariff refunds post</a></td></tr><tr class="verdict-true"><td>25</td><td>Tax Foundation's estimates, reflecting tariffs imposed and scheduled as of September 10, 2026, indicate the Trump tariffs will raise $1.4 trillion in net revenues over 2026 to 2035 on a conventional basis and just over $1.0 trillion dynamic, with an applied rate of 11.8 percent.</td><td><strong>true</strong></td><td>Checked against: <a href="https://taxfoundation.org/research/federal-tax/trump-tariffs-trade-war/">Tax Foundation tariff tracker</a></td></tr></tbody></table><label class="srtreset" for="s2-t2-s0">reset order</label>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>1</strong> true &middot; <strong>2</strong> mostly true &middot; <strong>1</strong> unsupported &middot; <strong>4</strong> assertions checked</p>
+<input type="radio" name="s2-t3" class="srtbox" id="s2-t3-s0" checked><input type="radio" name="s2-t3" class="srtbox" id="s2-t3-s1"><input type="radio" name="s2-t3" class="srtbox" id="s2-t3-s2"><input type="radio" name="s2-t3" class="srtbox" id="s2-t3-s3"><table><thead><tr><th><label class="srth" for="s2-t3-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t3-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t3-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-mostly-true"><td>6</td><td>The Trump administration refunded about $126 billion in IEEPA tariffs during FY 2026, about 75 percent of IEEPA tariffs collected since their implementation in early 2025.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-mostly-true"><td>21</td><td>CBO's projections show publicly held debt reaching a record high of 107 percent of GDP by 2030, 120 percent by 2036, and 175 percent by 2056.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>22</td><td>The CBO estimated in August that changes in trade policy since the February baseline through July 31 increase primary deficits $0.7 trillion plus $0.2 trillion in debt-service costs over 2027 to 2036.</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>23</td><td>The roughly 30 basis point increase in interest rates adds about $24 billion to the FY 2026 deficit and $110 billion over 2027 to 2036; net of higher inflation the effect is $11 billion in FY 2026 and a $22 billion reduction over 2027 to 2036; 30bp above baseline adds about $867 billion; 60bp adds about $1.8 trillion, with debt at 118 and 116 percent of GDP in 2036; 10bp higher productivity reduces deficits by $318 billion.</td><td><strong>unsupported</strong></td></tr></tbody><tbody class="srt s1"><tr class="verdict-unsupported"><td>23</td><td>The roughly 30 basis point increase in interest rates adds about $24 billion to the FY 2026 deficit and $110 billion over 2027 to 2036; net of higher inflation the effect is $11 billion in FY 2026 and a $22 billion reduction over 2027 to 2036; 30bp above baseline adds about $867 billion; 60bp adds about $1.8 trillion, with debt at 118 and 116 percent of GDP in 2036; 10bp higher productivity reduces deficits by $318 billion.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-true"><td>22</td><td>The CBO estimated in August that changes in trade policy since the February baseline through July 31 increase primary deficits $0.7 trillion plus $0.2 trillion in debt-service costs over 2027 to 2036.</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>21</td><td>CBO's projections show publicly held debt reaching a record high of 107 percent of GDP by 2030, 120 percent by 2036, and 175 percent by 2056.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-mostly-true"><td>6</td><td>The Trump administration refunded about $126 billion in IEEPA tariffs during FY 2026, about 75 percent of IEEPA tariffs collected since their implementation in early 2025.</td><td><strong>mostly true</strong></td></tr></tbody><tbody class="srt s2"><tr class="verdict-mostly-true"><td>21</td><td>CBO's projections show publicly held debt reaching a record high of 107 percent of GDP by 2030, 120 percent by 2036, and 175 percent by 2056.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>22</td><td>The CBO estimated in August that changes in trade policy since the February baseline through July 31 increase primary deficits $0.7 trillion plus $0.2 trillion in debt-service costs over 2027 to 2036.</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>23</td><td>The roughly 30 basis point increase in interest rates adds about $24 billion to the FY 2026 deficit and $110 billion over 2027 to 2036; net of higher inflation the effect is $11 billion in FY 2026 and a $22 billion reduction over 2027 to 2036; 30bp above baseline adds about $867 billion; 60bp adds about $1.8 trillion, with debt at 118 and 116 percent of GDP in 2036; 10bp higher productivity reduces deficits by $318 billion.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-mostly-true"><td>6</td><td>The Trump administration refunded about $126 billion in IEEPA tariffs during FY 2026, about 75 percent of IEEPA tariffs collected since their implementation in early 2025.</td><td><strong>mostly true</strong></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>6</td><td>The Trump administration refunded about $126 billion in IEEPA tariffs during FY 2026, about 75 percent of IEEPA tariffs collected since their implementation in early 2025.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-mostly-true"><td>21</td><td>CBO's projections show publicly held debt reaching a record high of 107 percent of GDP by 2030, 120 percent by 2036, and 175 percent by 2056.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>22</td><td>The CBO estimated in August that changes in trade policy since the February baseline through July 31 increase primary deficits $0.7 trillion plus $0.2 trillion in debt-service costs over 2027 to 2036.</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>23</td><td>The roughly 30 basis point increase in interest rates adds about $24 billion to the FY 2026 deficit and $110 billion over 2027 to 2036; net of higher inflation the effect is $11 billion in FY 2026 and a $22 billion reduction over 2027 to 2036; 30bp above baseline adds about $867 billion; 60bp adds about $1.8 trillion, with debt at 118 and 116 percent of GDP in 2036; 10bp higher productivity reduces deficits by $318 billion.</td><td><strong>unsupported</strong></td></tr></tbody></table><label class="srtreset" for="s2-t3-s0">reset order</label>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; The US federal government closed out FY 2026 with a deficit of almost $2 trillion—about $140 billion or 8 percent larger than last projected by the CBO in their February 2026 release.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$1,992B; $140B; 8%</dd>
+<dt>Warehouse says</dt><dd>Deficit 1,992.5B (7,395.8 - 5,403.3); CBO Feb 2026 projection 1,852.7B; difference 139.8B = 7.5% <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.cbo.gov/publication/61986">CBO MBR FY2026</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Warehouse searched for</dt><dd>federal budget deficit fiscal year 2026 monthly treasury statement</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT variable, &quot;value&quot; FROM fiscal.cbo_budget_projections WHERE vintage='2026-02' AND dataset='ten_year_budget' AND fiscal_year=2026 AND variable='proj_deficit_total'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; The actual deficit was 6.2 percent versus a projected 5.8 percent of GDP, and also larger than the FY 2025 deficit of 5.8 percent of GDP.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>1,992.5/32,247 = 6.18%; CBO projected 5.807%; FY2025 1,774.6/30,478 = 5.82% <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections; econ.fred_indicators (GDP)</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026">BEA Q3 2026 second estimate</a></li></ul></dd>
+<dt>Why</dt><dd>FY2026 GDP is BEA's preliminary second estimate, as the article says; the ratio is an estimate that matches the agency inputs.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; Debt held by the public rose to $32.2 trillion in FY 2026, about $150 billion or 0.5 percent higher than projected; as a share of GDP it reached 100 percent, less than the 100.6 percent projected, as nominal GDP came in about 1.1 percent higher than the projected $31.9 trillion; the debt rose from 99 percent of GDP in FY 2025 to 100 percent.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>CBO projected debt 32,095B and 100.605% of GDP; article actual 32,245B (+150B, +0.47%); GDP 32,247 vs CBO 31,902 (+1.08%); 32,245/32,247 = 100.0%; FY2025 30,172/30,478 = 99.0% <code>fiscal.cbo_budget_projections; econ.fred_indicators (GDP)</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.crfb.org/papers/cbos-february-2026-budget-and-economic-outlook">CRFB on CBO Feb 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Actual debt is the article's/CBO's figure; the projection and GDP were reproduced independently.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT variable, &quot;value&quot; FROM fiscal.cbo_budget_projections WHERE vintage='2026-02' AND fiscal_year=2026 AND variable IN ('proj_debt_held_by_public','proj_debt_held_by_public_gdp_share')</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#4 &middot; <strong>mostly true</strong> &mdash; Customs duties were less than half (41 percent) what was projected, reflecting the US Supreme Court's February decision invalidating the IEEPA tariffs, and were the primary reason deficits and debt were higher than projected.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Customs 173.2B vs CBO projection 418.4B = 41.4%; Supreme Court ruling Feb 20, 2026 (Tax Foundation page read); shortfall 245B vs deficit overshoot 139B, with outlays 53B below projection <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://taxfoundation.org/blog/supreme-court-trump-tariffs-ruling/">Tax Foundation Supreme Court ruling post</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The shortfall mixes lost collections and refunds of earlier-year IEEPA duties and exceeds the whole deficit overshoot, offset by lower spending. The post discloses the refunds, so the framing is incomplete rather than wrong.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT current_fytd_rcpt_outly_amt/1e9 FROM econ.mts_outlays_by_function WHERE record_date='2026-09-30' AND classification_desc='Customs Duties'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; On net, customs duty revenue was negative in May, June, and July, followed by small positive amounts of $12.8 billion in August and $5.9 billion in September—less than half the peak levels collected in the first few months of FY 2026.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>May -0.04B, Jun -25.6B, Jul -8.5B, Aug +12.8B, Sep +5.9B; Oct 2025 31.4B, Nov 30.8B <code>econ.mts_outlays_by_function</code></dd>
+<dt>Why</dt><dd>May is only barely negative; the sister post confirms $21.97B refunded vs $21.93B collected.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT record_date, current_month_rcpt_outly_amt/1e9 FROM econ.mts_outlays_by_function WHERE classification_desc='Customs Duties' AND record_date &gt;= '2025-09-30'</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#6 &middot; <strong>mostly true</strong> &mdash; The Trump administration refunded about $126 billion in IEEPA tariffs during FY 2026, about 75 percent of IEEPA tariffs collected since their implementation in early 2025.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Tax Foundation: about $165B IEEPA collected (126/165 = 76%); search summary of CBO's FY2026 review: about $130B of IEEPA refunds<ul class="claim-sources"><li><a href="https://taxfoundation.org/blog/tariff-refunds-wiped-out-tariff-revenue-since-may/">Tax Foundation tariff refunds post</a></li><li><a href="https://www.cbo.gov/system/files/2026-11/61986-MBR.pdf">CBO MBR FY2026 (403)</a></li></ul></dd>
+<dt>Inaccuracy</dt><dd>The CBO PDF returned HTTP 403, so $126B was not read in CBO's text; a search summary of the same review says about $130B.</dd>
+<dt>Web searches run</dt><dd>CBO Monthly Budget Review Summary for Fiscal Year 2026 deficit defense Medicaid customs duties refunds IEEPA</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#7 &middot; <strong>true</strong> &mdash; Individual income taxes were about 3 percent higher than projected, while payroll taxes were about 1 percent lower; corporate income taxes about 6 percent lower; actual federal revenues were $5.4 trillion, about 3 percent lower than the projected $5.6 trillion.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Individual 2,845.5B; corporate 381.4B; payroll 1,754.3+49.1+8.4 = 1,811.8B; total 5,403.3B (Treasury MTS). CBO projections (article): 2,751 / 404 / 1,826 / 5,596 <code>econ.mts_outlays_by_function</code></dd>
+<dt>Why</dt><dd>Actuals reproduced from Treasury; projections cross-checked for customs only (418.4B) in fiscal.cbo_budget_projections.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT classification_desc, current_fytd_rcpt_outly_amt/1e9 FROM econ.mts_outlays_by_function WHERE record_date='2026-09-30' AND line_code_nbr IN ('20','30','50','60','70','120')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#8 &middot; <strong>true</strong> &mdash; Relative to FY 2025, nominal revenues increased about 3 percent but fell as a share of GDP, from 17.2 percent to 16.8 percent; corporate taxes dropped from 1.5 percent of GDP to 1.2 percent.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Revenues 5,403/5,235 = +3.2%; 16.76% vs 17.18% of GDP; corporate 381/32,247 = 1.18% vs 452/30,478 = 1.48% <code>econ.mts_outlays_by_function; econ.fred_indicators</code></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#9 &middot; <strong>mostly true</strong> &mdash; The drop in corporate taxes can be attributed in part to increased expensing under OBBBA and to diminishing payments of the 2017 deemed repatriation tax.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Tax Foundation's bonus-depreciation post (read) says investment growth under OBBBA expensing is reducing corporate receipts; corporate receipts fell 15.6% (452 to 381)<ul class="claim-sources"><li><a href="https://taxfoundation.org/blog/three-facts-straightening-out-the-debate-over-bonus-depreciation/">Tax Foundation bonus depreciation post</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The deemed-repatriation portion rests only on the author's statement; no independent measure of its size was found.</dd>
+<dt>Web searches run</dt><dd>deemed repatriation corporate tax receipts decline fiscal 2026</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; Federal spending in FY 2026 was almost $7.4 trillion, about 1 percent lower than projected; interest on the debt exceeded $1 trillion, was more than 1 percent higher than projected, and reached nearly 3.3 percent of GDP, a new record high that roughly matches the projected level.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Outlays 7,395.8B vs CBO 7,448.6B (-0.7%); net interest 1,051.8B vs CBO 1,039.0B (+1.2%); 1,051.8/32,247 = 3.26% vs CBO projected 3.257%; prior record in CBO history 3.195% (FY2025), 3.191% (FY1991) <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections</code></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT fiscal_year, &quot;value&quot; FROM fiscal.cbo_budget_projections WHERE vintage='2026-02' AND dataset='historical_budget' AND variable='outlays_net_interest_gdp_share' ORDER BY &quot;value&quot; DESC</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; Compared to FY 2025, total spending increased more than 5 percent but slightly decreased as a share of GDP, from 23 percent to 22.9 percent; interest increased more than 8 percent; program spending grew about 5 percent.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Outlays 7,395.8/7,010.0 = +5.5%; 22.94% vs 23.00% of GDP; net interest 1,051.8/970.4 = +8.4% <code>econ.mts_outlays_by_function</code></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#12 &middot; <strong>true</strong> &mdash; Social Security grew 5 percent to $1.7 trillion in FY 2026 and Medicare grew 8 percent to $1.1 trillion.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Social Security 1,667.1B vs 1,580.7B (+5.5%); Medicare 1,072.6B vs 996.7B (+7.6%) <code>econ.mts_outlays_by_function</code></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT classification_desc, record_fiscal_year, current_fytd_rcpt_outly_amt/1e9 FROM econ.mts_outlays_by_function WHERE record_date IN ('2025-09-30','2026-09-30') AND line_code_nbr IN ('250','270')</code></pre></details>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#13 &middot; <strong>unsupported</strong> &mdash; Medicaid grew 8 percent to $723 billion.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.cbo.gov/system/files/2026-11/61986-MBR.pdf">CBO MBR FY2026 (403)</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Treasury's MTS table carries only the Health function. CBO's historical series puts FY2025 Medicaid at $668.1B, so $723B implies +8.2%, consistent with the claim, but no source read states the FY2026 actual and cbo.gov was blocked. search_catalog for Medicaid outlays fiscal year 2026 Treasury returned only CMS-64 state-quarter data ending June 2025.</dd>
+<dt>Warehouse searched for</dt><dd>Medicaid outlays fiscal year 2026 Treasury</dd>
+<dt>Web searches run</dt><dd>CBO Monthly Budget Review FY2026 Medicaid outlays</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#14 &middot; <strong>unsupported</strong> &mdash; Defense (which grew 6 percent to $917 billion).</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Treasury National Defense function FY2026 965.2B (+5.3% from 916.6B); CBO Feb 2026 projected defense 884.5B discretionary + 33.5B mandatory = 918.0B for FY2026 <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.cbo.gov/system/files/2026-11/61986-MBR.pdf">CBO MBR FY2026 (403)</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>The post's figure is on a basis that could not be identified: Treasury's broader function gives $965B, and $917B equals Treasury's FY2025 figure and CBO's FY2026 projection. The CBO MBR (403) would settle it. Not graded false because the basis (DoD military only versus function 050) is unknown.</dd>
+<dt>Web searches run</dt><dd>CBO Monthly Budget Review FY2026 defense outlays</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#15 &middot; <strong>true</strong> &mdash; Table 1 and Table 2 figures: revenues $5,235/$5,596/$5,403B; individual $2,656/$2,751/$2,846B; payroll $1,748/$1,826/$1,812B; corporate $452/$404/$381B; customs $195/$418/$173B; other $183/$197/$191B; spending $7,010/$7,449/$7,396B; program $6,040/$6,410/$6,344B; net interest $970/$1,039/$1,052B; deficit $1,775/$1,853/$1,992B; debt $30,172/$32,095/$32,245B; GDP $30,478/$31,902/$32,247B; percent changes 3.4%, 3.2%, 7.2%, 0.7%, 3.6%, 5.7%, 15.6%, 58.7%, 11.1%, 2.9%, 4.4%, 5.5%, 7.5%, 12.2%, 6.9%, 1.1%, 1.0%, 5.0%, 1.3%, 8.5%, 0.5%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>Table 1 as printed</dd>
+<dt>Warehouse says</dt><dd>Actuals match Treasury MTS (FY2025 and FY2026) to the billion; projections customs 418.4, outlays 7,448.6, deficit 1,852.7, debt 32,095, net interest 1,039.0 and GDP 31.902T match CBO Feb 2026; GDP actuals match FRED four-quarter averages (32,247 and 30,478) <code>econ.mts_outlays_by_function; fiscal.cbo_budget_projections; econ.fred_indicators</code></dd>
+<dt>Why</dt><dd>Projected income-tax, payroll, corporate and program-spending projections were not separately queried; they sum consistently with the reproduced total.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT variable, &quot;value&quot; FROM fiscal.cbo_budget_projections WHERE vintage='2026-02' AND dataset='ten_year_budget' AND fiscal_year=2026 AND variable IN ('proj_rev_customs','proj_outlays_total','proj_deficit_total','proj_outlays_net_interest')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#16 &middot; <strong>true</strong> &mdash; Table 2 (percent of GDP): revenues 17.2%, 17.5%, 16.8%, -4.5%, -2.4%; individual 8.7%, 8.6%, 8.8%, 2.3%, 1.3%; payroll 5.7%, 5.7%, 5.6%, -1.8%, -2.0%; corporate 1.5%, 1.3%, 1.2%, -6.7%, -20.3%; customs 0.6%, 1.3%, 0.5%, -59.1%, -16.1%; other 0.6%, 0.6%, 0.6%, -3.9%, -1.5%; spending 23.0%, 23.3%, 22.9%, -1.8%, -0.3%; program 19.8%, 20.1%, 19.7%, -2.1%, -0.7%; net interest 3.2%, 3.3%, 3.3%, 0.2%, 2.5%; deficit 5.8%, 5.8%, 6.2%, 6.4%, 6.0%; debt 99.0%, 100.6%, 100.0%, -0.6%, 1.0%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>Table 2 as printed</dd>
+<dt>Warehouse says</dt><dd>Recomputed shares: revenues 16.76% / 17.18%; individual 8.82% / 8.71%; payroll 5.62% / 5.74%; corporate 1.18% / 1.48%; customs 0.54% / 0.64%; spending 22.94% / 23.00%; net interest 3.26% / 3.18% (CBO 3.195% for FY2025); deficit 6.18% / 5.82%; CBO projected shares 17.54, 8.62, 5.72, 1.27, 1.31, 23.35, 3.26, 5.81 and 100.6 <code>fiscal.cbo_budget_projections; econ.mts_outlays_by_function; econ.fred_indicators</code></dd>
+<dt>Why</dt><dd>The 'difference' columns are the article's own arithmetic of the printed shares and are consistent with them within rounding.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#17 &middot; <strong>mostly true</strong> &mdash; Table 3 and text: real GDP 2.3% projected and actual; nominal GDP 5.2% projected and 5.8% actual; PCE price index 2.8% vs 3.2%; CPI 3.0% vs 3.4%; GDP price index 2.8% vs 3.4%; labor productivity 2.2% vs 2.4%; unemployment 4.6% vs 4.3%; 10-year Treasury 4.1% vs 4.4%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Real GDP +2.29%; nominal +5.81%; implied deflator +3.4%; CPI-U FY average +3.33% (CPIAUCSL); unemployment 4.28%; 10-year 4.37%; productivity from BLS quarterly changes computes to about +2.4% <code>econ.fred_indicators; BLS PRS85006092</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://data.bls.gov/timeseries/PRS85006092">BLS productivity series</a></li><li><a href="https://data.bls.gov/timeseries/LNS14000000">BLS unemployment series</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>CPI-U computes to 3.3% from FRED rather than 3.4%; the PCE price index and CBO's projected column were not independently reproduced.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series IN ('GDP','GDPC1','CPIAUCSL') AND &quot;date&quot; &gt;= '2024-10-01'</code></pre></details>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#18 &middot; <strong>unsupported</strong> &mdash; Business investment grew nearly 7 percent in FY 2026 versus CBO's projected 4 percent; equipment investment rose more than 11 percent, intellectual property investment more than 9 percent, structures fell 6 percent; residential investment fell about 4 percent versus a projected 0.7 percent; government expenditures grew 0.3 percent.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026">BEA GDP second estimate Q3 2026</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>search_catalog found no BEA investment-component table in the warehouse. The BEA release page read (Q3 2026 second estimate) gives quarterly figures only; fiscal-year component growth rates require BEA table data that was not retrieved, and CBO's component projections were blocked.</dd>
+<dt>Warehouse searched for</dt><dd>private fixed investment equipment intellectual property structures residential BEA</dd>
+<dt>Web searches run</dt><dd>BEA private fixed investment equipment intellectual property structures 2026 fiscal year</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#19 &middot; <strong>true</strong> &mdash; The 10-year Treasury yield averaged about 4.4 percent during FY 2026, and more recently has hovered around 5 percent, up nearly 100 basis points since the beginning of the year.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>DGS10 FY2026 average 4.37%; 4.19% on 2026-01-02; 4.84% to 5.15% through November; 5.06% on 2026-12-01 (+87bp); NTU/FRED: 4.18% on Dec 31 2025 to 5.29% on Sep 30 2026 (+111bp) <code>econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/graph/?g=2024S">FRED DGS10</a></li><li><a href="https://www.ntu.org/publications/detail/why-are-interest-rates-rising">NTU</a></li></ul></dd>
+<dt>Why</dt><dd>'Nearly 100' spans +87bp (now) to +111bp (Sept 30) depending on end date.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;,&quot;value&quot; FROM econ.fred_indicators WHERE series='DGS10' AND &quot;date&quot; &gt;= '2026-11-01'</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#20 &middot; <strong>mostly true</strong> &mdash; The higher yields are driven by many factors, including expectations of higher inflation and tighter monetary policy, increased borrowing demand caused by higher deficits and the AI boom, and increased uncertainty surrounding the conflict in the Middle East.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>NTU (read) cites a Federal Reserve model attributing about three-quarters of the rise to real-yield and risk-compensation components and one-quarter to inflation expectations<ul class="claim-sources"><li><a href="https://www.ntu.org/publications/detail/why-are-interest-rates-rising">NTU</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The AI-boom and Middle East channels are not supported by the source read; NTU emphasizes real yields and term premia.</dd>
+<dt>Web searches run</dt><dd>Treasury yields rise 2026 Middle East conflict AI boom borrowing demand</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#21 &middot; <strong>mostly true</strong> &mdash; CBO's projections show publicly held debt reaching a record high of 107 percent of GDP by 2030, 120 percent by 2036, and 175 percent by 2056.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Warehouse says</dt><dd>CBO Feb 2026: 107.726% (FY2030), 120.209% (FY2036), 175.076% (FY2056) <code>fiscal.cbo_budget_projections</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.crfb.org/papers/cbos-february-2026-budget-and-economic-outlook">CRFB</a></li></ul></dd>
+<dt>Inaccuracy</dt><dd>107.7% rounds to 108%; the post truncates 2030. CRFB reports 108%.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT dataset, fiscal_year, variable, &quot;value&quot; FROM fiscal.cbo_budget_projections WHERE vintage='2026-02' AND variable IN ('proj_debt_held_by_public_gdp_share','lt_debt_held_by_public_gdp_share') AND fiscal_year IN (2030,2036,2056)</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#22 &middot; <strong>true</strong> &mdash; The CBO estimated in August that changes in trade policy since the February baseline through July 31 increase primary deficits $0.7 trillion plus $0.2 trillion in debt-service costs over 2027 to 2036.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Search summary of CBO's July 31, 2026 tariff update: total deficits $0.9 trillion larger over 2027-2036; the cbo.gov page itself was HTTP 403<ul class="claim-sources"><li><a href="https://www.cbo.gov/publication/62704">CBO tariff update</a></li></ul></dd>
+<dt>Why</dt><dd>Graded on a search-result summary of the CBO page, not CBO's own text.</dd>
+<dt>Web searches run</dt><dd>CBO Budget and Economic Outlook 2026 to 2036 deficit 5.8 percent debt 120 percent 2036</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#23 &middot; <strong>unsupported</strong> &mdash; The roughly 30 basis point increase in interest rates adds about $24 billion to the FY 2026 deficit and $110 billion over 2027 to 2036; net of higher inflation the effect is $11 billion in FY 2026 and a $22 billion reduction over 2027 to 2036; 30bp above baseline adds about $867 billion; 60bp adds about $1.8 trillion, with debt at 118 and 116 percent of GDP in 2036; 10bp higher productivity reduces deficits by $318 billion.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.cbo.gov/publication/61914">CBO rules of thumb (403)</a></li><li><a href="https://www.ntu.org/publications/detail/why-are-interest-rates-rising">NTU, Why Are Interest Rates Rising</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>These come from CBO's interactive rules-of-thumb tool. Every cbo.gov URL (publication 61914 and the scenario links) returned HTTP 403 to this engine, and the warehouse carries no scenario table (search_catalog 'CBO rules of thumb interest rates inflation deficit effect' matched only fiscal.cbo_budget_projections baseline data). The NTU page read links the same tool but states none of these figures.</dd>
+<dt>Evidence found and set aside because</dt><dd>The '$22' that appears in the Tax Foundation refunds post is a different quantity (nearly $22 billion of customs refunds in May), not the rules-of-thumb deficit effect, so it does not change the grade.</dd>
+<dt>No page loaded because</dt><dd>cbo.gov publication 61914 and all scenario URLs returned HTTP 403; NTU page loaded but contains no scenario outputs.</dd>
+<dt>Warehouse searched for</dt><dd>CBO rules of thumb interest rates inflation deficit effect</dd>
+<dt>Web searches run</dt><dd>CBO rules of thumb inflation and interest rates scenario deficits 2027-2036</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#24 &middot; <strong>mostly true</strong> &mdash; Following the IEEPA decision, the administration implemented temporary Section 122 tariffs, replaced in July with Section 301 tariffs of 10 to 12.5 percent on nearly every US trading partner and Section 338 tariffs of 50 percent on selected goods from Canada.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Tax Foundation sister post (read): Section 122 10% through July 24; Section 301 final action July 23 at 10-12.5% on 86 countries with broad exemptions; Section 338 50% on selected Canadian goods from August 19<ul class="claim-sources"><li><a href="https://taxfoundation.org/blog/tariff-refunds-wiped-out-tariff-revenue-since-may/">Tax Foundation tariff refunds post</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>'Nearly every US trading partner' overstates 86 countries with broad exemptions (USMCA-qualifying and Section 232 goods).</dd>
+<dt>Web searches run</dt><dd>Section 301 forced labor 10 to 12.5 percent 86 countries July 2026</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#25 &middot; <strong>true</strong> &mdash; Tax Foundation's estimates, reflecting tariffs imposed and scheduled as of September 10, 2026, indicate the Trump tariffs will raise $1.4 trillion in net revenues over 2026 to 2035 on a conventional basis and just over $1.0 trillion dynamic, with an applied rate of 11.8 percent.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Tax Foundation tariff tracker (read): $1.4 trillion conventional, $1 trillion dynamic, applied tariff rate 11.8%<ul class="claim-sources"><li><a href="https://taxfoundation.org/research/federal-tax/trump-tariffs-trade-war/">Tax Foundation tariff tracker</a></li></ul></dd>
+<dt>Why</dt><dd>This is the organization's own model estimate, not independent; fidelity to its own tracker only.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#26 &middot; <strong>true</strong> &mdash; Additional tariffs are expected to be imposed on China, the European Union, and other economies.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>AP via Mercury News, Nov 25 2026: administration announced broad new tariffs of 15% to 35% on China, the EU, Taiwan and 11 other countries<ul class="claim-sources"><li><a href="https://www.mercurynews.com/2026/11/25/trump-tariff-hikes/">AP via Mercury News</a></li><li><a href="https://www.bloomberg.com/news/articles/2026-11-24/us-readies-tariff-hike-on-china-eu-goods-as-soon-as-tuesday">Bloomberg (403)</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-not-checkable-here"><summary>#27 &middot; <strong>not checkable here</strong> &mdash; Under current law the federal budget is on an unsustainable course.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.crfb.org/papers/cbos-february-2026-budget-and-economic-outlook">CRFB on CBO Feb 2026</a></li></ul></dd>
+<dt>Asserts</dt><dd>an opinion — not checkable: A normative judgment about sustainability; read figuratively as a warning about rising debt, which CBO's data (debt 120% of GDP in 2036) supports as a fact but 'unsustainable' is a judgment no evidence can test.</dd>
+<dt>Why</dt><dd>A normative judgment about sustainability; read figuratively as a warning about rising debt, which CBO's data (debt 120% of GDP in 2036) supports as a fact but 'unsustainable' is a judgment no evidence can test.</dd>
+<dt>Web searches run</dt><dd>CBO federal debt unsustainable course current law 2026</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Where the post is looser than it sounds</h2>
+<ul><li>Debt 'reaching 107 percent of GDP by 2030': CBO's value is 107.7%, which rounds to 108%. The post truncates.</li><li>The customs shortfall (41% of projection) is a net figure that includes refunds of earlier-year IEEPA duties; the post says so, but 'customs duties less than half of projected' blends lost collections and refund outflows. The shortfall ($245B) is larger than the whole deficit overshoot ($139B) and was offset by lower spending.</li><li>'Section 301 tariffs on nearly every US trading partner': the Tax Foundation's own refunds post says 86 countries with broad exemptions. The podcast page uses the same 'nearly every' wording.</li><li>Defense '$917B, +6%': Treasury's National Defense function is $965B (+5.3%) and CBO projected $918B for defense including mandatory. The post's figure is on a narrower, probably CBO military-only basis; it could not be reproduced and is graded unsupported rather than false.</li><li>Policy framing: a think tank that argues tariffs are costly; no checked number reflects slant.</li></ul>
+</section>
+<section>
+<h2>Data excluded or filtered</h2>
+<p>One exploratory query of econ.federal_outlays_by_function used the predicate outlays_millions IS NOT NULL, which excludes OMB placeholder cells (null outlays, not zeros). It returned 1985-1995 rows only, excluded no row in that window that mattered, and none of its output is used in any graded claim. The monthly customs query and the CBO query used no exclusions; the CBO historical net-interest ranking was cut at six rows by a limit and the top row (FY2025, 3.195%) is what the record claim rests on.</p>
+</section>
+<section>
+<h2>What This Report Does Not Answer</h2>
+<ul><li><strong>Verify claims the warehouse lacks from primary sources</strong>: cbo.gov returned HTTP 403 for the MBR PDF and the rules-of-thumb tool, so the $126B refund figure, the rules-of-thumb dollar scenarios, the BEA investment components and Medicaid/defense actuals are graded 'unsupported' or on secondary reading, not false.</li></ul>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>11 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 66 rows — 5107 ms</summary><pre><code>SELECT record_fiscal_year, classification_desc, line_code_nbr, current_fytd_rcpt_outly_amt/1e9 AS fytd_b FROM econ.mts_outlays_by_function WHERE record_date IN ('2026-09-30','2025-09-30') ORDER BY record_fiscal_year, CAST(line_code_nbr AS INTEGER)</code></pre></details>
+<details class="sqltoggle"><summary>query — 14 rows — 806 ms</summary><pre><code>SELECT record_date, current_month_rcpt_outly_amt/1e9 AS m_b FROM econ.mts_outlays_by_function WHERE classification_desc='Customs Duties' AND record_date &gt;= '2025-09-30' ORDER BY record_date</code></pre></details>
+<details class="sqltoggle"><summary>query — 2 rows — 6894 ms</summary><pre><code>SELECT series, avg(&quot;value&quot;) AS avg_v, count(*) AS n, min(&quot;date&quot;) AS d0, max(&quot;date&quot;) AS d1 FROM econ.fred_indicators WHERE series IN ('DGS10','UNRATE') AND &quot;date&quot; &gt;= '2025-10-01' AND &quot;date&quot; &lt;= '2026-09-30' GROUP BY series</code></pre></details>
+<details class="sqltoggle"><summary>query — 22 rows — 23260 ms</summary><pre><code>SELECT &quot;date&quot;,&quot;value&quot; FROM econ.fred_indicators WHERE series='DGS10' AND &quot;date&quot; &gt;= '2026-01-01' AND &quot;value&quot; IS NOT NULL AND (&quot;date&quot; IN ('2026-01-02','2026-01-05') OR &quot;date&quot; &gt;= '2026-11-01') ORDER BY &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 11 rows — 2285 ms</summary><pre><code>SELECT year, outlays_millions FROM econ.federal_outlays_by_function WHERE year BETWEEN 1985 AND 1995 AND outlays_millions IS NOT NULL AND (function_name ILIKE '%interest%' OR 1=0) ORDER BY year</code></pre></details>
+<details class="sqltoggle"><summary>query — 4 rows — 6961 ms</summary><pre><code>SELECT CASE WHEN &quot;date&quot; &gt;= '2025-10-01' THEN 'FY26' ELSE 'FY25' END AS fy, series, avg(&quot;value&quot;) AS a, count(*) AS n FROM econ.fred_indicators WHERE series IN ('CPIAUCSL','CPIAUCNS') AND &quot;date&quot; &gt;= '2024-10-01' AND &quot;date&quot; &lt;= '2026-09-30' GROUP BY CASE WHEN &quot;date&quot; &gt;= '2025-10-01' THEN 'FY26' ELSE 'FY25' END, series</code></pre></details>
+<details class="sqltoggle"><summary>query — 16 rows — 1322 ms</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series IN ('GDP','GDPC1','GDPDEF') AND &quot;date&quot; &gt;= '2024-10-01' ORDER BY series, &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 7 rows — 1494 ms</summary><pre><code>SELECT dataset, vintage, fiscal_year, variable, unit, &quot;value&quot; FROM fiscal.cbo_budget_projections WHERE vintage='2026-02' AND ((dataset='ten_year_budget' AND fiscal_year=2026 AND variable IN ('proj_revenues','proj_outlays','proj_deficit','proj_debt_held_by_public','proj_outlays_net_interest','proj_revenues_customs_duties','proj_revenues_individual_income_taxes','proj_revenues_corporate_income_taxes','proj_revenues_payroll_taxes','proj_debt_held_by_public_gdp_share','proj_deficit_gdp_share')) OR (dataset='ten_year_budget' AND variable='proj_debt_held_by_public_gdp_share' AND fiscal_year IN (2030,2036)) OR (dataset='long_term_budget' AND variable='lt_debt_held_by_public_gdp_share' AND fiscal_year IN (2046,2056))) ORDER BY dataset, variable, fiscal_year</code></pre></details>
+<details class="sqltoggle"><summary>query — 70 rows — 498 ms</summary><pre><code>SELECT variable, unit, &quot;value&quot; FROM fiscal.cbo_budget_projections WHERE vintage='2026-02' AND dataset='ten_year_budget' AND fiscal_year=2026 AND (variable LIKE '%revenues%' OR variable LIKE '%deficit%' OR variable LIKE '%customs%' OR variable LIKE '%outlays_total%' OR variable LIKE '%gdp%' OR variable LIKE '%mandatory%' OR variable = 'proj_outlays' OR variable LIKE '%discretionary%') ORDER BY variable</code></pre></details>
+<details class="sqltoggle"><summary>query — 6 rows — 501 ms</summary><pre><code>SELECT fiscal_year, &quot;value&quot; FROM fiscal.cbo_budget_projections WHERE vintage='2026-02' AND dataset='historical_budget' AND variable='outlays_net_interest_gdp_share' ORDER BY &quot;value&quot; DESC</code></pre></details>
+<details class="sqltoggle"><summary>query — 40 rows — 426 ms</summary><pre><code>SELECT dataset, fiscal_year, variable, unit, &quot;value&quot; FROM fiscal.cbo_budget_projections WHERE vintage='2026-02' AND fiscal_year IN (2025,2026) AND (variable LIKE '%defense%' OR variable LIKE '%medicaid%') AND unit='billions_of_dollars' ORDER BY variable, dataset, fiscal_year</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li>AskAmerica econ.mts_outlays_by_function, Sept 30 2025 and 2026 fiscal-year-to-date<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT record_fiscal_year, classification_desc, line_code_nbr, current_fytd_rcpt_outly_amt/1e9 FROM econ.mts_outlays_by_function WHERE record_date IN ('2026-09-30','2025-09-30')</code></pre></details></li>
+<li>AskAmerica econ.mts_outlays_by_function, monthly customs duties<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT record_date, current_month_rcpt_outly_amt/1e9 FROM econ.mts_outlays_by_function WHERE classification_desc='Customs Duties' AND record_date &gt;= '2025-09-30'</code></pre></details></li>
+<li>AskAmerica fiscal.cbo_budget_projections, CBO Feb 2026 vintage<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT dataset, fiscal_year, variable, &quot;value&quot; FROM fiscal.cbo_budget_projections WHERE vintage='2026-02' AND variable IN ('proj_debt_held_by_public_gdp_share','lt_debt_held_by_public_gdp_share','proj_rev_customs','proj_deficit_total','proj_outlays_total','proj_outlays_net_interest')</code></pre></details></li>
+<li>AskAmerica econ.fred_indicators (DGS10, UNRATE, CPIAUCSL, GDP, GDPC1)<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series, avg(&quot;value&quot;) FROM econ.fred_indicators WHERE series IN ('DGS10','UNRATE') AND &quot;date&quot; &gt;= '2025-10-01' AND &quot;date&quot; &lt;= '2026-09-30' GROUP BY series</code></pre></details></li>
+<li><a href="https://taxfoundation.org/blog/tariff-refunds-wiped-out-tariff-revenue-since-may/">Tax Foundation, Tariff Refunds Have Wiped Out Tariff Revenue Since May</a> <span class="note">— read in full</span></li>
+<li><a href="https://taxfoundation.org/research/federal-tax/trump-tariffs-trade-war/">Tax Foundation tariff tracker</a> <span class="note">— read: $1.4T conventional, about $1T dynamic, 11.8% applied rate</span></li>
+<li><a href="https://data.bls.gov/timeseries/LNS14000000">BLS LNS14000000 and PRS85006092</a> <span class="note">— read</span></li>
+<li><a href="https://www.ntu.org/publications/detail/why-are-interest-rates-rising">NTU, Why Are Interest Rates Rising</a> <span class="note">— read: 10-year 4.18% on Dec 31 2025 to 5.29% on Sep 30 2026</span></li>
+<li><a href="https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026">BEA GDP second estimate Q3 2026</a> <span class="note">— read; real GDP +4.3% Q3</span></li>
+<li><a href="https://www.mercurynews.com/2026/11/25/trump-tariff-hikes/">AP via Mercury News, new tariffs on China, EU</a> <span class="note">— read</span></li>
+<li><a href="https://www.cbo.gov/system/files/2026-11/61986-MBR.pdf">CBO Monthly Budget Review FY2026 (HTTP 403)</a> <span class="note">— blocked; search summary only</span></li>
+</ol>
+</section>
+<footer>
+<p class="footnote">cbo.gov, congress.gov, Bloomberg, WSJ and Tax Policy Center URLs returned HTTP 401 or 403 to this engine; CBO-only figures rest on the warehouse copy of CBO's data (fiscal.cbo_budget_projections), CRFB and search summaries.</p>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>

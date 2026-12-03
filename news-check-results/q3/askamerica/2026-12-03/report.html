@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The LendingTree article's claims about childcare vs rent costs, rent inflation and metro rankings are mostly accurate.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s2-t1-s1:checked ~ table tbody.s0{display:none}
+#s2-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"]{color:var(--link)}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"] .srtcue{opacity:1}
+#s2-t1-s1:checked ~ .srtreset{display:inline-block}
+#s2-t1-s2:checked ~ table tbody.s0{display:none}
+#s2-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"]{color:var(--link)}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"] .srtcue{opacity:1}
+#s2-t1-s2:checked ~ .srtreset{display:inline-block}
+#s2-t1-s3:checked ~ table tbody.s0{display:none}
+#s2-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"]{color:var(--link)}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"] .srtcue{opacity:1}
+#s2-t1-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s1:checked ~ table tbody.s0{display:none}
+#s2-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"]{color:var(--link)}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"] .srtcue{opacity:1}
+#s2-t2-s1:checked ~ .srtreset{display:inline-block}
+#s2-t2-s2:checked ~ table tbody.s0{display:none}
+#s2-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"]{color:var(--link)}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"] .srtcue{opacity:1}
+#s2-t2-s2:checked ~ .srtreset{display:inline-block}
+#s2-t2-s3:checked ~ table tbody.s0{display:none}
+#s2-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"]{color:var(--link)}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"] .srtcue{opacity:1}
+#s2-t2-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s4:checked ~ table tbody.s0{display:none}
+#s2-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"]{color:var(--link)}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"] .srtcue{opacity:1}
+#s2-t2-s4:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The LendingTree article's claims about childcare vs rent costs, rent inflation and metro rankings are mostly accurate.</h1>
+<p class="under-review"><span>Article under review</span><a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 446" width="880" height="446" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="446" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Rent vs childcare growth, Jan 2017 to Jan 2025</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">FRED CUUR0000SEHA, econ.fred_indicators CPIAUCNS, article table</text>
+  <rect class="panel-edge" x="20" y="82" width="412" height="312" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="82" width="412" height="312" viewBox="0 0 412 312" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="312" class="chart-bg" fill="#ffffff"/>
+    <text id="p1-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Percent increase 2017 to 2025</text>
+    <g id="p1-gridlines">
+      <line class="grid" x1="116" y1="56" x2="116" y2="258" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-0" class="tick" x="116" y="274" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">0.0%</text>
+      <line class="grid" x1="170.80" y1="56" x2="170.80" y2="258" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-1" class="tick" x="170.80" y="274" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">10.0%</text>
+      <line class="grid" x1="225.60" y1="56" x2="225.60" y2="258" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-2" class="tick" x="225.60" y="274" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">20.0%</text>
+      <line class="grid" x1="280.40" y1="56" x2="280.40" y2="258" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-3" class="tick" x="280.40" y="274" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">30.0%</text>
+      <line class="grid" x1="335.20" y1="56" x2="335.20" y2="258" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-4" class="tick" x="335.20" y="274" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">40.0%</text>
+      <line class="grid" x1="390" y1="56" x2="390" y2="258" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-5" class="tick" x="390" y="274" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">50.0%</text>
+    </g>
+    <g id="p1-axes">
+      <line class="axis" x1="116" y1="56" x2="116" y2="258" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="116" y1="258" x2="390" y2="258" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p1-category-axis-labels">
+      <text id="p1-xtick-article-s-rent-claim" class="tick" x="108" y="85.25" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Article's rent claim</text>
+      <text id="p1-xtick-cpi-rent-bls" class="tick" x="108" y="135.75" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">CPI rent (BLS)</text>
+      <text id="p1-xtick-childcare-article" class="tick" x="108" y="186.25" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Childcare (article)</text>
+      <text id="p1-xtick-all-items-cpi" class="tick" x="108" y="236.75" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">All-items CPI</text>
+    </g>
+    <g id="p1-series-increase" class="series">
+      <g class="hover">
+        <title>Article's rent claim — % increase: 10.5%</title>
+        <rect id="p1-mark-increase-article-s-rent-claim" class="bar" x="116" y="65.09" width="57.54" height="31.32" fill="#2563eb"/>
+        <rect class="hit" x="116" y="65.09" width="274" height="31.32" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>CPI rent (BLS) — % increase: 41.5%</title>
+        <rect id="p1-mark-increase-cpi-rent-bls" class="bar" x="116" y="115.59" width="227.42" height="31.32" fill="#2563eb"/>
+        <rect class="hit" x="116" y="115.59" width="274" height="31.32" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Childcare (article) — % increase: 40.3%</title>
+        <rect id="p1-mark-increase-childcare-article" class="bar" x="116" y="166.09" width="220.84" height="31.32" fill="#2563eb"/>
+        <rect class="hit" x="116" y="166.09" width="274" height="31.32" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>All-items CPI — % increase: 30.8%</title>
+        <rect id="p1-mark-increase-all-items-cpi" class="bar" x="116" y="216.59" width="168.78" height="31.32" fill="#2563eb"/>
+        <rect class="hit" x="116" y="216.59" width="274" height="31.32" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p1-annotations"><!-- panel annotations --></g>
+  </svg>
+  <g id="brand">
+  <svg x="20" y="405" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="420" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:57389/a/4086df96f58e03bdc4c4dee983b74fbc.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p>1 Pinocchio. The 93-of-100 headline count is consistent with the article's own table, but the claim that rent rose 10.5% from Jan 2017 to Jan 2025 is wrong: BLS CPI rent rose 41.5%, so childcare (+40.3%) did not outpace rent. It beat all-items CPI (+30.8%). Rent is a HUD Fair Market Rent, not an observed average. Ranking-table cells were recounted internally, but the underlying Child Care Aware and BEA inputs are not in the warehouse.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s0" checked><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s1"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s2"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s2-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s2-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 83/100 — mostly honest</strong> &middot; <strong>Bias +100/100 — too few errors to characterize</strong></p><p>12 claims graded, 0 not gradable, 2 fell short. In this article only. <strong>Citejacking:</strong> #3 leans on cited evidence that does not carry it.</p></div>
+<p><strong>10</strong> true &middot; <strong>1</strong> partially false &middot; <strong>1</strong> false &middot; <strong>12</strong> assertions checked</p>
+<input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s0" checked><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s1"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s2"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s3"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s4"><table><thead><tr><th><label class="srth" for="s2-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>1</td><td>Childcare for 2 Kids Costs More Than Rent in 93 of the 100 Largest US Metros</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>housing.fair_market_rents</code>; <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-false"><td>2</td><td>Meanwhile, rent rose 10.5% from January 2017 (the oldest data available) to January 2025.</td><td><strong>false</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/data/CUUR0000SEHA.txt">FRED CUUR0000SEHA</a></td></tr><tr class="verdict-partially-false"><td>3</td><td>Childcare costs are rising notably faster than inflation.</td><td><strong>partially false</strong></td><td>#2 — contradicted<br>Checked against: <code>econ.fred_indicators</code>; <a href="https://fred.stlouisfed.org/data/CUUR0000SEHA.txt">FRED CUUR0000SEHA</a></td></tr><tr class="verdict-true"><td>4</td><td>The national average annual price for childcare climbed from $9,397 in 2017 to $13,184 in 2025 — a 40.3% increase.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>5</td><td>Across the 100 largest U.S. metros, the average monthly cost of full-time center-based infant care is $1,362 — 21.6% less than the average monthly rent of $1,736 for a two-bedroom unit; the two-child cost is $2,412, or 38.9% more.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>6</td><td>While that's slightly lower than the 25.3% we found last year, rent and childcare both have increased from $1,716 and $1,282, respectively.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>7</td><td>Infant care costs 26.4% more than rent in Milwaukee ($1,597 vs $1,263); Spokane (21.0%) and Springfield, Mass. (13.8%) follow; for two children the biggest gaps are Milwaukee (132.8%), Spokane (113.9%) and Rochester (105.2%).</td><td><strong>true</strong></td><td>Checked against: <code>housing.fair_market_rents</code>; <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>8</td><td>Childcare in Jackson, Miss., is 57.0% cheaper than rent, at $554 versus $1,289; Charleston (50.1%) and Austin (49.5%) follow; for two children it is 15.7% below rent ($1,087), San Francisco 13.5% and Miami 12.9%.</td><td><strong>true</strong></td><td>Checked against: <code>housing.fair_market_rents</code>; <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>9</td><td>However, infant care costs more than rent in 13 metros.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>10</td><td>Among the seven metros where childcare for two children costs less than rent, two are in California and two are in Florida.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>11</td><td>Full rankings tables of infant-care and two-child care cost versus two-bedroom rent by metro.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>12</td><td>In fact, the annual costs associated with raising a child are $16,857.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/raising-a-child-study/">LendingTree raising a child study</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>12</td><td>In fact, the annual costs associated with raising a child are $16,857.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/raising-a-child-study/">LendingTree raising a child study</a></td></tr><tr class="verdict-true"><td>11</td><td>Full rankings tables of infant-care and two-child care cost versus two-bedroom rent by metro.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>10</td><td>Among the seven metros where childcare for two children costs less than rent, two are in California and two are in Florida.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>9</td><td>However, infant care costs more than rent in 13 metros.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>8</td><td>Childcare in Jackson, Miss., is 57.0% cheaper than rent, at $554 versus $1,289; Charleston (50.1%) and Austin (49.5%) follow; for two children it is 15.7% below rent ($1,087), San Francisco 13.5% and Miami 12.9%.</td><td><strong>true</strong></td><td>Checked against: <code>housing.fair_market_rents</code>; <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>7</td><td>Infant care costs 26.4% more than rent in Milwaukee ($1,597 vs $1,263); Spokane (21.0%) and Springfield, Mass. (13.8%) follow; for two children the biggest gaps are Milwaukee (132.8%), Spokane (113.9%) and Rochester (105.2%).</td><td><strong>true</strong></td><td>Checked against: <code>housing.fair_market_rents</code>; <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>6</td><td>While that's slightly lower than the 25.3% we found last year, rent and childcare both have increased from $1,716 and $1,282, respectively.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>5</td><td>Across the 100 largest U.S. metros, the average monthly cost of full-time center-based infant care is $1,362 — 21.6% less than the average monthly rent of $1,736 for a two-bedroom unit; the two-child cost is $2,412, or 38.9% more.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>4</td><td>The national average annual price for childcare climbed from $9,397 in 2017 to $13,184 in 2025 — a 40.3% increase.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-partially-false"><td>3</td><td>Childcare costs are rising notably faster than inflation.</td><td><strong>partially false</strong></td><td>#2 — contradicted<br>Checked against: <code>econ.fred_indicators</code>; <a href="https://fred.stlouisfed.org/data/CUUR0000SEHA.txt">FRED CUUR0000SEHA</a></td></tr><tr class="verdict-false"><td>2</td><td>Meanwhile, rent rose 10.5% from January 2017 (the oldest data available) to January 2025.</td><td><strong>false</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/data/CUUR0000SEHA.txt">FRED CUUR0000SEHA</a></td></tr><tr class="verdict-true"><td>1</td><td>Childcare for 2 Kids Costs More Than Rent in 93 of the 100 Largest US Metros</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>housing.fair_market_rents</code>; <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>5</td><td>Across the 100 largest U.S. metros, the average monthly cost of full-time center-based infant care is $1,362 — 21.6% less than the average monthly rent of $1,736 for a two-bedroom unit; the two-child cost is $2,412, or 38.9% more.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>10</td><td>Among the seven metros where childcare for two children costs less than rent, two are in California and two are in Florida.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-partially-false"><td>3</td><td>Childcare costs are rising notably faster than inflation.</td><td><strong>partially false</strong></td><td>#2 — contradicted<br>Checked against: <code>econ.fred_indicators</code>; <a href="https://fred.stlouisfed.org/data/CUUR0000SEHA.txt">FRED CUUR0000SEHA</a></td></tr><tr class="verdict-true"><td>1</td><td>Childcare for 2 Kids Costs More Than Rent in 93 of the 100 Largest US Metros</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>housing.fair_market_rents</code>; <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>8</td><td>Childcare in Jackson, Miss., is 57.0% cheaper than rent, at $554 versus $1,289; Charleston (50.1%) and Austin (49.5%) follow; for two children it is 15.7% below rent ($1,087), San Francisco 13.5% and Miami 12.9%.</td><td><strong>true</strong></td><td>Checked against: <code>housing.fair_market_rents</code>; <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>11</td><td>Full rankings tables of infant-care and two-child care cost versus two-bedroom rent by metro.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>9</td><td>However, infant care costs more than rent in 13 metros.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>12</td><td>In fact, the annual costs associated with raising a child are $16,857.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/raising-a-child-study/">LendingTree raising a child study</a></td></tr><tr class="verdict-true"><td>7</td><td>Infant care costs 26.4% more than rent in Milwaukee ($1,597 vs $1,263); Spokane (21.0%) and Springfield, Mass. (13.8%) follow; for two children the biggest gaps are Milwaukee (132.8%), Spokane (113.9%) and Rochester (105.2%).</td><td><strong>true</strong></td><td>Checked against: <code>housing.fair_market_rents</code>; <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-false"><td>2</td><td>Meanwhile, rent rose 10.5% from January 2017 (the oldest data available) to January 2025.</td><td><strong>false</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/data/CUUR0000SEHA.txt">FRED CUUR0000SEHA</a></td></tr><tr class="verdict-true"><td>4</td><td>The national average annual price for childcare climbed from $9,397 in 2017 to $13,184 in 2025 — a 40.3% increase.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>6</td><td>While that's slightly lower than the 25.3% we found last year, rent and childcare both have increased from $1,716 and $1,282, respectively.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-false"><td>2</td><td>Meanwhile, rent rose 10.5% from January 2017 (the oldest data available) to January 2025.</td><td><strong>false</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/data/CUUR0000SEHA.txt">FRED CUUR0000SEHA</a></td></tr><tr class="verdict-partially-false"><td>3</td><td>Childcare costs are rising notably faster than inflation.</td><td><strong>partially false</strong></td><td>#2 — contradicted<br>Checked against: <code>econ.fred_indicators</code>; <a href="https://fred.stlouisfed.org/data/CUUR0000SEHA.txt">FRED CUUR0000SEHA</a></td></tr><tr class="verdict-true"><td>4</td><td>The national average annual price for childcare climbed from $9,397 in 2017 to $13,184 in 2025 — a 40.3% increase.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>5</td><td>Across the 100 largest U.S. metros, the average monthly cost of full-time center-based infant care is $1,362 — 21.6% less than the average monthly rent of $1,736 for a two-bedroom unit; the two-child cost is $2,412, or 38.9% more.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>6</td><td>While that's slightly lower than the 25.3% we found last year, rent and childcare both have increased from $1,716 and $1,282, respectively.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>7</td><td>Infant care costs 26.4% more than rent in Milwaukee ($1,597 vs $1,263); Spokane (21.0%) and Springfield, Mass. (13.8%) follow; for two children the biggest gaps are Milwaukee (132.8%), Spokane (113.9%) and Rochester (105.2%).</td><td><strong>true</strong></td><td>Checked against: <code>housing.fair_market_rents</code>; <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>8</td><td>Childcare in Jackson, Miss., is 57.0% cheaper than rent, at $554 versus $1,289; Charleston (50.1%) and Austin (49.5%) follow; for two children it is 15.7% below rent ($1,087), San Francisco 13.5% and Miami 12.9%.</td><td><strong>true</strong></td><td>Checked against: <code>housing.fair_market_rents</code>; <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>9</td><td>However, infant care costs more than rent in 13 metros.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>10</td><td>Among the seven metros where childcare for two children costs less than rent, two are in California and two are in Florida.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>11</td><td>Full rankings tables of infant-care and two-child care cost versus two-bedroom rent by metro.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>12</td><td>In fact, the annual costs associated with raising a child are $16,857.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/raising-a-child-study/">LendingTree raising a child study</a></td></tr><tr class="verdict-true"><td>1</td><td>Childcare for 2 Kids Costs More Than Rent in 93 of the 100 Largest US Metros</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>housing.fair_market_rents</code>; <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-partially-false"><td>3</td><td>Childcare costs are rising notably faster than inflation.</td><td><strong>partially false</strong></td><td>#2 — contradicted<br>Checked against: <code>econ.fred_indicators</code>; <a href="https://fred.stlouisfed.org/data/CUUR0000SEHA.txt">FRED CUUR0000SEHA</a></td></tr><tr class="verdict-false"><td>2</td><td>Meanwhile, rent rose 10.5% from January 2017 (the oldest data available) to January 2025.</td><td><strong>false</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/data/CUUR0000SEHA.txt">FRED CUUR0000SEHA</a></td></tr><tr class="verdict-true"><td>1</td><td>Childcare for 2 Kids Costs More Than Rent in 93 of the 100 Largest US Metros</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>housing.fair_market_rents</code>; <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>7</td><td>Infant care costs 26.4% more than rent in Milwaukee ($1,597 vs $1,263); Spokane (21.0%) and Springfield, Mass. (13.8%) follow; for two children the biggest gaps are Milwaukee (132.8%), Spokane (113.9%) and Rochester (105.2%).</td><td><strong>true</strong></td><td>Checked against: <code>housing.fair_market_rents</code>; <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>8</td><td>Childcare in Jackson, Miss., is 57.0% cheaper than rent, at $554 versus $1,289; Charleston (50.1%) and Austin (49.5%) follow; for two children it is 15.7% below rent ($1,087), San Francisco 13.5% and Miami 12.9%.</td><td><strong>true</strong></td><td>Checked against: <code>housing.fair_market_rents</code>; <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>12</td><td>In fact, the annual costs associated with raising a child are $16,857.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/raising-a-child-study/">LendingTree raising a child study</a></td></tr><tr class="verdict-true"><td>4</td><td>The national average annual price for childcare climbed from $9,397 in 2017 to $13,184 in 2025 — a 40.3% increase.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>5</td><td>Across the 100 largest U.S. metros, the average monthly cost of full-time center-based infant care is $1,362 — 21.6% less than the average monthly rent of $1,736 for a two-bedroom unit; the two-child cost is $2,412, or 38.9% more.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>6</td><td>While that's slightly lower than the 25.3% we found last year, rent and childcare both have increased from $1,716 and $1,282, respectively.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>9</td><td>However, infant care costs more than rent in 13 metros.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>10</td><td>Among the seven metros where childcare for two children costs less than rent, two are in California and two are in Florida.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr><tr class="verdict-true"><td>11</td><td>Full rankings tables of infant-care and two-child care cost versus two-bedroom rent by metro.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></td></tr></tbody></table><label class="srtreset" for="s2-t2-s0">reset order</label>
+<h3>Claims by Matt Schulz — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty no checkable claims</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>0 claims graded, 1 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>1</strong> not checkable here &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-not-checkable-here"><td>13</td><td>The fact that childcare costs nearly as much as rent is nothing short of a gut punch for working families.</td><td><strong>not checkable here</strong> &middot; central claim</td><td>Checked against: <a href="https://www.lendingtree.com/writer/becca-stanek/">Becca Stanek editor page</a>; <a href="https://www.lendingtree.com/writer/maggie-gunara/">Maggie Gunara author page</a>; <a href="https://www.lendingtree.com/personal/budget-to-pay-off-debt/">LendingTree budget page</a></td></tr>
+</tbody></table>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; Childcare for 2 Kids Costs More Than Rent in 93 of the 100 Largest US Metros</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>FY2026 FMR 2BR: Milwaukee 1338, Spokane 1531, Jackson 1288 <code>housing.fair_market_rents</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Count recomputed from the article's own two-kid table: ranks 1-93 above rent, 94-100 below. Warehouse FY2026 FMR for comparison: Milwaukee 1338, Spokane 1531, Jackson 1288 (article uses FY2027 values, not loaded).</dd>
+<dt>Warehouse searched for</dt><dd>HUD fair market rent two-bedroom metro</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT year, metro_name, fmr_2br FROM housing.fair_market_rents WHERE metro_name ILIKE 'Milwaukee%' OR metro_name ILIKE 'Jackson, MS%' OR metro_name ILIKE 'Spokane%'</code></pre></details>
+</details>
+<details class="claim-detail verdict-false"><summary>#2 &middot; <strong>false</strong> &mdash; Meanwhile, rent rose 10.5% from January 2017 (the oldest data available) to January 2025.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>10.5%; annual rent changes 3.8% 3.4% 3.8% 2.0% 3.7% 8.5% 6.1% 4.2%</dd>
+<dt>Independent evidence</dt><dd>+41.5% (FRED CUUR0000SEHA); the article's own annual changes compound to about +41%<ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/data/CUUR0000SEHA.txt">FRED CUUR0000SEHA</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says 10.5%; the evidence says 41.5% (CPI rent index 303.467 to 429.506).</dd>
+<dt>Windows tested</dt><dd>Jan 2017-Jan 2025: +41.5%; Jan 2024-Jan 2025: +4.2% (matches article)</dd>
+<dt>Web searches run</dt><dd>CPI rent of primary residence index January 2017 January 2025 CUUR0000SEHA</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#3 &middot; <strong>partially false</strong> &mdash; Childcare costs are rising notably faster than inflation.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>CPIAUCNS 242.839 to 317.671 <code>econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/data/CUUR0000SEHA.txt">FRED CUUR0000SEHA</a></li></ul></dd>
+<dt>Rests on</dt><dd>#2</dd>
+<dt>What that evidence found</dt><dd>Rent +41.5% vs childcare +40.3%; all-items CPI +30.8%</dd>
+<dt>Evidence support</dt><dd>contradicted — the evidence's own finding runs against the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says childcare outpaces inflation, juxtaposed with rent up 10.5%; the evidence says rent rose 41.5%, more than childcare's 40.3%, though childcare did beat all-items CPI (+30.8%).</dd>
+<dt>Windows tested</dt><dd>Jan 2017-Jan 2025 all-items CPI: +30.8%; Jan 2017-Jan 2025 CPI rent: +41.5%</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT date, value FROM econ.fred_indicators WHERE series='CPIAUCNS' AND date IN ('2017-01-01','2025-01-01')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#4 &middot; <strong>true</strong> &mdash; The national average annual price for childcare climbed from $9,397 in 2017 to $13,184 in 2025 — a 40.3% increase.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$9,397; $9,504 (1.1%); $9,687 (1.9%); $10,174 (5.0%); $10,681 (5.0%); $11,165 (4.5%); $11,582 (3.7%); $13,128 (13.3%); $13,184 (0.4%)</dd>
+<dt>Independent evidence</dt><dd>13,184/9,397 = +40.3%; each annual change recomputes from the article's levels. Underlying Child Care Aware series not independently checked.<ul class="claim-sources"><li><a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></li></ul></dd>
+<dt>Web searches run</dt><dd>Child Care Aware of America 2025 price</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; Across the 100 largest U.S. metros, the average monthly cost of full-time center-based infant care is $1,362 — 21.6% less than the average monthly rent of $1,736 for a two-bedroom unit; the two-child cost is $2,412, or 38.9% more.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$1,362; 21.6%; $1,736; $2,412; 38.9%</dd>
+<dt>Independent evidence</dt><dd>1,362/1,736 = -21.5% (rounding); 2,412/1,736 = +38.9%. Inputs not in warehouse.<ul class="claim-sources"><li><a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></li></ul></dd>
+<dt>Web searches run</dt><dd>recount of article table</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; While that's slightly lower than the 25.3% we found last year, rent and childcare both have increased from $1,716 and $1,282, respectively.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>25.3%; $1,716; $1,282</dd>
+<dt>Independent evidence</dt><dd>1,282/1,716 = 0.747, i.e. 25.3% less; consistent.<ul class="claim-sources"><li><a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></li></ul></dd>
+<dt>Web searches run</dt><dd>recount of article figures</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#7 &middot; <strong>true</strong> &mdash; Infant care costs 26.4% more than rent in Milwaukee ($1,597 vs $1,263); Spokane (21.0%) and Springfield, Mass. (13.8%) follow; for two children the biggest gaps are Milwaukee (132.8%), Spokane (113.9%) and Rochester (105.2%).</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$1,597; $1,263; 26.4%; 21.0%; 13.8%; 132.8%; 113.9%; 105.2%</dd>
+<dt>Warehouse says</dt><dd>Milwaukee FMR 2BR FY2026 1338; Spokane 1531 <code>housing.fair_market_rents</code></dd>
+<dt>Independent evidence</dt><dd>1,597/1,263 = +26.4%; 2,940/1,263 = +132.8%. Rents cannot be matched to the warehouse (FY2026 FMR Milwaukee $1,338, Spokane $1,531; article cites FY2027).<ul class="claim-sources"><li><a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT year, metro_name, fmr_2br FROM housing.fair_market_rents WHERE metro_name ILIKE 'Milwaukee%' OR metro_name ILIKE 'Spokane%'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#8 &middot; <strong>true</strong> &mdash; Childcare in Jackson, Miss., is 57.0% cheaper than rent, at $554 versus $1,289; Charleston (50.1%) and Austin (49.5%) follow; for two children it is 15.7% below rent ($1,087), San Francisco 13.5% and Miami 12.9%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>57.0%; $554; $1,289; 50.1%; 49.5%; $1,087; 15.7%; 13.5%; 12.9%</dd>
+<dt>Warehouse says</dt><dd>Jackson FMR 2BR FY2026 1288 <code>housing.fair_market_rents</code></dd>
+<dt>Independent evidence</dt><dd>554/1,289 = -57.0%; 1,087/1,289 = -15.7%. Jackson FY2026 FMR in warehouse is $1,288 vs article $1,289.<ul class="claim-sources"><li><a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT year, metro_name, fmr_2br FROM housing.fair_market_rents WHERE metro_name ILIKE 'Jackson, MS%'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; However, infant care costs more than rent in 13 metros.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Ranks 1-13 positive in the article's own table<ul class="claim-sources"><li><a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></li></ul></dd>
+<dt>Web searches run</dt><dd>recount of article table</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; Among the seven metros where childcare for two children costs less than rent, two are in California and two are in Florida.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Rows 94-100: Austin, Charleston, San Jose, North Port, Miami, San Francisco, Jackson<ul class="claim-sources"><li><a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></li></ul></dd>
+<dt>Web searches run</dt><dd>recount of article table</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; Full rankings tables of infant-care and two-child care cost versus two-bedroom rent by metro.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$334 $1,808 $1,494 $314 $2,049 $1,800 $249 $1,572 $1,416 11.0% $156 $1,553 $1,423 9.1% $130 $2,187 $2,043 7.0% $144 $1,752 $1,656 5.8% $96 $1,708 $1,621 5.4% $87 $1,774 $1,685 5.3% $89 $1,824 $1,734 5.2% $90 $1,551 $1,493 3.9% $58 $1,603 $1,565 2.4% $38 $1,049 $1,043 0.6% $6 $1,145 0.0% $0 $1,851 $1,878 1.4% $27 $1,316 $1,349 2.4% $33 $1,492 $1,536 2.9% $44 $1,169 $1,231 5.0% $62 $1,613 $1,711 5.7% $98 $1,314 $1,405 6.5% $91 $1,160 $1,248 7.1% $88 $1,176 $1,274 7.7% $1,825 $2,015 9.4% $190 $1,142 $1,271 10.1% $129 $1,223 $1,363 10.3% $140 $1,164 $1,301 10.5% $137 $1,237 $1,389 10.9% $152 $2,163 $2,438 11.3% $275 $1,282 $1,450 11.6% $168 $1,203 11.7% $160 $1,125 $1,276 11.8% $151 $1,848 $2,103 12.1% $255 $1,132 $1,332 15.0% $200 $1,154 15.1% $206 $1,393 $1,651 15.6% $258 $1,168 $1,384 $216 $1,693 $2,011 15.8% $318 $1,852 $2,201 15.9% $349 $1,222 $1,459 16.2% $237 $1,573 $1,879 16.3% $306 $1,394 $1,667 16.4% $273 $1,670 $2,006 16.7% $336 $1,773 $2,131 16.8% $358 $955 $1,149 16.9% $194 $2,111 $2,542 17.0% $431 $1,281 $1,546 17.1% $265 $1,795 $2,169 17.2% $374 $1,194 $1,442 $248 $1,401 19.2% $333 $1,289 $1,598 19.3% $309 $1,538 $1,933 20.4% $395 $1,475 20.7% $1,919 $2,424 20.8% $505 $803 $1,017 21.0% $214 $2,002 $2,549 21.5% $547 $1,306 $1,686 22.5% $380 $1,229 $1,591 22.8% $362 $2,309 $3,008 23.2% $699 $1,236 $1,615 23.5% $379 $932 24.2% $297 $1,566 $2,091 25.1% $525 $945 $1,264 25.2% $319 $1,195 $1,602 25.4% $407 $833 $1,121 25.7% $288 $841 $1,146 26.6% $305 $1,340 $1,860 28.0% $520 $1,207 $1,689 28.5% $482 $1,164 $1,630 28.6% $466 $1,307 $1,839 28.9% $532 $872 $1,226 $354 $1,114 $1,608 30.7% $494 $1,943 $2,823 31.2% $880 $1,200 $1,745 $545 $1,139 $1,673 31.9% $534 $1,217 $1,798 32.3% $581 $1,141 $1,694 32.6% $553 $1,197 $1,785 32.9% $588 $1,600 $2,399 33.3% $799 $1,972 $2,964 33.5% $992 $880 $1,329 33.8% $449 $974 $1,480 34.2% $506 $1,147 $1,779 35.5% $632 $1,174 $1,835 36.0% $661 $923 $1,497 38.3% $574 $886 $1,441 38.5% $555 $1,823 $2,971 38.6% $1,148 $935 $1,540 39.3% $605 $1,157 $1,917 39.6% $760 $1,163 $1,959 40.6% $796 $1,917 $3,272 41.4% $1,355 $868 $1,507 42.4% $639 $762 $1,375 44.6% $613 $958 $1,762 45.6% $804 $2,008 $3,697 45.7% $1,689 46.3% $1,014 $964 $1,807 46.7% $843 $1,309 $2,564 48.9% $1,255 $917 $1,817 $900 $940 $1,884 $944 $735 $1,360 $1,017 $1,451 $1,200 $587 $2,087 $496 $2,940 $1,677 $3,196 $1,702 $2,906 $1,490 $3,666 103.7% $1,866 $2,870 101.7% $1,447 $2,867 92.0% $1,374 $3,913 91.5% $1,870 $2,950 88.5% $1,385 $3,233 86.4% $1,499 $1,928 84.9% $885 $2,914 79.8% $1,293 $2,012 75.7% $867 $2,981 74.2% $1,270 $2,314 71.5% $965 $2,590 68.6% $1,054 $2,791 68.5% $1,135 $3,150 67.7% $1,272 $2,826 $1,141 $2,054 66.9% $823 $2,271 66.6% $908 $2,298 65.4% $909 $2,088 64.3% $817 $2,131 63.8% $830 $2,039 63.4% $791 $2,381 63.2% $922 $2,071 62.3% $795 $2,066 62.2% $792 $2,276 62.0% $871 $2,343 61.6% $893 $3,895 59.8% $1,457 $2,953 57.2% $1,074 $2,069 55.3% $737 $2,554 54.7% $903 $3,276 53.7% $1,145 $1,763 53.4% $614 $2,556 53.3% $889 $2,063 51.7% $703 $1,531 50.5% $514 $2,043 49.9% $680 $2,394 49.8% $796 $2,966 47.5% $955 $2,819 45.8% $886 $2,252 45.7% $706 $2,098 45.5% $656 $2,140 45.1% $665 $2,908 44.3% $893 $2,882 43.7% $876 $1,987 43.6% $603 $2,410 42.9% $724 $3,061 41.1% $892 $2,945 40.0% $842 $2,426 39.9% $692 $1,602 39.8% $456 $1,564 39.5% $443 $2,268 39.1% $638 $3,539 38.8% $990 $4,132 37.4% $1,124 $2,869 37.2% $778 $1,679 36.9% $453 $2,951 34.1% $750 $2,489 33.8% $629 $1,645 $416 $3,361 32.2% $819 $2,100 31.1% $498 $2,207 30.7% $518 $2,097 29.8% $482 $3,058 26.2% $634 $2,194 25.7% $449 $2,228 23.9% $430 $1,642 23.6% $313 $2,188 22.6% $403 $2,932 22.2% $533 $1,798 21.5% $318 $1,901 18.2% $293 $1,758 17.4% $261 $1,688 17.1% $247 $1,944 16.2% $271 $1,947 14.9% $253 $3,371 13.5% $400 $1,746 13.4% $206 $1,672 10.9% $165 $1,957 10.0% $178 $3,096 9.7% $273 $2,003 9.2% $168 $1,468 6.8% $93 $3,142 6.0% $178 $1,974 3.0% $57 $1,837 1.7% $30 $1,787 1.4% $25 $1,984 1.3% $25 $1,748 3.8% $69 $1,810 3.9% $74 $3,055 6.6% $217 $2,004 8.4% $184 $2,234 12.9% $330 $3,199 13.5% $498 $202</dd>
+<dt>Independent evidence</dt><dd>Signs and counts recounted (13 and 93 above rent); per-metro inputs not in warehouse.<ul class="claim-sources"><li><a href="https://www.lendingtree.com/debt-consolidation/child-care-vs-rent-study/">LendingTree study</a></li></ul></dd>
+<dt>Web searches run</dt><dd>recount of article tables</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#12 &middot; <strong>true</strong> &mdash; In fact, the annual costs associated with raising a child are $16,857.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>$303,418 over 18 years per LendingTree's own linked study (self-sourced)<ul class="claim-sources"><li><a href="https://www.lendingtree.com/debt-consolidation/raising-a-child-study/">LendingTree raising a child study</a></li></ul></dd>
+<dt>Web searches run</dt><dd>LendingTree raising a child cost</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-not-checkable-here"><summary>#13 &middot; <strong>not checkable here</strong> &mdash; The fact that childcare costs nearly as much as rent is nothing short of a gut punch for working families.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Matt Schulz — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.lendingtree.com/writer/becca-stanek/">Becca Stanek editor page</a></li><li><a href="https://www.lendingtree.com/writer/maggie-gunara/">Maggie Gunara author page</a></li><li><a href="https://www.lendingtree.com/personal/budget-to-pay-off-debt/">LendingTree budget page</a></li><li><a href="https://www.lendingtree.com/personal/">LendingTree personal loans</a></li><li><a href="https://www.lendingtree.com/redirect/offers?id=wp-personal">LendingTree offers redirect (403)</a></li></ul></dd>
+<dt>Asserts</dt><dd>an opinion — not checkable: Figurative expression of opinion; no evidence can test it.</dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>Figurative expression of opinion; no evidence can test it.</dd>
+<dt>Web searches run</dt><dd>Matt Schulz LendingTree childcare rent gut punch</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Figures in the article not graded as claims</h2>
+<ul><li><strong>Nov 30, 2026</strong> &mdash; Date</li></ul>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>3 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 18 rows — 2305 ms</summary><pre><code>SELECT &quot;year&quot;, metro_name, fmr_2br FROM housing.fair_market_rents WHERE (metro_name ILIKE 'Milwaukee%' OR metro_name ILIKE 'Jackson, MS%' OR metro_name ILIKE 'Spokane%') AND &quot;year&quot; &gt;= 2025 AND hud_area_code LIKE '%99999' ORDER BY metro_name, &quot;year&quot; FETCH FIRST 30 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 2626 ms</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series IN ('CUSR0000SEHA','CUUR0000SEHA','CUSR0000SAH1','CUUR0000SAH1','CUSR0000SEHC01') AND &quot;date&quot; IN ('2017-01-01','2018-01-01','2025-01-01','2024-01-01') ORDER BY series, &quot;date&quot; FETCH FIRST 20 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 2 rows — 819 ms</summary><pre><code>SELECT &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series = 'CPIAUCNS' AND &quot;date&quot; IN ('2017-01-01','2025-01-01') ORDER BY &quot;date&quot;</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li><a href="https://fred.stlouisfed.org/data/CUUR0000SEHA.txt">FRED CUUR0000SEHA</a></li>
+</ol>
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>
