@@ -12957,7 +12957,7 @@ partitionedTables:
       url: "https://api.bls.gov/publicAPI/v2/timeseries/data/"
       method: POST
       parameters:
-        registrationKey: "${BLS_API_KEY:}"
+        registrationKey: "{env:BLS_API_KEY}"
         firstYear: "1984"
       response:
         format: json
