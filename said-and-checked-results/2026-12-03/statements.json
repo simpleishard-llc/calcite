@@ -886,10 +886,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Nvidia's FY2026 results report only company-wide figures (a 71.1% gross margin and a $4.5 billion H20 inventory charge) and no record isolates profit on chips that reached China; Huang's personal gain was not established.",
+   "evidence": [
+    {
+     "label": "Nvidia Q4 and fiscal 2026 results",
+     "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2026"
+    },
+    {
+     "label": "NPR interview transcript",
+     "url": "https://www.npr.org/2026/12/02/nx-s1-6058318/sen-elizabeth-warren-speaks-on-nvidia-and-jensen-huang-ahead-of-hearing"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-03",
    "test": "True if records show Nvidia earned a profit on its chip sales to China and Huang personally benefited, for example through his shareholding. False if records show those sales were made at a loss. Cannot be determined if no record breaks out profit on China sales."
   },
   {
@@ -918,10 +927,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Fortune reported on Nov. 14, 2026 that Huang at one point had 60 direct reports, which fits that part. No record was found of Huang claiming to know everything about Nvidia or saying he did not understand; his closed-door testimony is not public.",
+   "evidence": [
+    {
+     "label": "Fortune, Nov. 14, 2026",
+     "url": "https://fortune.com/article/jensen-huang-had-a-strict-no-one-on-one-meetings-rule-for-his-60-direct-reports/"
+    },
+    {
+     "label": "NPR interview transcript",
+     "url": "https://www.npr.org/2026/12/02/nx-s1-6058318/sen-elizabeth-warren-speaks-on-nvidia-and-jensen-huang-ahead-of-hearing"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-03",
    "test": "True if a public record shows Huang has said he has about 60 direct reports and claims broad knowledge of the company. False if a record shows a materially different number of direct reports. Cannot be determined if no public record of his statements on direct reports is found."
   },
   {
@@ -950,10 +968,35 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Three bipartisan Senate bills on chip exports are pending in the Banking Committee after introduction: S.3374 (SAFE Chips Act), S.4281 (MATCH Act, chip-making equipment) and S.1705 (Chip Security Act), each with Democratic and Republican cosponsors. The match is by subject; Warren did not name the bills.",
+   "evidence": [
+    {
+     "label": "law.bills (119th Congress chip and export-control bills)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, introduced_date, latest_action_date, latest_action_text, sponsor_full_name, cosponsor_count FROM law.bills WHERE congress=119 AND (title ILIKE '%chip%' OR title ILIKE '%semiconductor%' OR title ILIKE '%export control%' OR title ILIKE '%artificial intelligence%export%') ORDER BY introduced_date DESC;\nSELECT bill_type, bill_number, title, introduced_date, latest_action_text, sponsor_full_name FROM law.bills WHERE congress=119 AND (title ILIKE '%MATCH Act%' OR title ILIKE '%Multilateral Alignment%' OR title ILIKE '%GAIN AI%' OR title ILIKE '%semiconductor manufacturing equipment%' OR title ILIKE '%manufacturing equipment%' OR title ILIKE '%Chip Security%' OR title ILIKE '%Advanced AI Security%' OR title ILIKE '%AI OVERWATCH%' OR title ILIKE '%Remote Access Security%') ORDER BY introduced_date DESC"
+    },
+    {
+     "label": "law.bill_cosponsors (S.3374, S.4281, S.1705 cosponsors by party)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
+     "askamerica": true,
+     "sql": "SELECT c.bill_number, c.bill_type, c.is_original_cosponsor, c.party, COUNT(*) n FROM law.bill_cosponsors c WHERE c.congress=119 AND c.bill_type='s' AND c.bill_number IN (3374,1705,4281,3301,3150) GROUP BY c.bill_number, c.bill_type, c.is_original_cosponsor, c.party ORDER BY c.bill_number"
+    },
+    {
+     "label": "S.3374 text (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s3374is/html/BILLS-119s3374is.htm"
+    },
+    {
+     "label": "S.4281 text (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4281is/html/BILLS-119s4281is.htm"
+    },
+    {
+     "label": "S.1705 text (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1705is/html/BILLS-119s1705is.htm"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-03",
    "test": "True if Congress's records show three pending bipartisan bills on advanced chip or chip-equipment exports at the time of the statement. False if records show fewer or none. Cannot be determined if bill records cannot be read."
   },
   {
