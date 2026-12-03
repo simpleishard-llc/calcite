@@ -1335,3 +1335,94 @@ SELECT 'weather', 'snotel_daily', 'station_fk', CASE WHEN n > 0 THEN 'fail' ELSE
 FROM (SELECT COUNT(DISTINCT d.station_id) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/snotel_daily', allow_moved_paths=true) d
       LEFT JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/snotel_stations', allow_moved_paths=true) s ON d.station_id = s.station_id
       WHERE s.station_id IS NULL);
+
+-- ============================================================
+-- ThreadEx (threadex_stations)
+-- ============================================================
+
+INSERT INTO dq_results
+SELECT 'weather', 'threadex_stations', 'existence', CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '1', 'readable and non-empty'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/threadex_stations', allow_moved_paths=true) LIMIT 1));
+
+INSERT INTO dq_results
+SELECT 'weather', 'threadex_stations', 'row_count', CASE WHEN n >= 400 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '400', 'rows in DQ bucket'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/threadex_stations', allow_moved_paths=true));
+
+SELECT 'threadex_stations' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/threadex_stations', allow_moved_paths=true) LIMIT 1;
+
+INSERT INTO dq_results
+SELECT 'weather', 'threadex_stations', 'all_null_cols', CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END, CAST(COUNT(*) AS VARCHAR), '0', COALESCE(STRING_AGG(column_name, ', '), '')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/threadex_stations', allow_moved_paths=true))
+WHERE null_percentage = 100.0 AND column_name NOT IN ('type');
+
+-- Excluded: type is a partition column.
+INSERT INTO dq_results
+SELECT 'weather', 'threadex_stations', 'all_same_value', CASE WHEN COUNT(*) > 0 THEN 'warn' ELSE 'pass' END, CAST(COUNT(*) AS VARCHAR), '0', COALESCE(STRING_AGG(column_name, ', '), '')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/threadex_stations', allow_moved_paths=true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name NOT IN ('type');
+
+INSERT INTO dq_results
+SELECT 'weather', 'threadex_stations', 'pk_nulls', CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END, CAST(n AS VARCHAR), '0', 'rows with a NULL primary-key column (station_id)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/threadex_stations', allow_moved_paths=true) WHERE station_id IS NULL);
+
+INSERT INTO dq_results
+SELECT 'weather', 'threadex_stations', 'pk_duplicates', CASE WHEN dups > 0 THEN 'fail' ELSE 'pass' END, CAST(dups AS VARCHAR), '0', 'duplicate (station_id)'
+FROM (SELECT COUNT(*) AS dups FROM (SELECT station_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/threadex_stations', allow_moved_paths=true) GROUP BY station_id HAVING COUNT(*) > 1));
+
+-- ============================================================
+-- ThreadEx (threadex_daily)
+-- ============================================================
+
+INSERT INTO dq_results
+SELECT 'weather', 'threadex_daily', 'existence', CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '1', 'readable and non-empty'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/threadex_daily', allow_moved_paths=true) LIMIT 1));
+
+INSERT INTO dq_results
+SELECT 'weather', 'threadex_daily', 'row_count', CASE WHEN n >= 10000000 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '10000000', 'rows in DQ bucket'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/threadex_daily', allow_moved_paths=true));
+
+SELECT 'threadex_daily' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/threadex_daily', allow_moved_paths=true) LIMIT 1;
+
+INSERT INTO dq_results
+SELECT 'weather', 'threadex_daily', 'all_null_cols', CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END, CAST(COUNT(*) AS VARCHAR), '0', COALESCE(STRING_AGG(column_name, ', '), '')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/threadex_daily', allow_moved_paths=true))
+WHERE null_percentage = 100.0 AND column_name NOT IN ('type');
+
+-- Excluded: type is a partition column.
+INSERT INTO dq_results
+SELECT 'weather', 'threadex_daily', 'all_same_value', CASE WHEN COUNT(*) > 0 THEN 'warn' ELSE 'pass' END, CAST(COUNT(*) AS VARCHAR), '0', COALESCE(STRING_AGG(column_name, ', '), '')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/threadex_daily', allow_moved_paths=true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name NOT IN ('type');
+
+INSERT INTO dq_results
+SELECT 'weather', 'threadex_daily', 'pk_nulls', CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END, CAST(n AS VARCHAR), '0', 'rows with a NULL primary-key column (station_id, date)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/threadex_daily', allow_moved_paths=true) WHERE station_id IS NULL OR date IS NULL);
+
+INSERT INTO dq_results
+SELECT 'weather', 'threadex_daily', 'pk_duplicates', CASE WHEN dups > 0 THEN 'fail' ELSE 'pass' END, CAST(dups AS VARCHAR), '0', 'duplicate (station_id, date)'
+FROM (SELECT COUNT(*) AS dups FROM (SELECT station_id, date FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/threadex_daily', allow_moved_paths=true) GROUP BY station_id, date HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'weather', 'threadex_daily', 'value_ranges', CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END, CAST(n AS VARCHAR), '0', 'rows with temperatures outside -85..135 F, pcpn outside 0..80 in, snow outside 0..200 in or snow depth outside 0..500 in'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/threadex_daily', allow_moved_paths=true)
+      WHERE tmax_f NOT BETWEEN -85 AND 135 OR tmin_f NOT BETWEEN -85 AND 135 OR tavg_f NOT BETWEEN -85 AND 135
+        OR pcpn_in NOT BETWEEN 0 AND 80 OR snow_in NOT BETWEEN 0 AND 200 OR snwd_in NOT BETWEEN 0 AND 500);
+
+INSERT INTO dq_results
+SELECT 'weather', 'threadex_daily', 'tmax_below_tmin', CASE WHEN n > 0 THEN 'warn' ELSE 'pass' END, CAST(n AS VARCHAR), '0', 'station-days whose maximum is below the minimum (source values, old manual records)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/threadex_daily', allow_moved_paths=true) WHERE tmax_f < tmin_f);
+
+INSERT INTO dq_results
+SELECT 'weather', 'threadex_daily', 'long_record', CASE WHEN n <= 1875 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '1875', 'earliest year loaded'
+FROM (SELECT MIN(year) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/threadex_daily', allow_moved_paths=true));
+
+INSERT INTO dq_results
+SELECT 'weather', 'threadex_daily', 'station_fk', CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END, CAST(n AS VARCHAR), '0', 'station_id values missing from threadex_stations'
+FROM (SELECT COUNT(DISTINCT d.station_id) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/threadex_daily', allow_moved_paths=true) d
+      LEFT JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/threadex_stations', allow_moved_paths=true) t ON d.station_id = t.station_id
+      WHERE t.station_id IS NULL);
+
+INSERT INTO dq_results
+SELECT 'weather', 'threadex_daily', 'phl_fall_1931', CASE WHEN n = 91 AND ROUND(v, 1) BETWEEN 63.5 AND 63.6 THEN 'pass' ELSE 'fail' END, CAST(ROUND(v, 2) AS VARCHAR), '63.55', 'Philadelphia Sep-Nov 1931 mean of daily tavg_f over 91 days'
+FROM (SELECT AVG(tavg_f) AS v, COUNT(tavg_f) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/threadex_daily', allow_moved_paths=true)
+      WHERE station_id = 'PHLthr' AND year = 1931 AND month IN (9, 10, 11));
