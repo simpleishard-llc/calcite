@@ -2976,10 +2976,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "No law bans stock trading by members of Congress or executive branch officials: AskAmerica's disclosure data hold 4,074 member stock transactions filed in 2026 (a floor, since paper filings are missing). The STOCK Act requires reports within 45 days and applies insider-trading law, so whether trading is 'free' turns on how much weight those rules get.",
+   "evidence": [
+    {
+     "label": "law.member_stock_transactions (member stock trades filed in 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_stock_transactions-table",
+     "askamerica": true,
+     "sql": "SELECT COUNT(*) AS n, MIN(filing_date) AS first_filed, MAX(filing_date) AS last_filed FROM law.member_stock_transactions WHERE filing_date >= '2026-01-01'"
+    },
+    {
+     "label": "STOCK Act, P.L. 112-105 (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-112publ105/html/PLAW-112publ105.htm"
+    }
+   ],
+   "check_run": "q222/askamerica/2026-12-03",
    "test": "True if current law permits members of Congress and executive branch officials to trade individual stocks, subject to disclosure. False if current law bans such trading. Cannot be determined if 'freely' turns on the weight given to disclosure and ethics rules."
   },
   {
@@ -3008,10 +3019,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "H.R. 7008 as passed by the House defines 'covered individual' only as a member of Congress or a member's spouse or dependent child; it does not cover the president, vice president or executive branch officials. The speech does not name the bill; H.R. 7008 is the House-passed Republican bill matching its description.",
+   "evidence": [
+    {
+     "label": "H.R. 7008 as passed by the House (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7008eh/html/BILLS-119hr7008eh.htm"
+    }
+   ],
+   "check_run": "q222/askamerica/2026-12-03",
    "test": "True if the House Republican stock trading bill's text does not cover the president, the vice president or senior executive branch officials. False if its text covers any of them. Cannot be determined if the text cannot be read."
   },
   {
