@@ -195,8 +195,9 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     descending: true
 
-  # FAA ATCSCC Advisories Database: daily advisory lists exist from 2000 (verified 2026-11-16:
-  # 1999 and earlier return no rows). Current year is rebuilt on each run.
+  # FAA ATCSCC Advisories Database: daily advisory lists exist from 2000 (2005-06-15 returns
+  # rows; the server answers any date with an empty list intermittently, so one empty answer
+  # shows nothing). Current year is rebuilt on each run.
   faa_advisory_year_range: &faa_advisory_year_range
     type: yearRange
     start: "${GOVDATA_START_YEAR:2000}"
@@ -4077,12 +4078,13 @@ partitionedTables:
       response:
         format: text
       rateLimit:
-        requestsPerSecond: 2.0
-        retryOn: [429, 503]
-        maxRetries: 3
+        requestsPerSecond: 2
+      # One entry per day, written only for a list page that has rows.
+      rawCache:
+        enabled: true
 
     hooks:
-      responseTransformer: "org.apache.calcite.adapter.govdata.transport.FaaAtcscAdvisoriesTransformer"
+      dataProvider: "org.apache.calcite.adapter.govdata.transport.FaaAtcscAdvisoriesProvider"
 
     materialize:
       format: iceberg
