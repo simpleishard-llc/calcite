@@ -1388,11 +1388,12 @@ SELECT 'weather', 'threadex_daily', 'all_null_cols', CASE WHEN COUNT(*) > 0 THEN
 FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/threadex_daily', allow_moved_paths=true))
 WHERE null_percentage = 100.0 AND column_name NOT IN ('type');
 
--- Excluded: type is a partition column.
+-- Excluded: type is a partition column; snwd_accumulated is false throughout, as snow depth is a
+-- level that ACIS never reports as a multi-day total.
 INSERT INTO dq_results
 SELECT 'weather', 'threadex_daily', 'all_same_value', CASE WHEN COUNT(*) > 0 THEN 'warn' ELSE 'pass' END, CAST(COUNT(*) AS VARCHAR), '0', COALESCE(STRING_AGG(column_name, ', '), '')
 FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/threadex_daily', allow_moved_paths=true))
-WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name NOT IN ('type');
+WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name NOT IN ('type', 'snwd_accumulated');
 
 INSERT INTO dq_results
 SELECT 'weather', 'threadex_daily', 'pk_nulls', CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END, CAST(n AS VARCHAR), '0', 'rows with a NULL primary-key column (station_id, date)'
@@ -1409,7 +1410,9 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/
         OR pcpn_in NOT BETWEEN 0 AND 80 OR snow_in NOT BETWEEN 0 AND 200 OR snwd_in NOT BETWEEN 0 AND 500);
 
 INSERT INTO dq_results
-SELECT 'weather', 'threadex_daily', 'tmax_below_tmin', CASE WHEN n > 0 THEN 'warn' ELSE 'pass' END, CAST(n AS VARCHAR), '0', 'station-days whose maximum is below the minimum (source values, old manual records)'
+-- ACIS itself serves a few station-days with maximum below minimum (10 in 18.7M, 1889-2014, kept
+-- as published). A jump well past that would mean swapped or misaligned columns.
+SELECT 'weather', 'threadex_daily', 'tmax_below_tmin', CASE WHEN n > 50 THEN 'fail' ELSE 'pass' END, CAST(n AS VARCHAR), '50', 'station-days whose maximum is below the minimum'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/threadex_daily', allow_moved_paths=true) WHERE tmax_f < tmin_f);
 
 INSERT INTO dq_results
