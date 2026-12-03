@@ -4919,10 +4919,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "AskAmerica's funding-gap data, drawn from the Congressional Research Service, show lapses beginning Jan. 31, 2026 (3 days) and Feb. 14, 2026 (75 days, Homeland Security only) in the past 12 months, and a third, Oct. 1 to Nov. 12, 2025, just before that window. Who caused them was not assessed.",
+   "evidence": [
+    {
+     "label": "fiscal.federal_funding_gaps (federal funding gaps in fiscal 2026, from CRS)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#federal_funding_gaps-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM fiscal.federal_funding_gaps"
+    },
+    {
+     "label": "CRS report R49105, lapses in DHS appropriations",
+     "url": "https://www.everycrsreport.com/reports/R49105.html"
+    }
+   ],
+   "check_run": "q246/askamerica/2026-12-03",
    "test": "True if there were two federal government shutdowns in the past year. False if there was one or none. Who caused them is not assessed."
   },
   {
@@ -4951,10 +4962,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "In the most recent lapse, Homeland Security only from Feb. 14 to Apr. 30, 2026, CISA kept 888 of 2,341 staff on duty, so about 62 percent were furloughed, as reported by SecurityWeek from DHS plans; the October 2025 plan implied about 65 percent. The DHS plan itself could not be read directly.",
+   "evidence": [
+    {
+     "label": "SecurityWeek, CISA navigates DHS shutdown",
+     "url": "https://www.securityweek.com/cisa-navigates-dhs-shutdown-with-reduced-staff/"
+    },
+    {
+     "label": "Nextgov, Feb. 2026",
+     "url": "https://www.nextgov.com/cybersecurity/2026/02/cisa-furlough-most-its-workforce-under-impending-dhs-shutdown/411424/"
+    }
+   ],
+   "check_run": "q246/askamerica/2026-12-03",
    "test": "True if official shutdown plans or records show about 60 percent of CISA's workforce was furloughed in the last shutdown. False if a materially different share was furloughed."
   },
   {
@@ -4983,10 +5003,10 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
+   "result": "unsettled",
+   "finding": "News reports, seen only in search results, identify the buyer as Megaspeed, a Singapore firm said to have bought more than $4 billion in Nvidia chips, whose former director U.S. officials suspect of spying for China; no official record or court filing was found, and investigations are open.",
    "evidence": [],
-   "check_run": null,
+   "check_run": "q247/askamerica/2026-12-03",
    "test": "True if an official record or court filing shows a company connected to Chinese intelligence purchased more than $4 billion in chips. False if records show a much smaller amount. Cannot be determined if only secondary reports exist."
   },
   {
@@ -5015,10 +5035,25 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The fiscal 2026 NDAA (P.L. 119-60), enacted Dec. 18, 2025, was described by Holland & Knight as the 65th consecutive annual authorization, and a CRS Insight lists enactments for fiscal 1977 to 2026; AskAmerica's bill data show the fiscal 2027 bills not yet enacted as of Dec. 2, 2026.",
+   "evidence": [
+    {
+     "label": "law.bills (FY2026 and FY2027 NDAA status, 119th Congress)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, law_number, latest_action_text, latest_action_date FROM law.bills WHERE congress IN ('119') AND bill_type IN ('s','hr') AND title ILIKE '%National Defense Authorization Act for Fiscal Year 202_' ORDER BY latest_action_date DESC"
+    },
+    {
+     "label": "Holland & Knight, FY2026 NDAA",
+     "url": "https://hklaw.com/en/insights/publications/2025/12/fy-2026-national-defense-authorization-act"
+    },
+    {
+     "label": "CRS Insight IN12653 (PDF)",
+     "url": "https://www.everycrsreport.com/files/2026-02-10_IN12653_fdf5a817dbcb6216ebec419ccf43241a4ef858d0.pdf"
+    }
+   ],
+   "check_run": "q248/askamerica/2026-12-03",
    "test": "True if an NDAA has been enacted every year for 65 consecutive years. False if a year lacked an enacted NDAA."
   },
   {
