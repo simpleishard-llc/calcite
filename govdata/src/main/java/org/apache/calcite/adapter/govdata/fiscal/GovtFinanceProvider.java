@@ -31,6 +31,7 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -74,6 +75,12 @@ import java.util.zip.ZipInputStream;
  * ZIP, which carries every unit's real FIPS county — confirmed live against the full 2012 and 2016
  * files: every data record's 12-character unit ID has exactly one matching {@code Fin_GID} entry,
  * and that entry's state FIPS always agrees with the translated ID state.
+ *
+ * <p>{@code unit_id} is the 6-digit Census Government Unit ID (PID) in every year, so one government
+ * keeps one identifier across the whole series. The 2017-and-later ID carries it in positions 7-12.
+ * The 2012-2016 ID is the 14-character legacy government ID (GID), which {@link #CROSSWALK_URL},
+ * Census's published PID-to-GID crosswalk, maps one-to-one onto the PID; every unit in the
+ * 2012-2016 files has an entry.
  */
 public class GovtFinanceProvider implements CachingDataProvider {
 
@@ -103,6 +110,19 @@ public class GovtFinanceProvider implements CachingDataProvider {
    * directly in the ID.
    */
   private static final String GID_ENTRY_MARKER = "fin_gid";
+
+  /** The county field of a state government (type 0), which lies in no county. */
+  private static final String STATE_GOVERNMENT_COUNTY = "000";
+
+  /**
+   * Census's PID-to-GID crosswalk: one fixed-width line per government, the 6-digit PID in
+   * positions 1-6, the 14-character legacy GID in positions 8-21, then the government's name.
+   */
+  private static final String CROSSWALK_URL =
+      "https://www2.census.gov/programs-surveys/gov-finances/tables/PID_GID_Crosswalk.txt";
+
+  private static final Pattern CROSSWALK_LINE =
+      Pattern.compile("([0-9]{6}) ([0-9]{14})(?: .*)?");
 
   /**
    * Zero-based offsets of the FIPS state (2 chars) and county (3 chars) fields in a
@@ -140,6 +160,9 @@ public class GovtFinanceProvider implements CachingDataProvider {
     LOGGER.info("govt_finance_by_unit: reading {}", zipUrl);
 
     final Map<String, String> unitCounties = readUnitCounties(rawCache, zipUrl);
+    // Only a ZIP carrying a Fin_GID entry holds legacy-ID records, which need the crosswalk.
+    final Map<String, String> unitPids = unitCounties.isEmpty()
+        ? Collections.<String, String>emptyMap() : readCrosswalk(rawCache);
 
     // Left open deliberately: the iterator streams records straight off this entry and closes the
     // stream when the entry is exhausted.
@@ -164,7 +187,7 @@ public class GovtFinanceProvider implements CachingDataProvider {
         try {
           String line;
           while ((line = reader.readLine()) != null) {
-            Map<String, Object> row = toRow(line, yearStr, unitCounties);
+            Map<String, Object> row = toRow(line, yearStr, unitCounties, unitPids);
             if (row == null) {
               skipped++;
               continue;
@@ -205,10 +228,11 @@ public class GovtFinanceProvider implements CachingDataProvider {
    * Returns null for a record whose length matches neither layout. {@code unitCounties} maps a
    * 12-character unit ID to its real FIPS state+county (5 chars), populated only for the
    * 2012-2016 layout, where the ID's own county field is a Census sequence number rather than
-   * FIPS.
+   * FIPS. {@code unitPids} maps a 14-character legacy GID to its PID, likewise populated only for
+   * the 2012-2016 layout.
    */
   private static Map<String, Object> toRow(String line, String yearStr,
-      Map<String, String> unitCounties) {
+      Map<String, String> unitCounties, Map<String, String> unitPids) {
     // Deciding the ID width from the record length rather than the year makes a future layout
     // change a loud skip rather than a silent two-character shift through item code, amount, year
     // and flag.
@@ -233,6 +257,7 @@ public class GovtFinanceProvider implements CachingDataProvider {
     String govTypeCode = line.substring(2, 3);
 
     final String countyFips;
+    final String pid;
     if (idWidth == 14) {
       String unitId = line.substring(0, 12);
       String stateCounty = unitCounties.get(unitId);
@@ -245,9 +270,17 @@ public class GovtFinanceProvider implements CachingDataProvider {
             + " translates to state FIPS " + stateFips + " but its Fin_GID entry places it in "
             + "state FIPS " + stateCounty.substring(0, 2));
       }
-      countyFips = stateCounty.substring(2);
+      // Fin_GID leaves a state government's county blank; the 2017-and-later ID carries "000".
+      countyFips = "0".equals(govTypeCode) ? STATE_GOVERNMENT_COUNTY : stateCounty.substring(2);
+      String gid = line.substring(0, idWidth);
+      pid = unitPids.get(gid);
+      if (pid == null) {
+        throw new IllegalStateException("govt_finance_by_unit: legacy government ID " + gid
+            + " has no entry in the PID-GID crosswalk " + CROSSWALK_URL);
+      }
     } else {
       countyFips = line.substring(3, 6);
+      pid = line.substring(6, 12);
     }
 
     Map<String, Object> row = new LinkedHashMap<String, Object>();
@@ -256,7 +289,7 @@ public class GovtFinanceProvider implements CachingDataProvider {
     row.put("gov_type_code", govTypeCode);
     row.put("gov_type_name", GOV_TYPE_NAMES.get(govTypeCode));
     row.put("county_fips", countyFips);
-    row.put("unit_id", line.substring(6, 12));
+    row.put("unit_id", pid);
     row.put("item_code", itemCode);
     row.put("amount_thousands", amountRaw.isEmpty() ? null : parseLongOrNull(amountRaw));
     row.put("imputation_flag", flag);
@@ -295,6 +328,37 @@ public class GovtFinanceProvider implements CachingDataProvider {
       }
     }
     return unitCounties;
+  }
+
+  /** Reads {@link #CROSSWALK_URL} into a map from 14-character legacy GID to 6-digit PID. */
+  private static Map<String, String> readCrosswalk(RawCache rawCache) throws IOException {
+    try (BufferedReader reader =
+             new BufferedReader(
+                 new InputStreamReader(rawCache.openStream(CROSSWALK_URL),
+                     StandardCharsets.ISO_8859_1))) {
+      return parseCrosswalk(reader);
+    }
+  }
+
+  private static Map<String, String> parseCrosswalk(BufferedReader reader) throws IOException {
+    Map<String, String> unitPids = new HashMap<String, String>();
+    String line;
+    while ((line = reader.readLine()) != null) {
+      Matcher m = CROSSWALK_LINE.matcher(line);
+      if (!m.matches()) {
+        throw new IOException("govt_finance_by_unit: unexpected line in " + CROSSWALK_URL + ": "
+            + line);
+      }
+      String previous = unitPids.put(m.group(2), m.group(1));
+      if (previous != null) {
+        throw new IOException("govt_finance_by_unit: " + CROSSWALK_URL + " maps legacy ID "
+            + m.group(2) + " to both " + previous + " and " + m.group(1));
+      }
+    }
+    if (unitPids.isEmpty()) {
+      throw new IOException("govt_finance_by_unit: " + CROSSWALK_URL + " is empty");
+    }
+    return unitPids;
   }
 
   /** Positions {@code zis} at the fixed-width data entry, or returns false if the ZIP has none. */

@@ -6551,11 +6551,17 @@ partitionedTables:
       on how heavily that state's governments rely on property tax versus
       sales/income/other taxes. gov_type_code: 0=state, 1=county, 2=city,
       3=township, 4=special district, 5=independent school district
-      (3rd digit of the source ID field). unit_id is that government's unique
-      identifier within (state_fips, gov_type_code, county_fips) — not globally
-      unique alone. county_fips is the county OR county-type area the unit is
-      located in; for state-level rows (gov_type_code=0) this is not a valid
-      geo.counties FIPS. county_fips is a FIPS code for every year: the
+      (3rd digit of the source ID field). unit_id is the 6-digit Census
+      Government Unit ID (PID), unique per government and the same in every
+      year: join or panel a government across years on unit_id alone. The
+      2012-2016 files identify units by Census's 14-character legacy government
+      ID, which GovtFinanceProvider converts with Census's published
+      PID_GID_Crosswalk.txt. county_fips is the county OR county-type area the
+      unit is located in; for state-level rows (gov_type_code=0) this is not a
+      valid geo.counties FIPS, and one government's county_fips can change
+      between years (Connecticut units carry county codes through 2016 and
+      planning-region codes from 2017). State governments carry county_fips
+      '000' in every year. county_fips is a FIPS code for every year: the
       2012-2016 files' own ID county field is a Census county sequence number,
       not FIPS, so GovtFinanceProvider looks up the real FIPS county per unit
       from the Fin_GID identifier file bundled in the same ZIP. amount_thousands
@@ -6600,7 +6606,11 @@ partitionedTables:
       - name: unit_id
         type: string
         nullable: false
-        comment: Government unit identifier (source ID positions 7-12), unique within (state_fips, gov_type_code, county_fips)
+        comment: >
+          6-digit Census Government Unit ID (PID), unique per government and
+          stable across years (source ID positions 7-12 for 2017+; converted
+          from the 14-character legacy ID with Census's PID-GID crosswalk for
+          2012-2016).
       - name: item_code
         type: string
         nullable: false
@@ -9913,7 +9923,7 @@ constraints:
         targetColumns: [county_fips]
 
   govt_finance_by_unit:
-    primaryKey: [year, state_fips, gov_type_code, county_fips, unit_id, item_code]
+    primaryKey: [year, unit_id, item_code]
     foreignKeys:
       - columns: [state_fips]
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
