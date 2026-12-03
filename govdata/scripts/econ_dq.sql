@@ -3516,3 +3516,42 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/com
          OR (eccn = '4A090' AND heading LIKE 'Computers%' AND reason_for_control LIKE '%RS%')
          OR (eccn = '5A002' AND full_text ILIKE '%cryptograph%' AND reason_for_control LIKE '%NS%'))
 WHERE n <> 3;
+
+-- ============================================================================
+-- cfoi_state_industry_rates (BLS CFOI fatal injury rates, state x industry sector)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'econ', 'cfoi_state_industry_rates', 'existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '1',
+  CASE WHEN n > 0 THEN 'table is readable' ELSE 'table returned 0 rows — may not yet be ingested' END
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/cfoi_state_industry_rates', allow_moved_paths := true) LIMIT 1));
+
+-- a published reference year has 261 to 345 rows
+INSERT INTO dq_results
+SELECT 'econ', 'cfoi_state_industry_rates', 'row_count',
+  CASE WHEN n >= 250 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '250',
+  CASE WHEN n >= 250 THEN 'row count meets minimum' ELSE 'row count below minimum — ingestion may be incomplete or failed' END
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/cfoi_state_industry_rates', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'econ', 'cfoi_state_industry_rates', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/cfoi_state_industry_rates', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'cfoi_state_industry_rates', 'pk_duplicates', 'fail', 'jurisdiction_name, industry_sector, year', 'no duplicate keys',
+  CAST(COUNT(*) AS VARCHAR) || ' duplicated keys'
+FROM (SELECT jurisdiction_name, industry_sector, year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/cfoi_state_industry_rates', allow_moved_paths := true) GROUP BY jurisdiction_name, industry_sector, year HAVING COUNT(*) > 1)
+HAVING COUNT(*) > 0;
+
+-- every year holds the 50 states, DC and New York City, each with its overall rate
+INSERT INTO dq_results
+SELECT 'econ', 'cfoi_state_industry_rates', 'jurisdictions_complete', 'fail', 'year ' || CAST(year AS VARCHAR), '52 overall rates',
+  CAST(COUNT(*) FILTER (WHERE industry_sector = 'All industries') AS VARCHAR) || ' overall rates'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/cfoi_state_industry_rates', allow_moved_paths := true)
+GROUP BY year
+HAVING COUNT(*) FILTER (WHERE industry_sector = 'All industries') <> 52;
