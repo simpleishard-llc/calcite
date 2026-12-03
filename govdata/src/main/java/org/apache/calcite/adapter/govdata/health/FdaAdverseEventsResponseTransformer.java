@@ -10,8 +10,15 @@
  */
 package org.apache.calcite.adapter.govdata.health;
 
+import org.apache.calcite.adapter.file.etl.RequestContext;
+import org.apache.calcite.adapter.file.etl.StreamingResponseTransformer;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+
+import java.io.IOException;
+import java.util.Iterator;
+import java.util.Map;
 
 /**
  * Flattens one page of openFDA FAERS adverse event results.
@@ -19,8 +26,22 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
  * <p>Key nesting: patient demographics under {@code patient.*}, drug info from
  * the first suspect drug in {@code patient.drug[]}, and reactions from
  * {@code patient.reaction[].reactionmeddrapt} joined with commas.
+ *
+ * <p>Streaming: each partition file is requested once and its rows are produced as they are
+ * parsed.
  */
-public class FdaAdverseEventsResponseTransformer extends AbstractOpenFdaResponseTransformer {
+public class FdaAdverseEventsResponseTransformer extends AbstractOpenFdaResponseTransformer
+    implements StreamingResponseTransformer {
+
+  @Override public Iterator<Map<String, Object>> fetchAndTransform(RequestContext context)
+      throws IOException {
+    return streamBulkRows(context);
+  }
+
+  @Override public String transform(String response, RequestContext context) {
+    throw new UnsupportedOperationException(
+        "FdaAdverseEventsResponseTransformer is a streaming transformer");
+  }
 
   @Override
   protected void flattenRecord(JsonNode record, ObjectNode row) {

@@ -11,9 +11,11 @@
 package org.apache.calcite.adapter.govdata.health;
 // storage-provider-guard:ignore-file - audited: all filesystem operations here target genuinely-local paths (temp / local cache / spill / local config), not object-store URIs.
 
-import org.apache.calcite.adapter.file.etl.NetworkOutageWait;
+import org.apache.calcite.adapter.file.etl.HttpSourceConfig;
 import org.apache.calcite.adapter.file.etl.RequestContext;
 import org.apache.calcite.adapter.file.etl.ResponseTransformer;
+import org.apache.calcite.adapter.file.etl.RetryableHttp;
+import org.apache.calcite.adapter.file.etl.SharedHttpClient;
 
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonToken;
@@ -27,14 +29,19 @@ import org.slf4j.LoggerFactory;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
+import java.io.Closeable;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URI;
+import java.io.UncheckedIOException;
+import java.util.ArrayDeque;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -45,10 +52,13 @@ import java.util.zip.ZipInputStream;
  * <ul>
  *   <li><b>Query API</b> — HttpSource handles pagination and passes one page's JSON at a
  *       time: {@code {"meta": {...}, "results": [...]}}.</li>
- *   <li><b>Bulk</b> — when the source URL ends in {@code .zip} (openFDA's unthrottled
+ *   <li><b>Bulk</b> — when the source URL ends in {@code .zip} (openFDA's
  *       {@code download.open.fda.gov} partition files), the transformer downloads and
- *       unzips the file itself and streams its {@code results[]} array. The HTTP pipeline's
- *       own (TEXT-mode) fetch of the binary ZIP is ignored. No API key, no pagination cap.</li>
+ *       unzips the file itself and streams its {@code results[]} array. No API key, no
+ *       pagination cap. The download retries throttling and server errors, and a body that
+ *       fails part-way, per the source's {@code rateLimit}. A subclass that implements
+ *       {@code StreamingResponseTransformer} returns {@link #streamBulkRows}, which is the
+ *       only request made for the file and holds one record at a time.</li>
  * </ul>
  *
  * <p>Subclasses implement {@link #flattenRecord} to map one {@code results[i]} object
@@ -64,7 +74,7 @@ abstract class AbstractOpenFdaResponseTransformer implements ResponseTransformer
     String url = context != null ? context.getUrl() : null;
     try {
       if (url != null && url.toLowerCase().endsWith(".zip")) {
-        return transformBulkZip(url);
+        return transformBulkZip(url, context.getRateLimit());
       }
       JsonNode root = MAPPER.readTree(response);
       if (root.has("error")) {
@@ -89,64 +99,136 @@ abstract class AbstractOpenFdaResponseTransformer implements ResponseTransformer
     }
   }
 
+  /** Downloads an openFDA bulk partition ZIP and flattens its records into one JSON array. */
+  private String transformBulkZip(String url, HttpSourceConfig.RateLimitConfig rateLimit)
+      throws IOException {
+    ArrayNode out = MAPPER.createArrayNode();
+    try (BulkRows rows = new BulkRows(url, rateLimit)) {
+      while (rows.hasNext()) {
+        out.add(MAPPER.valueToTree(rows.next()));
+      }
+    }
+    return out.toString();
+  }
+
   /**
-   * Downloads an openFDA bulk partition ZIP, then streams the single JSON entry's
-   * {@code results[]} array through {@link #flattenRecord}. Streaming the input avoids
-   * materializing the (often large) raw JSON; only the flattened output is held.
+   * Downloads the bulk partition ZIP of {@code context}'s URL and returns its flattened rows
+   * lazily. The returned iterator is {@link Closeable} and removes the downloaded file when it
+   * is exhausted or closed.
    */
-  private String transformBulkZip(String url) throws IOException {
-    // Stream the (often large) partition ZIP to a temp file rather than buffering it in a byte[],
-    // then stream the single JSON entry's results[] through the parser. Only the flattened output
-    // is held in memory (bounded by the responseTransformer's String return contract).
-    File tempZip = org.apache.calcite.adapter.file.StagingDirectory.newTempFile("openfda-", ".zip");
-    try {
-      downloadToFile(url, tempZip);
-      ArrayNode out = MAPPER.createArrayNode();
-      try (InputStream fin = new BufferedInputStream(new FileInputStream(tempZip), 65536);
-           ZipInputStream zis = new ZipInputStream(fin)) {
-        ZipEntry entry;
-        while ((entry = zis.getNextEntry()) != null) {
-          if (!entry.getName().toLowerCase().endsWith(".json")) {
-            zis.closeEntry();
-            continue;
-          }
-          JsonParser parser = MAPPER.getFactory().createParser(zis);
-          try {
-            streamResultsArray(parser, out);
-          } finally {
-            parser.close();
-          }
-          return out.toString();
+  protected Iterator<Map<String, Object>> streamBulkRows(RequestContext context)
+      throws IOException {
+    return new BulkRows(context.getUrl(), context.getRateLimit());
+  }
+
+  /** Rows of one downloaded partition ZIP, parsed one {@code results[]} element at a time. */
+  private final class BulkRows implements Iterator<Map<String, Object>>, Closeable {
+    private final String url;
+    private final File zip;
+    private final ArrayDeque<Map<String, Object>> pending = new ArrayDeque<Map<String, Object>>();
+    private ZipInputStream zipStream;
+    private JsonParser parser;
+    private boolean done;
+
+    BulkRows(String url, HttpSourceConfig.RateLimitConfig rateLimit) throws IOException {
+      this.url = url;
+      this.zip = org.apache.calcite.adapter.file.StagingDirectory.newTempFile("openfda-", ".zip");
+      boolean opened = false;
+      try {
+        downloadToFile(url, zip, rateLimit);
+        open();
+        opened = true;
+      } finally {
+        if (!opened) {
+          close();
         }
       }
-      LOGGER.warn("{} bulk: no .json entry in ZIP from {}", getClass().getSimpleName(), url);
-      return "[]";
-    } finally {
-      tempZip.delete();
+    }
+
+    /** Positions the parser inside the first JSON entry's {@code results[]} array. */
+    private void open() throws IOException {
+      zipStream = new ZipInputStream(new BufferedInputStream(new FileInputStream(zip), 65536));
+      ZipEntry entry;
+      while ((entry = zipStream.getNextEntry()) != null) {
+        if (entry.getName().toLowerCase().endsWith(".json")) {
+          parser = MAPPER.getFactory().createParser(zipStream);
+          if (!seekResultsArray(parser)) {
+            close();
+          }
+          return;
+        }
+        zipStream.closeEntry();
+      }
+      LOGGER.warn("{} bulk: no .json entry in ZIP from {}",
+          AbstractOpenFdaResponseTransformer.this.getClass().getSimpleName(), url);
+      close();
+    }
+
+    private void fill() {
+      try {
+        while (pending.isEmpty() && !done) {
+          JsonToken token = parser.nextToken();
+          if (token == null) {
+            throw new IOException("results[] ends before its closing bracket in " + url);
+          }
+          if (token == JsonToken.END_ARRAY) {
+            close();
+          } else {
+            JsonNode record = MAPPER.readTree(parser);
+            flattenInto(record, pending);
+          }
+        }
+      } catch (IOException e) {
+        throw new UncheckedIOException("Failed reading openFDA partition " + url, e);
+      }
+    }
+
+    @Override public boolean hasNext() {
+      fill();
+      return !pending.isEmpty();
+    }
+
+    @Override public Map<String, Object> next() {
+      fill();
+      if (pending.isEmpty()) {
+        throw new NoSuchElementException();
+      }
+      return pending.poll();
+    }
+
+    @Override public void close() throws IOException {
+      done = true;
+      try {
+        if (parser != null) {
+          parser.close();
+        }
+        if (zipStream != null) {
+          zipStream.close();
+        }
+      } finally {
+        if (zip.exists() && !zip.delete()) {
+          LOGGER.warn("Could not delete downloaded partition file {}", zip);
+        }
+      }
     }
   }
 
   /**
-   * Advances the parser to the top-level {@code results} ARRAY and flattens each element.
-   * openFDA also has a {@code meta.results} OBJECT ({@code {skip,limit,total}}) that appears
-   * first in the stream, so a {@code results} field that is not an array is skipped and
-   * scanning continues until the real array is found.
+   * Advances the parser to the top-level {@code results} ARRAY. openFDA also has a
+   * {@code meta.results} OBJECT ({@code {skip,limit,total}}) that appears first in the stream,
+   * so a {@code results} field that is not an array is skipped and scanning continues.
    */
-  private void streamResultsArray(JsonParser parser, ArrayNode out) throws IOException {
+  private static boolean seekResultsArray(JsonParser parser) throws IOException {
     JsonToken token;
     while ((token = parser.nextToken()) != null) {
       if (token == JsonToken.FIELD_NAME && "results".equals(parser.currentName())) {
         if (parser.nextToken() == JsonToken.START_ARRAY) {
-          while (parser.nextToken() != JsonToken.END_ARRAY) {
-            JsonNode record = MAPPER.readTree(parser);
-            flattenInto(record, out);
-          }
-          return;
+          return true;
         }
-        // Not the array (e.g. meta.results object) — skip its value and keep scanning.
         parser.skipChildren();
       }
     }
+    return false;
   }
 
   private void flattenInto(JsonNode record, ArrayNode out) {
@@ -159,22 +241,43 @@ abstract class AbstractOpenFdaResponseTransformer implements ResponseTransformer
     }
   }
 
-  private static void downloadToFile(String url, File dest) throws IOException {
-    HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
-    conn.setConnectTimeout(30000);
-    conn.setReadTimeout(300000);
-    conn.setRequestProperty("User-Agent", "GovData/1.0");
-    NetworkOutageWait.connect(conn);
-    int status = conn.getResponseCode();
-    if (status != 200) {
-      throw new IOException("HTTP " + status + " from " + url);
+  private void flattenInto(JsonNode record, ArrayDeque<Map<String, Object>> out) {
+    ArrayNode rows = MAPPER.createArrayNode();
+    flattenInto(record, rows);
+    for (JsonNode row : rows) {
+      @SuppressWarnings("unchecked")
+      Map<String, Object> map = MAPPER.convertValue(row, LinkedHashMap.class);
+      out.add(map);
     }
-    try (InputStream is = conn.getInputStream();
-         OutputStream os = new BufferedOutputStream(new FileOutputStream(dest), 65536)) {
-      byte[] buf = new byte[65536];
-      int len;
-      while ((len = is.read(buf)) > 0) {
-        os.write(buf, 0, len);
+  }
+
+  /**
+   * Downloads {@code url} to {@code dest}. {@link RetryableHttp} retries the request; a body
+   * that fails part-way is downloaded again, up to the same {@code maxRetries}.
+   */
+  private static void downloadToFile(String url, File dest,
+      HttpSourceConfig.RateLimitConfig rateLimit) throws IOException {
+    int attempt = 0;
+    while (true) {
+      SharedHttpClient.Response conn =
+          RetryableHttp.openWithRetry(url, null, rateLimit, true);
+      try (InputStream is = conn.getInputStream();
+           OutputStream os = new BufferedOutputStream(new FileOutputStream(dest), 65536)) {
+        byte[] buf = new byte[65536];
+        int len;
+        while ((len = is.read(buf)) > 0) {
+          os.write(buf, 0, len);
+        }
+        return;
+      } catch (IOException e) {
+        if (rateLimit == null || attempt >= rateLimit.getMaxRetries()) {
+          throw e;
+        }
+        LOGGER.warn("Download of {} failed part-way (attempt {}/{}): {}", url, attempt + 1,
+            rateLimit.getMaxRetries() + 1, e.toString());
+        RetryableHttp.backoffBeforeRetry(attempt++, rateLimit);
+      } finally {
+        conn.disconnect();
       }
     }
   }

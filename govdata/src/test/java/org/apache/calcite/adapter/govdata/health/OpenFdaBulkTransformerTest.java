@@ -19,8 +19,11 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
+import java.util.Iterator;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -53,11 +56,16 @@ class OpenFdaBulkTransformerTest {
 
   @Test void faersPartitionBulkZipProducesRows() throws Exception {
     // One real FAERS quarter partition (~6k records) — proves the partition-file path too.
-    String out = new FdaAdverseEventsResponseTransformer().transform("",
-        ctx("https://download.open.fda.gov/drug/event/2024q1/drug-event-0001-of-0030.json.zip"));
-    JsonNode arr = MAPPER.readTree(out);
-    assertTrue(arr.isArray(), "output is a JSON array");
-    assertTrue(arr.size() > 1000, "FAERS partition should yield thousands of rows, got " + arr.size());
-    assertTrue(arr.get(0).hasNonNull("safety_report_id"), "row has safety_report_id");
+    Iterator<Map<String, Object>> rows = new FdaAdverseEventsResponseTransformer()
+        .fetchAndTransform(
+            ctx("https://download.open.fda.gov/drug/event/2024q1/drug-event-0001-of-0030.json.zip"));
+    Map<String, Object> first = rows.next();
+    assertNotNull(first.get("safety_report_id"), "row has safety_report_id");
+    int count = 1;
+    while (rows.hasNext()) {
+      rows.next();
+      count++;
+    }
+    assertTrue(count > 1000, "FAERS partition should yield thousands of rows, got " + count);
   }
 }

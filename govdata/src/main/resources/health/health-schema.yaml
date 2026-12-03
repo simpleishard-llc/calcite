@@ -1383,19 +1383,19 @@ partitionedTables:
       type: http
       # Bulk partition ZIPs from openFDA's unthrottled download host (no API key, no 26k skip
       # cap). OpenFdaPartitionResolver enumerates the covered drug/event partition files in
-      # download.json into the partition_file dimension; the transformer
-      # downloads + unzips + streams each file's results[]. {partition_file} is the full URL,
-      # so the pipeline's own TEXT fetch is ignored (the transformer re-reads the bytes).
+      # download.json into the partition_file dimension; {partition_file} is the full URL. The
+      # streaming responseTransformer makes the only request for each file, then unzips and
+      # streams its results[].
       url: "{partition_file}"
       method: GET
       response:
         format: TEXT
-      # The responseTransformer downloads + unzips the partition itself, so drain the
-      # pipeline's fetch (no in-memory buffer, no raw-cache write of a binary we never read).
-      skipResponseBody: true
+      # A reload commits only when every file loads, so one file waits out a throttle (5 s
+      # doubling to 60 s, about 9 minutes in total) before it fails.
       rateLimit:
         requestsPerSecond: 5.0
-        maxRetries: 3
+        maxRetries: 12
+        retryBackoffMs: 5000
         retryOn: [429, 503]
       rawCache:
         enabled: false
