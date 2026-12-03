@@ -479,6 +479,26 @@ public class SecFilingCache implements AutoCloseable {
 
 
   /**
+   * Record a conversion that ran to completion and produced no output.
+   *
+   * <p>The {@code _no_xbrl} marker retires a filing for every later run and every table. An
+   * unscoped run has tried every output, so its empty result settles the filing. A run scoped by
+   * {@code enabledTables} has tried only those tables, so its empty result says nothing about the
+   * others and leaves the tracker untouched.
+   *
+   * @param tableScoped whether the run was restricted to a subset of tables
+   */
+  public void recordEmptyConversion(String cik, String accession, String formType,
+      boolean tableScoped) {
+    if (tableScoped) {
+      LOGGER.debug("No output from table-scoped run, leaving unmarked: {}:{} form {}",
+          cik, accession, formType);
+      return;
+    }
+    markNoXbrl(cik, accession, formType, "");
+  }
+
+  /**
    * Clear the no_xbrl marker so the filing will be reprocessed.
    * Used to fix accessions incorrectly marked no_xbrl due to converter bugs.
    */
