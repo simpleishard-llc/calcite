@@ -3528,10 +3528,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "'Over half' holds: AskAmerica's CMS data show 33.68 million Medicare Advantage enrollees in 2024 (54.8 percent of beneficiaries) and 31.85 million in 2023, and KFF counts 35.2 million (55 percent) in 2026. 'Nearly 33 million' falls between the 2023 and 2024 counts and below the current one.",
+   "evidence": [
+    {
+     "label": "health.medicare_geographic_variation (national Medicare Advantage enrollment, 2021-2024)",
+     "url": "https://askamerica.ai/catalog/schemas/health/#medicare_geographic_variation-table",
+     "askamerica": true,
+     "sql": "SELECT data_year, beneficiaries_total, beneficiaries_medicare_advantage, ma_participation_rate FROM health.medicare_geographic_variation WHERE geo_level='National' AND age_level='All' ORDER BY data_year DESC FETCH FIRST 4 ROWS ONLY"
+    },
+    {
+     "label": "KFF, Medicare Advantage in 2026 enrollment update",
+     "url": "https://www.kff.org/medicare/medicare-advantage-enrollment-update-and-key-trends/"
+    }
+   ],
+   "check_run": "q226/askamerica/2026-12-03",
    "test": "True if CMS enrollment data show nearly 33 million Medicare Advantage enrollees, over half of Medicare beneficiaries. False if the figures differ materially. Cannot be determined if no data source for the figure is found."
   },
   {
@@ -3560,10 +3571,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "KFF's analysis of CMS plan-reported data finds 80.7 percent of appealed Medicare Advantage prior authorization denials were fully or partially overturned in 2024, and more than 80 percent in every year from 2019 to 2024.",
+   "evidence": [
+    {
+     "label": "KFF, Medicare Advantage prior authorization determinations in 2024",
+     "url": "https://www.kff.org/medicare/medicare-advantage-insurers-made-nearly-53-million-prior-authorization-determinations-in-2024/"
+    }
+   ],
+   "check_run": "q226/askamerica/2026-12-03",
    "test": "True if a data source shows about 81 percent of appealed Medicare Advantage prior authorization denials are overturned. False if data show a materially different share. Cannot be determined if no data source for the figure is found."
   },
   {
@@ -3592,10 +3608,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "KFF's 2026 analysis finds 99 percent of Medicare Advantage enrollees are in plans that require prior authorization for some services, more than three in four; if 'subject to' means patients who actually face a request in a year, no measure was found.",
+   "evidence": [
+    {
+     "label": "KFF, Medicare Advantage in 2026: premiums and prior authorization",
+     "url": "https://www.kff.org/medicare/medicare-advantage-in-2026-premiums-out-of-pocket-limits-supplemental-benefits-and-prior-authorization/"
+    }
+   ],
+   "check_run": "q227/askamerica/2026-12-03",
    "test": "True if data show about three in four Medicare Advantage enrollees are in plans requiring prior authorization. False if the share is materially different. Cannot be determined if the data measure services rather than patients."
   },
   {
@@ -3624,10 +3645,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The American Medical Association's prior authorization survey reports about 13 hours a week of physician and staff time spent on prior authorization; the page did not confirm which year's survey wave the figure comes from.",
+   "evidence": [
+    {
+     "label": "AMA, latest prior authorization survey",
+     "url": "https://www.ama-assn.org/about/leadership/latest-prior-auth-survey-shows-promised-reform-remains-elusive"
+    }
+   ],
+   "check_run": "q227/askamerica/2026-12-03",
    "test": "True if a 2025 physician survey reported about 13 hours per week spent on prior authorization or paperwork. False if the survey reported a materially different figure. Cannot be determined if no data source for the figure is found."
   },
   {
@@ -3656,10 +3682,17 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "AskAmerica's bill records show the Improving Seniors' Timely Access to Care Act with 313 cosponsors on H.R. 3514 and 71 on the Senate companion, S. 1816.",
+   "evidence": [
+    {
+     "label": "law.bills (H.R. 3514 and S. 1816 cosponsor counts)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, cosponsor_count, latest_action_date FROM law.bills WHERE congress=119 AND title ILIKE '%Timely Access to Care%'"
+    }
+   ],
+   "check_run": "q227/askamerica/2026-12-03",
    "test": "True if the bill's congressional record shows 313 House cosponsors and 71 Senate cosponsors. False if counts differ materially. Cannot be determined if cosponsor counts cannot be read."
   },
   {
@@ -3852,10 +3885,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "KFF's analysis of CMS enrollment files puts Medicare Advantage enrollment at 35.2 million in 2026, up from 33.7 million in 2024 in AskAmerica's CMS data; the count includes enrollees under 65.",
+   "evidence": [
+    {
+     "label": "health.medicare_geographic_variation (national Medicare Advantage enrollment, 2022-2024)",
+     "url": "https://askamerica.ai/catalog/schemas/health/#medicare_geographic_variation-table",
+     "askamerica": true,
+     "sql": "SELECT data_year, beneficiaries_total, beneficiaries_medicare_advantage, ma_participation_rate FROM health.medicare_geographic_variation WHERE geo_level='National' AND age_level='All' ORDER BY data_year DESC FETCH FIRST 3 ROWS ONLY"
+    },
+    {
+     "label": "KFF, Medicare Advantage in 2026 enrollment update",
+     "url": "https://www.kff.org/medicare/medicare-advantage-in-2026-enrollment-update-and-key-trends/"
+    }
+   ],
+   "check_run": "q227/askamerica/2026-12-03",
    "test": "True if CMS data show about 35 million Medicare Advantage enrollees. False if the count differs materially. Cannot be determined if no data source for the figure is found."
   },
   {
