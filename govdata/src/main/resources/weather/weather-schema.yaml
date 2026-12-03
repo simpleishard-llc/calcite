@@ -295,6 +295,14 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 0
 
+  # ThreadEx threaded records reach back to the 1870s and earlier. The start is literal, not
+  # GOVDATA_START_YEAR, so that the pool's 2010 history floor does not cut off the long record
+  # this table exists for. Closed years load once; lookbackPeriods reopens the recent ones.
+  threadex_year_range: &threadex_year_range
+    type: yearRange
+    start: "1843"
+    end: "${GOVDATA_END_YEAR:current}"
+
   # SNOTEL: states with NRCS SNOTEL stations (AWDB /stations?stationTriplets=*:*:SNTL).
   snotel_state_abbrs: &snotel_state_abbrs
     - 'AK'
@@ -2993,6 +3001,275 @@ partitionedTables:
         incrementalKeys: [year]
         overwritePartitions: true
 
+  # ---------------------------------------------------------------------------
+  # THREADEX STATIONS - NOAA RCC ACIS threaded city station records (no auth)
+  # ---------------------------------------------------------------------------
+  - name: threadex_stations
+    freshness:
+      type: hash
+    pattern: "type=threadex_station/*.parquet"
+    partitions: *type_only_partitions
+    comment: >
+      ThreadEx threaded station records of the NOAA Regional Climate Centers (ACIS web
+      services, keyless): one row per city thread (about 420, covering the 50 states, DC, Puerto
+      Rico, Guam, American Samoa and the Northern Mariana Islands). A thread joins the records
+      of the successive observing sites of one city into one long series, which is how
+      National Weather Service city records ('warmest on record', 'records since 1874') are
+      stated; it is an area, not a single site, so it carries no coordinates or county. The
+      first and last date columns give each element's period of record: quote it with any
+      record claim. threadex_daily and threadex_monthly join on station_id.
+
+    dimensions:
+      type:
+        - threadex_station
+
+    columns:
+      - name: station_id
+        type: string
+        nullable: false
+        comment: "ThreadEx thread id, 3-letter city code (or longer) plus 'thr' (e.g., 'PHLthr')"
+      - name: station_name
+        type: string
+        nullable: false
+        comment: "ThreadEx area name (e.g., 'Philadelphia Area')"
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: "2-letter state or territory code"
+      - name: state_fips
+        type: string
+        nullable: false
+        comment: "2-digit state or territory FIPS (joins geo.state_ref)"
+      - name: tmax_first_date
+        type: string
+        nullable: true
+        comment: "First date of the thread record of daily maximum temperature (YYYY-MM-DD); null if never observed"
+      - name: tmax_last_date
+        type: string
+        nullable: true
+        comment: "Last date of the thread record of daily maximum temperature (YYYY-MM-DD)"
+      - name: tmin_first_date
+        type: string
+        nullable: true
+        comment: "First date of the thread record of daily minimum temperature (YYYY-MM-DD); null if never observed"
+      - name: tmin_last_date
+        type: string
+        nullable: true
+        comment: "Last date of the thread record of daily minimum temperature (YYYY-MM-DD)"
+      - name: tavg_first_date
+        type: string
+        nullable: true
+        comment: "First date of the thread record of daily mean temperature (YYYY-MM-DD); null if never observed"
+      - name: tavg_last_date
+        type: string
+        nullable: true
+        comment: "Last date of the thread record of daily mean temperature (YYYY-MM-DD)"
+      - name: pcpn_first_date
+        type: string
+        nullable: true
+        comment: "First date of the thread record of precipitation (YYYY-MM-DD); null if never observed"
+      - name: pcpn_last_date
+        type: string
+        nullable: true
+        comment: "Last date of the thread record of precipitation (YYYY-MM-DD)"
+      - name: snow_first_date
+        type: string
+        nullable: true
+        comment: "First date of the thread record of snowfall (YYYY-MM-DD); null if never observed"
+      - name: snow_last_date
+        type: string
+        nullable: true
+        comment: "Last date of the thread record of snowfall (YYYY-MM-DD)"
+      - name: snwd_first_date
+        type: string
+        nullable: true
+        comment: "First date of the thread record of snow depth (YYYY-MM-DD); null if never observed"
+      - name: snwd_last_date
+        type: string
+        nullable: true
+        comment: "Last date of the thread record of snow depth (YYYY-MM-DD)"
+
+    source:
+      type: http
+      url: "https://data.rcc-acis.org/StnMeta"
+      method: POST
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.weather.ThreadExProvider"
+
+    materialize:
+      format: iceberg
+      options:
+        stagingMode: local
+      output:
+        pattern: "type=threadex_station/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/weather"
+        tableName: threadex_stations
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # THREADEX DAILY - long-record daily city observations (no auth)
+  # ---------------------------------------------------------------------------
+  - name: threadex_daily
+    # ACIS appends to the current year daily and corrects recent values, so the two most
+    # recently published years are reopened each run; older years load once.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=threadex_daily/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Long-record daily city weather from ThreadEx threaded stations (NOAA Regional Climate
+      Centers, ACIS web services, keyless): one row per city thread and day with maximum,
+      minimum and mean temperature (degrees F), precipitation, snowfall and snow depth
+      (inches), many back to the 1870s. This is the table for city record-rank claims
+      ('second-warmest fall since 1874', 'all-time daily rain record', 'record high for this
+      date'); ghcnd_daily starts in 2010 and cannot rank against the long record. All-time
+      record: MAX over the station; calendar-day record: filter month and day; monthly or
+      seasonal ranks: use threadex_monthly, or aggregate here and require a near-complete day
+      count. Exclude rows flagged *_accumulated from single-day precipitation or snow records,
+      since they are multi-day totals. Days with no reported element have no row. Recent days
+      are preliminary and can be revised. Values in F and inches, unlike ghcnd_daily (C, mm).
+      Join threadex_stations on station_id for the period of record.
+
+    dimensions:
+      type:
+        - threadex_daily
+      year: *threadex_year_range
+
+    columns:
+      - name: station_id
+        type: string
+        nullable: false
+        comment: "ThreadEx thread id (joins threadex_stations.station_id), e.g. 'PHLthr'"
+      - name: station_name
+        type: string
+        nullable: false
+        comment: "ThreadEx area name (e.g., 'Philadelphia Area')"
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: "2-letter state or territory code"
+      - name: state_fips
+        type: string
+        nullable: false
+        comment: "2-digit state or territory FIPS (joins geo.state_ref)"
+      - name: date
+        type: string
+        nullable: false
+        comment: "Observation date (YYYY-MM-DD)"
+      - <<: *year_column
+      - name: month
+        type: integer
+        nullable: false
+        comment: "Calendar month (1-12)"
+      - name: day
+        type: integer
+        nullable: false
+        comment: "Day of month (1-31); with month, the key for calendar-day records"
+      - name: tmax_f
+        type: double
+        nullable: true
+        comment: "Daily maximum temperature, degrees F"
+      - name: tmin_f
+        type: double
+        nullable: true
+        comment: "Daily minimum temperature, degrees F"
+      - name: tavg_f
+        type: double
+        nullable: true
+        comment: "Daily mean temperature, degrees F: (maximum + minimum) / 2"
+      - name: pcpn_in
+        type: double
+        nullable: true
+        comment: "Precipitation, inches; 0 with the trace flag for a trace; null if missing or included in a later total"
+      - name: pcpn_trace
+        type: boolean
+        nullable: false
+        comment: "True if the source reported a trace (stored as 0)"
+      - name: pcpn_accumulated
+        type: boolean
+        nullable: false
+        comment: "True if this value is a multi-day total, or (value null) is counted in a later day total"
+      - name: snow_in
+        type: double
+        nullable: true
+        comment: "Snowfall, inches; 0 with the trace flag for a trace; null if missing or included in a later total"
+      - name: snow_trace
+        type: boolean
+        nullable: false
+        comment: "True if the source reported a trace (stored as 0)"
+      - name: snow_accumulated
+        type: boolean
+        nullable: false
+        comment: "True if this value is a multi-day total, or (value null) is counted in a later day total"
+      - name: snwd_in
+        type: double
+        nullable: true
+        comment: "Snow depth, inches; 0 with the trace flag for a trace; null if missing or included in a later total"
+      - name: snwd_trace
+        type: boolean
+        nullable: false
+        comment: "True if the source reported a trace (stored as 0)"
+      - name: snwd_accumulated
+        type: boolean
+        nullable: false
+        comment: "True if this value is a multi-day total, or (value null) is counted in a later day total"
+
+    source:
+      type: http
+      url: "https://data.rcc-acis.org/MultiStnData"
+      method: POST
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.weather.ThreadExProvider"
+
+    materialize:
+      format: iceberg
+      options:
+        stagingMode: local
+      output:
+        pattern: "type=threadex_daily/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/weather"
+        tableName: threadex_daily
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
 # ============================================================================
 # VIEWS
 # ============================================================================
@@ -3099,6 +3376,41 @@ tables:
       here, so it can differ slightly from NRCS's published basin index, which uses a curated
       station set. A HUC6 spanning several states yields one row per state. Filter on
       date = 'YYYY-04-01' for the April 1 snowpack figure cited in water-supply outlooks.
+
+  # ---------------------------------------------------------------------------
+  # THREADEX MONTHLY - monthly summaries of the threaded daily record
+  # ---------------------------------------------------------------------------
+  - name: threadex_monthly
+    type: view
+    sql: >
+      SELECT
+        station_id,
+        station_name,
+        state_abbr,
+        year,
+        month,
+        AVG(tavg_f) AS tavg_f,
+        AVG(tmax_f) AS avg_tmax_f,
+        AVG(tmin_f) AS avg_tmin_f,
+        MAX(tmax_f) AS highest_tmax_f,
+        MIN(tmin_f) AS lowest_tmin_f,
+        SUM(pcpn_in) AS pcpn_in,
+        SUM(snow_in) AS snow_in,
+        COUNT(tavg_f) AS tavg_days,
+        COUNT(tmax_f) AS tmax_days,
+        COUNT(tmin_f) AS tmin_days,
+        COUNT(pcpn_in) AS pcpn_days,
+        COUNT(snow_in) AS snow_days
+      FROM weather.threadex_daily
+      GROUP BY station_id, station_name, state_abbr, year, month
+    comment: >
+      Monthly summaries of threadex_daily, one row per city thread, year and month: mean
+      temperature and mean daily maximum and minimum (degrees F), the month's highest maximum
+      and lowest minimum, precipitation and snowfall totals (inches), and the number of days
+      behind each figure. Use it to rank a month or season against the long record, e.g.
+      RANK() OVER (PARTITION BY station_id, month ORDER BY tavg_f DESC). A month with missing
+      days gives a partial total or mean, so filter on the day counts (the current month is
+      always partial). For a season, weight monthly means by their day counts.
 
   # ---------------------------------------------------------------------------
   # TROPICAL CYCLONE SEASON SUMMARY - ACE and storm counts per basin and season
@@ -3292,6 +3604,25 @@ constraints:
         targetSchema: geo
         targetTable: state_ref
         targetColumns: [state_abbr]
+
+  threadex_stations:
+    primaryKey: [station_id]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: geo
+        targetTable: state_ref
+        targetColumns: [state_fips]
+
+  threadex_daily:
+    primaryKey: [station_id, date]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: geo
+        targetTable: state_ref
+        targetColumns: [state_fips]
+      - columns: [station_id]
+        targetTable: threadex_stations
+        targetColumns: [station_id]
 
   snotel_daily:
     primaryKey: [station_id, date]

@@ -76,6 +76,12 @@ public class WeatherSchemaFactory implements GovDataSubSchemaFactory {
       new HashSet<>(Collections.singletonList(
           "hms_smoke_daily"));
 
+  // ThreadEx long-record city station tables (no auth; NOAA Regional Climate Centers ACIS)
+  private static final Set<String> THREADEX_TABLES =
+      new HashSet<>(Arrays.asList(
+          "threadex_stations",
+          "threadex_daily"));
+
   @Override public String getSchemaResourceName() {
     return "/weather/weather-schema.yaml";
   }
@@ -124,6 +130,12 @@ public class WeatherSchemaFactory implements GovDataSubSchemaFactory {
     for (String tableName : HMS_TABLES) {
       builder.isEnabled(tableName, ctx ->
           isTableEnabled(tableName, "hms", enabledSources));
+    }
+
+    // ThreadEx: always enabled (no auth required)
+    for (String tableName : THREADEX_TABLES) {
+      builder.isEnabled(tableName, ctx ->
+          isTableEnabled(tableName, "threadex", enabledSources));
     }
 
     LOGGER.debug("Configured hooks for WEATHER schema: {} NWS, {} CDO, "
