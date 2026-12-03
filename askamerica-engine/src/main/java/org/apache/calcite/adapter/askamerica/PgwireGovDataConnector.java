@@ -664,6 +664,18 @@ final class PgwireGovDataConnector {
         closeQuietly(c);
         return null;
       }
+      boolean booleansReadBack = false;
+      try {
+        booleansReadBack = readsBooleanTrue(c);
+      } finally {
+        if (!booleansReadBack) {
+          closeQuietly(c);
+        }
+      }
+      if (!booleansReadBack) {
+        // The server is there and answered: waiting or spawning another will not help.
+        throw new IllegalStateException(booleanEncodingMessage(host(), port()));
+      }
       return c;
     // Logged below, and null means "not connected," never confused with a real connection.
     // fallback-guard: allow -- see log line below
@@ -748,6 +760,33 @@ final class PgwireGovDataConnector {
 
   /** How many rows {@link #IDENTITY_PROBE_SQL} counts on a pgwire-govdata server. */
   static final int IDENTITY_PROBE_SCHEMAS = 3;
+
+  /** A constant true: no table is resolved and no table I/O is done. */
+  static final String BOOLEAN_PROBE_SQL = "SELECT TRUE";
+
+  /**
+   * Whether a boolean TRUE sent by the server reads back as true. The PostgreSQL driver reads a
+   * text-format boolean as true only when it is {@code t}; from a server that spells it any
+   * other way, filters and aggregates still evaluate correctly while every true value in a
+   * result reads as false.
+   */
+  static boolean readsBooleanTrue(Connection c) throws SQLException {
+    try (java.sql.Statement st = c.createStatement();
+         java.sql.ResultSet rs = st.executeQuery(BOOLEAN_PROBE_SQL)) {
+      if (!rs.next()) {
+        throw new SQLException(BOOLEAN_PROBE_SQL + " returned no row");
+      }
+      return rs.getBoolean(1);
+    }
+  }
+
+  static String booleanEncodingMessage(String host, int port) {
+    return "The data server on " + host + ":" + port + " is out of date: a boolean TRUE it "
+        + "sends reads as false, so true values in results would be wrong. It is not being "
+        + "used. Stop that server and restart Claude Desktop so a current one starts. If "
+        + "ASKAMERICA_PGWIRE_PORT or ASKAMERICA_PGWIRE_LAUNCHER points at your own build, "
+        + "rebuild it from AskAmerica 0.128.8 or later.";
+  }
 
   private static boolean verifyIsGovData(Connection c) {
     try (java.sql.Statement st = c.createStatement();
