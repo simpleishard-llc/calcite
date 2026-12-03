@@ -31,11 +31,16 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
@@ -163,6 +168,75 @@ public class LocalStagingStorageProvider implements StorageProvider {
     this.uploadRecorder = uploadRecorder;
   }
 
+  /**
+   * Logical paths written here but not yet uploaded, each mapped to its latest staged file.
+   * Guarded by {@link #lock}. A path whose upload fails stays here: its staged file is gone.
+   */
+  private final Map<String, File> pendingPaths = new HashMap<String, File>();
+
+  /** Actions waiting for pending paths to upload. Guarded by {@link #lock}. */
+  private final List<UploadWaiter> waiters = new ArrayList<UploadWaiter>();
+
+  /** An action and the logical paths it is still waiting for. */
+  private static final class UploadWaiter {
+    private final Set<String> remaining;
+    private final Runnable action;
+
+    private UploadWaiter(Set<String> remaining, Runnable action) {
+      this.remaining = remaining;
+      this.action = action;
+    }
+  }
+
+  /**
+   * Runs {@code action} once every one of {@code paths} that was written through this provider has
+   * been uploaded: at once if none is still staged locally, otherwise on the thread that uploads
+   * the last of them. If an upload fails, or the process dies first, the action never runs.
+   *
+   * <p>A marker that stops a filing being processed again belongs here: until the upload, its
+   * output exists only in this process.
+   */
+  public void runWhenUploaded(Collection<String> paths, Runnable action) {
+    synchronized (lock) {
+      Set<String> remaining = new HashSet<String>(paths);
+      remaining.retainAll(pendingPaths.keySet());
+      if (!remaining.isEmpty()) {
+        waiters.add(new UploadWaiter(remaining, action));
+        return;
+      }
+    }
+    action.run();
+  }
+
+  private void releaseUploaded(String groupKey, List<File> files) {
+    List<Runnable> ready = new ArrayList<Runnable>();
+    synchronized (lock) {
+      Set<File> uploaded = new HashSet<File>(files);
+      Set<String> paths = new HashSet<String>();
+      Iterator<Map.Entry<String, File>> pending = pendingPaths.entrySet().iterator();
+      while (pending.hasNext()) {
+        Map.Entry<String, File> entry = pending.next();
+        if (uploaded.contains(entry.getValue())) {
+          paths.add(entry.getKey());
+          pending.remove();
+        }
+      }
+      Iterator<UploadWaiter> waiting = waiters.iterator();
+      while (waiting.hasNext()) {
+        UploadWaiter waiter = waiting.next();
+        waiter.remaining.removeAll(paths);
+        if (waiter.remaining.isEmpty()) {
+          ready.add(waiter.action);
+          waiting.remove();
+        }
+      }
+    }
+    LOGGER.debug("Upload of group {} released {} waiting actions", groupKey, ready.size());
+    for (Runnable action : ready) {
+      action.run();
+    }
+  }
+
   public LocalStagingStorageProvider(StorageProvider delegate) {
     this(delegate, resolveStagingDir());
   }
@@ -239,6 +313,7 @@ public class LocalStagingStorageProvider implements StorageProvider {
         groupKeyToTableType.put(groupKey, tableType);
       }
       files.add(localFile);
+      pendingPaths.put(path, localFile);
 
       if (files.size() >= flushThreshold) {
         toFlush = new ArrayList<File>(files);
@@ -376,6 +451,7 @@ public class LocalStagingStorageProvider implements StorageProvider {
         recorder.recordUpload(r2TargetPath, tableType);
       }
       uploadedPaths.add(r2TargetPath);
+      releaseUploaded(groupKey, files);
 
     } finally {
       // Clean up: delete staged files and merged temp file (if it's different from a staged file)
