@@ -109,6 +109,10 @@ final class PeriodLookback {
     int year = cursorDate.getYear();
     int sub = subUnit(cursorDate, grain);
     DimensionConfig yearDimension = dimensions.get("year");
+    if (yearDimension != null && yearDimension.getPeriodLeadMonths() > 0) {
+      // The newest published period may be labelled with a year ahead of the clock.
+      year = yearDimension.newestPeriodLabel(cursorDate);
+    }
     if (yearDimension != null && yearDimension.isCadenceYearEndsPeriod()) {
       // The period in progress is labelled by a year that may lie ahead of the clock.
       year = yearDimension.periodEndYear(year);

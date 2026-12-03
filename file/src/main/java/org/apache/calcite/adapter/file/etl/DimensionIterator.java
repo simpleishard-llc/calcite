@@ -830,8 +830,9 @@ public class DimensionIterator {
     // Whole years of lag shift effective_year (applied via injectEffectiveYear); the remainder
     // under a year caps the newest publish year.
     int latestEffectiveYear =
-        PipelineClock.today().withDayOfMonth(1).minusMonths(config.getLagRemainderMonths())
-            .getYear() - lag;
+        config.newestPeriodLabel(
+            PipelineClock.today().withDayOfMonth(1).minusMonths(config.getLagRemainderMonths()))
+            - lag;
     Integer releaseMonth = config.getReleaseMonth();
     if (releaseMonth != null && releaseMonth >= 1 && releaseMonth <= 12) {
       int currentMonth = PipelineClock.currentMonth();

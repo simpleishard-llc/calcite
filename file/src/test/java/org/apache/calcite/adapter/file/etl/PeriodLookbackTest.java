@@ -145,6 +145,20 @@ public class PeriodLookbackTest {
     assertEquals("2023", got.get(2).get("year"));
   }
 
+  /** A published label ahead of the calendar year is the newest period to revisit. */
+  @Test void reopensAPublishedYearAheadOfTheClock() {
+    PipelineClock.setOverrideForTest(LocalDate.of(2026, 12, 3));
+    Map<String, DimensionConfig> dims = new LinkedHashMap<String, DimensionConfig>();
+    dims.put("year", DimensionConfig.builder().name("year").type(DimensionType.YEAR_RANGE)
+        .periodLeadMonths(3).build());
+    StubTracker t = new StubTracker(yearKey(2027), yearKey(2026));
+
+    List<Map<String, String>> got = PeriodLookback.resolve(PIPE, dims, 1, 2010, t);
+
+    assertEquals(1, got.size());
+    assertEquals("2027", got.get(0).get("year"));
+  }
+
   /** A never-ingested table has nothing to reopen; the lookback acts only on completed periods. */
   @Test void coldTableYieldsAnEmptySet() {
     PipelineClock.setOverrideForTest(LocalDate.of(2026, 6, 15));

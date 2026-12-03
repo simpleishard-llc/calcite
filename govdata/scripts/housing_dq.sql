@@ -574,6 +574,14 @@ SELECT 'housing', 'fair_market_rents', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL hud_area_code rows'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/fair_market_rents', allow_moved_paths := true) WHERE hud_area_code IS NULL);
 
+INSERT INTO dq_results
+SELECT 'housing', 'fair_market_rents', 'T7_current_fiscal_year',
+  CASE WHEN newest >= expected THEN 'pass' ELSE 'fail' END, newest, expected,
+  'Newest FMR year must reach the federal fiscal year in effect (starts October 1)'
+FROM (SELECT MAX(CAST(year AS INTEGER)) AS newest,
+             year(current_date + INTERVAL 3 MONTH) AS expected
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/fair_market_rents', allow_moved_paths := true));
+
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: income_limits (HUD; partition cols: type, year, state)
 -- ─────────────────────────────────────────────────────────────

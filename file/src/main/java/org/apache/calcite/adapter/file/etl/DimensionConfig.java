@@ -69,6 +69,7 @@ public class DimensionConfig {
   private final Integer step;
   private final Integer dataLag;
   private final Integer releaseMonth;
+  private final int periodLeadMonths;
   private final boolean monthlyYtd;
   /** When true on a DAY dimension, Saturdays and Sundays are omitted (e.g. CFTC EOD feeds). */
   private final boolean skipWeekends;
@@ -110,6 +111,7 @@ public class DimensionConfig {
         .dataLag(this.dataLag)
         .dataMonthLag(this.dataMonthLag)
         .releaseMonth(this.releaseMonth)
+        .periodLeadMonths(this.periodLeadMonths)
         .monthlyYtd(this.monthlyYtd)
         .skipWeekends(this.skipWeekends)
         .maxAgeDays(this.maxAgeDays)
@@ -140,6 +142,7 @@ public class DimensionConfig {
     this.step = builder.step != null ? builder.step : 1;
     this.dataLag = builder.dataLag != null ? builder.dataLag : 0;
     this.releaseMonth = builder.releaseMonth;
+    this.periodLeadMonths = builder.periodLeadMonths;
     this.monthlyYtd = builder.monthlyYtd;
     this.skipWeekends = builder.skipWeekends;
     this.maxAgeDays = builder.maxAgeDays;
@@ -275,6 +278,23 @@ public class DimensionConfig {
    */
   public Integer getReleaseMonth() {
     return releaseMonth;
+  }
+
+  /**
+   * How many months before January 1 of year Y the period labelled Y is published, for sources
+   * whose periods run ahead of the calendar (a fiscal year starting in October is labelled with
+   * the following calendar year: lead 3). Zero when not declared.
+   */
+  public int getPeriodLeadMonths() {
+    return periodLeadMonths;
+  }
+
+  /**
+   * The newest year label published as of {@code date}: its calendar year, advanced by
+   * {@link #getPeriodLeadMonths()}.
+   */
+  int newestPeriodLabel(java.time.LocalDate date) {
+    return date.withDayOfMonth(1).plusMonths(periodLeadMonths).getYear();
   }
 
   /**
@@ -637,6 +657,21 @@ public class DimensionConfig {
       }
     }
 
+    Object periodLeadObj = map.get("periodLeadMonths");
+    if (periodLeadObj != null) {
+      if (builder.type != DimensionType.YEAR_RANGE
+          || map.containsKey("dataLag") || dataMonthLagObj != null) {
+        throw new IllegalArgumentException("Dimension '" + builder.name
+            + "': periodLeadMonths applies only to a yearRange with no publication lag.");
+      }
+      if (!(periodLeadObj instanceof Integer) || (Integer) periodLeadObj < 1
+          || (Integer) periodLeadObj > 11) {
+        throw new IllegalArgumentException("Dimension '" + builder.name
+            + "': periodLeadMonths must be an integer from 1 to 11, got '" + periodLeadObj + "'.");
+      }
+      builder.periodLeadMonths((Integer) periodLeadObj);
+    }
+
     // Parse monthlyYTD flag: when true on a YEAR_RANGE, DimensionIterator injects a
     // per-year `month` companion (12 for completed years, last completed month for the
     // current calendar year) instead of treating month as an independent axis.
@@ -885,6 +920,7 @@ public class DimensionConfig {
     private Integer step;
     private Integer dataLag;
     private Integer releaseMonth;
+    private int periodLeadMonths;
     private boolean monthlyYtd;
     private boolean skipWeekends;
     private int maxAgeDays;
@@ -938,6 +974,11 @@ public class DimensionConfig {
 
     public Builder releaseMonth(Integer releaseMonth) {
       this.releaseMonth = releaseMonth;
+      return this;
+    }
+
+    public Builder periodLeadMonths(int periodLeadMonths) {
+      this.periodLeadMonths = periodLeadMonths;
       return this;
     }
 
