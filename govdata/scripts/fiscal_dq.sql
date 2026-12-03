@@ -1315,6 +1315,42 @@ SELECT 'fiscal', 'govt_finance_by_unit', 'T7_gov_type_coverage',
 FROM (SELECT COUNT(DISTINCT gov_type_code) AS n
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/govt_finance_by_unit', allow_moved_paths := true));
 
+-- unit_id is one government's identifier in every year: no (year, unit_id, item_code) repeats,
+-- a unit_id stays in one state, and adjacent years share units. The overlap floor is low because
+-- a row-capped DQ run holds a different leading slice of each year's file.
+INSERT INTO dq_results
+SELECT 'fiscal', 'govt_finance_by_unit', 'T8_unit_item_unique',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, '(year, unit_id, item_code) keys with more than one row'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT year, unit_id, item_code
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/govt_finance_by_unit', allow_moved_paths := true)
+  GROUP BY year, unit_id, item_code HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'govt_finance_by_unit', 'T8_unit_id_cross_year',
+  CASE WHEN COALESCE(MIN(share), 1) >= 0.2 THEN 'pass' ELSE 'fail' END,
+  ROUND(MIN(share), 3), 0.2,
+  'Lowest share, over adjacent year pairs, of the smaller year''s unit_ids also present in the other year'
+FROM (
+  WITH u AS (
+    SELECT DISTINCT CAST(year AS INTEGER) AS y, unit_id
+    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/govt_finance_by_unit', allow_moved_paths := true)),
+  c AS (SELECT y, COUNT(*) AS n FROM u GROUP BY y)
+  SELECT COUNT(b.unit_id) * 1.0 / LEAST(ANY_VALUE(ca.n), ANY_VALUE(cb.n)) AS share
+  FROM c ca
+  JOIN c cb ON cb.y = ca.y + 1
+  JOIN u a ON a.y = ca.y
+  LEFT JOIN u b ON b.y = cb.y AND b.unit_id = a.unit_id
+  GROUP BY ca.y);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'govt_finance_by_unit', 'T8_unit_id_one_state',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'unit_ids appearing under more than one state_fips'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT unit_id
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/govt_finance_by_unit', allow_moved_paths := true)
+  GROUP BY unit_id HAVING COUNT(DISTINCT state_fips) > 1));
+
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: state_corporate_income_tax_collections (Census STC govsstatetax
 -- timeseries API, ITEM_CODE=T41 only; partition cols: type, year)
