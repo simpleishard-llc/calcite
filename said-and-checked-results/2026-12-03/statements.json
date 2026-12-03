@@ -3375,10 +3375,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "AskAmerica's USDA data show SNAP participation fell about 5.73 million, from 41.60 million in July 2025 to 35.86 million in August 2026, the latest month loaded. The data do not show how much of the drop is due to the 2025 reconciliation law.",
+   "evidence": [
+    {
+     "label": "fiscal.snap_benefits_by_geography (SNAP persons participating, July 2025 to August 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#snap_benefits_by_geography-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", month, SUM(persons_participating) AS p, COUNT(*) AS n FROM fiscal.snap_benefits_by_geography WHERE \"year\" >= 2025 AND month IS NOT NULL GROUP BY \"year\", month ORDER BY \"year\", month;\nSELECT \"year\", month, SUM(persons_participating) AS p FROM fiscal.snap_benefits_by_geography WHERE month IS NOT NULL AND \"year\" BETWEEN 2008 AND 2012 GROUP BY \"year\", month ORDER BY p LIMIT 8;\nSELECT a.state_abbr, a.persons_participating AS jul25, b.persons_participating AS aug26, 100.0*(b.persons_participating-a.persons_participating)/a.persons_participating AS pct FROM fiscal.snap_benefits_by_geography a JOIN fiscal.snap_benefits_by_geography b ON a.state_abbr=b.state_abbr WHERE a.\"year\"=2025 AND a.month=7 AND b.\"year\"=2026 AND b.month=8 ORDER BY pct;\nSELECT \"year\", month, SUM(persons_participating) AS p FROM fiscal.snap_benefits_by_geography WHERE month IS NOT NULL AND \"year\" BETWEEN 2009 AND 2026 GROUP BY \"year\", month ORDER BY p FETCH FIRST 6 ROWS ONLY;\nSELECT \"year\", month, SUM(persons_participating) AS p FROM fiscal.snap_benefits_by_geography WHERE month IS NOT NULL AND \"year\" BETWEEN 2010 AND 2025 GROUP BY \"year\", month HAVING SUM(persons_participating) < 37000000 ORDER BY p FETCH FIRST 12 ROWS ONLY;\nSELECT \"year\", month, SUM(persons_participating) AS p FROM fiscal.snap_benefits_by_geography WHERE month IS NOT NULL AND \"year\"=2009 GROUP BY \"year\", month ORDER BY month"
+    },
+    {
+     "label": "Boston Globe/NYT, Nov. 26, 2026",
+     "url": "https://www.bostonglobe.com/2026/11/26/nation/cuts-food-stamp-program-threaten-free-school-meals/"
+    }
+   ],
+   "check_run": "q225/askamerica/2026-12-03",
    "test": "True if USDA data show SNAP participation fell by nearly 6 million people since July 2025, attributable to the 2025 reconciliation law. False if participation fell far less. Cannot be determined if the decline is confirmed but its cause is not established."
   },
   {
@@ -3407,10 +3418,17 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "AskAmerica's USDA data show national SNAP participation of 35.86 million in August 2026, the lowest since July 2009, and declines from July 2025 in 51 of 52 jurisdictions (Wisconsin flat), with 28 states down 10 percent or more.",
+   "evidence": [
+    {
+     "label": "fiscal.snap_benefits_by_geography (SNAP persons participating, July 2025 to August 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#snap_benefits_by_geography-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", month, SUM(persons_participating) AS p, COUNT(*) AS n FROM fiscal.snap_benefits_by_geography WHERE \"year\" >= 2025 AND month IS NOT NULL GROUP BY \"year\", month ORDER BY \"year\", month;\nSELECT \"year\", month, SUM(persons_participating) AS p FROM fiscal.snap_benefits_by_geography WHERE month IS NOT NULL AND \"year\" BETWEEN 2008 AND 2012 GROUP BY \"year\", month ORDER BY p LIMIT 8;\nSELECT a.state_abbr, a.persons_participating AS jul25, b.persons_participating AS aug26, 100.0*(b.persons_participating-a.persons_participating)/a.persons_participating AS pct FROM fiscal.snap_benefits_by_geography a JOIN fiscal.snap_benefits_by_geography b ON a.state_abbr=b.state_abbr WHERE a.\"year\"=2025 AND a.month=7 AND b.\"year\"=2026 AND b.month=8 ORDER BY pct;\nSELECT \"year\", month, SUM(persons_participating) AS p FROM fiscal.snap_benefits_by_geography WHERE month IS NOT NULL AND \"year\" BETWEEN 2009 AND 2026 GROUP BY \"year\", month ORDER BY p FETCH FIRST 6 ROWS ONLY;\nSELECT \"year\", month, SUM(persons_participating) AS p FROM fiscal.snap_benefits_by_geography WHERE month IS NOT NULL AND \"year\" BETWEEN 2010 AND 2025 GROUP BY \"year\", month HAVING SUM(persons_participating) < 37000000 ORDER BY p FETCH FIRST 12 ROWS ONLY;\nSELECT \"year\", month, SUM(persons_participating) AS p FROM fiscal.snap_benefits_by_geography WHERE month IS NOT NULL AND \"year\"=2009 GROUP BY \"year\", month ORDER BY month"
+    }
+   ],
+   "check_run": "q225/askamerica/2026-12-03",
    "test": "True if USDA data show SNAP participation fell substantially in nearly every state and national participation is at its lowest in 17 years. False if participation rose in many states or national participation was lower within the past 17 years. Cannot be determined if 'substantially' is loose."
   },
   {
@@ -3439,10 +3457,10 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
+   "result": "unsupported",
+   "finding": "No food bank data on first-time visitors this holiday season were found, and no source establishing the cause of any rise. Searched: AskAmerica's catalog (no food bank table) and a web search, whose results were not read at the source.",
    "evidence": [],
-   "check_run": null,
+   "check_run": "q225/askamerica/2026-12-03",
    "test": "True if food bank data show an unusually large number of first-time visitors this holiday season caused by SNAP cuts. False if data show no rise in first-time visitors. Cannot be determined if data show a rise but not its cause."
   },
   {
@@ -3471,10 +3489,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "A Nov. 26, 2026 New York Times report, reprinted by the Boston Globe, says a new USDA proposal would further limit SNAP eligibility and with it free school meal eligibility; the proposed rule itself could not be read directly.",
+   "evidence": [
+    {
+     "label": "Boston Globe/NYT, Nov. 26, 2026",
+     "url": "https://www.bostonglobe.com/2026/11/26/nation/cuts-food-stamp-program-threaten-free-school-meals/"
+    }
+   ],
+   "check_run": "q225/askamerica/2026-12-03",
    "test": "True if a primary record shows the administration proposing or considering cuts to free school meals and SNAP. False if records show no such proposals. Cannot be determined if the record does not speak to it."
   },
   {
