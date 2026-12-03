@@ -21,7 +21,6 @@ import org.apache.calcite.adapter.file.storage.StorageProvider;
 import org.apache.calcite.adapter.file.util.LocalPaths;
 
 import org.apache.iceberg.Table;
-import org.apache.iceberg.Transaction;
 import org.apache.iceberg.UpdateProperties;
 import org.apache.iceberg.UpdateSchema;
 import org.apache.iceberg.types.Type;
@@ -3346,9 +3345,20 @@ public class IcebergMaterializationWriter implements MaterializationWriter {
           ? null : MAPPER.writeValueAsString(columnComments);
       CrossProcessCommitLock.runExclusive(table.location(), () -> {
         table.refresh();
-        Transaction transaction = table.newTransaction();
+        Map<String, String> changedDocs = changedColumnDocs(table.schema(), columnComments);
+        if (!changedDocs.isEmpty()) {
+          // Committed on its own: a schema update inside a Transaction cannot be re-applied, which
+          // Transaction does whenever the table's refresh returns a new metadata instance.
+          UpdateSchema schemaUpdate = table.updateSchema();
+          for (Map.Entry<String, String> doc : changedDocs.entrySet()) {
+            schemaUpdate.updateColumnDoc(doc.getKey(), doc.getValue());
+          }
+          schemaUpdate.commit();
+          LOGGER.info("Updated field docs of column(s) {}", changedDocs.keySet());
+          table.refresh();
+        }
 
-        UpdateProperties properties = transaction.updateProperties();
+        UpdateProperties properties = table.updateProperties();
         if (tableComment != null && !tableComment.isEmpty()) {
           properties.set("comment", tableComment);
         }
@@ -3356,19 +3366,6 @@ public class IcebergMaterializationWriter implements MaterializationWriter {
           properties.set("column.comments", columnCommentsJson);
         }
         properties.commit();
-
-        Map<String, String> changedDocs = changedColumnDocs(table.schema(), columnComments);
-        if (!changedDocs.isEmpty()) {
-          UpdateSchema schemaUpdate = transaction.updateSchema();
-          for (Map.Entry<String, String> doc : changedDocs.entrySet()) {
-            schemaUpdate.updateColumnDoc(doc.getKey(), doc.getValue());
-          }
-          schemaUpdate.commit();
-          LOGGER.info("Updating field docs of column(s) {}", changedDocs.keySet());
-        }
-
-        transaction.commitTransaction();
-        table.refresh();
       });
       LOGGER.info("Stored table metadata in Iceberg table");
     } catch (Exception e) {
