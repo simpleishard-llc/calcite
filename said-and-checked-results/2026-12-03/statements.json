@@ -1917,10 +1917,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "AskAmerica's FEC data show the 2020 TX-21 candidate committees spent about $15.1 million (Wendy Davis $10.37 million, Roy $4.77 million) and independent expenditures for or against them came to about $13.7 million, about $28.8 million in all. Candidate spending alone is about half the figure.",
+   "evidence": [
+    {
+     "label": "fec.candidate_summaries (TX-21 2020 candidate disbursements)",
+     "url": "https://askamerica.ai/catalog/schemas/fec/#candidate_summaries-table",
+     "askamerica": true,
+     "sql": "SELECT candidate_id, candidate_name, incumbent_challenger, party, total_receipts, total_disbursements, \"type\", \"year\" FROM fec.candidate_summaries WHERE state='TX' AND district IN ('21','021') AND office='H' AND \"year\" IN (2020,2019,2021) ORDER BY total_disbursements DESC"
+    },
+    {
+     "label": "fec.independent_expenditures_current (TX-21 2020 outside spending)",
+     "url": "https://askamerica.ai/catalog/schemas/fec/#independent_expenditures_current-view",
+     "askamerica": true,
+     "sql": "SELECT candidate_id, candidate_name, support_oppose, SUM(amount) AS amt, COUNT(*) n FROM fec.independent_expenditures_current WHERE candidate_state='TX' AND candidate_district IN ('21','021') AND candidate_office='H' AND election_year=2020 AND \"year\" IN ('2019','2020') AND superseded_by_amendment IS NOT TRUE AND amount_implausible IS NOT TRUE GROUP BY candidate_id, candidate_name, support_oppose ORDER BY amt DESC"
+    }
+   ],
+   "check_run": "q210/askamerica/2026-12-03",
    "test": "True if FEC records show total spending in Texas's 21st District 2020 general election race by Roy and his opponent was about $30 million. False if FEC totals are far from $30 million. Cannot be determined if the FEC totals cannot be found; whether outside spending is included is open."
   },
   {
@@ -1949,10 +1962,10 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
+   "result": "unsupported",
+   "finding": "No record of a congressional delegation trip or NRCC event attendance by Roy was found, and none confirming their absence. Searched: AskAmerica's catalog (no member travel or event table) and House Clerk travel disclosures found by web search; the Congressional Record's CODEL expense reports were not searched.",
    "evidence": [],
-   "check_run": null,
+   "check_run": "q210/askamerica/2026-12-03",
    "test": "True if records show Roy attended no NRCC events, no political events and took no congressional delegation trips. False if a record (travel disclosure, event record) shows he took a CODEL or attended an NRCC event. Cannot be determined if no record of his attendance or travel is found."
   },
   {
@@ -1981,10 +1994,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "AskAmerica's Treasury data show total public debt outstanding of $40.85 trillion on Dec. 1, 2026, up from $38.43 trillion on Dec. 1, 2025, a one-year rise of about $2.42 trillion.",
+   "evidence": [
+    {
+     "label": "econ.federal_debt (total public debt, Dec. 1, 2025 and Dec. 1, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#federal_debt-table",
+     "askamerica": true,
+     "sql": "select record_date, tot_pub_debt_out_amt from econ.federal_debt where record_date >= '2025-10-15' order by record_date desc fetch first 5 rows only;\nselect record_date, tot_pub_debt_out_amt from econ.federal_debt where record_date in ('2025-12-01','2025-11-28','2025-12-02','2026-12-01','2025-12-03') order by record_date"
+    },
+    {
+     "label": "Treasury Fiscal Data, debt to the penny",
+     "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?sort=-record_date&page[size]=1"
+    }
+   ],
+   "check_run": "q211/askamerica/2026-12-03",
    "test": "True if Treasury debt figures show total public debt near but under $41 trillion as of early December 2026 and growing about $2 trillion a year. False if the debt is well above or below $41 trillion, or the annual increase is far from $2 trillion. Cannot be determined if Treasury data for the period cannot be read."
   },
   {
@@ -2013,10 +2037,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The latest Pentagon estimate found is $47.1 billion as of Oct. 16, 2026, as reported by Stars and Stripes, slightly under the range given; it excludes damage still being assessed, and no later official figure was found.",
+   "evidence": [
+    {
+     "label": "Stars and Stripes, Oct. 28, 2026",
+     "url": "https://www.stripes.com/theaters/middle_east/2026-10-28/pentagon-estimate-iran-war-cost-47b-23289282.html"
+    }
+   ],
+   "check_run": "q211/askamerica/2026-12-03",
    "test": "True if an official estimate puts the cost of U.S. military operations in Iran at about $50 billion to $60 billion. False if official estimates are far outside that range. Cannot be determined if no official cost estimate exists."
   },
   {
