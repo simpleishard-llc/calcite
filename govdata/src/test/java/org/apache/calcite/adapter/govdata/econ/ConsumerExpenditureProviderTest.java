@@ -20,8 +20,10 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Tests for {@link ConsumerExpenditureProvider}. */
 @Tag("unit")
@@ -76,7 +78,9 @@ class ConsumerExpenditureProviderTest {
   @Test void seriesListIsCrossProductOfItemsAndCharacteristics() throws IOException {
     List<String> ids = ConsumerExpenditureProvider.seriesIds(
         ConsumerExpenditureProvider.readSeriesResource());
-    assertEquals(34 * 28, ids.size());
+    assertEquals(34 * 28 - 13, ids.size());
+    assertFalse(ids.contains("CXUGASFUELLB0202M"));
+    assertTrue(ids.contains("CXUGASFUELLB0218M"));
     assertEquals("CXUTOTALEXPLB0101M", ids.get(0));
   }
 }

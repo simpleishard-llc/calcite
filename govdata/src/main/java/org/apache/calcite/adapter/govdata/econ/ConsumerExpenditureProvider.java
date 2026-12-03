@@ -13,6 +13,7 @@ package org.apache.calcite.adapter.govdata.econ;
 import org.apache.calcite.adapter.file.etl.DataProvider;
 import org.apache.calcite.adapter.file.etl.EtlPipelineConfig;
 import org.apache.calcite.adapter.file.etl.SharedHttpClient;
+import org.apache.calcite.adapter.file.etl.VariableResolver;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -27,6 +28,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -65,7 +67,12 @@ public class ConsumerExpenditureProvider implements DataProvider {
   @Override public Iterator<Map<String, Object>> fetch(EtlPipelineConfig config,
       Map<String, String> variables) throws IOException {
     String url = config.getSource().getUrl();
-    String apiKey = requiredParameter(config, "registrationKey");
+    // Declared as {env:...} so the key is resolved here and never appears in the logged table config
+    String apiKey = VariableResolver.substitute(requiredParameter(config, "registrationKey"),
+        Collections.<String, String>emptyMap());
+    if (apiKey.isEmpty()) {
+      throw new IOException("BLS CE: BLS_API_KEY is not set");
+    }
     int firstYear = Integer.parseInt(requiredParameter(config, "firstYear"));
     int lastYear = LocalDate.now().getYear();
 
@@ -114,12 +121,23 @@ public class ConsumerExpenditureProvider implements DataProvider {
     }
   }
 
-  /** Series IDs are CXU + item code + demographic and characteristic code + M (mean). */
+  /**
+   * Series IDs are CXU + item code + demographic and characteristic code + M (mean), less the
+   * combinations the resource lists as unpublished (BLS answers "Series does not exist": the
+   * gasoline item introduced after the older income ranges were retired).
+   */
   static List<String> seriesIds(JsonNode resource) {
+    Set<String> unpublished = new LinkedHashSet<String>();
+    for (JsonNode id : resource.path("unpublishedSeries")) {
+      unpublished.add(id.asText());
+    }
     List<String> ids = new ArrayList<String>();
     for (JsonNode item : resource.path("itemCodes")) {
       for (JsonNode characteristic : resource.path("characteristicCodes")) {
-        ids.add("CXU" + item.asText() + characteristic.asText() + "M");
+        String id = "CXU" + item.asText() + characteristic.asText() + "M";
+        if (!unpublished.contains(id)) {
+          ids.add(id);
+        }
       }
     }
     return ids;
