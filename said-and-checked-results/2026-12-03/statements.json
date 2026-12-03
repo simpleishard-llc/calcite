@@ -2361,10 +2361,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Officials abroad have faced action over Epstein ties: the UK arrested Andrew Mountbatten-Windsor and Peter Mandelson, Norway's Thorbjorn Jagland was reported charged with corruption, and several officials resigned. As reported by Al Jazeera, PBS/AP and NPR, none had been convicted or charged as an Epstein co-conspirator as of Dec. 2, so whether this is being 'held accountable' is a matter of reading.",
+   "evidence": [
+    {
+     "label": "Al Jazeera, Dec. 2, 2026",
+     "url": "https://aljazeera.com/news/2026/12/2/us-senate-passes-new-epstein-transparency-bill-sending-it-to-trumps-desk"
+    },
+    {
+     "label": "PBS/AP, Feb. 11, 2026",
+     "url": "https://www.pbs.org/newshour/world/new-revelations-from-epstein-files-take-a-toll-across-europe"
+    },
+    {
+     "label": "NPR, Feb. 23, 2026",
+     "url": "https://www.npr.org/2026/02/23/g-s1-111196/uk-peter-mandelson-epstein-misconduct-investigation"
+    }
+   ],
+   "check_run": "q216/askamerica/2026-12-03",
    "test": "True if records show courts or authorities in other countries have held Epstein's co-conspirators or enablers accountable (charges, convictions, resignations under official findings). False if no other country has taken such action. Cannot be determined if records do not speak to it."
   },
   {
@@ -2393,10 +2406,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Ghislaine Maxwell was convicted in federal court in 2021, as reported by NPR and Al Jazeera, which cuts against the statement; the court record could not be read directly, and whether others have been 'held accountable' turns on how the phrase is read.",
+   "evidence": [
+    {
+     "label": "NPR, Dec. 2, 2026",
+     "url": "https://www.npr.org/2026/12/02/nx-s1-6061936/jeffrey-epstein-transparency-house-congress"
+    },
+    {
+     "label": "Al Jazeera, Dec. 2, 2026",
+     "url": "https://aljazeera.com/news/2026/12/2/us-senate-passes-new-epstein-transparency-bill-sending-it-to-trumps-desk"
+    }
+   ],
+   "check_run": "q216/askamerica/2026-12-03",
    "test": "True if no one in the United States has been charged or convicted as an Epstein co-conspirator or enabler. False if a U.S. court record shows such a conviction (for example Ghislaine Maxwell's 2021 federal conviction). Cannot be determined if 'held accountable' admits readings that the record does not settle."
   },
   {
@@ -2425,10 +2447,25 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Epstein Files Transparency Act II as passed (H.R. 185, engrossed) gives state attorneys general and other state officers and victims (sec. 4(a)(1)) and members of Congress (sec. 4(e)(2)) a cause of action to compel release; a member must first send a written request or notice and wait out a 7- or 30-day period.",
+   "evidence": [
+    {
+     "label": "law.bill_text_versions (H.R. 185 and H.R. 9694 text versions)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, version_type, format_type, url FROM law.bill_text_versions WHERE congress=119 AND ((bill_type='hr' AND bill_number IN (9694,185)) OR (bill_type='s' AND bill_number=5005)) ORDER BY bill_type, bill_number"
+    },
+    {
+     "label": "H.R. 185 engrossed (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185eh/html/BILLS-119hr185eh.htm"
+    },
+    {
+     "label": "H.R. 9694 as introduced (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr9694ih/html/BILLS-119hr9694ih.htm"
+    }
+   ],
+   "check_run": "q217/askamerica/2026-12-03",
    "test": "True if the Epstein Files Transparency Act II's text gives victims, state attorneys general and members of Congress a right to sue to force release of the documents. False if the text gives no such right to one of those groups. Cannot be determined if the bill text cannot be read. Why the bill was written is not assessed."
   },
   {
@@ -4664,10 +4701,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The enacted law (H.R. 4405) required release within 30 days of its Nov. 19, 2025 enactment, which is Dec. 19, 2025, and allowed victim information to be withheld; the Justice Department says more than 6 million pages were collected as potentially responsive but the non-duplicate total is 'significantly smaller.' The law covers people named in connection with Epstein's crimes and does not use the words 'co-conspirators' or 'neighbors.'",
+   "evidence": [
+    {
+     "label": "H.R. 4405 enrolled (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr4405enr/html/BILLS-119hr4405enr.htm"
+    },
+    {
+     "label": "Justice Department letter to Congress",
+     "url": "https://www.justice.gov/letter-to-congress.pdf"
+    }
+   ],
+   "check_run": "q216/askamerica/2026-12-03",
    "test": "True if the Epstein Files Transparency Act required DOJ to release Epstein files by Dec. 19, 2025, protect survivor information and identify co-conspirators, and DOJ records describe about 6 million pages. False if the law's terms or deadline differ. Cannot be determined if the page count is not official."
   },
   {
@@ -4696,10 +4742,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Justice Department's Jan. 30 letter says over 6 million pages were identified as potentially responsive and nearly 3.5 million were released (about 58 percent), and attributes the rest to duplicates, privilege and statutory exceptions; whether 'half' is the right measure, and whether the law was broken, are disputed readings.",
+   "evidence": [
+    {
+     "label": "Justice Department letter to Congress",
+     "url": "https://www.justice.gov/letter-to-congress.pdf"
+    },
+    {
+     "label": "Justice Department press release",
+     "url": "https://www.justice.gov/opa/pr/department-justice-publishes-35-million-responsive-pages-compliance-epstein-files"
+    }
+   ],
+   "check_run": "q216/askamerica/2026-12-03",
    "test": "True if DOJ records show only about half of the Epstein files were released. False if DOJ released all or nearly all. Whether the law was broken is a legal reading."
   },
   {
@@ -4826,10 +4881,10 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
+   "result": "unsupported",
+   "finding": "No record of Luján's review of unredacted files was found beyond his own floor statement. Searched: AskAmerica's catalog and bill tables, the Congressional Record and NPR's report; review of the files by members is not publicly logged.",
    "evidence": [],
-   "check_run": null,
+   "check_run": "q217/askamerica/2026-12-03",
    "test": "True if a record shows Luján read unredacted Epstein file material on the Zorro Ranch. False if a record shows he did not. Cannot be determined if no record of his review exists."
   },
   {
@@ -4858,10 +4913,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The 2025 Act (H.R. 4405) required release within 30 days and allowed withholding for victim privacy, abuse material, active investigations and classified material. Whether grand jury secrecy barred earlier release turns on court orders, reported but not read directly, which denied unsealing before the Act and held afterward that the Act overrides it.",
+   "evidence": [
+    {
+     "label": "H.R. 4405 enrolled (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr4405enr/html/BILLS-119hr4405enr.htm"
+    }
+   ],
+   "check_run": "q217/askamerica/2026-12-03",
    "test": "True if no law or court order barred DOJ from releasing the files earlier. False if a legal bar prevented release. Cannot be determined if it turns on grand jury secrecy and privacy law."
   },
   {
