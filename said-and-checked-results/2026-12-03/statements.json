@@ -4800,10 +4800,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "AskAmerica's nominations data count 624 civilian nominations confirmed in the 119th Congress through Dec. 1, 2026 (a count of nomination records, not people), and the Senate's 2025 résumé lists 417 civilian nominees plus 291 other civilian nominees confirmed in the first session alone.",
+   "evidence": [
+    {
+     "label": "officials.nominations (119th Congress civilian nominations confirmed, through Dec. 1, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#nominations-table",
+     "askamerica": true,
+     "sql": "SELECT congress, count(*) n, sum(CASE WHEN latest_action_text ILIKE 'Confirmed%' THEN 1 ELSE 0 END) conf, sum(CASE WHEN latest_action_text ILIKE 'Confirmed%' AND is_civilian THEN 1 ELSE 0 END) conf_civ, max(latest_action_date) mx FROM officials.nominations WHERE congress=119 GROUP BY congress"
+    },
+    {
+     "label": "Senate Résumé of Congressional Activity, 119th Congress, 1st session (PDF)",
+     "url": "https://www.senate.gov/reference/resources/pdf/Resumes/119_1.pdf"
+    }
+   ],
+   "check_run": "q245/askamerica/2026-12-03",
    "test": "True if Senate records show more than 600 civilian nominees confirmed this Congress. False if the count is materially lower."
   },
   {
@@ -4832,10 +4843,17 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "AskAmerica's Federal Judicial Center data show 218 judges first appointed by Trump to Article III courts confirmed in his first term (237 counting later appointments) and 60 more confirmed since Jan. 20, 2025.",
+   "evidence": [
+    {
+     "label": "officials.federal_judges (Trump-appointed Article III judges by confirmation date)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#federal_judges-table",
+     "askamerica": true,
+     "sql": "SELECT appointing_president_1, count(*) n, min(confirmation_date_1) mn, max(confirmation_date_1) mx FROM officials.federal_judges WHERE appointing_president_1 ILIKE '%Trump%' AND court_type_1 IN ('U.S. District Court','U.S. Court of Appeals','U.S. Supreme Court','U.S. Court of International Trade') AND confirmation_date_1 BETWEEN '2017-01-20' AND '2021-01-20' GROUP BY appointing_president_1;\nSELECT court_type_1, count(*) n, min(confirmation_date_1) mn, max(confirmation_date_1) mx FROM officials.federal_judges WHERE appointing_president_1 ILIKE '%Trump%' AND confirmation_date_1 >= '2025-01-20' GROUP BY court_type_1;\nSELECT count(*) FROM (SELECT jid, confirmation_date_1 d FROM officials.federal_judges WHERE appointing_president_1 ILIKE '%Trump%' UNION ALL SELECT jid, confirmation_date_2 FROM officials.federal_judges WHERE appointing_president_2 ILIKE '%Trump%' UNION ALL SELECT jid, confirmation_date_3 FROM officials.federal_judges WHERE appointing_president_3 ILIKE '%Trump%') t WHERE d BETWEEN '2017-01-20' AND '2021-01-20'"
+    }
+   ],
+   "check_run": "q245/askamerica/2026-12-03",
    "test": "True if records show well over 200 Article III judges confirmed in Trump's first term and more in his second. False if fewer than 200 in the first term."
   },
   {
@@ -4864,10 +4882,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Senate's official résumé for 2025 shows 1,265 hours in session for the Senate and 582 for the House, a ratio of about 2.2; 2026 totals appeared only in search results (ratios of about 1.6 to 1.8), so the two-year ratio of roughly 1.9 to 2 was not confirmed from an official record.",
+   "evidence": [
+    {
+     "label": "Senate Résumé of Congressional Activity, 119th Congress, 1st session (PDF)",
+     "url": "https://www.senate.gov/reference/resources/pdf/Resumes/119_1.pdf"
+    }
+   ],
+   "check_run": "q245/askamerica/2026-12-03",
    "test": "True if official session-hour records show the Senate met nearly twice as many hours as the House over the past two years. False if records show a materially smaller ratio. Cannot be determined if no official hour counts are found."
   },
   {
