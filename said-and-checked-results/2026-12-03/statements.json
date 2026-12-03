@@ -4346,10 +4346,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "AskAmerica's Federal Register data list the NLRB's joint employer final rule of Oct. 27, 2023, which rescinded and replaced the 2020 rule that the Board said had unduly narrowed the definition; a federal court vacated it in March 2024. Its effects were not assessed.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (joint employer rule documents, 2021-2024)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, title, publication_date, action FROM fedregister.fr_documents WHERE title ILIKE '%joint employer%' AND publication_date >= '2021-01-01' AND publication_date < '2025-01-01' ORDER BY publication_date"
+    },
+    {
+     "label": "NLRB final rule, Standard for Determining Joint Employer Status (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2023-10-27/html/2023-23573.htm"
+    }
+   ],
+   "check_run": "q238/askamerica/2026-12-03",
    "test": "True if a Biden administration agency (e.g. the NLRB's 2023 rule) sought to broaden the joint employer standard. False if no such action was taken. Its effects are not assessed."
   },
   {
