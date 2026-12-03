@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.govdata.etl;
 
 import org.apache.calcite.adapter.file.etl.EtlFailureLedger;
+import org.apache.calcite.adapter.file.etl.SecretRedaction;
 
 import org.apache.hadoop.util.ShutdownHookManager;
 
@@ -71,6 +72,7 @@ public class EtlRunner {
    * Main entry point.
    */
   public static void main(String[] args) {
+    SecretRedaction.redactStandardStreams();
     int exitCode = EXIT_FAILED;
 
     try {
