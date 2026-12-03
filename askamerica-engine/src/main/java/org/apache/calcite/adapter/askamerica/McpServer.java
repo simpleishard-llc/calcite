@@ -6375,6 +6375,27 @@ public class McpServer {
         return arr.toString();
     }
 
+    /**
+     * Why {@code describe_table} has no column list to give. Every table and view has columns, so
+     * none listed means the name is wrong or the data server's catalog lacks a table this engine
+     * declares; an empty list would read as a table without columns.
+     *
+     * @param declared whether this engine's catalog declares the table
+     * @param outOfDate {@link PgwireGovDataInstaller#outOfDateNotice()}, or null
+     */
+    static String noColumnsMessage(String schema, String table, boolean declared,
+            String outOfDate) {
+        String name = schema + "." + table;
+        if (!declared) {
+            return "No table or view named " + name
+                + ". Use list_tables or search_catalog to find the name.";
+        }
+        return "The data server lists no columns for " + name + ", which this engine's catalog "
+            + "declares: its column metadata is missing, and the table may still answer queries. "
+            + (outOfDate != null ? outOfDate + " " : "")
+            + "To read the column names, run SELECT * FROM " + name + " FETCH FIRST 1 ROWS ONLY.";
+    }
+
     private static String describeTable(String schema, String table) throws Exception {
         String s = safeIdent(schema);
         String t = safeIdent(table);
@@ -6431,6 +6452,10 @@ public class McpServer {
         } finally {
             ACTIVE_STATEMENTS.remove(colSt);
             colSt.close();
+        }
+        if (cols.size() == 0) {
+            throw new IllegalStateException(noColumnsMessage(s, t, Catalog.declares(s, t),
+                PgwireGovDataInstaller.outOfDateNotice()));
         }
         out.set("columns", cols);
 

@@ -192,7 +192,8 @@ final class PgwireGovDataInstaller {
      */
     /** What an out-of-date data server means for the results, and what happens next. */
     static final String OUT_OF_DATE_EFFECT = " Its data server can fail on tables changed since "
-        + "it was built (errors ending 'on JDBC sub-schema'). The current release downloads in "
+        + "it was built (errors ending 'on JDBC sub-schema') and lists no columns for tables "
+        + "added since. The current release downloads in "
         + "the background and takes over the next time the data server starts.";
 
     static String outOfDateNotice(Path dir, String own) {

@@ -131,6 +131,11 @@ final class Catalog {
         return (sc != null && sc.hasNonNull("comment")) ? sc.get("comment").asText() : null;
     }
 
+    /** Whether this engine's catalog declares the table or view. */
+    static boolean declares(String schema, String table) {
+        return tableNodeOf(schema, table) != null;
+    }
+
     static String tableDescription(String schema, String table) {
         JsonNode tb = tableNodeOf(schema, table);
         return (tb != null && tb.hasNonNull("comment")) ? tb.get("comment").asText() : null;
