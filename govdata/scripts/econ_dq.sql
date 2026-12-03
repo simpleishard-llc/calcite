@@ -63,6 +63,7 @@ INSERT INTO dq_existence_counts SELECT 'social_security_cola', (SELECT COUNT(*) 
 INSERT INTO dq_existence_counts SELECT 'social_security_retirement_applications', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_retirement_applications', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'export_control_restricted_parties', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/export_control_restricted_parties', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'medicare_part_b_premiums', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/medicare_part_b_premiums', allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_existence_counts SELECT 'childcare_prices', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/childcare_prices', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'treasury_foreign_holdings', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/treasury_foreign_holdings', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'social_security_trustees_projections', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_trustees_projections', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'social_security_trust_fund_operations', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_trust_fund_operations', allow_moved_paths := true) LIMIT 1) t);
@@ -130,6 +131,7 @@ INSERT INTO dq_row_count_counts SELECT 'social_security_cola',  (SELECT COUNT(*)
 INSERT INTO dq_row_count_counts SELECT 'social_security_retirement_applications', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_retirement_applications', allow_moved_paths := true)), 170;  -- monthly since Oct 2011
 INSERT INTO dq_row_count_counts SELECT 'export_control_restricted_parties', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/export_control_restricted_parties', allow_moved_paths := true)), 20000;  -- CSL carries ~26,000 listings
 INSERT INTO dq_row_count_counts SELECT 'medicare_part_b_premiums',  (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/medicare_part_b_premiums', allow_moved_paths := true)), 20;  -- one row per year 2005-2026
+INSERT INTO dq_row_count_counts SELECT 'childcare_prices', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/childcare_prices', allow_moved_paths := true)), 980000;  -- NDCP 2008-2022 release: 984,982 priced (county, year, provider, age) rows
 INSERT INTO dq_row_count_counts SELECT 'treasury_foreign_holdings',  (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/treasury_foreign_holdings', allow_moved_paths := true)), 8000;  -- monthly 2012-2026, ~40-50 holders per month
 INSERT INTO dq_row_count_counts SELECT 'social_security_trustees_projections',  (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_trustees_projections', allow_moved_paths := true)), 30;  -- 3 funds x reports 2016-2026
 INSERT INTO dq_row_count_counts SELECT 'social_security_trust_fund_operations',  (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_trust_fund_operations', allow_moved_paths := true)), 220;  -- OASI 1937-2025 (89) + DI 1957-2025 (69) + OASDI (69) = 227
@@ -205,6 +207,7 @@ SELECT 'social_security_cola'   AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_B
 SELECT 'social_security_retirement_applications' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_retirement_applications', allow_moved_paths := true) LIMIT 1;
 SELECT 'export_control_restricted_parties' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/export_control_restricted_parties', allow_moved_paths := true) LIMIT 1;
 SELECT 'medicare_part_b_premiums'   AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/medicare_part_b_premiums', allow_moved_paths := true) LIMIT 1;
+SELECT 'childcare_prices' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/childcare_prices', allow_moved_paths := true) LIMIT 1;
 SELECT 'treasury_foreign_holdings' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/treasury_foreign_holdings', allow_moved_paths := true) LIMIT 1;
 SELECT 'social_security_trustees_projections'   AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_trustees_projections', allow_moved_paths := true) LIMIT 1;
 SELECT 'social_security_trust_fund_operations'   AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_trust_fund_operations', allow_moved_paths := true) LIMIT 1;
@@ -3429,3 +3432,45 @@ FROM (
          (SELECT COUNT(*) FROM sh a JOIN sh b ON a.year = b.year AND a.industry_code = '334' AND b.industry_code = '5412OP' WHERE a.share > b.share) AS hi_ok
   FROM sh
 );
+
+-- childcare_prices
+INSERT INTO dq_results
+SELECT 'econ', 'childcare_prices', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/childcare_prices', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'childcare_prices', 'pk_duplicates', 'fail', 'year, county_fips, provider_type, age_group', '0 duplicates',
+  CAST(COUNT(*) AS VARCHAR) || ' duplicated keys'
+FROM (SELECT year, county_fips, provider_type, age_group FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/childcare_prices', allow_moved_paths := true) GROUP BY 1, 2, 3, 4 HAVING COUNT(*) > 1)
+HAVING COUNT(*) > 0;
+
+-- exact NDCP 2008-2022 release shape: 15 study years, every partition written in full
+INSERT INTO dq_results
+SELECT 'econ', 'childcare_prices', 'release_shape', 'fail', 'rows / years / provider_types / age_groups', '984982 / 2008-2022 (15) / 2 / 14',
+  'got ' || CAST(COUNT(*) AS VARCHAR) || ' / ' || CAST(MIN(year) AS VARCHAR) || '-' || CAST(MAX(year) AS VARCHAR) || ' (' || CAST(COUNT(DISTINCT year) AS VARCHAR) || ') / '
+  || CAST(COUNT(DISTINCT provider_type) AS VARCHAR) || ' / ' || CAST(COUNT(DISTINCT age_group) AS VARCHAR)
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/childcare_prices', allow_moved_paths := true)
+HAVING COUNT(*) <> 984982 OR MIN(year) <> 2008 OR MAX(year) <> 2022 OR COUNT(DISTINCT year) <> 15
+    OR COUNT(DISTINCT provider_type) <> 2 OR COUNT(DISTINCT age_group) <> 14;
+
+INSERT INTO dq_results
+SELECT 'econ', 'childcare_prices', 'value_range', 'fail', 'weekly prices / county_fips', 'prices 10-1000, at least one per row, 5-digit FIPS',
+  CAST(COUNT(*) AS VARCHAR) || ' bad rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/childcare_prices', allow_moved_paths := true)
+WHERE median_weekly_price NOT BETWEEN 10 AND 1000 OR p75_weekly_price NOT BETWEEN 10 AND 1000
+   OR (median_weekly_price IS NULL AND p75_weekly_price IS NULL) OR LENGTH(county_fips) <> 5
+HAVING COUNT(*) > 0;
+
+-- values read from the DOL workbook: 2022 center infant median weekly price
+INSERT INTO dq_results
+SELECT 'econ', 'childcare_prices', 'known_value', 'fail', '2022 center infant: 11001 / 25025 / 01001', '490 / 590 / 145.8',
+  'got ' || COALESCE(CAST(MAX(median_weekly_price) FILTER (WHERE county_fips = '11001') AS VARCHAR), 'no row') || ' / '
+  || COALESCE(CAST(MAX(median_weekly_price) FILTER (WHERE county_fips = '25025') AS VARCHAR), 'no row') || ' / '
+  || COALESCE(CAST(MAX(median_weekly_price) FILTER (WHERE county_fips = '01001') AS VARCHAR), 'no row')
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/childcare_prices', allow_moved_paths := true)
+WHERE year = 2022 AND provider_type = 'center' AND age_group = 'infant'
+HAVING COALESCE(ROUND(MAX(median_weekly_price) FILTER (WHERE county_fips = '11001'), 2), -1) <> 490
+    OR COALESCE(ROUND(MAX(median_weekly_price) FILTER (WHERE county_fips = '25025'), 2), -1) <> 590
+    OR COALESCE(ROUND(MAX(median_weekly_price) FILTER (WHERE county_fips = '01001'), 2), -1) <> 145.8;

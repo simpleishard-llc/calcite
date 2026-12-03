@@ -12982,6 +12982,150 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  # --- DOL NATIONAL DATABASE OF CHILDCARE PRICES ---
+  - name: childcare_prices
+    # DOL Women's Bureau NDCP, one keyless xlsx (92 MB, confirmed live 3 Dec 2026) holding every
+    # study year 2008-2022. The file name carries the release (NDCP2022), so a new release needs
+    # the url below updated; the etag probe covers a re-issue of the same release.
+    dataset_type: snapshot
+    freshness:
+      type: etag
+    pattern: "type=childcare_prices/year=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+        - name: year
+          type: INTEGER
+    comment: >
+      Child care (day care) prices by county, 2008-2022: median and 75th percentile full-time
+      price per child per WEEK in dollars, for center-based and family (home-based) providers, by
+      child age (infant, toddler, preschool, school age and ten month bands). Source: U.S.
+      Department of Labor Women's Bureau, National Database of Childcare Prices (NDCP), compiled
+      from state child care market rate surveys. One row per county, year, provider_type and
+      age_group with a published price; a county-year with no price has no row (coverage varies
+      by state and year). For an annual cost multiply by 52 (2022 infant center care: District of
+      Columbia 490 per week). Prices between survey years and where a state reported only
+      statewide or regional rates are imputed - see the imputation code columns. Many counties of
+      one state can share one price. Nominal dollars. There is no national or state total row;
+      a median over counties is not a population-weighted price. Joins geo.counties on
+      county_fips; rent for comparison is in the census and housing schemas. Not included: the
+      workbook's county demographic and labor market columns.
+    dimensions:
+      type:
+        - childcare_prices
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: >
+          Study year of the price (2008-2022); partition column. PK.
+      - name: county_fips
+        type: string
+        nullable: false
+        comment: >
+          Five-digit county FIPS code, with leading zero; joins geo.counties.county_fips. Includes Puerto Rico municipios. PK.
+      - name: state_fips
+        type: string
+        nullable: false
+        comment: >
+          Two-digit state FIPS code (first two digits of county_fips).
+      - name: state_abbr
+        type: string
+        nullable: true
+        comment: >
+          State postal abbreviation (50 states, DC, PR).
+      - name: state_name
+        type: string
+        nullable: true
+        comment: >
+          State name.
+      - name: county_name
+        type: string
+        nullable: true
+        comment: >
+          County or county-equivalent name as published.
+      - name: provider_type
+        type: string
+        nullable: false
+        comment: >
+          center (child care center) or family (home-based family child care). PK.
+      - name: age_group
+        type: string
+        nullable: false
+        comment: >
+          infant (0-23 months), toddler (24-35 months), preschool (36-54 months), school_age, or a source age band: months_0_5, months_6_11, months_12_17, months_18_23, months_24_29, months_30_35, months_36_41, months_42_47, months_48_53, months_54_to_school_age. PK.
+      - name: age_group_level
+        type: string
+        nullable: false
+        comment: >
+          summary (infant, toddler, preschool, school_age) or band (the months_ groups). The two levels describe the same children, so filter to one; never add or average across them.
+      - name: median_weekly_price
+        type: double
+        nullable: true
+        comment: >
+          Median full-time price per child per WEEK in dollars, not inflation adjusted. Multiply by 52 for an annual price.
+      - name: p75_weekly_price
+        type: double
+        nullable: true
+        comment: >
+          75th percentile full-time price per child per week in dollars. In a few source rows it is below the median.
+      - name: median_aggregation_code
+        type: integer
+        nullable: true
+        comment: >
+          infant/toddler/preschool only: how DOL picked median_weekly_price from the age bands (1 = all bands equal, 2 = most common value, 3 = highest of several modes).
+      - name: p75_aggregation_code
+        type: integer
+        nullable: true
+        comment: >
+          infant/toddler/preschool only: the same code for p75_weekly_price.
+      - name: median_imputation_code
+        type: string
+        nullable: true
+        comment: >
+          school_age and band rows only: five 0/1 digits for median_weekly_price, in order: from another age group, converted to a weekly rate, county price taken from statewide data, percentile imputed, interpolated between survey years. 00000 = not imputed.
+      - name: p75_imputation_code
+        type: string
+        nullable: true
+        comment: >
+          school_age and band rows only: the same five digits for p75_weekly_price.
+    source:
+      type: http
+      url: "https://www.dol.gov/sites/dolgov/files/WB/NDCP2022.xlsx"
+      method: GET
+      headers:
+        User-Agent: "Apache-Calcite-GovData/1.0"
+      response:
+        format: json  # ignored: ChildcarePricesProvider downloads and parses the workbook itself
+      rawCache:
+        enabled: true
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.econ.ChildcarePricesProvider"
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=childcare_prices/year=*/"
+      partition:
+        columns: [type, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        batchPartitionColumns: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -12993,6 +13137,16 @@ partitionedTables:
 # ============================================================================
 
 constraints:
+  childcare_prices:
+    primaryKey: [year, county_fips, provider_type, age_group]
+    foreignKeys:
+      - columns:
+          - county_fips
+        targetSchema: geo
+        targetTable: counties
+        targetColumns:
+          - county_fips
+        comment: Links child care prices to county geography and county-level income and rent data
   # International trade (Census intltrade HS-6 monthly)
   trade_exports:
     primaryKey: [year, month, hs6, country_code]
