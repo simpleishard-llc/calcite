@@ -10,6 +10,9 @@
  */
 package org.apache.calcite.adapter.file.etl;
 
+import org.apache.iceberg.io.CloseableIterable;
+import org.apache.iceberg.Table;
+import org.apache.iceberg.FileScanTask;
 import org.apache.calcite.adapter.file.iceberg.IcebergCatalogManager;
 import org.apache.calcite.adapter.file.partition.IncrementalTracker;
 import org.apache.calcite.adapter.file.storage.LocalFileStorageProvider;
@@ -1280,6 +1283,55 @@ public class IcebergMaterializationWriterCoverageTest {
 
     // Table properties should contain comment
     assertEquals("This is a test table", writer.getEtlProperty("comment"));
+  }
+
+  @Test void testEditedColumnCommentReachesExistingFieldDoc() throws Exception {
+    writeCommentedRow("Primary key");
+    Table created = loadCommentedTable();
+    int fieldId = created.schema().findField("id").fieldId();
+    assertEquals("Primary key", created.schema().findField("id").doc());
+
+    writeCommentedRow("Row identifier");
+
+    Table updated = loadCommentedTable();
+    assertEquals("Row identifier", updated.schema().findField("id").doc());
+    assertEquals(fieldId, updated.schema().findField("id").fieldId());
+    assertEquals("{\"id\":\"Row identifier\"}", updated.properties().get("column.comments"));
+    long rows = 0;
+    try (CloseableIterable<FileScanTask> tasks = updated.newScan().planFiles()) {
+      for (FileScanTask task : tasks) {
+        rows += task.file().recordCount();
+      }
+    }
+    assertEquals(2, rows);
+  }
+
+  private void writeCommentedRow(String comment) throws Exception {
+    IcebergMaterializationWriter writer =
+        new IcebergMaterializationWriter(storageProvider, warehousePath, null, tempDir.toFile());
+    List<ColumnConfig> columns = new ArrayList<ColumnConfig>();
+    columns.add(ColumnConfig.builder().name("id").type("INTEGER").build());
+    writer.initialize(MaterializeConfig.builder()
+        .enabled(true)
+        .format(MaterializeConfig.Format.ICEBERG)
+        .targetTableId("edited_comment")
+        .columns(columns)
+        .columnComments(Collections.singletonMap("id", comment))
+        .output(MaterializeOutputConfig.builder().build())
+        .build());
+    Map<String, Object> row = new HashMap<String, Object>();
+    row.put("id", 1);
+    writer.writeBatch(Collections.singletonList(row).iterator(),
+        Collections.<String, String>emptyMap());
+    writer.commit();
+    writer.close();
+  }
+
+  private Table loadCommentedTable() {
+    Map<String, Object> catalogConfig = new HashMap<String, Object>();
+    catalogConfig.put("catalog", "hadoop");
+    catalogConfig.put("warehousePath", warehousePath);
+    return IcebergCatalogManager.loadTable(catalogConfig, "edited_comment");
   }
 
   // ---- convertToS3aScheme tests ----

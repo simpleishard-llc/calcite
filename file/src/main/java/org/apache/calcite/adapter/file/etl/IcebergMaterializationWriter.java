@@ -21,6 +21,8 @@ import org.apache.calcite.adapter.file.storage.StorageProvider;
 import org.apache.calcite.adapter.file.util.LocalPaths;
 
 import org.apache.iceberg.Table;
+import org.apache.iceberg.Transaction;
+import org.apache.iceberg.UpdateProperties;
 import org.apache.iceberg.UpdateSchema;
 import org.apache.iceberg.types.Type;
 import org.apache.iceberg.types.Types;
@@ -3042,9 +3044,6 @@ public class IcebergMaterializationWriter implements MaterializationWriter {
         long commitElapsed = System.currentTimeMillis() - commitStart;
         LOGGER.info("Final commit complete: {} files in {}ms ({} total across all commits)",
             pendingDataFiles.size(), commitElapsed, totalCommittedFiles);
-
-        // Store table and column comments as Iceberg properties
-        storeTableMetadata();
       } catch (Exception e) {
         LOGGER.error("Bulk commit failed: {}", e.getMessage());
         throw new IOException("Bulk commit failed", e);
@@ -3056,6 +3055,12 @@ public class IcebergMaterializationWriter implements MaterializationWriter {
         pendingStagedBatches.clear();
         pendingDataFiles.clear();
       }
+    }
+
+    // Every commit path counts into totalCommittedFiles, including the per-unit and per-partition
+    // commits that can leave nothing pending for the final commit above.
+    if (totalCommittedFiles > 0) {
+      storeTableMetadata();
     }
 
     // Run compaction if configured - consolidates many small files into fewer large files.
@@ -3316,10 +3321,12 @@ public class IcebergMaterializationWriter implements MaterializationWriter {
   }
 
   /**
-   * Stores table and column comments as Iceberg table properties.
+   * Stores table and column comments on the Iceberg table.
    *
    * <p>Table comment is stored as property "comment".
-   * Column comments are stored as JSON in property "column.comments".
+   * Column comments are stored as JSON in property "column.comments" and as the schema field docs,
+   * which readers consult first. A field doc is updated in place (metadata only; field ids and data
+   * files are unchanged), and a column the config gives no comment keeps its stored doc.
    */
   private void storeTableMetadata() {
     if (table == null || config == null) {
@@ -3335,25 +3342,65 @@ public class IcebergMaterializationWriter implements MaterializationWriter {
     }
 
     try {
-      org.apache.iceberg.UpdateProperties update = table.updateProperties();
+      final String columnCommentsJson = columnComments == null || columnComments.isEmpty()
+          ? null : MAPPER.writeValueAsString(columnComments);
+      CrossProcessCommitLock.runExclusive(table.location(), () -> {
+        table.refresh();
+        Transaction transaction = table.newTransaction();
 
-      if (tableComment != null && !tableComment.isEmpty()) {
-        update.set("comment", tableComment);
-        LOGGER.debug("Storing table comment in Iceberg properties");
-      }
+        UpdateProperties properties = transaction.updateProperties();
+        if (tableComment != null && !tableComment.isEmpty()) {
+          properties.set("comment", tableComment);
+        }
+        if (columnCommentsJson != null) {
+          properties.set("column.comments", columnCommentsJson);
+        }
+        properties.commit();
 
-      if (columnComments != null && !columnComments.isEmpty()) {
-        String json = MAPPER.writeValueAsString(columnComments);
-        update.set("column.comments", json);
-        LOGGER.debug("Storing {} column comments in Iceberg properties", columnComments.size());
-      }
+        Map<String, String> changedDocs = changedColumnDocs(table.schema(), columnComments);
+        if (!changedDocs.isEmpty()) {
+          UpdateSchema schemaUpdate = transaction.updateSchema();
+          for (Map.Entry<String, String> doc : changedDocs.entrySet()) {
+            schemaUpdate.updateColumnDoc(doc.getKey(), doc.getValue());
+          }
+          schemaUpdate.commit();
+          LOGGER.info("Updating field docs of column(s) {}", changedDocs.keySet());
+        }
 
-      org.apache.calcite.adapter.file.iceberg.CrossProcessCommitLock.runExclusive(
-          table.location(), update::commit);
-      LOGGER.info("Stored table metadata in Iceberg table properties");
+        transaction.commitTransaction();
+        table.refresh();
+      });
+      LOGGER.info("Stored table metadata in Iceberg table");
     } catch (Exception e) {
-      LOGGER.warn("Failed to store table metadata in Iceberg properties: {}", e.getMessage());
+      LOGGER.warn("Failed to store table metadata in Iceberg table: {}", e.getMessage());
     }
+  }
+
+  /**
+   * Returns the configured comments that differ from the field docs of {@code schema}, keyed by the
+   * table's own column name. Config names match columns exactly, else ignoring case.
+   */
+  private static Map<String, String> changedColumnDocs(org.apache.iceberg.Schema schema,
+      Map<String, String> columnComments) {
+    Map<String, String> changed = new LinkedHashMap<String, String>();
+    if (columnComments == null) {
+      return changed;
+    }
+    for (Types.NestedField field : schema.columns()) {
+      String comment = columnComments.get(field.name());
+      if (comment == null) {
+        for (Map.Entry<String, String> entry : columnComments.entrySet()) {
+          if (entry.getKey().equalsIgnoreCase(field.name())) {
+            comment = entry.getValue();
+            break;
+          }
+        }
+      }
+      if (comment != null && !comment.isEmpty() && !comment.equals(field.doc())) {
+        changed.put(field.name(), comment);
+      }
+    }
+    return changed;
   }
 
   @Override public String getEtlProperty(String key) {
