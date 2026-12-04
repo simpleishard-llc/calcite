@@ -10,10 +10,16 @@
  */
 package org.apache.calcite.adapter.govdata.ref;
 
+import org.apache.calcite.adapter.file.etl.HttpSourceConfig;
+
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Deque;
 import java.util.List;
 import java.util.Map;
 
@@ -47,7 +53,7 @@ class FigiDataProviderTest {
         () -> FigiDataProvider.openFigiSymbol("ABC-XYZ"));
   }
 
-  @Test void requestUsesOpenFigiSymbolAndRecordsKeepSecTicker() {
+  @Test void requestUsesOpenFigiSymbolAndRecordsKeepSecTicker() throws Exception {
     List<String> batch = Arrays.asList("ZZZZ", "BRK-B");
     assertEquals("[{\"idType\":\"TICKER\",\"idValue\":\"ZZZZ\"},"
         + "{\"idType\":\"TICKER\",\"idValue\":\"BRK/B\"}]",
@@ -59,5 +65,34 @@ class FigiDataProviderTest {
     assertEquals(1, records.size());
     assertEquals("BRK-B", records.get(0).get("ticker"));
     assertEquals("BRK/B", records.get(0).get("securityDescription"));
+  }
+
+  @Test void unansweredBatchIsAnError() {
+    assertThrows(IOException.class,
+        () -> FigiDataProvider.parseResponse("{\"error\":\"x\"}", Arrays.asList("AAPL")));
+    assertThrows(IOException.class,
+        () -> FigiDataProvider.parseResponse("[]", Arrays.asList("AAPL")));
+  }
+
+  @Test void retryableStatusIsRetriedThenSucceeds() throws Exception {
+    Deque<FigiDataProvider.Response> answers = new ArrayDeque<>(Arrays.asList(
+        new FigiDataProvider.Response(503, null), new FigiDataProvider.Response(429, null),
+        new FigiDataProvider.Response(200, "[]")));
+    List<Long> waits = new ArrayList<>();
+    assertEquals("[]", FigiDataProvider.postWithRetries(answers::remove,
+        HttpSourceConfig.RateLimitConfig.defaults(), waits::add));
+    assertEquals(Arrays.asList(1000L, 65000L), waits);
+  }
+
+  @Test void exhaustedOrUnretryableStatusFailsTheFetch() {
+    List<Long> waits = new ArrayList<>();
+    assertThrows(IOException.class, () -> FigiDataProvider.postWithRetries(
+        () -> new FigiDataProvider.Response(503, null),
+        HttpSourceConfig.RateLimitConfig.defaults(), waits::add));
+    assertEquals(Arrays.asList(1000L, 2000L, 4000L), waits);
+    assertThrows(IOException.class, () -> FigiDataProvider.postWithRetries(
+        () -> new FigiDataProvider.Response(400, null),
+        HttpSourceConfig.RateLimitConfig.defaults(), waits::add));
+    assertEquals(3, waits.size());
   }
 }

@@ -874,7 +874,9 @@ partitionedTables:
         format: json
       rateLimit:
         requestsPerSecond: 0.4
-        maxRetries: 3
+        retryOn: [429, 500, 502, 503, 504]
+        maxRetries: 5
+        retryBackoffMs: 5000
       rawCache:
         enabled: true
 

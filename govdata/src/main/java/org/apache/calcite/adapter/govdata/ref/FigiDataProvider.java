@@ -13,6 +13,7 @@ package org.apache.calcite.adapter.govdata.ref;
 
 import org.apache.calcite.adapter.file.etl.DataProvider;
 import org.apache.calcite.adapter.file.etl.EtlPipelineConfig;
+import org.apache.calcite.adapter.file.etl.HttpSourceConfig;
 import org.apache.calcite.adapter.file.etl.ModelOperand;
 import org.apache.calcite.adapter.file.etl.NetworkOutageWait;
 import org.apache.calcite.adapter.govdata.AbstractGovDataDownloader;
@@ -28,6 +29,7 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InterruptedIOException;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URI;
@@ -80,6 +82,9 @@ public class FigiDataProvider implements DataProvider {
   /** 2.5 seconds between requests → 24 req/min, safely under the 25 req/min API key limit. */
   private static final long RATE_LIMIT_DELAY_MS = 2500;
 
+  /** How long a 429 takes to clear: OpenFIGI limits requests per minute. */
+  private static final long RATE_LIMIT_WINDOW_MS = 65000;
+
   private static final ObjectMapper MAPPER = new ObjectMapper();
 
   private static final Pattern PREFERRED_SUFFIX = Pattern.compile("P[A-Z]?");
@@ -117,7 +122,8 @@ public class FigiDataProvider implements DataProvider {
     LOGGER.info("FigiDataProvider: {} of {} tickers have an OpenFIGI ticker symbol",
         requestable.size(), tickers.size());
 
-    List<Map<String, Object>> allRecords = fetchAllFigi(requestable, apiKey);
+    List<Map<String, Object>> allRecords =
+        fetchAllFigi(requestable, apiKey, config.getSource().getRateLimit());
     LOGGER.info("FigiDataProvider: total {} instrument records from {} tickers",
         allRecords.size(), requestable.size());
     return allRecords.iterator();
@@ -271,8 +277,8 @@ public class FigiDataProvider implements DataProvider {
     return conn;
   }
 
-  private List<Map<String, Object>> fetchAllFigi(List<String> tickers, String apiKey)
-      throws IOException {
+  private List<Map<String, Object>> fetchAllFigi(final List<String> tickers, final String apiKey,
+      HttpSourceConfig.RateLimitConfig rateLimit) throws IOException {
     List<Map<String, Object>> allRecords = new ArrayList<Map<String, Object>>();
     int totalBatches = (tickers.size() + BATCH_SIZE - 1) / BATCH_SIZE;
 
@@ -283,25 +289,78 @@ public class FigiDataProvider implements DataProvider {
       LOGGER.info("FigiDataProvider: batch {}/{} ({} tickers)", batchNum, totalBatches,
           batch.size());
 
-      List<Map<String, Object>> batchRecords = fetchBatch(batch, apiKey);
-      allRecords.addAll(batchRecords);
+      String responseBody = postWithRetries(() -> post(batch, apiKey), rateLimit,
+          FigiDataProvider::pause);
+      allRecords.addAll(parseResponse(responseBody, batch));
 
       if (i + BATCH_SIZE < tickers.size()) {
-        try {
-          Thread.sleep(RATE_LIMIT_DELAY_MS);
-        } catch (InterruptedException e) {
-          Thread.currentThread().interrupt();
-          LOGGER.warn("FigiDataProvider: interrupted at batch {}", batchNum);
-          break;
-        }
+        pause(RATE_LIMIT_DELAY_MS);
       }
     }
 
     return allRecords;
   }
 
-  private List<Map<String, Object>> fetchBatch(List<String> tickers, String apiKey)
-      throws IOException {
+  /** One HTTP answer to a mapping request. */
+  static final class Response {
+    final int status;
+    final String body;
+
+    Response(int status, String body) {
+      this.status = status;
+      this.body = body;
+    }
+  }
+
+  /** Sends one mapping request. */
+  interface Request {
+    Response send() throws IOException;
+  }
+
+  /** Waits between requests. */
+  interface Pause {
+    void millis(long millis) throws IOException;
+  }
+
+  /**
+   * Returns the body of a successful answer. A status listed in the source's {@code retryOn} is
+   * retried up to {@code maxRetries} times, doubling {@code retryBackoffMs} each time (a 429 waits
+   * out the rate-limit window instead). Any other status, or running out of retries, fails the
+   * fetch: the table is overwritten as a whole, so it cannot be written without a batch.
+   */
+  static String postWithRetries(Request request, HttpSourceConfig.RateLimitConfig rateLimit,
+      Pause pause) throws IOException {
+    for (int attempt = 0; ; attempt++) {
+      Response response = request.send();
+      if (response.status == 200) {
+        return response.body;
+      }
+      boolean retryable = false;
+      for (int status : rateLimit.getRetryOn()) {
+        retryable |= status == response.status;
+      }
+      if (!retryable || attempt >= rateLimit.getMaxRetries()) {
+        throw new IOException("OpenFIGI answered HTTP " + response.status + " after "
+            + (attempt + 1) + " attempt(s)");
+      }
+      long wait = response.status == 429
+          ? RATE_LIMIT_WINDOW_MS : rateLimit.getRetryBackoffMs() << attempt;
+      LOGGER.warn("FigiDataProvider: HTTP {} from OpenFIGI, retrying in {} ms",
+          response.status, wait);
+      pause.millis(wait);
+    }
+  }
+
+  private static void pause(long millis) throws IOException {
+    try {
+      Thread.sleep(millis);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new InterruptedIOException("interrupted while pacing OpenFIGI requests");
+    }
+  }
+
+  private static Response post(List<String> tickers, String apiKey) throws IOException {
     String requestJson = requestJson(tickers);
 
     URL url = URI.create(OPENFIGI_URL).toURL();
@@ -318,38 +377,17 @@ public class FigiDataProvider implements DataProvider {
     byte[] requestBytes = requestJson.getBytes(StandardCharsets.UTF_8);
     conn.setRequestProperty("Content-Length", String.valueOf(requestBytes.length));
     NetworkOutageWait.connect(conn);
-    OutputStream out = conn.getOutputStream();
-    out.write(requestBytes);
-    out.flush();
+    try (OutputStream out = conn.getOutputStream()) {
+      out.write(requestBytes);
+    }
 
     int responseCode = conn.getResponseCode();
-    if (responseCode == 429) {
-      LOGGER.warn("FigiDataProvider: rate limit (HTTP 429) — backing off 65s");
-      try {
-        Thread.sleep(65000);
-      } catch (InterruptedException e) {
-        Thread.currentThread().interrupt();
-      }
-      throw new IOException("OpenFIGI rate limit exceeded (HTTP 429)");
-    }
     if (responseCode != 200) {
-      LOGGER.warn("FigiDataProvider: HTTP {} from OpenFIGI for batch of {}",
-          responseCode, tickers.size());
-      return Collections.emptyList();
+      return new Response(responseCode, null);
     }
-
-    String responseBody;
     try (InputStream in = conn.getInputStream()) {
-      byte[] buf = new byte[65536];
-      StringBuilder sb = new StringBuilder();
-      int n;
-      while ((n = in.read(buf)) != -1) {
-        sb.append(new String(buf, 0, n, StandardCharsets.UTF_8));
-      }
-      responseBody = sb.toString();
+      return new Response(responseCode, new String(in.readAllBytes(), StandardCharsets.UTF_8));
     }
-
-    return parseResponse(responseBody, tickers);
   }
 
   /** The mapping request body for a batch of SEC tickers, in order. */
@@ -373,66 +411,47 @@ public class FigiDataProvider implements DataProvider {
    * figi_instruments column config maps them via {@code source:} to our names. The exception is
    * {@code ticker}, which is the SEC ticker the result answers.
    */
-  @SuppressWarnings({"MixedMutabilityReturnType", "UnusedVariable"})
-  static List<Map<String, Object>> parseResponse(String json, List<String> tickers) {
+  static List<Map<String, Object>> parseResponse(String json, List<String> tickers)
+      throws IOException {
     List<Map<String, Object>> records = new ArrayList<Map<String, Object>>();
 
-    try {
-      JsonNode root = MAPPER.readTree(json);
+    JsonNode root = MAPPER.readTree(json);
+    if (!root.isArray() || root.size() != tickers.size()) {
+      throw new IOException("OpenFIGI did not answer each of the " + tickers.size()
+          + " requested tickers: " + json.substring(0, Math.min(json.length(), 200)));
+    }
 
-      if (root.isObject()) {
-        // Top-level error (rate limit, auth failure)
-        String status = root.path("status").asText("");
-        String message = root.path("message").asText(root.path("error").asText(""));
-        if ("429".equals(status) || (message != null && message.toLowerCase().contains("rate"))) {
-          throw new RuntimeException("OpenFIGI rate limit: " + message);
-        }
-        LOGGER.warn("FigiDataProvider: OpenFIGI API error: {}", message);
-        return Collections.emptyList();
+    int errorCount = 0;
+    for (int i = 0; i < root.size(); i++) {
+      JsonNode resultSet = root.get(i);
+      JsonNode error = resultSet.path("error");
+      if (!error.isMissingNode()) {
+        errorCount++;
+        continue;
       }
-
-      if (!root.isArray()) {
-        LOGGER.warn("FigiDataProvider: unexpected response shape");
-        return Collections.emptyList();
+      JsonNode data = resultSet.path("data");
+      if (!data.isArray()) {
+        continue;
       }
-
-      int errorCount = 0;
-      for (int i = 0; i < root.size(); i++) {
-        JsonNode resultSet = root.get(i);
-        JsonNode error = resultSet.path("error");
-        if (!error.isMissingNode()) {
-          errorCount++;
-          continue;
-        }
-        JsonNode data = resultSet.path("data");
-        if (!data.isArray()) {
-          continue;
-        }
-        for (JsonNode instrument : data) {
-          Map<String, Object> record = new HashMap<String, Object>();
-          record.put("figi", textOrNull(instrument, "figi"));
-          record.put("ticker", tickers.get(i));
-          record.put("name", textOrNull(instrument, "name"));
-          record.put("exchCode", textOrNull(instrument, "exchCode"));
-          record.put("marketSector", textOrNull(instrument, "marketSector"));
-          record.put("securityType", textOrNull(instrument, "securityType"));
-          record.put("securityType2", textOrNull(instrument, "securityType2"));
-          record.put("securityDescription", textOrNull(instrument, "securityDescription"));
-          record.put("compositeFIGI", textOrNull(instrument, "compositeFIGI"));
-          record.put("shareClassFIGI", textOrNull(instrument, "shareClassFIGI"));
-          records.add(record);
-        }
+      for (JsonNode instrument : data) {
+        Map<String, Object> record = new HashMap<String, Object>();
+        record.put("figi", textOrNull(instrument, "figi"));
+        record.put("ticker", tickers.get(i));
+        record.put("name", textOrNull(instrument, "name"));
+        record.put("exchCode", textOrNull(instrument, "exchCode"));
+        record.put("marketSector", textOrNull(instrument, "marketSector"));
+        record.put("securityType", textOrNull(instrument, "securityType"));
+        record.put("securityType2", textOrNull(instrument, "securityType2"));
+        record.put("securityDescription", textOrNull(instrument, "securityDescription"));
+        record.put("compositeFIGI", textOrNull(instrument, "compositeFIGI"));
+        record.put("shareClassFIGI", textOrNull(instrument, "shareClassFIGI"));
+        records.add(record);
       }
+    }
 
-      if (errorCount > 0) {
-        LOGGER.debug("FigiDataProvider: {} of {} batch items had no match",
-            errorCount, root.size());
-      }
-
-    } catch (RuntimeException e) {
-      throw e;
-    } catch (Exception e) {
-      LOGGER.error("FigiDataProvider: failed to parse OpenFIGI response: {}", e.getMessage());
+    if (errorCount > 0) {
+      LOGGER.debug("FigiDataProvider: {} of {} batch items had no match",
+          errorCount, root.size());
     }
 
     return records;
