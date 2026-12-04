@@ -145,6 +145,20 @@ FROM (SELECT COUNT(*) FILTER (WHERE minute < 0 OR minute > 59) AS bad,
              COUNT(minute) AS populated
       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crashes', allow_moved_paths := true));
 
+INSERT INTO dq_results
+SELECT 'transport', 'fatal_crashes', 'T8_decoded_by_year',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0,
+  'Years with an unpopulated decoded column (city_name may be null for up to 5% of rows): ' || COALESCE(years, 'none')
+FROM (SELECT COUNT(*) AS bad, STRING_AGG(year, ', ' ORDER BY year) AS years
+  FROM (SELECT CAST(year AS VARCHAR) AS year
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crashes', allow_moved_paths := true)
+        GROUP BY year
+        HAVING COUNT(state_name) < COUNT(*) OR COUNT(day_of_week) < COUNT(*)
+            OR COUNT(weather) < COUNT(*) OR COUNT(light_condition) < COUNT(*)
+            OR COUNT(harmful_event) < COUNT(*) OR COUNT(manner_of_collision) < COUNT(*)
+            OR COUNT(roadway_function) < COUNT(*)
+            OR COUNT(county_name) < 0.999 * COUNT(*) OR COUNT(city_name) < 0.95 * COUNT(*)));
+
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: airline_ontime (BTS on-time; partition cols: type, year, month)
 -- ─────────────────────────────────────────────────────────────
