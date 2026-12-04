@@ -1778,8 +1778,10 @@ partitionedTables:
       double counting, e.g. efalevel=1 is total enrollment, efalevel=2 undergraduate total,
       efalevel=12 graduate total. Race columns are efXXXXt (total), efXXXXm (men), efXXXXw (women);
       nonresident = efnralt/m/w, grand total = eftotlt/m/w. Source:
-      nces.ed.gov/ipeds/datacenter/data/EF{effective_year}A.zip (revised _rv file preferred).
-      Fall 2010 onward; the latest published vintage lags ~3 years in the configured URL form.
+      nces.ed.gov/ipeds/complete-data-files/EF{effective_year}A.zip for fall 2023 onward,
+      nces.ed.gov/ipeds/datacenter/data/EF{effective_year}A.zip before that (revised _rv file
+      preferred). Fall 2010 onward; the newest fall is NCES's provisional release, published
+      about a year after the collection.
       Counts are institution-reported fall headcounts, not residency of origin by state.
       Joins to ipeds_institutions via unitid.
 
@@ -1932,7 +1934,7 @@ partitionedTables:
     source:
       type: http
       # {effective_year} (year - dataLag), NOT {year}: dataLag only shifts effective_year.
-      url: "https://nces.ed.gov/ipeds/datacenter/data/EF{effective_year}A.zip"
+      url: "https://nces.ed.gov/ipeds/{ipeds_dir}/EF{effective_year}A.zip"
       method: GET
       response:
         format: csv
@@ -1946,16 +1948,20 @@ partitionedTables:
 
     hooks:
       responseTransformer: "org.apache.calcite.adapter.govdata.edu.IpedsFallEnrollmentResponseTransformer"
+      dimensionResolver: "org.apache.calcite.adapter.govdata.edu.IpedsDataFilesDimensionResolver"
 
     dimensions:
       year:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
-        minYear: 2013  # EF vintages before 2010 use different level codes and race categories; first supported vintage is EF2010A (year-dataLag).
-        # NCES publishes EF ~3 years behind the calendar year in the form this
-        # table loads (probed 2026-11-16: EF2023A / ADM2023 exist, 2024 files return 404).
-        dataLag: 3
+        minYear: 2012  # publish year; the data floor is fall 2010 (EF vintages before 2010 use different level codes and race categories)
+        # NCES posts each fall's provisional EF file about a year after the collection
+        # (probed 2026-12-04: EF2024A exists, EF2025A returns 404).
+        dataLag: 2
+      ipeds_dir:
+        type: custom
+        dataLag: 2   # IpedsDataFilesDimensionResolver picks the NCES directory from (year - dataLag)
 
     materialize:
       enabled: true

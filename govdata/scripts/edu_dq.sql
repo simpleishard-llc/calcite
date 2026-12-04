@@ -699,6 +699,13 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/iped
          OR level_of_study NOT IN ('all', 'undergraduate', 'graduate')
          OR efalevel_label IS NULL);
 
+-- ipeds_fall_enrollment: the fall 2024 vintage is loaded with a full institution count
+INSERT INTO dq_results
+SELECT 'edu', 'ipeds_fall_enrollment', 'fall_2024_loaded',
+  CASE WHEN n < 5000 THEN 'fail' ELSE 'pass' END, CAST(n AS VARCHAR), '>=5000', ''
+FROM (SELECT COUNT(DISTINCT unitid) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/ipeds_fall_enrollment', allow_moved_paths=true)
+      WHERE year = 2024);
+
 -- ipeds_admissions PK: unitid, year
 INSERT INTO dq_results
 SELECT 'edu', 'ipeds_admissions', 'pk_nulls',
