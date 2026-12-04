@@ -37,6 +37,7 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -593,6 +594,24 @@ public class StooqDownloader {
   }
 
   /**
+   * Converts an SEC ticker to the Stooq symbol that {@code stock_prices.ticker} holds. Class
+   * shares keep their dash ({@code BRK-B} to {@code BRK-B.US}); Stooq writes preferred shares
+   * with an underscore ({@code BAC-PE} to {@code BAC_E.US}) and shortens the warrant, unit and
+   * right suffixes.
+   *
+   * @param secTicker ticker as listed in the SEC company tickers file (case-insensitive)
+   * @return the upper-case Stooq symbol, including the {@code .US} suffix
+   */
+  static String stooqSymbol(String secTicker) {
+    return secTicker.toUpperCase(Locale.ROOT)
+        .replaceFirst("-P([A-Z]?)$", "_$1")
+        .replaceFirst("-WT$", "-WS")
+        .replaceFirst("-UN$", "-U")
+        .replaceFirst("-RI$", "-R")
+        + ".US";
+  }
+
+  /**
    * Builds the Stooq URL for a given ticker and date range.
    *
    * @param ticker Stock ticker symbol
@@ -602,10 +621,7 @@ public class StooqDownloader {
    */
   String buildStooqUrl(String ticker, Integer startYear, Integer endYear) {
     StringBuilder url = new StringBuilder(STOOQ_BASE_URL);
-    // Stooq uses underscores instead of dashes in ticker symbols (e.g., BAC_PE not BAC-PE)
-    // and requires uppercase ticker symbols with .US suffix
-    String stooqTicker = ticker.replace("-", "_").toUpperCase();
-    url.append("?s=").append(stooqTicker).append(".US");
+    url.append("?s=").append(stooqSymbol(ticker));
     url.append("&i=d");  // Daily interval
 
     if (startYear != null) {
@@ -799,7 +815,7 @@ public class StooqDownloader {
     for (StockPriceRecord price : prices) {
       GenericRecord record = new GenericData.Record(priceSchema);
       record.put("cik", cik);
-      record.put("ticker", ticker);
+      record.put("ticker", stooqSymbol(ticker));
       record.put("date", price.date);
       record.put("year", year);
       record.put("open", price.open);
