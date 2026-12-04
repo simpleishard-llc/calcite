@@ -53,6 +53,8 @@ public class AgSchemaFactory implements GovDataSubSchemaFactory {
 
   private static final Set<String> ERS_TABLES = new HashSet<>(Arrays.asList(
       "ers_farm_income",
+      "ers_farm_income_releases",
+      "ers_farm_income_forecast_history",
       "food_dollar_series"
   ));
 

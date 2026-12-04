@@ -1944,7 +1944,9 @@ partitionedTables:
       receipts, government payments, production expenses, net farm income, and
       balance-sheet items. Tall — one row per year x state x variable. Values are
       generally thousands of USD (see unit_desc; some rows are Percent/Ratio/per
-      farm). Joins to geo.state_ref via the state USPS abbreviation.
+      farm). Joins to geo.state_ref via the state USPS abbreviation. Holds the
+      LATEST release only; for what an earlier release forecast, and revision
+      claims, use ers_farm_income_releases or ers_farm_income_forecast_history.
 
     dimensions:
       type:
@@ -2040,6 +2042,248 @@ partitionedTables:
         # rows for a ~460K-row source). overwritePartitions=true flips IcebergMaterializationWriter
         # to the replace-partitions commit path; all other settings inherit from *nass_iceberg.
         <<: *nass_iceberg
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # ERS_FARM_INCOME_RELEASES -- every published vintage of ers_farm_income
+  # ---------------------------------------------------------------------------
+  # The data-files page lists each release since August 2014 as its own file. release_date
+  # is resolved from those links; one fetch and one partition per release.
+  - name: ers_farm_income_releases
+    # ERS sends neither ETag nor Last-Modified. The data archive zip gains rows with every
+    # release, so its size changes exactly when there is something new to load.
+    freshness:
+      type: size
+      probe_url: "https://www.ers.usda.gov/media/20807/ers-farm-income-and-wealth-statistics-data-archive.zip"
+    pattern: "type=ers_farm_income_releases/release_date=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+        - name: release_date
+          type: VARCHAR
+    comment: >
+      USDA ERS Farm Income and Wealth Statistics AS PUBLISHED by each release since August
+      2014 (about three a year), so a forecast can be read as of an earlier date and
+      revisions can be checked. Tall -- one row per release_date x year x state x variable,
+      state and US total, same variables as ers_farm_income (net farm income, net cash
+      income, cash receipts, government payments, expenses, balance sheet). ALWAYS filter
+      release_date: summing across releases counts the same year many times. Use
+      artificial_key to follow one series across releases (description wording changed
+      over time). Amounts are nominal as published, usually thousands of USD. Example:
+      U.S. net farm income forecast for 2026 as of the September 2026 release is
+      release_date '2026-09-03', year 2026, artificial_key 'FIAUSNTFI--P'. For U.S.
+      headline revisions before August 2014 use ers_farm_income_forecast_history.
+
+    dimensions:
+      type:
+        - ers_farm_income_releases
+      # custom: every release ERS lists (see ErsFarmIncomeReleaseDimensionResolver)
+      release_date:
+        type: custom
+
+    columns:
+      - name: release_date
+        type: string
+        source: release_date
+        nullable: false
+        comment: "ERS publication date of the release, yyyy-MM-dd (partition column)"
+      - name: release_file
+        type: string
+        source: release_file
+        nullable: false
+        comment: "ERS file name the rows came from; names containing revised are releases ERS reissued after the release date"
+      - name: year
+        type: int
+        source: year
+        nullable: false
+        comment: "Data year; the release year and the year before are forecasts at the time of the release"
+      - name: state
+        type: string
+        source: state
+        nullable: true
+        comment: "USPS state abbreviation, or 'US' for the national total (FK to geo.state_ref.state_abbr)"
+      - name: artificial_key
+        type: string
+        source: artificial_key
+        nullable: false
+        comment: "ERS series code embedding state and variable; stable across releases"
+      - name: variable_description_total
+        type: string
+        source: variable_description_total
+        nullable: true
+        comment: "Full variable label as worded in that release"
+      - name: category
+        type: string
+        source: category
+        nullable: true
+        comment: "Variable category (VariableDescriptionPart1)"
+      - name: subcategory
+        type: string
+        source: subcategory
+        nullable: true
+        comment: "Variable subcategory (VariableDescriptionPart2)"
+      - name: amount
+        type: double
+        source: amount
+        nullable: true
+        comment: "Value as published in that release, nominal, in the units named by unit_desc (can be negative)"
+      - name: unit_desc
+        type: string
+        source: unit_desc
+        nullable: true
+        comment: "Units: $1,000 (dominant), Percent, Ratio, $1,000 per farm"
+      - name: publication_date
+        type: string
+        source: publication_date
+        nullable: true
+        comment: "ERS data stamp printed in the file, e.g. Data as of September 3, 2026."
+      - name: gdp_deflator
+        type: double
+        source: gdp_deflator
+        nullable: true
+        comment: "GDP chain-type deflator for the data year as used by that release (base year differs between releases); null for the November 2015 and February 2016 files, which carry none"
+
+    source:
+      type: http
+      url: "https://www.ers.usda.gov/data-products/farm-income-and-wealth-statistics/data-files-us-and-state-level-farm-income-and-wealth-statistics"
+      method: GET
+      headers:
+        User-Agent: "Mozilla/5.0 (compatible; govdata-etl/1.0)"
+      # Each release file is read through this cache keyed on its own URL; a reissued release
+      # has a new file name, so a new key.
+      rawCache:
+        enabled: true
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.ag.ErsFarmIncomeReleasesProvider"
+      dimensionResolver: "org.apache.calcite.adapter.govdata.ag.ErsFarmIncomeReleaseDimensionResolver"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=ers_farm_income_releases/release_date=*/"
+      partition:
+        columns: [type, release_date]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # ERS_FARM_INCOME_FORECAST_HISTORY -- ERS's compiled U.S. forecast archive
+  # ---------------------------------------------------------------------------
+  - name: ers_farm_income_forecast_history
+    # The zip is replaced in place at a stable URL with each release (not raw-cached).
+    freshness:
+      type: size
+    pattern: "type=ers_farm_income_forecast_history/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+    comment: >
+      USDA ERS Farm Income and Wealth Statistics Data Archive: how the U.S. forecast and
+      estimate of net farm income, net cash income and total cash receipts for each year
+      changed from release to release, releases February 1977 to present. One row per data
+      year x release_year x release_month x item (nfi, nci, cr_all), nominal thousands of
+      USD. release_number 1 is the first forecast for a year; the first fifteen releases
+      of each year are covered. ERS calls the file research-only, not an official record:
+      releases before August 2014 were compiled from publications (months assumed
+      February/August/November, interval forecasts entered as midpoints, some values
+      rounded), and amount is null where ERS found no value. For all variables and states
+      as published since August 2014 use ers_farm_income_releases.
+
+    dimensions:
+      type:
+        - ers_farm_income_forecast_history
+
+    columns:
+      - name: year
+        type: int
+        source: year
+        nullable: false
+        comment: "Calendar year being forecast or estimated"
+      - name: release_year
+        type: int
+        source: release_year
+        nullable: false
+        comment: "Year of the ERS release"
+      - name: release_month
+        type: int
+        source: release_month
+        nullable: false
+        comment: "Month of the ERS release (1-12); assumed February, August or November before August 2014"
+      - name: release_number
+        type: int
+        source: release_number
+        nullable: false
+        comment: "Order of this release among those for the data year, 1 = first forecast"
+      - name: item
+        type: string
+        source: item
+        nullable: false
+        comment: "nfi = net farm income, nci = net cash income, cr_all = cash receipts for all commodities"
+      - name: amount
+        type: double
+        source: amount
+        nullable: true
+        comment: "Value published by that release, nominal, in unit_desc units; null where ERS found no value"
+      - name: item_description
+        type: string
+        source: item_description
+        nullable: false
+        comment: "ERS description of the item"
+      - name: unit_desc
+        type: string
+        source: unit_desc
+        nullable: false
+        comment: "Unit of measure, $1,000"
+      - name: source_publication
+        type: string
+        source: source_publication
+        nullable: true
+        comment: "Where ERS took the value: CSV (release data file, August 2014 on), AO (Agricultural Outlook), AI (Agricultural Income and Finance report), BB (Briefing Book), WB (Wayback Machine), Internal (ERS internal file)"
+
+    source:
+      type: http
+      url: "https://www.ers.usda.gov/media/20807/ers-farm-income-and-wealth-statistics-data-archive.zip"
+      method: GET
+      headers:
+        User-Agent: "Mozilla/5.0 (compatible; govdata-etl/1.0)"
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.ag.ErsFarmIncomeForecastHistoryProvider"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=ers_farm_income_forecast_history/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
@@ -3349,6 +3593,27 @@ constraints:
         targetTable: state_ref
         targetColumns: [state_abbr]
         comment: ERS state USPS abbreviation to geo.state_ref (excludes the 'US' national total)
+
+  ers_farm_income_releases:
+    primaryKey:
+      - type
+      - release_date
+      - year
+      - artificial_key
+    foreignKeys:
+      - columns: [state]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_abbr]
+        comment: ERS state USPS abbreviation to geo.state_ref (excludes the 'US' national total)
+
+  ers_farm_income_forecast_history:
+    primaryKey:
+      - type
+      - year
+      - release_year
+      - release_month
+      - item
 
   fsa_commodity_payments:
     # One aggregated row per disbursement year x program year x county x program.
