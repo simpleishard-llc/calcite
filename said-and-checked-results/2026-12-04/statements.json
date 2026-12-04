@@ -3558,10 +3558,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Google Project Zero reported that its Big Sleep AI agent found a previously unknown, likely exploitable memory-safety flaw in the widely used SQLite database, which AskAmerica's vulnerability data hold as CVE-2025-6965, so AI finding such flaws is documented. No primary source read documents an AI system actually exploiting a previously unknown flaw.",
+   "evidence": [
+    {
+     "label": "cyber_vuln.vulnerabilities (CVE-2025-6965 record)",
+     "url": "https://askamerica.ai/catalog/schemas/cyber_vuln/#vulnerabilities-table",
+     "askamerica": true,
+     "sql": "SELECT cve_id, published, vuln_status, description_en FROM cyber_vuln.vulnerabilities WHERE cve_id IN ('CVE-2025-6965','CVE-2024-9143') ;\nSELECT cve_id, published, substr(description_en,1,200) AS d FROM cyber_vuln.vulnerabilities WHERE description_en ILIKE '%big sleep%' OR description_en ILIKE '%discovered by an AI%' OR description_en ILIKE '%AI-discovered%' FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "Google Project Zero, From Naptime to Big Sleep",
+     "url": "https://googleprojectzero.blogspot.com/2024/10/from-naptime-to-big-sleep.html"
+    }
+   ],
+   "check_run": "q229/askamerica/2026-12-04"
   },
   {
    "id": 88,
@@ -3590,10 +3601,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The House Historian's session-dates pages list President Truman's July 26 to Aug. 7, 1948 extraordinary session as the last called by a president, and show none in the Congresses since then that were checked.",
+   "evidence": [
+    {
+     "label": "House History, Session Dates 80th-89th Congresses",
+     "url": "https://history.house.gov/Institution/Session-Dates/80-89/"
+    },
+    {
+     "label": "House History, Session Dates 110th-119th Congresses",
+     "url": "https://history.house.gov/Institution/Session-Dates/110-119/"
+    },
+    {
+     "label": "Senate, Turnip Day Session",
+     "url": "https://www.senate.gov/artandhistory/history/minute/Turnip_Day_Session.htm"
+    }
+   ],
+   "check_run": "q229/askamerica/2026-12-04"
   },
   {
    "id": 89,
