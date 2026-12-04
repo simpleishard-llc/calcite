@@ -931,7 +931,10 @@ public class IcebergMaterializer {
     // the tracker's activity record says about the table as a whole.
     final boolean namedWorkPending = config.getStagedSourceFiles() != null
         && !config.getStagedSourceFiles().isEmpty();
-    if (!namedWorkPending && priorCompletion != null && priorCompletion.completedAt > 0) {
+    // A file-passthrough source is its staging directories, which are written without tracker
+    // activity or source-pattern files, so neither fast path can prove it quiet.
+    final boolean fastSkipAllowed = !namedWorkPending && !config.isFilePassthrough();
+    if (fastSkipAllowed && priorCompletion != null && priorCompletion.completedAt > 0) {
       long lastSourceActivity = incrementalTracker.getMaxActivityAt(sourceActivityPhase);
       // -1 means the tracker cannot answer for this scope; that is NOT proof of quiescence, so
       // fall through to the storage listing rather than skipping work that may be needed.
@@ -956,7 +959,7 @@ public class IcebergMaterializer {
     }
 
     // Fast-path: check if source files have been modified since last run
-    if (!namedWorkPending && enableSourceWatermark && currentSourceWatermark > 0) {
+    if (fastSkipAllowed && enableSourceWatermark && currentSourceWatermark > 0) {
       // Reuse the record already read above rather than querying the tracker a second time.
       IncrementalTracker.CachedCompletion cached = priorCompletion;
       if (cached != null && cached.sourceFileWatermark > 0
@@ -1108,7 +1111,9 @@ public class IcebergMaterializer {
    * read from the {@code year=} path, row counts estimated from file size). No rows are read into
    * heap, so arbitrarily large sources (e.g. the full-market stock_prices bulk) stream through.
    * The staging directory is {@code <source-base>__staging} (a sibling of the table location so a
-   * recursive walk never picks up the table's own metadata/data files).
+   * recursive walk never picks up the table's own metadata/data files). The optional
+   * {@code <source-base>__topup} directory is a persistent snapshot of rows newer than the bulk's:
+   * it is copied in beside the bulk, or alone replaces the table's previous top-up files.
    */
   private MaterializationResult materializeViaFilePassthrough(MaterializationConfig config,
       Table table, IcebergTableWriter writer, long startTime) throws IOException {
@@ -1130,15 +1135,20 @@ public class IcebergMaterializer {
       LOGGER.warn("Could not set name mapping for '{}': {}", config.getTargetTableId(), e.getMessage());
     }
 
-    // Stage the sibling top-up dir first, if it has files (it may be absent when no top-up ran):
-    // staging moves files, so a top-up failure must surface while the bulk staging is still intact
-    // for the next run to commit.
+    // Copy the sibling top-up dir first, if it has files (it may be absent when no top-up ran):
+    // staging moves the bulk files, so a top-up failure must surface while the bulk staging is
+    // still intact for the next run to commit. The top-up dir itself is never consumed.
     // Use isDirectory (prefix listing) — exists()/doesObjectExist is false for an S3 "directory".
     List<org.apache.iceberg.DataFile> topupFiles =
         storageProvider.isDirectory(topupDir)
-            ? writer.stageFiles(topupDir)
+            ? writer.copyTopUpFiles(topupDir)
             : Collections.<org.apache.iceberg.DataFile>emptyList();
-    List<org.apache.iceberg.DataFile> dataFiles = writer.stageFiles(stagingDir);
+    // Staging is consumed by each commit, so it is absent on a pass that ingested no bulk.
+    List<org.apache.iceberg.DataFile> dataFiles =
+        storageProvider.isDirectory(stagingDir)
+            ? writer.stageFiles(stagingDir)
+            : new ArrayList<org.apache.iceberg.DataFile>();
+    final boolean topUpOnly = dataFiles.isEmpty() && !topupFiles.isEmpty();
     if (!topupFiles.isEmpty()) {
       LOGGER.info("File-passthrough '{}': staged {} bulk + {} top-up data files",
           config.getTargetTableId(), dataFiles.size(), topupFiles.size());
@@ -1154,7 +1164,13 @@ public class IcebergMaterializer {
     // every partition each run (e.g. the bulk stock-price ingest writes all year=*/ partitions), so
     // appending would duplicate the whole table on re-run. ReplacePartitions overwrites each touched
     // partition wholesale, making re-materialization idempotent.
-    writer.replacePartitionsDataFiles(dataFiles);
+    // Without bulk files the pass holds only the top-up, which is not a snapshot of any
+    // partition: it replaces the previous top-up files and leaves the bulk files live.
+    if (topUpOnly) {
+      writer.replaceTopUpFiles(dataFiles);
+    } else {
+      writer.replacePartitionsDataFiles(dataFiles);
+    }
     totalRowsWritten += dataFiles.size();
     // Each replace-partitions commit supersedes the previous data files; expiry reclaims them.
     if (config.isRunMaintenance()) {

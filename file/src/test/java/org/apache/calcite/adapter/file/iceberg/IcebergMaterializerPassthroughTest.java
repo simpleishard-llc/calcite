@@ -16,6 +16,9 @@ import org.apache.calcite.adapter.file.storage.StorageProvider;
 
 import org.apache.iceberg.Snapshot;
 import org.apache.iceberg.Table;
+import org.apache.iceberg.data.IcebergGenerics;
+import org.apache.iceberg.data.Record;
+import org.apache.iceberg.io.CloseableIterable;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -78,6 +81,73 @@ class IcebergMaterializerPassthroughTest {
           + tempDir.resolve("prices__staging")
           + "' (FORMAT PARQUET, PARTITION_BY (year), OVERWRITE_OR_IGNORE)");
     }
+  }
+
+  private void writeTopUp(String... tickers) throws Exception {
+    Path topup = tempDir.resolve("prices__topup");
+    if (Files.isDirectory(topup)) {
+      for (Path old : parquetUnder(topup)) {
+        Files.delete(old);
+      }
+    }
+    try (Connection conn = DriverManager.getConnection("jdbc:duckdb:");
+         Statement stmt = conn.createStatement()) {
+      stmt.execute("COPY (SELECT unnest(['" + String.join("','", tickers)
+          + "']) AS ticker, 2025 AS year) TO '" + topup
+          + "' (FORMAT PARQUET, PARTITION_BY (year), OVERWRITE_OR_IGNORE)");
+    }
+  }
+
+  private List<String> tickers(StorageProvider storage) throws IOException {
+    Table table = IcebergCatalogManager.loadTable(
+        IcebergCatalogManager.hadoopCatalogConfig(
+            tempDir.resolve("warehouse").toString(), storage), "prices");
+    List<String> result = new ArrayList<>();
+    try (CloseableIterable<Record> records = IcebergGenerics.read(table).build()) {
+      for (Record record : records) {
+        result.add(String.valueOf(record.getField("ticker")));
+      }
+    }
+    Collections.sort(result);
+    return result;
+  }
+
+  @Test void testTopUpOnlyPassKeepsBulkRowsAndReplacesEarlierTopUp() throws Exception {
+    StorageProvider storage = new LocalFileStorageProvider();
+    stage();
+    writeTopUp("T1");
+    materializer(storage).materialize(config());
+    assertEquals(Arrays.asList("A", "T1"), tickers(storage));
+    assertEquals(1, parquetUnder(tempDir.resolve("prices__topup")).size());
+
+    writeTopUp("T1", "T2");
+    materializer(storage).materialize(config());
+    materializer(storage).materialize(config());
+    assertEquals(Arrays.asList("A", "T1", "T2"), tickers(storage));
+  }
+
+  @Test void testBulkCommitCarriesThePersistedTopUp() throws Exception {
+    StorageProvider storage = new LocalFileStorageProvider();
+    writeTopUp("T1");
+    materializer(storage).materialize(config());
+    assertEquals(Collections.singletonList("T1"), tickers(storage));
+
+    stage();
+    materializer(storage).materialize(config());
+    assertEquals(Arrays.asList("A", "T1"), tickers(storage));
+  }
+
+  @Test void testCompactionLeavesTopUpFilesUnmerged() throws Exception {
+    StorageProvider storage = new LocalFileStorageProvider();
+    stage();
+    writeTopUp("T1");
+    materializer(storage).materialize(config());
+    Table table = IcebergCatalogManager.loadTable(
+        IcebergCatalogManager.hadoopCatalogConfig(
+            tempDir.resolve("warehouse").toString(), storage), "prices");
+
+    assertEquals(0,
+        new IcebergTableWriter(table, storage).compactSmallFiles(1L << 27, 2, 1L << 26));
   }
 
   /** Moves every timestamp in the table's metadata back, so its history is past retention. */

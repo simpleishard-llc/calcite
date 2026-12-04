@@ -205,17 +205,14 @@ public class StooqDownloader {
         String bulkMaxDate = bulkProxy.ingestAllToStockPrices(stockPricesDir, startYear);
         LOGGER.info("Bulk ingest done (max date {})", bulkMaxDate);
         if (topUpDownloader != null && bulkMaxDate != null && !bulkMaxDate.isEmpty()) {
-          try {
-            // Top-up rows land in a SIBLING __topup dir the bulk COPY never clears (so a
-            // rate-limited run keeps the prior current prices); the file-passthrough materializer
-            // stages both __staging (bulk) and __topup into the Iceberg table under one name-mapping.
-            String topupDir = stockPricesDir + "__topup";
-            int topped = topUpDownloader.topUpStockPrices(topupDir, tickerCikPairs, bulkMaxDate);
-            LOGGER.info("Alpha Vantage top-up wrote {} rows for {} SEC filers", topped,
-                tickerCikPairs.size());
-          } catch (Exception te) {
-            LOGGER.warn("Alpha Vantage top-up failed (bulk history retained): {}", te.getMessage());
-          }
+          // Top-up rows live in a SIBLING __topup dir the bulk COPY never clears (so a
+          // rate-limited run keeps the prior current prices); the file-passthrough materializer
+          // commits it beside the bulk without dedup, so this step must succeed in trimming it to
+          // dates after the bulk's before anything is materialized.
+          String topupDir = stockPricesDir + "__topup";
+          int topped = topUpDownloader.topUpStockPrices(topupDir, tickerCikPairs, bulkMaxDate);
+          LOGGER.info("Top-up holds {} rows after {} ({} SEC filers)", topped, bulkMaxDate,
+              tickerCikPairs.size());
         }
         return; // bulk path complete (history + top-up)
       } catch (Exception e) {

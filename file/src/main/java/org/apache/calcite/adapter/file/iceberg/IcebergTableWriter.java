@@ -18,6 +18,7 @@ import org.apache.iceberg.DataFile;
 import org.apache.iceberg.DataFiles;
 import org.apache.iceberg.FileFormat;
 import org.apache.iceberg.FileScanTask;
+import org.apache.iceberg.OverwriteFiles;
 import org.apache.iceberg.PartitionKey;
 import org.apache.iceberg.PartitionSpec;
 import org.apache.iceberg.ReplacePartitions;
@@ -86,6 +87,12 @@ public class IcebergTableWriter {
 
   /** Read-then-commit passes {@code deleteRows} makes before surfacing a concurrent-rewrite conflict. */
   private static final int DELETE_ROWS_MAX_ATTEMPTS = 3;
+
+  /**
+   * Basename prefix of the data files holding a file-passthrough table's top-up rows. A top-up
+   * pass replaces exactly these files, so compaction leaves them unmerged.
+   */
+  static final String TOPUP_FILE_PREFIX = "topup_";
 
   /** Plan-rewrite-commit passes one partition's compaction makes before surfacing a conflict. */
   private static final int COMPACT_PARTITION_MAX_ATTEMPTS = 3;
@@ -248,7 +255,7 @@ public class IcebergTableWriter {
 
     // Walk staging directory and move files using StorageProvider
     List<DataFile> dataFiles = new ArrayList<DataFile>();
-    moveFilesAndBuildDataFiles(stagingPath, dataLocation, dataFiles);
+    transferFilesAndBuildDataFiles(stagingPath, dataLocation, "data_", true, dataFiles);
 
     if (dataFiles.isEmpty()) {
       LOGGER.warn("No data files found in staging directory: {}", stagingPath);
@@ -257,6 +264,68 @@ public class IcebergTableWriter {
     }
 
     return dataFiles;
+  }
+
+  /**
+   * Copies a persistent top-up directory's files into the Iceberg data location under
+   * {@link #TOPUP_FILE_PREFIX} names, leaving the source in place: the directory holds the
+   * complete top-up snapshot, which every later commit carries again.
+   *
+   * @param topupPath The top-up directory containing Parquet files
+   * @return List of DataFile objects ready for commit
+   * @throws IOException if file operations fail
+   */
+  List<DataFile> copyTopUpFiles(String topupPath) throws IOException {
+    String dataLocation = table.location() + "/data";
+    storageProvider.createDirectories(dataLocation);
+    List<DataFile> dataFiles = new ArrayList<DataFile>();
+    transferFilesAndBuildDataFiles(topupPath, dataLocation, TOPUP_FILE_PREFIX, false, dataFiles);
+    return dataFiles;
+  }
+
+  /**
+   * Atomically swaps the table's top-up files for {@code topUpFiles}, leaving every other data
+   * file live. The new files are a complete top-up snapshot, so repeating the swap cannot
+   * duplicate rows.
+   */
+  void replaceTopUpFiles(List<DataFile> topUpFiles) {
+    if (topUpFiles.isEmpty()) {
+      throw new IllegalArgumentException("No top-up files to commit to " + table.name());
+    }
+    underCommitLock(() -> {
+      table.refresh();
+      OverwriteFiles overwrite = table.newOverwrite();
+      int replaced = 0;
+      if (table.currentSnapshot() != null) {
+        try (CloseableIterable<FileScanTask> tasks = table.newScan().planFiles()) {
+          for (FileScanTask task : tasks) {
+            if (isTopUpFile(task.file())) {
+              overwrite.deleteFile(task.file());
+              replaced++;
+            }
+          }
+        } catch (IOException e) {
+          throw new java.io.UncheckedIOException(
+              "Cannot read the live files of " + table.name() + " to replace its top-up", e);
+        }
+      }
+      for (DataFile dataFile : topUpFiles) {
+        overwrite.addFile(dataFile);
+      }
+      overwrite.commit();
+      ensureVersionHint();
+      LOGGER.info("Replaced {} top-up data files with {} in Iceberg table {}",
+          replaced, topUpFiles.size(), table.name());
+    });
+  }
+
+  private static boolean isTopUpFile(DataFile file) {
+    String path = file.path().toString();
+    return path.substring(LocalPaths.lastSeparator(path) + 1).startsWith(TOPUP_FILE_PREFIX);
+  }
+
+  private static boolean isCompactionCandidate(FileScanTask task, long smallFileSizeBytes) {
+    return task.file().fileSizeInBytes() < smallFileSizeBytes && !isTopUpFile(task.file());
   }
 
   /**
@@ -452,11 +521,12 @@ public class IcebergTableWriter {
   }
 
   /**
-   * Moves files from staging to data location and builds DataFile metadata.
+   * Transfers staged files to the data location and builds DataFile metadata, deleting each
+   * source file when {@code deleteSource} is set.
    * Uses StorageProvider for all file operations, supporting both local and S3.
    */
-  private void moveFilesAndBuildDataFiles(String stagingPath,
-      String dataPath, List<DataFile> dataFiles) throws IOException {
+  private void transferFilesAndBuildDataFiles(String stagingPath, String dataPath,
+      String namePrefix, boolean deleteSource, List<DataFile> dataFiles) throws IOException {
 
     // List all files in staging directory
     List<StorageProvider.FileEntry> stagingFiles = storageProvider.listFiles(stagingPath, true);
@@ -479,7 +549,7 @@ public class IcebergTableWriter {
         // matching writeRecords()/compaction.
         int relLastSlash = LocalPaths.lastSeparator(relativePath);
         String partitionDir = relLastSlash >= 0 ? relativePath.substring(0, relLastSlash + 1) : "";
-        String uniqueName = "data_"
+        String uniqueName = namePrefix
             + java.util.UUID.randomUUID().toString().substring(0, 8) + ".parquet";
         String finalPath = storageProvider.resolvePath(dataPath, partitionDir + uniqueName);
 
@@ -495,8 +565,9 @@ public class IcebergTableWriter {
         }
         LOGGER.debug("Copied {} to {}", filePath, finalPath);
 
-        // Delete the source file from staging
-        storageProvider.delete(filePath);
+        if (deleteSource) {
+          storageProvider.delete(filePath);
+        }
 
         // Build DataFile for the final file
         DataFile dataFile = buildDataFile(finalPath, entry.getSize());
@@ -2056,7 +2127,7 @@ public class IcebergTableWriter {
       // Count small files in this partition
       List<FileScanTask> smallFiles = new ArrayList<>();
       for (FileScanTask task : tasks) {
-        if (task.file().fileSizeInBytes() < smallFileSizeBytes) {
+        if (isCompactionCandidate(task, smallFileSizeBytes)) {
           smallFiles.add(task);
         }
       }
@@ -2710,7 +2781,7 @@ public class IcebergTableWriter {
         }
         smallFiles = new ArrayList<>();
         for (FileScanTask task : tasks) {
-          if (task.file().fileSizeInBytes() < smallFileSizeBytes) {
+          if (isCompactionCandidate(task, smallFileSizeBytes)) {
             smallFiles.add(task);
           }
         }

@@ -4331,12 +4331,12 @@ public class SecSchemaFactory implements GovDataSubSchemaFactory {
               // With a bulk snapshot, top up the gap (bulk max date -> today) for the SEC filers
               // via Alpha Vantage JSON. The bulk pass provides the full history floor.
               String avKey = getEnvOrOperand("ALPHA_VANTAGE_KEY", "alphaVantageKey");
+              downloader.setTopUpDownloader(new AlphaVantageDownloader(avKey, storageProvider));
               if (avKey != null && !avKey.isEmpty()) {
-                downloader.setTopUpDownloader(new AlphaVantageDownloader(avKey, storageProvider));
                 LOGGER.info("Alpha Vantage current-price top-up enabled for {} filers",
                     tickerCikPairs.size());
               } else {
-                LOGGER.info("No ALPHA_VANTAGE_KEY set; bulk snapshot only, no current-price top-up");
+                LOGGER.info("No ALPHA_VANTAGE_KEY set; bulk snapshot only, no current-price fetch");
               }
             } catch (Exception e) {
               throw new IllegalStateException("Failed to initialize bulk stock price proxy: "

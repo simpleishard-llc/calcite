@@ -41,6 +41,7 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -56,8 +57,8 @@ import java.util.Map;
  * (the free tier is capped at 25 requests/day, which is enough for the DQ sample; premium keys lift
  * the cap for production filer sets).
  *
- * <p>Top-up rows are written as Parquet into the SAME {@code stock_prices__staging} directory the
- * bulk pass wrote to, under {@code year=YYYY/}, with the IDENTICAL column projection
+ * <p>Top-up rows are kept as Parquet in the persistent {@code stock_prices__topup} directory,
+ * under {@code year=YYYY/}, with the IDENTICAL column projection
  * ({@code cik, ticker, date, open, high, low, close, volume, adjusted_close}) so the file-passthrough
  * Iceberg materializer commits bulk and top-up files under one name-mapping.
  */
@@ -74,6 +75,11 @@ public class AlphaVantageDownloader {
   private final long rateLimitMs;
   private long lastRequestTime = 0;
 
+  /**
+   * @param apiKey Alpha Vantage key, or null when none is configured: nothing is fetched, and the
+   *     persisted top-up is still trimmed against the bulk snapshot
+   * @param storageProvider storage holding the top-up directory
+   */
   public AlphaVantageDownloader(String apiKey, StorageProvider storageProvider) {
     this.apiKey = apiKey;
     this.storageProvider = storageProvider;
@@ -84,19 +90,21 @@ public class AlphaVantageDownloader {
 
   /**
    * Tops up {@code topupDir} with new rows for the given filers, writing year-partitioned
-   * Parquet that matches the bulk schema.
+   * Parquet that matches the bulk schema, and drops persisted rows the bulk now covers.
    *
-   * @param topupDir  object-storage staging directory the bulk pass wrote to (no trailing slash)
+   * @param topupDir  persistent object-storage top-up directory (no trailing slash)
    * @param filers     SEC filers to top up (ticker + cik); one Alpha Vantage call each
    * @param afterDate  bulk snapshot's max date (YYYY-MM-DD); floor for tickers with no prior
    *                   top-up of their own, and the disjointness cutoff against the bulk pass
-   * @return number of top-up rows written across all tickers
+   * @return number of rows the top-up directory holds afterwards
    */
   public int topUpStockPrices(String topupDir, List<StooqDownloader.TickerCikPair> filers,
                               String afterDate) throws IOException {
-    if (filers == null || filers.isEmpty() || afterDate == null || afterDate.isEmpty()) {
-      return 0;
+    if (afterDate == null || afterDate.isEmpty()) {
+      throw new IllegalArgumentException("The bulk snapshot's max date is required");
     }
+    List<StooqDownloader.TickerCikPair> toFetch = apiKey == null || apiKey.isEmpty()
+        ? Collections.<StooqDownloader.TickerCikPair>emptyList() : filers;
     // A ticker that already caught up further than the bulk (via a prior successful top-up) must
     // be fetched from ITS OWN last date, not the shared bulk date — Alpha Vantage's "compact"
     // series is always the last ~100 trading days from today regardless of what date is passed,
@@ -104,14 +112,15 @@ public class AlphaVantageDownloader {
     // discarding rows it already has. Worse, a ticker that has fallen behind (repeated
     // rate-limit/API failures) needs its OWN gap tracked — the bulk date can't tell it apart from
     // a ticker that is fully current, which is exactly the "never completely tops up" symptom.
-    Map<String, String> perTickerLastDate = queryPerTickerMaxDates(topupDir);
+    Map<String, String> perTickerLastDate = toFetch.isEmpty()
+        ? Collections.<String, String>emptyMap() : queryPerTickerMaxDates(topupDir);
     Path tmpCsv = org.apache.calcite.adapter.file.StagingDirectory.newTempFile("av_topup_", ".csv").toPath();
     int fetched = 0;
     boolean dailyLimitReached = false;
     try {
       try (BufferedWriter w = Files.newBufferedWriter(tmpCsv, StandardCharsets.UTF_8)) {
         w.write("cik,ticker,date,open,high,low,close,volume\n");
-        for (StooqDownloader.TickerCikPair pair : filers) {
+        for (StooqDownloader.TickerCikPair pair : toFetch) {
           if (dailyLimitReached) {
             break;
           }
@@ -246,15 +255,14 @@ public class AlphaVantageDownloader {
   }
 
   /** Deletes all files under a (possibly absent) object-storage directory. */
-  private void clearDir(String dir) {
-    try {
-      for (StorageProvider.FileEntry e : storageProvider.listFiles(dir, true)) {
-        if (!e.isDirectory()) {
-          storageProvider.delete(e.getPath());
-        }
+  private void clearDir(String dir) throws IOException {
+    if (!storageProvider.isDirectory(dir)) {
+      return;
+    }
+    for (StorageProvider.FileEntry e : storageProvider.listFiles(dir, true)) {
+      if (!e.isDirectory()) {
+        storageProvider.delete(e.getPath());
       }
-    } catch (IOException e) {
-      LOGGER.debug("Nothing to clear at {} ({})", dir, e.getMessage());
     }
   }
 
