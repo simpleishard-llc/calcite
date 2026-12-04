@@ -18,6 +18,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Isolated;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -33,6 +34,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** DocumentSource honours the host-wide cool-down and Retry-After. */
 @Tag("unit")
+// The localhost cool-down marker is shared by every method here and by every localhost fetch
+@Isolated
 class DocumentSourceCooldownTest {
   private HttpServer server;
   private final AtomicInteger hits = new AtomicInteger();

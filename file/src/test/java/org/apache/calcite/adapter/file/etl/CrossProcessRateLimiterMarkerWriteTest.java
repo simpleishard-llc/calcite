@@ -13,6 +13,8 @@ package org.apache.calcite.adapter.file.etl;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
 
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
@@ -27,6 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A reader of the cool-down marker sees a whole timestamp while the marker is rewritten. */
 @Tag("unit")
+// Both methods write and delete the same marker file
+@Execution(ExecutionMode.SAME_THREAD)
 class CrossProcessRateLimiterMarkerWriteTest {
   private static final String KEY = "marker-write-test";
 
@@ -41,7 +45,8 @@ class CrossProcessRateLimiterMarkerWriteTest {
     Thread reader = new Thread(() -> {
       try {
         while (!done.get()) {
-          assertTrue(CrossProcessRateLimiter.blockedUntil(KEY) >= first);
+          long seen = CrossProcessRateLimiter.blockedUntil(KEY);
+          assertTrue(seen >= first, "reader saw " + seen + ", first write was " + first);
         }
       } catch (Throwable t) {
         failure.set(t);
