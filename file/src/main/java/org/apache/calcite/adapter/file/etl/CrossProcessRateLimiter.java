@@ -19,6 +19,7 @@ import java.nio.channels.FileChannel;
 import java.nio.channels.FileLock;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
@@ -68,8 +69,8 @@ public final class CrossProcessRateLimiter {
   /** Default host-wide cool-down after a 403: Akamai blocks have lasted tens of minutes. */
   public static final long DEFAULT_COOLDOWN_MS = 30L * 60L * 1000L;
 
-  /** How long a denied marker rename is retried. */
-  private static final long REPLACE_TIMEOUT_MS = 5_000L;
+  /** How long a denied marker read or rename is retried. */
+  private static final long MARKER_TIMEOUT_MS = 5_000L;
 
   /** Path of the host-wide cool-down marker for a host key; shell scripts write the same file. */
   static Path blockFile(String key) {
@@ -85,12 +86,11 @@ public final class CrossProcessRateLimiter {
    */
   public static long blockedUntil(String key) {
     Path file = blockFile(key);
-    if (!Files.exists(file)) {
-      return 0L;
-    }
     try {
-      return Long.parseLong(new String(Files.readAllBytes(file),
+      return Long.parseLong(new String(readMarker(file),
           java.nio.charset.StandardCharsets.UTF_8).trim());
+    } catch (NoSuchFileException e) {
+      return 0L;
     } catch (IOException | NumberFormatException e) {
       throw new IllegalStateException("Cannot read block marker " + file, e);
     }
@@ -148,22 +148,42 @@ public final class CrossProcessRateLimiter {
   }
 
   /**
+   * Reads the marker. Windows denies access to it while a writer is renaming over it, so a denial
+   * is retried until {@link #MARKER_TIMEOUT_MS} has passed.
+   */
+  private static byte[] readMarker(Path file) throws IOException {
+    long deadline = System.currentTimeMillis() + MARKER_TIMEOUT_MS;
+    while (true) {
+      try {
+        return Files.readAllBytes(file);
+      } catch (AccessDeniedException e) {
+        awaitMarker(deadline, e);
+      }
+    }
+  }
+
+  /**
    * Renames {@code tmp} over {@code target} atomically. Windows denies the rename while a reader
-   * has the target open, so a denial is retried until {@link #REPLACE_TIMEOUT_MS} has passed.
+   * has the target open, so a denial is retried until {@link #MARKER_TIMEOUT_MS} has passed.
    */
   private static void replace(Path tmp, Path target) throws IOException {
-    long deadline = System.currentTimeMillis() + REPLACE_TIMEOUT_MS;
+    long deadline = System.currentTimeMillis() + MARKER_TIMEOUT_MS;
     while (true) {
       try {
         Files.move(tmp, target, StandardCopyOption.ATOMIC_MOVE);
         return;
       } catch (AccessDeniedException e) {
-        if (System.currentTimeMillis() >= deadline) {
-          throw e;
-        }
-        sleepQuietly(1L);
+        awaitMarker(deadline, e);
       }
     }
+  }
+
+  private static void awaitMarker(long deadline, AccessDeniedException denial)
+      throws AccessDeniedException {
+    if (System.currentTimeMillis() >= deadline) {
+      throw denial;
+    }
+    sleepQuietly(1L);
   }
 
   private static Path stateFile(String key) {
