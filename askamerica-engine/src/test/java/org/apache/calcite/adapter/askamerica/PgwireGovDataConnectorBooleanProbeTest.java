@@ -41,9 +41,33 @@ class PgwireGovDataConnectorBooleanProbeTest {
   }
 
   @Test void theRefusalNamesTheServerAndTheEffect() {
-    String message = PgwireGovDataConnector.booleanEncodingMessage("127.0.0.1", 45533);
+    String message =
+        PgwireGovDataConnector.booleanEncodingMessage("127.0.0.1", 45533, "Do this.");
     assertTrue(message.contains("127.0.0.1:45533"), message);
     assertTrue(message.contains("reads as false"), message);
+    assertTrue(message.contains("Do this."), message);
+  }
+
+  @Test void aRefusalDuringTheDownloadSaysTheServerWillBeReplaced() {
+    String remedy = PgwireGovDataConnector.outOfDateRemedy("0.131.4", true, true,
+        "downloading pgwire-govdata 0.131.4: 10 of 900 MB", null);
+    assertTrue(remedy.contains("downloading"), remedy);
+    assertTrue(remedy.contains("10 of 900 MB"), remedy);
+    assertTrue(remedy.contains("replaces this server"), remedy);
+    assertFalse(remedy.contains("restart Claude Desktop"), remedy);
+  }
+
+  @Test void anUnrecordedServerMustBeStoppedByTheUser() {
+    String remedy =
+        PgwireGovDataConnector.outOfDateRemedy("0.131.4", true, false, null, "HTTP 503");
+    assertTrue(remedy.contains("stop that server"), remedy);
+    assertTrue(remedy.contains("HTTP 503"), remedy);
+  }
+
+  @Test void aReadyReleaseAsksOnlyForAnotherCall() {
+    String remedy = PgwireGovDataConnector.outOfDateRemedy("0.131.4", false, true, null, null);
+    assertTrue(remedy.contains("try this call again"), remedy);
+    assertFalse(remedy.contains("Stop"), remedy);
   }
 
   private static Connection server(boolean hasRow, boolean value) {

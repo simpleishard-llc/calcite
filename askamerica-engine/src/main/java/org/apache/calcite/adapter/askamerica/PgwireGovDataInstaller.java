@@ -67,6 +67,10 @@ import java.util.regex.Pattern;
  * server is running on the old files — swaps it in by rename. Only a machine with no bundle at
  * all waits for the download.
  *
+ * <p>A shared server can live for weeks, and an engine that finds one listening never spawns, so
+ * the same background download is also started on connect ({@link #fetchIfBehind()}). The
+ * connector replaces a server older than the engine once the release is prepared.
+ *
  * <p>An operator-supplied {@code ASKAMERICA_PGWIRE_LAUNCHER} or an installer-bundled copy is
  * never touched: those are resolved before this class is reached.
  */
@@ -169,13 +173,43 @@ final class PgwireGovDataInstaller {
         return existing;
     }
 
-    private static final java.util.concurrent.atomic.AtomicBoolean BACKGROUND_UPDATE_STARTED =
+    /**
+     * Starts fetching this engine's release when the installed bundle is older and the release is
+     * not yet prepared. Swaps nothing in: a server may be running on the installed files.
+     */
+    static void fetchIfBehind() {
+        fetchIfBehind(cacheDir(), ownEngineVersion(), PgwireGovDataInstaller::startOnce);
+    }
+
+    static void fetchIfBehind(Path dir, String own, Executor background) {
+        if (own == null || !launcherPath(dir).isFile()
+            || decide(true, readMarker(dir), own) != Action.UPDATE || isPrepared(dir, own)) {
+            return;
+        }
+        background.execute(() -> updateInBackground(dir, own));
+    }
+
+    private static final java.util.concurrent.atomic.AtomicBoolean BACKGROUND_UPDATE_RUNNING =
         new java.util.concurrent.atomic.AtomicBoolean();
 
-    /** Starts the background update at most once per process. */
+    /** Why this process's last background update failed; null when it did not. */
+    private static volatile String lastUpdateFailure;
+
+    static String lastUpdateFailure() {
+        return lastUpdateFailure;
+    }
+
+    /** Starts the background update unless one is already running in this process, so a failed
+     *  download is retried, resuming, by the next connect or spawn. */
     private static void startOnce(Runnable task) {
-        if (BACKGROUND_UPDATE_STARTED.compareAndSet(false, true)) {
-            startDaemon(task);
+        if (BACKGROUND_UPDATE_RUNNING.compareAndSet(false, true)) {
+            startDaemon(() -> {
+                try {
+                    task.run();
+                } finally {
+                    BACKGROUND_UPDATE_RUNNING.set(false);
+                }
+            });
         }
     }
 
@@ -194,7 +228,7 @@ final class PgwireGovDataInstaller {
     static final String OUT_OF_DATE_EFFECT = " Its data server can fail on tables changed since "
         + "it was built (errors ending 'on JDBC sub-schema') and lists no columns for tables "
         + "added since. The current release downloads in "
-        + "the background and takes over the next time the data server starts.";
+        + "the background and the data server is restarted on it once it is ready.";
 
     static String outOfDateNotice(Path dir, String own) {
         if (own == null || !launcherPath(dir).isFile()) {
@@ -384,12 +418,14 @@ final class PgwireGovDataInstaller {
             }
             Files.move(staging, readyDir(dir, version),
                 java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            lastUpdateFailure = null;
             report("pgwire-govdata " + version + " downloaded and verified — it replaces the "
                 + "installed bundle the next time the server is started.");
         } catch (InstallFailedException | IOException e) {
+            lastUpdateFailure = e.getMessage();
             report("Background pgwire-govdata update to " + version + " FAILED ("
-                + e.getMessage() + ") — the installed bundle stays in service; the next spawn "
-                + "retries, resuming any partial download.");
+                + e.getMessage() + ") — the installed bundle stays in service; the next connect "
+                + "or spawn retries, resuming any partial download.");
         }
     }
 
