@@ -22,6 +22,7 @@ setup() { # fresh scratch repo + bare origin; gh answers run list from a queue o
   mkdir -p "$tmp/w/govdata/scripts/parallel" "$tmp/w/govdata/src/main/java" "$tmp/bin" "$tmp/q"
   cd "$tmp/w"; git init -q -b main .; git config user.email t@t; git config user.name t
   cp "$HERE/pre-daily-release.sh" govdata/scripts/parallel/
+  mkdir -p .github/workflows; cp "$HERE/../../../.github/workflows/main.yml" .github/workflows/
   cat > gradlew <<G
 #!/usr/bin/env bash
 mkdir -p govdata/build/libs
