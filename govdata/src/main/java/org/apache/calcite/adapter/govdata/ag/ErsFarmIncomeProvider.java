@@ -211,14 +211,15 @@ public class ErsFarmIncomeProvider implements CachingDataProvider {
     return index;
   }
 
-  private Map<String, Object> toRow(String[] fields, int[] index) {
+  static Map<String, Object> toRow(String[] fields, int[] index) {
     Map<String, Object> row = new LinkedHashMap<String, Object>();
     for (int i = 0; i < COLUMNS.length; i++) {
       String col = COLUMNS[i][1];
       int at = index[i];
       String raw = at < fields.length ? fields[at] : null;
       if (raw != null) {
-        raw = raw.trim();
+        // ERS pads fields with non-breaking spaces, which String.trim() does not remove.
+        raw = raw.replace('\u00a0', ' ').trim();
         if (raw.isEmpty()) {
           raw = null;
         }
