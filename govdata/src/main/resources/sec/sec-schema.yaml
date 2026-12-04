@@ -1764,6 +1764,10 @@ partitionedTables:
       adjusted_close (close price adjusted for splits and dividends) for computing returns
       across corporate actions. Sourced from Stooq (bulk S3 zip checked first via
       StooqBulkProxy, HTTP API fallback) and linkable back to SEC filers via cik.
+      Symbols the source stops publishing (delisted, acquired) keep their history here, ending
+      at the last published date and on the adjustment basis of that publication; where a
+      symbol is reassigned, rows dated before the new series are kept too. A renamed symbol's
+      history is held only under the new symbol.
       Use for: event studies, volatility analysis, price correlation studies.
       Joining to OpenFIGI identifiers: ticker carries the '.US' suffix and
       ref.figi_instruments.ticker does not, so join on

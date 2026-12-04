@@ -35,6 +35,7 @@ import java.util.Comparator;
 import java.util.stream.Stream;
 import java.sql.Connection;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -303,11 +304,60 @@ public class StooqBulkProxy {
       + "'<OPEN>':'VARCHAR','<HIGH>':'VARCHAR','<LOW>':'VARCHAR','<CLOSE>':'VARCHAR',"
       + "'<VOL>':'VARCHAR','<OPENINT>':'VARCHAR'}";
 
+  /** Fewest traded rows another symbol must share for a series to count as republished. */
+  private static final int RENAME_MIN_MATCHED_DAYS = 5;
+
+  /**
+   * Builds {@code carried_rows}: the history the zip no longer carries, which the commit must
+   * re-write because it replaces whole year partitions.
+   *
+   * <p>Reads {@code zip_rows} (every row of the zip) and {@code prior_rows} (rows already held,
+   * lowest {@code src} preferred), both with columns {@code ticker, day (YYYYMMDD), open, high,
+   * low, close, volume, adjusted_close}. A prior row is carried when it falls between
+   * {@code startDay} and the zip's latest day and the zip has either no rows for its ticker or
+   * only later ones (a symbol dropped, or reassigned to a new series). Within the span the zip
+   * does publish for a ticker, the zip is authoritative.
+   *
+   * <p>A renamed symbol is not carried: when one other ticker in the zip has the same day, close
+   * and volume for most of a ticker's traded rows, the zip republishes that series under the new
+   * symbol, and keeping the old one would hold it twice. Those pairs are left in
+   * {@code renamed_tickers}.
+   */
+  static void buildCarriedRows(Statement stmt, String startDay) throws SQLException {
+    stmt.execute("CREATE OR REPLACE TEMP TABLE zip_span AS "
+        + "SELECT ticker, min(day) AS first_day, max(day) AS last_day FROM zip_rows GROUP BY ticker");
+    stmt.execute("CREATE OR REPLACE TEMP TABLE carried_rows AS "
+        + "SELECT p.ticker, p.day, p.open, p.high, p.low, p.\"close\", p.volume, p.adjusted_close "
+        + "FROM prior_rows p LEFT JOIN zip_span s ON p.ticker = s.ticker "
+        + "WHERE p.day >= '" + startDay + "' "
+        + "  AND p.day <= (SELECT max(last_day) FROM zip_span) "
+        + "  AND (s.ticker IS NULL OR p.day < s.first_day) "
+        + "QUALIFY ROW_NUMBER() OVER (PARTITION BY p.ticker, p.day ORDER BY p.src) = 1");
+    stmt.execute("CREATE OR REPLACE TEMP TABLE renamed_tickers AS "
+        + "WITH traded AS (SELECT ticker, count(*) AS days FROM carried_rows "
+        + "                WHERE volume > 0 GROUP BY ticker), "
+        + "matched AS (SELECT c.ticker, z.ticker AS new_ticker, count(DISTINCT c.day) AS days "
+        + "            FROM carried_rows c JOIN zip_rows z "
+        + "              ON z.day = c.day AND z.volume = c.volume AND z.\"close\" = c.\"close\" "
+        + "              AND z.ticker <> c.ticker "
+        + "            WHERE c.volume > 0 GROUP BY c.ticker, z.ticker) "
+        + "SELECT m.ticker, m.new_ticker, m.days AS matched_days, t.days AS traded_days "
+        + "FROM matched m JOIN traded t ON m.ticker = t.ticker "
+        + "WHERE m.days >= " + RENAME_MIN_MATCHED_DAYS + " AND 2 * m.days > t.days");
+    stmt.execute("DELETE FROM carried_rows "
+        + "WHERE ticker IN (SELECT ticker FROM renamed_tickers)");
+  }
+
   /**
    * Bulk-ingests EVERY ticker in the zip into year-partitioned stock_prices parquet on object
    * storage. NOT cik-scoped — the whole US daily-prices snapshot is written. A CIK is resolved
    * per ticker from {@code tickerToCik} (empty string when unknown). One DuckDB pass extracts,
    * transforms and writes {@code <stockPricesDir>/year=<y>/...parquet} (ticker stays a column).
+   *
+   * <p>History the zip no longer carries is retained (see {@link #buildCarriedRows}): it is read
+   * from the table itself, and from parquet files in the optional
+   * {@code <stockPricesDir>__restore} directory, which is how rows the table no longer holds are
+   * added back.
    *
    * @return the max trading date present (YYYY-MM-DD), for the caller's top-up gap, or "" if none
    */
@@ -324,6 +374,9 @@ public class StooqBulkProxy {
     String filingMetadataTable = secDir + "/filing_metadata";
 
     long remoteSize = storageProvider.getMetadata(bulkZipS3Path).getSize();
+    // Optional input 3: parquet rows to add back to the retained history.
+    String restoreDir = stockPricesDir + "__restore";
+    long restoreBytes = directoryBytes(restoreDir);
 
     String maxDate = "";
     long fmCount = 0L;  // filing_metadata row count — the freshness fingerprint of input 2.
@@ -364,22 +417,24 @@ public class StooqBulkProxy {
         }
       }
 
-      // Composite freshness gate. Skip the ~23M-row COPY only when the zip size AND the tenure
-      // fingerprint are both unchanged and the table still holds data. The data-existence check
-      // defeats the dq-rebuild skip-forever trap. Marker: "<zipSize>|<fmCount>|<maxDate>"; a stale
-      // 2-field marker fails the parse and re-ingests.
+      // Composite freshness gate. Skip the ~23M-row COPY only when the zip size, the tenure
+      // fingerprint AND the restore files are all unchanged and the table still holds data. The
+      // data-existence check defeats the dq-rebuild skip-forever trap. Marker:
+      // "<zipSize>|<fmCount>|<restoreBytes>|<maxDate>"; a marker of any other shape re-ingests.
       if (remoteSize > 0L) {
         String marker = readMarker(markerPath);
-        String[] parts = marker != null ? marker.split("\\|", 3) : null;
-        if (parts != null && parts.length == 3) {
+        String[] parts = marker != null ? marker.split("\\|", 4) : null;
+        if (parts != null && parts.length == 4) {
           try {
             long markedSize = Long.parseLong(parts[0].trim());
             long markedFm = Long.parseLong(parts[1].trim());
-            if (markedSize == remoteSize && markedFm == fmCount && stockPricesHasData(stockPricesDir)) {
+            long markedRestore = Long.parseLong(parts[2].trim());
+            if (markedSize == remoteSize && markedFm == fmCount && markedRestore == restoreBytes
+                && stockPricesHasData(stockPricesDir)) {
               LOGGER.info("Bulk zip ({} bytes) and cik tenure ({} rows) both unchanged and "
                   + "stock_prices already materialized — skipping bulk ingest; reusing max date {}",
-                  remoteSize, fmCount, parts[2]);
-              return parts[2];
+                  remoteSize, fmCount, parts[3]);
+              return parts[3];
             }
           } catch (NumberFormatException nfe) {
             // stale/old-format marker → fall through to a full ingest
@@ -396,27 +451,52 @@ public class StooqBulkProxy {
         stmt.execute("SET preserve_insertion_order=false");
         String glob = extractDir.toAbsolutePath() + "/data/daily/us/**/*.txt";
         String srcCsv = "read_csv('" + glob + "', header=true, auto_detect=false, " + BULK_CSV_COLUMNS + ")";
+        // adjusted_close=close: Stooq bulk is already split-adjusted.
+        stmt.execute("CREATE OR REPLACE TEMP VIEW zip_rows AS SELECT "
+            + "\"<TICKER>\" AS ticker, "
+            + "\"<DATE>\" AS day, "
+            + "TRY_CAST(\"<OPEN>\" AS DOUBLE) AS open, "
+            + "TRY_CAST(\"<HIGH>\" AS DOUBLE) AS high, "
+            + "TRY_CAST(\"<LOW>\" AS DOUBLE) AS low, "
+            + "TRY_CAST(\"<CLOSE>\" AS DOUBLE) AS \"close\", "
+            + "TRY_CAST(\"<VOL>\" AS BIGINT) AS volume, "
+            + "TRY_CAST(\"<CLOSE>\" AS DOUBLE) AS adjusted_close "
+            + "FROM " + srcCsv);
+
+        List<String> priorSources = new ArrayList<>();
+        if (stockPricesHasData(stockPricesDir)) {
+          priorSources.add(priorRowsSelect(0,
+              "iceberg_scan('" + stockPricesDir + "', allow_moved_paths = true)"));
+        }
+        if (restoreBytes > 0L) {
+          priorSources.add(priorRowsSelect(1,
+              "read_parquet('" + restoreDir + "/*.parquet', union_by_name=true)"));
+        }
+        String allRows = "SELECT * FROM zip_rows";
+        if (!priorSources.isEmpty()) {
+          stmt.execute("CREATE OR REPLACE TEMP VIEW prior_rows AS "
+              + String.join(" UNION ALL ", priorSources));
+          buildCarriedRows(stmt, startYear + "0101");
+          logCarriedRows(stmt);
+          allRows += " UNION ALL SELECT * FROM carried_rows";
+        }
+
         // Range-join every price row to the tenure windows that contain its trade date, then keep
         // exactly one (the latest-starting window — the most-recently-active filer at that date) via
-        // QUALIFY. adjusted_close=close (Stooq bulk is already split-adjusted). Partition by year.
+        // QUALIFY. Partition by year.
         String copySql = "COPY ( SELECT "
             + "tn.cik AS cik, "
-            + "t.\"<TICKER>\" AS ticker, "
-            + "strftime(strptime(t.\"<DATE>\", '%Y%m%d'), '%Y-%m-%d') AS date, "
-            + "TRY_CAST(t.\"<OPEN>\" AS DOUBLE) AS open, "
-            + "TRY_CAST(t.\"<HIGH>\" AS DOUBLE) AS high, "
-            + "TRY_CAST(t.\"<LOW>\" AS DOUBLE) AS low, "
-            + "TRY_CAST(t.\"<CLOSE>\" AS DOUBLE) AS \"close\", "
-            + "TRY_CAST(t.\"<VOL>\" AS BIGINT) AS volume, "
-            + "TRY_CAST(t.\"<CLOSE>\" AS DOUBLE) AS adjusted_close, "
-            + "CAST(t.\"<DATE>\"[1:4] AS INTEGER) AS year "
-            + "FROM " + srcCsv + " t "
+            + "t.ticker, "
+            + "strftime(strptime(t.day, '%Y%m%d'), '%Y-%m-%d') AS date, "
+            + "t.open, t.high, t.low, t.\"close\", t.volume, t.adjusted_close, "
+            + "CAST(t.day[1:4] AS INTEGER) AS year "
+            + "FROM (" + allRows + ") t "
             + "LEFT JOIN ticker_cik_tenure tn "
-            + "  ON upper(replace(t.\"<TICKER>\", '.US', '')) = tn.ticker "
-            + "  AND strptime(t.\"<DATE>\", '%Y%m%d') BETWEEN tn.from_date AND tn.to_date "
-            + "WHERE t.\"<DATE>\" >= '" + startYear + "0101' "
+            + "  ON upper(replace(t.ticker, '.US', '')) = tn.ticker "
+            + "  AND strptime(t.day, '%Y%m%d') BETWEEN tn.from_date AND tn.to_date "
+            + "WHERE t.day >= '" + startYear + "0101' "
             + "QUALIFY ROW_NUMBER() OVER ("
-            + "  PARTITION BY t.\"<TICKER>\", t.\"<DATE>\" ORDER BY tn.from_date DESC NULLS LAST) = 1 ) "
+            + "  PARTITION BY t.ticker, t.day ORDER BY tn.from_date DESC NULLS LAST) = 1 ) "
             + "TO '" + stagingDir + "' (FORMAT PARQUET, PARTITION_BY (year), OVERWRITE_OR_IGNORE)";
         LOGGER.info("Bulk-ingesting all tickers from {} into {} (year-partitioned staging; "
             + "point-in-time cik from filing_metadata, {} tenure rows)", localZipPath, stagingDir, fmCount);
@@ -426,7 +506,7 @@ public class StooqBulkProxy {
             System.currentTimeMillis() - t0);
 
         try (ResultSet rs = stmt.executeQuery(
-            "SELECT MAX(strftime(strptime(\"<DATE>\", '%Y%m%d'), '%Y-%m-%d')) FROM " + srcCsv)) {
+            "SELECT strftime(strptime(MAX(day), '%Y%m%d'), '%Y-%m-%d') FROM zip_rows")) {
           if (rs.next() && rs.getString(1) != null) {
             maxDate = rs.getString(1);
           }
@@ -438,11 +518,49 @@ public class StooqBulkProxy {
       throw new IOException("Bulk stock-price ingest failed: " + e.getMessage(), e);
     }
     LOGGER.info("Bulk stock-price ingest complete, max date = {}", maxDate);
-    // Record zip size + filing_metadata fingerprint + max date so an unchanged next run can skip.
+    // Record the input fingerprints + max date so an unchanged next run can skip.
     if (remoteSize > 0L) {
-      writeMarker(markerPath, remoteSize + "|" + fmCount + "|" + maxDate);
+      writeMarker(markerPath, remoteSize + "|" + fmCount + "|" + restoreBytes + "|" + maxDate);
     }
     return maxDate;
+  }
+
+  /** The {@code prior_rows} projection of a stored stock_prices relation. */
+  private static String priorRowsSelect(int src, String relation) {
+    return "SELECT " + src + " AS src, ticker, replace(date, '-', '') AS day, open, high, low, "
+        + "\"close\", volume, adjusted_close FROM " + relation;
+  }
+
+  /** Reports what is retained beyond the zip, and which symbols the zip republishes renamed. */
+  private static void logCarriedRows(Statement stmt) throws SQLException {
+    try (ResultSet rs = stmt.executeQuery(
+        "SELECT count(*), count(DISTINCT ticker) FROM carried_rows")) {
+      rs.next();
+      LOGGER.info("Retaining {} rows of {} tickers that the bulk zip no longer carries",
+          rs.getLong(1), rs.getLong(2));
+    }
+    try (ResultSet rs = stmt.executeQuery(
+        "SELECT ticker, new_ticker, matched_days, traded_days FROM renamed_tickers ORDER BY 1, 2")) {
+      while (rs.next()) {
+        LOGGER.info("Bulk zip republishes {} as {} ({} of {} traded days match); not retained "
+            + "under the old symbol", rs.getString(1), rs.getString(2), rs.getLong(3),
+            rs.getLong(4));
+      }
+    }
+  }
+
+  /** Total size of the files directly under {@code dir}; 0 when the directory is absent. */
+  private long directoryBytes(String dir) throws IOException {
+    if (!storageProvider.isDirectory(dir)) {
+      return 0L;
+    }
+    long bytes = 0L;
+    for (StorageProvider.FileEntry entry : storageProvider.listFiles(dir, false)) {
+      if (!entry.isDirectory()) {
+        bytes += entry.getSize();
+      }
+    }
+    return bytes;
   }
 
   /** Reads the bulk-ingest marker, or null if there is none. */
