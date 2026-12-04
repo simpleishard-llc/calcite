@@ -2680,10 +2680,25 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Trump's March 2, 2026 War Powers letter says the Feb. 28 strikes were undertaken to protect U.S. forces and the homeland, advance U.S. interests including shipping through the Strait of Hormuz, and in collective self-defense of allies. His recorded remarks in AskAmerica's presidential documents data describe 'large-scale combat operations' and say 'if we didn't do it first, they would have done it', and no remark found calls the conflict 'defensive', so his statements are mixed rather than consistently defensive.",
+   "evidence": [
+    {
+     "label": "fedregister.presidential_documents (Trump's Iran remarks and statements, Feb.-Mar. 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#presidential_documents-table",
+     "askamerica": true,
+     "sql": "SELECT date_issued, package_id, title FROM fedregister.presidential_documents WHERE (body_text ILIKE '%Iran%') AND date_issued >= '2026-02-15' AND category IN ('Messages to Congress','Statements by the President','Addresses and Remarks') AND (title ILIKE '%Iran%' OR title ILIKE '%War Powers%' OR title ILIKE '%military%') ORDER BY date_issued FETCH FIRST 60 ROWS ONLY;\nSELECT date_issued, package_id, title, substr(body_text,1,2500) AS txt FROM fedregister.presidential_documents WHERE date_issued >= '2026-02-20' AND date_issued <= '2026-03-20' AND body_text ILIKE '%Iran%' AND category IN ('Messages to Congress','Statements by the President','Addresses and Remarks') ORDER BY date_issued FETCH FIRST 12 ROWS ONLY;\nSELECT date_issued, package_id, title, substr(body_text, greatest(strpos(lower(body_text),'offensive')-300,1), 700) AS ctx FROM fedregister.presidential_documents WHERE date_issued >= '2026-02-27' AND body_text ILIKE '%offensive%' AND body_text ILIKE '%Iran%' ORDER BY date_issued FETCH FIRST 15 ROWS ONLY;\nSELECT date_issued, package_id, title, substr(body_text, greatest(strpos(lower(body_text),'defensive')-300,1), 700) AS ctx FROM fedregister.presidential_documents WHERE date_issued >= '2026-02-27' AND body_text ILIKE '%defensive%' AND body_text ILIKE '%Iran%' ORDER BY date_issued FETCH FIRST 15 ROWS ONLY"
+    },
+    {
+     "label": "War Powers letter, March 2, 2026 (Just Security copy)",
+     "url": "https://www.justsecurity.org/wp-content/uploads/2026/03/wpr-report-operation-epic-fury-march-2-2025.pdf"
+    },
+    {
+     "label": "House Document 119-162, June 12, 2026 War Powers letter",
+     "url": "https://www.govinfo.gov/content/pkg/CDOC-119hdoc162/html/CDOC-119hdoc162.htm"
+    }
+   ],
+   "check_run": "q222/askamerica/2026-12-04"
   },
   {
    "id": 66,
@@ -2714,10 +2729,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Trump's March 2, 2026 War Powers letter says U.S. forces conducted strikes on targets in Iran on Feb. 28, 2026, which began the current hostilities, and describes Iranian missiles as a threat to and 'attacking' U.S. forces. Whether Iran 'started this war many years ago' turns on how decades of earlier events are read, which the record does not decide.",
+   "evidence": [
+    {
+     "label": "War Powers letter, March 2, 2026 (Just Security copy)",
+     "url": "https://www.justsecurity.org/wp-content/uploads/2026/03/wpr-report-operation-epic-fury-march-2-2025.pdf"
+    }
+   ],
+   "check_run": "q222/askamerica/2026-12-04"
   },
   {
    "id": 67,
@@ -2746,10 +2766,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "As reported by Newsweek, a Georgetown University analysis counted 4,787 stock transactions disclosed by Rep. Ro Khanna from January 2025 to October 2026, tied to a trust linked to his wife; the House Clerk's disclosure records were not read directly. AskAmerica's House transaction data, which cover electronically filed reports only, show at most 1,711 transactions for any member since Jan. 3, 2025 and none for Khanna, so they neither confirm nor rule out the figure.",
+   "evidence": [
+    {
+     "label": "law.member_stock_transactions (House trades per member since Jan. 3, 2025; electronic filings only)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_stock_transactions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.member_stock_transactions FETCH FIRST 2 ROWS ONLY;\nSELECT filer_last_name, filer_first_name, state, district, COUNT(*) AS n, COUNT(DISTINCT filing_id) AS filings, SUM(CASE WHEN owner_code IS NULL OR owner_code='' THEN 1 ELSE 0 END) AS own FROM law.member_stock_transactions WHERE transaction_date >= '2025-01-03' GROUP BY filer_last_name, filer_first_name, state, district ORDER BY n DESC FETCH FIRST 8 ROWS ONLY;\nSELECT filer_last_name, COUNT(*) AS n FROM law.member_stock_transactions WHERE filing_date >= '2025-01-03' GROUP BY filer_last_name ORDER BY n DESC FETCH FIRST 4 ROWS ONLY"
+    },
+    {
+     "label": "Newsweek on the Georgetown analysis of congressional stock trades",
+     "url": "https://newsweek.com/khanna-armstrong-mccaul-biggest-stock-traders-in-congress-ranked-12783837"
+    }
+   ],
+   "check_run": "q223/askamerica/2026-12-04"
   },
   {
    "id": 68,
