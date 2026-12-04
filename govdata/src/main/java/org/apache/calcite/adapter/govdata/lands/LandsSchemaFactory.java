@@ -40,6 +40,8 @@ import java.util.Set;
  *   <li>{@code nps_visitation} — NPS IRMA monthly visitation stats; partitioned by visit_year</li>
  *   <li>{@code blm_field_offices} — BLM administrative unit boundaries (~150 offices); static reference</li>
  *   <li>{@code onrr_revenues} — ONRR federal/tribal mineral royalties; partitioned by revenue_year</li>
+ *   <li>{@code federal_land_acreage_by_state} — federal acreage by state and agency from CRS
+ *       report R42346; static reference</li>
  *   <li>{@code va_facilities} — HIFLD VHA facility roster (~1,046 facilities), geocoded; static reference</li>
  * </ul>
  *

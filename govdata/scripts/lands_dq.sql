@@ -3,7 +3,7 @@
 -- Schema: lands
 -- Tables: national_forests, timber_sales, forest_inventory, forest_metrics,
 --         nps_units, nps_visitation, blm_field_offices, onrr_revenues,
---         va_facilities
+--         va_facilities, federal_land_acreage_by_state
 -- All tables are Iceberg; reads via iceberg_scan.
 -- T4/T5 exclude partition columns 'type' and 'year'.
 -- NOTE: forest_inventory FIA API requires per-state EVALID; T1/T2 set to warn
@@ -1223,6 +1223,81 @@ SELECT 'lands', 'blm_oil_gas_acreage', 'T8_wyoming_sanity',
 FROM (SELECT COUNT(*) AS n
       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_oil_gas_acreage', allow_moved_paths := true)
       WHERE state = 'Wyoming' AND fiscal_year >= 2020 AND leased_acres > 1000000);
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: federal_land_acreage_by_state  (snapshot; CRS R42346, one row per state + DC)
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'lands', 'federal_land_acreage_by_state', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/federal_land_acreage_by_state', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'lands', 'federal_land_acreage_by_state', 'T2_row_count',
+  CASE WHEN n = 51 THEN 'pass' ELSE 'fail' END,
+  n, 51, 'Expected exactly 51 rows (50 states + DC)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/federal_land_acreage_by_state', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/federal_land_acreage_by_state', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'lands', 'federal_land_acreage_by_state', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/federal_land_acreage_by_state', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+);
+
+-- T5: type, fiscal_year and report_date are constant by design (one report edition per load)
+INSERT INTO dq_results
+SELECT 'lands', 'federal_land_acreage_by_state', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No unexpected constant columns' ELSE 'Constant columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/federal_land_acreage_by_state', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'fiscal_year', 'report_date')
+);
+
+INSERT INTO dq_results
+SELECT 'lands', 'federal_land_acreage_by_state', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL fiscal_year or state_fips rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/federal_land_acreage_by_state', allow_moved_paths := true)
+      WHERE fiscal_year IS NULL OR state_fips IS NULL);
+
+INSERT INTO dq_results
+SELECT 'lands', 'federal_land_acreage_by_state', 'T7_federal_total',
+  CASE WHEN n BETWEEN 580000000 AND 660000000 THEN 'pass' ELSE 'fail' END,
+  n, 580000000, 'Five-agency federal acres, 50 states + DC (615.2M in the FY2024 edition)'
+FROM (SELECT SUM(federal_acres) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/federal_land_acreage_by_state', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'lands', 'federal_land_acreage_by_state', 'T7_agency_sum',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows whose agency columns do not add to federal_acres, or federal exceeds state area'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/federal_land_acreage_by_state', allow_moved_paths := true)
+      WHERE ABS(blm_acres + usfs_acres + fws_acres + nps_acres + dod_acres - federal_acres) > 5
+         OR federal_acres > state_total_acres);
+
+INSERT INTO dq_results
+SELECT 'lands', 'federal_land_acreage_by_state', 'T7_western_states',
+  CASE WHEN n = 3 THEN 'pass' ELSE 'fail' END,
+  n, 3, 'NV, UT and ID more than 55 percent federal'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/federal_land_acreage_by_state', allow_moved_paths := true)
+      WHERE state_abbr IN ('NV', 'UT', 'ID') AND federal_acres > 0.55 * state_total_acres);
+
+INSERT INTO dq_results
+SELECT 'lands', 'federal_land_acreage_by_state', 'T8_no_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate state rows'
+FROM (SELECT COUNT(*) - COUNT(DISTINCT state_fips) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/federal_land_acreage_by_state', allow_moved_paths := true));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: nps_deferred_maintenance  (snapshot; one row per park unit)
