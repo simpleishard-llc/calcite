@@ -2841,10 +2841,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "contradicted",
+   "finding": "The Congressional Budget Office's Oct. 29, 2025 letter estimated that a six-week shutdown, about the length of the fall 2025 lapse, would reduce fourth-quarter real GDP by $28 billion and permanently by $11 billion ($7 billion to $14 billion across its four- to eight-week scenarios). No official estimate near $75 billion was found; CBO's figures were projections made during the shutdown, and no later revision was read.",
+   "evidence": [
+    {
+     "label": "CBO letter, effects of a shutdown, Oct. 29, 2025 (House Budget Committee copy)",
+     "url": "https://arrington.house.gov/uploadedfiles/61823-quantitative-effects-of-a-shutdown-1.pdf"
+    }
+   ],
+   "check_run": "q224/askamerica/2026-12-04"
   },
   {
    "id": 70,
@@ -2873,10 +2878,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "AskAmerica's BTS flight data show about 9,700 cancellations by reporting carriers from Nov. 7 to Nov. 17, 2025, during the FAA's shutdown flight cuts, consistent with about 9,000. The 50,000 unpaid TSA workers figure was found only in a Fox News report, and no official source was found for 5.2 million affected travelers.",
+   "evidence": [
+    {
+     "label": "transport.airline_ontime (cancellations, Oct. 1 to Nov. 20, 2025)",
+     "url": "https://askamerica.ai/catalog/schemas/transport/#airline_ontime-table",
+     "askamerica": true,
+     "sql": "SELECT year, month, COUNT(*) AS flights, SUM(cancelled) AS cancelled FROM transport.airline_ontime WHERE year = 2025 AND month IN (9,10,11,12) GROUP BY year, month ORDER BY month;\nSELECT SUM(cancelled) AS canc, COUNT(*) AS flights, SUM(CASE WHEN flight_date BETWEEN DATE '2025-11-06' AND DATE '2025-11-12' THEN cancelled ELSE 0 END) AS canc_nov6_12 FROM transport.airline_ontime WHERE flight_date BETWEEN DATE '2025-10-01' AND DATE '2025-11-12';\nSELECT flight_date, SUM(cancelled) AS canc FROM transport.airline_ontime WHERE flight_date BETWEEN DATE '2025-11-06' AND DATE '2025-11-20' GROUP BY flight_date ORDER BY flight_date"
+    },
+    {
+     "label": "Fox News, shutdown flight disruptions",
+     "url": "https://www.foxnews.com/politics/shutdown-may-ending-flight-disruptions-far-from-over-heres-what-numbers-show.print"
+    }
+   ],
+   "check_run": "q224/askamerica/2026-12-04"
   },
   {
    "id": 71,
@@ -2905,10 +2921,17 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "AskAmerica's federal funding gap records list two long lapses in appropriations in the 24 months before Dec. 3, 2026: Oct. 1 to Nov. 12, 2025 (42 days) and Feb. 14 to April 30, 2026 (75 days, Homeland Security only), plus a three-day lapse in early 2026.",
+   "evidence": [
+    {
+     "label": "fiscal.federal_funding_gaps (lapses in appropriations since 2018)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#federal_funding_gaps-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM fiscal.federal_funding_gaps WHERE gap_start_date >= DATE '2018-01-01' ORDER BY gap_start_date"
+    }
+   ],
+   "check_run": "q224/askamerica/2026-12-04"
   },
   {
    "id": 72,
