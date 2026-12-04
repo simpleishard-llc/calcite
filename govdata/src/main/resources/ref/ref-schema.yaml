@@ -807,7 +807,12 @@ partitionedTables:
 
     comment: >
       Financial instrument identifiers from OpenFIGI. Maps tickers to FIGI codes
-      with exchange, market sector, and security type information. Requires an
+      with exchange, market sector, and security type information. ticker is the
+      SEC EDGAR symbol (sec_company_tickers.ticker, e.g. BRK-B), while
+      security_description keeps OpenFIGI's own spelling (BRK/B). Share classes,
+      warrants, units and rights with a dashed SEC symbol are covered; preferred
+      series (-P, -PA, ...) have no rows because OpenFIGI identifies a preferred by
+      coupon rather than by series symbol. Requires an
       OpenFIGI API key (set OPENFIGI_API_KEY environment variable). Rate limited
       to 25 requests/minute with API key, 5 requests/minute without.
 
