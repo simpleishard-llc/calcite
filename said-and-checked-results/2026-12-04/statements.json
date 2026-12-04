@@ -3684,10 +3684,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "A 2019 peer-reviewed study in PeerJ (Greenwald and others, of the Center for Biological Diversity) estimates the Act has saved more than 99 percent of species under its protection from extinction, counting 4 confirmed and 22 possible extinctions after listing; only 39 species had then been removed from the list as recovered.",
+   "evidence": [
+    {
+     "label": "Greenwald et al., Extinction and the U.S. Endangered Species Act, PeerJ 2019 (PMC copy)",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/pmc6482936"
+    }
+   ],
+   "check_run": "q230/askamerica/2026-12-04"
   },
   {
    "id": 91,
@@ -3716,10 +3721,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The U.S. Fish and Wildlife Service reports 417 nesting pairs of bald eagles in the lower 48 states in 1963 and an estimated 316,700 individual birds in 2018-19. The low figure counts pairs, about 830 birds, so 'fewer than 500 bald eagles' holds only if read as pairs; the current figure is over 300,000 birds.",
+   "evidence": [
+    {
+     "label": "U.S. Fish and Wildlife Service, Bald Eagle",
+     "url": "https://www.fws.gov/species/bald-eagle-haliaeetus-leucocephalus"
+    }
+   ],
+   "check_run": "q230/askamerica/2026-12-04"
   },
   {
    "id": 92,
@@ -3748,10 +3758,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The final rule published July 14, 2026 (effective Sept. 14) removes the regulatory definition of 'harm' under the Endangered Species Act; it says actions that directly kill or injure listed wildlife remain prohibited 'take' and that habitat effects are addressed through other provisions. Whether habitat destruction that harms wildlife only indirectly now carries no liability is a legal reading that the rule's own comment record shows is disputed.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (ESA harm definition rules, 2025-2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, title, doc_type, publication_date FROM fedregister.fr_documents WHERE year >= 2025 AND title ILIKE '%harm%' AND (title ILIKE '%endangered%' OR agency_names ILIKE '%Fish and Wildlife%') ORDER BY publication_date DESC FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "Federal Register final rule 2026-14195",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-07-14/html/2026-14195.htm"
+    }
+   ],
+   "check_run": "q230/askamerica/2026-12-04"
   },
   {
    "id": 93,
