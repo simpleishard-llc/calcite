@@ -36,11 +36,15 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Reads the FAA ATCSCC Advisories Database (fly.faa.gov/adv/adv_list), which lists every
@@ -55,6 +59,9 @@ import java.util.Map;
  * would be deleted. A page with rows for a day before yesterday is final and is kept in the raw
  * cache, so a later run requests only the days still missing. A force-reprocess reads those
  * entries when the table is listed in {@code GOVDATA_REPARSE_CACHE_TABLES}.
+ *
+ * <p>{@link #UNSERVED_DAYS} names the days the database does not serve at all. They are requested
+ * like any other, so their rows are taken if FAA restores them, but they do not hold back the year.
  *
  * <p>The current day is still open: it is not cached, and it contributes no rows if the database
  * lists none for it yet.
@@ -74,6 +81,15 @@ public class FaaAtcscAdvisoriesProvider implements CachingDataProvider {
   static final int MAX_ATTEMPTS = 30;
   /** Unconfirmed days after which the source is not answering and the year is abandoned. */
   static final int MAX_UNCONFIRMED_DAYS = 10;
+
+  /**
+   * Days with neither list rows nor advisory detail pages on fly.faa.gov while the days on both
+   * sides answer every request (verified 2026-12-03).
+   */
+  static final Set<LocalDate> UNSERVED_DAYS =
+      Collections.unmodifiableSet(
+          new HashSet<LocalDate>(
+              Arrays.asList(LocalDate.of(2025, 8, 24), LocalDate.of(2025, 8, 25))));
 
   /** One request for a list page. Returns null when the server asks for a later retry. */
   interface PageFetcher {
@@ -122,7 +138,9 @@ public class FaaAtcscAdvisoriesProvider implements CachingDataProvider {
       if (!dayRows.isEmpty()) {
         continue;
       }
-      if (day.isBefore(today)) {
+      if (UNSERVED_DAYS.contains(day)) {
+        LOGGER.info("faa_atcscc_advisories: FAA serves no advisories for {}", day);
+      } else if (day.isBefore(today)) {
         unconfirmed.add(day);
         LOGGER.warn("faa_atcscc_advisories: no rows for {} in {} requests", day,
             Integer.valueOf(MAX_ATTEMPTS));
