@@ -5887,6 +5887,154 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  # --- BIS COMMERCE CONTROL LIST (EAR SUPPLEMENT NO. 1 TO PART 774) ---
+  - name: commerce_control_list
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=commerce_control_list/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+    comment: >
+      The Commerce Control List (CCL): Supplement No. 1 to Part 774 of the Export Administration
+      Regulations (15 CFR 774), the Bureau of Industry and Security list of dual-use and certain
+      military items by Export Control Classification Number (ECCN). One row per ECCN (about 640),
+      with category and product group, heading, reason for control, country chart columns, license
+      requirements, license exceptions, related controls and definitions, and the full text of the
+      items controlled, including technical thresholds. Answers "what does ECCN 3A090 control",
+      "why is 5A002 controlled", "which ECCNs mention lithography" (search heading,
+      items_controlled or full_text) and which semiconductor, computer, encryption, aerospace or
+      nuclear items need an export license. The current text only, as of last_amended_date: no
+      earlier versions of an entry. Not in this table: the EAR99 basket (it has no ECCN), notes
+      that apply to a whole category or product group, the annexes, formula images, the Commerce
+      Country Chart that says which destinations each chart column covers (Supplement No. 1 to Part
+      738), the US Munitions List, and parties that may not receive exports (see
+      export_control_restricted_parties). Amendments are published in the Federal Register
+      (fedregister.fr_documents). Source: eCFR versioner API, https://www.ecfr.gov (public domain,
+      no key).
+
+    dimensions:
+      type:
+        - commerce_control_list
+
+    columns:
+      - name: eccn
+        type: string
+        nullable: false
+        comment: >
+          Export Control Classification Number, five characters, for example 3A090 or 5D002: first digit the CCL category, letter the product group, last three digits the entry. Primary key.
+      - name: category_number
+        type: integer
+        nullable: false
+        comment: >
+          CCL category 0 to 9, the first character of eccn.
+      - name: category_name
+        type: string
+        nullable: false
+        comment: >
+          Category title as the regulation prints it, for example Electronics; Category 5 rows add the part, Telecommunications or Information Security.
+      - name: product_group
+        type: string
+        nullable: false
+        comment: >
+          Product group letter: A end items and components, B test, inspection and production equipment, C materials, D software, E technology.
+      - name: product_group_name
+        type: string
+        nullable: false
+        comment: >
+          Name of the product group.
+      - name: heading
+        type: string
+        nullable: false
+        comment: >
+          Entry heading text after the number, naming the controlled item, for example Integrated circuits as follows (see List of Items Controlled).
+      - name: reason_for_control
+        type: string
+        nullable: true
+        comment: >
+          Reason for Control codes as printed, for example NS, RS, AT (NS national security, RS regional stability, AT anti-terrorism, MT missile technology, NP nuclear nonproliferation, CB chemical and biological weapons, CC crime control, UN United Nations, EI encryption items). NULL for entries without a License Requirements section, such as items referred to the ITAR.
+      - name: country_chart_controls
+        type: string
+        nullable: true
+        comment: >
+          Control table of the entry as control: country chart column pairs separated by | , for example NS applies to entire entry: NS Column 1. NULL when the entry prints no table.
+      - name: license_requirements
+        type: string
+        nullable: true
+        comment: >
+          Text of the License Requirements section, including the control table, license requirement notes and reporting requirements.
+      - name: license_exceptions
+        type: string
+        nullable: true
+        comment: >
+          Text of the list-based license exceptions (LVS, GBS, TSR and others) and the special conditions for License Exception STA.
+      - name: related_controls
+        type: string
+        nullable: true
+        comment: >
+          Related Controls text, pointing to other ECCNs, the US Munitions List or other agencies.
+      - name: related_definitions
+        type: string
+        nullable: true
+        comment: >
+          Related Definitions text.
+      - name: items_controlled
+        type: string
+        nullable: true
+        comment: >
+          Items paragraph of the List of Items Controlled: the lettered subparagraphs with their technical thresholds and notes, one per line. For example 3A090 a. and b. state the total processing performance and performance density limits.
+      - name: full_text
+        type: string
+        nullable: false
+        comment: >
+          Whole entry text from heading to end, one paragraph or table row per line.
+      - name: last_amended_date
+        type: date
+        nullable: false
+        comment: >
+          Date of the latest amendment to Supplement No. 1 reflected in this snapshot.
+      - name: source_url
+        type: string
+        nullable: false
+        comment: >
+          eCFR page of the supplement.
+
+    source:
+      type: http
+      url: "https://www.ecfr.gov/api/versioner/v1/versions/title-15.json?part=774&appendix=Supplement%20No.%201%20to%20Part%20774"
+      method: GET
+      headers:
+        User-Agent: "calcite-govdata"
+      response:
+        format: json  # ignored: CommerceControlListProvider downloads and parses the XML itself
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.econ.CommerceControlListProvider"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=commerce_control_list/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+        batchSize: 1000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        overwritePartitions: true
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
   - name: social_security_trustees_projections
     dataset_type: snapshot
     freshness:
