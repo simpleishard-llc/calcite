@@ -6,6 +6,9 @@
 #     https://apps-st.fisheries.noaa.gov/ods/foss/landings/ (keyless JSON)
 #     Metadata: https://apps-st.fisheries.noaa.gov/ods/foss/metadata-catalog/landings/
 #
+#   - NOAA "Fisheries of the United States" annual reports (keyless PDF), commercial landings and
+#     value at major ports: https://www.fisheries.noaa.gov/resource/document/fisheries-united-states-reports
+#
 #   - NOAA Fisheries MRIP (Marine Recreational Information Program) wave-level catch and effort
 #     https://www.st.nmfs.noaa.gov/st1/recreational/MRIP_Estimate_Data/CSV/ (keyless CSV/zip)
 #
@@ -45,7 +48,8 @@ comment: >
   U.S. fisheries data from NOAA Fisheries. Tables: rmis_releases and rmis_locations (RMIS hatchery/wild salmon and steelhead release groups and the location lookup), noaa_feus_economic_impacts (jobs, sales, income and value added of commercial and recreational fishing by state), wdfw_salmonid_escapement (Washington stock-level escapement), esa_salmonid_listings (ESA status of salmon/steelhead ESUs and DPSs), cdfw_grandtab_escapement (California Central Valley Chinook escapement), adfg_fish_counts (Alaska site counts), dart_adult_counts (adult salmon/steelhead dam passage counts, WA/OR) stock_smart_assessments (NOAA stock assessment F/Fmsy and B/Bmsy by stock), noaa_commercial_landings, annual
   commercial landings (pounds and dollar value) and recreational catch (number of fish) by state
   and species, including Pacific and Atlantic salmon by species (chinook, coho, sockeye, chum,
-  pink, atlantic). Landings are harvest, not population: use them as the state-level signal for
+  pink, atlantic). noaa_port_landings gives annual commercial landed pounds and ex-vessel dollar
+  value for major U.S. fishing ports (New Bedford, Dutch Harbor, ...), 1998 onward. Landings are harvest, not population: use them as the state-level signal for
   salmon abundance trends, with the caveat that harvest also reflects regulation and effort.
   Joins to geo.state_ref via state_abbr.
 
@@ -134,6 +138,16 @@ dimension_values:
   feus_files: &feus_files
     type: list
     values: ["Comm","Rec"]
+
+  # dataLag: 2 — the "Fisheries of the United States" edition for year Y is published about two
+  # years later (2024 in November 2026). 1998, the earliest year any edition prints, needs a
+  # publish year of 2000, which minYear holds the start to.
+  port_years: &port_years
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2000}"
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    minYear: 2000
+    dataLag: 2
 
   # dataLag: 2 — FOSS carries data through current-2 (2024 is the newest year as of Oct 2026;
   # 2025 returns an empty page). The URL templates {effective_year}. The default start is
@@ -295,6 +309,117 @@ partitionedTables:
       iceberg:
         <<: *iceberg_common
         tableName: noaa_commercial_landings
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  # ---------------------------------------------------------------------------
+  # NOAA_PORT_LANDINGS — commercial landings and value at major U.S. ports
+  # ---------------------------------------------------------------------------
+  - name: noaa_port_landings
+    # Each report restates the year before its own, so 2 re-reads the two newest years.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=noaa_port_landings/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      NOAA Fisheries annual commercial fishery landings (pounds landed) and ex-vessel value
+      (nominal dollars) at major U.S. fishing ports, 1998 to current-2, one row per port and
+      landing year, from the "Commercial fishery landings and value at major U.S. ports" tables
+      of the annual Fisheries of the United States reports. Use it to rank ports by value or by
+      weight (New Bedford, MA, mostly sea scallops, is the top port by value; Dutch Harbor, AK
+      the top by weight). It is NOT every port: each report lists only the leading ports, about
+      50 by weight and 50 by value for years up to 2018 and 20 each from 2020 (2019 comes from
+      both), and NOAA omits some leading ports to protect confidential business data. So a port
+      absent in a year is not zero landings, a row can carry pounds without dollars or dollars
+      without pounds (the port made only one of the two lists), and summing ports does not give
+      a state or national total (use noaa_commercial_landings for those). Alaska pollock and
+      Pacific groundfish processed at sea are not attributed to any port. Alaska "(Other)"
+      entries are area groupings, not single ports. No species breakdown. Each year is taken
+      from the report one year later where it lists the port (the revised figure), else from
+      that year's own report; pounds_report_year and dollars_report_year say which. Reports
+      print millions, rounded to whole millions in several years (2011-2020 mostly), so small
+      differences are rounding. NOAA renamed some ports; port_name is one spelling per port
+      (Dutch Harbor-Unalaska is Dutch Harbor, Naknek-King Salmon is Naknek). Two 2021 dollar
+      values (Reedville, VA and Pascagoula-Moss Point, MS) are null with a source_note because
+      the printed figure exceeds the whole state's commercial value that year. Cross-references
+      geo.state_ref via state_abbr.
+
+    dimensions:
+      type:
+        - noaa_port_landings
+      year: *port_years
+
+    columns:
+      - name: landing_year
+        type: integer
+        nullable: false
+        comment: Calendar year of the landings
+      - name: port_name
+        type: string
+        nullable: false
+        comment: Port or port group, one spelling per port across years (e.g. 'New Bedford', 'Dutch Harbor', 'Cape May-Wildwood', 'Aleutian Islands (Other)')
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: 2-letter state or territory abbreviation (AS = American Samoa)
+      - name: port_name_published
+        type: string
+        nullable: false
+        comment: Port name as spelled in the report the figures were read from
+      - name: pounds
+        type: double
+        nullable: true
+        comment: Commercial landings in pounds (published in millions); null when the port is not in the report's list by weight
+      - name: dollars
+        type: double
+        nullable: true
+        comment: Ex-vessel value of commercial landings in nominal dollars (published in millions); null when the port is not in the report's list by value, or withheld as noted in source_note
+      - name: pounds_report_year
+        type: integer
+        nullable: true
+        comment: Data year of the Fisheries of the United States report that pounds was read from (landing_year or the year after)
+      - name: dollars_report_year
+        type: integer
+        nullable: true
+        comment: Data year of the report that dollars was read from
+      - name: source_note
+        type: string
+        nullable: true
+        comment: Why a published value was withheld; null for all other rows
+
+    source:
+      type: http
+      # Nominal source: the page listing every report. FisheriesPortLandingsProvider reads the
+      # links from it, downloads the one or two PDFs covering the year and parses their port page.
+      url: "https://www.fisheries.noaa.gov/resource/document/fisheries-united-states-reports"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 0.5
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.fisheries.FisheriesPortLandingsProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=noaa_port_landings/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        <<: *iceberg_common
+        tableName: noaa_port_landings
         overwritePartitions: true
         runMaintenance: true
         snapshotRetentionDays: 7
