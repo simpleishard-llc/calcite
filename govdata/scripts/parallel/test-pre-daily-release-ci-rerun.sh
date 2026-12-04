@@ -32,7 +32,7 @@ G
   echo x > govdata/src/main/java/A.java
   git add -A; git commit -qm base; git remote add origin "$tmp/origin.git"; git push -q origin main
   git tag engine-v0.1.0; git push -q origin --tags
-  : > "$tmp/gh.log"; rm -f "$tmp/rerun-fail" "$tmp/log-fail" "$tmp/net-fail" "$tmp/dns-fail" "$tmp/hard-fail" "$tmp/rate-fail" "$tmp/core-limit"
+  : > "$tmp/gh.log"; rm -f "$tmp/rerun-fail" "$tmp/log-fail" "$tmp/net-fail" "$tmp/dns-fail" "$tmp/hard-fail" "$tmp/rate-fail" "$tmp/core-limit" "$tmp/stale-fail" "$tmp/miss-fail"
   echo "$SETUP_LOG" > "$tmp/failed.log"
   # run list pops the first queued file while more than one remains, then keeps returning the last
   cat > "$tmp/bin/gh" <<G
@@ -43,6 +43,8 @@ case "\${1:-} \${2:-}" in
     if [ -s "$tmp/net-fail" ]; then c=\$(cat "$tmp/net-fail"); echo \$((c-1)) > "$tmp/net-fail"; [ "\$c" -gt 0 ] && { echo "Get \"https://api.github.com/x\": dial tcp 140.82.114.5:443: connect: network is unreachable" >&2; exit 1; }; fi
     if [ -s "$tmp/dns-fail" ]; then c=\$(cat "$tmp/dns-fail"); echo \$((c-1)) > "$tmp/dns-fail"; [ "\$c" -gt 0 ] && { printf '%s\\n' "error connecting to api.github.com" "check your internet connection or https://githubstatus.com" >&2; exit 1; }; fi
     if [ -s "$tmp/rate-fail" ]; then c=\$(cat "$tmp/rate-fail"); echo \$((c-1)) > "$tmp/rate-fail"; [ "\$c" -gt 0 ] && { cat "$tmp/rate-msg" >&2; exit 1; }; fi
+    if [ -s "$tmp/stale-fail" ]; then c=\$(cat "$tmp/stale-fail"); echo \$((c-1)) > "$tmp/stale-fail"; [ "\$c" -gt 0 ] && { echo "gh (status cache): status stale since 2026-12-04T22:10:00Z (older than 600s; is the poller running? see /x/poller.log)" >&2; exit 4; }; fi
+    if [ -s "$tmp/miss-fail" ]; then c=\$(cat "$tmp/miss-fail"); echo \$((c-1)) > "$tmp/miss-fail"; [ "\$c" -gt 0 ] && { echo "status not in the cache yet (runs); the poller did not deliver it within 90s, see /x/poller.log" >&2; exit 1; }; fi
     [ -e "$tmp/hard-fail" ] && { echo "HTTP 401: Bad credentials" >&2; exit 1; }
     f=\$(ls "$tmp/q" | head -1); n=\$(ls "$tmp/q" | wc -l)
     cat "$tmp/q/\$f"; [ "\$n" -gt 1 ] && rm "$tmp/q/\$f"; exit 0 ;;
@@ -140,5 +142,15 @@ setup; echo "$SECONDARY" > "$tmp/rate-msg"; echo 2 > "$tmp/rate-fail"; echo "400
 setup; echo "$PRIMARY" > "$tmp/rate-msg"; echo 1000 > "$tmp/rate-fail"; queue "$GREEN"; run --build-only
 [ "$(cat "$tmp/rc")" -eq 3 ] && ! staged && grep -q "20s of 20s waited" "$tmp/out.log" \
   && ok "persistent rate limit: refused after budget" || bad "persistent rate limit: rc=$(cat "$tmp/rc") $(tail -3 "$tmp/out.log")"
+
+# 17. gh reporting stale status after an outage is a transport error: retried, then green
+setup; echo 2 > "$tmp/stale-fail"; queue "$GREEN"; run --build-only
+[ "$(cat "$tmp/rc")" -eq 0 ] && staged && [ "$(grep -c 'transport error reading CI' "$tmp/out.log")" -eq 2 ] \
+  && ok "stale status cache retried, then green" || bad "stale cache: rc=$(cat "$tmp/rc") $(tail -5 "$tmp/out.log")"
+
+# 18. gh reporting status not delivered yet is retried the same way
+setup; echo 2 > "$tmp/miss-fail"; queue "$GREEN"; run --build-only
+[ "$(cat "$tmp/rc")" -eq 0 ] && staged && [ "$(grep -c 'transport error reading CI' "$tmp/out.log")" -eq 2 ] \
+  && ok "undelivered cache item retried, then green" || bad "undelivered item: rc=$(cat "$tmp/rc") $(tail -5 "$tmp/out.log")"
 
 exit $fail

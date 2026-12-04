@@ -312,7 +312,7 @@ CI_RERUN_SETTLE_SECS="${CI_RERUN_SETTLE_SECS:-30}"
 # ci_query <sha>: prints "<status>\t<conclusion>\t<url>" for the newest CI run of <sha>
 # ("none" when it has no run); non-zero with the reason on stdout when it cannot be read: 2 for a
 # transport error and 3 for a GitHub rate limit (no verdict, retry), 1 for any other failure.
-CI_TRANSPORT_ERR='network is unreachable|error connecting to|no route to host|could not resolve|no such host|temporary failure in name resolution|unexpected EOF|connection (reset|refused|timed out)|i/o timeout|timeout|timed out|TLS handshake|HTTP 5[0-9][0-9]|50[0-4] '
+CI_TRANSPORT_ERR='network is unreachable|error connecting to|no route to host|could not resolve|no such host|temporary failure in name resolution|unexpected EOF|connection (reset|refused|timed out)|i/o timeout|timeout|timed out|TLS handshake|HTTP 5[0-9][0-9]|50[0-4] |status stale since|status not in the cache yet'
 CI_RATE_LIMIT_ERR='API rate limit (already )?exceeded|secondary rate limit|HTTP 429'
 ci_query() {
   local runs
