@@ -25,8 +25,8 @@ import java.util.Map;
  * Factory for the Federal Officials schema.
  *
  * <p>Provides access to federally elected and federally appointed officeholders,
- * sourced exclusively from official U.S. government systems of record — no
- * community-maintained aggregators.
+ * sourced from official U.S. government systems of record, with documented exceptions noted in
+ * the schema YAML.
  *
  * <p>Tables:
  * <ul>
@@ -43,6 +43,8 @@ import java.util.Map;
  *       official post-election results workbook. No key required, but only covers
  *       years FEC published in this specific XLSX format (confirmed: 2024 only, as
  *       of when this table was built — see the table's schema comment).</li>
+ *   <li>{@code state_legislators} — current legislators of the 50 state legislatures, from Open
+ *       States (a CC0 civic-data aggregator). No key required.</li>
  * </ul>
  *
  * <p>All five response transformers are implemented and verified against live
