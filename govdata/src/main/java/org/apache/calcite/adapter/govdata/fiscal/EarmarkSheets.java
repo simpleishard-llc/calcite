@@ -86,12 +86,15 @@ final class EarmarkSheets {
     if (cell == null || cell.getCellType() == CellType.BLANK) {
       return null;
     }
-    if (cell.getCellType() == CellType.NUMERIC) {
+    // A few cells are formulas (member-page hyperlinks, an amount typed as a sum); the workbook
+    // stores each one's computed result, which is what the committee displays.
+    CellType type = cell.getCellType() == CellType.FORMULA
+        ? cell.getCachedFormulaResultType() : cell.getCellType();
+    if (type == CellType.NUMERIC) {
       return BigDecimal.valueOf(cell.getNumericCellValue()).stripTrailingZeros().toPlainString();
     }
-    if (cell.getCellType() != CellType.STRING) {
-      throw new IOException("Unexpected " + cell.getCellType() + " cell at "
-          + cell.getAddress());
+    if (type != CellType.STRING) {
+      throw new IOException("Unexpected " + type + " cell at " + cell.getAddress());
     }
     return clean(cell.getStringCellValue());
   }

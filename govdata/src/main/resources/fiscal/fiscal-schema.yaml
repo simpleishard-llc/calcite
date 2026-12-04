@@ -10354,6 +10354,20 @@ constraints:
       # Rico/U.S. Virgin Islands are not in geo.state_ref); the FK only applies
       # to the STATE/DISTRICT rows where it is populated.
 
+  earmark_projects_enacted:
+    primaryKey: [gao_project_id]
+
+  house_earmark_requests:
+    primaryKey: [fiscal_year, source_row_number]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_abbr]
+
+  house_earmark_bill_projects:
+    primaryKey: [fiscal_year, source_row_number]
+
   federal_funding_gaps:
     primaryKey: [fiscal_year, gap_seq_in_fiscal_year]
 

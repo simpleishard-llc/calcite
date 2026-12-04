@@ -114,6 +114,27 @@ class EarmarkProvidersTest {
     assertNull(HouseEarmarkBillProjectsProvider.stateOf("Statewide"));
   }
 
+  @Test void formulaCellReadsStoredResult() throws IOException {
+    byte[] bytes;
+    try (XSSFWorkbook wb = new XSSFWorkbook()) {
+      Sheet sheet = wb.createSheet("s");
+      Row h = sheet.createRow(0);
+      Row r = sheet.createRow(1);
+      List<String> header = HouseEarmarkBillProjectsProvider.HEADER;
+      for (int i = 0; i < header.size(); i++) {
+        h.createCell(i).setCellValue(header.get(i));
+        r.createCell(i).setCellValue("x");
+      }
+      r.getCell(6).setCellFormula("26515000+1710000");
+      wb.getCreationHelper().createFormulaEvaluator().evaluateFormulaCell(r.getCell(6));
+      ByteArrayOutputStream out = new ByteArrayOutputStream();
+      wb.write(out);
+      bytes = out.toByteArray();
+    }
+    assertEquals(Double.valueOf(28225000),
+        HouseEarmarkBillProjectsProvider.parse(bytes).get(0).get("house_amount_usd"));
+  }
+
   @Test void blankAmountFails() throws IOException {
     byte[] bytes = xlsx(HouseEarmarkBillProjectsProvider.HEADER, "Agriculture", "ARS", "B",
         "NE", "Center", "USDA", null, "Flood", "R");
