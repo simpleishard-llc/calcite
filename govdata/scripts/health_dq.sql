@@ -4271,6 +4271,104 @@ FROM (SELECT COUNT(*) AS bad FROM (
   GROUP BY report HAVING COUNT(DISTINCT state_fips) <> 51 OR COUNT(DISTINCT sex) <> 3));
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: foster_care_state_annual
+-- (ACF Child Welfare Outcomes state pages: 52 jurisdictions x latest five fiscal years)
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'health', 'foster_care_state_annual', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/foster_care_state_annual', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'foster_care_state_annual', 'T2_row_count',
+  CASE WHEN n >= 260 THEN 'pass' ELSE 'fail' END,
+  n, 260, '52 jurisdictions x at least 5 fiscal years'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/foster_care_state_annual', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/foster_care_state_annual', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'health', 'foster_care_state_annual', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/foster_care_state_annual', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+      AND column_name NOT IN ('type')
+  )
+);
+
+INSERT INTO dq_results
+SELECT 'health', 'foster_care_state_annual', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/foster_care_state_annual', allow_moved_paths := true))
+    WHERE approx_unique <= 1
+      AND column_name NOT IN ('type')
+  )
+);
+
+INSERT INTO dq_results
+SELECT 'health', 'foster_care_state_annual', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL fiscal_year or state_abbr'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/foster_care_state_annual', allow_moved_paths := true) WHERE fiscal_year IS NULL OR state_abbr IS NULL);
+
+INSERT INTO dq_results
+SELECT 'health', 'foster_care_state_annual', 'T7_jurisdictions_per_year',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Fiscal years without exactly 52 jurisdictions'
+FROM (SELECT COUNT(*) AS n FROM (SELECT fiscal_year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/foster_care_state_annual', allow_moved_paths := true) GROUP BY fiscal_year HAVING COUNT(DISTINCT state_abbr) <> 52));
+
+INSERT INTO dq_results
+SELECT 'health', 'foster_care_state_annual', 'T7_national_in_care',
+  CASE WHEN n BETWEEN 300000 AND 450000 THEN 'pass' ELSE 'fail' END,
+  n, 390000, 'National children in care on 9/30 FY2021 (AFCARS national total is about 390 thousand)'
+FROM (SELECT SUM(in_care_sep_30) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/foster_care_state_annual', allow_moved_paths := true) WHERE fiscal_year = 2021);
+
+INSERT INTO dq_results
+SELECT 'health', 'foster_care_state_annual', 'T7_flow_balance',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows where Oct 1 + entered - exited differs from Sep 30 by more than 1 percent'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/foster_care_state_annual', allow_moved_paths := true) WHERE ABS(in_care_oct_1 + entered_care - exited_care - in_care_sep_30) > GREATEST(5, in_care_sep_30 * 0.01));
+
+INSERT INTO dq_results
+SELECT 'health', 'foster_care_state_annual', 'T7_core_nulls',
+  CASE WHEN n <= 5 THEN 'pass' ELSE 'fail' END,
+  n, 5, 'Rows without an in-care count (site suppresses a few for data quality)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/foster_care_state_annual', allow_moved_paths := true) WHERE in_care_sep_30 IS NULL OR entered_care IS NULL OR exited_care IS NULL);
+
+INSERT INTO dq_results
+SELECT 'health', 'foster_care_state_annual', 'T7_pct_range',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Exit percentages outside 0-100 or summing over 101'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/foster_care_state_annual', allow_moved_paths := true) WHERE exit_adoption_pct < 0 OR exit_reunification_pct > 100 OR exit_adoption_pct + exit_guardianship_pct + exit_reunification_pct + exit_other_pct > 101);
+
+INSERT INTO dq_results
+SELECT 'health', 'foster_care_state_annual', 'T7_iowa_2024_anchor',
+  CASE WHEN n = 3733 THEN 'pass' ELSE 'fail' END,
+  COALESCE(n, 0), 3733, 'Iowa children in care on 9/30 FY2024 as printed on the Iowa page'
+FROM (SELECT MAX(in_care_sep_30) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/foster_care_state_annual', allow_moved_paths := true) WHERE state_abbr = 'IA' AND fiscal_year = 2024);
+
+INSERT INTO dq_results
+SELECT 'health', 'foster_care_state_annual', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (fiscal_year, state_abbr)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT fiscal_year, state_abbr FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/foster_care_state_annual', allow_moved_paths := true) GROUP BY fiscal_year, state_abbr HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
 -- TABLE: hhs_ocr_breaches
 -- (full snapshot of the HHS OCR portal: ~7.4K archive + ~0.7K under-investigation rows;
 -- the portal has no case id, so there is no unique key — see T8)
