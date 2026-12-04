@@ -107,6 +107,7 @@ public class CensusSchemaTest {
       "saipe_poverty",
       "sahie_insurance",
       "bds_dynamics",
+      "bds_firm_characteristics",
       "abs_characteristics",
       "nonemployer_statistics",
       "building_permits",

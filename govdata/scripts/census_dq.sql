@@ -88,6 +88,7 @@ INSERT INTO dq_existence_counts SELECT 'economic_census',         (SELECT COUNT(
 INSERT INTO dq_existence_counts SELECT 'saipe_poverty',           (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/saipe_poverty',           allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'sahie_insurance',         (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/sahie_insurance',         allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'bds_dynamics',            (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/bds_dynamics',            allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_existence_counts SELECT 'bds_firm_characteristics',            (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/bds_firm_characteristics',            allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'abs_characteristics',     (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/abs_characteristics',     allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'nonemployer_statistics',  (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/nonemployer_statistics',  allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'building_permits',        (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/building_permits',        allow_moved_paths := true) LIMIT 1) t);
@@ -169,6 +170,8 @@ INSERT INTO dq_row_count_counts SELECT 'saipe_poverty',           (SELECT COUNT(
 INSERT INTO dq_row_count_counts SELECT 'sahie_insurance',         (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/sahie_insurance',         allow_moved_paths := true)), 8500;
   -- bds: 3 yrs × 51 states = 153 max (state-level only); threshold 80% of max
 INSERT INTO dq_row_count_counts SELECT 'bds_dynamics',            (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/bds_dynamics',            allow_moved_paths := true)), 120;
+  -- bds firm characteristics: the five 2023-release files hold 58,144 rows (1978-2023)
+INSERT INTO dq_row_count_counts SELECT 'bds_firm_characteristics',            (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/bds_firm_characteristics',            allow_moved_paths := true)), 58000;
   -- abs: 2 yrs × 51 states = 102 max (state-level only); threshold 80% of max
 INSERT INTO dq_row_count_counts SELECT 'abs_characteristics',     (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/abs_characteristics',     allow_moved_paths := true)), 80;
 INSERT INTO dq_row_count_counts SELECT 'nonemployer_statistics',  (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/nonemployer_statistics',  allow_moved_paths := true)), 10000;
@@ -244,6 +247,7 @@ SELECT 'economic_census'        AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_B
 SELECT 'saipe_poverty'          AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/saipe_poverty',          allow_moved_paths := true) LIMIT 1;
 SELECT 'sahie_insurance'        AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/sahie_insurance',        allow_moved_paths := true) LIMIT 1;
 SELECT 'bds_dynamics'           AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/bds_dynamics',           allow_moved_paths := true) LIMIT 1;
+SELECT 'bds_firm_characteristics'           AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/bds_firm_characteristics',           allow_moved_paths := true) LIMIT 1;
 SELECT 'abs_characteristics'    AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/abs_characteristics',    allow_moved_paths := true) LIMIT 1;
 SELECT 'nonemployer_statistics' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/nonemployer_statistics', allow_moved_paths := true) LIMIT 1;
 SELECT 'building_permits'       AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/building_permits',       allow_moved_paths := true) LIMIT 1;
@@ -313,6 +317,7 @@ INSERT INTO dq_results SELECT 'census', 'economic_census', 'all_null_cols', 'fai
 INSERT INTO dq_results SELECT 'census', 'saipe_poverty', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/saipe_poverty', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'sahie_insurance', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/sahie_insurance', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'bds_dynamics', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/bds_dynamics', allow_moved_paths := true)) WHERE null_percentage = 100.0;
+INSERT INTO dq_results SELECT 'census', 'bds_firm_characteristics', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/bds_firm_characteristics', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'abs_characteristics', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/abs_characteristics', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'nonemployer_statistics', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/nonemployer_statistics', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'building_permits', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/building_permits', allow_moved_paths := true)) WHERE null_percentage = 100.0;
@@ -380,6 +385,7 @@ INSERT INTO dq_results SELECT 'census', 'economic_census', 'all_same_value', 'wa
 INSERT INTO dq_results SELECT 'census', 'saipe_poverty', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/saipe_poverty', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
 INSERT INTO dq_results SELECT 'census', 'sahie_insurance', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/sahie_insurance', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
 INSERT INTO dq_results SELECT 'census', 'bds_dynamics', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/bds_dynamics', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
+INSERT INTO dq_results SELECT 'census', 'bds_firm_characteristics', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/bds_firm_characteristics', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name NOT IN ('type', 'vintage');  -- vintage: one BDS release per load
 INSERT INTO dq_results SELECT 'census', 'abs_characteristics', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/abs_characteristics', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
 INSERT INTO dq_results SELECT 'census', 'nonemployer_statistics', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/nonemployer_statistics', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
 INSERT INTO dq_results SELECT 'census', 'building_permits', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/building_permits', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
@@ -1008,6 +1014,37 @@ FROM (
     GROUP BY 1, 2, 3, 4 HAVING COUNT(*) > 1
   )
 );
+
+-- bds_firm_characteristics: the 2023 national firm-size rows reproduce the published
+-- bds2023_fz.csv, all five published files are loaded, and a withheld cell is NULL, not zero.
+INSERT INTO dq_results
+SELECT 'census', 'bds_firm_characteristics', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0 mismatches',
+  'published firm-size anchors, five breakdown/geography pairs from 1978, withheld cells NULL'
+FROM (
+  SELECT
+      (SELECT CASE WHEN SUM(job_creation) = 18459906 AND SUM(firms) = 5604596
+                    AND SUM(job_creation) FILTER (WHERE firm_size_max <= 499) = 10203484
+                    AND COUNT(*) = 10 THEN 0 ELSE 1 END
+       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/bds_firm_characteristics', allow_moved_paths := true)
+       WHERE year = 2023 AND geography = 'national' AND breakdown = 'firm_size')
+    + (SELECT CASE WHEN COUNT(*) = 5 AND MAX(lo) = 1978 THEN 0 ELSE 1 END
+       FROM (SELECT geography, breakdown, MIN(year) AS lo FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/bds_firm_characteristics', allow_moved_paths := true) GROUP BY 1, 2))
+    + (SELECT CASE WHEN COUNT(*) = 1 THEN 0 ELSE 1 END
+       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/bds_firm_characteristics', allow_moved_paths := true)
+       WHERE year = 2023 AND state = '01' AND firm_size = '2500 to 4999'
+         AND job_creation = 12253 AND firm_deaths IS NULL)
+    + (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/bds_firm_characteristics', allow_moved_paths := true)
+       WHERE (geography = 'state') <> (state IS NOT NULL)
+          OR job_creation < 0 OR job_destruction < 0 OR firms < 0)
+    AS bad
+);
+
+INSERT INTO dq_results
+SELECT 'census', 'bds_firm_characteristics', 'pk_duplication',
+  CASE WHEN dups = 0 THEN 'pass' ELSE 'fail' END, CAST(dups AS VARCHAR), '0', 'duplicate keys'
+FROM (SELECT COUNT(*) AS dups FROM (SELECT year, state, breakdown, geography, firm_age, firm_size FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/bds_firm_characteristics', allow_moved_paths := true) GROUP BY ALL HAVING COUNT(*) > 1));
 
 -- poverty_history_national: rates are percentages, the primary vintage reproduces published
 -- anchors (1959 22.4, 2019 10.5, 2025 10.2), one row per (year, vintage)
