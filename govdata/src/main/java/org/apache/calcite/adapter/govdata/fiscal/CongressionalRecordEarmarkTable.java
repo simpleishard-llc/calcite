@@ -30,7 +30,8 @@ import java.util.regex.Pattern;
  * (P.L. 119-86 voids the U.S. Immigration and Customs Enforcement and Border Security Operations
  * headings; every row of the earmark table is a FEMA row.)
  *
- * <p>A table runs from its column header to the first page graphic that follows. Rows are closed
+ * <p>A table runs from the first column header after its title line (the documents also print
+ * other tables under the same header) to the first page graphic that follows. Rows are closed
  * by a rule of hyphens; cells are cut at fixed character positions, and any line that puts text
  * across a column boundary fails the run.
  */
@@ -43,6 +44,8 @@ final class CongressionalRecordEarmarkTable {
   static final class Layout {
     final Bill bill;
     final String url;
+    /** Trimmed text of the line that announces the earmark disclosure table. */
+    final String titleLine;
     /** Trimmed text of the last column-header line; the table starts after the rule below it. */
     final String headerLine;
     /** First character position of each printed column. */
@@ -52,10 +55,11 @@ final class CongressionalRecordEarmarkTable {
     /** Misprinted lines of the Record, each with the line as the Senate's copy shows it. */
     final Map<String, String> corrections;
 
-    Layout(Bill bill, String url, String headerLine, int[] starts, int[] cutWidths,
+    Layout(Bill bill, String url, String titleLine, String headerLine, int[] starts, int[] cutWidths,
         Map<String, String> corrections) {
       this.bill = bill;
       this.url = url;
+      this.titleLine = titleLine;
       this.headerLine = headerLine;
       this.starts = starts;
       this.cutWidths = cutWidths;
@@ -71,6 +75,7 @@ final class CongressionalRecordEarmarkTable {
               Field.SENATE, Field.AGENCY, Field.ORIGINATION),
           "https://www.govinfo.gov/content/pkg/CREC-2026-01-14/html/"
               + "CREC-2026-01-14-pt1-PgH811.htm",
+          "DISCLOSURE OF EARMARKS AND CONGRESSIONALLY DIRECTED SPENDING ITEMS",
           "State             Account                    Project Name              Recipient"
               + "       Amount ($)  Requestor(s)",
           new int[] {0, 9, 38, 67, 88, 100},
@@ -84,6 +89,7 @@ final class CongressionalRecordEarmarkTable {
               Field.AMOUNT, Field.HOUSE, Field.SENATE, Field.ORIGINATION),
           "https://www.govinfo.gov/content/pkg/CREC-2026-01-22/html/"
               + "CREC-2026-01-22-pt2-PgH1353-2.htm",
+          "HOMELAND SECURITY",
           "House        Senate",
           new int[] {0, 9, 32, 61, 90, 101, 115, 128, 141},
           new int[] {0, 0, 0, 0, 0, 0, 11, 11, 0},
@@ -115,11 +121,14 @@ final class CongressionalRecordEarmarkTable {
     String[] lines = document.split("\r?\n", -1);
     int page = -1;
     int i = 0;
-    for (; i < lines.length && !lines[i].trim().equals(layout.headerLine); i++) {
+    boolean titled = false;
+    for (; i < lines.length && !(titled && lines[i].trim().equals(layout.headerLine)); i++) {
+      titled |= lines[i].trim().equals(layout.titleLine);
       page = pageAfter(lines[i], page);
     }
     if (i + 1 >= lines.length || !isRule(lines[i + 1])) {
-      throw new IOException(source + ": column header '" + layout.headerLine + "' not found");
+      throw new IOException(source + ": title '" + layout.titleLine + "' and column header '"
+          + layout.headerLine + "' not found");
     }
     List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
     List<String> block = new ArrayList<String>();
