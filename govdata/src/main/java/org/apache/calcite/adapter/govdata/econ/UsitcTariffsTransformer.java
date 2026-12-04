@@ -87,7 +87,7 @@ public class UsitcTariffsTransformer implements StreamingResponseTransformer {
    * Separate retry budget for HTTP 429 (rate limit). Kept apart from {@link #HTTP_RETRIES} so a
    * burst of rate-limiting can't exhaust the hard-error budget and silently drop a chapter.
    */
-  private static final int RATE_LIMIT_RETRIES = 6;
+  private static final int RATE_LIMIT_RETRIES = 10;
   /** Cap on any single 429 wait (also caps a server-supplied {@code Retry-After}). */
   private static final long RATE_LIMIT_MAX_WAIT_MS = 60_000L;
   /** First delay between polls of a job DataWeb still reports unfinished. */
@@ -155,7 +155,7 @@ public class UsitcTariffsTransformer implements StreamingResponseTransformer {
   /** In-JVM guard so two threads in one worker can't overlap-lock the same channel. */
   private static final Object API_MONITOR = new Object();
   /** Minimum global spacing between consecutive DataWeb calls (held while the file lock is owned). */
-  private static final long API_MIN_GAP_MS = 1_000L;
+  private static final long API_MIN_GAP_MS = 5_000L;
 
   @Override public Iterator<Map<String, Object>> fetchAndTransform(RequestContext context)
       throws IOException {
@@ -560,7 +560,7 @@ public class UsitcTariffsTransformer implements StreamingResponseTransformer {
 
   /**
    * Wait before a 429 retry: honor a numeric {@code Retry-After} (seconds) if the server sent one,
-   * otherwise exponential backoff (2s, 4s, 8s, 16s, 32s), both capped at
+   * otherwise exponential backoff (2s, 4s, 8s, 16s, 32s, then 60s), both capped at
    * {@link #RATE_LIMIT_MAX_WAIT_MS}.
    */
   private static long retryAfterMs(HttpURLConnection conn, int rateLimited) {
@@ -575,7 +575,7 @@ public class UsitcTariffsTransformer implements StreamingResponseTransformer {
         // Retry-After may be an HTTP-date form; fall through to backoff.
       }
     }
-    long backoff = 2000L * (1L << Math.min(rateLimited - 1, 4));
+    long backoff = 2000L * (1L << Math.min(rateLimited - 1, 5));
     return Math.min(backoff, RATE_LIMIT_MAX_WAIT_MS);
   }
 
