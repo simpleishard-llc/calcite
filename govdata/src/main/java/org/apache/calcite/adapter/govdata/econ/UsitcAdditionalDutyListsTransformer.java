@@ -17,7 +17,6 @@
 // storage-provider-guard:ignore-file — the 14 MB source PDF is a transient local temp artifact
 package org.apache.calcite.adapter.govdata.econ;
 
-import org.apache.calcite.adapter.file.etl.NetworkOutageWait;
 import org.apache.calcite.adapter.file.etl.RequestContext;
 import org.apache.calcite.adapter.file.etl.StreamingResponseTransformer;
 
@@ -28,14 +27,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.StringReader;
 import java.io.BufferedReader;
-import java.net.HttpURLConnection;
-import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -67,9 +62,6 @@ public class UsitcAdditionalDutyListsTransformer implements StreamingResponseTra
   private static final Logger LOGGER =
       LoggerFactory.getLogger(UsitcAdditionalDutyListsTransformer.class);
 
-  private static final int CONNECT_TIMEOUT_MS = 60_000;
-  private static final int READ_TIMEOUT_MS = 900_000;
-  private static final int MAX_RETRIES = 4;
   /** Lines between an anchor paragraph and its first code line (compiler's notes, page headers). */
   private static final int MAX_ANCHOR_GAP_LINES = 40;
 
@@ -117,7 +109,7 @@ public class UsitcAdditionalDutyListsTransformer implements StreamingResponseTra
     Path pdf = Files.createTempFile("hts-chapter99-", ".pdf");
     String text;
     try {
-      download(url, context.getHeaders(), pdf);
+      UsitcHtsDownload.download(url, context.getHeaders(), pdf);
       try (PDDocument doc = PDDocument.load(pdf.toFile())) {
         text = new PDFTextStripper().getText(doc);
       }
@@ -223,52 +215,5 @@ public class UsitcAdditionalDutyListsTransformer implements StreamingResponseTra
           + spec.heading);
     }
     return Double.parseDouble(m.group(1));
-  }
-
-  private static void download(String url, Map<String, String> headers, Path dest)
-      throws IOException {
-    IOException last = null;
-    for (int attempt = 1; attempt <= MAX_RETRIES; attempt++) {
-      HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
-      conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
-      conn.setReadTimeout(READ_TIMEOUT_MS);
-      conn.setRequestProperty("User-Agent", "GovData/1.0");
-      if (headers != null) {
-        for (Map.Entry<String, String> h : headers.entrySet()) {
-          conn.setRequestProperty(h.getKey(), h.getValue());
-        }
-      }
-      try {
-        NetworkOutageWait.connect(conn);
-        int status = conn.getResponseCode();
-        if (status == HttpURLConnection.HTTP_OK) {
-          try (InputStream in = conn.getInputStream()) {
-            Files.copy(in, dest, StandardCopyOption.REPLACE_EXISTING);
-          }
-          return;
-        }
-        if (status != 429 && status != 500 && status != 503) {
-          throw new IOException("HTTP " + status + " from " + url);
-        }
-        LOGGER.warn("usitc_additional_duty_lists: HTTP {} (attempt {}/{})", status, attempt,
-            MAX_RETRIES);
-        last = new IOException("HTTP " + status + " from " + url);
-      } catch (IOException e) {
-        if (e.getMessage() != null && e.getMessage().startsWith("HTTP ")) {
-          throw e;
-        }
-        last = e;
-      } finally {
-        conn.disconnect();
-      }
-      try {
-        Thread.sleep(1000L * attempt);
-      } catch (InterruptedException ie) {
-        Thread.currentThread().interrupt();
-        throw new IOException("interrupted", ie);
-      }
-    }
-    throw last != null ? last
-        : new IOException("usitc_additional_duty_lists: retries exhausted for " + url);
   }
 }

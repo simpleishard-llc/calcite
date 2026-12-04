@@ -12476,9 +12476,8 @@ partitionedTables:
   # Historical revisions (a different archive mechanism) are a live-verification
   # follow-on. No token — only DataWeb statistics need one.
   - name: usitc_tariff_schedule
-    # HTS is reissued each January with intra-year revisions; a Last-Modified probe
-    # skips the re-fetch on unchanged runs (fails open — correctness never depends
-    # on the gate, only efficiency).
+    # HTS is reissued each January with intra-year revisions. The export publishes no
+    # Last-Modified, so the probe fails open and every run re-fetches the schedule.
     freshness:
       type: last_modified
     pattern: "type=usitc_schedule/year=*/*.parquet"
