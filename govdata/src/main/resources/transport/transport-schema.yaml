@@ -629,7 +629,7 @@ partitionedTables:
         expression: 'src."STATENAME"'
         comment: 'State name (decoded from the state code for 2008-2014)'
       - <<: *county_fips_column
-        expression: 'CASE WHEN TRY_CAST(src."COUNTY" AS INTEGER) IS NULL OR TRY_CAST(src."COUNTY" AS INTEGER) >= 997 THEN NULL ELSE lpad(CAST(TRY_CAST(src."STATE" AS INTEGER) AS VARCHAR), 2, ''0'') || lpad(CAST(TRY_CAST(src."COUNTY" AS INTEGER) AS VARCHAR), 3, ''0'') END'
+        expression: 'CASE WHEN TRY_CAST(src."COUNTY" AS INTEGER) IS NULL OR TRY_CAST(src."COUNTY" AS INTEGER) NOT BETWEEN 1 AND 996 THEN NULL ELSE lpad(CAST(TRY_CAST(src."STATE" AS INTEGER) AS VARCHAR), 2, ''0'') || lpad(CAST(TRY_CAST(src."COUNTY" AS INTEGER) AS VARCHAR), 3, ''0'') END'
       - name: county_name
         type: string
         nullable: true
