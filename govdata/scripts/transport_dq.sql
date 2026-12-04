@@ -211,7 +211,8 @@ SELECT 'transport', 'fatal_crash_vehicles', 'T7_value_ranges',
   CASE WHEN bad = 0 AND trucks > 0 AND lic > 0 AND dot > 0 THEN 'pass' ELSE 'fail' END, bad, 0,
   'speed/model year in range; large trucks=' || trucks || ', licensed-state rows=' || lic || ', usdot rows=' || dot
 FROM (SELECT COUNT(*) FILTER (WHERE travel_speed_mph > 151 OR model_year > CAST(year AS INTEGER) + 2
-               OR body_type_code IS NULL OR previous_crashes >= 98) AS bad,
+               OR body_type_code IS NULL OR previous_crashes >= 98
+               OR (CAST(year AS INTEGER) <= 2008 AND travel_speed_mph >= 98)) AS bad,
              COUNT(*) FILTER (WHERE is_large_truck) AS trucks,
              COUNT(driver_license_state_fips) AS lic,
              COUNT(usdot_number) AS dot

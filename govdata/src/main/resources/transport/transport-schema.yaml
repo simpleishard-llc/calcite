@@ -919,7 +919,7 @@ partitionedTables:
       - name: travel_speed_mph
         type: integer
         nullable: true
-        expression: 'CASE WHEN CAST({effective_year} AS INTEGER) <= 2008 AND TRY_CAST(src."TRAV_SP" AS INTEGER) >= 98 THEN NULL WHEN CAST({effective_year} AS INTEGER) BETWEEN 2009 AND 2012 AND TRY_CAST(src."TRAV_SP" AS INTEGER) IN (98, 99) THEN NULL WHEN TRY_CAST(src."TRAV_SP" AS INTEGER) >= 997 THEN NULL ELSE TRY_CAST(src."TRAV_SP" AS INTEGER) END'
+        expression: 'CASE WHEN CAST(src."DATA_YEAR" AS INTEGER) <= 2008 AND TRY_CAST(src."TRAV_SP" AS INTEGER) >= 98 THEN NULL WHEN CAST(src."DATA_YEAR" AS INTEGER) BETWEEN 2009 AND 2012 AND TRY_CAST(src."TRAV_SP" AS INTEGER) IN (98, 99) THEN NULL WHEN TRY_CAST(src."TRAV_SP" AS INTEGER) >= 997 THEN NULL ELSE TRY_CAST(src."TRAV_SP" AS INTEGER) END'
         comment: 'Travel speed in mph (0 = stopped). Nulls not-reported/unknown sentinels: 98/99 through 2008; 997 (over 151 mph), 998, 999 from 2009; also 98/99 in 2009-2012, where some states still reported the older two-digit sentinels. Through 2008, 97 means 97 mph or greater'
       - name: is_hit_and_run
         type: boolean
@@ -1038,6 +1038,12 @@ partitionedTables:
         maxRetries: 3
       rawCache:
         enabled: true
+
+    hooks:
+      # vehicle.csv has no year column; travel_speed_mph sentinels depend on the data year.
+      rowTransformers:
+        - type: class
+          class: "org.apache.calcite.adapter.govdata.transport.FarsDataYearTransformer"
 
     materialize:
       format: iceberg
