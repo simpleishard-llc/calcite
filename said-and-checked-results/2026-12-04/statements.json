@@ -2226,10 +2226,31 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "H.R. 3495, as introduced and as amended on the floor, adds a definition to the Fair Labor Standards Act (29 U.S.C. 203(e)) saying 'employee' does not include a direct seller or qualified real estate agent as defined in 26 U.S.C. 3508(b), which requires commission-based pay and a written contract disclaiming employee status; the tax code's direct seller definition covers anyone selling consumer products outside a permanent retail establishment.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (29 U.S.C. 212 and 213; 26 U.S.C. 3508)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, section_text FROM law.usc_sections WHERE (title_number='29' AND section_number IN ('213','212')) OR (title_number='26' AND section_number='3508')"
+    },
+    {
+     "label": "law.bills (H.R. 3495, 119th Congress)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bills WHERE congress=119 AND bill_number='3495' FETCH FIRST 5 ROWS ONLY"
+    },
+    {
+     "label": "H.R. 3495 as introduced (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr3495ih/html/BILLS-119hr3495ih.htm"
+    },
+    {
+     "label": "Congressional Record, Dec. 3, 2026, bill text as amended",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-03/html/CREC-2026-12-03-pt1-PgH6523.htm"
+    }
+   ],
+   "check_run": "q218/askamerica/2026-12-04"
   },
   {
    "id": 55,
@@ -2258,10 +2279,17 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "29 U.S.C. 213(a)(1) exempts any employee employed in the capacity of outside salesman from the Fair Labor Standards Act's minimum wage (section 206) and overtime (section 207) requirements.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (29 U.S.C. 212 and 213; 26 U.S.C. 3508)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, section_text FROM law.usc_sections WHERE (title_number='29' AND section_number IN ('213','212')) OR (title_number='26' AND section_number='3508')"
+    }
+   ],
+   "check_run": "q218/askamerica/2026-12-04"
   },
   {
    "id": 56,
@@ -2290,10 +2318,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The Fair Labor Standards Act defines oppressive child labor as employment of an 'employee' under 16 (or 16-17 in hazardous work) by an employer (29 U.S.C. 203(l)), and section 212 bars employers from it, so a worker excluded from the definition of employee falls outside those rules.",
+   "evidence": [
+    {
+     "label": "law.usc_subsections (29 U.S.C. 203 definitions)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_subsections-table",
+     "askamerica": true,
+     "sql": "SELECT unit_path, unit_text FROM law.usc_subsections WHERE title_number='29' AND section_number='203' AND (unit_text LIKE '%Oppressive child labor%' OR unit_text LIKE '%“Employee” includes%' OR unit_text LIKE '%“Employ” includes%' OR unit_text LIKE '%“Employee” means%')"
+    },
+    {
+     "label": "law.usc_sections (29 U.S.C. 212 and 213; 26 U.S.C. 3508)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, section_text FROM law.usc_sections WHERE (title_number='29' AND section_number IN ('213','212')) OR (title_number='26' AND section_number='3508')"
+    }
+   ],
+   "check_run": "q218/askamerica/2026-12-04"
   },
   {
    "id": 57,
@@ -2322,10 +2363,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The National Employment Lawyers Association's letter to the House Education and Workforce Committee for its Sept. 17, 2025 markup states 'we oppose H.R. 3495'. No statement of opposition by the Communications Workers of America was found in web searches, the committee Democrats' markup release or the letters they linked.",
+   "evidence": [
+    {
+     "label": "NELA letter for the committee markup",
+     "url": "https://www.congress.gov/119/meeting/house/118638/documents/HMKP-119-ED00-20250917-SD007.pdf"
+    },
+    {
+     "label": "House Education and Workforce Democrats release",
+     "url": "https://democrats-edworkforce.house.gov/media/press-releases/committee-republicans-vote-to-put-corporate-interests-over-working-families"
+    }
+   ],
+   "check_run": "q218/askamerica/2026-12-04"
   },
   {
    "id": 58,
