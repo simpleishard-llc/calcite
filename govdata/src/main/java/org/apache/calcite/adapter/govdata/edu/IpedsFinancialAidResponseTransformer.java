@@ -22,11 +22,15 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.zip.ZipEntry;
@@ -36,17 +40,25 @@ import java.util.zip.ZipFile;
  * Streaming transformer for the NCES IPEDS Student Financial Aid and Net Price bulk CSV
  * ({@code SFA{yy1}{yy2}.zip}).
  *
- * <p>One row per institution per academic year. The ZIP holds a base file and a revised
+ * <p>One row per institution per academic year. A ZIP holds a base file and, once revised, an
  * {@code _rv} file; the revised file is preferred. {@code X}-prefixed columns are
  * imputation flags and are skipped. {@code year} is the academic-year-ending vintage
  * (effective_year), injected from the dimension context.
+ *
+ * <p>From 2023-24 NCES publishes the average net price columns in {@code COST2_{year}.zip},
+ * beside the SFA ZIP; they are joined on UNITID. An institution absent from that file has null
+ * net prices. A file lacking a column it is expected to carry fails the load.
  */
 public class IpedsFinancialAidResponseTransformer implements StreamingResponseTransformer {
 
   private static final Logger LOGGER =
       LoggerFactory.getLogger(IpedsFinancialAidResponseTransformer.class);
 
+  /** First academic-year-ending vintage whose net prices are in the COST2 file. */
+  static final int FIRST_COST2_YEAR = 2024;
+
   private static final Map<String, String> COLUMN_MAP;
+  private static final Map<String, String> NET_PRICE_MAP;
 
   static {
     Map<String, String> m = new HashMap<String, String>();
@@ -83,13 +95,16 @@ public class IpedsFinancialAidResponseTransformer implements StreamingResponseTr
     m.put("FLOAN_P", "federal_loan_pct");
     m.put("FLOAN_T", "federal_loan_total");
     m.put("FLOAN_A", "federal_loan_avg");
-    m.put("NPIST2", "avg_net_price_title_iv_yr2");
-    m.put("NPIST1", "avg_net_price_title_iv_yr1");
-    m.put("NPIST0", "avg_net_price_title_iv_yr0");
-    m.put("NPGRN2", "avg_net_price_grant_aid_yr2");
-    m.put("NPGRN1", "avg_net_price_grant_aid_yr1");
-    m.put("NPGRN0", "avg_net_price_grant_aid_yr0");
     COLUMN_MAP = Collections.unmodifiableMap(m);
+
+    Map<String, String> n = new LinkedHashMap<String, String>();
+    n.put("NPIST2", "avg_net_price_title_iv_yr2");
+    n.put("NPIST1", "avg_net_price_title_iv_yr1");
+    n.put("NPIST0", "avg_net_price_title_iv_yr0");
+    n.put("NPGRN2", "avg_net_price_grant_aid_yr2");
+    n.put("NPGRN1", "avg_net_price_grant_aid_yr1");
+    n.put("NPGRN0", "avg_net_price_grant_aid_yr0");
+    NET_PRICE_MAP = Collections.unmodifiableMap(n);
   }
 
   @Override public Iterator<Map<String, Object>> fetchAndTransform(RequestContext context)
@@ -101,19 +116,101 @@ public class IpedsFinancialAidResponseTransformer implements StreamingResponseTr
     final int year = Integer.parseInt(yearStr);
     final String prefix = String.format("sfa%02d%02d", (year - 1) % 100, year % 100);
 
+    Map<Integer, Map<String, Object>> netPrices = year >= FIRST_COST2_YEAR
+        ? downloadNetPrices(context.getUrl(), year) : null;
+    Map<String, String> sfaColumns = new HashMap<String, String>(COLUMN_MAP);
+    if (netPrices == null) {
+      sfaColumns.putAll(NET_PRICE_MAP);
+    }
+
     File tempZip = IpedsFinancialsResponseTransformer.downloadToTemp(context.getUrl());
     String entryName = findCsvEntry(tempZip, prefix);
     if (entryName == null) {
       tempZip.delete();
-      LOGGER.warn("IpedsFinancialAid: no {}*.csv in ZIP for year={}", prefix, year);
-      return Collections.emptyIterator();
+      throw new IOException("No " + prefix + ".csv in ZIP from " + context.getUrl());
     }
 
     ZipFile zf = new ZipFile(tempZip);
     BufferedReader reader = new BufferedReader(
         new InputStreamReader(zf.getInputStream(zf.getEntry(entryName)),
             StandardCharsets.UTF_8));
-    return new LazyIterator(reader, zf, tempZip, year);
+    return new LazyIterator(reader, zf, tempZip, year, sfaColumns, netPrices);
+  }
+
+  /** Net price columns of the COST2 file beside the SFA ZIP, keyed by UNITID. */
+  private static Map<Integer, Map<String, Object>> downloadNetPrices(String sfaUrl, int year)
+      throws IOException {
+    String url = sfaUrl.substring(0, sfaUrl.lastIndexOf('/') + 1) + "COST2_" + year + ".zip";
+    File tempZip = IpedsFinancialsResponseTransformer.downloadToTemp(url);
+    try {
+      String entryName = findCsvEntry(tempZip, "cost2_" + year);
+      if (entryName == null) {
+        throw new IOException("No cost2_" + year + ".csv in ZIP from " + url);
+      }
+      try (ZipFile zf = new ZipFile(tempZip);
+           BufferedReader reader = new BufferedReader(
+               new InputStreamReader(zf.getInputStream(zf.getEntry(entryName)),
+                   StandardCharsets.UTF_8))) {
+        String[] header = readHeader(reader, NET_PRICE_MAP, entryName);
+        Map<Integer, Map<String, Object>> byUnit = new HashMap<Integer, Map<String, Object>>();
+        String line;
+        while ((line = CsvRecordReader.readRecord(reader)) != null) {
+          Map<String, Object> row =
+              parseRow(header, IpedsFinancialsResponseTransformer.parseCsvLine(line),
+                  NET_PRICE_MAP);
+          Integer unitid = (Integer) row.remove("unitid");
+          if (unitid != null) {
+            byUnit.put(unitid, row);
+          }
+        }
+        return byUnit;
+      }
+    } finally {
+      tempZip.delete();
+    }
+  }
+
+  /** Reads the header record, requiring UNITID and every source column of {@code columns}. */
+  private static String[] readHeader(BufferedReader reader, Map<String, String> columns,
+      String file) throws IOException {
+    String headerLine = CsvRecordReader.readRecord(reader);
+    if (headerLine == null) {
+      throw new IOException("Empty IPEDS CSV " + file);
+    }
+    if (!headerLine.isEmpty() && headerLine.charAt(0) == '\uFEFF') {
+      headerLine = headerLine.substring(1);
+    }
+    String[] header = IpedsFinancialsResponseTransformer.parseCsvLine(headerLine);
+    for (int i = 0; i < header.length; i++) {
+      header[i] = header[i].trim().toUpperCase(Locale.ROOT);
+    }
+    List<String> missing = new ArrayList<String>(columns.keySet());
+    missing.add("UNITID");
+    missing.removeAll(Arrays.asList(header));
+    if (!missing.isEmpty()) {
+      throw new IOException("IPEDS file " + file + " has no column " + missing);
+    }
+    return header;
+  }
+
+  /** The mapped columns of one record, plus {@code unitid}. */
+  private static Map<String, Object> parseRow(String[] header, String[] values,
+      Map<String, String> columns) {
+    Map<String, Object> row = new LinkedHashMap<String, Object>();
+    for (int c = 0; c < header.length && c < values.length; c++) {
+      String canonical = "UNITID".equals(header[c]) ? "unitid" : columns.get(header[c]);
+      if (canonical == null) {
+        continue;
+      }
+      String raw = values[c].trim();
+      // Blank and dot-valued cells are IPEDS "not reported / not applicable".
+      if (raw.isEmpty() || ".".equals(raw)) {
+        row.put(canonical, null);
+      } else {
+        row.put(canonical, Integer.valueOf(raw));
+      }
+    }
+    return row;
   }
 
   private static String findCsvEntry(File tempZip, String prefix) throws IOException {
@@ -123,10 +220,7 @@ public class IpedsFinancialAidResponseTransformer implements StreamingResponseTr
       Enumeration<? extends ZipEntry> entries = zf.entries();
       while (entries.hasMoreElements()) {
         String name = entries.nextElement().getName();
-        String lower = name.toLowerCase();
-        if (!lower.startsWith(prefix) || !lower.endsWith(".csv")) {
-          continue;
-        }
+        String lower = name.toLowerCase(Locale.ROOT);
         if (lower.equals(prefix + "_rv.csv")) {
           preferred = name;
         } else if (lower.equals(prefix + ".csv")) {
@@ -143,31 +237,23 @@ public class IpedsFinancialAidResponseTransformer implements StreamingResponseTr
     private final File tempZip;
     private final int year;
     private final String[] header;
+    private final Map<String, String> columns;
+    private final Map<Integer, Map<String, Object>> netPrices;
     private Map<String, Object> next;
     private boolean closed;
 
-    LazyIterator(BufferedReader reader, ZipFile zipFile, File tempZip, int year)
+    LazyIterator(BufferedReader reader, ZipFile zipFile, File tempZip, int year,
+        Map<String, String> columns, Map<Integer, Map<String, Object>> netPrices)
         throws IOException {
       this.reader = reader;
       this.zipFile = zipFile;
       this.tempZip = tempZip;
       this.year = year;
+      this.columns = columns;
+      this.netPrices = netPrices;
 
-      String headerLine = CsvRecordReader.readRecord(reader);
-      if (headerLine == null) {
-        this.header = new String[0];
-        close();
-      } else {
-        if (!headerLine.isEmpty() && headerLine.charAt(0) == '\uFEFF') {
-          headerLine = headerLine.substring(1);
-        }
-        String[] raw = IpedsFinancialsResponseTransformer.parseCsvLine(headerLine);
-        for (int i = 0; i < raw.length; i++) {
-          raw[i] = raw[i].trim().toUpperCase();
-        }
-        this.header = raw;
-        advance();
-      }
+      this.header = readHeader(reader, columns, "SFA " + year);
+      advance();
     }
 
     private void advance() {
@@ -183,23 +269,18 @@ public class IpedsFinancialAidResponseTransformer implements StreamingResponseTr
           close();
           break;
         }
-        String[] values = IpedsFinancialsResponseTransformer.parseCsvLine(line);
         Map<String, Object> row = new LinkedHashMap<String, Object>();
         row.put("year", year);
-        for (int c = 0; c < header.length && c < values.length; c++) {
-          String canonical = COLUMN_MAP.get(header[c]);
-          if (canonical == null) {
-            continue;
+        row.putAll(
+            parseRow(header, IpedsFinancialsResponseTransformer.parseCsvLine(line), columns));
+        Integer unitid = (Integer) row.get("unitid");
+        if (unitid != null) {
+          if (netPrices != null) {
+            Map<String, Object> prices = netPrices.get(unitid);
+            for (String column : NET_PRICE_MAP.values()) {
+              row.put(column, prices == null ? null : prices.get(column));
+            }
           }
-          String raw = values[c].trim();
-          // Blank and dot-valued cells are IPEDS "not reported / not applicable".
-          if (raw.isEmpty() || ".".equals(raw)) {
-            row.put(canonical, null);
-          } else {
-            row.put(canonical, Integer.valueOf(raw));
-          }
-        }
-        if (row.get("unitid") != null) {
           next = row;
           return;
         }

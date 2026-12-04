@@ -706,6 +706,33 @@ SELECT 'edu', 'ipeds_fall_enrollment', 'fall_2024_loaded',
 FROM (SELECT COUNT(DISTINCT unitid) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/ipeds_fall_enrollment', allow_moved_paths=true)
       WHERE year = 2024);
 
+-- IPEDS: the newest vintage of each table is loaded with a full institution count
+INSERT INTO dq_results
+SELECT 'edu', 'ipeds_admissions', 'fall_2024_loaded',
+  CASE WHEN n < 1800 THEN 'fail' ELSE 'pass' END, CAST(n AS VARCHAR), '>=1800', ''
+FROM (SELECT COUNT(DISTINCT unitid) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/ipeds_admissions', allow_moved_paths=true)
+      WHERE year = 2024 AND applcn IS NOT NULL);
+
+INSERT INTO dq_results
+SELECT 'edu', 'ipeds_completions', 'year_2025_loaded',
+  CASE WHEN n < 1000 THEN 'fail' ELSE 'pass' END, CAST(n AS VARCHAR), '>=1000', ''
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/ipeds_completions', allow_moved_paths=true)
+      WHERE year = 2025);
+
+INSERT INTO dq_results
+SELECT 'edu', 'ipeds_financials', 'fiscal_2024_loaded',
+  CASE WHEN n < 5000 THEN 'fail' ELSE 'pass' END, CAST(n AS VARCHAR), '>=5000', ''
+FROM (SELECT COUNT(DISTINCT unitid) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/ipeds_financials', allow_moved_paths=true)
+      WHERE year = 2024 AND exp_total_current IS NOT NULL);
+
+INSERT INTO dq_results
+SELECT 'edu', 'ipeds_financial_aid', 'year_2024_loaded',
+  CASE WHEN n < 5000 OR np < 1500 THEN 'fail' ELSE 'pass' END, CAST(n AS VARCHAR), '>=5000',
+  'rows with public net price=' || np
+FROM (SELECT COUNT(DISTINCT unitid) AS n, COUNT(avg_net_price_title_iv_yr2) AS np
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/ipeds_financial_aid', allow_moved_paths=true)
+      WHERE year = 2024);
+
 -- ipeds_admissions PK: unitid, year
 INSERT INTO dq_results
 SELECT 'edu', 'ipeds_admissions', 'pk_nulls',

@@ -19,7 +19,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Computes fiscal_yy1 and fiscal_yy2 from the resolved year dimension for IPEDS Financials.
+ * Computes fiscal_yy1 and fiscal_yy2 from the resolved year dimension for the IPEDS Finance and
+ * Student Financial Aid tables, and resolves their {@code ipeds_dir} as
+ * {@link IpedsDataFilesDimensionResolver} does.
  *
  * <p>NCES ZIP files use a 2-digit fiscal-year pair in their filename:
  * F{YY1}{YY2}_{FORM}.zip where YY1 = (year-1) % 100 and YY2 = year % 100.
@@ -47,6 +49,9 @@ public class IpedsFinancialsDimensionResolver implements DimensionResolver {
     int lag = config.getDataLag() != null ? config.getDataLag() : 0;
     int vintageYear = year - lag;
     switch (dimensionName) {
+    case "ipeds_dir":
+      return new IpedsDataFilesDimensionResolver()
+          .resolve(dimensionName, config, context, storageProvider);
     case "fiscal_yy1":
       return Collections.singletonList(String.format("%02d", (vintageYear - 1) % 100));
     case "fiscal_yy2":

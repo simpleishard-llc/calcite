@@ -54,4 +54,10 @@ class IpedsDataFilesDimensionResolverTest {
     assertThrows(IllegalStateException.class,
         () -> resolver.resolve("ipeds_dir", config, Collections.<String, String>emptyMap(), null));
   }
+
+  @Test void financeAndFinancialAidResolverAlsoResolvesTheDirectory() {
+    assertEquals(Collections.singletonList("complete-data-files"),
+        new IpedsFinancialsDimensionResolver().resolve("ipeds_dir", config,
+            Collections.singletonMap("year", "2025"), null));
+  }
 }
