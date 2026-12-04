@@ -8,9 +8,9 @@
  * machine learning models is strictly prohibited without explicit written
  * permission from the copyright holder.
  */
+// storage-provider-guard:ignore-file — the export is a transient local temp artifact
 package org.apache.calcite.adapter.govdata.econ;
 
-import org.apache.calcite.adapter.file.etl.NetworkOutageWait;
 import org.apache.calcite.adapter.file.etl.RequestContext;
 import org.apache.calcite.adapter.file.etl.StreamingResponseTransformer;
 
@@ -24,8 +24,8 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Year;
 import java.time.ZoneOffset;
 import java.util.Collections;
@@ -50,8 +50,8 @@ import java.util.Set;
  *  "units":["No."],"general":"6.8%","special":"Free (A+,AU,...)","other":"15%","footnotes":[...]}
  * }</pre>
  * The full export is ~19k lines, so this class implements {@link StreamingResponseTransformer}:
- * {@code HttpSource} calls {@link #fetchAndTransform} directly, which opens the URL and streams
- * one array element at a time — heap stays O(1) per row.
+ * {@code HttpSource} calls {@link #fetchAndTransform} directly, which downloads the export to a temp
+ * file ({@link UsitcHtsDownload}) and streams one array element at a time — heap stays O(1) per row.
  *
  * <p>The export carries no {@code year} or {@code hs6} field. Each row is stamped with the current
  * HTS revision year (UTC calendar year — the export always serves the current revision) so the
@@ -73,9 +73,6 @@ public class UsitcHtsScheduleTransformer implements StreamingResponseTransformer
   private static final ObjectMapper MAPPER = new ObjectMapper();
   private static final JsonFactory JSON_FACTORY = MAPPER.getFactory();
 
-  private static final int CONNECT_TIMEOUT_MS = 60_000;
-  private static final int READ_TIMEOUT_MS = 900_000;
-  private static final int MAX_RETRIES = 4;
   private static final String[] RATE_FIELDS = {"general", "special", "other"};
 
   @Override public Iterator<Map<String, Object>> fetchAndTransform(RequestContext context)
@@ -88,74 +85,31 @@ public class UsitcHtsScheduleTransformer implements StreamingResponseTransformer
     int revisionYear = Year.now(ZoneOffset.UTC).getValue();
     LOGGER.info("usitc_tariff_schedule: streaming HTS revision {} from {}", revisionYear, url);
 
-    HttpURLConnection conn = openWithRetry(url, context.getHeaders());
-    InputStream in = conn.getInputStream();
-    JsonParser parser = JSON_FACTORY.createParser(in);
-
-    JsonToken first = parser.nextToken();
-    if (first != JsonToken.START_ARRAY) {
-      close(parser, conn);
-      throw new IOException("usitc_tariff_schedule: expected top-level JSON array for " + url
-          + " but got " + first);
-    }
-    return new HtsRowIterator(parser, conn, url, revisionYear);
-  }
-
-  private static HttpURLConnection openWithRetry(String url, Map<String, String> headers)
-      throws IOException {
-    IOException last = null;
-    for (int attempt = 1; attempt <= MAX_RETRIES; attempt++) {
-      HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
-      conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
-      conn.setReadTimeout(READ_TIMEOUT_MS);
-      conn.setRequestProperty("User-Agent", "GovData/1.0");
-      conn.setRequestProperty("Accept", "application/json");
-      if (headers != null) {
-        for (Map.Entry<String, String> h : headers.entrySet()) {
-          conn.setRequestProperty(h.getKey(), h.getValue());
+    Path export = Files.createTempFile("hts-export-", ".json");
+    boolean opened = false;
+    try {
+      UsitcHtsDownload.download(url, context.getHeaders(), export);
+      JsonParser parser = JSON_FACTORY.createParser(Files.newInputStream(export));
+      try {
+        JsonToken first = parser.nextToken();
+        if (first != JsonToken.START_ARRAY) {
+          throw new IOException("usitc_tariff_schedule: expected top-level JSON array for " + url
+              + " but got " + first);
+        }
+        HtsRowIterator rows = new HtsRowIterator(parser, export, url, revisionYear);
+        opened = true;
+        return rows;
+      } finally {
+        if (!opened) {
+          parser.close();
         }
       }
-      int status;
-      try {
-        NetworkOutageWait.connect(conn);
-        status = conn.getResponseCode();
-      } catch (IOException e) {
-        conn.disconnect();
-        last = e;
-        sleep(attempt);
-        continue;
+    } finally {
+      if (!opened) {
+        // The row iterator may already have released it while reading its first row.
+        Files.deleteIfExists(export);
       }
-      if (status == HttpURLConnection.HTTP_OK) {
-        return conn;
-      }
-      conn.disconnect();
-      if (status == 429 || status == 500 || status == 503) {
-        LOGGER.warn("usitc_tariff_schedule: HTTP {} (attempt {}/{}) for {}",
-            status, attempt, MAX_RETRIES, url);
-        sleep(attempt);
-        continue;
-      }
-      throw new IOException("HTTP " + status + " from " + url);
     }
-    throw last != null ? last : new IOException(
-        "usitc_tariff_schedule: retries exhausted for " + url);
-  }
-
-  private static void sleep(int attempt) {
-    try {
-      Thread.sleep(1000L * attempt);
-    } catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-    }
-  }
-
-  private static void close(JsonParser parser, HttpURLConnection conn) {
-    try {
-      parser.close();
-    } catch (IOException ignored) {
-      // best-effort
-    }
-    conn.disconnect();
   }
 
   private static String toStr(Object v) {
@@ -243,7 +197,7 @@ public class UsitcHtsScheduleTransformer implements StreamingResponseTransformer
   /** Lazy iterator over the HTS export array; yields one row per HTS-8 tariff line. */
   private static final class HtsRowIterator implements Iterator<Map<String, Object>> {
     private final JsonParser parser;
-    private final HttpURLConnection conn;
+    private final Path export;
     private final String url;
     private final int revisionYear;
     private final Set<String> seenCodes = new HashSet<String>();
@@ -251,9 +205,9 @@ public class UsitcHtsScheduleTransformer implements StreamingResponseTransformer
     private Map<String, Object> pending;
     private boolean closed;
 
-    HtsRowIterator(JsonParser parser, HttpURLConnection conn, String url, int revisionYear) {
+    HtsRowIterator(JsonParser parser, Path export, String url, int revisionYear) {
       this.parser = parser;
-      this.conn = conn;
+      this.export = export;
       this.url = url;
       this.revisionYear = revisionYear;
       advance();
@@ -319,7 +273,12 @@ public class UsitcHtsScheduleTransformer implements StreamingResponseTransformer
         return;
       }
       closed = true;
-      close(parser, conn);
+      try {
+        parser.close();
+        Files.deleteIfExists(export);
+      } catch (IOException e) {
+        throw new IllegalStateException("usitc_tariff_schedule: cannot release " + export, e);
+      }
       LOGGER.debug("usitc_tariff_schedule: read {} tariff lines from {}", seenCodes.size(), url);
     }
 
