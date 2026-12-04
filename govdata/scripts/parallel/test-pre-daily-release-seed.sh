@@ -18,6 +18,7 @@ setup() { # fresh scratch repo + bare origin
   mkdir -p "$tmp/w/govdata/scripts/parallel" "$tmp/w/govdata/src/main/resources/duckdb/seed" "$tmp/bin"
   cd "$tmp/w"; git init -q -b main .; git config user.email t@t; git config user.name t
   cp "$HERE/pre-daily-release.sh" govdata/scripts/parallel/
+  mkdir -p .github/workflows; cp "$HERE/../../../.github/workflows/main.yml" .github/workflows/
   cat > gradlew <<G
 #!/usr/bin/env bash
 echo "\$*" >> "$tmp/gradle-args.log"
@@ -229,6 +230,105 @@ run
 grep -q "FAILED econ.state_ui_claims" "$tmp/out.log" && grep -q "tables the seed could not be built for" "$tmp/out.log" \
   && git -C "$tmp/origin.git" rev-parse 'engine-v0.1.1' >/dev/null 2>&1 \
   && ok "phase 2: failed tables named, release not stopped" || bad "phase 2 failed tables: rc=$(cat "$tmp/rc") $(tail -6 "$tmp/out.log")"
+
+# ── commits that only touch paths main.yml ignores on push ──
+# gh answers per sha: the runs in gh-runs.json for the sha in run-sha, no run for any other commit
+gh_by_sha() {
+  cat > "$tmp/bin/gh" <<G
+#!/usr/bin/env bash
+echo "\$*" >> "$tmp/gh.log"
+if [ "\${1:-} \${2:-}" = "run list" ]; then
+  sha=""; while [ \$# -gt 0 ]; do [ "\$1" = --commit ] && sha="\$2"; shift; done
+  if [ "\$sha" = "\$(cat "$tmp/run-sha")" ]; then cat "$tmp/gh-runs.json"; else echo '[]'; fi
+fi
+G
+}
+commit_file() { # path, subject
+  (cd "$tmp/w" && mkdir -p "$(dirname "$1")" && echo "$RANDOM$RANDOM" > "$1" && git add -A "$1" && git commit -qm "$2")
+}
+results_commits() {
+  commit_file said-and-checked-results/2026-12-04/statements.json "feat(said-and-checked): results"
+  commit_file news-check-results/2026-12-04/news.json "feat(news-check): results"
+  commit_file site/index.html "feat(site): page"
+}
+head_of() { git -C "$tmp/w" rev-parse HEAD; }
+released() { git -C "$tmp/origin.git" rev-parse -q --verify engine-v0.1.1 >/dev/null; }
+passed() { [ "$(cat "$tmp/rc")" -eq 0 ] && [ "$(cat "$tmp/w/govdata/build/libs/sih-govdata.jar.commit" 2>/dev/null)" = "$(head_of)" ] && released; }
+refused() { [ "$(cat "$tmp/rc")" -eq 3 ] && [ ! -e "$tmp/w/govdata/build/libs/sih-govdata.jar" ] && ! released; }
+
+# results-only commits above a green code commit, pushed after it
+setup; stub_seed 10 0; commit_file govdata/src/main/java/A.java "code change"; head_of > "$tmp/run-sha"; code=$(head_of)
+results_commits; gh_by_sha; run
+passed && grep -q "CI green for $code, covering code commit $code" "$tmp/out.log" \
+  && ok "results-only head above a green code commit: gate passes" || bad "ignored head: rc=$(cat "$tmp/rc") $(tail -4 "$tmp/out.log")"
+
+# code and results pushed together: the run is on the results-only tip
+setup; stub_seed 10 0; commit_file govdata/src/main/java/A.java "code change"; code=$(head_of)
+results_commits; head_of > "$tmp/run-sha"; gh_by_sha; run
+passed && grep -q "covering code commit $code" "$tmp/out.log" \
+  && ok "run on a results-only push tip: gate passes" || bad "tip run: rc=$(cat "$tmp/rc") $(tail -4 "$tmp/out.log")"
+
+# a code change above the green run, without a run of its own, refuses
+setup; stub_seed 10 0; commit_file govdata/src/main/java/A.java "code change"; head_of > "$tmp/run-sha"
+commit_file govdata/src/main/java/B.java "more code"; code=$(head_of); results_commits; gh_by_sha; run
+refused && grep -q "no main.yml run for $(head_of) (code commit $code)" "$tmp/out.log" \
+  && ok "code change without a run above a green one: refused" || bad "unrun code: rc=$(cat "$tmp/rc") $(tail -4 "$tmp/out.log")"
+
+# a commit touching an ignored path and another path is a code commit
+setup; stub_seed 10 0; head_of > "$tmp/run-sha"
+(cd "$tmp/w" && mkdir -p site && echo a > site/a && echo b > other.txt && git add site other.txt && git commit -qm "mixed")
+gh_by_sha; run
+refused && ok "mixed commit needs its own run" || bad "mixed commit: rc=$(cat "$tmp/rc") $(tail -4 "$tmp/out.log")"
+
+# a failed run on the code commit under results-only commits refuses
+setup; stub_seed 10 0; commit_file govdata/src/main/java/A.java "code change"; head_of > "$tmp/run-sha"
+echo '[{"status":"completed","conclusion":"failure","url":"http://ci/f","createdAt":"2026-10-31T00:00:00Z"}]' > "$tmp/gh-runs.json"
+results_commits; gh_by_sha; run
+refused && grep -q "conclusion=failure http://ci/f" "$tmp/out.log" \
+  && ok "red code commit under results-only commits: refused" || bad "red under results: rc=$(cat "$tmp/rc") $(tail -4 "$tmp/out.log")"
+
+# a live run (empty conclusion) is reported with its URL
+setup; stub_seed 10 0; echo '[{"status":"in_progress","conclusion":"","url":"http://ci/live","createdAt":"2026-10-31T00:00:00Z"}]' > "$tmp/gh-runs.json"
+run
+refused && grep -q "conclusion=none after waiting 0s http://ci/live" "$tmp/out.log" \
+  && ok "live run: empty conclusion does not shift the URL" || bad "live run fields: $(tail -4 "$tmp/out.log")"
+
+# the ignored paths come from the workflow: dropping one makes its commits code again
+setup; stub_seed 10 0; sed -i "/'news-check-results\/\*\*'/d" "$tmp/w/.github/workflows/main.yml"
+(cd "$tmp/w" && git commit -qam "workflow change"); head_of > "$tmp/run-sha"
+commit_file news-check-results/x.json "feat(news-check): results"; gh_by_sha; run
+refused && ok "path removed from paths-ignore: its commit needs a run" || bad "derived paths: rc=$(cat "$tmp/rc") $(tail -4 "$tmp/out.log")"
+
+# a pattern git cannot match the way GitHub does refuses, naming it
+setup; stub_seed 10 0; sed -i "s|'news-check-results/\*\*'|'**.md'|" "$tmp/w/.github/workflows/main.yml"
+(cd "$tmp/w" && git commit -qam "workflow change"); run
+refused && grep -q "unsupported paths-ignore pattern: \*\*.md" "$tmp/out.log" \
+  && ok "unsupported pattern: refused" || bad "unsupported pattern: rc=$(cat "$tmp/rc") $(tail -4 "$tmp/out.log")"
+
+# origin moves during the seed rebuild: results-only commits are merged and the seed pushed;
+# anything else is not merged and nothing is released
+move_origin() { # path: another clone sends a commit of it to origin while the seed builds
+  cat > "$tmp/move.sh" <<M
+set -e
+git clone -q -b main "$tmp/origin.git" "$tmp/other"
+cd "$tmp/other"
+mkdir -p "$(dirname "$1")"; echo r > "$1"; git add -A
+git -c user.email=o@o -c user.name=o commit -qm remote
+git push -q
+M
+  rm -rf "$tmp/other"
+  sed -i "2a [ \"\${1:-}\" = --check ] || bash \"$tmp/move.sh\"" "$tmp/w/govdata/scripts/build-seed.sh"
+  (cd "$tmp/w" && git commit -qam "moving stub" && git push -q origin HEAD)
+}
+setup; stub_seed 0 0; move_origin said-and-checked-results/r.json; run
+passed && [ "$(git -C "$tmp/origin.git" rev-parse main)" = "$(head_of)" ] \
+  && [ -e "$tmp/w/said-and-checked-results/r.json" ] && grep -q "CI-ignored paths only; merging" "$tmp/out.log" \
+  && ok "origin moved with results during the seed build: merged, sent, released" || bad "seed race: rc=$(cat "$tmp/rc") $(tail -8 "$tmp/out.log")"
+
+setup; stub_seed 0 0; move_origin govdata/src/main/java/R.java; run
+grep -q "changes outside the paths CI ignores" "$tmp/out.log" && grep -q "seed commit was not pushed; not releasing" "$tmp/out.log" \
+  && [ ! -e "$tmp/w/govdata/src/main/java/R.java" ] && ! released \
+  && ok "origin moved with code during the seed build: said so, not released" || bad "seed code race: rc=$(cat "$tmp/rc") $(tail -8 "$tmp/out.log")"
 
 # the flags are exclusive
 (cd "$tmp/w" && bash govdata/scripts/parallel/pre-daily-release.sh --build-only --release) >/dev/null 2>&1

@@ -22,12 +22,14 @@
 #               in runs/pre-daily-seed-<timestamp>.log. Seed generation uses the jar phase 1
 #               staged when that jar is built from HEAD, else a jar built from HEAD. The tables
 #               build-seed.sh reports as FAILED (for example no data yet) are logged by name.
-#   2c. CI gate the release and the staged jar ship only code whose CI is green. Commits above the
-#               newest non-generated (code) commit are auto-generated seed or coverage-metadata
-#               commits that change no code, so the gate judges origin/main (what was pushed; a
-#               generated commit made locally after the push has no run and is never waited for,
-#               and a code commit not on origin/main is refused): its newest "CI" workflow run
-#               (main.yml) on kenstott/calcite must be completed with conclusion success. A run
+#   2c. CI gate the release and the staged jar ship only code whose CI is green. A code commit is
+#               one that is not an auto-generated seed or coverage-metadata commit and that changes
+#               some path main.yml does not ignore on push (its push paths-ignore, read from
+#               origin/main). The gate judges what was pushed (a commit made locally after the push
+#               has no run and is never waited for, and a code commit not on origin/main is
+#               refused): the newest commit that differs from origin/main only in ignored paths and
+#               has a "CI" workflow run (main.yml) on kenstott/calcite. That run must be completed
+#               with conclusion success. A run
 #               still queued or in progress is waited for (CI_WAIT_SECS, default 90 min; a head with
 #               no run yet gets CI_NONE_GRACE_SECS, default 5 min). A run that failed only while
 #               resolving a dependency or plugin is rerun once (failed jobs) and waited for again. A poll that hits a
@@ -37,7 +39,9 @@
 #               staged, the reason (sha, run state, URL) is logged and the script exits 1, so the
 #               window continues on the jar already staged. The log then says the shared jar is
 #               stale and by how many code commits, and the exit status is 3. The seed rebuild and its push above
-#               are not gated. --dry-run prints the decision and never waits.
+#               are not gated. --dry-run prints the decision and never waits. If origin/main moved
+#               during the seed rebuild with ignored paths only, it is merged and the seed pushed;
+#               if it moved with anything else, nothing is released.
 #   3. release  (phase 2 only) engine-v<next patch> on kenstott/calcite when code changed since the last tag
 #               AND we're about to build a fresh jar for this head_sha (step 4's own gate) —
 #               a release always accompanies the build it corresponds to, not a wall-clock timer.
@@ -101,6 +105,78 @@ build_jar() {
   fi
   git -C "$REPO_ROOT" worktree remove --force "$wt" >/dev/null 2>&1 || rm -rf "$wt"
   return "$rc"
+}
+
+CI_WORKFLOW="main.yml"
+# Subjects of commits that carry no code of their own.
+GENERATED_SUBJECTS='^(chore\(govdata\): rebuild the DuckDB seed for changed schema models|chore\(govdata\): refresh observed-coverage metadata)'
+
+# load_ignored_paths: sets IGNORED_PATHSPECS to git exclude pathspecs for the paths the CI workflow
+# on origin/main ignores on push. Non-zero (after reporting) when they cannot be read, or use a
+# pattern whose meaning in a git glob pathspec differs from GitHub's.
+IGNORED_PATHSPECS=()
+load_ignored_paths() {
+  local workflow patterns pattern
+  workflow="$(git show "origin/main:.github/workflows/$CI_WORKFLOW")" || return 1
+  patterns="$(python3 -I -c '
+import re, sys, yaml
+doc = yaml.load(sys.stdin.read(), Loader=yaml.BaseLoader)
+for pattern in doc["on"]["push"].get("paths-ignore", []):
+    unsupported = re.search(r"[?+\[\]!\\]", pattern) or any(
+        "**" in part and part != "**" for part in pattern.split("/"))
+    if unsupported:
+        sys.exit("unsupported paths-ignore pattern: " + pattern)
+    print(pattern)
+' <<<"$workflow")" || return 1
+  IGNORED_PATHSPECS=()
+  while IFS= read -r pattern; do
+    [ -z "$pattern" ] || IGNORED_PATHSPECS+=(":(top,exclude,glob)$pattern")
+  done <<<"$patterns"
+}
+
+# same_code <a> <b>: 0 when the two trees differ in ignored paths only.
+same_code() { git diff --quiet --no-renames "$1" "$2" -- ':(top)' "${IGNORED_PATHSPECS[@]}"; }
+
+# is_code_commit <sha> <subject>: 0 when the commit is not generated and changes (against its first
+# parent) some path CI does not ignore.
+is_code_commit() {
+  local base
+  ! grep -qE "$GENERATED_SUBJECTS" <<<"$2" || return 1
+  base="$(git rev-parse --verify --quiet "$1^1")" || base="$(git hash-object -t tree /dev/null)"
+  ! same_code "$base" "$1"
+}
+
+# push_seed_commit: pushes main. When origin/main moved in ignored paths only since main branched
+# from it, merges it first (a merge keeps every local sha) and sets head_sha to the result.
+# Non-zero, after saying why, when the seed commit did not reach origin.
+push_seed_commit() {
+  local attempt base
+  for attempt in 1 2 3; do
+    if git push origin main; then
+      log "pushed the seed commit"
+      return 0
+    fi
+    git fetch --quiet origin main || { log "ERROR: origin cannot be fetched after the failed push"; return 1; }
+    if git merge-base --is-ancestor origin/main main; then
+      log "ERROR: the push failed although origin/main has not moved"
+      return 1
+    fi
+    load_ignored_paths || { log "ERROR: the paths CI ignores could not be read"; return 1; }
+    base="$(git merge-base origin/main main)" || return 1
+    if ! same_code "$base" origin/main; then
+      log "ERROR: origin/main moved during the seed rebuild with changes outside the paths CI ignores; not merging them under this seed"
+      return 1
+    fi
+    log "origin/main moved in CI-ignored paths only; merging it and pushing again (attempt $attempt)"
+    if ! git merge --no-edit --quiet origin/main; then
+      ! git rev-parse -q --verify MERGE_HEAD >/dev/null || git merge --abort
+      log "ERROR: origin/main does not merge cleanly into main"
+      return 1
+    fi
+    head_sha="$(git rev-parse HEAD)"
+  done
+  log "ERROR: origin/main kept moving; gave up after 3 attempts"
+  return 1
 }
 
 cd "$REPO_ROOT"
@@ -214,13 +290,9 @@ else
         -m "Auto-generated by pre-daily-release.sh via build-seed.sh." -- "$SEED_DIR_REL"
       head_sha="$(git rev-parse HEAD)"
       log "committed the rebuilt seed as $head_sha"
-      if $release_ok; then
-        if git push origin main; then
-          log "pushed the seed commit"
-        else
-          release_ok=false
-          log "ERROR: pushing the seed commit failed; not releasing"
-        fi
+      if $release_ok && ! push_seed_commit; then
+        release_ok=false
+        log "ERROR: the seed commit was not pushed; not releasing"
       fi
     fi
     $seed_failed || rm -f "$seed_out"
@@ -229,16 +301,13 @@ else
 fi
 
 # ── 2c. CI gate ──────────────────────────────────────────────────────────────
-CI_WORKFLOW="main.yml"
 # Exit status when the CI gate refuses; the scheduler alerts on it (1 stays the generic failure).
 EXIT_CI_GATE=3
-# Subjects of commits that carry no code and get no CI run of their own.
 CI_WAIT_SECS="${CI_WAIT_SECS:-5400}"
 CI_NONE_GRACE_SECS="${CI_NONE_GRACE_SECS:-300}"
 CI_POLL_SECS="${CI_POLL_SECS:-60}"
 CI_RERUN_START_SECS="${CI_RERUN_START_SECS:-300}"
 CI_RERUN_SETTLE_SECS="${CI_RERUN_SETTLE_SECS:-30}"
-GENERATED_SUBJECTS='^(chore\(govdata\): rebuild the DuckDB seed for changed schema models|chore\(govdata\): refresh observed-coverage metadata)'
 
 # ci_query <sha>: prints "<status>\t<conclusion>\t<url>" for the newest CI run of <sha>
 # ("none" when it has no run); non-zero with the reason on stdout when it cannot be read: 2 for a
@@ -290,18 +359,37 @@ ci_setup_failure() {
   grep -qE "could not resolve plugin artifact|Could not resolve [a-zA-Z0-9_.:-]+:[a-zA-Z0-9_.:-]+" <<<"$log"
 }
 
-# ci_gate: 0 when CI is completed/success for HEAD; otherwise 1. Sets ci_reason.
-# Every commit above the code commit is a generated seed/coverage commit that changes no code, so
-# the head's run covers the code commit too (a seed push cancels the code commit's own run through
-# the workflow's concurrency group, or leaves it with no run at all). A run that is still queued or
-# in progress is waited for, up to CI_WAIT_SECS; a head with no run yet gets CI_NONE_GRACE_SECS
-# for GitHub to start one. --dry-run never waits.
+# ci_query_covering <head>: ci_query over the commits whose run covers <head>: those that differ
+# from it in ignored paths only, newest first, until one has a run. GitHub starts a run on the tip
+# of a push, which may be a results-only commit, and none for a push of results-only commits.
+# Appends the judged sha as a fourth field (<head> when no covering commit has a run). Each commit
+# looked up costs a gh call, so the gate searches only until it knows which commit has the run.
+ci_query_covering() {
+  local sha state rc
+  while read -r sha; do
+    same_code "$sha" "$1" || continue
+    state="$(ci_query "$sha")" && rc=0 || rc=$?
+    if [ "$rc" -ne 0 ]; then echo "$state"; return "$rc"; fi
+    if [ "${state%%$'\t'*}" != none ]; then printf '%s\t%s\n' "$state" "$sha"; return 0; fi
+  done < <(git rev-list --topo-order -n 50 "$1")
+  printf 'none\t\t\t%s\n' "$1"
+}
+
+# ci_gate: 0 when CI is completed/success for the code on origin/main; otherwise 1. Sets ci_reason.
+# A generated commit changes paths CI watches, so its run is the one that counts (a seed push
+# cancels the code commit's own run through the workflow's concurrency group, or leaves it with no
+# run at all). A run that is still queued or in progress is waited for, up to CI_WAIT_SECS; code
+# with no run yet gets CI_NONE_GRACE_SECS for GitHub to start one. --dry-run never waits.
 ci_gate() {
-  local code_sha subject head state qrc pause waited=0 rerun_done=false rerun_pending=false rerun_waited=0 limit="$CI_WAIT_SECS" grace="$CI_NONE_GRACE_SECS"
+  local code_sha subject head state qrc pause run_status run_conclusion run_url run_sha waited=0 rerun_done=false rerun_pending=false rerun_waited=0 limit="$CI_WAIT_SECS" grace="$CI_NONE_GRACE_SECS"
+  local found_sha=""
   code_sha=""
+  if ! load_ignored_paths; then
+    ci_reason="the paths $CI_WORKFLOW ignores could not be read from origin/main"; return 1
+  fi
   while IFS=$'\t' read -r sha subject; do
-    if ! grep -qE "$GENERATED_SUBJECTS" <<<"$subject"; then code_sha="$sha"; break; fi
-  done < <(git log -n 50 --format='%H%x09%s' main)
+    if is_code_commit "$sha" "$subject"; then code_sha="$sha"; break; fi
+  done < <(git log --topo-order -n 50 --format='%H%x09%s' main)
   if [ -z "$code_sha" ]; then
     ci_reason="no code commit among the last 50 commits on main"; return 1
   fi
@@ -313,7 +401,12 @@ ci_gate() {
   head="$(git rev-parse origin/main)"
   if $DRY_RUN; then limit=0; grace=0; fi
   while :; do
-    state="$(ci_query "$head")" && qrc=0 || qrc=$?
+    if [ -z "$found_sha" ]; then
+      state="$(ci_query_covering "$head")" && qrc=0 || qrc=$?
+    else
+      state="$(ci_query "$found_sha")" && qrc=0 || qrc=$?
+      [ "$qrc" -ne 0 ] || state+=$'\t'"$found_sha"
+    fi
     if [ "$qrc" -eq 2 ]; then
       # A transport error is not a CI result: retry on the poll interval until the wait budget is spent.
       if [ "$waited" -ge "$limit" ]; then
@@ -333,20 +426,23 @@ ci_gate() {
       sleep "$pause"; waited=$((waited + pause)); continue
     fi
     if [ "$qrc" -ne 0 ]; then ci_reason="$state"; return 1; fi
-    IFS=$'\t' read -r run_status run_conclusion run_url <<<"$state"
+    # cut, not read: read collapses consecutive tabs, and conclusion is empty while a run is live
+    run_status="$(cut -f1 <<<"$state")"; run_conclusion="$(cut -f2 <<<"$state")"
+    run_url="$(cut -f3 <<<"$state")"; run_sha="$(cut -f4 <<<"$state")"
+    [ "$run_status" = none ] || found_sha="$run_sha"
     case "$run_status" in
       completed)
         if [ "$run_conclusion" = success ]; then
-          ci_reason="CI green for $head, covering code commit $code_sha ($run_url)"; return 0
+          ci_reason="CI green for $run_sha, covering code commit $code_sha ($run_url)"; return 0
         fi
         # Right after a rerun GitHub may still report the old attempt as completed/failure; wait
         # (bounded) for the run to leave completed before judging it.
         if $rerun_pending; then
           if [ "$rerun_waited" -lt "$CI_RERUN_START_SECS" ]; then
-            log "CI gate: $head still reports the failed attempt after the rerun; waiting ${CI_POLL_SECS}s (${rerun_waited}s since rerun)"
+            log "CI gate: $run_sha still reports the failed attempt after the rerun; waiting ${CI_POLL_SECS}s (${rerun_waited}s since rerun)"
             sleep "$CI_POLL_SECS"; waited=$((waited + CI_POLL_SECS)); rerun_waited=$((rerun_waited + CI_POLL_SECS)); continue
           fi
-          ci_reason="CI rerun for $head (code commit $code_sha) did not start within ${CI_RERUN_START_SECS}s; run still completed/${run_conclusion:-none} $run_url"
+          ci_reason="CI rerun for $run_sha (code commit $code_sha) did not start within ${CI_RERUN_START_SECS}s; run still completed/${run_conclusion:-none} $run_url"
           return 1
         fi
         # A run that failed only while resolving dependencies is rerun once (failed jobs only) and
@@ -354,25 +450,25 @@ ci_gate() {
         if ! $DRY_RUN && ! $rerun_done && [ "$run_conclusion" = failure ] && ci_setup_failure "$run_url"; then
           if gh run rerun "${run_url##*/}" --failed --repo "$FORK" >/dev/null 2>&1; then
             rerun_done=true; rerun_pending=true
-            log "CI gate: $head failed resolving dependencies (no code compiled); reran the failed jobs once $run_url"
+            log "CI gate: $run_sha failed resolving dependencies (no code compiled); reran the failed jobs once $run_url"
             sleep "$CI_RERUN_SETTLE_SECS"; waited=$((waited + CI_RERUN_SETTLE_SECS)); rerun_waited=$CI_RERUN_SETTLE_SECS; continue
           fi
           log "ERROR: CI gate: gh run rerun failed for $run_url; not waiting for a rerun"
         fi
-        ci_reason="CI not green for $head (code commit $code_sha): status=completed conclusion=${run_conclusion:-none} $run_url"
+        ci_reason="CI not green for $run_sha (code commit $code_sha): status=completed conclusion=${run_conclusion:-none} $run_url"
         return 1 ;;
       none)
         if [ "$waited" -ge "$grace" ]; then
-          ci_reason="no $CI_WORKFLOW run for $head (code commit $code_sha)"; return 1
+          ci_reason="no $CI_WORKFLOW run for $run_sha (code commit $code_sha)"; return 1
         fi ;;
       *)
         rerun_pending=false
         if [ "$waited" -ge "$limit" ]; then
-          ci_reason="CI not green for $head (code commit $code_sha): status=$run_status conclusion=${run_conclusion:-none} after waiting ${waited}s $run_url"
+          ci_reason="CI not green for $run_sha (code commit $code_sha): status=$run_status conclusion=${run_conclusion:-none} after waiting ${waited}s $run_url"
           return 1
         fi ;;
     esac
-    log "CI gate: $head status=$run_status; waiting ${CI_POLL_SECS}s (${waited}s waited)"
+    log "CI gate: $run_sha status=$run_status; waiting ${CI_POLL_SECS}s (${waited}s waited)"
     sleep "$CI_POLL_SECS"; waited=$((waited + CI_POLL_SECS))
   done
 }
@@ -389,8 +485,8 @@ else
   [ -f "$STAGE_DIR/sih-govdata.jar.commit" ] && staged_sha="$(cat "$STAGE_DIR/sih-govdata.jar.commit")"
   if [ -n "$staged_sha" ] && git cat-file -e "$staged_sha^{commit}" 2>/dev/null; then
     stale=0
-    while IFS=$'\t' read -r _ subj; do
-      grep -qE "$GENERATED_SUBJECTS" <<<"$subj" || stale=$((stale + 1))
+    while IFS=$'\t' read -r sha subj; do
+      ! is_code_commit "$sha" "$subj" || stale=$((stale + 1))
     done < <(git log --format='%H%x09%s' "$staged_sha..main")
     log "ERROR: the shared jar is STALE: built from $staged_sha, $stale code commit(s) behind main"
   else
