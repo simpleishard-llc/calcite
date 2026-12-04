@@ -17,10 +17,14 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.channels.FileLock;
+import java.nio.file.AccessDeniedException;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -65,6 +69,9 @@ public final class CrossProcessRateLimiter {
   /** Default host-wide cool-down after a 403: Akamai blocks have lasted tens of minutes. */
   public static final long DEFAULT_COOLDOWN_MS = 30L * 60L * 1000L;
 
+  /** How long a denied marker read or rename is retried. */
+  private static final long MARKER_TIMEOUT_MS = 5_000L;
+
   /** Path of the host-wide cool-down marker for a host key; shell scripts write the same file. */
   static Path blockFile(String key) {
     String safe = key == null ? "default" : key.replaceAll("[^a-zA-Z0-9._-]", "_");
@@ -79,12 +86,11 @@ public final class CrossProcessRateLimiter {
    */
   public static long blockedUntil(String key) {
     Path file = blockFile(key);
-    if (!Files.exists(file)) {
-      return 0L;
-    }
     try {
-      return Long.parseLong(new String(Files.readAllBytes(file),
+      return Long.parseLong(new String(readMarker(file),
           java.nio.charset.StandardCharsets.UTF_8).trim());
+    } catch (NoSuchFileException e) {
+      return 0L;
     } catch (IOException | NumberFormatException e) {
       throw new IllegalStateException("Cannot read block marker " + file, e);
     }
@@ -124,13 +130,60 @@ public final class CrossProcessRateLimiter {
    */
   public static long block(String key, long cooldownMs) {
     long until = System.currentTimeMillis() + cooldownMs;
+    Path file = blockFile(key);
+    // Readers take no lock, so the marker is written beside itself and renamed into place
+    Path tmp = file.resolveSibling(file.getFileName() + "." + UUID.randomUUID() + ".tmp");
     try {
-      Files.write(blockFile(key),
-          Long.toString(until).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+      try {
+        Files.write(tmp, Long.toString(until).getBytes(java.nio.charset.StandardCharsets.UTF_8),
+            StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
+        replace(tmp, file);
+      } finally {
+        Files.deleteIfExists(tmp);
+      }
     } catch (IOException e) {
-      throw new IllegalStateException("Cannot write block marker " + blockFile(key), e);
+      throw new IllegalStateException("Cannot write block marker " + file, e);
     }
     return until;
+  }
+
+  /**
+   * Reads the marker. Windows denies access to it while a writer is renaming over it, so a denial
+   * is retried until {@link #MARKER_TIMEOUT_MS} has passed.
+   */
+  private static byte[] readMarker(Path file) throws IOException {
+    long deadline = System.currentTimeMillis() + MARKER_TIMEOUT_MS;
+    while (true) {
+      try {
+        return Files.readAllBytes(file);
+      } catch (AccessDeniedException e) {
+        awaitMarker(deadline, e);
+      }
+    }
+  }
+
+  /**
+   * Renames {@code tmp} over {@code target} atomically. Windows denies the rename while a reader
+   * has the target open, so a denial is retried until {@link #MARKER_TIMEOUT_MS} has passed.
+   */
+  private static void replace(Path tmp, Path target) throws IOException {
+    long deadline = System.currentTimeMillis() + MARKER_TIMEOUT_MS;
+    while (true) {
+      try {
+        Files.move(tmp, target, StandardCopyOption.ATOMIC_MOVE);
+        return;
+      } catch (AccessDeniedException e) {
+        awaitMarker(deadline, e);
+      }
+    }
+  }
+
+  private static void awaitMarker(long deadline, AccessDeniedException denial)
+      throws AccessDeniedException {
+    if (System.currentTimeMillis() >= deadline) {
+      throw denial;
+    }
+    sleepQuietly(1L);
   }
 
   private static Path stateFile(String key) {

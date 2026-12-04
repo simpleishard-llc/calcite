@@ -40,7 +40,9 @@ sec_cooldown_refuse() {
 sec_cooldown_block() {
   local secs="$SEC_COOLDOWN_SECS"
   case "${1:-}" in ''|*[!0-9]*) ;; *) [ "$1" -gt "$secs" ] && secs="$1" ;; esac
-  printf '%s' $(( ($(date +%s) + secs) * 1000 )) > "$SEC_BLOCK_FILE"
+  # readers take no lock, so the marker is written beside itself and renamed into place
+  local tmp="$SEC_BLOCK_FILE.$BASHPID.tmp"
+  printf '%s' $(( ($(date +%s) + secs) * 1000 )) > "$tmp" && mv -f "$tmp" "$SEC_BLOCK_FILE"
 }
 
 # sec_retry_after <curl -D header file>: the last numeric Retry-After value, or nothing.
