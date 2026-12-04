@@ -3486,27 +3486,31 @@ FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/comme
 WHERE null_percentage = 100.0;
 
 INSERT INTO dq_results
-SELECT 'econ', 'commerce_control_list', 'pk_duplicates', 'fail', 'eccn', '0 duplicates',
-  COUNT(*) || ' duplicated keys', 'ECCN repeated'
+SELECT 'econ', 'commerce_control_list', 'pk_duplicates', 'fail',
+  COUNT(*) || ' duplicated keys',
+  '0 duplicates', 'eccn: ECCN repeated'
 FROM (SELECT eccn FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true) GROUP BY 1 HAVING COUNT(*) > 1)
 HAVING COUNT(*) > 0;
 
 INSERT INTO dq_results
-SELECT 'econ', 'commerce_control_list', 'shape', 'fail', 'eccn / category / product_group', 'ECCN format, matching category and group, 10 categories, 5 groups',
-  'bad rows=' || CAST(SUM(CASE WHEN NOT regexp_full_match(eccn, '[0-9][A-E][0-9]{3}') OR CAST(category_number AS VARCHAR) <> substr(eccn, 1, 1) OR product_group <> substr(eccn, 2, 1) OR length(heading) < 3 THEN 1 ELSE 0 END) AS VARCHAR) || ' categories=' || CAST(COUNT(DISTINCT category_number) AS VARCHAR) || ' groups=' || CAST(COUNT(DISTINCT product_group) AS VARCHAR), 'entry numbering or coverage broken'
+SELECT 'econ', 'commerce_control_list', 'shape', 'fail',
+  'bad rows=' || CAST(SUM(CASE WHEN NOT regexp_full_match(eccn, '[0-9][A-E][0-9]{3}') OR CAST(category_number AS VARCHAR) <> substr(eccn, 1, 1) OR product_group <> substr(eccn, 2, 1) OR length(heading) < 3 THEN 1 ELSE 0 END) AS VARCHAR) || ' categories=' || CAST(COUNT(DISTINCT category_number) AS VARCHAR) || ' groups=' || CAST(COUNT(DISTINCT product_group) AS VARCHAR),
+  'ECCN format, matching category and group, 10 categories, 5 groups', 'eccn / category / product_group: entry numbering or coverage broken'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true)
 HAVING COUNT(DISTINCT category_number) <> 10 OR COUNT(DISTINCT product_group) <> 5
   OR SUM(CASE WHEN NOT regexp_full_match(eccn, '[0-9][A-E][0-9]{3}') OR CAST(category_number AS VARCHAR) <> substr(eccn, 1, 1) OR product_group <> substr(eccn, 2, 1) OR length(heading) < 3 THEN 1 ELSE 0 END) > 0;
 
 INSERT INTO dq_results
-SELECT 'econ', 'commerce_control_list', 'section_coverage', 'fail', 'reason_for_control / items_controlled', '>= 550 rows each',
-  'reason=' || CAST(COUNT(reason_for_control) AS VARCHAR) || ' items=' || CAST(COUNT(items_controlled) AS VARCHAR), 'entry sections not being split'
+SELECT 'econ', 'commerce_control_list', 'section_coverage', 'fail',
+  'reason=' || CAST(COUNT(reason_for_control) AS VARCHAR) || ' items=' || CAST(COUNT(items_controlled) AS VARCHAR),
+  '>= 550 rows each', 'reason_for_control / items_controlled: entry sections not being split'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true)
 HAVING COUNT(reason_for_control) < 550 OR COUNT(items_controlled) < 550;
 
 INSERT INTO dq_results
-SELECT 'econ', 'commerce_control_list', 'known_value', 'fail', '3A090 / 4A090 / 5A002', 'present with expected headings and text',
-  CAST(n AS VARCHAR) || ' of 3 found', 'a well-known ECCN is missing or wrong'
+SELECT 'econ', 'commerce_control_list', 'known_value', 'fail',
+  CAST(n AS VARCHAR) || ' of 3 found',
+  'present with expected headings and text', '3A090 / 4A090 / 5A002: a well-known ECCN is missing or wrong'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true)
       WHERE (eccn = '3A090' AND heading LIKE 'Integrated circuits%' AND items_controlled ILIKE '%total processing performance%')
          OR (eccn = '4A090' AND heading LIKE 'Computers%' AND reason_for_control LIKE '%RS%')
