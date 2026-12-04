@@ -1416,31 +1416,6 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/bjs_ncvs_household_pop', allo
 WHERE yearq IS NULL;
 
 -- ============================================================================
--- T8 worker coverage summary
--- ============================================================================
-SELECT '=== WORKER COVERAGE (T8) ===' AS section;
-SELECT tbl, status, detail
-FROM dq_results
-WHERE test = 'T8_worker_coverage'
-ORDER BY tbl;
-
--- ============================================================================
--- Final verdict
--- ============================================================================
-SELECT
-  schema,
-  CASE
-    WHEN SUM(CASE WHEN status = 'fail' THEN 1 ELSE 0 END) > 0 THEN 'FAIL'
-    WHEN SUM(CASE WHEN status = 'warn' THEN 1 ELSE 0 END) > 0 THEN 'WARN'
-    ELSE 'PASS'
-  END AS verdict,
-  SUM(CASE WHEN status = 'fail' THEN 1 ELSE 0 END) AS fails,
-  SUM(CASE WHEN status = 'warn' THEN 1 ELSE 0 END) AS warns,
-  SUM(CASE WHEN status = 'pass' THEN 1 ELSE 0 END) AS passes
-FROM dq_results
-GROUP BY schema;
-
--- ============================================================================
 -- dhs_repatriations_by_year (OHSS Yearbook enforcement workbook; partitioned by type only, no year dimension)
 -- ============================================================================
 
@@ -1599,3 +1574,387 @@ FROM (
   HAVING ABS(SUM(CASE WHEN geo_level = 'region' THEN removals_total END)
              - SUM(CASE WHEN geo_level = 'total' THEN removals_total END)) > 100
 );
+
+-- ============================================================================
+-- dhs_lpr_by_year (OHSS lawful permanent residents; partitioned by type only, no year dimension)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_year', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_year', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_year', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 205 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 205, 'published series length'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_year', allow_moved_paths := true);
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_year', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_year', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_year', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+) t;
+
+-- type is a single-value partition column by design
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_year', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_year', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_year', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'fiscal_year IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_year', allow_moved_paths := true)
+WHERE fiscal_year IS NULL;
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_year', 'T6_pk_dupes',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (fiscal_year) rows'
+FROM (
+  SELECT fiscal_year
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_year', allow_moved_paths := true)
+  GROUP BY fiscal_year HAVING COUNT(*) > 1
+);
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_year', 'T7_expected_values',
+  CASE WHEN COUNT(*) = 1 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'FY2023 lpr_count=1172910 (OHSS Yearbook Table 1)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_year', allow_moved_paths := true)
+WHERE fiscal_year = 2023 AND lpr_count = 1172910;
+
+-- ============================================================================
+-- dhs_lpr_by_class_of_admission (OHSS lawful permanent residents; partitioned by type only, no year dimension)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_class_of_admission', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_class_of_admission', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_class_of_admission', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 600 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 600, 'published series length'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_class_of_admission', allow_moved_paths := true);
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_class_of_admission', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_class_of_admission', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_class_of_admission', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+) t;
+
+-- type is a single-value partition column by design; class_level is a small category set
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_class_of_admission', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_class_of_admission', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'class_level')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_class_of_admission', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'fiscal_year IS NULL OR admission_type IS NULL OR class_code IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_class_of_admission', allow_moved_paths := true)
+WHERE fiscal_year IS NULL OR admission_type IS NULL OR class_code IS NULL;
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_class_of_admission', 'T6_pk_dupes',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (fiscal_year, admission_type, class_code) rows'
+FROM (
+  SELECT fiscal_year, admission_type, class_code
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_class_of_admission', allow_moved_paths := true)
+  GROUP BY fiscal_year, admission_type, class_code HAVING COUNT(*) > 1
+);
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_class_of_admission', 'T7_expected_values',
+  CASE WHEN COUNT(*) = 1 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'FY2023 total=1172910 (Table 6)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_class_of_admission', allow_moved_paths := true)
+WHERE fiscal_year = 2023 AND admission_type = 'total' AND class_code = 'total' AND lpr_count = 1172910;
+
+-- cells are rounded to tens and some are withheld, so allow a small gap
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_class_of_admission', 'T7_majors_sum_to_total',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, 'groups where the major rows differ from the total row by more than 200'
+FROM (
+  SELECT fiscal_year, admission_type
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_class_of_admission', allow_moved_paths := true)
+  GROUP BY fiscal_year, admission_type
+  HAVING ABS(SUM(CASE WHEN class_level = 'major' THEN lpr_count END)
+             - SUM(CASE WHEN class_level = 'total' THEN lpr_count END)) > 200
+);
+
+-- ============================================================================
+-- dhs_lpr_by_country (OHSS lawful permanent residents; partitioned by type only, no year dimension)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_country', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_country', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_country', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 3500 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 3500, 'published series length'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_country', allow_moved_paths := true);
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_country', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_country', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_country', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+) t;
+
+-- type is a single-value partition column by design; country_basis is a small category set
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_country', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_country', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'country_basis')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_country', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'fiscal_year IS NULL OR country_basis IS NULL OR geo_level IS NULL OR geography IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_country', allow_moved_paths := true)
+WHERE fiscal_year IS NULL OR country_basis IS NULL OR geo_level IS NULL OR geography IS NULL;
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_country', 'T6_pk_dupes',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (fiscal_year, country_basis, geo_level, geography) rows'
+FROM (
+  SELECT fiscal_year, country_basis, geo_level, geography
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_country', allow_moved_paths := true)
+  GROUP BY fiscal_year, country_basis, geo_level, geography HAVING COUNT(*) > 1
+);
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_country', 'T7_expected_values',
+  CASE WHEN COUNT(*) = 1 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'FY2024 born in Afghanistan=50310 (Table 3)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_country', allow_moved_paths := true)
+WHERE fiscal_year = 2024 AND country_basis = 'birth' AND geography = 'Afghanistan' AND lpr_count = 50310;
+
+-- cells are rounded to tens and some are withheld, so allow a small gap
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_country', 'T7_regions_sum_to_total',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, 'groups where the region rows differ from the total row by more than 200'
+FROM (
+  SELECT fiscal_year, country_basis
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_country', allow_moved_paths := true)
+  GROUP BY fiscal_year, country_basis
+  HAVING ABS(SUM(CASE WHEN geo_level = 'region' THEN lpr_count END)
+             - SUM(CASE WHEN geo_level = 'total' THEN lpr_count END)) > 200
+);
+
+-- ============================================================================
+-- dhs_lpr_by_state (OHSS lawful permanent residents; partitioned by type only, no year dimension)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_state', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_state', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_state', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 550 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 550, 'published series length'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_state', allow_moved_paths := true);
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_state', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_state', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_state', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+) t;
+
+-- type is a single-value partition column by design
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_state', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_state', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_state', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'fiscal_year IS NULL OR state_name IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_state', allow_moved_paths := true)
+WHERE fiscal_year IS NULL OR state_name IS NULL;
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_state', 'T6_pk_dupes',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (fiscal_year, state_name) rows'
+FROM (
+  SELECT fiscal_year, state_name
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_state', allow_moved_paths := true)
+  GROUP BY fiscal_year, state_name HAVING COUNT(*) > 1
+);
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_by_state', 'T7_expected_values',
+  CASE WHEN COUNT(*) = 1 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'FY2024 California=217420 (Table 4)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_by_state', allow_moved_paths := true)
+WHERE fiscal_year = 2024 AND state_abbr = 'CA' AND lpr_count = 217420;
+
+-- ============================================================================
+-- dhs_lpr_quarterly_by_class (OHSS lawful permanent residents; partitioned by type only, no year dimension)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_quarterly_by_class', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_quarterly_by_class', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_quarterly_by_class', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 600 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 600, 'published series length'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_quarterly_by_class', allow_moved_paths := true);
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_quarterly_by_class', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_quarterly_by_class', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_quarterly_by_class', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+) t;
+
+-- type is a single-value partition column by design
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_quarterly_by_class', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_quarterly_by_class', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_quarterly_by_class', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'fiscal_year IS NULL OR admission_type IS NULL OR class_code IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_quarterly_by_class', allow_moved_paths := true)
+WHERE fiscal_year IS NULL OR admission_type IS NULL OR class_code IS NULL;
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_quarterly_by_class', 'T6_pk_dupes',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (fiscal_year, admission_type, class_code) rows'
+FROM (
+  SELECT fiscal_year, admission_type, class_code
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_quarterly_by_class', allow_moved_paths := true)
+  GROUP BY fiscal_year, admission_type, class_code HAVING COUNT(*) > 1
+);
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_quarterly_by_class', 'T7_expected_values',
+  CASE WHEN COUNT(*) = 1 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'FY2025 total=1320080, Q1=356750 (quarterly report Table 1B)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_quarterly_by_class', allow_moved_paths := true)
+WHERE fiscal_year = 2025 AND admission_type = 'total' AND class_code = 'total' AND lpr_count = 1320080 AND quarter_1_count = 356750;
+
+-- cells are rounded to tens and some are withheld, so allow a small gap
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_lpr_quarterly_by_class', 'T7_majors_sum_to_total',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, 'groups where the major rows differ from the total row by more than 200'
+FROM (
+  SELECT fiscal_year, admission_type
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_lpr_quarterly_by_class', allow_moved_paths := true)
+  GROUP BY fiscal_year, admission_type
+  HAVING ABS(SUM(CASE WHEN class_level = 'major' THEN lpr_count END)
+             - SUM(CASE WHEN class_level = 'total' THEN lpr_count END)) > 200
+);
+
+-- ============================================================================
+-- T8 worker coverage summary
+-- ============================================================================
+SELECT '=== WORKER COVERAGE (T8) ===' AS section;
+SELECT tbl, status, detail
+FROM dq_results
+WHERE test = 'T8_worker_coverage'
+ORDER BY tbl;
+
+-- ============================================================================
+-- Final verdict
+-- ============================================================================
+SELECT
+  schema,
+  CASE
+    WHEN SUM(CASE WHEN status = 'fail' THEN 1 ELSE 0 END) > 0 THEN 'FAIL'
+    WHEN SUM(CASE WHEN status = 'warn' THEN 1 ELSE 0 END) > 0 THEN 'WARN'
+    ELSE 'PASS'
+  END AS verdict,
+  SUM(CASE WHEN status = 'fail' THEN 1 ELSE 0 END) AS fails,
+  SUM(CASE WHEN status = 'warn' THEN 1 ELSE 0 END) AS warns,
+  SUM(CASE WHEN status = 'pass' THEN 1 ELSE 0 END) AS passes
+FROM dq_results
+GROUP BY schema;

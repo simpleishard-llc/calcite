@@ -7,8 +7,8 @@
 #     national trends, supplemental property values
 #   - Bureau of Justice Statistics (BJS) - NIBRS estimates, NCVS victimization
 #     (personal + household), NCVS population data
-#   - Immigration enforcement - ICE detention population (TRAC), DHS removals
-#     and repatriations (OHSS Yearbook)
+#   - Immigration - ICE detention population (TRAC); DHS removals, repatriations and
+#     lawful permanent residents (OHSS)
 #
 # Features:
 #   - Cross-references with geo.state_ref via state_abbr
@@ -24,7 +24,7 @@ dataLagYears: 0
 materializeDirectory: "${GOVDATA_PARQUET_DIR}"
 
 comment: >
-  U.S. crime, public safety and immigration enforcement data. FBI Crime Data Explorer (CDE)
+  U.S. crime, public safety and immigration data. FBI Crime Data Explorer (CDE)
   tables cover law enforcement agencies, summarized state offense rates, agency-level monthly
   Part I offense counts (Return A), arrest totals, supplementary homicide reports (SHR, as state aggregates and as incident
   records with victim counts and firearm type, including mass shootings), police
@@ -32,7 +32,8 @@ comment: >
   killed/assaulted), national offense trends, and stolen/recovered property values. Bureau of
   Justice Statistics (BJS) tables cover NIBRS national crime estimates, NCVS personal and
   household victimization, and NCVS population data. Immigration enforcement tables cover ICE
-  detention population and DHS removals and repatriations. Join state-level CDE tables with
+  detention population and DHS removals and repatriations. DHS OHSS lawful permanent resident
+  (green card) tables cover new grants by year, class of admission, country, state and quarter. Join state-level CDE tables with
   geo.state_ref via state_abbr.
 
 # ============================================================================
@@ -2391,6 +2392,446 @@ partitionedTables:
       iceberg:
         warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
         tableName: dhs_removals_by_criminal_status
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # DHS LAWFUL PERMANENT RESIDENTS BY YEAR - OHSS Yearbook, LPR Table 1
+  # ---------------------------------------------------------------------------
+  - name: dhs_lpr_by_year
+    timeColumn: fiscal_year  # observation time; this table has no column named 'year'
+    # Snapshot table, same shape and refresh behaviour as dhs_repatriations_by_year: every fetch
+    # resolves the workbook(s) from the OHSS index page and returns the full published series.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=dhs_lpr_year/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      New lawful permanent residents (green cards granted) per fiscal year, FY1820 onward, from
+      the DHS Office of Homeland Security Statistics (OHSS) Yearbook of Immigration Statistics,
+      Lawful Permanent Residents Table 1. Counts both new arrivals and adjustments of status of
+      people already in the US; it is a flow of grants in the year, not the resident green card
+      population. The newest workbook published covers FY2024 and the Yearbook lags; see
+      dhs_lpr_quarterly_by_class for the newer quarterly report. Cells are rounded to the
+      nearest ten by OHSS. FY1976 covers 15 months. One row per fiscal year.
+
+    dimensions:
+      type:
+        - dhs_lpr_year
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: "Federal fiscal year. Year end moved from June 30 to September 30 in 1976, so FY1976 covers 15 months."
+      - name: lpr_count
+        type: long
+        nullable: true
+        comment: "Persons obtaining lawful permanent resident status in the year"
+
+    source:
+      type: http
+      url: "https://ohss.dhs.gov/topics/immigration/yearbook"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.DhsLprByYearTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=dhs_lpr_year/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: dhs_lpr_by_year
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # DHS LAWFUL PERMANENT RESIDENTS BY CLASS OF ADMISSION - OHSS Yearbook, LPR Table 6
+  # ---------------------------------------------------------------------------
+  - name: dhs_lpr_by_class_of_admission
+    timeColumn: fiscal_year  # observation time; this table has no column named 'year'
+    # Snapshot table, same shape and refresh behaviour as dhs_repatriations_by_year: every fetch
+    # resolves the workbook(s) from the OHSS index page and returns the full published series.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=dhs_lpr_class/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      New lawful permanent residents (green cards) by class of admission and by type of
+      admission, ten fiscal years (FY2015-FY2024 in the newest workbook), from OHSS Yearbook
+      Lawful Permanent Residents Table 6. admission_type is 'total', 'adjustment_of_status'
+      (already in the US) or 'new_arrival' (arrived on an immigrant visa); never sum across it.
+      class_level is 'total' (all classes), 'major' (immediate relatives of US citizens,
+      family-sponsored preferences, employment-based preferences, diversity, refugees, asylees
+      and others) or 'detail' (sub-rows of the first three majors); sum a single level only.
+      Cells are rounded to the nearest ten, so parts may not add to totals. One row per fiscal
+      year + admission type + class.
+
+    dimensions:
+      type:
+        - dhs_lpr_class
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: "Federal fiscal year (October-September)"
+      - name: admission_type
+        type: string
+        nullable: false
+        comment: "'total', 'adjustment_of_status' or 'new_arrival'"
+      - name: class_level
+        type: string
+        nullable: false
+        comment: "'total', 'major' or 'detail'"
+      - name: major_class_code
+        type: string
+        nullable: false
+        comment: "Code of the major class the row belongs to, e.g. 'employment_preference', 'refugees'; 'total' on total rows"
+      - name: class_code
+        type: string
+        nullable: false
+        comment: "Code of the row's own class, e.g. 'immediate_spouses', 'employment_first', 'diversity'; joins to dhs_lpr_quarterly_by_class.class_code"
+      - name: class_of_admission
+        type: string
+        nullable: false
+        comment: "Class of admission name"
+      - name: lpr_count
+        type: long
+        nullable: true
+        comment: "Persons obtaining lawful permanent resident status"
+
+    source:
+      type: http
+      url: "https://ohss.dhs.gov/topics/immigration/yearbook"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.DhsLprByClassTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=dhs_lpr_class/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: dhs_lpr_by_class_of_admission
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # DHS LAWFUL PERMANENT RESIDENTS BY COUNTRY - OHSS Yearbook, LPR Tables 2 and 3
+  # ---------------------------------------------------------------------------
+  - name: dhs_lpr_by_country
+    timeColumn: fiscal_year  # observation time; this table has no column named 'year'
+    # Snapshot table, same shape and refresh behaviour as dhs_repatriations_by_year: every fetch
+    # resolves the workbook(s) from the OHSS index page and returns the full published series.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=dhs_lpr_country/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      New lawful permanent residents (green cards) by country and world region, ten fiscal years
+      (FY2015-FY2024 in the newest workbook), from OHSS Yearbook Lawful Permanent Residents
+      Tables 2 and 3. country_basis is 'birth' (Table 3, country of birth) or 'last_residence'
+      (Table 2, country of last residence); the two are alternative views of the same people, so
+      always filter to one. geo_level is 'total', 'region' (Africa, Asia, Europe, North America,
+      Oceania, South America, Unknown) or 'country'; sum a single level only. Cells are rounded
+      to the nearest ten and countries with very small counts are pooled by OHSS in 'All other
+      countries'. One row per fiscal year + basis + geography.
+
+    dimensions:
+      type:
+        - dhs_lpr_country
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: "Federal fiscal year (October-September)"
+      - name: country_basis
+        type: string
+        nullable: false
+        comment: "'birth' or 'last_residence'"
+      - name: geo_level
+        type: string
+        nullable: false
+        comment: "'total', 'region' or 'country'"
+      - name: geography
+        type: string
+        nullable: false
+        comment: "'Total', a world region, or a country as named by OHSS"
+      - name: lpr_count
+        type: long
+        nullable: true
+        comment: "Persons obtaining lawful permanent resident status"
+
+    source:
+      type: http
+      url: "https://ohss.dhs.gov/topics/immigration/yearbook"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.DhsLprByCountryTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=dhs_lpr_country/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: dhs_lpr_by_country
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # DHS LAWFUL PERMANENT RESIDENTS BY STATE - OHSS Yearbook, LPR Table 4
+  # ---------------------------------------------------------------------------
+  - name: dhs_lpr_by_state
+    timeColumn: fiscal_year  # observation time; this table has no column named 'year'
+    # Snapshot table, same shape and refresh behaviour as dhs_repatriations_by_year: every fetch
+    # resolves the workbook(s) from the OHSS index page and returns the full published series.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=dhs_lpr_state/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      New lawful permanent residents (green cards) by state or territory of residence, ten
+      fiscal years (FY2015-FY2024 in the newest workbook), from OHSS Yearbook Lawful Permanent
+      Residents Table 4. geo_level is 'state' (50 states, DC, Puerto Rico and Guam, with
+      state_abbr to join geo.state_ref), 'other' (other territories and US armed forces posts,
+      pooled), 'unknown' or 'total'; sum 'state' + 'other' + 'unknown', never together with
+      'total'. Cells are rounded to the nearest ten. One row per fiscal year + state.
+
+    dimensions:
+      type:
+        - dhs_lpr_state
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: "Federal fiscal year (October-September)"
+      - name: geo_level
+        type: string
+        nullable: false
+        comment: "'total', 'state', 'other' or 'unknown'"
+      - name: state_name
+        type: string
+        nullable: false
+        comment: "State or territory name, or 'Total', 'Other', 'Unknown'"
+      - name: state_abbr
+        type: string
+        nullable: true
+        comment: "USPS abbreviation; NULL unless geo_level is 'state'"
+      - name: lpr_count
+        type: long
+        nullable: true
+        comment: "Persons obtaining lawful permanent resident status"
+
+    source:
+      type: http
+      url: "https://ohss.dhs.gov/topics/immigration/yearbook"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.DhsLprByStateTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=dhs_lpr_state/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: dhs_lpr_by_state
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # DHS LAWFUL PERMANENT RESIDENTS BY QUARTER AND CLASS - OHSS Legal Immigration and Adjustment of Status Report, Table 1B
+  # ---------------------------------------------------------------------------
+  - name: dhs_lpr_quarterly_by_class
+    timeColumn: fiscal_year  # observation time; this table has no column named 'year'
+    # Snapshot table, same shape and refresh behaviour as dhs_repatriations_by_year: every fetch
+    # resolves the workbook(s) from the OHSS index page and returns the full published series.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=dhs_lpr_quarterly_class/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      New lawful permanent residents (green cards) by fiscal quarter, class of admission and
+      type of admission, FY2016 onward, from Table 1B of the OHSS Legal Immigration and
+      Adjustment of Status Report (one cumulative workbook per fiscal year; the newest covers
+      FY2025). Newer than the Yearbook tables but preliminary: its year totals differ somewhat
+      from dhs_lpr_by_class_of_admission, which should be preferred for years it covers.
+      admission_type ('total', 'adjustment_of_status', 'new_arrival') and class_level ('total',
+      'major', 'detail') must each be filtered to one value before summing. Reports before
+      FY2018 fold some small classes into 'Other'. A NULL count was withheld by OHSS to limit
+      disclosure, or the quarter is not yet published. Counts are rounded to the nearest ten in
+      recent reports. One row per fiscal year + admission type + class.
+
+    dimensions:
+      type:
+        - dhs_lpr_quarterly_class
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: "Federal fiscal year (October-September)"
+      - name: admission_type
+        type: string
+        nullable: false
+        comment: "'total', 'adjustment_of_status' or 'new_arrival'"
+      - name: class_level
+        type: string
+        nullable: false
+        comment: "'total', 'major' or 'detail'"
+      - name: major_class_code
+        type: string
+        nullable: false
+        comment: "Code of the major class the row belongs to; 'total' on total rows"
+      - name: class_code
+        type: string
+        nullable: false
+        comment: "Code of the row's own class; joins to dhs_lpr_by_class_of_admission.class_code"
+      - name: class_of_admission
+        type: string
+        nullable: false
+        comment: "Class of admission name"
+      - name: lpr_count
+        type: long
+        nullable: true
+        comment: "Fiscal-year total published in the report (cumulative through the newest quarter)"
+      - name: quarter_1_count
+        type: long
+        nullable: true
+        comment: "October-December"
+      - name: quarter_2_count
+        type: long
+        nullable: true
+        comment: "January-March"
+      - name: quarter_3_count
+        type: long
+        nullable: true
+        comment: "April-June"
+      - name: quarter_4_count
+        type: long
+        nullable: true
+        comment: "July-September"
+
+    source:
+      type: http
+      url: "https://ohss.dhs.gov/topics/immigration/legal-immigration-and-adjustment-status-report"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.DhsLprQuarterlyByClassTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=dhs_lpr_quarterly_class/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: dhs_lpr_quarterly_by_class
         runMaintenance: true
         snapshotRetentionDays: 7
         catalogType: hadoop
