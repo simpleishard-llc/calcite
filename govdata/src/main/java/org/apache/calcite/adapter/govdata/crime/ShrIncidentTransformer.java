@@ -84,6 +84,9 @@ public class ShrIncidentTransformer implements RowTransformer {
     WEAPONS.put("90", "Other or unknown weapon");
   }
 
+  /** Weapon code the 2019 file carries that the FBI code list does not define. */
+  private static final String UNDEFINED_WEAPON_CODE = "35";
+
   /** Default constructor required for reflection-based instantiation. */
   public ShrIncidentTransformer() {
   }
@@ -145,7 +148,8 @@ public class ShrIncidentTransformer implements RowTransformer {
         first = slot;
       }
       String weapon = text(row, "offender" + slot + "_weapon");
-      if (weapon != null && !WEAPONS.containsKey(weapon)) {
+      if (weapon != null && !WEAPONS.containsKey(weapon)
+          && !UNDEFINED_WEAPON_CODE.equals(weapon)) {
         throw new IllegalStateException(where + " carries unknown weapon code '" + weapon + "'");
       }
       if (FIREARM_TYPES.containsKey(weapon)) {
@@ -203,14 +207,15 @@ public class ShrIncidentTransformer implements RowTransformer {
   }
 
   /**
-   * Decodes an SHR age: {@code NB} (under one week) and {@code BB} (under one year) are 0,
-   * {@code 00} or blank is unknown (null), {@code 99} means 99 or older.
+   * Decodes an SHR age: the infant codes {@code NN}, {@code NB} and {@code BB} (under one
+   * year) are 0; {@code 00}, {@code NS} (not specified) or blank is null; {@code 99} means 99
+   * or older.
    */
   private static Integer age(String value, String where) {
-    if (value == null || "00".equals(value)) {
+    if (value == null || "00".equals(value) || "NS".equals(value)) {
       return null;
     }
-    if ("NB".equals(value) || "BB".equals(value)) {
+    if ("NN".equals(value) || "NB".equals(value) || "BB".equals(value)) {
       return 0;
     }
     return parse(value, "age", where);
