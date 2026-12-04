@@ -3420,6 +3420,147 @@ partitionedTables:
         batchPartitionColumns: []
 
   # ---------------------------------------------------------------------------
+  # EIA NATURAL GAS SECTOR PRICES - monthly and annual prices by state and sector
+  # ---------------------------------------------------------------------------
+  - name: eia_natural_gas_sector_prices
+    timeColumn: period  # YYYY-MM (monthly) or YYYY (annual); no daily column
+    freshness:
+      type: hash
+    pattern: "type=eia_ng_sector_price/frequency=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+        - name: frequency
+          type: VARCHAR
+    comment: >
+      EIA API v2 natural gas prices by state and consumer sector (route natural-gas/pri/sum),
+      monthly and annual, for the 50 states, DC and the U.S. total, in dollars per thousand
+      cubic feet ($/Mcf): residential, commercial, industrial, electric power and city gate
+      prices, plus wellhead, import and export prices and the annual-only vehicle fuel and
+      pipeline use prices. Companion percent rows give the
+      share of each sector's deliveries that the price covers. One row per series, frequency
+      and period; filter on frequency, sector and measure. Answers state gas bill claims such
+      as a state residential price against the national average or year over year (series
+      N3010<ST>3, U.S. N3010US3). Henry Hub spot is in eia_natural_gas_price; electricity
+      prices are in eia_electricity_prices_monthly. Recent months are preliminary, and EIA
+      publishes no value for some state, sector and period combinations. Cross-references
+      geo.state_ref via state_abbr.
+
+    dimensions:
+      type:
+        - eia_ng_sector_price
+      frequency:
+        - monthly
+        - annual
+
+    columns:
+      - name: frequency
+        type: string
+        nullable: false
+        comment: "Reporting frequency, also the partition: monthly or annual. Annual rows are separate EIA series values, so ALWAYS filter on frequency"
+      - name: period
+        type: string
+        nullable: false
+        comment: "Reporting period as published: YYYY-MM for monthly rows, YYYY for annual rows"
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Calendar year of the period"
+      - name: month
+        type: integer
+        nullable: true
+        comment: "Calendar month (1-12); null on annual rows"
+      - name: eia_area_code
+        type: string
+        nullable: false
+        comment: "EIA duoarea code: S<state> for states (SNY) and NUS for the U.S. total; import and export price series carry a -Z00 suffix (NUS-Z00, STX-Z00)"
+      - name: geo_level
+        type: string
+        nullable: false
+        comment: "national or state"
+      - name: state_abbr
+        type: string
+        nullable: true
+        comment: "Two-letter state code (including DC) for geo_level state; null on national rows"
+      - name: area_name
+        type: string
+        nullable: true
+        comment: "Area name as published by EIA, in mixed styles (NEW YORK, USA-IA, U.S.); filter on state_abbr or geo_level instead"
+      - name: sector
+        type: string
+        nullable: false
+        comment: "residential, commercial, industrial, electric_power, citygate, vehicle_fuel, pipeline_fuel, wellhead, import or export, derived from process_code"
+      - name: process_code
+        type: string
+        nullable: false
+        comment: "EIA process code: PRS residential, PCS commercial, PIN industrial, PEU electric power, PG1 city gate, PDV vehicle fuel (annual only), PGP pipeline and distribution use (annual only), FWA wellhead, PM0/PRP/PML import prices, PEX/PNP/PNG export prices, VRX/VFC/VFA share of residential/commercial/industrial deliveries that the price covers"
+      - name: process_name
+        type: string
+        nullable: true
+        comment: "EIA process description as published; the VRX and VFC labels disagree with their series_description, which is the accurate one"
+      - name: measure
+        type: string
+        nullable: false
+        comment: "price ($/Mcf) or percent_of_deliveries (percent of the sector deliveries that the price represents)"
+      - name: price_dollars_per_mcf
+        type: double
+        nullable: true
+        comment: "Price in dollars per thousand cubic feet; null on percent rows and where EIA published no value (withheld or not available)"
+      - name: percent_of_deliveries
+        type: double
+        nullable: true
+        comment: "Percent of the sector deliveries in the area that the price series covers; null on price rows. Low industrial values mean the industrial price reflects only utility sales, not gas bought from marketers"
+      - name: series_id
+        type: string
+        nullable: false
+        comment: "EIA series identifier, e.g. N3010NY3 = New York residential price, N3010US3 = U.S. residential price. Long format: one row per (series_id, frequency, period)"
+      - name: series_description
+        type: string
+        nullable: true
+        comment: "Full EIA series description"
+      - name: units
+        type: string
+        nullable: true
+        comment: "Unit label as published ($/MCF or %)"
+
+    source:
+      type: http
+      url: "https://api.eia.gov/v2/natural-gas/pri/sum/data/?frequency={frequency}&data[0]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
+      method: GET
+      parameters:
+        api_key: "${ENERGY_EIA_API_KEY:}"
+        length: "5000"
+      response:
+        format: json
+        dataPath: "$.response.data"
+        pagination:
+          type: OFFSET
+          totalPath: "$.response.total"
+          pageSize: 5000
+          limitParam: "length"
+          offsetParam: "offset"
+      rateLimit: *eia_rate_limit
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.EiaNaturalGasSectorPricesTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eia_ng_sector_price/frequency=*/"
+      partition:
+        columns: [type, frequency]
+      iceberg:
+        <<: *iceberg_common
+        tableName: eia_natural_gas_sector_prices
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        # Whole history per frequency in one fetch; do not year-batch the lone partition.
+        batchPartitionColumns: []
+
+  # ---------------------------------------------------------------------------
   # EIA CRUDE OIL IMPORTS - EIA-814 Monthly Import Survey
   # ---------------------------------------------------------------------------
   - name: eia_crude_oil_imports
