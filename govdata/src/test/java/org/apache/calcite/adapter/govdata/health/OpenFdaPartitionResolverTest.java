@@ -54,10 +54,15 @@ class OpenFdaPartitionResolverTest {
   }
 
   private static DimensionConfig config(String dqMode) {
+    return config(dqMode, "false");
+  }
+
+  private static DimensionConfig config(String dqMode, String groupByQuarter) {
     Map<String, String> properties = new HashMap<String, String>();
     properties.put("minYear", "2010");
     properties.put("dqMode", dqMode);
     properties.put("dqSampleYears", "4");
+    properties.put("groupByQuarter", groupByQuarter);
     return DimensionConfig.builder()
         .name("partition_file")
         .properties(properties)
@@ -78,6 +83,18 @@ class OpenFdaPartitionResolverTest {
     assertEquals(39,
         OpenFdaPartitionResolver.partitionFiles(downloadJson(), "results.drug.event", null)
             .size());
+  }
+
+  @Test void groupsByQuarterDirectory() throws IOException {
+    List<String> directories = OpenFdaPartitionResolver.resolveFiles(downloadJson(),
+        "results.drug.event", config("false", "true"));
+
+    assertEquals(35, directories.size());
+    assertEquals(BASE + "all_other/", directories.get(0));
+    assertEquals(BASE + "2010q1/", directories.get(34));
+    assertEquals(Arrays.asList(file(2010, 1)),
+        OpenFdaPartitionResolver.filesInDirectory(downloadJson(), "results.drug.event",
+            BASE + "2010q1/"));
   }
 
   @Test void dqModeSamplesYearsAcrossTheCoveredSpan() throws IOException {

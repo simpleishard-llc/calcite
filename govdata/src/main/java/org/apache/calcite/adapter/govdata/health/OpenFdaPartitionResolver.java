@@ -28,8 +28,10 @@ import java.net.HttpURLConnection;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -49,6 +51,10 @@ import java.util.regex.Pattern;
  * run covers the whole span without downloading the full export. A year's first file is a full
  * one; its last holds only the remainder.
  *
+ * <p>When the {@code groupByQuarter} property is {@code true}, the values are the directory
+ * URLs of the selected files, one per publication quarter plus one for the files with no
+ * quarter, for a transformer that has to read a quarter's files together.
+ *
  * <p>openFDA splits each endpoint into pre-built JSON ZIP partitions on the unthrottled
  * {@code download.open.fda.gov} host (no API key, no 25k skip cap). The file count per
  * quarter is not predictable (5-of-5 in 2004, ~30-of-30 today), so the URLs cannot be
@@ -62,7 +68,7 @@ public class OpenFdaPartitionResolver implements DimensionResolver {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(OpenFdaPartitionResolver.class);
   private static final ObjectMapper MAPPER = new ObjectMapper();
-  private static final String DOWNLOAD_JSON = "https://api.fda.gov/download.json";
+  static final String DOWNLOAD_JSON = "https://api.fda.gov/download.json";
   private static final Pattern YEAR_QUARTER = Pattern.compile("/(\\d{4})q[1-4]/");
 
   @Override
@@ -86,8 +92,43 @@ public class OpenFdaPartitionResolver implements DimensionResolver {
     }
   }
 
-  /** The files to load for a dimension: floor applied, then the DQ sample when active. */
+  /**
+   * The values to load for a dimension: the partition files with the floor and the DQ sample
+   * applied, or, when the dimension sets {@code groupByQuarter}, the quarter directories that
+   * hold them.
+   */
   static List<String> resolveFiles(JsonNode downloadJson, String endpoint,
+      DimensionConfig config) {
+    List<String> files = selectFiles(downloadJson, endpoint, config);
+    if (!"true".equalsIgnoreCase(property(config, "groupByQuarter"))) {
+      return files;
+    }
+    Set<String> directories = new LinkedHashSet<String>();
+    for (String file : files) {
+      directories.add(directoryOf(file));
+    }
+    return new ArrayList<String>(directories);
+  }
+
+  /** Every file {@code download.json} publishes in one quarter directory, in path order. */
+  static List<String> filesInDirectory(JsonNode downloadJson, String endpoint,
+      String directory) {
+    List<String> files = new ArrayList<String>();
+    for (String file : partitionFiles(downloadJson, endpoint, null)) {
+      if (directoryOf(file).equals(directory)) {
+        files.add(file);
+      }
+    }
+    Collections.sort(files);
+    return files;
+  }
+
+  private static String directoryOf(String file) {
+    return file.substring(0, file.lastIndexOf('/') + 1);
+  }
+
+  /** The files to load for a dimension: floor applied, then the DQ sample when active. */
+  private static List<String> selectFiles(JsonNode downloadJson, String endpoint,
       DimensionConfig config) {
     String minYear = property(config, "minYear");
     List<String> files = partitionFiles(downloadJson, endpoint,

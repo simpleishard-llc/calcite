@@ -38,6 +38,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.util.ArrayDeque;
+import java.util.BitSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -125,6 +126,74 @@ abstract class AbstractOpenFdaResponseTransformer implements ResponseTransformer
     return new BulkRows(context.getUrl(), context.getRateLimit(), true);
   }
 
+  /**
+   * Rows of an already downloaded partition ZIP, verified complete like
+   * {@link #streamBulkRows}, without the records whose position in {@code results[]} is set in
+   * {@code excluded}. The returned iterator owns {@code zip} and removes it.
+   */
+  Iterator<Map<String, Object>> readPartition(String url, File zip, BitSet excluded)
+      throws IOException {
+    return new BulkRows(url, zip, true, excluded);
+  }
+
+  /** Receives the records of a partition file in {@code results[]} order. */
+  interface RecordVisitor {
+    void visit(int position, JsonNode record) throws IOException;
+  }
+
+  /**
+   * Reads every record of a downloaded partition ZIP, leaving the file in place. Fails when
+   * the number of records differs from the file's {@code meta.results.limit}.
+   */
+  static void scanPartition(String url, File zip, RecordVisitor visitor) throws IOException {
+    try (ZipInputStream stream =
+        new ZipInputStream(new BufferedInputStream(new FileInputStream(zip), 65536))) {
+      ZipEntry entry;
+      while ((entry = stream.getNextEntry()) != null) {
+        if (entry.getName().toLowerCase().endsWith(".json")) {
+          try (JsonParser parser = MAPPER.getFactory().createParser(stream)) {
+            ResultsHeader header = seekResultsArray(parser);
+            requireRecords(header, url);
+            int position = 0;
+            JsonToken token;
+            while ((token = parser.nextToken()) != JsonToken.END_ARRAY) {
+              if (token == null) {
+                throw new IOException("results[] ends before its closing bracket in " + url);
+              }
+              visitor.visit(position++, MAPPER.readTree(parser));
+            }
+            verifyRecordCount(url, position, header.declaredRecords);
+          }
+          return;
+        }
+        stream.closeEntry();
+      }
+      throw new IOException("No .json entry in ZIP from " + url);
+    }
+  }
+
+  /** Downloads {@code url} into a new staging file, retrying per {@code rateLimit}. */
+  static File download(String url, String suffix, HttpSourceConfig.RateLimitConfig rateLimit)
+      throws IOException {
+    File file = org.apache.calcite.adapter.file.StagingDirectory.newTempFile("openfda-", suffix);
+    boolean downloaded = false;
+    try {
+      downloadToFile(url, file, rateLimit);
+      downloaded = true;
+      return file;
+    } finally {
+      if (!downloaded) {
+        delete(file);
+      }
+    }
+  }
+
+  static void delete(File file) {
+    if (file.exists() && !file.delete()) {
+      LOGGER.warn("Could not delete downloaded openFDA file {}", file);
+    }
+  }
+
   /** Rows of one downloaded partition ZIP, parsed one {@code results[]} element at a time. */
   private final class BulkRows implements Iterator<Map<String, Object>>, Closeable {
     private final String url;
@@ -132,6 +201,7 @@ abstract class AbstractOpenFdaResponseTransformer implements ResponseTransformer
     private final boolean complete;
     private long declared = -1;
     private long read;
+    private final BitSet excluded;
     private final ArrayDeque<Map<String, Object>> pending = new ArrayDeque<Map<String, Object>>();
     private ZipInputStream zipStream;
     private JsonParser parser;
@@ -139,12 +209,16 @@ abstract class AbstractOpenFdaResponseTransformer implements ResponseTransformer
 
     BulkRows(String url, HttpSourceConfig.RateLimitConfig rateLimit, boolean complete)
         throws IOException {
+      this(url, download(url, ".zip", rateLimit), complete, new BitSet());
+    }
+
+    BulkRows(String url, File zip, boolean complete, BitSet excluded) throws IOException {
       this.url = url;
       this.complete = complete;
-      this.zip = org.apache.calcite.adapter.file.StagingDirectory.newTempFile("openfda-", ".zip");
+      this.zip = zip;
+      this.excluded = excluded;
       boolean opened = false;
       try {
-        downloadToFile(url, zip, rateLimit);
         open();
         opened = true;
       } finally {
@@ -163,9 +237,16 @@ abstract class AbstractOpenFdaResponseTransformer implements ResponseTransformer
           parser = MAPPER.getFactory().createParser(zipStream);
           ResultsHeader header = seekResultsArray(parser);
           declared = header.declaredRecords;
-          if (complete && (!header.found || declared < 0)) {
-            close();
-            throw new IOException("No meta.results.limit and results[] array in " + url);
+          if (complete) {
+            boolean usable = false;
+            try {
+              requireRecords(header, url);
+              usable = true;
+            } finally {
+              if (!usable) {
+                close();
+              }
+            }
           }
           if (!header.found) {
             close();
@@ -191,13 +272,17 @@ abstract class AbstractOpenFdaResponseTransformer implements ResponseTransformer
           }
           if (token == JsonToken.END_ARRAY) {
             if (complete) {
-              verifyRecordCount();
+              verifyRecordCount(url, read, declared);
+              LOGGER.info("openFDA partition complete: {} of {} declared records in {}",
+                  read, declared, url);
             }
             close();
           } else {
             JsonNode record = MAPPER.readTree(parser);
             if (complete) {
-              addRows(flattenRecords(record), pending);
+              if (!excluded.get((int) read)) {
+                addRows(flattenRecords(record), pending);
+              }
               read++;
             } else {
               flattenInto(record, pending);
@@ -207,15 +292,6 @@ abstract class AbstractOpenFdaResponseTransformer implements ResponseTransformer
       } catch (IOException e) {
         throw new UncheckedIOException("Failed reading openFDA partition " + url, e);
       }
-    }
-
-    private void verifyRecordCount() throws IOException {
-      if (read != declared) {
-        throw new IOException("Read " + read + " of the " + declared
-            + " records meta.results.limit declares in " + url);
-      }
-      LOGGER.info("openFDA partition complete: {} of {} declared records in {}",
-          read, declared, url);
     }
 
     @Override public boolean hasNext() {
@@ -241,9 +317,7 @@ abstract class AbstractOpenFdaResponseTransformer implements ResponseTransformer
           zipStream.close();
         }
       } finally {
-        if (zip.exists() && !zip.delete()) {
-          LOGGER.warn("Could not delete downloaded partition file {}", zip);
-        }
+        delete(zip);
       }
     }
   }
@@ -289,6 +363,20 @@ abstract class AbstractOpenFdaResponseTransformer implements ResponseTransformer
       }
     }
     return new ResultsHeader(false, declared);
+  }
+
+  private static void requireRecords(ResultsHeader header, String url) throws IOException {
+    if (!header.found || header.declaredRecords < 0) {
+      throw new IOException("No meta.results.limit and results[] array in " + url);
+    }
+  }
+
+  private static void verifyRecordCount(String url, long read, long declared)
+      throws IOException {
+    if (read != declared) {
+      throw new IOException("Read " + read + " of the " + declared
+          + " records meta.results.limit declares in " + url);
+    }
   }
 
   private void flattenInto(JsonNode record, ArrayNode out) {

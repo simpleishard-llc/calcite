@@ -23,7 +23,6 @@ import org.junit.jupiter.api.Test;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.io.UncheckedIOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -53,10 +52,18 @@ class OpenFdaBulkDownloadRetryTest {
   private final AtomicInteger truncated = new AtomicInteger();
   private HttpServer server;
   private String url;
+  private String indexUrl;
 
   @BeforeEach void start() throws IOException {
     server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-    server.createContext("/", exchange -> {
+    server.createContext("/download.json", exchange -> {
+      byte[] index = ("{\"results\":{\"drug\":{\"event\":{\"partitions\":[{\"file\":\""
+          + url + "drug-event-0001-of-0001.json.zip\"}]}}}}").getBytes(StandardCharsets.UTF_8);
+      exchange.sendResponseHeaders(200, index.length);
+      exchange.getResponseBody().write(index);
+      exchange.close();
+    });
+    server.createContext("/drug/", exchange -> {
       int n = requests.incrementAndGet();
       if (n <= throttled.get()) {
         exchange.sendResponseHeaders(429, -1);
@@ -71,7 +78,9 @@ class OpenFdaBulkDownloadRetryTest {
       exchange.close();
     });
     server.start();
-    url = "http://127.0.0.1:" + server.getAddress().getPort() + "/drug-event-0001-of-0001.json.zip";
+    String host = "http://127.0.0.1:" + server.getAddress().getPort();
+    indexUrl = host + "/download.json";
+    url = host + "/drug/event/2024q1/";
   }
 
   @AfterEach void stop() {
@@ -98,10 +107,8 @@ class OpenFdaBulkDownloadRetryTest {
 
   @Test void fileYieldingFewerRecordsThanItDeclaresFails() {
     json = "{\"meta\":{\"results\":{\"limit\":3}}," + RECORDS;
-    UncheckedIOException e =
-        assertThrows(UncheckedIOException.class, () -> ids(fetch(0)));
-    assertTrue(e.getCause().getMessage().startsWith("Read 2 of the 3 records"),
-        e.getCause().getMessage());
+    IOException e = assertThrows(IOException.class, () -> fetch(0));
+    assertTrue(e.getMessage().startsWith("Read 2 of the 3 records"), e.getMessage());
   }
 
   @Test void fileWithoutDeclaredRecordCountFails() {
@@ -113,7 +120,8 @@ class OpenFdaBulkDownloadRetryTest {
     Map<String, Object> rateLimit = new HashMap<>();
     rateLimit.put("maxRetries", maxRetries);
     rateLimit.put("retryBackoffMs", 1);
-    return new FdaAdverseEventsResponseTransformer().fetchAndTransform(RequestContext.builder()
+    return new FdaAdverseEventsResponseTransformer(indexUrl).fetchAndTransform(
+        RequestContext.builder()
         .url(url)
         .rateLimit(HttpSourceConfig.RateLimitConfig.fromMap(rateLimit))
         .build());
