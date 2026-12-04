@@ -10,7 +10,8 @@
 --         entitlement_spending_by_state, sba_loan_approvals,
 --         ssa_benefits_by_geography, ssa_benefits_by_geography_acs,
 --         govt_finance_by_unit, state_minimum_wage_history,
---         state_corporate_income_tax_collections, omb_apportionments
+--         state_corporate_income_tax_collections, state_tax_collections,
+--         state_local_government_finances, omb_apportionments
 -- All tables are Iceberg; reads via iceberg_scan (single-nested path).
 -- T4/T5 exclude partition columns ('type' for all; also 'year' or 'program' where present).
 -- Large tables carry dqRowLimit and sample in DQ mode; T2 thresholds reflect the sample.
@@ -1379,6 +1380,134 @@ FROM (SELECT COUNT(*) AS n FROM (
   SELECT unit_id
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/govt_finance_by_unit', allow_moved_paths := true)
   GROUP BY unit_id HAVING COUNT(DISTINCT state_fips) > 1));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: state_tax_collections (partition cols: type, year)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_tax_collections', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_tax_collections', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_tax_collections', 'T2_row_count',
+  CASE WHEN n >= 90000 THEN 'pass' ELSE 'fail' END, n, 90000, 'Expected at least 90000 rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_tax_collections', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_tax_collections', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_tax_collections', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_tax_collections', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_tax_collections', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_tax_collections', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_tax_collections', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL primary key rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_tax_collections', allow_moved_paths := true)
+  WHERE year IS NULL OR state_fips IS NULL OR item_code IS NULL);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_tax_collections', 'T8_pk_unique',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, '(year, state_fips, item_code) keys with more than one row'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT year, state_fips, item_code FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_tax_collections', allow_moved_paths := true)
+  GROUP BY year, state_fips, item_code HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_tax_collections', 'T7_ny_2025_income_tax',
+  CASE WHEN n = 61201732 THEN 'pass' ELSE 'fail' END, n, NULL,
+  'NY FY2025 individual income tax (T40), thousands, as published by Census'
+FROM (SELECT MAX(amount_thousands) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_tax_collections', allow_moved_paths := true) WHERE state_fips = '36' AND CAST(year AS INTEGER) = 2025 AND item_code = 'T40');
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_tax_collections', 'T7_states_per_year',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, NULL,
+  'Fiscal years from 1960 without exactly 50 states'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_tax_collections', allow_moved_paths := true) WHERE CAST(year AS INTEGER) >= 1960 GROUP BY year HAVING COUNT(DISTINCT state_fips) <> 50));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_tax_collections', 'T7_status_amount_consistent',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, NULL,
+  'Rows where amount presence disagrees with value_status'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_tax_collections', allow_moved_paths := true) WHERE (value_status = 'REPORTED') <> (amount_thousands IS NOT NULL));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: state_local_government_finances (partition cols: type, year)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_local_government_finances', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_local_government_finances', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_local_government_finances', 'T2_row_count',
+  CASE WHEN n >= 3000 THEN 'pass' ELSE 'fail' END, n, 3000, 'Expected at least 3000 rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_local_government_finances', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_local_government_finances', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_local_government_finances', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_local_government_finances', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_local_government_finances', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_local_government_finances', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_local_government_finances', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL primary key rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_local_government_finances', allow_moved_paths := true)
+  WHERE year IS NULL OR state_fips IS NULL OR gov_type_code IS NULL OR line_code IS NULL);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_local_government_finances', 'T8_pk_unique',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, '(year, state_fips, gov_type_code, line_code) keys with more than one row'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT year, state_fips, gov_type_code, line_code FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_local_government_finances', allow_moved_paths := true)
+  GROUP BY year, state_fips, gov_type_code, line_code HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_local_government_finances', 'T7_ny_2024_property_tax',
+  CASE WHEN n = 70759137 THEN 'pass' ELSE 'fail' END, n, NULL,
+  'NY FY2024 state and local property tax (LF0009), thousands, as published by Census'
+FROM (SELECT MAX(amount_thousands) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_local_government_finances', allow_moved_paths := true) WHERE state_fips = '36' AND CAST(year AS INTEGER) = 2024 AND gov_type_code = '001' AND line_code = 'LF0009');
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_local_government_finances', 'T7_states_per_year',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, NULL,
+  'Fiscal years without exactly 51 states and DC'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_local_government_finances', allow_moved_paths := true) GROUP BY year HAVING COUNT(DISTINCT state_fips) <> 51));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_local_government_finances', 'T7_line_code_one_label',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, NULL,
+  'line_code values carrying more than one line_name'
+FROM (SELECT COUNT(*) AS n FROM (SELECT line_code FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_local_government_finances', allow_moved_paths := true) GROUP BY line_code HAVING COUNT(DISTINCT line_name) > 1));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: state_corporate_income_tax_collections (Census STC govsstatetax

@@ -271,6 +271,17 @@ dimension_values:
     dataLag: 1
     descending: true
 
+  # Census annual State and Local Government Finance estimates (govslocalfin API): published
+  # for FY2017 onward, FY2024 newest (verified 2026-12-04). A fiscal year posts about two
+  # years later, so dataLag 2; minYear bounds the dimension `year`, so 2019 reaches FY2017.
+  state_local_finance_year_range: &state_local_finance_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    minYear: 2019
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 2
+    descending: true
+
   state_corp_tax_year_range: &state_corp_tax_year_range
     type: yearRange
     start: "${GOVDATA_START_YEAR:2010}"
@@ -6540,7 +6551,10 @@ partitionedTables:
       rates or tariffs. For a per-person comparison, divide by the local
       population (geo/census tables via county_fips; environment.drinking_water
       has population_served_count per water system but shares no key with
-      government units).
+      government units). For official state-area totals (state and local
+      governments combined) use state_local_government_finances, and for state
+      government tax collections by tax type use state_tax_collections; do not
+      rank states by summing the units here.
       For the national trend in water/sewer prices see the CPI series
       CUUR0000SEHG02 in econ.inflation_metrics. There is no single item code for "Total
       Taxes" — T01 is Property Tax specifically (the classification manual's
@@ -6676,7 +6690,8 @@ partitionedTables:
     partitions: *standard_partitions
     comment: >
       Census Bureau Annual Survey of State Government Tax Collections (STC),
-      ITEM_CODE=T41 ("Corporation Net Income Taxes") only — do not confuse
+      ITEM_CODE=T41 ("Corporation Net Income Taxes") only (every tax item,
+      including this one, is in state_tax_collections) — do not confuse
       with T40 (individual income tax; confirmed live, CA 2024 T40 =
       $123.1B vs T41 = $41.4B). One row per state x tax year, 50 states + DC
       (no territories — confirmed live: for=state:72 (Puerto Rico) returns no
@@ -6755,6 +6770,226 @@ partitionedTables:
       iceberg:
         warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
         tableName: state_corporate_income_tax_collections
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # CENSUS STC, ALL TAX ITEMS -- historical database workbook, every fiscal year
+  # ---------------------------------------------------------------------------
+  - name: state_tax_collections
+    freshness:
+      type: last_modified
+    pattern: "type=state_tax_collections/year=*/*.parquet"
+    partitions: *standard_partitions
+    dataset_type: snapshot
+    comment: >
+      State government tax collections by state, fiscal year and tax type, from the
+      Census Bureau's Annual Survey of State Government Tax Collections (STC)
+      historical database: one row per state x fiscal year x tax item code, FY1942
+      (even years only through FY1950, limited detail) to the latest release.
+      amount_thousands is in THOUSANDS of dollars. Item codes include T01 property,
+      T09 general sales, T10-T19 selective sales (motor fuel, tobacco, alcohol,
+      insurance premiums, sports betting), T20-T29 licenses (motor vehicle,
+      corporation, occupational), T40 individual income, T41 corporation net income,
+      T50 death and gift, T51 documentary and stock transfer, T53 severance, T99 not
+      elsewhere classified. Items are non-overlapping and no subtotal rows are
+      stored: SUM(amount_thousands) over a state-year is its total tax collections
+      (from FY1973; some earlier years carry amounts Census did not itemize, so the
+      sum falls short). 50 states only: the District of Columbia is not in this
+      survey, and the all-states total is not a row. These are STATE government
+      taxes only; for taxes of state and local governments combined (where most
+      property tax is collected) use state_local_government_finances. State fiscal
+      years end June 30 except New York (March 31), Texas (August 31), Alabama and
+      Michigan (September 30); see fiscal_year_end. Tax per resident needs a
+      population from the census or econ schemas. Source:
+      www2.census.gov/programs-surveys/stc/datasets/historical/STC-Historical-DB.xlsx.
+
+    dimensions:
+      type:
+        - state_tax_collections
+
+    columns:
+      - <<: *partition_year
+        nullable: false
+        comment: State government fiscal year
+      - <<: *state_fips_column
+        nullable: false
+      - <<: *state_abbr_column
+        nullable: false
+      - name: fiscal_year_end
+        type: string
+        nullable: false
+        comment: Date the state's fiscal year ended, YYYY-MM-DD
+      - name: item_code
+        type: string
+        nullable: false
+        comment: Census tax item code, T01-T99 (e.g. T40 individual income tax)
+      - name: item_name
+        type: string
+        nullable: false
+        comment: Census label of the item code, as published in the workbook
+      - name: tax_category
+        type: string
+        nullable: false
+        comment: PROPERTY | GENERAL_SALES | SELECTIVE_SALES | LICENSE | INCOME | OTHER
+      - name: amount_thousands
+        type: long
+        nullable: true
+        comment: >
+          Collections in THOUSANDS of dollars; NULL when value_status is not REPORTED.
+          A few values are negative (net refunds).
+      - name: value_status
+        type: string
+        nullable: false
+        comment: >
+          REPORTED; NOT_APPLICABLE (the state had no such tax, Census "X");
+          NOT_PUBLISHED (the item was not published that year)
+
+    source:
+      type: http
+      url: "https://www2.census.gov/programs-surveys/stc/datasets/historical/STC-Historical-DB.xlsx"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 0.5
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.fiscal.StateTaxCollectionsProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=state_tax_collections/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
+        tableName: state_tax_collections
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # CENSUS STATE AND LOCAL GOVERNMENT FINANCES -- published estimates by state
+  # (govslocalfin timeseries API; one call per fiscal year covers every state)
+  # ---------------------------------------------------------------------------
+  - name: state_local_government_finances
+    pattern: "type=state_local_government_finances/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Census Bureau's published State and Local Government Finance estimates by
+      state (Annual Survey of State and Local Government Finances, and the Census
+      of Governments in years ending 2 and 7), FY2017 onward: revenue (taxes by
+      type, property tax, individual and corporate income tax, sales taxes,
+      charges, federal aid), expenditure by function, debt and assets. One row per
+      state x fiscal year x government level x finance line. These are the
+      official state-area aggregates: use them for state-and-local tax or
+      spending comparisons instead of summing govt_finance_by_unit, which is a
+      sample of units outside census years and undercounts. ALWAYS filter
+      gov_type_code: 001 state and local combined (net of transfers between them),
+      002 state government, 003 all local governments; 005 county, 006 municipal,
+      007 township, 008 special district and 009 school district appear only in
+      census years (2017, 2022). Never add rows across gov_type_code. Finance
+      lines are hierarchical (totals and their components are all rows), so select
+      line_code values rather than summing a state-year. Common lines: LF0008
+      total taxes, LF0009 property tax, LF0011 general sales tax, LF0022 total
+      income taxes, LF0023 individual income tax, LF0024 corporate income tax.
+      amount_thousands is in THOUSANDS of dollars. Estimates in non-census years
+      come from a sample; amount_cv_pct gives their sampling error. 50 states and
+      the District of Columbia; no national row. Source:
+      api.census.gov/data/timeseries/govslocalfin.
+
+    dimensions:
+      type:
+        - state_local_government_finances
+      year: *state_local_finance_year_range
+
+    columns:
+      - <<: *state_fips_column
+        expression: 'LPAD(CAST(src."state" AS VARCHAR), 2, ''0'')'
+        nullable: false
+      - name: state_name
+        type: string
+        nullable: false
+        expression: 'src."NAME"'
+        comment: State name as published
+      - name: gov_type_code
+        type: string
+        nullable: false
+        expression: 'src."GOVTYPE"'
+        comment: Government level, 001 state and local, 002 state, 003 local, 005-009 local types (census years)
+      - name: gov_type_name
+        type: string
+        nullable: false
+        expression: 'src."GOVTYPE_LABEL"'
+        comment: Label of gov_type_code
+      - name: line_code
+        type: string
+        nullable: false
+        expression: 'src."AGG_DESC"'
+        comment: Census finance line code, e.g. LF0009 property tax
+      - name: line_name
+        type: string
+        nullable: false
+        expression: 'src."AGG_DESC_LABEL"'
+        comment: >
+          Full hierarchical label of the line, e.g.
+          "Revenue - General Revenue - From Own Sources - Taxes - Property"
+      - name: amount_thousands
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."AMOUNT" AS BIGINT)'
+        comment: Amount in THOUSANDS of dollars
+      - name: amount_cv_pct
+        type: double
+        nullable: true
+        expression: 'TRY_CAST(src."AMOUNT_CV" AS DOUBLE)'
+        comment: Coefficient of variation of the amount, percent (0 where there is no sampling error)
+
+    source:
+      type: http
+      url: "https://api.census.gov/data/timeseries/govslocalfin?get=NAME,AGG_DESC,AGG_DESC_LABEL,GOVTYPE,GOVTYPE_LABEL,AMOUNT,AMOUNT_CV&time={effective_year}&for=state:*&key={env:CENSUS_API_KEY}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.geo.CensusResponseTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=state_local_government_finances/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
+        tableName: state_local_government_finances
         runMaintenance: true
         snapshotRetentionDays: 7
         catalogType: hadoop
@@ -9956,6 +10191,22 @@ constraints:
 
   state_corporate_income_tax_collections:
     primaryKey: [year, state_fips]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+
+  state_tax_collections:
+    primaryKey: [year, state_fips, item_code]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+
+  state_local_government_finances:
+    primaryKey: [year, state_fips, gov_type_code, line_code]
     foreignKeys:
       - columns: [state_fips]
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
