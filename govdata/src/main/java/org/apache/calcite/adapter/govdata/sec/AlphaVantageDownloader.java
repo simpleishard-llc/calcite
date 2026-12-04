@@ -69,6 +69,7 @@ public class AlphaVantageDownloader {
   private static final String USER_AGENT = "Apache Calcite SEC Adapter";
 
   private final String apiKey;
+  private final String baseUrl;
   private final StorageProvider storageProvider;
   private final ObjectMapper objectMapper = new ObjectMapper();
   // Delay between requests; modest by default since the gap top-up is a handful of tickers.
@@ -81,7 +82,13 @@ public class AlphaVantageDownloader {
    * @param storageProvider storage holding the top-up directory
    */
   public AlphaVantageDownloader(String apiKey, StorageProvider storageProvider) {
+    this(apiKey, storageProvider, ALPHA_VANTAGE_BASE_URL);
+  }
+
+  /** As above, against another endpoint; for tests that serve responses locally. */
+  AlphaVantageDownloader(String apiKey, StorageProvider storageProvider, String baseUrl) {
     this.apiKey = apiKey;
+    this.baseUrl = baseUrl;
     this.storageProvider = storageProvider;
     // Rate limit from the model operand (sec schema YAML: ${ALPHA_VANTAGE_RATE_LIMIT_MS:1500}).
     this.rateLimitMs = org.apache.calcite.adapter.file.etl.ModelOperand.getLong(
@@ -281,7 +288,7 @@ public class AlphaVantageDownloader {
   List<String[]> fetchCompact(String ticker, String afterDate) throws IOException {
     String urlString = String.format(
         "%s?function=TIME_SERIES_DAILY&symbol=%s&apikey=%s&outputsize=compact&datatype=json",
-        ALPHA_VANTAGE_BASE_URL, ticker.toUpperCase(), apiKey);
+        baseUrl, ticker.toUpperCase(), apiKey);
 
     URL url = java.net.URI.create(urlString).toURL();
     HttpURLConnection conn = (HttpURLConnection) url.openConnection();
@@ -303,14 +310,14 @@ public class AlphaVantageDownloader {
     }
 
     if (root.has("Error Message")) {
-      throw new IOException("API error: " + root.get("Error Message").asText());
+      throw new IOException("API error: " + redactKey(root.get("Error Message").asText()));
     }
     // "Note" and "Information" both signal throttling / daily-cap on Alpha Vantage.
     if (root.has("Note")) {
-      throw new RateLimitException(root.get("Note").asText());
+      throw new RateLimitException(redactKey(root.get("Note").asText()));
     }
     if (root.has("Information")) {
-      throw new RateLimitException(root.get("Information").asText());
+      throw new RateLimitException(redactKey(root.get("Information").asText()));
     }
 
     JsonNode timeSeries = root.get("Time Series (Daily)");
@@ -337,6 +344,14 @@ public class AlphaVantageDownloader {
       });
     }
     return rows;
+  }
+
+  /**
+   * Masks the configured key in text Alpha Vantage sent back. Its throttling messages quote the
+   * key in prose, where there is no parameter name for {@code SecretRedaction} to match.
+   */
+  private String redactKey(String message) {
+    return message.replace(apiKey, "<redacted>");
   }
 
   private void rateLimit() {
