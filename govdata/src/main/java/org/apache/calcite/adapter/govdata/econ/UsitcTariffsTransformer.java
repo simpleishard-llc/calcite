@@ -65,8 +65,8 @@ import java.util.Map;
  * ({@code type} = {@code hts}/{@code country}/{@code data}) and whose values are comma-formatted
  * strings. Country is the DataWeb country <em>name</em> (the grid reports names, not codes).
  *
- * <p>Fail-loud (rule #6): a validation error ({@code dto.errors}) or a non-2xx status throws, and
- * so does a year in which ANY chapter could not be retrieved. The chapters partition the HTS
+ * <p>Fail-loud (rule #6): a validation error ({@code dto.errors}) or a non-2xx status throws (a
+ * {@link DataWebRefusedException} ends the year at once), and so does a year in which ANY chapter could not be retrieved. The chapters partition the HTS
  * schedule, so a missing one is an absent slice of the year rather than a smaller sample of it, and
  * committing it would publish a partition that reads as a complete year while every tariff line
  * under that chapter is gone. A year that yields zero rows likewise throws rather than committing
@@ -186,10 +186,14 @@ public class UsitcTariffsTransformer implements StreamingResponseTransformer {
     UsitcSlicePlan learned = UsitcSlicePlan.empty();
     LOGGER.info("usitc_tariffs[{}]: chunking {} HTS chapters ({} start pre-split from {})",
         year, chapters.size(), planned.splitChapters(), planFile);
+    DataWebRefusedException refused = null;
     for (String chapter : chapters) {
       try {
         fetchChapter(url, context.getHeaders(), year, chapter, planned, learned, merged);
         chaptersOk++;
+      } catch (DataWebRefusedException e) {
+        refused = e;
+        break;
       } catch (IOException e) {
         // Collected, not rethrown here: one pass over every chapter names all the gaps in a single
         // run, which is what makes the failure below actionable. The batch still fails.
@@ -205,6 +209,12 @@ public class UsitcTariffsTransformer implements StreamingResponseTransformer {
       UsitcSlicePlan saved = UsitcSlicePlan.saveMerged(planFile, learned);
       LOGGER.info("usitc_tariffs[{}]: slice plan now pre-splits {} chapters ({})",
           year, saved.splitChapters(), planFile);
+    }
+    if (refused != null) {
+      // The refusal is of the client or its token, so every remaining chapter would get it too.
+      throw new IOException("usitc_tariffs[" + year + "]: DataWeb refused the run after "
+          + chaptersOk + " of " + chapters.size() + " HTS chapters — not requesting the rest, "
+          + "not committing a partial year: " + refused.getMessage(), refused);
     }
 
     List<Map<String, Object>> rows = buildRows(merged);
@@ -407,6 +417,17 @@ public class UsitcTariffsTransformer implements StreamingResponseTransformer {
   }
 
   /**
+   * Signals that DataWeb refuses the caller rather than one query: HTTP 401 or 403, or a rate
+   * limit still in force after {@link #RATE_LIMIT_RETRIES} waits. It ends the year, since further
+   * requests only add to what is being refused.
+   */
+  static final class DataWebRefusedException extends IOException {
+    DataWebRefusedException(String message) {
+      super(message);
+    }
+  }
+
+  /**
    * POSTs one slice query and polls until the async job's {@code dto} is populated. Throws (fail
    * loud) on {@code dto.errors} or on a non-2xx HTTP status after retries, and
    * {@link QueryTooSlowException} once {@link #QUERY_DEADLINE_MS} is spent with the job still
@@ -484,19 +505,21 @@ public class UsitcTariffsTransformer implements StreamingResponseTransformer {
           conn.setRequestProperty(h.getKey(), h.getValue());
         }
       }
+      int status;
+      String detail;
       try {
         conn.setRequestMethod("POST");
         NetworkOutageWait.connect(conn);
         try (OutputStream os = conn.getOutputStream()) {
           os.write(payload);
         }
-        int status = conn.getResponseCode();
+        status = conn.getResponseCode();
         if (status == HttpURLConnection.HTTP_OK) {
           try (InputStream in = conn.getInputStream()) {
             return readAll(in);
           }
         }
-        String detail = readError(conn);
+        detail = readError(conn);
         if (status == 429) {
           rateLimited++;
           long wait = retryAfterMs(conn, rateLimited);
@@ -505,25 +528,34 @@ public class UsitcTariffsTransformer implements StreamingResponseTransformer {
           sleep(wait);
           continue;
         }
-        if (status == 500 || status == 503) {
-          attempt++;
-          LOGGER.warn("usitc_tariffs[{}]: {} HTTP {} (attempt {}/{})",
-              year, label, status, attempt, HTTP_RETRIES);
-          sleep(1500L * attempt);
-          continue;
-        }
-        throw new IOException("HTTP " + status + " from " + url
-            + (detail != null ? " — " + detail : ""));
       } catch (IOException e) {
         last = e;
         attempt++;
         sleep(1500L * attempt);
+        continue;
       } finally {
         conn.disconnect();
       }
+      // Outside the transport try, so a status that retrying cannot change fails on first sight.
+      String failure = "HTTP " + status + " from " + url + (detail != null ? " — " + detail : "");
+      if (status == 401 || status == 403) {
+        throw new DataWebRefusedException(failure);
+      }
+      if (status < 500) {
+        throw new IOException(failure);
+      }
+      last = new IOException(failure);
+      attempt++;
+      LOGGER.warn("usitc_tariffs[{}]: {} HTTP {} (attempt {}/{})",
+          year, label, status, attempt, HTTP_RETRIES);
+      sleep(1500L * attempt);
+    }
+    if (rateLimited >= RATE_LIMIT_RETRIES) {
+      throw new DataWebRefusedException("HTTP 429 from " + url + " still after "
+          + RATE_LIMIT_RETRIES + " waits for " + label);
     }
     throw last != null ? last
-        : new IOException("rate limit / retries exhausted for " + label);
+        : new IOException("retries exhausted for " + label);
   }
 
   /**
