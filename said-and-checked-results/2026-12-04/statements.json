@@ -2443,10 +2443,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "contradicted",
+   "finding": "AskAmerica's BEA GDP-by-industry data put value added by real estate and rental and leasing, the broadest real estate category, at 13.5 percent of GDP in 2023 ($3.75 trillion), 13.6 percent in 2024 ($4.00 trillion) and 13.7 percent in 2025 ($4.23 trillion), and FRED's copy of the BEA series shows 13.6 percent in the second quarter of 2026. The $3.9 trillion figure falls within the 2023-2024 values, but no year comes near 17 percent; the narrower real estate category alone would be smaller still.",
+   "evidence": [
+    {
+     "label": "econ.industry_gdp (real estate value added and GDP, 2022-2025)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#industry_gdp-table",
+     "askamerica": true,
+     "sql": "SELECT table_id, \"year\", industry_code, industry_description, \"value\" FROM econ.industry_gdp WHERE \"year\" IN ('2024','2025') AND frequency='A' AND (industry_description ILIKE '%real estate%' OR industry_description ILIKE '%gross domestic product%') AND table_id IN (1,5) ORDER BY table_id, \"year\";\nSELECT \"year\", table_id, \"value\" FROM econ.industry_gdp WHERE industry_code='53' AND frequency='A' AND table_id IN (1,5) AND \"year\" IN ('2022','2023') ORDER BY table_id, \"year\""
+    },
+    {
+     "label": "FRED, Real Estate and Rental and Leasing as a Percentage of GDP (BEA)",
+     "url": "https://fred.stlouisfed.org/series/VAPGDPRL"
+    }
+   ],
+   "check_run": "q220/askamerica/2026-12-04"
   },
   {
    "id": 60,
@@ -2475,10 +2486,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "No official or cited estimate of the number of people covered by H.R. 3495 was found. The National Association of Realtors counted 1.44 million members in June 2026, and a Direct Selling Association figure of 5.4 million sellers appeared only in a search result; together they come to about 6.8 million before counting licensed agents outside NAR, which is near but is not a published 7 to 8 million figure.",
+   "evidence": [
+    {
+     "label": "National Association of Realtors membership count, June 2026",
+     "url": "https://www.nar.realtor/news/real-estate-news/nar-leaders-share-strategic-plan-momentum-membership-count-above-budget-forecast"
+    }
+   ],
+   "check_run": "q220/askamerica/2026-12-04"
   },
   {
    "id": 61,
