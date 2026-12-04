@@ -159,6 +159,13 @@ FROM (SELECT COUNT(*) AS bad, STRING_AGG(year, ', ' ORDER BY year) AS years
             OR COUNT(roadway_function) < COUNT(*)
             OR COUNT(county_name) < 0.999 * COUNT(*) OR COUNT(city_name) < 0.95 * COUNT(*)));
 
+INSERT INTO dq_results
+SELECT 'transport', 'fatal_crashes', 'T9_county_fips_sentinel',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'county_fips built from a not-applicable/unknown county code (000, 997-999)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crashes', allow_moved_paths := true)
+      WHERE substr(county_fips, 3) IN ('000', '997', '998', '999'));
+
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: airline_ontime (BTS on-time; partition cols: type, year, month)
 -- ─────────────────────────────────────────────────────────────
