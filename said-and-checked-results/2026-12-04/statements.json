@@ -5,7 +5,7 @@
   "Nvidia was again the day's most-quoted subject. Members of the Senate Banking Committee questioned chief executive Jensen Huang in public about Nvidia chips reaching China, senators described the Commerce Department's handling of the company Megaspeed, and President Trump posted about the federal investigation during the hearing.",
   "President Trump signed an energy and infrastructure permitting bill and described its projected effects, issued a presidential message on impaired driving, and posted about the Kennedy Center, the East Potomac golf course, USAID and John Bolton, whom former Vice President Mike Pence praised in a letter before Bolton's sentencing.",
   "Senate floor speeches covered the Dec. 11 funding deadline, the extension of FISA section 702, the Iran war and war powers, USAID, congressional stock trading, the Endangered Species Act, California's harbor craft rule, AI safety, foster care, homeschool graduates and Wyoming soda ash; Sen. John Cornyn gave a farewell speech. In the House, members debated a bill on independent contractor status under the Fair Labor Standards Act.",
-  "Statements are checked one at a time against AskAmerica's warehouse and primary sources; those not yet checked are marked."
+  "All 64 checkable statements were checked against AskAmerica's warehouse and primary sources, one dispatch at a time; opinions, promises and personal attacks are shown as not checkable."
  ],
  "stories": [
   {
@@ -3842,10 +3842,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The Florida Department of Education's 2024-25 Home Education Annual Report counts 152,871 students in 114,370 families registered for home education (155,532 in 2023-24); the 2025-26 count was not found.",
+   "evidence": [
+    {
+     "label": "Florida DOE Home Education Annual Report 2024-25",
+     "url": "https://origin.fldoe.org/file/5606/Home-Ed-Annual-Report-2024-25.pdf"
+    }
+   ],
+   "check_run": "q232/askamerica/2026-12-04"
   },
   {
    "id": 95,
@@ -3874,10 +3879,17 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "AskAmerica's U.S. Code text shows 20 U.S.C. 1091(d), headed 'Students who are not high school graduates', lists completion of secondary school in a home school setting as one way such students qualify for federal student aid, and 20 U.S.C. 1001 otherwise requires a secondary school certificate or its recognized equivalent.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (20 U.S.C. 1001 and 1091)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.usc_sections WHERE title_number = '20' AND section_number IN ('1091','1001','7801') FETCH FIRST 5 ROWS ONLY;\nSELECT section_number, heading, section_text FROM law.usc_sections WHERE title_number = '20' AND section_number = '1091' FETCH FIRST 1 ROWS ONLY"
+    }
+   ],
+   "check_run": "q232/askamerica/2026-12-04"
   }
  ]
 }
