@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** Unit tests for {@link UsfsFactsTransformer}. */
 @Tag("unit")
-class UsfsFactsTransformerTest {
+class UsfsFactsTransformerRegionTest {
 
   @Test void mapsRegionAlongsideForestNumber() throws IOException {
     Map<String, Object> row = new UsfsFactsTransformer().mapAttributes(
