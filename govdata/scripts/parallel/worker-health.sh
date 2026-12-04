@@ -176,6 +176,9 @@ YEAR_MODE_GROUPS=(
   # AHRQ MEPS-IC state tables (meps.ahrq.gov HTML, one request per table and year) — a closed
   # archive: the year dimension is capped by maxYear, so a later window has no years to fetch.
   "health-meps|meps_ic_employer_coverage"
+  # CMS Part C reporting public use files (cms.gov zips, one per contract year) — a closed
+  # archive capped by maxYear, like MEPS above.
+  "health-ma-determinations|medicare_advantage_determinations"
 )
 
 ONCE_MODE_GROUPS=(

@@ -2686,6 +2686,81 @@ FROM (SELECT COUNT(DISTINCT data_year) AS yrs,
 -- A table with no checks emits no dq rows, which reads as healthy rather than as
 -- untested; that is how four zero-row geo tables went unnoticed. Existence +
 -- row_count only — deliberately minimal, to be deepened per table.
+-- ============================================================
+-- TABLE: medicare_advantage_determinations (new 4 Dec 2026)
+-- ============================================================
+
+INSERT INTO dq_results
+SELECT 'health', 'medicare_advantage_determinations', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/medicare_advantage_determinations', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'medicare_advantage_determinations', 'T2_row_count',
+  CASE WHEN n >= 1900 THEN 'pass' ELSE 'fail' END,
+  n, 1900, 'At least one full contract year (about 1,900-2,700 contract-quarter rows per year)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/medicare_advantage_determinations', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/medicare_advantage_determinations', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'health', 'medicare_advantage_determinations', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/medicare_advantage_determinations', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+      AND column_name NOT IN ('type', 'year')
+  )
+);
+
+INSERT INTO dq_results
+SELECT 'health', 'medicare_advantage_determinations', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'No NULL key columns'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/medicare_advantage_determinations', allow_moved_paths := true) WHERE contract_id IS NULL OR contract_year IS NULL OR report_quarter IS NULL);
+
+INSERT INTO dq_results
+SELECT 'health', 'medicare_advantage_determinations', 'T6_pk_dupes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'One row per contract, year and quarter'
+FROM (SELECT COUNT(*) AS n FROM (SELECT contract_id, contract_year, report_quarter FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/medicare_advantage_determinations', allow_moved_paths := true) GROUP BY 1, 2, 3 HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'health', 'medicare_advantage_determinations', 'T7_no_negative_counts',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Counts are never negative'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/medicare_advantage_determinations', allow_moved_paths := true) WHERE LEAST(COALESCE(determinations_fully_favorable, 0), COALESCE(determinations_partially_favorable, 0), COALESCE(determinations_adverse, 0), COALESCE(service_determinations_fully_favorable, 0), COALESCE(service_determinations_partially_favorable, 0), COALESCE(service_determinations_adverse, 0), COALESCE(claim_determinations_fully_favorable, 0), COALESCE(claim_determinations_partially_favorable, 0), COALESCE(claim_determinations_adverse, 0), COALESCE(determinations_total, 0), COALESCE(determinations_withdrawn, 0), COALESCE(determinations_dismissed, 0), COALESCE(determinations_timely, 0), COALESCE(reconsiderations_fully_favorable, 0), COALESCE(reconsiderations_partially_favorable, 0), COALESCE(reconsiderations_adverse, 0), COALESCE(service_reconsiderations_fully_favorable, 0), COALESCE(service_reconsiderations_partially_favorable, 0), COALESCE(service_reconsiderations_adverse, 0), COALESCE(claim_reconsiderations_fully_favorable, 0), COALESCE(claim_reconsiderations_partially_favorable, 0), COALESCE(claim_reconsiderations_adverse, 0), COALESCE(reconsiderations_total, 0), COALESCE(reconsiderations_withdrawn, 0), COALESCE(reconsiderations_dismissed, 0), COALESCE(reconsiderations_timely, 0)) < 0);
+
+INSERT INTO dq_results
+SELECT 'health', 'medicare_advantage_determinations', 'T7_split_adds_up',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Where a service/claim split exists it sums to the all-types count'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/medicare_advantage_determinations', allow_moved_paths := true) WHERE service_determinations_adverse + claim_determinations_adverse <> determinations_adverse OR service_reconsiderations_adverse + claim_reconsiderations_adverse <> reconsiderations_adverse);
+
+INSERT INTO dq_results
+SELECT 'health', 'medicare_advantage_determinations', 'T7_total_matches_outcomes_2017_on',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'From 2017 the reported total equals the sum of the three outcomes'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/medicare_advantage_determinations', allow_moved_paths := true) WHERE contract_year >= 2017 AND (determinations_total <> determinations_fully_favorable + determinations_partially_favorable + determinations_adverse OR reconsiderations_total <> reconsiderations_fully_favorable + reconsiderations_partially_favorable + reconsiderations_adverse));
+
+INSERT INTO dq_results
+SELECT 'health', 'medicare_advantage_determinations', 'T7_service_denial_rate',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Each year from 2014 the national service denial rate is between 2 and 15 percent'
+FROM (SELECT COUNT(*) AS bad FROM (SELECT contract_year, SUM(service_determinations_partially_favorable + service_determinations_adverse) * 100.0 / SUM(service_determinations_fully_favorable + service_determinations_partially_favorable + service_determinations_adverse) AS pct FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/medicare_advantage_determinations', allow_moved_paths := true) WHERE contract_year >= 2014 GROUP BY 1) WHERE pct IS NULL OR pct NOT BETWEEN 2 AND 15);
+
+INSERT INTO dq_results
+SELECT 'health', 'medicare_advantage_determinations', 'T7_kff_2019_anchor',
+  CASE WHEN n = 0 OR v BETWEEN 37000000 AND 37300000 THEN 'pass' ELSE 'fail' END,
+  COALESCE(v, 0), 37172239, '2019 service determinations match the source file and KFF (about 37.2 million); vacuous if 2019 not in scope'
+FROM (SELECT COUNT(*) AS n, SUM(service_determinations_fully_favorable + service_determinations_partially_favorable + service_determinations_adverse) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/medicare_advantage_determinations', allow_moved_paths := true) WHERE contract_year = 2019);
+
 -- ============================================================================
 
 INSERT INTO dq_results
