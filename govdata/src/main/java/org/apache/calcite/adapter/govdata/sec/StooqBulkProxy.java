@@ -376,7 +376,7 @@ public class StooqBulkProxy {
     long remoteSize = storageProvider.getMetadata(bulkZipS3Path).getSize();
     // Optional input 3: parquet rows to add back to the retained history.
     String restoreDir = stockPricesDir + "__restore";
-    long restoreBytes = directoryBytes(restoreDir);
+    long restoreBytes = parquetBytes(restoreDir);
 
     String maxDate = "";
     long fmCount = 0L;  // filing_metadata row count — the freshness fingerprint of input 2.
@@ -549,14 +549,16 @@ public class StooqBulkProxy {
     }
   }
 
-  /** Total size of the files directly under {@code dir}; 0 when the directory is absent. */
-  private long directoryBytes(String dir) throws IOException {
+  /** Total size of the parquet files directly under {@code dir}; 0 when the directory is absent. */
+  long parquetBytes(String dir) throws IOException {
     if (!storageProvider.isDirectory(dir)) {
       return 0L;
     }
     long bytes = 0L;
-    for (StorageProvider.FileEntry entry : storageProvider.listFiles(dir, false)) {
-      if (!entry.isDirectory()) {
+    // Name-prefix listing lists inside the directory on object stores, where listing the bare
+    // directory path returns only the directory itself.
+    for (StorageProvider.FileEntry entry : storageProvider.listFilesWithNamePrefix(dir, "")) {
+      if (!entry.isDirectory() && entry.getName().endsWith(".parquet")) {
         bytes += entry.getSize();
       }
     }
