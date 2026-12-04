@@ -85,7 +85,7 @@ SELECT 'lands', 'national_forests', 'T6_pk_nulls',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/national_forests', allow_moved_paths := true)
       WHERE forest_id IS NULL);
 
--- T7: (region, forest_id) uniqueness — forest_id is per-region only, not globally unique
+-- T7: primary key (region, forest_id) uniqueness
 INSERT INTO dq_results
 SELECT 'lands', 'national_forests', 'T7_forest_id_uniqueness',
   CASE WHEN dups = 0 THEN 'pass' ELSE 'fail' END,
@@ -169,6 +169,19 @@ SELECT 'lands', 'timber_sales', 'T6_pk_nulls',
   n, 0, 'NULL facts_id rows'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/timber_sales', allow_moved_paths := true)
       WHERE facts_id IS NULL);
+
+-- T7: every sale's (region, forest_code) resolves to a national_forests unit
+INSERT INTO dq_results
+SELECT 'lands', 'timber_sales', 'T7_region_forest_fk',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows with forest_code whose (region, forest_code) matches no national forest'
+FROM (SELECT COUNT(*) AS n
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/timber_sales', allow_moved_paths := true) t
+      WHERE t.forest_code IS NOT NULL
+        AND NOT EXISTS (
+          SELECT 1
+          FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/national_forests', allow_moved_paths := true) f
+          WHERE f.region = t.region AND f.forest_id = t.forest_code));
 
 -- T7: fy_completed coverage (at least 1 distinct fiscal year)
 INSERT INTO dq_results

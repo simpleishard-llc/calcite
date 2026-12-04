@@ -33,9 +33,10 @@ import java.util.Map;
  *         "sale_name": "Desolation Salvage",
  *         "fy_completed": "2022",
  *         "fy_awarded": "2021",
- *         "admin_forest_code": "0601",
+ *         "admin_region_code": "06",
+ *         "admin_forest_code": "18",
  *         "admin_forest_name": "Willamette National Forest",
- *         "admin_district_code": "0605",
+ *         "admin_district_code": "05",
  *         "admin_district_name": "McKenzie River Ranger District",
  *         "state_abbr": "OR",
  *         "gis_acres": 45.3,
@@ -61,6 +62,7 @@ public class UsfsFactsTransformer extends AbstractArcGisFeatureTransformer {
     row.put("sale_name", text(attrs, "sale_name"));
     row.put("fy_completed", intg(attrs.path("fy_completed")));
     row.put("fy_awarded", intg(attrs.path("fy_awarded")));
+    row.put("region", text(attrs, "admin_region_code"));
     row.put("forest_code", text(attrs, "admin_forest_code"));
     row.put("forest_name", text(attrs, "admin_forest_name"));
     row.put("district_code", text(attrs, "admin_district_code"));
