@@ -1539,10 +1539,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "No transcript or other primary record of Huang's closed Dec. 1 House session had been released as of Dec. 4; NPR reported that lawmakers planned to release one. In the public Senate hearing Huang confirmed that Alice Huang asked him for a job, as reported by NPR, but no record of when she asked was found.",
+   "evidence": [
+    {
+     "label": "NPR hearing report, Dec. 3",
+     "url": "https://www.npr.org/2026/12/03/nx-s1-6062183/takeaways-nvidia-jensen-huang-senate-testimony"
+    },
+    {
+     "label": "NPR closed-door hearing report, Dec. 1",
+     "url": "https://www.npr.org/2026/12/01/nx-s1-6059384/congress-nvidia-jensen-huang-hearings"
+    }
+   ],
+   "check_run": "q209/askamerica/2026-12-04"
   },
   {
    "id": 39,
@@ -1571,10 +1580,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "AskAmerica's Federal Register data and the rule text show the Commerce Department's Bureau of Industry and Security published a final rule on Nov. 25, 2026 (effective Nov. 23) adding seven entities in Malaysia, Singapore and Thailand to the Entity List, with license applications presumed denied, because of the risk of diverting advanced computing commodities.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (export rules published Nov. 20 to Dec. 3, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, title, doc_type, publication_date, agency_names FROM fedregister.fr_documents WHERE publication_date >= '2026-11-20' AND publication_date <= '2026-12-03' AND (title ILIKE '%export%' OR title ILIKE '%entity list%' OR title ILIKE '%semiconductor%' OR title ILIKE '%chip%' OR agency_names ILIKE '%Industry and Security%') ORDER BY publication_date"
+    },
+    {
+     "label": "Federal Register 2026-23999 rule text",
+     "url": "https://www.federalregister.gov/documents/full_text/text/2026/11/25/2026-23999.txt"
+    }
+   ],
+   "check_run": "q210/askamerica/2026-12-04"
   },
   {
    "id": 40,
@@ -1669,10 +1689,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The U.S. Geological Survey's Mineral Commodity Summaries for 2025 and 2026 state that the world's largest deposit of trona is in the Green River Basin of Wyoming; the Wyoming State Geological Survey puts the resource at over 127 billion tons.",
+   "evidence": [
+    {
+     "label": "USGS Mineral Commodity Summaries 2026, Soda Ash",
+     "url": "https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-soda-ash.pdf"
+    },
+    {
+     "label": "USGS Mineral Commodity Summaries 2025, Soda Ash",
+     "url": "https://pubs.usgs.gov/periodicals/mcs2025/mcs2025-soda-ash.pdf"
+    },
+    {
+     "label": "Wyoming State Geological Survey, Trona",
+     "url": "https://main.wsgs.wyo.gov/mineral-resources/industrial-minerals/trona"
+    }
+   ],
+   "check_run": "q211/askamerica/2026-12-04"
   },
   {
    "id": 43,
@@ -1703,24 +1736,35 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "AskAmerica's UN Comtrade data show China's soda ash exports at $398 million in 2025, up 36 percent from $294 million in 2024 but below $805 million in 2022. No official U.S. document read (USGS, Commerce, USITC) documents Chinese subsidies to soda ash; USGS attributes the oversupply to China's capacity expansion, and 'flooding' has no fixed measure.",
+   "evidence": [
+    {
+     "label": "econ.comtrade_flows (China soda ash exports, HS 283620, 2019-2025)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#comtrade_flows-table",
+     "askamerica": true,
+     "sql": "SELECT year, SUM(trade_value_usd) v, SUM(net_weight_kg)/1e9 mt_millions FROM econ.comtrade_flows WHERE reporter_code='CHN' AND partner_code='WLD' AND hs6='283620' AND flow_desc='Export' AND year>=2019 GROUP BY year ORDER BY year"
+    },
+    {
+     "label": "USGS Mineral Commodity Summaries 2026, Soda Ash",
+     "url": "https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-soda-ash.pdf"
+    }
+   ],
+   "check_run": "q211/askamerica/2026-12-04"
   },
   {
    "id": 44,
    "speaker": "John Barrasso",
    "office": "U.S. Senator from Wyoming",
    "party": "R",
-   "context": "In a Dec. 3 Senate floor speech, Barrasso gave figures for soda ash's place in Wyoming's exports and its mines' output.",
+   "context": "In a Dec. 3 Senate floor speech on China and soda ash, Barrasso described soda ash's place among Wyoming's exports.",
    "topic": "China competition",
    "broad_topic": "Trade and Tariffs",
    "speaker_state": "WY",
    "about_states": [
     "WY"
    ],
-   "quote": "Soda ash is Wyoming's largest global export. Since 1949, our mines have produced over 730 million tons.",
+   "quote": "Soda ash is Wyoming's largest global export.",
    "reported_by": {
     "outlet": "Congressional Record",
     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-03/html/CREC-2026-12-03-pt1-PgS5934.htm"
@@ -1731,16 +1775,66 @@
     "note": ""
    },
    "kind": "factual",
-   "test": "True if Census trade data show soda ash (or the commodity group containing it) is Wyoming's largest export and official records show Wyoming mines produced over 730 million tons since 1949. False if another commodity exceeds soda ash in Wyoming's exports or cumulative production is far below 730 million tons. Cannot be determined if the cumulative production figure cannot be found.",
+   "test": "True if Census state export data show soda ash (HS 283620) is Wyoming's largest export. False if another commodity exceeds it. Cannot be determined if the state export data cannot be read.",
    "premise": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "AskAmerica's Census state export data show soda ash (HS 283620) was Wyoming's largest export in 2024 at $1.34 billion, against $77.5 million for the next commodity.",
+   "evidence": [
+    {
+     "label": "econ.trade_by_state (Wyoming exports by commodity, 2024)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#trade_by_state-table",
+     "askamerica": true,
+     "sql": "SELECT hs6, commodity_desc, SUM(value_usd) v FROM econ.trade_by_state WHERE state='WY' AND geo_level='world' AND year=2024 GROUP BY hs6, commodity_desc ORDER BY v DESC FETCH FIRST 8 ROWS ONLY"
+    }
+   ],
+   "check_run": "q211/askamerica/2026-12-04"
+  },
+  {
+   "id": 96,
+   "speaker": "John Barrasso",
+   "office": "U.S. Senator from Wyoming",
+   "party": "R",
+   "context": "In a Dec. 3 Senate floor speech on China and soda ash, Barrasso gave the cumulative output of Wyoming's trona and soda ash mines since 1949.",
+   "topic": "China competition",
+   "broad_topic": "Trade and Tariffs",
+   "speaker_state": "WY",
+   "about_states": [
+    "WY"
+   ],
+   "quote": "Since 1949, our mines have produced over 730 million tons.",
+   "reported_by": {
+    "outlet": "Congressional Record",
+    "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-03/html/CREC-2026-12-03-pt1-PgS5934.htm"
+   },
+   "source": {
+    "status": "verbatim",
+    "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-03/html/CREC-2026-12-03-pt1-PgS5934.htm",
+    "note": ""
+   },
+   "kind": "factual",
+   "test": "True if official records show Wyoming's trona or soda ash mines produced over 730 million tons since 1949. False if official cumulative production is far below 730 million tons. Cannot be determined if no cumulative production figure through a recent year can be found.",
+   "premise": null,
+   "counter_statements": [],
+   "counter_documents": [],
+   "self_contradictions": [],
+   "also_said": [],
+   "result": "unsettled",
+   "finding": "The only cumulative figure found is 'over 633.2 million tons of trona since 1949' on the Wyoming Mining Association's page, credited to the Wyoming State Geological Survey and published alongside 2018-2019 data; no official cumulative figure through a recent year was found, and the statement does not say whether the tons are trona or soda ash.",
+   "evidence": [
+    {
+     "label": "Wyoming Mining Association, Trona",
+     "url": "https://www.wyomingmining.org/minerals/trona/"
+    },
+    {
+     "label": "Wyoming State Geological Survey, Trona",
+     "url": "https://main.wsgs.wyo.gov/mineral-resources/industrial-minerals/trona"
+    }
+   ],
+   "check_run": "q211/askamerica/2026-12-04"
   },
   {
    "id": 45,
