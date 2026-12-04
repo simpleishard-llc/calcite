@@ -195,32 +195,7 @@ public class IcebergMaterializer {
     this.maxRetries = maxRetries;
     this.retryDelayMs = retryDelayMs;
 
-    // Build catalog config
-    this.catalogConfig = new HashMap<String, Object>();
-    this.catalogConfig.put("catalog", "hadoop");
-    this.catalogConfig.put("warehousePath", normalizedPath);
-
-    // Add S3 credentials from storage provider for Hadoop/Iceberg
-    if (storageProvider != null) {
-      Map<String, String> s3Config = storageProvider.getS3Config();
-      if (s3Config != null && !s3Config.isEmpty()) {
-        Map<String, String> hadoopConfig = new HashMap<String, String>();
-        if (s3Config.containsKey("accessKeyId")) {
-          hadoopConfig.put("fs.s3a.access.key", s3Config.get("accessKeyId"));
-        }
-        if (s3Config.containsKey("secretAccessKey")) {
-          hadoopConfig.put("fs.s3a.secret.key", s3Config.get("secretAccessKey"));
-        }
-        if (s3Config.containsKey("endpoint")) {
-          hadoopConfig.put("fs.s3a.endpoint", s3Config.get("endpoint"));
-          hadoopConfig.put("fs.s3a.path.style.access", "true");
-        }
-        if (!hadoopConfig.isEmpty()) {
-          this.catalogConfig.put("hadoopConfig", hadoopConfig);
-          LOGGER.debug("Configured S3 credentials for Iceberg from StorageProvider");
-        }
-      }
-    }
+    this.catalogConfig = IcebergCatalogManager.hadoopCatalogConfig(normalizedPath, storageProvider);
   }
 
   /**
@@ -1087,17 +1062,7 @@ public class IcebergMaterializer {
       }
 
       if (config.isRunMaintenance()) {
-        writer.runMaintenance(config.getSnapshotRetentionDays());
-
-        // Must run after runMaintenance, never before: expiry is what makes it safe to delete a
-        // superseded v{N}.metadata.json (a not-yet-expired snapshot can still need one), and this
-        // materializer never called this at all previously -- every table it writes (SEC's
-        // document-ETL tables) accumulated one metadata.json per commit indefinitely.
-        int pruned = writer.pruneMetadataFiles(config.getMetadataPreviousVersionsMax());
-        if (pruned > 0) {
-          LOGGER.info("Pruned {} superseded metadata.json file(s) for '{}'",
-              pruned, config.getTargetTableId());
-        }
+        runSnapshotMaintenance(config, writer);
       }
 
       if (config.isRunCompaction()) {
@@ -1165,21 +1130,19 @@ public class IcebergMaterializer {
       LOGGER.warn("Could not set name mapping for '{}': {}", config.getTargetTableId(), e.getMessage());
     }
 
-    List<org.apache.iceberg.DataFile> dataFiles = writer.stageFiles(stagingDir);
-    // Stage the sibling top-up dir too, if it has files (it may be absent when no top-up ran).
+    // Stage the sibling top-up dir first, if it has files (it may be absent when no top-up ran):
+    // staging moves files, so a top-up failure must surface while the bulk staging is still intact
+    // for the next run to commit.
     // Use isDirectory (prefix listing) — exists()/doesObjectExist is false for an S3 "directory".
-    try {
-      if (storageProvider.isDirectory(topupDir)) {
-        List<org.apache.iceberg.DataFile> topupFiles = writer.stageFiles(topupDir);
-        if (!topupFiles.isEmpty()) {
-          LOGGER.info("File-passthrough '{}': staged {} bulk + {} top-up data files",
-              config.getTargetTableId(), dataFiles.size(), topupFiles.size());
-          dataFiles.addAll(topupFiles);
-        }
-      }
-    } catch (IOException e) {
-      LOGGER.warn("File-passthrough: could not stage top-up dir {} for '{}': {}",
-          topupDir, config.getTargetTableId(), e.getMessage());
+    List<org.apache.iceberg.DataFile> topupFiles =
+        storageProvider.isDirectory(topupDir)
+            ? writer.stageFiles(topupDir)
+            : Collections.<org.apache.iceberg.DataFile>emptyList();
+    List<org.apache.iceberg.DataFile> dataFiles = writer.stageFiles(stagingDir);
+    if (!topupFiles.isEmpty()) {
+      LOGGER.info("File-passthrough '{}': staged {} bulk + {} top-up data files",
+          config.getTargetTableId(), dataFiles.size(), topupFiles.size());
+      dataFiles.addAll(topupFiles);
     }
     long durationMs = System.currentTimeMillis() - startTime;
     if (dataFiles.isEmpty()) {
@@ -1193,12 +1156,30 @@ public class IcebergMaterializer {
     // partition wholesale, making re-materialization idempotent.
     writer.replacePartitionsDataFiles(dataFiles);
     totalRowsWritten += dataFiles.size();
+    // Each replace-partitions commit supersedes the previous data files; expiry reclaims them.
+    if (config.isRunMaintenance()) {
+      runSnapshotMaintenance(config, writer);
+    }
     incrementalTracker.markTableCompleteWithSourceWatermark(
         scopedCompletionKey(config), "auto", tableInstanceId(table), dataFiles.size(), 0);
     LOGGER.info("File-passthrough materialization complete for '{}': committed {} data files in {}ms",
         config.getTargetTableId(), dataFiles.size(), durationMs);
     return new MaterializationResult(
         config.getTargetTableId(), 1, 0, 0, durationMs, false, dataFiles.size());
+  }
+
+  /** Expires aged snapshots, then prunes the metadata.json versions they no longer need. */
+  private void runSnapshotMaintenance(MaterializationConfig config, IcebergTableWriter writer)
+      throws IOException {
+    writer.runMaintenance(config.getSnapshotRetentionDays());
+
+    // Must run after runMaintenance, never before: expiry is what makes it safe to delete a
+    // superseded v{N}.metadata.json (a not-yet-expired snapshot can still need one).
+    int pruned = writer.pruneMetadataFiles(config.getMetadataPreviousVersionsMax());
+    if (pruned > 0) {
+      LOGGER.info("Pruned {} superseded metadata.json file(s) for '{}'",
+          pruned, config.getTargetTableId());
+    }
   }
 
   /**
