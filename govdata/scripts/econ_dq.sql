@@ -63,6 +63,7 @@ INSERT INTO dq_existence_counts SELECT 'social_security_cola', (SELECT COUNT(*) 
 INSERT INTO dq_existence_counts SELECT 'social_security_retirement_applications', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_retirement_applications', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'export_control_restricted_parties', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/export_control_restricted_parties', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'medicare_part_b_premiums', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/medicare_part_b_premiums', allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_existence_counts SELECT 'commerce_control_list', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'childcare_prices', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/childcare_prices', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'treasury_foreign_holdings', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/treasury_foreign_holdings', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'social_security_trustees_projections', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_trustees_projections', allow_moved_paths := true) LIMIT 1) t);
@@ -131,6 +132,7 @@ INSERT INTO dq_row_count_counts SELECT 'social_security_cola',  (SELECT COUNT(*)
 INSERT INTO dq_row_count_counts SELECT 'social_security_retirement_applications', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_retirement_applications', allow_moved_paths := true)), 170;  -- monthly since Oct 2011
 INSERT INTO dq_row_count_counts SELECT 'export_control_restricted_parties', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/export_control_restricted_parties', allow_moved_paths := true)), 20000;  -- CSL carries ~26,000 listings
 INSERT INTO dq_row_count_counts SELECT 'medicare_part_b_premiums',  (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/medicare_part_b_premiums', allow_moved_paths := true)), 20;  -- one row per year 2005-2026
+INSERT INTO dq_row_count_counts SELECT 'commerce_control_list', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true)), 600;  -- ~637 ECCN entries in Supplement No. 1 to Part 774
 INSERT INTO dq_row_count_counts SELECT 'childcare_prices', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/childcare_prices', allow_moved_paths := true)), 980000;  -- NDCP 2008-2022 release: 984,982 priced (county, year, provider, age) rows
 INSERT INTO dq_row_count_counts SELECT 'treasury_foreign_holdings',  (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/treasury_foreign_holdings', allow_moved_paths := true)), 8000;  -- monthly 2012-2026, ~40-50 holders per month
 INSERT INTO dq_row_count_counts SELECT 'social_security_trustees_projections',  (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_trustees_projections', allow_moved_paths := true)), 30;  -- 3 funds x reports 2016-2026
@@ -207,6 +209,7 @@ SELECT 'social_security_cola'   AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_B
 SELECT 'social_security_retirement_applications' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_retirement_applications', allow_moved_paths := true) LIMIT 1;
 SELECT 'export_control_restricted_parties' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/export_control_restricted_parties', allow_moved_paths := true) LIMIT 1;
 SELECT 'medicare_part_b_premiums'   AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/medicare_part_b_premiums', allow_moved_paths := true) LIMIT 1;
+SELECT 'commerce_control_list' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true) LIMIT 1;
 SELECT 'childcare_prices' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/childcare_prices', allow_moved_paths := true) LIMIT 1;
 SELECT 'treasury_foreign_holdings' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/treasury_foreign_holdings', allow_moved_paths := true) LIMIT 1;
 SELECT 'social_security_trustees_projections'   AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_trustees_projections', allow_moved_paths := true) LIMIT 1;
@@ -3474,3 +3477,38 @@ WHERE year = 2022 AND provider_type = 'center' AND age_group = 'infant'
 HAVING COALESCE(ROUND(MAX(median_weekly_price) FILTER (WHERE county_fips = '11001'), 2), -1) <> 490
     OR COALESCE(ROUND(MAX(median_weekly_price) FILTER (WHERE county_fips = '25025'), 2), -1) <> 590
     OR COALESCE(ROUND(MAX(median_weekly_price) FILTER (WHERE county_fips = '01001'), 2), -1) <> 145.8;
+
+-- commerce_control_list
+INSERT INTO dq_results
+SELECT 'econ', 'commerce_control_list', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'commerce_control_list', 'pk_duplicates', 'fail', 'eccn', '0 duplicates',
+  COUNT(*) || ' duplicated keys', 'ECCN repeated'
+FROM (SELECT eccn FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true) GROUP BY 1 HAVING COUNT(*) > 1)
+HAVING COUNT(*) > 0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'commerce_control_list', 'shape', 'fail', 'eccn / category / product_group', 'ECCN format, matching category and group, 10 categories, 5 groups',
+  'bad rows=' || CAST(SUM(CASE WHEN NOT regexp_full_match(eccn, '[0-9][A-E][0-9]{3}') OR CAST(category_number AS VARCHAR) <> substr(eccn, 1, 1) OR product_group <> substr(eccn, 2, 1) OR length(heading) < 3 THEN 1 ELSE 0 END) AS VARCHAR) || ' categories=' || CAST(COUNT(DISTINCT category_number) AS VARCHAR) || ' groups=' || CAST(COUNT(DISTINCT product_group) AS VARCHAR), 'entry numbering or coverage broken'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true)
+HAVING COUNT(DISTINCT category_number) <> 10 OR COUNT(DISTINCT product_group) <> 5
+  OR SUM(CASE WHEN NOT regexp_full_match(eccn, '[0-9][A-E][0-9]{3}') OR CAST(category_number AS VARCHAR) <> substr(eccn, 1, 1) OR product_group <> substr(eccn, 2, 1) OR length(heading) < 3 THEN 1 ELSE 0 END) > 0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'commerce_control_list', 'section_coverage', 'fail', 'reason_for_control / items_controlled', '>= 550 rows each',
+  'reason=' || CAST(COUNT(reason_for_control) AS VARCHAR) || ' items=' || CAST(COUNT(items_controlled) AS VARCHAR), 'entry sections not being split'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true)
+HAVING COUNT(reason_for_control) < 550 OR COUNT(items_controlled) < 550;
+
+INSERT INTO dq_results
+SELECT 'econ', 'commerce_control_list', 'known_value', 'fail', '3A090 / 4A090 / 5A002', 'present with expected headings and text',
+  CAST(n AS VARCHAR) || ' of 3 found', 'a well-known ECCN is missing or wrong'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true)
+      WHERE (eccn = '3A090' AND heading LIKE 'Integrated circuits%' AND items_controlled ILIKE '%total processing performance%')
+         OR (eccn = '4A090' AND heading LIKE 'Computers%' AND reason_for_control LIKE '%RS%')
+         OR (eccn = '5A002' AND full_text ILIKE '%cryptograph%' AND reason_for_control LIKE '%NS%'))
+WHERE n <> 3;
