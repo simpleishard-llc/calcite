@@ -1765,6 +1765,13 @@ partitionedTables:
       across corporate actions. Sourced from Stooq (bulk S3 zip checked first via
       StooqBulkProxy, HTTP API fallback) and linkable back to SEC filers via cik.
       Use for: event studies, volatility analysis, price correlation studies.
+      Joining to OpenFIGI identifiers: ticker carries the '.US' suffix and
+      ref.figi_instruments.ticker does not, so join on
+      REPLACE(stock_prices.ticker, '.US', '') = figi_instruments.ticker AND
+      figi_instruments.exchange_code = 'US' (the US composite listing; without that filter
+      each price row repeats once per exchange listing). This is not a key relationship: a
+      few symbols have more than one US composite FIGI, and class-share, preferred, warrant,
+      unit and right symbols (containing '-' or '_') do not match.
 
     columns:
       - *cik_column
@@ -2173,11 +2180,6 @@ constraints:
       - columns: [cik]
         targetTable: filing_metadata
         targetColumns: [cik]
-      - columns: [ticker]
-        targetSchema: "${REF_SCHEMA_NAME:ref}"
-        targetTable: figi_instruments
-        targetColumns: [ticker]
-        comment: Links stock price series to OpenFIGI instrument identifier
 
 # ============================================================================
 # VIEWS
