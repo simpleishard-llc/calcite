@@ -10668,6 +10668,217 @@ partitionedTables:
         snapshotRetentionDays: 7
         runCompaction: true
 
+  - name: medicare_advantage_determinations
+    timeColumn: contract_year
+    # Closed archive: CMS published contract-level public use files for 2013-2021. 2022 is public
+    # only as an organization-type summary, and 2023 onward only as a Limited Data Set (data use
+    # agreement and fee).
+    freshness:
+      type: hash
+    pattern: "type=medicare_advantage_determinations/year=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+    comment: >
+      Medicare Advantage prior authorization, coverage denials and appeals by insurer contract -
+      CMS Part C Reporting Requirements public use file, section "Organization Determinations and
+      Reconsiderations", contract years 2013-2021. One row per Medicare Advantage (or cost plan)
+      contract, year and quarter, with counts of organization determinations and of plan-level
+      reconsiderations (appeals) by outcome: fully favorable, partially favorable, adverse.
+
+      **Prior authorization**: use the service_ columns (requests for items, services and Part B
+      drugs, including prior, concurrent and post-service authorization); claim_ columns are
+      payment decisions. Denial rate = (service_determinations_partially_favorable +
+      service_determinations_adverse) / the sum of the three service_determinations_ outcome
+      columns. Appeal rate = sum of the three service_reconsiderations_ outcomes / denied service
+      determinations. Overturn rate = (service_reconsiderations_fully_favorable +
+      service_reconsiderations_partially_favorable) / sum of the three service_reconsiderations_
+      outcomes. Always sum counts before dividing, and exclude rows where any needed count is NULL.
+      For 2019 this gives about 37.2 million service determinations and a 7.5 percent appeal
+      rate, matching KFF's published analysis of the same file.
+
+      **Coverage and limits**: 2013-2021 only. CMS publishes 2022 only as totals by organization
+      type and 2023 onward only as a restricted Limited Data Set, so figures quoted for 2022 or
+      later cannot be reproduced from this table. A NULL count is CMS's "X": the contract's value
+      failed data validation (or the column was not collected that year). Contract-level only: no
+      breakdown by service type, plan benefit package or state. Decisions on contract-provider
+      payment claims, independent-review-entity and higher appeals, and MMP plans are not
+      reported. Definitions changed over the years (2019 added who asked; reported totals for some
+      2014-2016 rows do not equal the sum of their outcomes), so compare trends with care.
+
+    dimensions:
+      type:
+        - medicare_advantage_determinations
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2013}"
+        minYear: 2013
+        maxYear: 2021
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+
+    columns:
+      - name: contract_id
+        type: string
+        nullable: false
+        comment: "CMS Medicare Advantage / cost plan contract number (e.g. H0028); one contract usually covers many plan benefit packages"
+      - name: contract_name
+        type: string
+        nullable: false
+        comment: "Contract (organization) name as printed in that year's file"
+      - name: contract_year
+        type: integer
+        nullable: false
+        comment: "Contract (calendar) year the decisions were made in"
+      - name: report_quarter
+        type: integer
+        nullable: false
+        comment: "Calendar quarter 1-4 the decisions were completed in"
+      - name: determinations_total
+        type: long
+        nullable: true
+        comment: "Organization determinations made, as reported by the contract (services plus claims). NULL for 2013 (not in the file)"
+      - name: determinations_fully_favorable
+        type: long
+        nullable: true
+        comment: "Organization determinations decided fully favorable (covered in whole), services and claims together"
+      - name: determinations_partially_favorable
+        type: long
+        nullable: true
+        comment: "Organization determinations decided partially favorable (partly denied), services and claims together"
+      - name: determinations_adverse
+        type: long
+        nullable: true
+        comment: "Organization determinations decided adverse (denied in whole), services and claims together"
+      - name: service_determinations_fully_favorable
+        type: long
+        nullable: true
+        comment: "Organization determinations on pre-service and other service requests, which include prior authorization, decided fully favorable. NULL for 2013 (no service/claim split)"
+      - name: service_determinations_partially_favorable
+        type: long
+        nullable: true
+        comment: "Organization determinations on pre-service and other service requests, which include prior authorization, decided partially favorable. NULL for 2013 (no service/claim split)"
+      - name: service_determinations_adverse
+        type: long
+        nullable: true
+        comment: "Organization determinations on pre-service and other service requests, which include prior authorization, decided adverse. NULL for 2013 (no service/claim split)"
+      - name: claim_determinations_fully_favorable
+        type: long
+        nullable: true
+        comment: "Organization determinations on payment claims, decided fully favorable. NULL for 2013 (no service/claim split)"
+      - name: claim_determinations_partially_favorable
+        type: long
+        nullable: true
+        comment: "Organization determinations on payment claims, decided partially favorable. NULL for 2013 (no service/claim split)"
+      - name: claim_determinations_adverse
+        type: long
+        nullable: true
+        comment: "Organization determinations on payment claims, decided adverse. NULL for 2013 (no service/claim split)"
+      - name: determinations_withdrawn
+        type: long
+        nullable: true
+        comment: "Organization determinations withdrawn by the requester. NULL for 2013"
+      - name: determinations_dismissed
+        type: long
+        nullable: true
+        comment: "Organization determinations dismissed without a decision. NULL for 2013-2015 (not collected)"
+      - name: determinations_timely
+        type: long
+        nullable: true
+        comment: "Organization determinations decided on time. Reported 2014-2018 only"
+      - name: reconsiderations_total
+        type: long
+        nullable: true
+        comment: "Plan-level reconsiderations (first-level appeals) made, as reported by the contract (services plus claims). NULL for 2013 (not in the file)"
+      - name: reconsiderations_fully_favorable
+        type: long
+        nullable: true
+        comment: "Plan-level reconsiderations (first-level appeals) decided fully favorable (covered in whole), services and claims together"
+      - name: reconsiderations_partially_favorable
+        type: long
+        nullable: true
+        comment: "Plan-level reconsiderations (first-level appeals) decided partially favorable (partly denied), services and claims together"
+      - name: reconsiderations_adverse
+        type: long
+        nullable: true
+        comment: "Plan-level reconsiderations (first-level appeals) decided adverse (denied in whole), services and claims together"
+      - name: service_reconsiderations_fully_favorable
+        type: long
+        nullable: true
+        comment: "Plan-level reconsiderations (first-level appeals) on pre-service and other service requests, which include prior authorization, decided fully favorable. NULL for 2013 (no service/claim split)"
+      - name: service_reconsiderations_partially_favorable
+        type: long
+        nullable: true
+        comment: "Plan-level reconsiderations (first-level appeals) on pre-service and other service requests, which include prior authorization, decided partially favorable. NULL for 2013 (no service/claim split)"
+      - name: service_reconsiderations_adverse
+        type: long
+        nullable: true
+        comment: "Plan-level reconsiderations (first-level appeals) on pre-service and other service requests, which include prior authorization, decided adverse. NULL for 2013 (no service/claim split)"
+      - name: claim_reconsiderations_fully_favorable
+        type: long
+        nullable: true
+        comment: "Plan-level reconsiderations (first-level appeals) on payment claims, decided fully favorable. NULL for 2013 (no service/claim split)"
+      - name: claim_reconsiderations_partially_favorable
+        type: long
+        nullable: true
+        comment: "Plan-level reconsiderations (first-level appeals) on payment claims, decided partially favorable. NULL for 2013 (no service/claim split)"
+      - name: claim_reconsiderations_adverse
+        type: long
+        nullable: true
+        comment: "Plan-level reconsiderations (first-level appeals) on payment claims, decided adverse. NULL for 2013 (no service/claim split)"
+      - name: reconsiderations_withdrawn
+        type: long
+        nullable: true
+        comment: "Plan-level reconsiderations (first-level appeals) withdrawn by the requester. NULL for 2013"
+      - name: reconsiderations_dismissed
+        type: long
+        nullable: true
+        comment: "Plan-level reconsiderations (first-level appeals) dismissed without a decision. NULL for 2013-2015 (not collected)"
+      - name: reconsiderations_timely
+        type: long
+        nullable: true
+        comment: "Plan-level reconsiderations (first-level appeals) decided on time. Reported 2014-2018 only"
+
+    source:
+      type: http
+      # MaDeterminationsTransformer picks the CMS zip for the year; this URL is only the CMS page
+      # that lists the files, with the year appended so each year is a distinct request.
+      url: "https://www.cms.gov/medicare/coverage/prescription-drug-coverage-contracting/part-c-and-part-d-data-validation?contract_year={year}"
+      method: GET
+      response:
+        format: TEXT   # MaDeterminationsTransformer downloads and unzips the file itself
+      rateLimit:
+        requestsPerSecond: 0.2
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.health.MaDeterminationsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=medicare_advantage_determinations/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/health"
+        tableName: medicare_advantage_determinations
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+
   - name: medicare_geographic_variation
     timeColumn: data_year  # observation year; this table has no column named 'year'
     # CMS publishes one combined CSV covering all years (2014-2024, currently) rather than a
