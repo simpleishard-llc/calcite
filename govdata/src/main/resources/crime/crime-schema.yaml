@@ -26,7 +26,8 @@ materializeDirectory: "${GOVDATA_PARQUET_DIR}"
 comment: >
   U.S. crime, public safety and immigration enforcement data. FBI Crime Data Explorer (CDE)
   tables cover law enforcement agencies, summarized state offense rates, agency-level monthly
-  Part I offense counts (Return A), arrest totals, supplementary homicide reports (SHR), police
+  Part I offense counts (Return A), arrest totals, supplementary homicide reports (SHR, as state aggregates and as incident
+  records with victim counts and firearm type, including mass shootings), police
   employment by state and by agency, hate crimes, use of force, LEOKA (officers
   killed/assaulted), national offense trends, and stolen/recovered property values. Bureau of
   Justice Statistics (BJS) tables cover NIBRS national crime estimates, NCVS personal and
@@ -1751,6 +1752,217 @@ partitionedTables:
         incrementalKeys: [year]
 
   # ---------------------------------------------------------------------------
+  # CDE SHR INCIDENTS - Supplementary Homicide Report master file, incident level
+  # ---------------------------------------------------------------------------
+  - name: cde_shr_incidents
+    pattern: "type=shr_incidents/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      FBI Supplementary Homicide Report (SHR) master file, incident level: one row per SHR
+      record of fatal incidents, with the number of victims and offenders, the weapon and
+      firearm type (handgun, rifle, shotgun, other gun, type not stated), victim and offender
+      age, sex, race and ethnicity, relationship, circumstance, reporting police agency,
+      state and month. Use it for mass shootings and mass killings (victim_count >= 4 with
+      firearm_used), weapon and firearm-type shares of homicides, and multiple-victim
+      shootings. Counts deaths only: wounded people and shootings without a fatality are not
+      in the source, so it does not reproduce injury-based mass shooting definitions or the
+      FBI active shooter reports. Agency participation is voluntary and incomplete, so
+      totals are lower bounds and some states are largely absent in some years. Weapon is
+      recorded per offender, one each, so an offender with several guns shows one. An event
+      is sometimes filed as several records (separate incident numbers) that the source does
+      not link, so a large event's victim_count can be split across rows. To match FBI murder
+      counts keep homicide_type = 'murder_nonnegligent_manslaughter' and is_justifiable =
+      false. The current year holds the months reported so far, and the FBI revises recent
+      years.
+
+    dimensions:
+      type:
+        - shr_incidents
+      year: *crime_year_range
+      month: ["${GOVDATA_CURRENT_MONTH:12}"]
+
+    columns:
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: 2-letter state or territory abbreviation of the reporting agency, from its ORI
+      - name: year
+        type: integer
+        nullable: false
+        comment: Calendar year of the incident
+      - name: month
+        type: integer
+        nullable: false
+        comment: Month of the offense (1-12)
+      - name: ori
+        type: string
+        nullable: false
+        comment: 7-character originating agency identifier (ORI7) of the reporting agency
+      - name: record_number
+        type: long
+        nullable: false
+        comment: Position of the record in that year's master file; unique within a year, not stable across FBI file revisions
+      - name: incident_number
+        type: string
+        nullable: true
+        comment: Incident number assigned within the agency and month; not unique on its own
+      - name: agency_name
+        type: string
+        nullable: true
+        comment: Reporting agency name as truncated in the master file
+      - name: population_group
+        type: string
+        nullable: true
+        comment: FBI population group code of the agency
+      - name: agency_population
+        type: long
+        nullable: true
+        comment: Population covered by the agency as carried on the record
+      - name: homicide_type
+        type: string
+        nullable: false
+        comment: murder_nonnegligent_manslaughter or negligent_manslaughter
+      - name: situation_code
+        type: string
+        nullable: true
+        comment: "A single victim/single offender, B single victim/unknown offender, C single victim/multiple offenders, D multiple victims/single offender, E multiple victims/multiple offenders, F multiple victims/unknown offender"
+      - name: victim_count
+        type: integer
+        nullable: false
+        comment: Number of people killed on this record (first victim plus additional victims)
+      - name: offender_count
+        type: integer
+        nullable: false
+        comment: Offender count on this record as the source states it, including unknown offenders (first plus additional)
+      - name: victim_age
+        type: integer
+        nullable: true
+        comment: Age of the first victim; 0 under one year, 99 means 99 or older, NULL unknown
+      - name: victim_sex
+        type: string
+        nullable: true
+        comment: "First victim sex: M, F or U (unknown)"
+      - name: victim_race
+        type: string
+        nullable: true
+        comment: "First victim race: W White, B Black, I American Indian or Alaska Native, A Asian, P Native Hawaiian or Pacific Islander, U unknown"
+      - name: victim_ethnicity
+        type: string
+        nullable: true
+        comment: "First victim ethnicity: H Hispanic, N not Hispanic, U unknown, NULL not reported"
+      - name: offender_age
+        type: integer
+        nullable: true
+        comment: Age of the first listed offender; NULL unknown
+      - name: offender_sex
+        type: string
+        nullable: true
+        comment: "First listed offender sex: M, F or U (unknown)"
+      - name: offender_race
+        type: string
+        nullable: true
+        comment: First listed offender race, same codes as victim_race
+      - name: offender_ethnicity
+        type: string
+        nullable: true
+        comment: First listed offender ethnicity, same codes as victim_ethnicity
+      - name: weapon_code
+        type: string
+        nullable: true
+        comment: SHR weapon code of the first listed offender (11-15 firearms)
+      - name: weapon
+        type: string
+        nullable: true
+        comment: Weapon of the first listed offender (Handgun, Rifle, Shotgun, Other gun, Firearm type not stated, Knife or cutting instrument, ...)
+      - name: relationship_code
+        type: string
+        nullable: true
+        comment: "SHR relationship of the first victim to the first listed offender, e.g. ST stranger, AQ acquaintance, WI wife, GF girlfriend, FR friend, UN unknown"
+      - name: circumstance_code
+        type: string
+        nullable: true
+        comment: "SHR circumstance code of the first listed offender, e.g. 03 robbery, 18 narcotic drug laws, 45 other argument, 47 juvenile gang killing, 80 felon killed by private citizen, 81 felon killed by police, 99 undetermined"
+      - name: subcircumstance_code
+        type: string
+        nullable: true
+        comment: SHR detail code for justifiable homicides and negligent gun deaths; NULL otherwise
+      - name: is_justifiable
+        type: boolean
+        nullable: false
+        comment: True when the record is a justifiable homicide (circumstance 80 or 81); FBI murder counts exclude these
+      - name: firearm_used
+        type: boolean
+        nullable: false
+        comment: True when any listed offender's weapon is a firearm
+      - name: firearm_type
+        type: string
+        nullable: true
+        comment: "handgun, rifle, shotgun, other_gun, firearm_type_not_stated, or multiple_types when listed offenders carry different ones; NULL when no firearm"
+      - name: handgun_used
+        type: boolean
+        nullable: false
+        comment: True when any listed offender used a handgun
+      - name: rifle_used
+        type: boolean
+        nullable: false
+        comment: True when any listed offender used a rifle
+      - name: shotgun_used
+        type: boolean
+        nullable: false
+        comment: True when any listed offender used a shotgun
+      - name: other_gun_used
+        type: boolean
+        nullable: false
+        comment: True when any listed offender used another kind of gun
+      - name: firearm_type_not_stated_used
+        type: boolean
+        nullable: false
+        comment: True when any listed offender used a firearm whose type was not stated
+
+    source:
+      type: http
+      url: "https://cde.ucr.cjis.gov/LATEST/s3/signedurl?key=master_files/shr/shr-{year}.zip"
+      method: GET
+      urlResolver: {}
+      # Each year's zip holds exactly one master file whose name differs by year.
+      extractPattern: "*"
+      response:
+        format: fixed_width
+      fixedWidth:
+        encoding: ISO-8859-1
+        columnsResource: "crime/shr_layout.json"
+      rateLimit:
+        requestsPerSecond: 5.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      rowTransformers:
+        - type: class
+          class: "org.apache.calcite.adapter.govdata.crime.ShrIncidentTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=shr_incidents/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: cde_shr_incidents
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  # ---------------------------------------------------------------------------
   # CDE LEOKA - Law Enforcement Officers Killed and Assaulted
   # ---------------------------------------------------------------------------
   - name: cde_leoka
@@ -3024,6 +3236,14 @@ constraints:
 
   cde_shr:
     primaryKey: [state_abbr, year, section, category, label]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: geo
+        targetTable: state_ref
+        targetColumns: [state_abbr]
+
+  cde_shr_incidents:
+    primaryKey: [year, record_number]
     foreignKeys:
       - columns: [state_abbr]
         targetSchema: geo

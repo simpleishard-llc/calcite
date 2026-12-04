@@ -650,6 +650,88 @@ SELECT 'crime', 'cde_shr', 'T8_worker_coverage',
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_shr', allow_moved_paths := true);
 
 -- ============================================================================
+-- cde_shr_incidents (SHR master file, one row per record; partitioned by type/year)
+-- ============================================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'crime', 'cde_shr_incidents', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_shr_incidents', allow_moved_paths := true);
+
+-- T2: row_count (a complete master-file year carries well over 9,000 records)
+INSERT INTO dq_results
+SELECT 'crime', 'cde_shr_incidents', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 9000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 9000, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_shr_incidents', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_shr_incidents', allow_moved_paths := true) LIMIT 3;
+
+-- T4_all_null_cols
+INSERT INTO dq_results
+SELECT 'crime', 'cde_shr_incidents', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_shr_incidents', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'year')
+) t;
+
+-- T5_all_same_value
+INSERT INTO dq_results
+SELECT 'crime', 'cde_shr_incidents', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_shr_incidents', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'year')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT 'crime', 'cde_shr_incidents', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'NULL year, record_number, state_abbr, ori or month'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_shr_incidents', allow_moved_paths := true)
+WHERE year IS NULL OR record_number IS NULL OR state_abbr IS NULL OR ori IS NULL OR month IS NULL;
+
+-- T7: expected values
+INSERT INTO dq_results
+SELECT 'crime', 'cde_shr_incidents', 'T7_expected_values',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'month, victim_count, offender_count out of range or firearm_type inconsistent with firearm_used'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_shr_incidents', allow_moved_paths := true)
+WHERE month NOT BETWEEN 1 AND 12 OR victim_count < 1 OR offender_count < 1
+  OR firearm_used <> (firearm_type IS NOT NULL);
+
+-- T8: PK duplication guard
+INSERT INTO dq_results
+SELECT 'crime', 'cde_shr_incidents', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = COUNT(DISTINCT (year, record_number)) THEN 'pass' ELSE 'fail' END,
+  COUNT(*) - COUNT(DISTINCT (year, record_number)), 0, 'duplicate (year, record_number)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_shr_incidents', allow_moved_paths := true);
+
+-- T9: handguns are the most common stated firearm type in every complete year
+INSERT INTO dq_results
+SELECT 'crime', 'cde_shr_incidents', 'T9_handgun_majority',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'years where handgun records do not exceed rifle plus shotgun records'
+FROM (
+  SELECT year
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_shr_incidents', allow_moved_paths := true)
+  GROUP BY year
+  HAVING COUNT(*) FILTER (WHERE handgun_used)
+      <= COUNT(*) FILTER (WHERE rifle_used) + COUNT(*) FILTER (WHERE shotgun_used)
+) t;
+
+-- ============================================================================
 -- cde_leoka (Officers Killed/Assaulted; partitioned by type/year)
 -- ============================================================================
 
