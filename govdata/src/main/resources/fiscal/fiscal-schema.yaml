@@ -7259,7 +7259,19 @@ partitionedTables:
       total_outlayed_amount_for_overall_award are cumulative per award and repeated on every row
       of that award, so take one row per contract_award_unique_key (the latest action_date)
       before summing them. Orders against an indefinite-delivery vehicle name it in
-      parent_award_id_piid. recipient_uei joins fac_audits.auditee_uei and
+      parent_award_id_piid. recipient_parent_uei and recipient_parent_name are the SAM.gov
+      ownership hierarchy as USAspending recorded it on each action, not today's owner: it changes
+      between and within fiscal years, can name a sibling subsidiary or the recipient itself as the
+      parent (actions from late FY2023 through FY2025 record most RTX and Raytheon awards under
+      ROCKWELL COLLINS AUSTRALIA PTY LIMITED, and actions from mid FY2024 to mid FY2026 record many
+      Electric Boat awards under ELECTRIC BOAT CORPORATION rather than General Dynamics), and spells
+      one company several ways. For a top-contractor, market-share or
+      concentration series by parent company, do not group by the recorded parent: take each
+      recipient_uei's parent from its most recent action
+      (ARG_MAX(recipient_parent_name, action_date) grouped by recipient_uei over the newest fiscal
+      years loaded) and join that back on recipient_uei; this restates earlier years under current
+      ownership, including later acquisitions and spin-offs. recipient_uei joins
+      fac_audits.auditee_uei and
       usaspending_assistance.recipient_uei; recipient_duns joins the pre-UEI years. The
       aggregate-only contract tables (usaspending_by_district, usaspending_contract_recipients_by_district
       and the agency, state and county rollups) stay the cheap route for totals; this table is
@@ -7444,7 +7456,7 @@ partitionedTables:
       - name: recipient_parent_uei
         type: string
         nullable: true
-        comment: "Ultimate parent Unique Entity Identifier"
+        comment: "Ultimate parent Unique Entity Identifier as recorded on this action (SAM.gov hierarchy at the time, not necessarily the current owner; see the table comment before rolling up by parent)"
       - name: recipient_parent_duns
         type: string
         nullable: true
@@ -7452,7 +7464,7 @@ partitionedTables:
       - name: recipient_parent_name
         type: string
         nullable: true
-        comment: "Ultimate parent name"
+        comment: "Ultimate parent name as recorded on this action; can be a sibling subsidiary or the recipient itself, and one company has several spellings (see the table comment before rolling up by parent)"
       - name: recipient_country_code
         type: string
         nullable: true
