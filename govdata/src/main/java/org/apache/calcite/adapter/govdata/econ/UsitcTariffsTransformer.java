@@ -87,9 +87,14 @@ public class UsitcTariffsTransformer implements StreamingResponseTransformer {
    * Separate retry budget for HTTP 429 (rate limit). Kept apart from {@link #HTTP_RETRIES} so a
    * burst of rate-limiting can't exhaust the hard-error budget and silently drop a chapter.
    */
-  private static final int RATE_LIMIT_RETRIES = 10;
-  /** Cap on any single 429 wait (also caps a server-supplied {@code Retry-After}). */
-  private static final long RATE_LIMIT_MAX_WAIT_MS = 60_000L;
+  private static final int RATE_LIMIT_RETRIES = 11;
+  /**
+   * Cap on any single 429 wait (also caps a server-supplied {@code Retry-After}). Once DataWeb has
+   * throttled a run it can refuse for longer than six minutes, so the later waits are long: with
+   * {@link #RATE_LIMIT_RETRIES} attempts one query waits about 27 minutes in all before the run is
+   * treated as refused.
+   */
+  private static final long RATE_LIMIT_MAX_WAIT_MS = 600_000L;
   /** First delay between polls of a job DataWeb still reports unfinished. */
   private static final long POLL_DELAY_MS = 5_000L;
   /**
@@ -522,9 +527,12 @@ public class UsitcTariffsTransformer implements StreamingResponseTransformer {
         detail = readError(conn);
         if (status == 429) {
           rateLimited++;
+          if (rateLimited >= RATE_LIMIT_RETRIES) {
+            continue;
+          }
           long wait = retryAfterMs(conn, rateLimited);
           LOGGER.warn("usitc_tariffs[{}]: {} HTTP 429 (rate-limit retry {}/{}, waiting {} ms)",
-              year, label, rateLimited, RATE_LIMIT_RETRIES, wait);
+              year, label, rateLimited, RATE_LIMIT_RETRIES - 1, wait);
           sleep(wait);
           continue;
         }
@@ -552,7 +560,7 @@ public class UsitcTariffsTransformer implements StreamingResponseTransformer {
     }
     if (rateLimited >= RATE_LIMIT_RETRIES) {
       throw new DataWebRefusedException("HTTP 429 from " + url + " still after "
-          + RATE_LIMIT_RETRIES + " waits for " + label);
+          + (RATE_LIMIT_RETRIES - 1) + " waits for " + label);
     }
     throw last != null ? last
         : new IOException("retries exhausted for " + label);
@@ -560,7 +568,7 @@ public class UsitcTariffsTransformer implements StreamingResponseTransformer {
 
   /**
    * Wait before a 429 retry: honor a numeric {@code Retry-After} (seconds) if the server sent one,
-   * otherwise exponential backoff (2s, 4s, 8s, 16s, 32s, then 60s), both capped at
+   * otherwise exponential backoff (2s doubling to 512s, then 600s), both capped at
    * {@link #RATE_LIMIT_MAX_WAIT_MS}.
    */
   private static long retryAfterMs(HttpURLConnection conn, int rateLimited) {
@@ -575,7 +583,7 @@ public class UsitcTariffsTransformer implements StreamingResponseTransformer {
         // Retry-After may be an HTTP-date form; fall through to backoff.
       }
     }
-    long backoff = 2000L * (1L << Math.min(rateLimited - 1, 5));
+    long backoff = 2000L * (1L << Math.min(rateLimited - 1, 9));
     return Math.min(backoff, RATE_LIMIT_MAX_WAIT_MS);
   }
 

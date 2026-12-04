@@ -98,7 +98,7 @@ class UsitcTariffsTransformerRefusalTest {
   @Test void aRateLimitThatOutlastsItsWaitsEndsTheYear() {
     status = 429;
     IOException e = runYear();
-    assertEquals(10, requests.get());
+    assertEquals(11, requests.get());
     assertTrue(e.getMessage().contains("after 0 of 98 HTS chapters"), e.getMessage());
     assertTrue(e.getMessage().contains("HTTP 429"), e.getMessage());
   }
