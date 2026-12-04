@@ -11,9 +11,15 @@
 package org.apache.calcite.adapter.govdata.sec;
 // storage-provider-guard:ignore-file - audited: all filesystem operations here target genuinely-local paths (temp / local cache / spill / local config), not object-store URIs.
 
+import org.apache.calcite.adapter.file.iceberg.IcebergCatalogManager;
 import org.apache.calcite.adapter.file.storage.StorageProvider;
+import org.apache.calcite.adapter.file.storage.StorageProviderFactory;
 import org.apache.calcite.adapter.govdata.AbstractGovDataDownloader;
 import org.apache.calcite.adapter.govdata.DuckDbExtensionInstaller;
+
+import org.apache.iceberg.FileScanTask;
+import org.apache.iceberg.Table;
+import org.apache.iceberg.io.CloseableIterable;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -155,14 +161,8 @@ public class StooqBulkProxy {
     // prices flow through. Size is the reliable signal (MinIO ETags are multipart-mangled).
     if (Files.exists(localPath)) {
       long localSize = Files.size(localPath);
-      long remoteSize = -1L;
-      try {
-        remoteSize = storageProvider.getMetadata(bulkZipS3Path).getSize();
-      } catch (IOException e) {
-        LOGGER.warn("Could not read S3 metadata for {} to check bulk-zip freshness; "
-            + "using cached copy: {}", bulkZipS3Path, e.getMessage());
-      }
-      if (remoteSize < 0L || remoteSize == localSize) {
+      long remoteSize = storageProvider.getMetadata(bulkZipS3Path).getSize();
+      if (remoteSize == localSize) {
         LOGGER.info("Using cached bulk zip at {} ({} bytes)", localZipPath, localSize);
         return;
       }
@@ -322,13 +322,7 @@ public class StooqBulkProxy {
     // filing_metadata concurrently, and a glob transiently sees deleted/mid-rewrite files.
     String filingMetadataTable = secDir + "/filing_metadata";
 
-    long remoteSize = -1L;
-    try {
-      remoteSize = storageProvider.getMetadata(bulkZipS3Path).getSize();
-    } catch (IOException e) {
-      LOGGER.warn("Could not read S3 metadata for {} to gate bulk ingest; proceeding with full "
-          + "ingest: {}", bulkZipS3Path, e.getMessage());
-    }
+    long remoteSize = storageProvider.getMetadata(bulkZipS3Path).getSize();
 
     String maxDate = "";
     long fmCount = 0L;  // filing_metadata row count — the freshness fingerprint of input 2.
@@ -450,20 +444,13 @@ public class StooqBulkProxy {
     return maxDate;
   }
 
-  /** Reads the bulk-ingest marker, or null if absent/unreadable. */
-  private String readMarker(String markerPath) {
-    try {
-      if (!storageProvider.exists(markerPath)) {
-        return null;
-      }
-      try (InputStream in = storageProvider.openInputStream(markerPath)) {
-        byte[] bytes = readAllBytes(in);
-        return new String(bytes, StandardCharsets.UTF_8).trim();
-      }
-    // fallback-guard: allow documented null-on-absent/unreadable; unreadable marker triggers a safe redo of the fingerprint check
-    } catch (IOException e) {
-      LOGGER.warn("Could not read bulk-ingest marker {}: {}", markerPath, e.getMessage());
+  /** Reads the bulk-ingest marker, or null if there is none. */
+  private String readMarker(String markerPath) throws IOException {
+    if (!storageProvider.exists(markerPath)) {
       return null;
+    }
+    try (InputStream in = storageProvider.openInputStream(markerPath)) {
+      return new String(readAllBytes(in), StandardCharsets.UTF_8).trim();
     }
   }
 
@@ -476,22 +463,24 @@ public class StooqBulkProxy {
     }
   }
 
-  /** True when the stock_prices table directory exists and contains at least one parquet file. */
-  private boolean stockPricesHasData(String stockPricesDir) {
-    try {
-      if (!storageProvider.isDirectory(stockPricesDir)) {
-        return false;
-      }
-      for (StorageProvider.FileEntry entry : storageProvider.listFiles(stockPricesDir, true)) {
-        if (!entry.isDirectory() && entry.getPath().endsWith(".parquet")) {
-          return true;
-        }
-      }
-    } catch (IOException e) {
-      LOGGER.warn("Could not list {} to confirm stock_prices data; treating as empty: {}",
-          stockPricesDir, e.getMessage());
+  /**
+   * True when the stock_prices Iceberg table exists and its current snapshot references data files.
+   * Answered from table metadata, so no data directory is listed. A read failure is thrown: it says
+   * nothing about whether the table holds data.
+   */
+  boolean stockPricesHasData(String stockPricesDir) throws IOException {
+    int slash = stockPricesDir.lastIndexOf('/');
+    String tableName = stockPricesDir.substring(slash + 1);
+    Map<String, Object> catalogConfig = IcebergCatalogManager.hadoopCatalogConfig(
+        StorageProviderFactory.normalizeForHadoop(stockPricesDir.substring(0, slash)),
+        storageProvider);
+    if (!IcebergCatalogManager.tableExists(catalogConfig, tableName)) {
+      return false;
     }
-    return false;
+    Table table = IcebergCatalogManager.loadTable(catalogConfig, tableName);
+    try (CloseableIterable<FileScanTask> tasks = table.newScan().planFiles()) {
+      return tasks.iterator().hasNext();
+    }
   }
 
   /** Reads an input stream fully into a byte array (Java 8; no InputStream.readAllBytes). */

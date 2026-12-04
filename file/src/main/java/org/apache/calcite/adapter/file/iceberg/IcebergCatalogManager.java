@@ -12,6 +12,7 @@ package org.apache.calcite.adapter.file.iceberg;
 // storage-provider-guard:allow-scheme - storage-dispatch layer: inspecting a URI scheme here is the legitimate job (provider dispatch / S3 path handling / endpoint SSL config), not a consumer branching local-vs-remote.
 
 import org.apache.calcite.adapter.file.DuckDbSpill;
+import org.apache.calcite.adapter.file.storage.StorageProvider;
 import org.apache.calcite.adapter.file.util.LocalPaths;
 
 import org.apache.hadoop.conf.Configuration;
@@ -53,6 +54,40 @@ public class IcebergCatalogManager {
   private static final String CHARS = "abcdefghijklmnopqrstuvwxyz0123456789";
   private static final int RANDOM_NAME_LENGTH = 32;
   private static final SecureRandom RANDOM = new SecureRandom();
+
+  /**
+   * Builds the hadoop-catalog configuration for a warehouse, carrying the storage provider's S3
+   * credentials when it has them.
+   *
+   * @param warehousePath The Hadoop-normalized warehouse root
+   * @param storageProvider The provider holding the credentials, or null
+   * @return The catalog configuration
+   */
+  public static Map<String, Object> hadoopCatalogConfig(String warehousePath,
+      StorageProvider storageProvider) {
+    Map<String, Object> catalogConfig = new HashMap<String, Object>();
+    catalogConfig.put("catalog", "hadoop");
+    catalogConfig.put("warehousePath", warehousePath);
+    Map<String, String> s3Config =
+        storageProvider == null ? null : storageProvider.getS3Config();
+    if (s3Config != null && !s3Config.isEmpty()) {
+      Map<String, String> hadoopConfig = new HashMap<String, String>();
+      if (s3Config.containsKey("accessKeyId")) {
+        hadoopConfig.put("fs.s3a.access.key", s3Config.get("accessKeyId"));
+      }
+      if (s3Config.containsKey("secretAccessKey")) {
+        hadoopConfig.put("fs.s3a.secret.key", s3Config.get("secretAccessKey"));
+      }
+      if (s3Config.containsKey("endpoint")) {
+        hadoopConfig.put("fs.s3a.endpoint", s3Config.get("endpoint"));
+        hadoopConfig.put("fs.s3a.path.style.access", "true");
+      }
+      if (!hadoopConfig.isEmpty()) {
+        catalogConfig.put("hadoopConfig", hadoopConfig);
+      }
+    }
+    return catalogConfig;
+  }
 
   /**
    * Loads a table from the specified catalog configuration.
