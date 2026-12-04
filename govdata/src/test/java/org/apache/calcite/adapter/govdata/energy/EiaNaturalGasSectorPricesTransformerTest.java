@@ -72,6 +72,18 @@ class EiaNaturalGasSectorPricesTransformerTest {
     assertTrue(out.get(1).get("price_dollars_per_mcf").isNull());
   }
 
+  @Test @Tag("unit") void mapsAnnualOnlySectorsAndStateTradeArea() throws Exception {
+    JsonNode out = transform("annual",
+        "[" + row("2025", "STX-Z00", "PEX", "NA1284_STX_3", "\"4.94\"", "$/MCF") + ","
+            + row("2012", "SAL", "PDV", "NA1570_SAL_3", "\"8.04\"", "$/MCF") + ","
+            + row("2005", "SWY", "PGP", "NA1480_SWY_3", "null", "$/MCF") + "]");
+
+    assertEquals("TX", out.get(0).get("state_abbr").asText());
+    assertEquals("state", out.get(0).get("geo_level").asText());
+    assertEquals("vehicle_fuel", out.get(1).get("sector").asText());
+    assertEquals("pipeline_fuel", out.get(2).get("sector").asText());
+  }
+
   @Test @Tag("unit") void rejectsUnknownCodes() {
     assertThrows(RuntimeException.class, () -> transform("monthly",
         "[" + row("2026-09", "SNY", "ZZZ", "X", "\"1\"", "$/MCF") + "]"));
