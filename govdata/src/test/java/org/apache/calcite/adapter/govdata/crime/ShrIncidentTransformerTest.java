@@ -116,6 +116,25 @@ class ShrIncidentTransformerTest {
     assertEquals(false, out.get("firearm_used"));
   }
 
+  @Test void notSpecifiedAndNeonatalAges() throws IOException {
+    Map<String, Object> out = run(HEADER + "NNMBN" + "NSXU 90UN99 " + "000000", "2017").get(0);
+    assertEquals(0, out.get("victim_age"));
+    assertNull(out.get("offender_age"));
+    assertEquals("X", out.get("offender_sex"));
+  }
+
+  @Test void undefinedWeaponCodeKeepsTheCode() throws IOException {
+    Map<String, Object> out = run(HEADER + "47MWN" + "00UUU35UN53 " + "000000", "2017").get(0);
+    assertEquals("35", out.get("weapon_code"));
+    assertNull(out.get("weapon"));
+    assertEquals(false, out.get("firearm_used"));
+  }
+
+  @Test void unknownWeaponCodeFails() {
+    assertThrows(IllegalStateException.class,
+        () -> run(HEADER + "47MWN" + "00UUU99UN53 " + "000000", "2017"));
+  }
+
   @Test void endOfFileMarkerIsDropped() throws IOException {
     assertTrue(run("\u001a", "2017").isEmpty());
   }

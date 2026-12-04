@@ -1841,7 +1841,7 @@ partitionedTables:
       - name: victim_sex
         type: string
         nullable: true
-        comment: "First victim sex: M, F or U (unknown)"
+        comment: "First victim sex: M, F, U (unknown) or X (not specified)"
       - name: victim_race
         type: string
         nullable: true
@@ -1857,7 +1857,7 @@ partitionedTables:
       - name: offender_sex
         type: string
         nullable: true
-        comment: "First listed offender sex: M, F or U (unknown)"
+        comment: "First listed offender sex: M, F, U (unknown) or X (not specified)"
       - name: offender_race
         type: string
         nullable: true
@@ -1873,7 +1873,7 @@ partitionedTables:
       - name: weapon
         type: string
         nullable: true
-        comment: Weapon of the first listed offender (Handgun, Rifle, Shotgun, Other gun, Firearm type not stated, Knife or cutting instrument, ...)
+        comment: "Weapon of the first listed offender (Handgun, Rifle, Shotgun, Other gun, Firearm type not stated, Knife or cutting instrument, ...); NULL for the undefined code 35 on one 2019 record"
       - name: relationship_code
         type: string
         nullable: true
@@ -1942,6 +1942,9 @@ partitionedTables:
       rowTransformers:
         - type: class
           class: "org.apache.calcite.adapter.govdata.crime.ShrIncidentTransformer"
+      # A record the parser cannot read fails the year; the default would drop it.
+      errorHandling:
+        rowTransformer: FAIL
 
     materialize:
       format: iceberg
