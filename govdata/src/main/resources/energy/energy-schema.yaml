@@ -15,6 +15,8 @@
 #       - Coal mine production and demographics (MinesProdYearly)
 #   - NREL Alternative Fuels Data Center API (developer.nlr.gov, api.data.gov key)
 #       - EV charging station registry, port counts by level, connector types
+#   - IAEA Power Reactor Information System (pris-stats.iaea.org, keyless JSON)
+#       - Worldwide nuclear reactor units and their milestone dates
 #
 # Features:
 #   - Cross-references with geo.state_ref via state_abbr
@@ -33,7 +35,8 @@ comment: >
   Mine Safety and Health Administration (MSHA). Covers electricity generation and retail
   prices, utility operations, power plant inventory, generator capacity changes, fossil
   fuel production, state energy consumption, natural gas storage, petroleum stocks, crude
-  oil imports, refinery operations, and coal mine production. All state-level tables join
+  oil imports, refinery operations, coal mine production, and the IAEA PRIS list of nuclear
+  power reactors worldwide with grid-connection and commercial-operation dates. All state-level tables join
   with geo.state_ref via state_abbr. EIA API tables use OFFSET pagination against v2 endpoints.
   Bulk tables (EIA-860, EIA-861, EIA-860M, EIA-814) use TEXT format with transformers that
   download, extract, and parse XLSX/ZIP archives.
@@ -1859,6 +1862,250 @@ partitionedTables:
         snapshotRetentionDays: 7
         # Single-file static partition: keep >= 2 so the compaction pass does not rewrite it
         # under a fresh name every run (see gas_pipelines).
+        compactionMinFiles: 5
+        compactionTargetFileSizeBytes: 67108864
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # IAEA PRIS - worldwide nuclear power reactor units and their milestone dates
+  # ---------------------------------------------------------------------------
+  - name: nuclear_reactors
+    timeColumn: grid_connection_year  # observation time; this table has no column named 'year'
+    pattern: "type=nuclear_reactors/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      Nuclear power reactors worldwide, one row per reactor unit, from the IAEA Power
+      Reactor Information System (PRIS): operating, under construction, suspended and
+      permanently shut down units in every country PRIS lists, including the United States,
+      China and France (about 740 units in 38 countries). Carries each unit's construction
+      start, first criticality, grid connection, commercial operation and permanent shutdown
+      dates, status, reactor type and design model, thermal, gross and net capacity, site,
+      operator, owner and vendor. Answers how many reactors a country connected to the grid
+      or brought into commercial operation in a period, how long construction took, and what
+      is being built now. Count completions with grid_connection_date or
+      commercial_operation_date, which differ by weeks to months for the same unit. Those
+      columns hold only events that happened; the forecast dates PRIS gives for a few units
+      under construction are in the expected_* columns (most under-construction units have
+      none).
+      Planned or proposed units that have not started construction are not in PRIS, nor are
+      research reactors. country_code CN INCLUDES the Taiwan units, which PRIS files under
+      China with (Taiwan, China) in unit_name; add unit_name NOT LIKE '%(Taiwan, China)%'
+      for mainland China. status describes the unit at load time, not in a past year.
+      Current snapshot, replaced when PRIS changes; it carries no history of revisions.
+      Source: pris-stats.iaea.org, the IAEA's public PRIS statistics site (keyless JSON;
+      acknowledge IAEA PRIS as the source). For U.S. generator-level inventory including
+      nuclear units see eia_power_plants; for U.S. monthly nuclear output see
+      eia_plant_generation. There is no shared plant identifier with the EIA tables.
+
+    dimensions:
+      type:
+        - nuclear_reactors
+
+    columns:
+      - name: reactor_id
+        type: integer
+        nullable: false
+        comment: >
+          PRIS internal reactor unit identifier; primary key
+      - name: unit_name
+        type: string
+        nullable: false
+        comment: >
+          Reactor unit name as PRIS writes it (e.g. VOGTLE-3); Taiwan units carry the suffix (Taiwan, China)
+      - name: alternate_name
+        type: string
+        nullable: true
+        comment: >
+          Alternate unit name, when PRIS records one
+      - name: country_code
+        type: string
+        nullable: false
+        comment: >
+          ISO 3166-1 alpha-2 country code (US, CN, FR); CN includes the Taiwan units
+      - name: country_name
+        type: string
+        nullable: true
+        comment: >
+          Country name
+      - name: region_name
+        type: string
+        nullable: true
+        comment: >
+          PRIS world region
+      - name: site_name
+        type: string
+        nullable: true
+        comment: >
+          Plant site name shared by the units at one station
+      - name: status_code
+        type: string
+        nullable: false
+        comment: >
+          PRIS status code: 2C under construction, 1O operational, 4L suspended operation, 4S permanent shutdown, 5XE decommissioning completed
+      - name: status
+        type: string
+        nullable: false
+        comment: >
+          PRIS status name at the time of the load
+      - name: reactor_type_code
+        type: string
+        nullable: true
+        comment: >
+          Reactor type code (PWR, BWR, PHWR, GCR, LWGR, FBR, HTGR and others)
+      - name: reactor_type
+        type: string
+        nullable: true
+        comment: >
+          Reactor type name
+      - name: model
+        type: string
+        nullable: true
+        comment: >
+          Reactor design model (e.g. AP-1000, CAP1000, VVER V-1200)
+      - name: operator_name
+        type: string
+        nullable: true
+        comment: >
+          Operating organization
+      - name: owner_name
+        type: string
+        nullable: true
+        comment: >
+          Owner organization
+      - name: reactor_supplier_name
+        type: string
+        nullable: true
+        comment: >
+          Nuclear steam supply system vendor
+      - name: thermal_capacity_mwt
+        type: double
+        nullable: true
+        comment: >
+          Thermal capacity in MW thermal
+      - name: gross_capacity_mwe
+        type: double
+        nullable: true
+        comment: >
+          Gross electrical capacity in MW electric
+      - name: net_capacity_mwe
+        type: double
+        nullable: true
+        comment: >
+          Reference net electrical capacity in MW electric (current value, including uprates)
+      - name: design_net_capacity_mwe
+        type: double
+        nullable: true
+        comment: >
+          Original design net electrical capacity in MW electric
+      - name: construction_license_date
+        type: date
+        nullable: true
+        comment: >
+          Date the construction licence was granted, where recorded
+      - name: construction_start_date
+        type: date
+        nullable: true
+        comment: >
+          Construction start (first concrete)
+      - name: first_criticality_date
+        type: date
+        nullable: true
+        comment: >
+          First criticality actually reached; null for units under construction
+      - name: grid_connection_date
+        type: date
+        nullable: true
+        comment: >
+          Actual first grid connection, the date IAEA counts a reactor as joining the fleet; null for units under construction
+      - name: commercial_operation_date
+        type: date
+        nullable: true
+        comment: >
+          Actual start of commercial operation; null until declared and for units under construction
+      - name: suspended_operation_date
+        type: date
+        nullable: true
+        comment: >
+          Latest date operation was suspended, where recorded
+      - name: restart_operation_date
+        type: date
+        nullable: true
+        comment: >
+          Latest date operation restarted after a suspension, where recorded
+      - name: permanent_shutdown_date
+        type: date
+        nullable: true
+        comment: >
+          Permanent shutdown date; null for units not shut down
+      - name: decommissioning_start_date
+        type: date
+        nullable: true
+        comment: >
+          Decommissioning start, where recorded
+      - name: decommissioning_end_date
+        type: date
+        nullable: true
+        comment: >
+          Decommissioning completion, where recorded
+      - name: latest_operating_license_date
+        type: date
+        nullable: true
+        comment: >
+          Date of the latest operating licence, where recorded
+      - name: expected_first_criticality_date
+        type: date
+        nullable: true
+        comment: >
+          Forecast first criticality of a unit still under construction; null otherwise
+      - name: expected_grid_connection_date
+        type: date
+        nullable: true
+        comment: >
+          Forecast grid connection of a unit still under construction; not an event that has happened
+      - name: expected_commercial_operation_date
+        type: date
+        nullable: true
+        comment: >
+          Forecast commercial operation of a unit still under construction; not an event that has happened
+      - name: grid_connection_year
+        type: integer
+        nullable: true
+        comment: >
+          Year of grid_connection_date
+      - name: commercial_operation_year
+        type: integer
+        nullable: true
+        comment: >
+          Year of commercial_operation_date
+
+    # The API sends neither ETag nor Last-Modified, so change is detected by hashing the rows.
+    # The raw cache stays off: it is keyed by URL and validated by existence alone, so it would
+    # hand the hash the previous run's bytes. A load is 39 small requests.
+    freshness:
+      type: hash
+    source:
+      type: http
+      url: "https://pris-stats.iaea.org/country/countries/"
+      method: GET
+      response:
+        format: json  # ignored: IaeaPrisReactorProvider reads the API itself
+      rawCache:
+        enabled: false
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.energy.IaeaPrisReactorProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=nuclear_reactors/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *iceberg_common
+        tableName: nuclear_reactors
+        runMaintenance: true
+        snapshotRetentionDays: 7
         compactionMinFiles: 5
         compactionTargetFileSizeBytes: 67108864
         overwritePartitions: true

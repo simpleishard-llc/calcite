@@ -69,6 +69,10 @@ public class EnergySchemaFactory implements GovDataSubSchemaFactory {
       "ercot_wholesale_prices"
   ));
 
+  private static final Set<String> IAEA_TABLES = new HashSet<>(Arrays.asList(
+      "nuclear_reactors"
+  ));
+
   @Override
   public String getSchemaResourceName() {
     return "/energy/energy-schema.yaml";
@@ -113,6 +117,10 @@ public class EnergySchemaFactory implements GovDataSubSchemaFactory {
 
     for (final String tableName : ERCOT_TABLES) {
       builder.isEnabled(tableName, ctx -> isTableEnabled(tableName, "ercot", enabledSources));
+    }
+
+    for (final String tableName : IAEA_TABLES) {
+      builder.isEnabled(tableName, ctx -> isTableEnabled(tableName, "iaea", enabledSources));
     }
 
     LOGGER.debug("Configured ENERGY schema hooks: enabledSources={}",

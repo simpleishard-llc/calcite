@@ -9,7 +9,7 @@
 --         eia_state_energy_consumption, eia_natural_gas_storage,
 --         eia_petroleum_stocks, eia_retail_gasoline_prices, eia_crude_oil_imports, eia_refinery_operations,
 --         eia_coal_mines, ev_charging_stations, eia_drilling_activity,
---         pjm_capacity_auction_prices, ercot_wholesale_prices
+--         pjm_capacity_auction_prices, ercot_wholesale_prices, nuclear_reactors
 -- Storage: Iceberg (iceberg_scan)
 --
 -- Worker coverage verified by T8 checks:
@@ -2589,6 +2589,110 @@ SELECT 'energy', 'eia_drilling_activity', 'T10_pk_duplicates',
 FROM (
   SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_drilling_activity', allow_moved_paths := true)
   GROUP BY series_id, period HAVING COUNT(*) > 1
+) d;
+
+-- ============================================================
+-- nuclear_reactors (IAEA PRIS, static snapshot; ~740 units)
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'nuclear_reactors', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/nuclear_reactors', allow_moved_paths := true);
+
+-- T2: row_count (739 units on 2026-12-04; PRIS never removes a shut-down unit)
+INSERT INTO dq_results
+SELECT
+  'energy', 'nuclear_reactors', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 700 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 700, 'expected >= 700 reactor units'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/nuclear_reactors', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/nuclear_reactors', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'nuclear_reactors', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/nuclear_reactors', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+) t;
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT
+  'energy', 'nuclear_reactors', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/nuclear_reactors', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'nuclear_reactors', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'reactor_id, unit_name, country_code or status_code IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/nuclear_reactors', allow_moved_paths := true)
+WHERE reactor_id IS NULL OR unit_name IS NULL OR country_code IS NULL OR status_code IS NULL;
+
+-- T7: expected values - date order, operating units connected, known anchors (Vogtle 3/4, Watts Bar 2)
+INSERT INTO dq_results
+SELECT
+  'energy', 'nuclear_reactors', 'T7_expected_values',
+  CASE WHEN bad_order = 0 AND op_no_grid = 0 AND future_actual = 0 AND anchors = 3 AND us_operating BETWEEN 80 AND 120
+    AND countries >= 35 THEN 'pass' ELSE 'fail' END,
+  anchors, 3,
+  printf('grid_before_construction=%d operating_without_grid_date=%d future_actual_dates=%d anchors=%d us_operating=%d countries=%d',
+    bad_order, op_no_grid, future_actual, anchors, us_operating, countries)
+FROM (
+  SELECT
+    COUNT(*) FILTER (WHERE grid_connection_date < construction_start_date) AS bad_order,
+    COUNT(*) FILTER (WHERE status_code = '1O' AND grid_connection_date IS NULL) AS op_no_grid,
+    COUNT(*) FILTER (WHERE greatest(construction_start_date, first_criticality_date,
+      grid_connection_date, commercial_operation_date, permanent_shutdown_date) > current_date)
+      AS future_actual,
+    COUNT(*) FILTER (WHERE
+      (unit_name = 'VOGTLE-3' AND grid_connection_date = DATE '2023-03-31')
+      OR (unit_name = 'VOGTLE-4' AND grid_connection_date = DATE '2024-03-06')
+      OR (unit_name = 'WATTS BAR-2' AND commercial_operation_date = DATE '2016-10-19')) AS anchors,
+    COUNT(*) FILTER (WHERE country_code = 'US' AND status_code = '1O') AS us_operating,
+    COUNT(DISTINCT country_code) AS countries
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/nuclear_reactors', allow_moved_paths := true)
+) t;
+
+-- T8: worker coverage (current snapshot -> latest grid connection is recent)
+INSERT INTO dq_results
+SELECT
+  'energy', 'nuclear_reactors', 'T8_worker_coverage',
+  CASE WHEN MAX(grid_connection_year) >= 2026 THEN 'pass' ELSE 'fail' END,
+  MAX(grid_connection_year), 2026, 'latest grid connection year'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/nuclear_reactors', allow_moved_paths := true);
+
+-- T9: pk_duplication
+INSERT INTO dq_results
+SELECT
+  'energy', 'nuclear_reactors', 'T9_pk_duplication',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate reactor_id groups'
+FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/nuclear_reactors', allow_moved_paths := true)
+  GROUP BY reactor_id HAVING COUNT(*) > 1
 ) d;
 
 -- Show T8 results separately for clear worker verification
