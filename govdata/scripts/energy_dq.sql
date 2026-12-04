@@ -1922,7 +1922,8 @@ FROM (
   SELECT column_name, approx_unique
   FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_natural_gas_sector_prices', allow_moved_paths := true))
   WHERE approx_unique <= 1
-    AND column_name NOT IN ('type')
+    -- geo_level holds 'national' and 'state' (T7d); approx_unique reads 1 for it
+    AND column_name NOT IN ('type', 'geo_level')
 ) t;
 
 -- T6: pk_nulls
@@ -1934,16 +1935,17 @@ SELECT
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_natural_gas_sector_prices', allow_moved_paths := true)
 WHERE series_id IS NULL OR frequency IS NULL OR period IS NULL OR sector IS NULL OR geo_level IS NULL;
 
--- T7: expected values (state citygate and delivered prices stay within 0-200 $/Mcf)
+-- T7: expected values. EIA publishes slightly negative electric power prices for some
+-- western states (New Mexico reached -3.26 $/Mcf in 2026-04), so the floor is -10.
 INSERT INTO dq_results
 SELECT
   'energy', 'eia_natural_gas_sector_prices', 'T7_expected_values',
   CASE WHEN bad = 0 THEN 'pass' ELSE 'warn' END,
-  bad, 0, 'price outside [0, 200] or percent outside [0, 100]'
+  bad, 0, 'price outside [-10, 200] or percent outside [0, 100]'
 FROM (
   SELECT COUNT(*) AS bad
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_natural_gas_sector_prices', allow_moved_paths := true)
-  WHERE (price_dollars_per_mcf IS NOT NULL AND (price_dollars_per_mcf < 0 OR price_dollars_per_mcf > 200))
+  WHERE (price_dollars_per_mcf IS NOT NULL AND (price_dollars_per_mcf < -10 OR price_dollars_per_mcf > 200))
      OR (percent_of_deliveries IS NOT NULL AND (percent_of_deliveries < 0 OR percent_of_deliveries > 100))
 ) t;
 
@@ -1967,6 +1969,14 @@ SELECT
   COUNT(DISTINCT state_abbr), 51, 'states plus DC with a monthly residential price'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_natural_gas_sector_prices', allow_moved_paths := true)
 WHERE frequency = 'monthly' AND sector = 'residential' AND measure = 'price' AND price_dollars_per_mcf IS NOT NULL;
+
+-- T7d: both geography levels present
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_natural_gas_sector_prices', 'T7d_geo_levels',
+  CASE WHEN COUNT(DISTINCT geo_level) = 2 THEN 'pass' ELSE 'fail' END,
+  COUNT(DISTINCT geo_level), 2, 'national and state rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_natural_gas_sector_prices', allow_moved_paths := true);
 
 -- T8: pk_duplication guard
 INSERT INTO dq_results
