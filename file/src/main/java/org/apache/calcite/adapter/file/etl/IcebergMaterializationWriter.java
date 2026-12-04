@@ -2355,6 +2355,38 @@ public class IcebergMaterializationWriter implements MaterializationWriter {
   }
 
   /**
+   * A date/timestamp format no source value matches. Supplying it to {@code read_json_auto}
+   * replaces DuckDB's candidate formats, so date-like strings (nested ones too) stay VARCHAR.
+   */
+  private static final String NO_TEMPORAL_DETECTION_FORMAT = "<no-temporal-detection>%Y";
+
+  /**
+   * Returns a {@code read_json} {@code columns} struct that repeats the types of {@code _src} with
+   * every TIME column read as VARCHAR, or null when {@code _src} has none. TIME detection has no
+   * format option, so it can only be overridden by naming the column's type.
+   */
+  private static String columnsClauseReadingTimeAsText(Statement stmt) throws SQLException {
+    StringBuilder columns = new StringBuilder("{");
+    boolean hasTime = false;
+    try (ResultSet rs = stmt.executeQuery("DESCRIBE _src")) {
+      while (rs.next()) {
+        String name = rs.getString("column_name");
+        String type = rs.getString("column_type");
+        if ("TIME".equals(type)) {
+          type = "VARCHAR";
+          hasTime = true;
+        }
+        if (columns.length() > 1) {
+          columns.append(", ");
+        }
+        columns.append('\'').append(name.replace("'", "''")).append("': '")
+            .append(type.replace("'", "''")).append('\'');
+      }
+    }
+    return hasTime ? columns.append('}').toString() : null;
+  }
+
+  /**
    * Evaluates column expressions for a batch of rows using DuckDB.
    *
    * <p>Loads the raw rows into a DuckDB in-memory table aliased as {@code src}, then runs
@@ -2395,8 +2427,19 @@ public class IcebergMaterializationWriter implements MaterializationWriter {
         // That failure was therefore batch-size dependent: "record/value 34053" is simply past
         // the sample window. Seeing all values types such a column VARCHAR instead, which is
         // what the normalization below wants anyway.
-        stmt.execute("CREATE TEMP TABLE _src AS SELECT * FROM read_json_auto('" + jsonPath
-            + "', sample_size=-1)");
+        //
+        // Expressions and direct columns receive each source string exactly as printed, so no
+        // string may be auto-typed as temporal: casting such a column back to VARCHAR renders it
+        // in DuckDB's own form (and, for day/month-ambiguous text, with a guessed field order).
+        String readSource = "read_json_auto('" + jsonPath + "', sample_size=-1"
+            + ", dateformat='" + NO_TEMPORAL_DETECTION_FORMAT + "'"
+            + ", timestampformat='" + NO_TEMPORAL_DETECTION_FORMAT + "'";
+        stmt.execute("CREATE TEMP TABLE _src AS SELECT * FROM " + readSource + ")");
+        String textColumns = columnsClauseReadingTimeAsText(stmt);
+        if (textColumns != null) {
+          stmt.execute("CREATE OR REPLACE TEMP TABLE _src AS SELECT * FROM " + readSource
+              + ", columns=" + textColumns + ")");
+        }
       } finally {
         tmpJson.delete();
       }
