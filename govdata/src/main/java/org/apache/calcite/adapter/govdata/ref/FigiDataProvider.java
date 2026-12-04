@@ -409,7 +409,7 @@ public class FigiDataProvider implements DataProvider {
    * Each result is either {@code {"data":[...]}} or {@code {"error":"..."}}.
    * Fields are kept in OpenFIGI naming (e.g., {@code exchCode}) because the
    * figi_instruments column config maps them via {@code source:} to our names. The exception is
-   * {@code ticker}, which is the SEC ticker the result answers.
+   * the record's symbol, which is the SEC one the result answers.
    */
   static List<Map<String, Object>> parseResponse(String json, List<String> tickers)
       throws IOException {
