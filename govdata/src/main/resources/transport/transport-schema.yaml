@@ -4026,8 +4026,9 @@ partitionedTables:
       condition (in each advisory's body text) are not extracted. Facility is the issuing
       airport/ARTCC (e.g. SFO/ZOA) or DCC for national advisories; Canadian-originated
       advisories appear with a Canadian facility code. advisory_number restarts at 001 each day,
-      so a row is identified by date + number + facility. Times are as published on the FAA list
-      page (UTC). Source: fly.faa.gov/adv/adv_list (ATCSCC advisories database, HTML, one
+      so a row is identified by advisory_date + advisory_number + sent_time_utc. FAA leaves the
+      facility or subject cell blank on some advisories (those columns are then NULL). Times are
+      as published on the FAA list page (UTC). Source: fly.faa.gov/adv/adv_list (ATCSCC advisories database, HTML, one
       request per day).
 
     dimensions:
@@ -4046,24 +4047,28 @@ partitionedTables:
         comment: Advisory number within the day (restarts at 001 each day)
       - name: facility
         type: string
-        nullable: false
-        comment: Issuing facility, e.g. DCC (national), SFO/ZOA (airport/ARTCC)
+        nullable: true
+        comment: >
+          Issuing facility, e.g. DCC (national), SFO/ZOA (airport/ARTCC). NULL where FAA lists the
+          advisory with a blank facility, e.g. many OPERATIONS PLAN advisories.
       - name: subject
         type: string
-        nullable: false
-        comment: FAA advisory subject line, e.g. CDM GROUND STOP, NATIONWIDE GROUND STOP
+        nullable: true
+        comment: >
+          FAA advisory subject line, e.g. CDM GROUND STOP, NATIONWIDE GROUND STOP. NULL where FAA
+          lists the advisory with a blank subject.
       - name: advisory_type
         type: string
         nullable: false
-        comment: Derived class of the advisory (GROUND_STOP, GROUND_DELAY_PROGRAM, OUTAGE, FLOW_PROGRAM, ROUTE_OR_FLOW_AREA, AIRPORT_DELAY_OR_CLOSURE, OTHER)
+        comment: Derived class of the advisory (GROUND_STOP, GROUND_DELAY_PROGRAM, OUTAGE, FLOW_PROGRAM, ROUTE_OR_FLOW_AREA, AIRPORT_DELAY_OR_CLOSURE, OTHER); OTHER when the subject is blank
       - name: is_cancellation
         type: boolean
         nullable: false
-        comment: True when the subject is a cancellation (CNX/CANCEL)
+        comment: True when the subject is a cancellation (CNX/CANCEL); false when the subject is blank
       - name: is_proposed
         type: boolean
         nullable: false
-        comment: True when the subject is a proposed program
+        comment: True when the subject is a proposed program; false when the subject is blank
       - name: sent_time_utc
         type: timestamp
         nullable: false
@@ -6403,7 +6408,7 @@ constraints:
     primaryKey: [type, port_code, report_date]
 
   faa_atcscc_advisories:
-    primaryKey: [advisory_date, advisory_number, facility, sent_time_utc]
+    primaryKey: [advisory_date, advisory_number, sent_time_utc]
 
   bridges:
     primaryKey: [year, state_code, structure_number]

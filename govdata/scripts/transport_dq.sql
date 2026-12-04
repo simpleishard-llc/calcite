@@ -581,7 +581,7 @@ INSERT INTO dq_results
 SELECT 'transport', 'faa_atcscc_advisories', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL PK rows'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_atcscc_advisories', allow_moved_paths := true)
-  WHERE advisory_date IS NULL OR advisory_number IS NULL OR facility IS NULL OR sent_time_utc IS NULL);
+  WHERE advisory_date IS NULL OR advisory_number IS NULL OR sent_time_utc IS NULL);
 
 -- Known fact: 2026-11-13 had a nationwide ground stop advisory.
 INSERT INTO dq_results
@@ -593,9 +593,9 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transpor
 INSERT INTO dq_results
 SELECT 'transport', 'faa_atcscc_advisories', 'T8_pk_duplication',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate PK rows'
-FROM (SELECT COUNT(*) AS n FROM (SELECT advisory_date, advisory_number, facility, sent_time_utc
+FROM (SELECT COUNT(*) AS n FROM (SELECT advisory_date, advisory_number, sent_time_utc
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_atcscc_advisories', allow_moved_paths := true)
-  GROUP BY 1,2,3,4 HAVING COUNT(*) > 1));
+  GROUP BY 1,2,3 HAVING COUNT(*) > 1));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: pavement_roughness (FHWA HM-64; partition cols: type, year)
