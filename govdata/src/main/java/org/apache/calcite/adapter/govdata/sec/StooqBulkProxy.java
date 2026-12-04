@@ -14,6 +14,7 @@ package org.apache.calcite.adapter.govdata.sec;
 import org.apache.calcite.adapter.file.iceberg.IcebergCatalogManager;
 import org.apache.calcite.adapter.file.storage.StorageProvider;
 import org.apache.calcite.adapter.file.storage.StorageProviderFactory;
+import org.apache.calcite.adapter.file.util.LocalPaths;
 import org.apache.calcite.adapter.govdata.AbstractGovDataDownloader;
 import org.apache.calcite.adapter.govdata.DuckDbExtensionInstaller;
 
@@ -469,7 +470,7 @@ public class StooqBulkProxy {
    * nothing about whether the table holds data.
    */
   boolean stockPricesHasData(String stockPricesDir) throws IOException {
-    int slash = stockPricesDir.lastIndexOf('/');
+    int slash = LocalPaths.lastSeparator(stockPricesDir);
     String tableName = stockPricesDir.substring(slash + 1);
     Map<String, Object> catalogConfig = IcebergCatalogManager.hadoopCatalogConfig(
         StorageProviderFactory.normalizeForHadoop(stockPricesDir.substring(0, slash)),
