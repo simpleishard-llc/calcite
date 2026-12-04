@@ -7,7 +7,8 @@
 #   - USDA FIA DataMart (forest inventory and analysis)
 #   - NPS ArcGIS (park unit boundaries)
 #   - NPS IRMA Statistics API (visitation data)
-#   - BLM ArcGIS (field office boundaries)
+#   - BLM ArcGIS (field office boundaries, grazing allotments)
+#   - USDA FS EDW ArcGIS (range allotments and grazing permits)
 #   - ONRR Natural Resources Revenue Data (mineral royalties)
 #
 # Features:
@@ -2642,6 +2643,467 @@ partitionedTables:
         compactionMinFiles: 3
         overwritePartitions: true
 
+  # ---------------------------------------------------------------------------
+  # FEDERAL GRAZING ALLOTMENTS — Forest Service range layers and BLM allotment polygons
+  # ---------------------------------------------------------------------------
+  - name: fs_grazing_allotments
+    pattern: "type=fs_grazing_allotments/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      USDA Forest Service livestock grazing allotments on National Forests and Grasslands, one
+      row per allotment (about 8,000), from the Forest Service Enterprise Data Warehouse Range
+      Management layer (RIMS). Gives each allotment's status (ACTIVE, VACANT,
+      VACANT-UNAVAILABLE, FORAGE RESERVE), total, National Forest System, waived and other
+      acres, permitted livestock kinds, the fiscal years of the latest NEPA decision and
+      allotment management plan, the administering ranger district, and the allotment boundary.
+      Answers how many allotments are vacant, active or held as forage reserve, and how many
+      acres they cover, by region, national forest or ranger district. The source has no state
+      column; assign states with a spatial join on geometry_wkt. Join to national_forests on
+      BOTH region_code = region and forest_code = forest_id (forest numbers repeat across
+      regions). Permitted use in animal unit months is in fs_grazing_permit_lines. Current-state
+      snapshot dated by as_of_date; history is not published by the source. BLM allotments are
+      in blm_grazing_allotments; grazing_allotments unions the two agencies.
+
+    dimensions:
+      type:
+        - fs_grazing_allotments
+
+    # Current-state snapshot with no single change signal across the paged layer, so it is
+    # re-read and the partition overwritten; weekly is enough for administrative range records.
+    releaseWindow:
+      dow: [6]
+
+    columns:
+      - name: allotment_cn
+        type: string
+        nullable: false
+        comment: >
+          Forest Service control number of the allotment (primary key)
+      - name: allotment_id
+        type: string
+        nullable: true
+        comment: >
+          Allotment number as used by the administering unit; not unique nationally
+      - name: allotment_name
+        type: string
+        nullable: true
+        comment: >
+          Allotment name
+      - name: allotment_status
+        type: string
+        nullable: true
+        comment: >
+          ACTIVE, VACANT, VACANT-UNAVAILABLE or FORAGE RESERVE, as recorded by the Forest Service
+      - name: region_code
+        type: string
+        nullable: true
+        comment: >
+          2-digit Forest Service region (e.g. 04 Intermountain)
+      - name: forest_code
+        type: string
+        nullable: true
+        comment: >
+          2-digit forest number within the region (e.g. 03 in region 04 is Bridger-Teton)
+      - name: admin_org_id
+        type: string
+        nullable: true
+        comment: >
+          6-digit region, forest and ranger district code of the administering unit
+      - name: admin_org_name
+        type: string
+        nullable: true
+        comment: >
+          Administering ranger district or unit name, upper case
+      - name: managing_org_id
+        type: string
+        nullable: true
+        comment: >
+          6-digit code of the managing unit
+      - name: managing_org_name
+        type: string
+        nullable: true
+        comment: >
+          Managing ranger district or unit name, upper case
+      - name: total_acres
+        type: double
+        nullable: true
+        comment: >
+          Total allotment acres (tabular record)
+      - name: nfs_acres
+        type: double
+        nullable: true
+        comment: >
+          National Forest System acres within the allotment
+      - name: waived_acres
+        type: double
+        nullable: true
+        comment: >
+          Private or other acres waived to Forest Service management
+      - name: other_acres
+        type: double
+        nullable: true
+        comment: >
+          Acres of other ownership within the allotment
+      - name: gis_acres
+        type: double
+        nullable: true
+        comment: >
+          Acres computed from the boundary; null where the layer holds no shape
+      - name: cattle
+        type: boolean
+        nullable: true
+        comment: >
+          Cattle use recorded for the allotment
+      - name: sheep
+        type: boolean
+        nullable: true
+        comment: >
+          Sheep use recorded for the allotment
+      - name: horses
+        type: boolean
+        nullable: true
+        comment: >
+          Horse use recorded for the allotment
+      - name: goats
+        type: boolean
+        nullable: true
+        comment: >
+          Goat use recorded for the allotment
+      - name: bison
+        type: boolean
+        nullable: true
+        comment: >
+          Bison use recorded for the allotment
+      - name: nepa_decision_fy
+        type: integer
+        nullable: true
+        comment: >
+          Fiscal year of the approved NEPA decision; null when none is recorded
+      - name: amp_approved_fy
+        type: integer
+        nullable: true
+        comment: >
+          Fiscal year the allotment management plan was approved; null when none is recorded
+      - <<: *geometry_wkt_column
+      - name: as_of_date
+        type: date
+        nullable: false
+        comment: >
+          UTC date the source layer was read; the rows are its state on that date
+
+    source:
+      type: http
+      url: "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RangeManagement_01/MapServer/0/query?where=1%3D1&outFields=allot_cn,allot_id,allot_name,allot_status,admin_org_id,admin_org_name,managing_org_id,managing_org_name,allot_total_acres,allot_nfs_acres,allot_waived_acres,allot_other_acres,gis_acres,cattle,sheep,horses,goats,bison,nepa_dec_approved_fy,amp_approved_fy&returnGeometry=true&outSR=4326&maxAllowableOffset=0.001&geometryPrecision=5&orderByFields=allot_cn,objectid&resultRecordCount=500&f=json"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.lands.FsGrazingAllotmentTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=fs_grazing_allotments/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/lands"
+        tableName: fs_grazing_allotments
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+        overwritePartitions: true
+
+  - name: fs_grazing_permit_lines
+    pattern: "type=fs_grazing_permit_lines/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      USDA Forest Service grazing permit use lines, one row per (allotment, permit, line):
+      permit type and issue date, line status, livestock kind and class, head count, season of
+      use, head months and permitted animal unit months (AUMs), from the Forest Service
+      Enterprise Data Warehouse allotment permit layer. Permit holder identities are removed by
+      the source. Sum aums with line_status = 'ACTIVE' for currently permitted use by allotment,
+      ranger district or forest; other line statuses (WAIVED, MODIFIED, EXPIRED, CANCELLED,
+      PENDING) are not current use. Join to fs_grazing_allotments on allotment_cn. Current-state
+      snapshot dated by as_of_date. BLM AUMs are not in this table; the BLM publishes them only
+      through its interactive Rangeland Administration System reports.
+
+    dimensions:
+      type:
+        - fs_grazing_permit_lines
+
+    # Current-state snapshot with no single change signal across the paged layer, so it is
+    # re-read and the partition overwritten; weekly is enough for administrative range records.
+    releaseWindow:
+      dow: [6]
+
+    columns:
+      - name: allotment_cn
+        type: string
+        nullable: false
+        comment: >
+          Allotment control number (FK to fs_grazing_allotments)
+      - name: permit_cn
+        type: string
+        nullable: false
+        comment: >
+          Permit control number
+      - name: line_number
+        type: integer
+        nullable: false
+        comment: >
+          Use line number within the permit
+      - name: allotment_id
+        type: string
+        nullable: true
+        comment: >
+          Allotment number as used by the administering unit
+      - name: allotment_name
+        type: string
+        nullable: true
+        comment: >
+          Allotment name
+      - name: allotment_status
+        type: string
+        nullable: true
+        comment: >
+          Status of the allotment as carried on the permit record
+      - name: forest_name
+        type: string
+        nullable: true
+        comment: >
+          National forest or grassland name, upper case
+      - name: district_name
+        type: string
+        nullable: true
+        comment: >
+          Ranger district name, upper case
+      - name: managing_org_id
+        type: string
+        nullable: true
+        comment: >
+          6-digit region, forest and ranger district code of the managing unit
+      - name: permit_type
+        type: string
+        nullable: true
+        comment: >
+          Permit type (e.g. TERM, GRAZING AGREEMENT, TEMPORARY GRAZING PERMIT)
+      - name: issue_date
+        type: date
+        nullable: true
+        comment: >
+          Date the permit was issued
+      - name: line_status
+        type: string
+        nullable: true
+        comment: >
+          ACTIVE, WAIVED, MODIFIED, EXPIRED, CANCELLED or PENDING
+      - name: line_type
+        type: string
+        nullable: true
+        comment: >
+          Use line type code (PMT_USE, permitted use)
+      - name: livestock_kind
+        type: string
+        nullable: true
+        comment: >
+          CATTLE, SHEEP, HORSE, BISON, GOATS or DONKEY AND BURRO
+      - name: livestock_class
+        type: string
+        nullable: true
+        comment: >
+          Livestock class (e.g. MATURE COW W/NURSING CALF)
+      - name: livestock_count
+        type: integer
+        nullable: true
+        comment: >
+          Permitted number of head
+      - name: season_start
+        type: string
+        nullable: true
+        comment: >
+          First day of the grazing season as month/day (no year)
+      - name: season_end
+        type: string
+        nullable: true
+        comment: >
+          Last day of the grazing season as month/day (no year)
+      - name: head_months
+        type: double
+        nullable: true
+        comment: >
+          Permitted head months
+      - name: animal_unit_factor
+        type: double
+        nullable: true
+        comment: >
+          Animal unit conversion factor for the livestock class
+      - name: aums
+        type: double
+        nullable: true
+        comment: >
+          Permitted animal unit months for the line
+      - name: as_of_date
+        type: date
+        nullable: false
+        comment: >
+          UTC date the source layer was read; the rows are its state on that date
+
+    source:
+      type: http
+      url: "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RangeManagement_01/MapServer/6/query?where=1%3D1&outFields=allot_cn,permit_cn,line_nbr,allot_id,allot_name,allot_status,forest_name,district_name,managing_org_id,permit_type,issue_date,line_status,line_type,livestock_kind,livestock_class,livestock_nbr,from_date,to_date,head_months,au_factor,aum&returnGeometry=false&orderByFields=allot_cn,permit_cn,line_nbr,objectid&resultRecordCount=500&f=json"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.lands.FsGrazingPermitLineTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=fs_grazing_permit_lines/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/lands"
+        tableName: fs_grazing_permit_lines
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 5
+        overwritePartitions: true
+
+  - name: blm_grazing_allotments
+    pattern: "type=blm_grazing_allotments/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      Bureau of Land Management grazing allotment polygons, one row per polygon (about 21,000),
+      from the BLM national grazing allotment layer: allotment code, number and name,
+      administrative state and office, acres computed from the shape, date last edited, and the
+      boundary. Allotments can include private, State and other federal land, so gis_acres
+      exceeds BLM-managed acreage. A few allotment codes cover several polygons and the layer
+      also carries non-allotment areas (names such as Unalloted or Private or State, numbers
+      such as 00000), so count allotments as distinct allotment_code and filter those names.
+      admin_state is the BLM administrative state (e.g. MT also administers the Dakotas, OR
+      Washington, NM Oklahoma, Texas and Kansas, WY Nebraska). Alaska is not included. The layer
+      publishes NO allotment status, permitted AUMs or permittee counts; those are only in the
+      interactive Rangeland Administration System reports. Forest Service allotments are in
+      fs_grazing_allotments. Current-state snapshot dated by as_of_date.
+
+    dimensions:
+      type:
+        - blm_grazing_allotments
+
+    # Current-state snapshot with no single change signal across the paged layer, so it is
+    # re-read and the partition overwritten; weekly is enough for administrative range records.
+    releaseWindow:
+      dow: [6]
+
+    columns:
+      - name: global_id
+        type: string
+        nullable: false
+        comment: >
+          BLM global identifier of the polygon (primary key)
+      - name: allotment_code
+        type: string
+        nullable: true
+        comment: >
+          Administrative state plus allotment number (e.g. WY01234)
+      - name: allotment_number
+        type: string
+        nullable: true
+        comment: >
+          5-character allotment number
+      - name: allotment_name
+        type: string
+        nullable: true
+        comment: >
+          Allotment name
+      - name: admin_state
+        type: string
+        nullable: true
+        comment: >
+          BLM administrative state code
+      - name: admin_office_code
+        type: string
+        nullable: true
+        comment: >
+          BLM administrative office code
+      - name: admin_unit_code
+        type: string
+        nullable: true
+        comment: >
+          BLM administrative unit code (state plus office code)
+      - name: gis_acres
+        type: double
+        nullable: true
+        comment: >
+          Acres computed from the polygon, all land ownerships inside it
+      - name: last_edited_date
+        type: date
+        nullable: true
+        comment: >
+          Date the BLM record was last edited
+      - <<: *geometry_wkt_column
+      - name: as_of_date
+        type: date
+        nullable: false
+        comment: >
+          UTC date the source layer was read; the rows are its state on that date
+
+    source:
+      type: http
+      url: "https://gis.blm.gov/arcgis/rest/services/range/BLM_Natl_Grazing_Allotment/MapServer/12/query?where=1%3D1&outFields=GlobalID,ST_ALLOT,ALLOT_NO,ALLOT_NAME,ADMIN_ST,ADM_OFC_CD,ADM_UNIT_CD,GIS_ACRES,LAST_EDITED_EPOCH_TIME&returnGeometry=true&outSR=4326&maxAllowableOffset=0.001&geometryPrecision=5&orderByFields=OBJECTID&resultRecordCount=2000&f=json"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.lands.BlmGrazingAllotmentTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=blm_grazing_allotments/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/lands"
+        tableName: blm_grazing_allotments
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+        overwritePartitions: true
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -2763,6 +3225,19 @@ constraints:
         targetTable: counties
         targetColumns: [county_fips]
 
+  fs_grazing_allotments:
+    primaryKey: [allotment_cn]
+
+  fs_grazing_permit_lines:
+    primaryKey: [allotment_cn, permit_cn, line_number]
+    foreignKeys:
+      - columns: [allotment_cn]
+        targetTable: fs_grazing_allotments
+        targetColumns: [allotment_cn]
+
+  blm_grazing_allotments:
+    primaryKey: [global_id]
+
   va_facilities:
     primaryKey: [station_number]
     foreignKeys:
@@ -2784,6 +3259,51 @@ constraints:
 # ============================================================================
 
 views:
+
+  - name: grazing_allotments
+    comment: >
+      Forest Service and BLM livestock grazing allotments side by side, one row per Forest
+      Service allotment and per BLM allotment polygon, with agency, administering unit, name,
+      acres and as-of date. allotment_status (active, vacant, forage reserve) and permitted_aums
+      are Forest Service only and NULL for BLM, which publishes neither in its allotment layer.
+      acres is the Forest Service tabular total and the BLM polygon area. admin_state is BLM
+      only. permitted_aums sums the allotment's ACTIVE permit lines and is NULL when it has none.
+      BLM includes some non-allotment polygons and multi-polygon allotments; see
+      blm_grazing_allotments. Built on fs_grazing_allotments, fs_grazing_permit_lines and
+      blm_grazing_allotments.
+    sql: >
+      SELECT
+        'USFS' AS agency,
+        a.allotment_cn AS allotment_key,
+        a.allotment_id AS allotment_number,
+        a.allotment_name,
+        a.admin_org_name AS admin_unit,
+        CAST(NULL AS VARCHAR) AS admin_state,
+        a.allotment_status,
+        a.total_acres AS acres,
+        p.permitted_aums,
+        a.as_of_date
+      FROM fs_grazing_allotments a
+      LEFT JOIN (
+        SELECT allotment_cn, SUM(aums) AS permitted_aums
+        FROM fs_grazing_permit_lines
+        WHERE line_status = 'ACTIVE'
+        GROUP BY allotment_cn
+      ) p ON p.allotment_cn = a.allotment_cn
+      UNION ALL
+      SELECT
+        'BLM' AS agency,
+        b.global_id AS allotment_key,
+        b.allotment_code AS allotment_number,
+        b.allotment_name,
+        b.admin_unit_code AS admin_unit,
+        b.admin_state,
+        CAST(NULL AS VARCHAR) AS allotment_status,
+        b.gis_acres AS acres,
+        CAST(NULL AS DOUBLE) AS permitted_aums,
+        b.as_of_date
+      FROM blm_grazing_allotments b
+
 
   - name: lands_forest_condition_metrics
     comment: >
