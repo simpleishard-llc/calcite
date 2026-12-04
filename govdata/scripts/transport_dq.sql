@@ -942,6 +942,65 @@ SELECT 'transport', 'bts_tsi_monthly', 'T7_truck_tonnage_plausible',
 FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/bts_tsi_monthly', allow_moved_paths := true) WHERE truck_d11 IS NULL OR truck_d11 < 50 OR truck_d11 > 200);
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: rail_operations_monthly (FRA Form 55 operational data; Amtrak is railroad_code ATK)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'transport', 'rail_operations_monthly', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1,
+  'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/rail_operations_monthly', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'transport', 'rail_operations_monthly', 'T2_row_count',
+  CASE WHEN n >= 395000 THEN 'pass' ELSE 'fail' END, n, 395000,
+  'Expected >=395,000 rows (400,527 confirmed live 1 Dec 2026)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/rail_operations_monthly', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/rail_operations_monthly', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'transport', 'rail_operations_monthly', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols FROM (SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/rail_operations_monthly', allow_moved_paths := true)) WHERE null_percentage = 100.0));
+
+INSERT INTO dq_results
+SELECT 'transport', 'rail_operations_monthly', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-valued columns' ELSE 'Single-valued columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols FROM (SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/rail_operations_monthly', allow_moved_paths := true)) WHERE approx_unique = 1 AND column_name <> 'type'));
+
+INSERT INTO dq_results
+SELECT 'transport', 'rail_operations_monthly', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Amtrak rows with NULL report_month or passengers'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/rail_operations_monthly', allow_moved_paths := true) WHERE railroad_code = 'ATK' AND (report_month IS NULL OR passengers IS NULL));
+
+INSERT INTO dq_results
+SELECT 'transport', 'rail_operations_monthly', 'T6_pk_duplicates',
+  CASE WHEN d = 0 THEN 'pass' ELSE 'fail' END, d, 0,
+  'Duplicate Amtrak report_month rows'
+FROM (SELECT COUNT(*) - COUNT(DISTINCT report_month) AS d FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/rail_operations_monthly', allow_moved_paths := true) WHERE railroad_code = 'ATK');
+
+INSERT INTO dq_results
+SELECT 'transport', 'rail_operations_monthly', 'T7_date_range',
+  CASE WHEN miny = DATE '1975-01-01' AND maxy >= DATE '2026-09-01' AND maxy <= CURRENT_DATE THEN 'pass' ELSE 'fail' END, 0, 0,
+  'Expected 1975-01 through at least 2026-09: got ' || miny || ' to ' || maxy
+FROM (SELECT MIN(report_month) AS miny, MAX(report_month) AS maxy FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/rail_operations_monthly', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'transport', 'rail_operations_monthly', 'T7_amtrak_fy2025',
+  CASE WHEN p BETWEEN 34000000 AND 35000000 THEN 'pass' ELSE 'fail' END, p, 34000000,
+  'Amtrak FY2025 (Oct 2024-Sep 2025) passengers, expected about 34.5 million'
+FROM (SELECT SUM(passengers) AS p FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/rail_operations_monthly', allow_moved_paths := true) WHERE railroad_code = 'ATK' AND report_month BETWEEN DATE '2024-10-01' AND DATE '2025-09-01');
+
+INSERT INTO dq_results
+SELECT 'transport', 'rail_operations_monthly', 'T7_values_plausible',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0,
+  'Negative counts or malformed FIPS codes'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/rail_operations_monthly', allow_moved_paths := true) WHERE passengers < 0 OR passenger_miles < 0 OR employee_hours < 0 OR length(state_fips) <> 2 OR length(county_fips) <> 5);
+
+-- ─────────────────────────────────────────────────────────────
 -- TABLE: barge_rates_weekly
 -- ─────────────────────────────────────────────────────────────
 INSERT INTO dq_results
