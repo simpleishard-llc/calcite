@@ -18,6 +18,7 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
@@ -28,12 +29,12 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * DataProvider for {@code earmark_projects_public_law}: the Senate Committee on Appropriations'
- * per-bill tables of Community Project Funding / Congressionally Directed Spending in the enacted
- * fiscal year 2026 appropriations acts, one row per printed table row, both chambers.
- *
- * <p>The Financial Services and General Government and Homeland Security tables are published as
- * scanned images and are not read.
+ * DataProvider for {@code earmark_projects_public_law}: the per-bill tables of Community Project
+ * Funding / Congressionally Directed Spending in the enacted fiscal year 2026 appropriations acts,
+ * one row per printed table row, both chambers. Seven bills are read from the Senate Committee on
+ * Appropriations' ruled PDFs; the Financial Services and General Government and Homeland Security
+ * PDFs are scanned images, so those two are read from the Congressional Record text
+ * ({@link CongressionalRecordEarmarkTable}).
  */
 public class SenateEarmarkPublicLawProvider implements DataProvider {
 
@@ -120,6 +121,18 @@ public class SenateEarmarkPublicLawProvider implements DataProvider {
       }
       List<Map<String, Object>> billRows = parse(bytes, bill, url);
       LOGGER.info("earmark_projects_public_law: {} rows from {}", billRows.size(), url);
+      rows.addAll(billRows);
+    }
+    for (CongressionalRecordEarmarkTable.Layout layout
+        : CongressionalRecordEarmarkTable.layouts()) {
+      byte[] bytes;
+      try (InputStream in = FiscalHttp.openGetWithRetry(layout.url).getInputStream()) {
+        bytes = FiscalHttp.readBytes(in);
+      }
+      List<Map<String, Object>> billRows =
+          CongressionalRecordEarmarkTable.parse(
+              new String(bytes, StandardCharsets.UTF_8), layout);
+      LOGGER.info("earmark_projects_public_law: {} rows from {}", billRows.size(), layout.url);
       rows.addAll(billRows);
     }
     return rows.iterator();

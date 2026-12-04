@@ -9558,22 +9558,24 @@ partitionedTables:
     comment: >
       Enacted fiscal year 2026 congressional earmarks of BOTH chambers: Community Project
       Funding (House) and Congressionally Directed Spending (Senate) in the enacted FY2026
-      appropriations acts (P.L. 119-37, 119-74 and 119-75), one row per project, with agency,
-      account, recipient or project, state, dollar amount, requesting Representatives and
-      Senators and originating chamber. Covers seven bills: Agriculture, Military
+      appropriations acts (P.L. 119-37, 119-74, 119-75 and 119-86), one row per project, with
+      agency, account, recipient or project, state, dollar amount, requesting Representatives and
+      Senators and originating chamber. Covers nine bills: Agriculture, Military
       Construction-VA, Commerce-Justice-Science, Energy and Water, Interior-Environment,
-      Labor-HHS-Education and Transportation-HUD. NOT included: Financial Services and General
-      Government (P.L. 119-75) and Homeland Security (P.L. 119-86), whose project tables are
-      published only as scanned images, so a total over this table is not the full FY2026
-      earmark total and a member's FY2026 total may be understated. FY2022-FY2024 enacted
-      provisions are in earmark_projects_enacted; House requests are in house_earmark_requests.
-      Requestor columns are comma-separated strings: search them with LIKE and do not add
-      per-member totals across members. Text is read from typeset PDF pages, so a word broken
-      across lines may occasionally lose or keep a hyphen. amount_usd is what Congress
-      designated, not obligations or outlays. Source: Senate Committee on Appropriations,
-      "FY 2026 Congressionally Directed Spending",
-      https://www.appropriations.senate.gov/fy-2026-congressionally-directed-spending (public
-      domain).
+      Labor-HHS-Education, Transportation-HUD, Financial Services and General Government
+      (Small Business Administration, General Services Administration, National Archives and
+      drug control policy projects) and Homeland Security (FEMA emergency operations center and
+      pre-disaster mitigation grants). FY2022-FY2024 enacted provisions are in
+      earmark_projects_enacted; House requests are in house_earmark_requests. Requestor columns
+      are comma-separated strings: search them with LIKE and do not add per-member totals across
+      members. Seven bills are read from typeset PDF pages, so a word broken across lines may
+      occasionally lose or keep a hyphen. Financial Services and Homeland Security rows are read
+      from the Congressional Record text, which prints names without accents. amount_usd is
+      what Congress designated, not obligations or outlays. Sources: Senate Committee on
+      Appropriations, "FY 2026 Congressionally Directed Spending",
+      https://www.appropriations.senate.gov/fy-2026-congressionally-directed-spending, and the
+      explanatory statements in the Congressional Record of January 14 and 22, 2026,
+      https://www.govinfo.gov/app/collection/crec (public domain).
 
     dimensions:
       type:
@@ -9589,12 +9591,13 @@ partitionedTables:
         type: string
         nullable: false
         comment: >
-          Short bill key: ag, mcva, cjs, ewd, interior, lhhs or thud; with source_page and source_row_on_page the primary key
+          Short bill key: ag, mcva, cjs, ewd, interior, lhhs, thud, fsgg or hls; with source_page and source_row_on_page the primary key
       - name: source_page
         type: integer
         nullable: false
         comment: >
-          Page of that bill's PDF the row is printed on
+          Page of that bill's PDF the row is printed on; for fsgg and hls, the House page number
+          of the Congressional Record
       - name: source_row_on_page
         type: integer
         nullable: false
@@ -9609,12 +9612,13 @@ partitionedTables:
         type: string
         nullable: false
         comment: >
-          Enacting public law: 119-37, 119-74 or 119-75
+          Enacting public law: 119-37, 119-74, 119-75 or 119-86
       - name: agency
         type: string
         nullable: false
         comment: >
-          Agency as printed; some bills use abbreviations such as DOC, DOJ, HHS, ED
+          Agency as printed; some bills use abbreviations such as DOC, DOJ, HHS, ED. For fsgg it
+          repeats account, the only column that names the agency
       - name: account
         type: string
         nullable: true
@@ -9624,7 +9628,8 @@ partitionedTables:
         type: string
         nullable: true
         comment: >
-          Recipient, where the bill prints it as its own column (ag, cjs, thud); otherwise it is part of project
+          Recipient, where the bill prints it as its own column (ag, cjs, thud, fsgg, hls); otherwise
+          it is part of project
       - name: project
         type: string
         nullable: false
@@ -9634,7 +9639,8 @@ partitionedTables:
         type: string
         nullable: true
         comment: >
-          State column as printed (ag, interior, thud as a postal code; mcva as a state name); null for bills without one
+          State column as printed (ag, interior, thud, fsgg, hls as a postal code; mcva as a state
+          name); null for bills without one
       - name: location
         type: string
         nullable: true
@@ -9674,12 +9680,13 @@ partitionedTables:
         type: string
         nullable: false
         comment: >
-          Chamber the item originated in: H, S or H/S
+          Chamber the item originated in: H, S or H/S. The fsgg table prints no such column and
+          names only Senators, so its rows are S
       - name: source_url
         type: string
         nullable: false
         comment: >
-          PDF the row was read from
+          PDF or Congressional Record page the row was read from
 
     source:
       type: http

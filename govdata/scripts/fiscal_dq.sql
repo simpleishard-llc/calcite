@@ -2938,7 +2938,7 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/e
 
 INSERT INTO dq_results
 SELECT 'fiscal', 'earmark_projects_public_law', 'T2_row_count',
-  CASE WHEN n >= 8109 THEN 'pass' ELSE 'fail' END, n, 8109, 'Rows in the seven published tables'
+  CASE WHEN n >= 8485 THEN 'pass' ELSE 'fail' END, n, 8485, 'Rows in the nine published tables'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_public_law', allow_moved_paths := true));
 
 SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_public_law', allow_moved_paths := true) LIMIT 3;
@@ -2971,7 +2971,7 @@ FROM (SELECT COUNT(*) AS n FROM (SELECT bill_code, source_page, source_row_on_pa
 
 INSERT INTO dq_results
 SELECT 'fiscal', 'earmark_projects_public_law', 'T7_bills',
-  CASE WHEN b = 7 THEN 'pass' ELSE 'fail' END, b, 7, 'Seven bills read'
+  CASE WHEN b = 9 THEN 'pass' ELSE 'fail' END, b, 9, 'Nine bills read'
 FROM (SELECT COUNT(DISTINCT bill_code) AS b FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_public_law', allow_moved_paths := true));
 
 INSERT INTO dq_results
@@ -3003,6 +3003,29 @@ INSERT INTO dq_results
 SELECT 'fiscal', 'earmark_projects_public_law', 'T7_known_values',
   CASE WHEN n = 1 THEN 'pass' ELSE 'fail' END, n, 1, 'Salina Airport Authority, KS, $1,000,000, Sen. Moran'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_public_law', allow_moved_paths := true) WHERE bill_code = 'thud' AND recipient = 'Salina Airport Authority' AND amount_usd = 1000000 AND state_abbr = 'KS' AND senate_requestors = 'Moran' AND origination = 'S');
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_public_law', 'T7_law_fsgg',
+  CASE WHEN n = 4 THEN 'pass' ELSE 'fail' END, n, 4, 'Accounts equal to the P.L. 119-75 amounts (SBA sec. 542, GSA sec. 527, NARA sec. 530, ONDCP sec. 204)'
+FROM (SELECT COUNT(*) AS n
+  FROM (SELECT account, SUM(amount_usd) AS total FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_public_law', allow_moved_paths := true) WHERE bill_code = 'fsgg' GROUP BY account)
+  WHERE (account LIKE 'Small Business%' AND total = 106862000)
+     OR (account LIKE 'General Services%' AND total = 23612000)
+     OR (account LIKE 'National Archives%' AND total = 14344000)
+     OR (account LIKE 'Office of National Drug%' AND total = 7071000));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_public_law', 'T7_law_hls',
+  CASE WHEN n = 203 AND eoc = 82957854 AND pdm = 189713659 THEN 'pass' ELSE 'fail' END, n, 203, 'P.L. 119-86 FEMA Federal Assistance (13): $82,957,854 EOC and $189,713,659 PDM'
+FROM (SELECT COUNT(*) AS n,
+    SUM(amount_usd) FILTER (WHERE account = 'Federal Assistance-EOC') AS eoc,
+    SUM(amount_usd) FILTER (WHERE account = 'Federal Assistance-PDM') AS pdm
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_public_law', allow_moved_paths := true) WHERE bill_code = 'hls');
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_public_law', 'T7_record_fsgg_rows',
+  CASE WHEN n = 173 THEN 'pass' ELSE 'fail' END, n, 173, 'Rows of the Financial Services table'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_public_law', allow_moved_paths := true) WHERE bill_code = 'fsgg');
 
 INSERT INTO dq_results
 SELECT 'fiscal', 'earmark_projects_public_law', 'T7_state_coverage',
