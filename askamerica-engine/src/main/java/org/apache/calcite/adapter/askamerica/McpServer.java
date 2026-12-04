@@ -8172,7 +8172,7 @@ public class McpServer {
                 continue;
             }
             int hash = abs.indexOf('#');
-            out.putIfAbsent(norm, hash >= 0 ? abs.substring(0, hash) : abs);
+            out.putIfAbsent(norm, encodeUrl(hash >= 0 ? abs.substring(0, hash) : abs));
         }
         return new java.util.ArrayList<>(out.values());
     }
@@ -8281,7 +8281,7 @@ public class McpServer {
         for (org.jsoup.nodes.Element a : doc.select("a[href]")) {
             String abs = a.absUrl("href");
             if (DOCUMENT_PATH.matcher(abs).find()) {
-                out.putIfAbsent(abs, a.text());
+                out.putIfAbsent(encodeUrl(abs), a.text());
             }
         }
         return out;
@@ -8295,7 +8295,9 @@ public class McpServer {
         if (q >= 0) {
             path = path.substring(0, q);
         }
-        String name = path.substring(path.lastIndexOf('/') + 1);
+        String name = java.net.URLDecoder.decode(
+            encodeUrl(path.substring(path.lastIndexOf('/') + 1)),
+            java.nio.charset.StandardCharsets.UTF_8);
         int dot = name.lastIndexOf('.');
         if (dot > 0) {
             name = name.substring(0, dot);
@@ -8856,13 +8858,14 @@ public class McpServer {
     static final ThreadLocal<String> PROCEDURE_SERVED_BY_CALL = new ThreadLocal<>();
 
     private static final java.util.Set<String> DATA_FILE_SUFFIXES = java.util.Set.of(
-        ".pdf", ".csv", ".xls", ".xlsx", ".json", ".xml", ".zip", ".txt");
+        ".pdf", ".csv", ".xls", ".xlsx", ".json", ".xml", ".zip", ".txt",
+        ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg");
 
     /** A page that may be a news article: not a government host and not a data file. */
     static boolean isArticleUrl(String url) {
         java.net.URI uri;
         try {
-            uri = java.net.URI.create(url.trim());
+            uri = java.net.URI.create(encodeUrl(url));
         } catch (IllegalArgumentException e) {
             return false;
         }
@@ -8901,7 +8904,7 @@ public class McpServer {
     static String headlineFromUrl(String url) {
         String path;
         try {
-            path = java.net.URI.create(url.trim()).getPath();
+            path = java.net.URI.create(encodeUrl(url)).getPath();
         } catch (IllegalArgumentException e) {
             return null;
         }
@@ -9218,11 +9221,50 @@ public class McpServer {
             + "address, a count of pages).";
     }
 
+    private static final java.util.regex.Pattern URL_ORIGIN =
+        java.util.regex.Pattern.compile("^(?:[A-Za-z][A-Za-z0-9+.-]*://)?[^/?#]*");
+
+    /** ASCII characters {@link java.net.URI} rejects in a path, query or fragment. */
+    private static final String URL_ILLEGAL = " \"<>\\^`{|}[]";
+
+    /**
+     * A URL in its ASCII form, the way a browser sends it: everything after the host that a URI
+     * cannot hold (spaces, non-ASCII such as the narrow no-break space in macOS screenshot file
+     * names, a bare {@code %}) is percent-encoded as UTF-8, and existing escapes are
+     * upper-cased. Page links are reported in this form so they can be retyped exactly.
+     */
+    static String encodeUrl(String url) {
+        String u = url.trim();
+        java.util.regex.Matcher origin = URL_ORIGIN.matcher(u);
+        int from = origin.find() ? origin.end() : 0;
+        StringBuilder out = new StringBuilder(u.substring(0, from));
+        int i = from;
+        while (i < u.length()) {
+            int cp = u.codePointAt(i);
+            if (cp == '%' && i + 2 < u.length() && Character.digit(u.charAt(i + 1), 16) >= 0
+                    && Character.digit(u.charAt(i + 2), 16) >= 0) {
+                out.append(u.substring(i, i + 3).toUpperCase(java.util.Locale.ROOT));
+                i += 3;
+                continue;
+            }
+            if (cp > 0x20 && cp < 0x7F && cp != '%' && URL_ILLEGAL.indexOf(cp) < 0) {
+                out.append((char) cp);
+            } else {
+                for (byte b : new String(Character.toChars(cp))
+                        .getBytes(java.nio.charset.StandardCharsets.UTF_8)) {
+                    out.append(String.format(java.util.Locale.ROOT, "%%%02X", b & 0xFF));
+                }
+            }
+            i += Character.charCount(cp);
+        }
+        return out.toString();
+    }
+
     /** A URL reduced to what identifies the page: no scheme, no leading www., no fragment, no
      *  utm_ or ref= tracking parameters, no trailing slash, host lower-cased. Two spellings of
      *  one page compare equal. */
     static String normalizeUrlForMatch(String url) {
-        String u = url.trim();
+        String u = encodeUrl(url);
         int hash = u.indexOf('#');
         if (hash >= 0) {
             u = u.substring(0, hash);
@@ -15748,7 +15790,7 @@ public class McpServer {
             String bodyContentType) throws FetchException {
         HttpURLConnection c = null;
         try {
-            URL url = java.net.URI.create(urlStr).toURL();
+            URL url = java.net.URI.create(encodeUrl(urlStr)).toURL();
             String proto = url.getProtocol();
             if (!"http".equals(proto) && !"https".equals(proto)) {
                 throw new FetchException("Refused: only http:// and https:// URLs are supported.");
@@ -16843,7 +16885,8 @@ public class McpServer {
             if (href.isEmpty()) {
                 out.append(linkText).append(' ');
             } else {
-                out.append('[').append(linkText).append("](").append(href).append(") ");
+                out.append('[').append(linkText).append("](").append(encodeUrl(href))
+                    .append(") ");
             }
             return;
         }
