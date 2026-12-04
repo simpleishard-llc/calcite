@@ -62,7 +62,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * {@code ref.countries} FK; the World partner ({@code partnerCode = 0}) is emitted as
  * {@code partner_code = 'WLD'} with {@code is_aggregate = true}; {@code cmdCode} is split into
  * {@code hs2}/{@code hs6}; and {@code primaryValue}/{@code netWgt}/{@code qty} are coerced to
- * doubles.
+ * doubles, with a zero weight or quantity read as not published (null).
  *
  * <p><b>Record cap.</b> The API silently truncates every response at the subscription tier's
  * per-call limit (100,000 records on the free Basic tier, 250,000 on Premium) and reports no true
@@ -489,6 +489,15 @@ public class ComtradeTransformer implements StreamingResponseTransformer {
     }
   }
 
+  /**
+   * A weight or quantity. Comtrade writes 0, as well as null, for a measure it does not publish
+   * (a traded commodity with a value cannot weigh nothing), so both map to null.
+   */
+  private static Double toMeasure(Object v) {
+    Double d = toDouble(v);
+    return d == null || d.doubleValue() == 0d ? null : d;
+  }
+
   private static Double toDouble(Object v) {
     if (v == null) {
       return null;
@@ -573,8 +582,8 @@ public class ComtradeTransformer implements StreamingResponseTransformer {
       row.put("hs_revision", toStr(rec.get("classificationCode")));
 
       row.put("trade_value_usd", toDouble(rec.get("primaryValue")));
-      row.put("net_weight_kg", toDouble(rec.get("netWgt")));
-      row.put("quantity", toDouble(rec.get("qty")));
+      row.put("net_weight_kg", toMeasure(rec.get("netWgt")));
+      row.put("quantity", toMeasure(rec.get("qty")));
       row.put("quantity_unit", toStr(rec.get("qtyUnitAbbr")));
 
       Object agg = rec.get("isAggregate");
