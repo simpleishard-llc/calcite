@@ -29,10 +29,13 @@ class CongressionalRecordEarmarkTableTest {
       "----------------------------------------------------------------------------------";
 
   private static String fsgg(String... tableLines) {
-    StringBuilder s = new StringBuilder("[[Page H829]]\n\n").append(RULE).append('\n')
-        .append(" State             Account                    Project Name              Recipient"
-            + "       Amount ($)  Requestor(s)\n")
-        .append(RULE).append('\n');
+    String header = RULE + "\n State             Account                    Project Name        "
+        + "      Recipient       Amount ($)  Requestor(s)\n" + RULE + "\n";
+    // An earlier table under the same header, before the disclosure title, is not read.
+    StringBuilder s = new StringBuilder("[[Page H816]]\n\n").append(header)
+        .append("TITLE III\n\n[[Page H829]]\n\n")
+        .append("   DISCLOSURE OF EARMARKS AND CONGRESSIONALLY DIRECTED SPENDING ITEMS\n\n")
+        .append(header);
     for (String line : tableLines) {
       s.append(line).append('\n');
     }
@@ -100,7 +103,7 @@ class CongressionalRecordEarmarkTableTest {
             + "       MA.......  $2,140,000    ...........  Markey,      S\n"
             + "          EOC                    Emergency Management         Emergency "
             + "Management                                               Warren\n";
-    return "[[Page H1684]]\n\n" + RULE + "\n"
+    return "[[Page H1684]]\n\n          HOMELAND SECURITY\n" + RULE + "\n"
         + "                                                                    "
         + "                                                  House        Senate\n"
         + RULE + "\n" + coffee + RULE + "\n\n[[Page H1725]]\n\n[GRAPHIC]\n";
