@@ -156,7 +156,8 @@ partitionedTables:
       an individual forest); for federal-fee ownership share by county across all
       agencies, use lands.padus_federal_fee_lands / lands.county_federal_fee_land_share
       instead, since PAD-US's own_type/mang_name lets that dataset be filtered or
-      compared across USFS, BLM, and NPS in one place.
+      compared across USFS, BLM, and NPS in one place. For total acreage by agency and
+      state use lands.federal_land_acreage_by_state.
 
     dimensions:
       type:
@@ -2509,6 +2510,127 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # FEDERAL LAND ACREAGE BY STATE — CRS R42346 (HTML on congress.gov)
+  # ---------------------------------------------------------------------------
+  - name: federal_land_acreage_by_state
+    timeColumn: fiscal_year  # observation time; this table has no column named 'year'
+    # The report URL is fixed and each new edition replaces its content, so the body is
+    # hashed to skip the commit when unchanged.
+    freshness:
+      type: hash
+    pattern: "type=federal_land_acreage_by_state/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      Federally owned land acreage by state and managing agency, from Congressional
+      Research Service report R42346, "Federal Land Ownership: Overview and Data". One row
+      per state plus the District of Columbia (51 rows), with the acres managed by the
+      Bureau of Land Management, Forest Service, Fish and Wildlife Service, National Park
+      Service and Department of Defense, their five-agency total, and the state's total
+      acreage. This is the non-overlapping area denominator for federal-share, burn-rate
+      and per-acre questions: SUM(federal_acres) is the report's own national total
+      (615.2M acres as of 30 Sep 2024), and state_total_acres - federal_acres is the
+      acreage not managed by those five agencies (state, private, tribal and other
+      federal land together; the report does not split it further). Not included: other
+      federal agencies such as the Army Corps of Engineers, Bureau of Reclamation and
+      Department of Energy (CRS puts them at roughly 25M acres, which is why its estimate
+      of all federal land is about 640M; no state breakdown is published), U.S.
+      territories, DOD overseas acreage, submerged outer continental shelf and marine
+      refuges and monuments, easements and leases, and Indian trust land. Hawaii's figure
+      includes about 253,000 acres of submerged lands and waters in the Hawaiian Islands
+      National Wildlife Refuge. Holds the latest edition of the report only (CRS revises
+      it every year or few years). Joins to geo.state_ref on state_fips. Do not sum
+      lands.padus_federal_fee_lands.acres for these totals; that layer's polygons overlap.
+
+    dimensions:
+      type:
+        - federal_land_acreage_by_state
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: Federal fiscal year the acreage is as of (30 September; PK component)
+      - <<: *state_fips_column
+        nullable: false
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: 2-character USPS state abbreviation (DC for the District of Columbia)
+      - name: state_name
+        type: string
+        nullable: false
+        comment: State name, or 'District of Columbia'
+      - name: blm_acres
+        type: bigint
+        nullable: false
+        comment: Acres managed by the Bureau of Land Management
+      - name: usfs_acres
+        type: bigint
+        nullable: false
+        comment: Acres managed by the USDA Forest Service
+      - name: fws_acres
+        type: bigint
+        nullable: false
+        comment: Acres managed by the Fish and Wildlife Service (excludes marine areas outside states)
+      - name: nps_acres
+        type: bigint
+        nullable: false
+        comment: Acres managed by the National Park Service
+      - name: dod_acres
+        type: bigint
+        nullable: false
+        comment: >
+          Acres managed by the Department of Defense in the state. Some Army Corps of
+          Engineers land may be included; CRS could not determine the overlap.
+      - name: federal_acres
+        type: bigint
+        nullable: false
+        comment: Total acres managed by the five agencies (the sum of the five agency columns)
+      - name: state_total_acres
+        type: bigint
+        nullable: false
+        comment: >
+          Total land acreage of the state as printed in the report (it takes this from a
+          2004 GSA Federal Real Property Profile)
+      - name: report_date
+        type: string
+        nullable: false
+        comment: Cover date (YYYY-MM-DD) of the R42346 edition the row was read from
+
+    source:
+      type: http
+      url: "https://www.congress.gov/crs_external_products/R/HTML/R42346.html"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.lands.CrsFederalLandAcreageTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=federal_land_acreage_by_state/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/lands"
+        tableName: federal_land_acreage_by_state
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # PADUS FEDERAL FEE LANDS — USGS GAP Analysis Project PAD-US (streaming: resultOffset + geometry)
   # ---------------------------------------------------------------------------
   - name: padus_federal_fee_lands
@@ -2558,8 +2680,8 @@ partitionedTables:
       50,559,316), Arctic NWR twice (19,637,182 / 19,637,012). This is a
       source data-quality defect in PAD-US's own authoritative layer, not
       fixable by de-duplicating on any single column here. A query needing a
-      real distinct-area total should use CRS's published federal land
-      figure (~640-650M acres) rather than SUM(acres) on this table, or
+      real distinct-area total by state and agency should use
+      lands.federal_land_acreage_by_state (CRS R42346) rather than SUM(acres) on this table, or
       compute a true union area via ST_Union/ST_Area over geometry_wkt
       (costly but correct). This table remains the right source for
       per-parcel attribute lookups, agency/designation filters, and spatial
@@ -2770,6 +2892,14 @@ constraints:
         targetSchema: geo
         targetTable: state_ref
         targetColumns: [state_abbr]
+
+  federal_land_acreage_by_state:
+    primaryKey: [fiscal_year, state_fips]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: geo
+        targetTable: state_ref
+        targetColumns: [state_fips]
 
   padus_federal_fee_lands:
     primaryKey: [padus_id]
