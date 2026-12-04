@@ -1895,10 +1895,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The Committee for a Responsible Federal Budget's 'From Riches to Rags' attributes 77 percentage points of debt-to-GDP (of debt held by the public at 98 percent of GDP at the end of fiscal 2023) to legislation from 2001 to 2023 with meaningful bipartisan support, about 79 percent of that debt. Its bipartisan test is at least 15 percent of both parties in one chamber, and it notes the share changes if the 2001 tax cuts and Medicare Part D are counted as partisan.",
+   "evidence": [
+    {
+     "label": "CRFB, From Riches to Rags",
+     "url": "https://www.crfb.org/papers/riches-rags-causes-fiscal-deterioration-2001"
+    }
+   ],
+   "check_run": "q212/askamerica/2026-12-04"
   },
   {
    "id": 47,
@@ -1927,10 +1932,33 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "AskAmerica's Electoral College data show the winning party changed in 2016 (Republican), 2020 (Democratic) and 2024 (Republican), after a Democratic win in 2012. National Archives results show winners changing party in 1888, 1892 and 1896, and no run of three straight changes from 1900 through 2012; the longest was two.",
+   "evidence": [
+    {
+     "label": "officials.electoral_college_votes (presidential winners by party, 1976-2024)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#electoral_college_votes-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", candidate_party, candidate_name, SUM(electoral_votes_won) AS ev FROM officials.electoral_college_votes WHERE office='PRESIDENT' AND candidate_party IS NOT NULL GROUP BY \"year\", candidate_party, candidate_name ORDER BY \"year\", ev DESC"
+    },
+    {
+     "label": "National Archives, 1896 Electoral College results",
+     "url": "https://www.archives.gov/electoral-college/1896"
+    },
+    {
+     "label": "National Archives, 1892 Electoral College results",
+     "url": "https://www.archives.gov/electoral-college/1892"
+    },
+    {
+     "label": "National Archives, 1888 Electoral College results",
+     "url": "https://www.archives.gov/electoral-college/1888"
+    },
+    {
+     "label": "National Archives, 1972 Electoral College results",
+     "url": "https://www.archives.gov/electoral-college/1972"
+    }
+   ],
+   "check_run": "q213/askamerica/2026-12-04"
   },
   {
    "id": 48,
@@ -1959,10 +1987,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The Senate's official chronological list of senators gives a total of 2,021 senators from 1789 to the present.",
+   "evidence": [
+    {
+     "label": "Senate Historical Office, Senators of the United States 1789-present",
+     "url": "https://www.senate.gov/artandhistory/history/resources/pdf/chronlist.pdf"
+    }
+   ],
+   "check_run": "q214/askamerica/2026-12-04"
   },
   {
    "id": 49,
