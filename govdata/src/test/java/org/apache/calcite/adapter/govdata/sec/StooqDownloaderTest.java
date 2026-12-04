@@ -83,6 +83,21 @@ class StooqDownloaderTest {
     assertEquals("https://stooq.com/q/d/l/?s=AMZN.US&i=d&d2=20231231", url);
   }
 
+  @Test void testStooqSymbolForms() {
+    assertEquals("AAPL.US", StooqDownloader.stooqSymbol("aapl"));
+    assertEquals("BRK-B.US", StooqDownloader.stooqSymbol("BRK-B"));
+    assertEquals("BAC_E.US", StooqDownloader.stooqSymbol("BAC-PE"));
+    assertEquals("TY_.US", StooqDownloader.stooqSymbol("TY-P"));
+    assertEquals("FTRA-WS.US", StooqDownloader.stooqSymbol("FTRA-WT"));
+    assertEquals("BWIV-U.US", StooqDownloader.stooqSymbol("BWIV-UN"));
+    assertEquals("TRAD-R.US", StooqDownloader.stooqSymbol("TRAD-RI"));
+  }
+
+  @Test void testUrlConstructionClassShare() {
+    String url = downloader.buildStooqUrl("BRK-B", null, null);
+    assertEquals("https://stooq.com/q/d/l/?s=BRK-B.US&i=d", url);
+  }
+
   @Test void testCsvParsingSingleRow() throws Exception {
     String csv = "Date,Open,High,Low,Close,Volume\n"
         + "2024-12-13,248.49,251.14,247.48,248.13,49286500\n";

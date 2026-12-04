@@ -58,7 +58,7 @@ import java.util.Map;
  * the cap for production filer sets).
  *
  * <p>Top-up rows are kept as Parquet in the persistent {@code stock_prices__topup} directory,
- * under {@code year=YYYY/}, with the IDENTICAL column projection
+ * under {@code year=YYYY/}, keyed by the same Stooq symbol and with the IDENTICAL column projection
  * ({@code cik, ticker, date, open, high, low, close, volume, adjusted_close}) so the file-passthrough
  * Iceberg materializer commits bulk and top-up files under one name-mapping.
  */
@@ -124,14 +124,15 @@ public class AlphaVantageDownloader {
           if (dailyLimitReached) {
             break;
           }
-          String tickerAfterDate =
-              perTickerLastDate.getOrDefault(pair.ticker.toUpperCase(), afterDate);
+          // Alpha Vantage is queried by the SEC ticker; rows are stored under the bulk's symbol.
+          String symbol = StooqDownloader.stooqSymbol(pair.ticker);
+          String tickerAfterDate = perTickerLastDate.getOrDefault(symbol, afterDate);
           try {
             rateLimit();
             List<String[]> rows = fetchCompact(pair.ticker, tickerAfterDate);
             for (String[] r : rows) {
               // r = {date, open, high, low, close, volume}
-              w.write(csv(pair.cik) + "," + csv(pair.ticker.toUpperCase()) + "," + csv(r[0]) + ","
+              w.write(csv(pair.cik) + "," + csv(symbol) + "," + csv(r[0]) + ","
                   + csv(r[1]) + "," + csv(r[2]) + "," + csv(r[3]) + "," + csv(r[4]) + "," + csv(r[5])
                   + "\n");
               fetched++;
