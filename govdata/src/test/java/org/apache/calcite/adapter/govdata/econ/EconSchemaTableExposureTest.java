@@ -95,6 +95,7 @@ public class EconSchemaTableExposureTest {
     expectedTables.add("trade_exports");
     expectedTables.add("trade_imports");
     expectedTables.add("trade_by_state");
+    expectedTables.add("trade_imports_by_state");
     expectedTables.add("iip_positions");
 
     try (Connection conn =
