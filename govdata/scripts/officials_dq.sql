@@ -1,7 +1,7 @@
 -- dq-lookback: 1
 -- Officials Data Quality Checks
 -- Schema: officials
--- Tables: members, nominations, federal_judges, committees, committee_membership,
+-- Tables: members, nominations, federal_judges, legislator_terms, committees, committee_membership,
 -- electoral_college_votes, presidential_election_results, house_election_results,
 -- senate_election_results, presidential_state_returns, federal_workforce_by_agency
 -- All tables are Iceberg; reads via iceberg_scan.
@@ -46,6 +46,8 @@ FROM (
   SELECT 'federal_judges',           COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/federal_judges')
   UNION ALL
   SELECT 'member_ideology',           COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/member_ideology')
+  UNION ALL
+  SELECT 'legislator_terms',          COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/legislator_terms')
   UNION ALL
   SELECT 'committees',                COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/committees')
   UNION ALL
@@ -368,6 +370,91 @@ SELECT 'officials', 'member_ideology', 'T7_nominate_range',
   n, 0, 'nominate_dim1 outside [-1.5, 1.5]'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/member_ideology', allow_moved_paths := true)
       WHERE nominate_dim1 < -1.5 OR nominate_dim1 > 1.5);
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: legislator_terms (1789-present, one row per person per term)
+-- Floors from the source files on 2026-12-04: 45,538 terms, 12,771 people, 2,020 senators.
+-- ─────────────────────────────────────────────────────────────
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'officials', 'legislator_terms', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislator_terms', allow_moved_paths := true));
+
+-- T2: row_count
+INSERT INTO dq_results
+SELECT 'officials', 'legislator_terms', 'T2_row_count',
+  CASE WHEN n >= 45000 THEN 'pass' ELSE 'fail' END,
+  n, 45000, 'Expected at least 45000 terms'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislator_terms', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislator_terms', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT 'officials', 'legislator_terms', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislator_terms', allow_moved_paths := true))
+  WHERE null_percentage = 100.0 AND column_name <> 'type'
+);
+
+-- T5: all_same_value (partition column type is constant by construction)
+INSERT INTO dq_results
+SELECT 'officials', 'legislator_terms', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  COALESCE('Single-valued columns: ' || STRING_AGG(col, ', '), 'No single-valued columns')
+FROM (
+  SELECT 'chamber' AS col FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislator_terms', allow_moved_paths := true) HAVING COUNT(DISTINCT chamber) <= 1
+  UNION ALL
+  SELECT 'gender' FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislator_terms', allow_moved_paths := true) HAVING COUNT(DISTINCT gender) <= 1
+  UNION ALL
+  SELECT 'party' FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislator_terms', allow_moved_paths := true) HAVING COUNT(DISTINCT party) <= 1
+  UNION ALL
+  SELECT 'roster' FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislator_terms', allow_moved_paths := true) HAVING COUNT(DISTINCT roster) <= 1
+);
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT 'officials', 'legislator_terms', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL primary-key rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislator_terms', allow_moved_paths := true) WHERE bioguide_id IS NULL OR chamber IS NULL OR term_start IS NULL);
+
+-- T7: roster history reaches the First Congress
+INSERT INTO dq_results
+SELECT 'officials', 'legislator_terms', 'T7_first_congress',
+  CASE WHEN first_start = '1789-03-04' THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Earliest term_start must be 1789-03-04'
+FROM (SELECT MIN(term_start) AS first_start, COUNT(*) FILTER (WHERE term_start = '1789-03-04') AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislator_terms', allow_moved_paths := true));
+
+-- T7: distinct senators (Senate Historical Office chronological list: about 2,000)
+INSERT INTO dq_results
+SELECT 'officials', 'legislator_terms', 'T7_distinct_senators',
+  CASE WHEN n BETWEEN 2000 AND 2200 THEN 'pass' ELSE 'fail' END,
+  n, 2000, 'Distinct senators ever'
+FROM (SELECT COUNT(DISTINCT bioguide_id) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislator_terms', allow_moved_paths := true) WHERE chamber = 'Senate');
+
+-- T7: distinct people
+INSERT INTO dq_results
+SELECT 'officials', 'legislator_terms', 'T7_distinct_people',
+  CASE WHEN n >= 12700 THEN 'pass' ELSE 'fail' END,
+  n, 12700, 'Distinct legislators ever'
+FROM (SELECT COUNT(DISTINCT bioguide_id) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislator_terms', allow_moved_paths := true));
+
+-- T8: PK duplication guard
+INSERT INTO dq_results
+SELECT 'officials', 'legislator_terms', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (bioguide_id, chamber, term_start) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT bioguide_id, chamber, term_start FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislator_terms', allow_moved_paths := true) GROUP BY 1, 2, 3 HAVING COUNT(*) > 1));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: committees
