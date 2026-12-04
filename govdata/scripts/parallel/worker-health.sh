@@ -193,6 +193,8 @@ ONCE_MODE_GROUPS=(
   "health-medicaid-enrollment-once|medicaid_chip_enrollment_monthly,medicaid_expenditures_by_state_quarter,medicaid_enrollment_by_eligibility_group"
   # HHS OCR HIPAA breach portal — own group: a single JSF-session source (ocrportal.hhs.gov), full snapshot, no year dimension.
   "health-hhs-ocr|hhs_ocr_breaches"
+  # ACF Child Welfare Outcomes data site (AFCARS foster care by state) — own group: one source, ETag-gated, years come from the pages.
+  "health-child-welfare|foster_care_state_annual"
   # MSHA Open Government Data health samples (arlweb.msha.gov zips) — own group: one source, ETag-gated full snapshots, no year dimension.
   "health-msha|msha_coal_dust_samples,msha_mnm_health_samples"
 )

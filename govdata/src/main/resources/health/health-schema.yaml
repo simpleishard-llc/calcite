@@ -3951,6 +3951,184 @@ partitionedTables:
         runCompaction: true
 
   # ==========================================================================
+  # ACF CHILD WELFARE OUTCOMES — foster care (AFCARS) by state and fiscal year
+  # ==========================================================================
+  - name: foster_care_state_annual
+    timeColumn: fiscal_year  # observation time: federal fiscal year
+    # The site is a static export on S3: the sitemap's ETag changes when it is republished.
+    freshness:
+      type: etag
+      probe_url: "https://cwoutcomes.acf.hhs.gov/sitemap-0.xml"
+    pattern: "type=foster_care_state_annual/fiscal_year=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+        - name: fiscal_year
+          type: INTEGER
+
+    comment: >
+      Foster care by state and federal fiscal year, from the HHS Administration for Children and
+      Families Child Welfare Outcomes data site; foster care figures come from AFCARS (the
+      Adoption and Foster Care Analysis and Reporting System). One row per jurisdiction (50
+      states, DC, Puerto Rico) per fiscal year. Measures: children in foster care on October 1
+      and September 30, entries (entered_care), exits (exited_care), entry rate per 1,000
+      children, median months in care, children waiting for adoption (and those with parental
+      rights terminated), children adopted, percent of exits to adoption, guardianship,
+      reunification and other, plus child population, child poverty percent and maltreatment
+      victims (NCANDS). Use it for foster care caseload trends and state comparisons.
+
+      **Coverage**: the site publishes the latest five fiscal years (FY2020-FY2024 at first
+      load); earlier years stay in the table as the site moves forward, so history accumulates
+      from FY2020. States resubmit data, so a republished year replaces the stored one.
+      **Comparability**: states moved to the AFCARS 2020 file format in FY2023 and the site
+      converts it to the older layout. National sums here track ACF's AFCARS preliminary
+      estimates within 0.5% for FY2020-FY2022 but run about 4% higher for FY2023 and FY2024
+      (FY2024: 343,055 here, 328,947 in the estimates released 2025-09-05, which count a
+      changed reporting population), so quote this table as Child Welfare Outcomes figures.
+      The site also warns that some states under-report waiting children from FY2023. NULL
+      means the site printed N/A (not collected), DQ* (failed its data quality threshold, for
+      example Maryland FY2020 and Arkansas FY2023) or -- (missing). children_adopted ends at
+      FY2022 because the AFCARS Adoption file was discontinued. Not loaded: licensed foster
+      home counts (AFCARS does not publish them), fiscal years before FY2020, county detail,
+      and the age, race/ethnicity, placement and outcome-measure breakdowns on the same pages.
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: 'Federal fiscal year (October 1 through September 30)'
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: 'Two-letter USPS code (50 states, DC, PR)'
+      - name: state_name
+        type: string
+        nullable: false
+        comment: 'State or jurisdiction name as the site prints it'
+      - name: child_population
+        type: bigint
+        nullable: true
+        comment: 'Census Bureau estimate of children under 18 (calendar year equal to fiscal_year)'
+      - name: child_poverty_pct
+        type: double
+        nullable: true
+        comment: 'Percent of children in poverty (Census ACS)'
+      - name: child_maltreatment_victims
+        type: bigint
+        nullable: true
+        comment: 'Children with a substantiated or indicated maltreatment finding (NCANDS)'
+      - name: in_care_oct_1
+        type: bigint
+        nullable: true
+        comment: 'Children in foster care on October 1 at the start of the fiscal year'
+      - name: entered_care
+        type: bigint
+        nullable: true
+        comment: 'Children who entered foster care during the fiscal year'
+      - name: exited_care
+        type: bigint
+        nullable: true
+        comment: 'Children who exited foster care during the fiscal year'
+      - name: in_care_sep_30
+        type: bigint
+        nullable: true
+        comment: 'Children in foster care on September 30 at the end of the fiscal year'
+      - name: entry_rate_per_1000
+        type: double
+        nullable: true
+        comment: 'Foster care entries per 1,000 children in the state population, as published'
+      - name: median_months_in_care_oct_1
+        type: double
+        nullable: true
+        comment: 'Median length of stay in months of children in care on October 1'
+      - name: median_months_in_care_exited
+        type: double
+        nullable: true
+        comment: 'Median length of stay in months of children who exited during the year'
+      - name: median_months_in_care_sep_30
+        type: double
+        nullable: true
+        comment: 'Median length of stay in months of children in care on September 30'
+      - name: waiting_for_adoption
+        type: bigint
+        nullable: true
+        comment: 'Children waiting for adoption'
+      - name: waiting_parental_rights_terminated
+        type: bigint
+        nullable: true
+        comment: 'Waiting children whose parents'' rights have been terminated'
+      - name: children_adopted
+        type: bigint
+        nullable: true
+        comment: 'Children adopted, from the AFCARS Adoption file; published through FY2022 only, NULL afterwards'
+      - name: exit_adoption_pct
+        type: double
+        nullable: true
+        comment: 'Percent of exits that were to adoption'
+      - name: exit_guardianship_pct
+        type: double
+        nullable: true
+        comment: 'Percent of exits that were to guardianship'
+      - name: exit_reunification_pct
+        type: double
+        nullable: true
+        comment: 'Percent of exits that were to reunification'
+      - name: exit_other_pct
+        type: double
+        nullable: true
+        comment: 'Percent of exits with another discharge reason'
+      - name: exits_reported
+        type: bigint
+        nullable: true
+        comment: 'Number of exits the exit percentages are computed over'
+      - name: source_url
+        type: string
+        nullable: false
+        comment: 'State page the row was read from'
+      - name: type
+        type: string
+        nullable: false
+        comment: 'Always "foster_care_state_annual"'
+
+    source:
+      type: http
+      # By-state index page. CwoFosterCareProvider reads it and fetches each linked state page.
+      url: "https://cwoutcomes.acf.hhs.gov/cwodatasite/byState/"
+      method: GET
+      response:
+        format: TEXT  # ignored: CwoFosterCareProvider fetches and parses the pages itself
+      rawCache:
+        enabled: false
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.health.CwoFosterCareProvider"
+
+    dimensions:
+      type:
+        - foster_care_state_annual
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=foster_care_state_annual/fiscal_year=*/"
+      partition:
+        columns: [type, fiscal_year]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        batchPartitionColumns: [fiscal_year]
+        incrementalKeys: [fiscal_year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  # ==========================================================================
   # HRSA AREA HEALTH RESOURCES FILE — county-level physician supply (annual snapshot)
   # ==========================================================================
   - name: ahrf_physician_supply
@@ -11839,6 +12017,14 @@ constraints:
     # initial_posting_date disambiguates recurring episodes the same way it does for the
     # live-feed fda_drug_shortages table.
     primaryKey: [type, snapshot_date, generic_name, presentation, initial_posting_date]
+
+  foster_care_state_annual:
+    primaryKey: [type, fiscal_year, state_abbr]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_abbr]
 
   chr_premature_death:
     primaryKey: [type, fips_code]
