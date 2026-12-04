@@ -923,10 +923,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Huang's remark that there was 'no evidence of any AI chip diversion' dates to about May 17, 2025, at Computex. Reports that Nvidia GPUs were being moved from Singapore to China, including Singapore fraud charges reported by Reuters on Feb. 28, 2025, were published before then; the 'front-page' wording was not tested.",
+   "evidence": [
+    {
+     "label": "Tom's Hardware, Huang 'no evidence' remark",
+     "url": "https://www.tomshardware.com/tech-industry/artificial-intelligence/nvidia-ceo-jensen-huang-says-theres-no-evidence-of-any-ai-chip-diversion"
+    },
+    {
+     "label": "Tom's Hardware, Singapore smuggling case",
+     "url": "https://www.tomshardware.com/tech-industry/artificial-intelligence/singapore-police-bust-major-ring-smuggling-nvidia-gpus-to-china-based-deepseek-report"
+    },
+    {
+     "label": "NPR report",
+     "url": "https://www.npr.org/2026/12/03/nx-s1-6062183/takeaways-nvidia-jensen-huang-senate-testimony"
+    }
+   ],
+   "check_run": "q205/askamerica/2026-12-04"
   },
   {
    "id": 23,
@@ -1115,10 +1128,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "No testimony, document or correspondence read shows what Secretary Lutnick was told about chip diversion or when. Commerce added Megaspeed to the Entity List effective Nov. 23, 2026, so whether the department 'did nothing' turns on timing and on what counts as action; Lutnick's own testimony was expected Dec. 17, as reported by NPR.",
+   "evidence": [
+    {
+     "label": "Federal Register 2026-23999 (Entity List additions)",
+     "url": "https://www.federalregister.gov/documents/full_text/text/2026/11/25/2026-23999.txt"
+    },
+    {
+     "label": "NPR interview",
+     "url": "https://www.npr.org/2026/12/04/nx-s1-6063602/nvidia-jensen-huang-van-hollen-trump-lutnick"
+    },
+    {
+     "label": "NPR hearing report",
+     "url": "https://www.npr.org/2026/12/03/nx-s1-6062183/takeaways-nvidia-jensen-huang-senate-testimony"
+    }
+   ],
+   "check_run": "q206/askamerica/2026-12-04"
   },
   {
    "id": 29,
@@ -1147,10 +1173,31 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "AskAmerica's export-control data list Megaspeed and six affiliates on the Entity List, and Federal Register rule 2026-23999 added them effective Nov. 23, 2026. The June 2025 date of Nvidia's internal no-sell listing is reported by NPR from the Dec. 3 hearing; no Nvidia document was read.",
+   "evidence": [
+    {
+     "label": "econ.export_control_restricted_parties (Megaspeed and affiliates on the Entity List)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+     "askamerica": true,
+     "sql": "SELECT name, source_list, start_date, federal_register_notice, country FROM econ.export_control_restricted_parties WHERE name ILIKE '%megaspeed%' OR alt_names ILIKE '%megaspeed%';\nSELECT name, source_list, start_date, federal_register_notice FROM econ.export_control_restricted_parties WHERE name ILIKE '%Apex Enterprise Solutions%' OR name ILIKE '%Swiftdata%' OR name ILIKE '%Speedmatrix%' OR name ILIKE '%MSFusion%' OR name ILIKE '%7Road%'"
+    },
+    {
+     "label": "fedregister.fr_documents (Entity List rules since Sept. 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM fedregister.fr_documents WHERE title ILIKE '%entity list%' AND publication_date >= '2026-09-01' FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "Federal Register 2026-23999 full text",
+     "url": "https://www.federalregister.gov/documents/full_text/text/2026/11/25/2026-23999.txt"
+    },
+    {
+     "label": "NPR hearing report",
+     "url": "https://www.npr.org/2026/12/03/nx-s1-6062183/takeaways-nvidia-jensen-huang-senate-testimony"
+    }
+   ],
+   "check_run": "q206/askamerica/2026-12-04"
   },
   {
    "id": 30,
@@ -1217,10 +1264,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "CNBC reported on Dec. 3, 2026, from documents it obtained from a private intelligence firm, that Nvidia A800 chips trained the AI of a Chinese satellite later sold to Iran's Revolutionary Guard and used to target U.S. bases, so the report exists. The report concerns a satellite's AI rather than training of Iran's military, says it is unclear when the chips were bought, and is not an official finding.",
+   "evidence": [
+    {
+     "label": "CNBC, Nvidia chips and the Chinese satellite",
+     "url": "https://www.cnbc.com/2026/12/03/nvidia-china-iran-satellite-attack.html"
+    },
+    {
+     "label": "PBS NewsHour interview",
+     "url": "https://www.pbs.org/newshour/show/huang-knew-chips-went-to-china-and-wants-to-sell-more-says-gop-sen-banks"
+    }
+   ],
+   "check_run": "q207/askamerica/2026-12-04"
   },
   {
    "id": 32,
@@ -1249,10 +1305,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "AskAmerica's lobbying disclosure data show Nvidia reported about $4.97 million in in-house lobbying expenses for 2025, plus about $1.03 million paid to five outside firms, about $6.0 million in all. No Nvidia filing names Banks's bill, S. 3150 (the GAIN AI Act); one outside firm's fourth-quarter filing lists the House version, H.R. 5885, and no filing states a position for or against either bill.",
+   "evidence": [
+    {
+     "label": "law.lobbying_filings (Nvidia 2025 lobbying disclosures)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#lobbying_filings-table",
+     "askamerica": true,
+     "sql": "SELECT filing_uuid, filing_type, filing_year, filing_period, income, expenses, registrant_name, client_name, dt_posted FROM law.lobbying_filings WHERE client_name ILIKE '%nvidia%' AND filing_year = 2025 ORDER BY filing_period, dt_posted;\nSELECT f.filing_type, f.filing_period, f.registrant_name, a.activity_seq, a.description FROM law.lobbying_filings f JOIN law.lobbying_activities a ON a.filing_uuid = f.filing_uuid WHERE f.client_name ILIKE '%nvidia%' AND f.filing_year = 2025 AND (a.description ILIKE '%GAIN%' OR a.description ILIKE '%Overwatch%' OR a.description ILIKE '%S. 2%' OR a.description ILIKE '%Guaranteeing Access%') ORDER BY f.filing_period, f.registrant_name;\nSELECT f.filing_type, f.filing_period, f.registrant_name, a.description FROM law.lobbying_filings f JOIN law.lobbying_activities a ON a.filing_uuid = f.filing_uuid AND a.year = f.year AND a.quarter = f.quarter WHERE f.client_name ILIKE '%nvidia%' AND f.filing_year = 2025 AND f.registrant_name = 'NVIDIA CORPORATION' ORDER BY f.filing_period, f.filing_type;\nSELECT f.filing_type, f.filing_period, f.registrant_name, a.description FROM law.lobbying_filings f JOIN law.lobbying_activities a ON a.filing_uuid = f.filing_uuid AND a.year = f.year AND a.quarter = f.quarter WHERE f.client_name ILIKE '%nvidia%' AND f.filing_year IN (2025, 2026) AND (a.description ILIKE '%3150%' OR a.description ILIKE '%5885%' OR a.description ILIKE '%GAIN%' OR a.description ILIKE '%Banks%')"
+    },
+    {
+     "label": "PBS NewsHour interview",
+     "url": "https://www.pbs.org/newshour/show/huang-knew-chips-went-to-china-and-wants-to-sell-more-says-gop-sen-banks"
+    }
+   ],
+   "check_run": "q207/askamerica/2026-12-04"
   },
   {
    "id": 33,
@@ -1281,10 +1348,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Sen. Cantwell's Nov. 15, 2026 letter to Secretary Lutnick says Commerce declined to close an overseas data center loophole and suspended the Affiliates Rule through Jan. 10, 2027. No Commerce record read shows specific loophole proposals for Nvidia chips and the department's decision on them.",
+   "evidence": [
+    {
+     "label": "Sen. Cantwell letter to Secretary Lutnick",
+     "url": "https://www.commerce.senate.gov/?p=58627"
+    },
+    {
+     "label": "Sen. Warren letter to Commerce, July 2026",
+     "url": "https://www.banking.senate.gov/imo/media/doc/20260727_letter_to_bis_re_staffing_enforcement_reg_slowdown_v2pdf.pdf"
+    }
+   ],
+   "check_run": "q207/askamerica/2026-12-04"
   },
   {
    "id": 34,
@@ -1313,10 +1389,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Commerce added Megaspeed entities to the Entity List on Nov. 23, 2026 (Federal Register document 2026-23999), about ten days before the interview; until then it had not listed them. Sen. Cotton's Oct. 2025 letter asked for an investigation of Megaspeed, and the earliest calls found for listing it date from November 2026, so calls 'for many months' were not established.",
+   "evidence": [
+    {
+     "label": "BIS Entity List rule, Federal Register 2026-23999",
+     "url": "https://public-inspection.federalregister.gov/2026-23999.pdf"
+    },
+    {
+     "label": "Sen. Cotton letter on Megaspeed, Oct. 2025",
+     "url": "https://www.cotton.senate.gov/news/press-releases/cotton-to-lutnick-investigate-chinese-government-spin-off-megaspeed-for-skirting-us-export-laws"
+    },
+    {
+     "label": "Sen. Cantwell letter to Secretary Lutnick",
+     "url": "https://www.commerce.senate.gov/?p=58627"
+    }
+   ],
+   "check_run": "q207/askamerica/2026-12-04"
   },
   {
    "id": 35,
@@ -1377,10 +1466,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "As reported by NBC News on Dec. 8, 2025, Trump allowed sales of Nvidia's older H200 chips to approved Chinese customers but said Blackwell chips would not be part of the deal. No license or rule permitting Blackwell exports to China was found; no BIS rule text on Blackwell was read directly.",
+   "evidence": [
+    {
+     "label": "NBC News on H200 and Blackwell sales",
+     "url": "https://www.nbcnews.com/business/corporations/trump-nvidia-h200-chips-ai-china-rcna248107"
+    },
+    {
+     "label": "Tom's Hardware, no Blackwell chips to China",
+     "url": "https://www.tomshardware.com/tech-industry/artificial-intelligence/trump-says-no-blackwell-chips-to-be-sold-to-china-nvidia-re-entry-into-beijing-nixed-despite-temporary-trade-truce"
+    }
+   ],
+   "check_run": "q208/askamerica/2026-12-04"
   },
   {
    "id": 37,
