@@ -80,7 +80,7 @@ final class UsitcHtsDownload {
         + last.getMessage(), last);
   }
 
-  /** Runs one {@code curl} transfer and returns the HTTP status. */
+  /** Runs one transfer and returns the HTTP status. */
   private static int curl(String url, Map<String, String> headers, Path dest) throws IOException {
     List<String> command = new ArrayList<String>();
     command.add("curl");
