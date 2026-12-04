@@ -961,6 +961,94 @@ SELECT 'crime', 'ice_detention_population_by_criminality', 'T8_worker_coverage',
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_detention_population_by_criminality', allow_moved_paths := true);
 
 -- ============================================================================
+-- ice_arrests_monthly (Deportation Data Project ICE arrests aggregated by month x AOR x
+-- criminality x method; partitioned by type only). No year dimension — T8 checks coverage.
+-- ============================================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'crime', 'ice_arrests_monthly', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_arrests_monthly', allow_moved_paths := true);
+
+-- T2: row_count (47 months x 26 AORs x 3 categories x up to 4 methods; >=5000 is a floor)
+INSERT INTO dq_results
+SELECT 'crime', 'ice_arrests_monthly', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 5000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 5000, 'at least 5000 monthly rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_arrests_monthly', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_arrests_monthly', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT 'crime', 'ice_arrests_monthly', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_arrests_monthly', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+) t;
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT 'crime', 'ice_arrests_monthly', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_arrests_monthly', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT 'crime', 'ice_arrests_monthly', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'month_start, criminality or arrest_method IS NULL (area_of_responsibility is nullable: blank in source)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_arrests_monthly', allow_moved_paths := true)
+WHERE month_start IS NULL OR criminality IS NULL OR arrest_method IS NULL;
+
+-- T6: pk_dupes
+INSERT INTO dq_results
+SELECT 'crime', 'ice_arrests_monthly', 'T6_pk_dupes',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (month_start, area_of_responsibility, criminality, arrest_method) rows'
+FROM (
+  SELECT month_start, area_of_responsibility, criminality, arrest_method
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_arrests_monthly', allow_moved_paths := true)
+  GROUP BY month_start, area_of_responsibility, criminality, arrest_method HAVING COUNT(*) > 1
+);
+
+-- T7: expected values — positive counts, only the three known criminality labels, and the
+-- series reaches 2026 (the 2025-26 gap this table exists to close)
+INSERT INTO dq_results
+SELECT 'crime', 'ice_arrests_monthly', 'T7_expected_values',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'arrests <= 0, unknown criminality label, or no month in 2026'
+FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_arrests_monthly', allow_moved_paths := true)
+  WHERE arrests <= 0
+     OR criminality NOT IN ('Convicted Criminal', 'Pending Criminal Charges',
+                            'Other Immigration Violator')
+  UNION ALL
+  SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_arrests_monthly', allow_moved_paths := true) WHERE month_start >= DATE '2026-01-01')
+);
+
+-- T8: worker coverage — no year dim; the daily worker writes the full history
+INSERT INTO dq_results
+SELECT 'crime', 'ice_arrests_monthly', 'T8_worker_coverage',
+  CASE WHEN COUNT(DISTINCT month_start) >= 40 THEN 'pass' ELSE 'warn' END,
+  COUNT(DISTINCT month_start), 40,
+  'no year dim; at least 40 distinct months confirms a worker wrote the full history'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_arrests_monthly', allow_moved_paths := true);
+
+-- ============================================================================
 -- cde_supplemental (stolen/recovered property values; partitioned by type/year)
 -- ============================================================================
 
