@@ -34,7 +34,7 @@ import org.slf4j.LoggerFactory;
  *   "features": [
  *     {
  *       "attributes": {
- *         "forestnumber": "0501",
+ *         "forestnumber": "01",
  *         "forestname": "Angeles National Forest",
  *         "region": "05",
  *         "gis_acres": 694516.4

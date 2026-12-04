@@ -146,9 +146,11 @@ partitionedTables:
     pattern: "type=national_forests/*.parquet"
     partitions: *static_partitions
     comment: >
-      USDA Forest Service National Forest and Grassland unit boundaries. ~175 units
-      across 10 USFS regions. Reference/dimension table — FK target for
-      timber_sales.forest_code via forest_id. Updated annually post-fire-season (October).
+      USDA Forest Service National Forest and Grassland unit boundaries, one row per
+      administrative unit across the USFS regions (01–06 and 08–10). Reference/dimension
+      table keyed by (region, forest_id): forest_id is numbered within a region, so join
+      on both columns. FK target for timber_sales (region, forest_code). Updated annually
+      post-fire-season (October).
       geometry_wkt carries the unit's own WGS84 boundary polygon, sourced from the same
       ArcGIS query at ingest time (no separate spatial join needed to plot or intersect
       an individual forest); for federal-fee ownership share by county across all
@@ -164,15 +166,18 @@ partitionedTables:
       - name: forest_id
         type: string
         nullable: false
-        comment: USDA FS unit ID (e.g., '0501')
+        comment: >
+          2-digit USFS forest number within its region (e.g., '01'). Not unique on its
+          own; (region, forest_id) identifies a unit, and region || forest_id is the
+          4-digit unit code (e.g., '0501' for Angeles National Forest).
       - name: forest_name
         type: string
         nullable: true
         comment: Unit name (e.g., 'Angeles National Forest')
       - name: region
         type: string
-        nullable: true
-        comment: USDA FS region number (01–10)
+        nullable: false
+        comment: 2-digit USFS region number (01–06, 08–10)
       - name: gross_acres
         type: double
         nullable: true
@@ -236,8 +241,8 @@ partitionedTables:
     partitions: *standard_partitions
     comment: >
       USDA Forest Service timber harvest activities from FACTS EDW. One row per
-      completed harvest activity. Joins to national_forests via forest_code and to
-      geo.state_ref via state_abbr. Units_accomplished and uom describe harvest volume
+      completed harvest activity. Joins to national_forests on (region, forest_code)
+      = (region, forest_id) and to geo.state_ref via state_abbr. Units_accomplished and uom describe harvest volume
       (CCF, MBF, ACRE, etc.). Enables analysis of federal timber activity by
       forest, district, and year. Also carries cost_per_uom (USD per unit of measure)
       for harvest cost analysis. Source: EDW_TimberHarvest_01/MapServer/{layer}
@@ -276,10 +281,18 @@ partitionedTables:
         type: integer
         nullable: true
         comment: Fiscal year awarded
+      - name: region
+        type: string
+        nullable: true
+        comment: >
+          2-digit USFS administrative region number; with forest_code, references
+          national_forests (region, forest_id)
       - name: forest_code
         type: string
         nullable: true
-        comment: USFS administrative forest code (FK to national_forests.forest_id)
+        comment: >
+          2-digit USFS administrative forest number within region; not unique on its
+          own, so join to national_forests on region as well
       - name: forest_name
         type: string
         nullable: true
@@ -327,7 +340,7 @@ partitionedTables:
 
     source:
       type: http
-      url: "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_TimberHarvest_01/MapServer/{layer}/query?where=FY_COMPLETED%3D%27{year}%27&outFields=FACTS_ID%2CSALE_NAME%2CFY_COMPLETED%2CFY_AWARDED%2CADMIN_FOREST_CODE%2CADMIN_FOREST_NAME%2CADMIN_DISTRICT_CODE%2CADMIN_DISTRICT_NAME%2CSTATE_ABBR%2CGIS_ACRES%2CACTIVITY_CODE%2CACTIVITY_NAME%2CTREATMENT_TYPE%2CNBR_UNITS_ACCOMPLISHED%2CUOM%2CCOST_PER_UOM&f=json&resultRecordCount=5000"
+      url: "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_TimberHarvest_01/MapServer/{layer}/query?where=FY_COMPLETED%3D%27{year}%27&outFields=FACTS_ID%2CSALE_NAME%2CFY_COMPLETED%2CFY_AWARDED%2CADMIN_REGION_CODE%2CADMIN_FOREST_CODE%2CADMIN_FOREST_NAME%2CADMIN_DISTRICT_CODE%2CADMIN_DISTRICT_NAME%2CSTATE_ABBR%2CGIS_ACRES%2CACTIVITY_CODE%2CACTIVITY_NAME%2CTREATMENT_TYPE%2CNBR_UNITS_ACCOMPLISHED%2CUOM%2CCOST_PER_UOM&f=json&resultRecordCount=5000"
       method: GET
       response:
         format: json
@@ -2624,14 +2637,14 @@ partitionedTables:
 constraints:
 
   national_forests:
-    primaryKey: [forest_id]
+    primaryKey: [region, forest_id]
 
   timber_sales:
     primaryKey: [facts_id]
     foreignKeys:
-      - columns: [forest_code]
+      - columns: [region, forest_code]
         targetTable: national_forests
-        targetColumns: [forest_id]
+        targetColumns: [region, forest_id]
       - columns: [state_abbr]
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
         targetTable: state_ref
@@ -2793,21 +2806,20 @@ views:
     comment: >
       Aggregates USFS timber harvest activities by fiscal year and state. Shows annual
       harvest area (gis_acres), units accomplished (volume/area), and activity count
-      per state. Joins to national_forests via forest_code. Enables identification of
-      states with highest federal timber harvest activity and trend analysis by forest.
+      per state, broken out by USFS region (fs_region). Enables identification of
+      states with highest federal timber harvest activity and trend analysis by region.
     sql: >
       SELECT
         ts.fy_completed,
         ts.state_abbr,
-        nf.region                         AS fs_region,
+        ts.region                         AS fs_region,
         ts.treatment_type,
         ts.uom,
         COUNT(ts.facts_id)                AS activity_count,
         SUM(ts.gis_acres)                 AS total_gis_acres,
         SUM(ts.units_accomplished)        AS total_units_accomplished
       FROM timber_sales ts
-      LEFT JOIN national_forests nf ON ts.forest_code = nf.forest_id
-      GROUP BY ts.fy_completed, ts.state_abbr, nf.region,
+      GROUP BY ts.fy_completed, ts.state_abbr, ts.region,
                ts.treatment_type, ts.uom
 
   - name: lands_nps_gateway_impact
