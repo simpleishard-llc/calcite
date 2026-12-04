@@ -83,6 +83,11 @@ class FaaAtcscAdvisoriesProviderTest {
 
   private Iterator<Map<String, Object>> run(FaaAtcscAdvisoriesProvider.PageFetcher fetcher,
       LocalDate today) throws IOException {
+    return run(fetcher, today, 2015);
+  }
+
+  private Iterator<Map<String, Object>> run(FaaAtcscAdvisoriesProvider.PageFetcher fetcher,
+      LocalDate today, int year) throws IOException {
     Map<String, Object> source = new HashMap<String, Object>();
     source.put("type", "http");
     source.put("url", "http://faa.test/adv_list?date={year}-01-01");
@@ -97,7 +102,7 @@ class FaaAtcscAdvisoriesProviderTest {
     table.put("materialize", materialize);
     EtlPipelineConfig config = EtlPipelineConfig.fromMap(table);
     Map<String, String> variables = new HashMap<String, String>();
-    variables.put("year", "2015");
+    variables.put("year", String.valueOf(year));
     return new FaaAtcscAdvisoriesProvider(url -> {
       requests.add(url);
       return fetcher.fetch(url);
@@ -134,6 +139,14 @@ class FaaAtcscAdvisoriesProviderTest {
     requests.clear();
     assertEquals(365, count(run(url -> page(dateOf(url)), LocalDate.of(2016, 6, 1))));
     assertEquals(1, requests.size());
+  }
+
+  @Test void daysFaaDoesNotServeDoNotHoldBackTheYear() throws IOException {
+    int rows = count(
+        run(url -> FaaAtcscAdvisoriesProvider.UNSERVED_DAYS.contains(dateOf(url))
+            ? EMPTY : page(dateOf(url)), LocalDate.of(2026, 6, 1), 2025));
+    assertEquals(363, rows);
+    assertEquals(363, cache.size());
   }
 
   @Test void stopsWhenTheSourceStopsAnswering() {
