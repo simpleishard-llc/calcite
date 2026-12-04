@@ -563,6 +563,10 @@ INSERT INTO dq_results
 SELECT 'ag', 'ers_farm_income', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL artificial_key rows'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_farm_income', allow_moved_paths := true) WHERE artificial_key IS NULL);
+INSERT INTO dq_results
+SELECT 'ag', 'ers_farm_income', 'T7_unit_padding',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows with non-breaking-space padding left in unit_desc'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_farm_income', allow_moved_paths := true) WHERE contains(unit_desc, chr(160)));
 
 -- ------------------------------------------------------------
 -- TABLE: ers_commodity_costs_returns (partition cols: type, commodity; PK id col: item)
