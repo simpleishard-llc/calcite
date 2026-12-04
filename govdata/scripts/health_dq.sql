@@ -2867,6 +2867,90 @@ FROM (
 
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: va_access_to_care_wait_times_history (dated daily partitions)
+-- ─────────────────────────────────────────────────────────────
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'health', 'va_access_to_care_wait_times_history', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/va_access_to_care_wait_times_history', allow_moved_paths := true));
+
+-- T2: every snapshot_date holds a full national load
+INSERT INTO dq_results
+SELECT 'health', 'va_access_to_care_wait_times_history', 'T2_row_count',
+  CASE WHEN n >= 5000 THEN 'pass' ELSE 'fail' END,
+  n, 5000, 'Smallest facility x specialty row count of any snapshot_date'
+FROM (SELECT COALESCE(MIN(c), 0) AS n FROM (SELECT snapshot_date, COUNT(*) AS c FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/va_access_to_care_wait_times_history', allow_moved_paths := true) GROUP BY snapshot_date));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/va_access_to_care_wait_times_history', allow_moved_paths := true) LIMIT 3;
+
+-- T4: fully-null columns (avg_wait_time_days is unpublished by the source; snapshot_date is
+-- legitimately constant until a second day has loaded)
+INSERT INTO dq_results
+SELECT 'health', 'va_access_to_care_wait_times_history', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/va_access_to_care_wait_times_history', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+      AND column_name NOT IN ('type', 'state', 'avg_wait_time_days')
+  )
+);
+
+-- T5: single-value columns (avg_wait_time_days is unpublished by the source; snapshot_date is
+-- legitimately constant until a second day has loaded)
+INSERT INTO dq_results
+SELECT 'health', 'va_access_to_care_wait_times_history', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/va_access_to_care_wait_times_history', allow_moved_paths := true))
+    WHERE approx_unique <= 1
+      AND column_name NOT IN ('type', 'snapshot_date', 'avg_wait_time_days')
+  )
+);
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT 'health', 'va_access_to_care_wait_times_history', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL snapshot_date, facility_id or appt_type_name rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/va_access_to_care_wait_times_history', allow_moved_paths := true) WHERE snapshot_date IS NULL OR facility_id IS NULL OR appt_type_name IS NULL);
+
+-- T7: state coverage
+INSERT INTO dq_results
+SELECT 'health', 'va_access_to_care_wait_times_history', 'T7_state_coverage',
+  CASE WHEN n >= 50 THEN 'pass' ELSE 'fail' END,
+  n, 50, 'Smallest distinct-state count of any snapshot_date'
+FROM (SELECT COALESCE(MIN(c), 0) AS n FROM (SELECT snapshot_date, COUNT(DISTINCT state) AS c FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/va_access_to_care_wait_times_history', allow_moved_paths := true) GROUP BY snapshot_date));
+
+-- T8: pk_duplication guard (snapshot_date, facility_id, appt_type_name)
+INSERT INTO dq_results
+SELECT 'health', 'va_access_to_care_wait_times_history', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (snapshot_date, facility_id, appt_type_name) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT snapshot_date, facility_id, appt_type_name FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/va_access_to_care_wait_times_history', allow_moved_paths := true) GROUP BY snapshot_date, facility_id, appt_type_name HAVING COUNT(*) > 1));
+
+-- T9: wait values present and plausible
+INSERT INTO dq_results
+SELECT 'health', 'va_access_to_care_wait_times_history', 'T9_wait_values',
+  CASE WHEN n > 0 AND bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Out-of-range (below 0 or above 1000 days) wait values; also fails when no row has a wait time'
+FROM (SELECT COUNT(new_patient_wait_days) AS n, COUNT(*) FILTER (WHERE new_patient_wait_days NOT BETWEEN 0 AND 1000 OR established_patient_wait_days NOT BETWEEN 0 AND 1000) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/va_access_to_care_wait_times_history', allow_moved_paths := true));
+
+
+-- ─────────────────────────────────────────────────────────────
 -- TABLE: ssa_oasdi_county (new 13 Sep 2026)
 -- ─────────────────────────────────────────────────────────────
 
