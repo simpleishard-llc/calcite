@@ -11696,6 +11696,20 @@ constraints:
         targetTable: state_ref
         targetColumns: [state_fips]
 
+  earmark_projects_enacted:
+    primaryKey: [gao_project_id]
+
+  house_earmark_requests:
+    primaryKey: [fiscal_year, source_row_number]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_abbr]
+
+  house_earmark_bill_projects:
+    primaryKey: [fiscal_year, source_row_number]
+
   federal_funding_gaps:
     primaryKey: [fiscal_year, gap_seq_in_fiscal_year]
 
