@@ -738,6 +738,9 @@ partitionedTables:
       rowTransformers:
         - type: class
           class: "org.apache.calcite.adapter.govdata.transport.FarsCodeDecodeTransformer"
+      errorHandling:
+        # A crash that cannot be decoded fails the batch; the default drops the row.
+        rowTransformer: FAIL
 
     materialize:
       format: iceberg
