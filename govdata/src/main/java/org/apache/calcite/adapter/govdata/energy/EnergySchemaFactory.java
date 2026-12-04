@@ -37,6 +37,7 @@ public class EnergySchemaFactory implements GovDataSubSchemaFactory {
       "eia_state_energy_consumption",
       "eia_natural_gas_storage",
       "eia_petroleum_stocks",
+      "eia_petroleum_exports",
       "eia_retail_gasoline_prices",
       "eia_heating_fuel_prices",
       "eia_refinery_operations",
