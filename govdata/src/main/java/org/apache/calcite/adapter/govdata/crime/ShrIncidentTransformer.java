@@ -97,7 +97,7 @@ public class ShrIncidentTransformer implements RowTransformer {
     long recordNumber = context.getRowNumber() + 1;
     if (!SHR_IDENTIFIER.equals(text(row, "identifier_code"))) {
       LOGGER.warn("Dropping non-SHR record {} of the {} master file", recordNumber, year);
-      return new ArrayList<Map<String, Object>>();
+      return Collections.emptyList();
     }
     String where = "SHR " + year + " record " + recordNumber;
 
