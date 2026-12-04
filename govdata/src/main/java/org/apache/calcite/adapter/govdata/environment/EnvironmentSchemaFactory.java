@@ -40,12 +40,13 @@ import java.util.Set;
  *   <li><b>EPA ECHO/FRS</b> — {@code epa_facilities}</li>
  *   <li><b>EPA SEMS</b> — {@code superfund_sites}</li>
  *   <li><b>EPA RCRAInfo</b> — {@code rcra_facilities}</li>
+ *   <li><b>FWS ECOS</b> — {@code esa_species}</li>
  * </ul>
  *
  * <p>No source needs a secret, so nothing is token-gated. The optional
  * {@code enabledSources} operand ({@code aqs} / {@code tri} / {@code ghg} /
  * {@code usgs} / {@code wqp} / {@code sdwis} / {@code echo} / {@code superfund} /
- * {@code rcra}) narrows the schema to one source for targeted DQ/backfill runs.
+ * {@code rcra} / {@code ecos}) narrows the schema to one source for targeted DQ/backfill runs.
  */
 public class EnvironmentSchemaFactory implements GovDataSubSchemaFactory {
 
@@ -69,6 +70,7 @@ public class EnvironmentSchemaFactory implements GovDataSubSchemaFactory {
     m.put("epa_facilities", "echo");
     m.put("superfund_sites", "superfund");
     m.put("rcra_facilities", "rcra");
+    m.put("esa_species", "ecos");
     TABLE_SOURCE = Collections.unmodifiableMap(m);
   }
 

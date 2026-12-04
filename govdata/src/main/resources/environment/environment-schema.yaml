@@ -3928,11 +3928,147 @@ partitionedTables:
         incrementalTtlDays: 30
         overwritePartitions: true
 
+  # ---------------------------------------------------------------------------
+  # FWS ECOS — Endangered Species Act listing and delisting records (full snapshot)
+  # ---------------------------------------------------------------------------
+  - name: esa_species
+    # ECOS builds the export per request (no Last-Modified), so the body hash gates the commit.
+    # year/month are cache-busters only: one fresh snapshot per month.
+    freshness:
+      type: hash
+    pattern: "type=esa_species/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      Endangered Species Act (ESA) listed and delisted species from U.S. Fish and Wildlife
+      Service ECOS — one row per listable entity (a species, subspecies or population), about
+      11,000 rows including candidates, proposals, species of concern and never-listed taxa.
+      Gives listing status, original listing date, delisting date and delisting reason
+      (recovered, extinct, or listed in error / taxonomic revision), taxonomic group, lead
+      agency (FWS or NMFS), domestic or foreign. Currently endangered or threatened:
+      listing_status IN ('Endangered','Threatened'); status_category = 'Listed' also includes
+      experimental and similarity-of-appearance populations. Delisted: delisting_date IS NOT
+      NULL (about 140 entities, e.g. the bald eagle, delisted 2007-08-08 as recovered); an
+      entity can carry a delisting date and still be 'Listed' under another status (American
+      alligator, similarity of appearance). A few entities with status_category 'Delisted' (5 of 142 in December 2026)
+      carry no delisting date or reason in ECOS. Count species with COUNT(DISTINCT species_id).
+      Current snapshot, replaced monthly: no history of reclassifications (downlisting or
+      uplisting), population trends or state ranges. Salmonid listing units are also in
+      fisheries.esa_salmonid_listings. Source: ECOS species data export, ecos.fws.gov.
+    dimensions:
+      type:
+        - esa_species
+      year: ["${GOVDATA_CURRENT_YEAR}"]
+      month: ["${GOVDATA_CURRENT_MONTH:12}"]
+    columns:
+      - name: listed_entity_id
+        type: bigint
+        nullable: false
+        expression: 'TRY_CAST(src."ECOS Listed Species ID" AS BIGINT)'
+        comment: 'ECOS listed-entity id (PK). One species can have several entities (populations).'
+      - name: species_id
+        type: bigint
+        nullable: false
+        expression: 'TRY_CAST(src."ECOS Species ID" AS BIGINT)'
+        comment: 'ECOS species id (taxon); count distinct species_id to count species rather than entities'
+      - name: common_name
+        type: string
+        nullable: true
+        expression: 'src."Common Name"'
+        comment: 'Common name; ''No common name'' where FWS records none'
+      - name: scientific_name
+        type: string
+        nullable: false
+        expression: 'src."Scientific Name"'
+        comment: 'Scientific name as published by FWS'
+      - name: entity_description
+        type: string
+        nullable: true
+        expression: 'NULLIF(src."Entity Description", '''')'
+        comment: 'Which population or range the record covers, e.g. ''Wherever found'' or a distinct population segment'
+      - name: species_group
+        type: string
+        nullable: false
+        expression: 'src."Species Group"'
+        comment: 'Taxonomic group: Mammals, Birds, Reptiles, Amphibians, Fishes, Insects, Clams, Snails, Crustaceans, Arachnids, Flowering Plants and others'
+      - name: listing_status
+        type: string
+        nullable: false
+        expression: 'src."ESA Listing Status"'
+        comment: 'ESA status: Endangered, Threatened, Experimental Population, Non-Essential, Similarity of Appearance (Threatened), Proposed Endangered, Proposed Threatened, Candidate, Under Review, Species of Concern, Resolved Taxon, Not Listed; for delisted entities the outcome, e.g. Recovery, Extinction or ''Original Data in Error - ...'''
+      - name: status_category
+        type: string
+        nullable: true
+        expression: 'NULLIF(src."Status Category", '''')'
+        comment: 'Listed, Delisted, Proposed for Listing, Candidate for Listing, ''Petitioned for Listing, Under Review'' or Not Listed; null where FWS assigns none'
+      - name: listing_date
+        type: date
+        nullable: true
+        expression: 'TRY_STRPTIME(NULLIF(src."ESA Listing Date", ''''), ''%m-%d-%Y'')::DATE'
+        comment: 'Date the entity was listed under the ESA or a predecessor law (earliest 1967); null if never listed'
+      - name: delisting_date
+        type: date
+        nullable: true
+        expression: 'TRY_STRPTIME(NULLIF(src."Delisting Date", ''''), ''%m-%d-%Y'')::DATE'
+        comment: 'Date of the delisting recorded by FWS; null if none'
+      - name: delisting_reason
+        type: string
+        nullable: true
+        expression: 'NULLIF(src."Delisting Reason", '''')'
+        comment: 'Published reason: ''Species has recovered'', ''The species has recovered to the point at which it no longer meets the definition ...'', ''The species is extinct'', or ''New information indicates ...'' (listing error or taxonomic revision)'
+      - name: lead_agency
+        type: string
+        nullable: true
+        expression: 'NULLIF(src."Lead Agency", '''')'
+        comment: 'FWS, NMFS or ''FWS and NMFS'''
+      - name: foreign_or_domestic
+        type: string
+        nullable: true
+        expression: 'NULLIF(src."Foreign or Domestic", '''')'
+        comment: 'Domestic, Foreign or ''Both Domestic and Foreign'''
+      - name: is_distinct_population_segment
+        type: boolean
+        nullable: false
+        expression: 'TRY_CAST(src."Distinct Population Segment?" AS BOOLEAN)'
+        comment: 'True when the entity is a distinct population segment'
+      - name: ecos_url
+        type: string
+        nullable: false
+        expression: 'src."Scientific Name_url"'
+        comment: 'ECOS species profile page'
+    source:
+      type: http
+      url: "https://ecos.fws.gov/ecp/pullreports/catalog/species/report/species/export?format=csv&columns=%2Fspecies%40id,sid,cn,sn,desc,gn,status,status_category,listing_date,agency,country,dps%3B%2Fspecies%2Fdelisting_info%40delisting_date,delisting_reason&sort=%2Fspecies%40id"
+      method: GET
+      response:
+        format: csv
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=esa_species/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/environment"
+        tableName: esa_species
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        overwritePartitions: true
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
 
 constraints:
+
+  esa_species:
+    primaryKey: [listed_entity_id]
 
   air_quality_annual:
     primaryKey: [county_fips, parameter_code, year]

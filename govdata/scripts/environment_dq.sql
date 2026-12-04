@@ -1115,5 +1115,58 @@ SELECT 'environment', 'npdes_cafo_status', 'T10_michigan_2024',
   CASE WHEN n = 1 THEN 'pass' ELSE 'fail' END, n, 1, 'Michigan end-2024 published as 292 total, 278 permitted'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/npdes_cafo_status', allow_moved_paths := true) WHERE report_year = 2024 AND state_abbr = 'MI' AND total_cafos = 292 AND permitted_cafos = 278);
 
+-- ===== esa_species =====
+INSERT INTO dq_results
+SELECT 'environment', 'esa_species', 'T1_exists',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/esa_species', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'environment', 'esa_species', 'T2_row_count',
+  CASE WHEN n >= 10000 THEN 'pass' ELSE 'fail' END, n, 10000, 'ECOS export held 11,028 listable entities on 2026-12-04'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/esa_species', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/esa_species', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'environment', 'esa_species', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/esa_species', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+INSERT INTO dq_results
+SELECT 'environment', 'esa_species', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/esa_species', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type')));
+INSERT INTO dq_results
+SELECT 'environment', 'esa_species', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL listed_entity_id, species_id, scientific_name or listing_status'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/esa_species', allow_moved_paths := true) WHERE listed_entity_id IS NULL OR species_id IS NULL OR scientific_name IS NULL OR listing_status IS NULL);
+INSERT INTO dq_results
+SELECT 'environment', 'esa_species', 'T7_value_ranges',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Date before 1966 or in the future, or delisting date and reason not paired'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/esa_species', allow_moved_paths := true) WHERE listing_date < DATE '1966-01-01' OR listing_date > CURRENT_DATE OR delisting_date < DATE '1966-01-01' OR delisting_date > CURRENT_DATE OR (delisting_reason IS NULL) <> (delisting_date IS NULL));
+INSERT INTO dq_results
+SELECT 'environment', 'esa_species', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate listed_entity_id'
+FROM (SELECT COUNT(*) AS n FROM (SELECT listed_entity_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/esa_species', allow_moved_paths := true) GROUP BY 1 HAVING COUNT(*) > 1));
+INSERT INTO dq_results
+SELECT 'environment', 'esa_species', 'T9_listed_count',
+  CASE WHEN n BETWEEN 2000 AND 3500 THEN 'pass' ELSE 'fail' END, n, 2385, 'Endangered plus Threatened entities (2,385 on 2026-12-04)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/esa_species', allow_moved_paths := true) WHERE listing_status IN ('Endangered', 'Threatened'));
+INSERT INTO dq_results
+SELECT 'environment', 'esa_species', 'T10_bald_eagle',
+  CASE WHEN n = 1 THEN 'pass' ELSE 'fail' END, n, 1, 'Bald eagle lower-48 entity: listed 1967-03-11, delisted 2007-08-08 as recovered'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/esa_species', allow_moved_paths := true) WHERE species_id = 1626 AND listing_date = DATE '1967-03-11' AND delisting_date = DATE '2007-08-08' AND delisting_reason = 'Species has recovered');
+INSERT INTO dq_results
+SELECT 'environment', 'esa_species', 'T11_delisted_outcomes',
+  CASE WHEN n >= 110 THEN 'pass' ELSE 'fail' END, n, 110, 'Delisted entities with recovered or extinct reason (116 on 2026-12-04)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/esa_species', allow_moved_paths := true) WHERE delisting_reason = 'The species is extinct' OR delisting_reason LIKE '%recovered%');
+INSERT INTO dq_results
+SELECT 'environment', 'esa_species', 'T12_delisted_without_date',
+  CASE WHEN n <= 10 THEN 'pass' ELSE 'fail' END, n, 10, 'Delisted entities ECOS publishes with no delisting date (5 on 2026-12-04)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/esa_species', allow_moved_paths := true) WHERE status_category = 'Delisted' AND delisting_date IS NULL);
+
 SELECT schema, tbl, test, status, value, threshold, detail
 FROM dq_results ORDER BY schema, tbl, test;
