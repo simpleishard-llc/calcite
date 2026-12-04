@@ -90,13 +90,16 @@ public class EiaNaturalGasSectorPricesTransformer extends EiaV2Transformer
     return value;
   }
 
-  /** Returns the state code for an {@code S<ST>} duoarea, or null for the U.S. totals. */
+  /**
+   * Returns the state code for an {@code S<ST>} duoarea ({@code S<ST>-Z00} on state import and
+   * export price series), or null for the U.S. totals.
+   */
   static String stateAbbr(String area) {
     if ("NUS".equals(area) || "NUS-Z00".equals(area)) {
       return null;
     }
-    if (area.length() == 3 && area.charAt(0) == 'S') {
-      return area.substring(1);
+    if (area.matches("S[A-Z]{2}(-Z00)?")) {
+      return area.substring(1, 3);
     }
     throw new IllegalStateException("EIA Natural Gas Sector Prices: unknown duoarea " + area);
   }
@@ -117,6 +120,10 @@ public class EiaNaturalGasSectorPricesTransformer extends EiaV2Transformer
       return "electric_power";
     case "PG1":
       return "citygate";
+    case "PDV":
+      return "vehicle_fuel";
+    case "PGP":
+      return "pipeline_fuel";
     case "FWA":
       return "wellhead";
     case "PM0": case "PRP": case "PML":

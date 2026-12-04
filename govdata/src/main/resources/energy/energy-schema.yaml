@@ -3437,7 +3437,8 @@ partitionedTables:
       EIA API v2 natural gas prices by state and consumer sector (route natural-gas/pri/sum),
       monthly and annual, for the 50 states, DC and the U.S. total, in dollars per thousand
       cubic feet ($/Mcf): residential, commercial, industrial, electric power and city gate
-      prices, plus U.S. wellhead, import and export prices. Companion percent rows give the
+      prices, plus wellhead, import and export prices and the annual-only vehicle fuel and
+      pipeline use prices. Companion percent rows give the
       share of each sector's deliveries that the price covers. One row per series, frequency
       and period; filter on frequency, sector and measure. Answers state gas bill claims such
       as a state residential price against the national average or year over year (series
@@ -3473,7 +3474,7 @@ partitionedTables:
       - name: eia_area_code
         type: string
         nullable: false
-        comment: "EIA duoarea code: S<state> for states (SNY), NUS for the U.S. total, NUS-Z00 for the U.S. total on import and export price series"
+        comment: "EIA duoarea code: S<state> for states (SNY) and NUS for the U.S. total; import and export price series carry a -Z00 suffix (NUS-Z00, STX-Z00)"
       - name: geo_level
         type: string
         nullable: false
@@ -3489,11 +3490,11 @@ partitionedTables:
       - name: sector
         type: string
         nullable: false
-        comment: "residential, commercial, industrial, electric_power, citygate, wellhead, import or export, derived from process_code"
+        comment: "residential, commercial, industrial, electric_power, citygate, vehicle_fuel, pipeline_fuel, wellhead, import or export, derived from process_code"
       - name: process_code
         type: string
         nullable: false
-        comment: "EIA process code: PRS residential, PCS commercial, PIN industrial, PEU electric power, PG1 city gate, FWA wellhead, PM0/PRP/PML import prices, PEX/PNP/PNG export prices, VRX/VFC/VFA share of residential/commercial/industrial deliveries that the price covers"
+        comment: "EIA process code: PRS residential, PCS commercial, PIN industrial, PEU electric power, PG1 city gate, PDV vehicle fuel (annual only), PGP pipeline and distribution use (annual only), FWA wellhead, PM0/PRP/PML import prices, PEX/PNP/PNG export prices, VRX/VFC/VFA share of residential/commercial/industrial deliveries that the price covers"
       - name: process_name
         type: string
         nullable: true
