@@ -2960,10 +2960,10 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
+   "result": "unsettled",
+   "finding": "The statement describes what Democratic senators told Republicans in private, which cannot be checked; no public Democratic statement refusing to pass appropriations bills was read, and press reports describe Democratic leaders weighing a stopgap into early 2027 against passing some bills.",
    "evidence": [],
-   "check_run": null
+   "check_run": "q224/askamerica/2026-12-04"
   },
   {
    "id": 73,
@@ -2992,10 +2992,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The ODNI's 2026 Annual Statistical Transparency Report, covering 2025, has no category of FBI queries for politicians, journalists or religious figures; it reports the FBI's overall U.S.-person query count rose slightly. No source for the tripling figure was found, so the report neither confirms nor rules it out.",
+   "evidence": [
+    {
+     "label": "ODNI Annual Statistical Transparency Report for 2025",
+     "url": "https://www.dni.gov/files/CLPT/documents/2026_ASTR_for_CY2025.pdf"
+    }
+   ],
+   "check_run": "q225/askamerica/2026-12-04"
   },
   {
    "id": 74,
@@ -3024,10 +3029,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "AskAmerica's U.S. Code text shows 50 U.S.C. 1872 requires a declassification review of significant FISA Court opinions to be completed within 180 days after it begins, and 180 days after the March 17, 2026 opinion is Sept. 13; the statute runs the clock from the review's start, which was not found, and allows a national-security waiver.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (50 U.S.C. 1872)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT citation, section_text, source_credit FROM law.usc_sections WHERE title_number = '50' AND section_number = '1872'"
+    },
+    {
+     "label": "Sen. Wyden release, May 1, 2026",
+     "url": "https://www.wyden.senate.gov/news/press-releases/wyden-secures-commitment-to-release-classified-surveillance-opinion-before-fisa-702-debate"
+    }
+   ],
+   "check_run": "q225/askamerica/2026-12-04"
   },
   {
    "id": 75,
@@ -3056,10 +3072,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The FISA Court opinion dated March 17, 2026 had not been released, and the FISA Court's public filings page does not show it. The only description of its findings found is Wyden's own April 10, 2026 release; no official account of the findings was found.",
+   "evidence": [
+    {
+     "label": "FISA Court public filings",
+     "url": "https://www.fisc.uscourts.gov/public-filings"
+    },
+    {
+     "label": "Sen. Wyden release, April 10, 2026",
+     "url": "https://www.wyden.senate.gov/news/press-releases/wyden-statement-on-revelation-of-major-compliance-problems-with-fisa-section-702-surveillance"
+    }
+   ],
+   "check_run": "q225/askamerica/2026-12-04"
   },
   {
    "id": 76,
