@@ -383,6 +383,55 @@ class QuestionDiagnosticsTest {
     assertFalse(hasType(env, "low_coverage"));
   }
 
+  // ── History floor ─────────────────────────────────────────────────────────
+
+  @Test void aSeriesStartingAtTheTablesFirstYearCarriesTheHistoryFloor() {
+    ArrayNode arr = rows("[{\"data_year\":2010,\"e65\":19.1},{\"data_year\":2024,\"e65\":19.7}]");
+    ObjectNode env = QuestionDiagnostics.forQuery(null,
+        "SELECT data_year, life_expectancy_years AS e65 FROM health.life_table_national "
+        + "WHERE age = 65 ORDER BY data_year", arr, 500);
+    JsonNode w = firstOfType(env, "history_floor");
+    assertNotNull(w, "a series cut off by the table must say so: " + env);
+    assertEquals(2010, w.get("first_year").asInt());
+    assertEquals("caution", w.get("severity").asText());
+    assertTrue(w.get("note").asText().contains("web_fetch the missing years"));
+  }
+
+  @Test void aSeriesTheQueryItselfStartsLaterDrawsNoHistoryFloor() {
+    ArrayNode arr = rows("[{\"data_year\":2015},{\"data_year\":2024}]");
+    ObjectNode env = QuestionDiagnostics.forQuery(null,
+        "SELECT data_year FROM health.life_table_national WHERE data_year >= 2015", arr, 500);
+    assertFalse(hasType(env, "history_floor"), env.toString());
+  }
+
+  @Test void aSingleYearReadDrawsNoHistoryFloor() {
+    ArrayNode arr = rows("[{\"data_year\":2010}]");
+    ObjectNode env = QuestionDiagnostics.forQuery(null,
+        "SELECT data_year FROM health.life_table_national WHERE data_year = 2010", arr, 500);
+    assertFalse(hasType(env, "history_floor"), env.toString());
+  }
+
+  @Test void aYearBeforeTheTablesFirstYearCarriesTheHistoryFloor() {
+    ObjectNode env = QuestionDiagnostics.forQuery(null,
+        "SELECT * FROM health.life_table_national WHERE data_year = 2004",
+        MAPPER.createArrayNode(), 500);
+    JsonNode w = firstOfType(env, "history_floor");
+    assertNotNull(w, env.toString());
+    assertEquals(2010, w.get("first_year").asInt());
+  }
+
+  @Test void theCoverageToolsReportTheTablesFirstYear() {
+    ObjectNode describe = Catalog.coverage("health", "life_table_state");
+    ObjectNode env = McpServer.tableFloorDiagnostics("health", "life_table_state", describe);
+    assertEquals(2018, firstOfType(env, "history_floor").get("first_year").asInt());
+    ObjectNode scanned = MAPPER.createObjectNode();
+    scanned.set("declared", describe);
+    scanned.set("observed", MAPPER.createObjectNode().put("status", "measured")
+        .put("first_year", 2001));
+    env = McpServer.tableFloorDiagnostics("health", "life_table_state", scanned);
+    assertEquals(2001, firstOfType(env, "history_floor").get("first_year").asInt());
+  }
+
   // ── Broken fields ─────────────────────────────────────────────────────────
 
   @Test void aProportionOutsideZeroToOneHundredIsFlagged() {

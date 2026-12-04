@@ -1371,7 +1371,7 @@ public class McpServer {
             + "'diagnostics' envelope — typed warnings (small_n, low_coverage, row_fanout, "
             + "grain_mismatch, vintage_misalignment, broken_field, uncontrolled_confound, "
             + "recipe_not_consulted, "
-            + "collinear_controls) each with severity info/caution/high, plus grain, "
+            + "history_floor, collinear_controls) each with severity info/caution/high, plus grain, "
             + "observation count, and the tables' declared coverage windows. Read it before "
             + "answering and let it set how hard you hedge — a 'high' warning generally means "
             + "re-query, not caveat; no warnings is not a clean bill of health, only that no "
@@ -3993,6 +3993,8 @@ public class McpServer {
                     log.println("[askamerica-mcp] tool=describe_table schema=" + schema
                         + " table=" + table);
                     text = describeTable(schema, table);
+                    diagnostics = tableFloorDiagnostics(schema, table,
+                        MAPPER.readTree(text).path("coverage"));
                     break;
                 }
                 case "query": {
@@ -4304,6 +4306,8 @@ public class McpServer {
                     String table = args.path("table").asText();
                     log.println("[askamerica-mcp] tool=data_coverage " + schema + "." + table);
                     text = dataCoverage(schema, table);
+                    diagnostics = tableFloorDiagnostics(schema, table,
+                        MAPPER.readTree(text));
                     break;
                 }
                 case "adjust_inflation": {
@@ -6548,6 +6552,30 @@ public class McpServer {
             + " columns=" + cols.size() + " coverage=" + (cov != null)
             + (backfill != null ? " backfill=" + backfill : ""));
         return out.toString();
+    }
+
+    /**
+     * The {@code history_floor} envelope for a {@code describe_table} coverage node or a
+     * {@code data_coverage} payload, or null when it states no first year. A completed row
+     * scan outranks the declared window in both shapes.
+     */
+    static ObjectNode tableFloorDiagnostics(String schema, String table, JsonNode coverage) {
+        if (!coverage.isObject()) {
+            return null;
+        }
+        ObjectNode cov = (ObjectNode) coverage;
+        if (cov.path("declared").isObject()) {
+            cov = ((ObjectNode) cov.get("declared")).deepCopy();
+            if (coverage.has("observed")) {
+                cov.set("observed", coverage.get("observed"));
+            }
+        }
+        if ("congress".equals(cov.path("column").asText())) {
+            return null;
+        }
+        Integer floor = QuestionDiagnostics.floorOf(cov);
+        return floor == null ? null : QuestionDiagnostics.forTableFloor(
+            safeIdent(schema), safeIdent(table), floor.intValue());
     }
 
     // ── data_coverage ────────────────────────────────────────────────────────

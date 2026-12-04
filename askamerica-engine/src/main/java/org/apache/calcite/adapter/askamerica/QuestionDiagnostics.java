@@ -47,7 +47,8 @@ import java.util.regex.Pattern;
  * <ul>
  *   <li>Every warning type comes from a fixed catalog ({@code small_n}, {@code low_coverage},
  *       {@code row_fanout}, {@code grain_mismatch}, {@code vintage_misalignment},
- *       {@code broken_field}, {@code no_pushdown}, {@code collinear_controls}) and is derived
+ *       {@code broken_field}, {@code no_pushdown}, {@code collinear_controls},
+ *       {@code history_floor}) and is derived
  *       from something the server measured — a row count, a declared coverage window, a key
  *       fan-out, a value outside its own domain. Nothing here judges whether a question was
  *       worth asking or which specification is correct; relocating that judgment into the
@@ -954,6 +955,7 @@ final class QuestionDiagnostics {
         }
         coveragePercentColumns(rows, columns, warnings);
         outOfCoverageYears(sql, rows, warnings);
+        seriesStartsAtFloor(sql, rows, warnings);
         smallNAndGrain(sql, grain, n, capped, warnings);
         uncontrolledAssociation(sql, warnings);
         brokenFields(rows, columns, warnings);
@@ -1277,6 +1279,107 @@ final class QuestionDiagnostics {
                 warnings.add(w);
             }
         }
+    }
+
+    /**
+     * Flags a multi-year result whose earliest year is the first year its table holds, and SQL
+     * that names a year before it. The server never sees the question, so it cannot tell
+     * whether the span asked for reaches further back; it states the floor beside the rows,
+     * where the caller can make that comparison before reading the series as the whole span.
+     */
+    private static void seriesStartsAtFloor(String sql, ArrayNode rows, ArrayNode warnings) {
+        Set<Integer> literals = yearLiterals(sql);
+        for (String ref : referencedTables(sql)) {
+            String[] parts = ref.split("\\.", 2);
+            ObjectNode cov = Catalog.coverage(parts[0], parts[1]);
+            if (cov == null || !cov.has("column")
+                    || "congress".equals(cov.path("column").asText())) {
+                continue;
+            }
+            Set<Integer> years = resultYears(rows, cov.path("column").asText());
+            if (years.isEmpty()) {
+                years = literals;
+            }
+            if (years.size() < 2 && literals.isEmpty()) {
+                continue;
+            }
+            ObjectNode observed = IngestedYears.observed(parts[0], parts[1],
+                cov.path("column").asText());
+            if (observed != null) {
+                cov.set("observed", observed);
+            }
+            Integer floor = floorOf(cov);
+            if (floor == null) {
+                continue;
+            }
+            boolean startsAtFloor = years.size() >= 2
+                && Collections.min(years).intValue() == floor.intValue();
+            boolean namesEarlier = !literals.isEmpty()
+                && Collections.min(literals).intValue() < floor.intValue();
+            if (startsAtFloor || namesEarlier) {
+                warnings.add(historyFloor(parts[0], parts[1], floor.intValue()));
+            }
+        }
+    }
+
+    /** Distinct years in the result's {@code year} column or the table's own time column. */
+    private static Set<Integer> resultYears(ArrayNode rows, String timeColumn) {
+        Set<Integer> out = new LinkedHashSet<>();
+        if (rows == null) {
+            return out;
+        }
+        for (JsonNode row : rows) {
+            java.util.Iterator<Map.Entry<String, JsonNode>> it = row.fields();
+            while (it.hasNext()) {
+                Map.Entry<String, JsonNode> e = it.next();
+                if (!"year".equalsIgnoreCase(e.getKey())
+                        && !timeColumn.equalsIgnoreCase(e.getKey())) {
+                    continue;
+                }
+                String v = e.getValue().asText("");
+                if (YEAR_LITERAL.matcher(v).matches()) {
+                    out.add(Integer.valueOf(v));
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * First year a table holds, from a coverage node: the completed row scan, else the
+     * measurement recorded in the schema, else the declared window. Null when none states one.
+     */
+    static Integer floorOf(ObjectNode cov) {
+        JsonNode observed = cov.path("observed");
+        if ("measured".equals(observed.path("status").asText("")) && observed.has("first_year")) {
+            return Integer.valueOf(observed.get("first_year").asInt());
+        }
+        if (cov.has("observed_first_year")) {
+            return Integer.valueOf(cov.get("observed_first_year").asInt());
+        }
+        return cov.has("first_year") ? Integer.valueOf(cov.get("first_year").asInt()) : null;
+    }
+
+    private static ObjectNode historyFloor(String schema, String table, int floor) {
+        ObjectNode w = warning("history_floor", CAUTION,
+            "The first year " + schema + "." + table + " holds is " + floor + ". That is where "
+            + "this warehouse's series begins, not necessarily where the published one does. "
+            + "If the question's span reaches before " + floor + " (a named start year, or "
+            + "\"the last N years/decades\" counted back from today), web_fetch the missing "
+            + "years from the publishing agency named in describe_table('" + schema + "', '"
+            + table + "') before answering, headline the change over the full span asked, and "
+            + "mark those years as sourced outside the warehouse. A change measured only from "
+            + floor + " does not answer a longer-span question.");
+        w.put("table", schema + "." + table);
+        w.put("first_year", floor);
+        return w;
+    }
+
+    /** The {@code history_floor} envelope for a tool that reports one table's coverage. */
+    static ObjectNode forTableFloor(String schema, String table, int floor) {
+        ArrayNode warnings = MAPPER.createArrayNode();
+        warnings.add(historyFloor(schema, table, floor));
+        return envelope(warnings);
     }
 
     private static void smallNAndGrain(String sql, String grain, int n, boolean capped,
