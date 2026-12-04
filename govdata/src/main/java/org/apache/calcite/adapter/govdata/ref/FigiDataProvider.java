@@ -42,6 +42,8 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * DataProvider for figi_instruments that batches 100 tickers per OpenFIGI request.
@@ -53,6 +55,10 @@ import java.util.Map;
  *   <li>Makes ~104 HTTP requests at 25 req/min ≈ 4 minutes</li>
  *   <li>Returns all results as a single Iterator</li>
  * </ol>
+ *
+ * <p>SEC writes the suffix of a non-common-stock symbol after a dash, which OpenFIGI does not
+ * recognise; {@link #openFigiSymbol} gives the OpenFIGI spelling to request. Every record keeps the
+ * SEC ticker, so {@code figi_instruments.ticker} joins to {@code sec_company_tickers.ticker}.
  *
  * <p>S3 credentials for reading {@code sec_company_tickers} are sourced from environment
  * variables ({@code AWS_ACCESS_KEY_ID}, {@code AWS_SECRET_ACCESS_KEY},
@@ -75,6 +81,10 @@ public class FigiDataProvider implements DataProvider {
   private static final long RATE_LIMIT_DELAY_MS = 2500;
 
   private static final ObjectMapper MAPPER = new ObjectMapper();
+
+  private static final Pattern PREFERRED_SUFFIX = Pattern.compile("P[A-Z]?");
+  private static final Pattern SERIES_WARRANT_SUFFIX = Pattern.compile("WT([A-Z])");
+  private static final Pattern CLASS_SUFFIX = Pattern.compile("[A-Z]");
 
   public FigiDataProvider() {
   }
@@ -103,9 +113,13 @@ public class FigiDataProvider implements DataProvider {
     LOGGER.info("FigiDataProvider: fetching FIGI for {} tickers in batches of {} (api key: {})",
         tickers.size(), BATCH_SIZE, apiKey != null && !apiKey.isEmpty() ? "set" : "not set");
 
-    List<Map<String, Object>> allRecords = fetchAllFigi(tickers, apiKey);
+    List<String> requestable = requestableTickers(tickers);
+    LOGGER.info("FigiDataProvider: {} of {} tickers have an OpenFIGI ticker symbol",
+        requestable.size(), tickers.size());
+
+    List<Map<String, Object>> allRecords = fetchAllFigi(requestable, apiKey);
     LOGGER.info("FigiDataProvider: total {} instrument records from {} tickers",
-        allRecords.size(), tickers.size());
+        allRecords.size(), requestable.size());
     return allRecords.iterator();
   }
 
@@ -125,6 +139,55 @@ public class FigiDataProvider implements DataProvider {
     return "SELECT DISTINCT ticker FROM " + scan
         + " WHERE as_of = (SELECT MAX(as_of) FROM " + scan + ")"
         + " AND ticker IS NOT NULL ORDER BY ticker";
+  }
+
+  /**
+   * Returns the OpenFIGI ticker symbol of an SEC ticker, or null when there is none.
+   *
+   * <p>Share classes ({@code BRK-B} to {@code BRK/B}), warrants ({@code -WT} to {@code /WS},
+   * {@code -WTA} to {@code /WS/A}), units ({@code -UN} to {@code /U}) and rights ({@code -RI} to
+   * {@code -R}) have one. Preferred series ({@code -P}, {@code -PA}) do not: OpenFIGI names a
+   * preferred by coupon and maturity, which the SEC symbol does not carry.
+   */
+  static String openFigiSymbol(String secTicker) {
+    int dash = secTicker.indexOf('-');
+    if (dash < 0) {
+      return secTicker;
+    }
+    String base = secTicker.substring(0, dash);
+    String suffix = secTicker.substring(dash + 1);
+    if (PREFERRED_SUFFIX.matcher(suffix).matches()) {
+      return null;
+    }
+    if (CLASS_SUFFIX.matcher(suffix).matches()) {
+      return base + "/" + suffix;
+    }
+    if ("WT".equals(suffix)) {
+      return base + "/WS";
+    }
+    Matcher seriesWarrant = SERIES_WARRANT_SUFFIX.matcher(suffix);
+    if (seriesWarrant.matches()) {
+      return base + "/WS/" + seriesWarrant.group(1);
+    }
+    if ("UN".equals(suffix)) {
+      return base + "/U";
+    }
+    if ("RI".equals(suffix)) {
+      return base + "-R";
+    }
+    throw new IllegalArgumentException("no OpenFIGI symbol rule for the suffix of SEC ticker "
+        + secTicker);
+  }
+
+  /** The tickers that have an OpenFIGI symbol to request. */
+  static List<String> requestableTickers(List<String> secTickers) {
+    List<String> requestable = new ArrayList<String>();
+    for (String ticker : secTickers) {
+      if (openFigiSymbol(ticker) != null) {
+        requestable.add(ticker);
+      }
+    }
+    return requestable;
   }
 
   @SuppressWarnings("MixedMutabilityReturnType")
@@ -239,15 +302,7 @@ public class FigiDataProvider implements DataProvider {
 
   private List<Map<String, Object>> fetchBatch(List<String> tickers, String apiKey)
       throws IOException {
-    ArrayNode requestBody = MAPPER.createArrayNode();
-    for (String ticker : tickers) {
-      ObjectNode item = MAPPER.createObjectNode();
-      item.put("idType", "TICKER");
-      item.put("idValue", ticker);
-      requestBody.add(item);
-    }
-
-    String requestJson = requestBody.toString();
+    String requestJson = requestJson(tickers);
 
     URL url = URI.create(OPENFIGI_URL).toURL();
     HttpURLConnection conn = (HttpURLConnection) url.openConnection();
@@ -297,16 +352,29 @@ public class FigiDataProvider implements DataProvider {
     return parseResponse(responseBody, tickers);
   }
 
+  /** The mapping request body for a batch of SEC tickers, in order. */
+  static String requestJson(List<String> secTickers) {
+    ArrayNode requestBody = MAPPER.createArrayNode();
+    for (String ticker : secTickers) {
+      ObjectNode item = MAPPER.createObjectNode();
+      item.put("idType", "TICKER");
+      item.put("idValue", openFigiSymbol(ticker));
+      requestBody.add(item);
+    }
+    return requestBody.toString();
+  }
+
   /**
    * Parses the OpenFIGI batch response into records using OpenFIGI field names.
    *
    * <p>Response is an array of per-item results, one per input ticker.
    * Each result is either {@code {"data":[...]}} or {@code {"error":"..."}}.
    * Fields are kept in OpenFIGI naming (e.g., {@code exchCode}) because the
-   * figi_instruments column config maps them via {@code source:} to our names.
+   * figi_instruments column config maps them via {@code source:} to our names. The exception is
+   * {@code ticker}, which is the SEC ticker the result answers.
    */
   @SuppressWarnings({"MixedMutabilityReturnType", "UnusedVariable"})
-  private List<Map<String, Object>> parseResponse(String json, List<String> tickers) {
+  static List<Map<String, Object>> parseResponse(String json, List<String> tickers) {
     List<Map<String, Object>> records = new ArrayList<Map<String, Object>>();
 
     try {
@@ -343,7 +411,7 @@ public class FigiDataProvider implements DataProvider {
         for (JsonNode instrument : data) {
           Map<String, Object> record = new HashMap<String, Object>();
           record.put("figi", textOrNull(instrument, "figi"));
-          record.put("ticker", textOrNull(instrument, "ticker"));
+          record.put("ticker", tickers.get(i));
           record.put("name", textOrNull(instrument, "name"));
           record.put("exchCode", textOrNull(instrument, "exchCode"));
           record.put("marketSector", textOrNull(instrument, "marketSector"));
