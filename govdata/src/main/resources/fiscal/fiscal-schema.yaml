@@ -9425,7 +9425,7 @@ partitionedTables:
       amount, administering agency and account, recipient or project, location and the requesting
       members of both chambers (GAO "Tracking the Funds", GAO-26-107944; 20,294 provisions,
       about $39 billion). Covers FY2022-FY2024 only. There were no earmarks before FY2022 in
-      this program, and FY2026 and later enacted lists are not in this table; for House requests
+      this program; enacted FY2026 projects are in earmark_projects_public_law. For House requests
       see house_earmark_requests and for projects in House-reported FY2027 bills see
       house_earmark_bill_projects. amount_usd is what Congress designated, not obligations or
       outlays. requesting_members is one comma-separated string, so find a member's projects with
@@ -9546,6 +9546,177 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  - name: earmark_projects_public_law
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=earmark_projects_public_law/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      Enacted fiscal year 2026 congressional earmarks of BOTH chambers: Community Project
+      Funding (House) and Congressionally Directed Spending (Senate) in the enacted FY2026
+      appropriations acts (P.L. 119-37, 119-74 and 119-75), one row per project, with agency,
+      account, recipient or project, state, dollar amount, requesting Representatives and
+      Senators and originating chamber. Covers seven bills: Agriculture, Military
+      Construction-VA, Commerce-Justice-Science, Energy and Water, Interior-Environment,
+      Labor-HHS-Education and Transportation-HUD. NOT included: Financial Services and General
+      Government (P.L. 119-75) and Homeland Security (P.L. 119-86), whose project tables are
+      published only as scanned images, so a total over this table is not the full FY2026
+      earmark total and a member's FY2026 total may be understated. FY2022-FY2024 enacted
+      provisions are in earmark_projects_enacted; House requests are in house_earmark_requests.
+      Requestor columns are comma-separated strings: search them with LIKE and do not add
+      per-member totals across members. Text is read from typeset PDF pages, so a word broken
+      across lines may occasionally lose or keep a hyphen. amount_usd is what Congress
+      designated, not obligations or outlays. Source: Senate Committee on Appropriations,
+      "FY 2026 Congressionally Directed Spending",
+      https://www.appropriations.senate.gov/fy-2026-congressionally-directed-spending (public
+      domain).
+
+    dimensions:
+      type:
+        - earmark_projects_public_law
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: >
+          Fiscal year of the appropriations act (2026)
+      - name: bill_code
+        type: string
+        nullable: false
+        comment: >
+          Short bill key: ag, mcva, cjs, ewd, interior, lhhs or thud; with source_page and source_row_on_page the primary key
+      - name: source_page
+        type: integer
+        nullable: false
+        comment: >
+          Page of that bill's PDF the row is printed on
+      - name: source_row_on_page
+        type: integer
+        nullable: false
+        comment: >
+          Row position on that page, starting at 1
+      - name: appropriations_bill
+        type: string
+        nullable: false
+        comment: >
+          Appropriations subcommittee bill name
+      - name: public_law
+        type: string
+        nullable: false
+        comment: >
+          Enacting public law: 119-37, 119-74 or 119-75
+      - name: agency
+        type: string
+        nullable: false
+        comment: >
+          Agency as printed; some bills use abbreviations such as DOC, DOJ, HHS, ED
+      - name: account
+        type: string
+        nullable: true
+        comment: >
+          Budget account as printed; null for mcva, whose table has no account column
+      - name: recipient
+        type: string
+        nullable: true
+        comment: >
+          Recipient, where the bill prints it as its own column (ag, cjs, thud); otherwise it is part of project
+      - name: project
+        type: string
+        nullable: false
+        comment: >
+          Project title or purpose. Labor-HHS-Education rows read as recipient, state, purpose; Interior and Energy-Water rows combine project and recipient
+      - name: state_or_territory
+        type: string
+        nullable: true
+        comment: >
+          State column as printed (ag, interior, thud as a postal code; mcva as a state name); null for bills without one
+      - name: location
+        type: string
+        nullable: true
+        comment: >
+          Location as printed (cjs city or county with state; mcva installation); null for other bills
+      - name: state_abbr
+        type: string
+        nullable: true
+        comment: >
+          Postal code stated by the row; null for all Energy-Water rows (that table has no state field), and where a row names several places or a form without a two-letter code
+      - name: amount_usd
+        type: double
+        nullable: false
+        comment: >
+          Dollars designated for the project. For Energy-Water this is the Additional Amount above the budget request, which is the earmarked part. Military Construction is printed in thousands and converted to dollars
+      - name: budget_request_usd
+        type: double
+        nullable: true
+        comment: >
+          Energy-Water only: amount in the President's budget request for the same project; null where none and for other bills
+      - name: total_provided_usd
+        type: double
+        nullable: true
+        comment: >
+          Energy-Water only: total amount provided (budget request plus additional amount); null for other bills
+      - name: house_requestors
+        type: string
+        nullable: true
+        comment: >
+          Requesting Representatives as printed, comma separated; null when only Senators requested
+      - name: senate_requestors
+        type: string
+        nullable: true
+        comment: >
+          Requesting Senators as printed, comma separated; null when only Representatives requested
+      - name: origination
+        type: string
+        nullable: false
+        comment: >
+          Chamber the item originated in: H, S or H/S
+      - name: source_url
+        type: string
+        nullable: false
+        comment: >
+          PDF the row was read from
+
+    source:
+      type: http
+      url: "https://www.appropriations.senate.gov/imo/media/doc/fy26_{bill}_cds_public_law.pdf"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 0.5
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.fiscal.SenateEarmarkPublicLawProvider"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=earmark_projects_public_law/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
+        tableName: earmark_projects_public_law
+        catalogType: hadoop
+        overwritePartitions: true
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
   - name: house_earmark_requests
     dataset_type: snapshot
     freshness:
@@ -9561,7 +9732,7 @@ partitionedTables:
       party, subcommittee, recipient, project, recipient address and amount requested. These are
       requests, not awards or enacted funding: most requested dollars are not funded. House only
       (no Senate Congressionally Directed Spending requests). Enacted FY2022-FY2024 provisions are
-      in earmark_projects_enacted; projects included in the FY2027 House bills are in
+      in earmark_projects_enacted and enacted FY2026 ones in earmark_projects_public_law; projects included in the FY2027 House bills are in
       house_earmark_bill_projects. Source: House Committee on Appropriations consolidated request
       tables, https://appropriations.house.gov/sites/evo-subsites/republicans-appropriations.house.gov/files/evo-media-document/fy26-house-cpf-consolidated.xlsx and
       https://appropriations.house.gov/sites/evo-subsites/republicans-appropriations.house.gov/files/evo-media-document/consolidated-table-of-fy27-cpf-requests.xlsx
@@ -9694,7 +9865,8 @@ partitionedTables:
       location, project, recipient, House amount, requesting Representatives and party. This is
       the House bill stage, not enacted law, and has no Senate Congressionally Directed
       Spending. FY2027 only. All requests (funded or not) are in house_earmark_requests; enacted
-      FY2022-FY2024 provisions are in earmark_projects_enacted. The source columns are used
+      FY2022-FY2024 provisions are in earmark_projects_enacted, enacted FY2026 ones in
+      earmark_projects_public_law. The source columns are used
       differently by bill: some bills print only a state code in location_or_recipient, and the
       Labor-HHS-Education rows leave state_or_location blank and put the place in project.
       Source: https://appropriations.house.gov/sites/evo-subsites/republicans-appropriations.house.gov/files/evo-media-document/consolidated-table-of-fy27-cpf-awards.xlsx
@@ -10356,6 +10528,14 @@ constraints:
 
   earmark_projects_enacted:
     primaryKey: [gao_project_id]
+
+  earmark_projects_public_law:
+    primaryKey: [bill_code, source_page, source_row_on_page]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_abbr]
 
   house_earmark_requests:
     primaryKey: [fiscal_year, source_row_number]
