@@ -4,7 +4,7 @@
 # Data Sources (all verified live 2026-07-13):
 #   - NHTSA vehicle recalls — DOT Socrata dataset 6axg-epim (JSON, snapshot) — no key
 #   - NHTSA consumer complaints — static.nhtsa.gov FLAT_CMPL.zip (TAB flat file) — no key
-#   - NHTSA FARS fatal crashes — per-year National CSV zip (accident.csv) — no key
+#   - NHTSA FARS fatal crashes — per-year National CSV zip (accident.csv, vehicle.csv) — no key
 #   - BTS airline On-Time Performance — TranStats PREZIP monthly zip — no key
 #   - FAA airports — NTAD ArcGIS FeatureServer (paginated JSON snapshot) — no key
 #   - FTA transit ridership — DOT Socrata dataset 8bui-9xvu (JSON, monthly long) — no key
@@ -753,6 +753,303 @@ partitionedTables:
       iceberg:
         warehousePath: "${GOVDATA_PARQUET_DIR}/transport"
         tableName: fatal_crashes
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # NHTSA FARS VEHICLES AND DRIVERS — per-year National zip / vehicle.csv (delta)
+  # ---------------------------------------------------------------------------
+  - name: fatal_crash_vehicles
+    # Same files and reissue cadence as fatal_crashes.
+    lookbackPeriods: 4
+    freshness:
+      type: last_modified
+    pattern: "type=fatal_crash_vehicles/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      NHTSA Fatality Analysis Reporting System vehicle file — one row per motor
+      vehicle in transport in a fatal traffic crash (vehicle.csv, grain
+      year x st_case x veh_no; parked and working vehicles are not included),
+      with body type and a large-truck flag, make/model/model year, GVWR class,
+      truck configuration and cargo body, hazardous materials, motor carrier
+      USDOT number, rollover, speed, occupant deaths, and the driver's license
+      state, license and CDL status, endorsement compliance, residence ZIP,
+      drinking flag and prior record. Use for crashes involving large trucks and
+      for out-of-state, unlicensed or CDL drivers. Join to fatal_crashes on
+      (year, st_case). Counts vehicles, not crashes: use COUNT(DISTINCT st_case)
+      per year for crashes. Decoded text columns are null for 2014 and earlier.
+      Source: static.nhtsa.gov/nhtsa/downloads/FARS/{year}/National/FARS{year}NationalCSV.zip.
+
+    dimensions:
+      type:
+        - fatal_crash_vehicles
+      year: *fars_year_range
+
+    columns:
+      - name: st_case
+        type: integer
+        nullable: false
+        expression: 'TRY_CAST(src."ST_CASE" AS INTEGER)'
+        comment: 'FARS crash case number (unique within data year); with year joins to fatal_crashes — PK'
+      - name: veh_no
+        type: integer
+        nullable: false
+        expression: 'TRY_CAST(src."VEH_NO" AS INTEGER)'
+        comment: 'Vehicle number within the crash — PK'
+      - <<: *state_fips_column
+        expression: 'lpad(CAST(TRY_CAST(src."STATE" AS INTEGER) AS VARCHAR), 2, ''0'')'
+        comment: 2-digit FIPS code of the state where the crash occurred (FK to geo.state_ref)
+      - name: body_type_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."BODY_TYP" AS INTEGER)'
+        comment: 'NHTSA body type code (all years). Large trucks (GVWR over 10,000 lbs): 60 step van; 61, 62, 63, 64 single-unit straight truck (10,001-19,500, 19,501-26,000, over 26,000, unknown GVWR); 66 truck-tractor; 67 medium/heavy pickup; 71, 72, 78 unknown medium/heavy truck. 50-59 buses; 80-89 motorcycles; 98 not reported; 99 unknown'
+      - name: body_type
+        type: string
+        nullable: true
+        expression: 'src."BODY_TYPNAME"'
+        comment: 'Decoded body type as published in the file; null for 2014 and earlier, whose files carry codes only (use body_type_code)'
+      - name: is_large_truck
+        type: boolean
+        nullable: true
+        expression: 'TRY_CAST(src."BODY_TYP" AS INTEGER) IN (60, 61, 62, 63, 64, 66, 67, 71, 72, 78)'
+        comment: 'True for the NHTSA large-truck body types (GVWR over 10,000 lbs; excludes buses, motor homes and unknown-weight-class trucks, code 79)'
+      - name: make_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."MAKE" AS INTEGER)'
+        comment: 'NHTSA vehicle make code'
+      - name: make
+        type: string
+        nullable: true
+        expression: 'src."MAKENAME"'
+        comment: 'Vehicle make; null for 2014 and earlier'
+      - name: make_model
+        type: string
+        nullable: true
+        expression: 'src."MAK_MODNAME"'
+        comment: 'Vehicle make and model; null for 2014 and earlier'
+      - name: model_year
+        type: integer
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."MOD_YEAR" AS INTEGER) >= 9998 THEN NULL ELSE TRY_CAST(src."MOD_YEAR" AS INTEGER) END'
+        comment: 'Vehicle model year (9998 not reported and 9999 unknown mapped to null)'
+      - name: vin
+        type: string
+        nullable: true
+        expression: 'src."VIN"'
+        comment: 'Vehicle identification number as published by FARS'
+      - name: gvwr_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."GVWR" AS INTEGER)'
+        comment: 'Gross vehicle weight rating category, data years through 2019: 0 not applicable, 1 10,000 lbs or less, 2 10,001-26,000 lbs, 3 over 26,000 lbs, 8 and 9 unknown/not reported. Null from 2020 (see gvwr_class_from_code)'
+      - name: gvwr_class_from_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."GVWR_FROM" AS INTEGER)'
+        comment: 'VIN-derived GVWR class, lower bound, data years 2020 on: 11-18 are Class 1-8 (13 = 10,001-14,000 lbs, 17 = 26,001-33,000, 18 = 33,001 and above), 98 not reported, 99 unknown. Null before 2020'
+      - name: gvwr_class_to_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."GVWR_TO" AS INTEGER)'
+        comment: 'VIN-derived GVWR class, upper bound (same codes as gvwr_class_from_code). Null before 2020'
+      - name: vehicle_config_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."V_CONFIG" AS INTEGER)'
+        comment: 'Large-truck/bus configuration code: 0 not applicable, 1-8 truck configurations (6 truck-tractor/semi-trailer), 19-21 other large vehicle and bus; meanings of the remaining codes are in vehicle_config for 2015 on'
+      - name: vehicle_config
+        type: string
+        nullable: true
+        expression: 'src."V_CONFIGNAME"'
+        comment: 'Decoded vehicle configuration; null for 2014 and earlier'
+      - name: cargo_body_type_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."CARGO_BT" AS INTEGER)'
+        comment: 'Cargo body type code for large trucks and buses (0 not applicable)'
+      - name: cargo_body_type
+        type: string
+        nullable: true
+        expression: 'src."CARGO_BTNAME"'
+        comment: 'Decoded cargo body type; null for 2014 and earlier'
+      - name: bus_use_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."BUS_USE" AS INTEGER)'
+        comment: 'Bus use code (0 not a bus, 1 school, 4 intercity, 5 charter/tour, 6 transit/commuter, 7 shuttle, 8 personal/private use)'
+      - name: trailer_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."TOW_VEH" AS INTEGER)'
+        comment: 'Trailing units code: 0 none, 1 one, 2 two, 3 three or more, 4 number unknown, 5-6 towing another motor vehicle, 7 other trailing unit, 9 unknown'
+      - name: hazmat_involved
+        type: boolean
+        nullable: true
+        expression: 'CASE TRY_CAST(src."HAZ_INV" AS INTEGER) WHEN 1 THEN FALSE WHEN 2 THEN TRUE END'
+        comment: 'Whether the vehicle was carrying hazardous materials'
+      - name: motor_carrier_issuing_authority_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."MCARR_I1" AS INTEGER)'
+        comment: 'Authority that issued the motor carrier identification number: 57 US DOT, 0 not applicable, 1-56 a state, 77/88/99 not reported/none/unknown'
+      - name: usdot_number
+        type: string
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."MCARR_I1" AS INTEGER) = 57 AND regexp_full_match(trim(src."MCARR_I2"), ''[0-9]+'') AND trim(src."MCARR_I2") NOT IN (''777777777'', ''888888888'', ''999999999'') THEN nullif(ltrim(trim(src."MCARR_I2"), ''0''), '''') END'
+        comment: 'USDOT number of the motor carrier when the issuing authority is US DOT, leading zeros removed (FK to fmcsa_carriers.dot_number; carriers no longer registered have no match)'
+      - name: registration_state_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."REG_STAT" AS INTEGER)'
+        comment: 'GSA code of the registration state/jurisdiction (US states use their FIPS number; other values cover territories, foreign, government and unknown)'
+      - name: travel_speed_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."TRAV_SP" AS INTEGER)'
+        comment: 'Travel speed as coded in the file, including not-reported/unknown sentinels'
+      - name: travel_speed_mph
+        type: integer
+        nullable: true
+        expression: 'CASE WHEN CAST({effective_year} AS INTEGER) <= 2008 AND TRY_CAST(src."TRAV_SP" AS INTEGER) >= 98 THEN NULL WHEN CAST({effective_year} AS INTEGER) BETWEEN 2009 AND 2012 AND TRY_CAST(src."TRAV_SP" AS INTEGER) IN (98, 99) THEN NULL WHEN TRY_CAST(src."TRAV_SP" AS INTEGER) >= 997 THEN NULL ELSE TRY_CAST(src."TRAV_SP" AS INTEGER) END'
+        comment: 'Travel speed in mph (0 = stopped). Nulls not-reported/unknown sentinels: 98/99 through 2008; 997 (over 151 mph), 998, 999 from 2009; also 98/99 in 2009-2012, where some states still reported the older two-digit sentinels. Through 2008, 97 means 97 mph or greater'
+      - name: is_hit_and_run
+        type: boolean
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."HIT_RUN" AS INTEGER) = 0 THEN FALSE WHEN TRY_CAST(src."HIT_RUN" AS INTEGER) BETWEEN 1 AND 5 THEN TRUE END'
+        comment: 'Whether the vehicle was a hit-and-run (unknown mapped to null)'
+      - name: is_rollover
+        type: boolean
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."ROLLOVER" AS INTEGER) = 0 THEN FALSE WHEN TRY_CAST(src."ROLLOVER" AS INTEGER) IN (1, 2, 3, 9) THEN TRUE END'
+        comment: 'Whether the vehicle rolled over (not-applicable code mapped to null)'
+      - name: most_harmful_event_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."M_HARM" AS INTEGER)'
+        comment: 'Most harmful event code for the vehicle'
+      - name: most_harmful_event
+        type: string
+        nullable: true
+        expression: 'src."M_HARMNAME"'
+        comment: 'Decoded most harmful event; null for 2014 and earlier'
+      - name: occupant_deaths
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."DEATHS" AS INTEGER)'
+        comment: 'Number of fatally injured occupants of this vehicle'
+      - name: driver_license_state_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."L_STATE" AS INTEGER)'
+        comment: 'GSA code of the driver license state/jurisdiction: 1-56 US states and DC (FIPS numbering), 3/14/43 territories, 57 other US license, 94-97 other government/foreign (95 Canada, 96 Mexico), 0 no driver or unknown driver presence, 98 not reported, 99 unknown'
+      - name: driver_license_state_fips
+        type: string
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."L_STATE" AS INTEGER) BETWEEN 1 AND 56 AND TRY_CAST(src."L_STATE" AS INTEGER) NOT IN (3, 7, 14, 43, 52) THEN lpad(CAST(TRY_CAST(src."L_STATE" AS INTEGER) AS VARCHAR), 2, ''0'') END'
+        comment: '2-digit FIPS code of the state that licensed the driver; null for territories, foreign, government and unknown licenses (FK to geo.state_ref). Differs from state_fips for out-of-state drivers'
+      - name: driver_license_state
+        type: string
+        nullable: true
+        expression: 'src."L_STATENAME"'
+        comment: 'Decoded driver license state/jurisdiction; null for 2014 and earlier'
+      - name: driver_license_type_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."L_TYPE" AS INTEGER)'
+        comment: 'Non-commercial license type: 0 not licensed, 1 full license, 2 intermediate, 6 no driver/unknown driver presence, 7 learner permit, 8 temporary, 9 unknown'
+      - name: driver_license_status_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."L_STATUS" AS INTEGER)'
+        comment: 'Non-commercial license status: 0 not licensed, 1 suspended, 2 revoked, 3 expired, 4 canceled or denied, 6 valid, 7 no driver/unknown driver presence, 9 unknown'
+      - name: cdl_status_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."CDL_STAT" AS INTEGER)'
+        comment: 'Commercial driver license (CDL) status: 0 no CDL, 1 suspended, 2 revoked, 3 expired, 4 cancelled or denied, 5 disqualified, 6 valid, 7 learner permit (CLP), 8 other not valid, 97 no driver/unknown driver presence, 98 not reported, 99 unknown. Earlier years use 9 for unknown'
+      - name: cdl_status
+        type: string
+        nullable: true
+        expression: 'src."CDL_STATNAME"'
+        comment: 'Decoded CDL status; null for 2014 and earlier'
+      - name: license_compliance_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."L_COMPL" AS INTEGER)'
+        comment: 'License compliance for this class of vehicle: 0 not licensed, 1 no license required, 2 no valid license for this class, 3 valid license for this class, 6 no driver, 8 unknown whether CDL/endorsement required, 9 unknown'
+      - name: license_endorsement_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."L_ENDORS" AS INTEGER)'
+        comment: 'Endorsement compliance: 0 none required, 1 required and complied, 2 required and not complied, 3 required and compliance unknown, 7 no driver, 9 unknown'
+      - name: license_restriction_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."L_RESTRI" AS INTEGER)'
+        comment: 'License restriction compliance: 0 no restrictions or not applicable, 1 complied, 2 not complied, 3 compliance unknown, 7 no driver, 9 unknown'
+      - name: driver_zip
+        type: string
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."DR_ZIP" AS INTEGER) BETWEEN 1 AND 99996 THEN lpad(CAST(TRY_CAST(src."DR_ZIP" AS INTEGER) AS VARCHAR), 5, ''0'') END'
+        comment: '5-digit ZIP code of the driver residence (non-US residents, no driver, not reported and unknown mapped to null)'
+      - name: driver_drinking
+        type: boolean
+        nullable: true
+        expression: 'CASE TRY_CAST(src."DR_DRINK" AS INTEGER) WHEN 0 THEN FALSE WHEN 1 THEN TRUE END'
+        comment: 'Whether the driver was recorded as drinking'
+      - name: previous_crashes
+        type: integer
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."PREV_ACC" AS INTEGER) >= 98 THEN NULL ELSE TRY_CAST(src."PREV_ACC" AS INTEGER) END'
+        comment: 'Number of previous crashes on the driver record (not reported, unknown and no-driver codes mapped to null)'
+      - name: previous_dwi_convictions
+        type: integer
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."PREV_DWI" AS INTEGER) >= 98 THEN NULL ELSE TRY_CAST(src."PREV_DWI" AS INTEGER) END'
+        comment: 'Number of previous DWI convictions on the driver record (not reported, unknown and no-driver codes mapped to null)'
+      - name: previous_speeding_convictions
+        type: integer
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."PREV_SPD" AS INTEGER) >= 98 THEN NULL ELSE TRY_CAST(src."PREV_SPD" AS INTEGER) END'
+        comment: 'Number of previous speeding convictions on the driver record (not reported, unknown and no-driver codes mapped to null)'
+
+    source:
+      type: http
+      url: "https://static.nhtsa.gov/nhtsa/downloads/FARS/{effective_year}/National/FARS{effective_year}NationalCSV.zip"
+      method: GET
+      # vehicle.csv only; no other member name ends in "vehicle.csv" (vehiclesf.csv and
+      # pvehiclesf.csv do not match). Casing varies by year.
+      extractPattern: "*[vV][eE][hH][iI][cC][lL][eE].[cC][sS][vV]"
+      response:
+        format: csv
+        hasHeader: true
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=fatal_crash_vehicles/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/transport"
+        tableName: fatal_crash_vehicles
         runMaintenance: true
         snapshotRetentionDays: 7
         catalogType: hadoop
@@ -6256,6 +6553,24 @@ constraints:
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
         targetTable: counties
         targetColumns: [county_fips]
+
+  fatal_crash_vehicles:
+    primaryKey: [year, st_case, veh_no]
+    foreignKeys:
+      - columns: [year, st_case]
+        targetTable: fatal_crashes
+        targetColumns: [year, st_case]
+      - columns: [state_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+      - columns: [driver_license_state_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+      - columns: [usdot_number]
+        targetTable: fmcsa_carriers
+        targetColumns: [dot_number]
 
   airline_ontime:
     primaryKey: [flight_date, reporting_airline, flight_number, origin, dest, crs_dep_time]
