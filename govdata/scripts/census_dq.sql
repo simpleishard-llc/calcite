@@ -66,6 +66,7 @@ INSERT INTO dq_existence_counts SELECT 'acs_income_by_nativity',    (SELECT COUN
 INSERT INTO dq_existence_counts SELECT 'acs_industry_by_nativity',  (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_industry_by_nativity',    allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'cps_voting_supplement',     (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/cps_voting_supplement',     allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'uscis_i765_employment_authorization',     (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/uscis_i765_employment_authorization',     allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_existence_counts SELECT 'uscis_quarterly_all_forms', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/uscis_quarterly_all_forms', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'poverty_history_national', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/poverty_history_national', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'household_income_history_national', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_history_national', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'acs_nativity',            (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_nativity',            allow_moved_paths := true) LIMIT 1) t);
@@ -143,6 +144,7 @@ INSERT INTO dq_row_count_counts SELECT 'acs_income_by_nativity',    (SELECT COUN
 INSERT INTO dq_row_count_counts SELECT 'acs_industry_by_nativity',  (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_industry_by_nativity',    allow_moved_paths := true)), 150;
 INSERT INTO dq_row_count_counts SELECT 'cps_voting_supplement',     (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/cps_voting_supplement',     allow_moved_paths := true)), 10000;
 INSERT INTO dq_row_count_counts SELECT 'uscis_i765_employment_authorization',     (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/uscis_i765_employment_authorization',     allow_moved_paths := true)), 500;
+INSERT INTO dq_row_count_counts SELECT 'uscis_quarterly_all_forms', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/uscis_quarterly_all_forms', allow_moved_paths := true)), 600;
 INSERT INTO dq_row_count_counts SELECT 'poverty_history_national', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/poverty_history_national', allow_moved_paths := true)), 60;
 INSERT INTO dq_row_count_counts SELECT 'household_income_history_national', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_history_national', allow_moved_paths := true)), 55;
 INSERT INTO dq_row_count_counts SELECT 'acs_nativity',            (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_nativity',            allow_moved_paths := true)), 10000;
@@ -222,6 +224,7 @@ SELECT 'acs_income_by_nativity' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_B
 SELECT 'acs_industry_by_nativity' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_industry_by_nativity', allow_moved_paths := true) LIMIT 1;
 SELECT 'cps_voting_supplement' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/cps_voting_supplement', allow_moved_paths := true) LIMIT 1;
 SELECT 'uscis_i765_employment_authorization' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/uscis_i765_employment_authorization', allow_moved_paths := true) LIMIT 1;
+SELECT 'uscis_quarterly_all_forms' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/uscis_quarterly_all_forms', allow_moved_paths := true) LIMIT 1;
 SELECT 'poverty_history_national' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/poverty_history_national', allow_moved_paths := true) LIMIT 1;
 SELECT 'household_income_history_national' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_history_national', allow_moved_paths := true) LIMIT 1;
 SELECT 'acs_nativity'           AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_nativity',           allow_moved_paths := true) LIMIT 1;
@@ -282,6 +285,7 @@ INSERT INTO dq_results SELECT 'census', 'acs_income_by_nativity', 'all_null_cols
 INSERT INTO dq_results SELECT 'census', 'acs_industry_by_nativity', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_industry_by_nativity', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'cps_voting_supplement', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/cps_voting_supplement', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'uscis_i765_employment_authorization', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/uscis_i765_employment_authorization', allow_moved_paths := true)) WHERE null_percentage = 100.0;
+INSERT INTO dq_results SELECT 'census', 'uscis_quarterly_all_forms', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/uscis_quarterly_all_forms', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'poverty_history_national', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/poverty_history_national', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'household_income_history_national', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_history_national', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'acs_nativity', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_nativity', allow_moved_paths := true)) WHERE null_percentage = 100.0;
@@ -358,6 +362,7 @@ INSERT INTO dq_results SELECT 'census', 'acs_income_by_nativity', 'all_same_valu
 INSERT INTO dq_results SELECT 'census', 'acs_industry_by_nativity', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_industry_by_nativity', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name NOT IN ('type', 'geography');
 INSERT INTO dq_results SELECT 'census', 'cps_voting_supplement', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/cps_voting_supplement', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
 INSERT INTO dq_results SELECT 'census', 'uscis_i765_employment_authorization', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/uscis_i765_employment_authorization', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
+INSERT INTO dq_results SELECT 'census', 'uscis_quarterly_all_forms', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/uscis_quarterly_all_forms', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
 INSERT INTO dq_results SELECT 'census', 'poverty_history_national', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/poverty_history_national', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
 INSERT INTO dq_results SELECT 'census', 'household_income_history_national', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_history_national', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type' AND column_name <> 'constant_dollar_year';
 INSERT INTO dq_results SELECT 'census', 'acs_nativity', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_nativity', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
@@ -1007,6 +1012,58 @@ FROM (
     FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/uscis_i765_employment_authorization', allow_moved_paths := true)
     GROUP BY 1, 2, 3, 4 HAVING COUNT(*) > 1
   )
+);
+
+-- uscis_quarterly_all_forms: quarter range, report sections and non-negative counts
+INSERT INTO dq_results
+SELECT 'census', 'uscis_quarterly_all_forms', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, CAST(bad AS VARCHAR), '0',
+  'rows with fiscal_quarter outside 1-4, an unknown form_category, or a negative count'
+FROM (
+  SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/uscis_quarterly_all_forms', allow_moved_paths := true)
+  WHERE fiscal_quarter NOT BETWEEN 1 AND 4
+     OR form_category NOT IN ('TOTAL', 'Family Based', 'Employment Based', 'Humanitarian',
+       'Lawful Permanent Residence', 'Citizenship and Nationality', 'Other', 'Supplemental Processing')
+     OR forms_received < 0 OR approved < 0 OR denied < 0 OR total_completions < 0 OR pending < 0
+);
+
+-- uscis_quarterly_all_forms: one row per report line
+INSERT INTO dq_results
+SELECT 'census', 'uscis_quarterly_all_forms', 'pk_duplication',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, CAST(bad AS VARCHAR), '0',
+  'duplicate (year, fiscal_quarter, form_number, form_title) keys'
+FROM (
+  SELECT COUNT(*) AS bad FROM (
+    SELECT year, fiscal_quarter, form_number, form_title FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/uscis_quarterly_all_forms', allow_moved_paths := true)
+    GROUP BY 1, 2, 3, 4 HAVING COUNT(*) > 1)
+);
+
+-- uscis_quarterly_all_forms: the TOTAL line reconciles with the form lines
+INSERT INTO dq_results
+SELECT 'census', 'uscis_quarterly_all_forms', 'total_line',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, CAST(bad AS VARCHAR), '0',
+  'quarters without exactly one TOTAL line, or whose lines outside Supplemental Processing sum more than 1 percent away from its pending count'
+FROM (
+  SELECT COUNT(*) AS bad FROM (
+    SELECT year, fiscal_quarter,
+      COUNT(*) FILTER (WHERE form_number = 'TOTAL') AS totals,
+      MAX(pending) FILTER (WHERE form_number = 'TOTAL') AS total_pending,
+      SUM(pending) FILTER (WHERE form_category NOT IN ('TOTAL', 'Supplemental Processing')) AS line_pending
+    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/uscis_quarterly_all_forms', allow_moved_paths := true) GROUP BY 1, 2)
+  WHERE totals <> 1 OR total_pending IS NULL
+     OR ABS(line_pending - total_pending) > 0.01 * total_pending
+);
+
+-- uscis_quarterly_all_forms: headline totals, with room for USCIS restatement
+INSERT INTO dq_results
+SELECT 'census', 'uscis_quarterly_all_forms', 'published_anchor',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, CAST(bad AS VARCHAR), '0',
+  'service-wide pending for FY2026 Q2 and Q3 does not match the published workbooks'
+FROM (
+  SELECT 2 - COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/uscis_quarterly_all_forms', allow_moved_paths := true)
+  WHERE form_number = 'TOTAL' AND CAST(year AS INTEGER) = 2026
+    AND ((fiscal_quarter = 2 AND pending BETWEEN 11500000 AND 12700000)
+      OR (fiscal_quarter = 3 AND pending BETWEEN 12200000 AND 13400000))
 );
 
 -- poverty_history_national: rates are percentages, the primary vintage reproduces published

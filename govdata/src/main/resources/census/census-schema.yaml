@@ -8574,6 +8574,154 @@ partitionedTables:
         compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
+  # USCIS ALL FORMS - quarterly receipts, decisions and pending cases for every form type
+  # ---------------------------------------------------------------------------
+  - name: uscis_quarterly_all_forms
+    lookbackPeriods: 1
+    freshness:
+      type: hash
+    pattern: "type=uscis_all_forms/year=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+        - *partition_year
+    comment: >
+      U.S. Citizenship and Immigration Services (USCIS) caseload across all immigration
+      application and petition form types, including the total number of pending USCIS cases
+      (the backlog), from the quarterly report Number of Service-wide Forms by Quarter, Form
+      Status, and Processing Time. One row per federal fiscal year x fiscal quarter x report
+      line: forms received, approved, denied, total completions, pending at quarter end, median
+      processing time in months, and fiscal-year-to-date received and decisions. The service-wide
+      total is the line with form_number = 'TOTAL'; the other lines are single forms such as
+      I-130 relative petitions, I-485 green card (adjustment of status), I-589 affirmative
+      asylum, I-765 work permits, I-821 Temporary Protected Status, I-90 and N-400
+      naturalization, grouped by form_category. year is the U.S. federal fiscal year
+      (Oct 1 - Sep 30): fiscal_quarter 1 is October-December of the previous calendar year.
+
+      CAUTION: do not sum all lines to get a total - the TOTAL line is already one of the rows,
+      and the Supplemental Processing lines (DS-230 immigrant visas, EOIR Adjustment) are not
+      included in it. Pending is a point-in-time backlog: take it from one quarter, never sum it
+      across quarters, and it cannot be derived from receipts and completions. USCIS restates
+      counts in later releases. These are cases, not people: one person can have several filings.
+      I-589 covers affirmative asylum filings with USCIS only, not the immigration courts. For
+      work permits by eligibility category see uscis_i765_employment_authorization. Coverage
+      starts at FY2024 Q1.
+      Source: https://www.uscis.gov/tools/reports-and-studies/immigration-and-citizenship-data
+
+    dimensions:
+      type:
+        - uscis_all_forms
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        minYear: 2024
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        dataLag: 0
+
+    columns:
+      - name: fiscal_quarter
+        type: integer
+        nullable: false
+        comment: "Federal fiscal quarter (1 = Oct-Dec of the previous calendar year, 4 = Jul-Sep)"
+      - name: line_number
+        type: integer
+        nullable: false
+        comment: "Position of the line in that quarter's report, starting at 1 (the service-wide TOTAL line)"
+      - name: form_category
+        type: string
+        nullable: false
+        comment: "Report section: Family Based, Employment Based, Humanitarian, Lawful Permanent Residence, Citizenship and Nationality, Other, Supplemental Processing, or TOTAL for the service-wide total line"
+      - name: form_number
+        type: string
+        nullable: false
+        comment: "Form number as published (I-130, I-485, N-400, Waivers, ...), or TOTAL for the service-wide total line. Several forms occupy more than one line, told apart by form_title"
+      - name: form_title
+        type: string
+        nullable: true
+        comment: "Form title as published, including the sub-type where one form has several lines; wording changes between releases; null on the TOTAL line"
+      - name: forms_received
+        type: long
+        nullable: true
+        comment: "Applications or petitions received during the quarter"
+      - name: approved
+        type: long
+        nullable: true
+        comment: "Approved during the quarter (may have been received earlier)"
+      - name: denied
+        type: long
+        nullable: true
+        comment: "Denied during the quarter (may have been received earlier)"
+      - name: total_completions
+        type: long
+        nullable: true
+        comment: "Completions during the quarter; for some forms includes outcomes other than approval or denial"
+      - name: pending
+        type: long
+        nullable: true
+        comment: "Awaiting a decision at the end of the quarter (a point-in-time backlog, not additive across quarters)"
+      - name: processing_time_months
+        type: double
+        nullable: true
+        comment: "Median months from receipt to completion for cases completed in the quarter; 0 is the report's zero-or-rounds-to-zero value"
+      - name: ytd_forms_received
+        type: long
+        nullable: true
+        comment: "Received from the start of the fiscal year to the end of this quarter"
+      - name: ytd_approved
+        type: long
+        nullable: true
+        comment: "Approved fiscal year to date"
+      - name: ytd_denied
+        type: long
+        nullable: true
+        comment: "Denied fiscal year to date"
+      - name: ytd_total_completions
+        type: long
+        nullable: true
+        comment: "Total completions fiscal year to date"
+      - name: withheld_values
+        type: string
+        nullable: true
+        comment: "Which value columns USCIS left blank and why, as column=marker pairs separated by semicolons: D = disclosure standards not met, H = withheld so a D value cannot be deduced, N/A = not available. Null when every value was published"
+
+    source:
+      type: http
+      # The URL is never fetched: the streaming transformer locates and downloads each quarter's
+      # workbook itself (data/ or reports/ folder, irregular revision suffixes) through the headed
+      # browser helper, as uscis_i765_employment_authorization does.
+      url: "https://www.uscis.gov/tools/reports-and-studies/immigration-and-citizenship-data?report=all-forms&fy={year}"
+      method: GET
+      parameters:
+        uscisBrowserScript: "${USCIS_BROWSER_SCRIPT:}"
+        uscisNodeCommand: "${USCIS_NODE_COMMAND:node}"
+        uscisChromeExecutable: "${USCIS_CHROME_EXECUTABLE:}"
+        uscisBrowserCacheDir: "${USCIS_BROWSER_CACHE_DIR:}"
+        uscisRequestDelayMs: "${USCIS_REQUEST_DELAY_MS:4000}"
+        uscisDataPageUrl: "https://www.uscis.gov/tools/reports-and-studies/immigration-and-citizenship-data"
+      response:
+        format: TEXT
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.UscisAllFormsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=uscis_all_forms/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: uscis_quarterly_all_forms
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
   # poverty_history_national - Census CPS ASEC historical national table
   # ---------------------------------------------------------------------------
   - name: poverty_history_national
