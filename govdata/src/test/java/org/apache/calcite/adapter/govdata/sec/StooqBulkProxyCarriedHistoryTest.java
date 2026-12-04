@@ -10,9 +10,14 @@
  */
 package org.apache.calcite.adapter.govdata.sec;
 
+import org.apache.calcite.adapter.file.storage.LocalFileStorageProvider;
+
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
@@ -28,6 +33,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /** Tests which previously held stock price rows survive a bulk zip that no longer carries them. */
 @Tag("unit")
 class StooqBulkProxyCarriedHistoryTest {
+
+  @TempDir
+  Path tempDir;
 
   private static final String COLUMNS = "ticker VARCHAR, day VARCHAR, open DOUBLE, high DOUBLE, "
       + "low DOUBLE, \"close\" DOUBLE, volume BIGINT, adjusted_close DOUBLE";
@@ -141,5 +149,18 @@ class StooqBulkProxyCarriedHistoryTest {
           query(stmt, "SELECT ticker || '>' || new_ticker || ' ' || matched_days || '/' "
               + "|| traded_days FROM renamed_tickers"));
     }
+  }
+
+  @Test void testRestoreInputIsMeasuredFromItsParquetFiles() throws Exception {
+    StooqBulkProxy proxy = new StooqBulkProxy(tempDir.resolve("d_us_txt.zip").toString(),
+        tempDir.resolve("cache").toString(), new LocalFileStorageProvider());
+    Path restore = tempDir.resolve("stock_prices__restore");
+    assertEquals(0L, proxy.parquetBytes(restore.toString()));
+
+    Files.createDirectories(restore);
+    Files.write(restore.resolve("a.parquet"), new byte[7]);
+    Files.write(restore.resolve("notes.txt"), new byte[3]);
+
+    assertEquals(7L, proxy.parquetBytes(restore.toString()));
   }
 }
