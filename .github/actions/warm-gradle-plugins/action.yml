@@ -27,8 +27,16 @@ inputs:
 runs:
   using: composite
   steps:
-  # The cache is shared across jobs and runs. A job that it covers needs nothing from Maven Central, the Plugin
-  # Portal, the other declared repositories or services.gradle.org (#1350).
+  # Applies to this action's resolution and to every later Gradle step of the job, including the dependencies
+  # that only that job's arguments add (another Guava version, CheckerFramework) and the resolution here misses.
+  - name: 'Read Maven Central through the mirror'
+    shell: bash
+    run: |
+      mkdir -p "$HOME/.gradle/init.d"
+      cp "${GITHUB_ACTION_PATH//\\//}/../maven-central-mirror/maven-central-mirror.init.gradle" "$HOME/.gradle/init.d/"
+  # The cache is shared across jobs and runs. A job that it covers needs nothing from the Maven Central mirror,
+  # the Plugin Portal, the other declared repositories or services.gradle.org (#1350). The cache records artifacts
+  # by repository URL, so the mirror script is part of its key.
   - name: 'Restore Gradle plugin and wrapper cache'
     id: plugin-cache
     uses: actions/cache/restore@v4
@@ -36,7 +44,7 @@ runs:
       path: |
         ~/.gradle/caches/modules-2
         ~/.gradle/wrapper/dists
-      key: gradle-plugins-${{ runner.os }}-${{ hashFiles('**/buildSrc/*.kts', '**/buildSrc/*.properties', '**/buildSrc/subprojects/*/*.kts', '**/gradle/wrapper/gradle-wrapper.properties') }}-${{ hashFiles('**/build.gradle.kts', 'gradle.properties', 'bom/build.gradle.kts') }}
+      key: gradle-plugins-${{ runner.os }}-${{ hashFiles('**/buildSrc/*.kts', '**/buildSrc/*.properties', '**/buildSrc/subprojects/*/*.kts', '**/gradle/wrapper/gradle-wrapper.properties') }}-${{ hashFiles('**/build.gradle.kts', 'gradle.properties', 'bom/build.gradle.kts', '**/maven-central-mirror.init.gradle') }}
       restore-keys: |
         gradle-plugins-${{ runner.os }}-${{ hashFiles('**/buildSrc/*.kts', '**/buildSrc/*.properties', '**/buildSrc/subprojects/*/*.kts', '**/gradle/wrapper/gradle-wrapper.properties') }}-
   - name: 'Resolve plugins and classpaths (offline, then online with retry)'
