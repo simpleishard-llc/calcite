@@ -1289,10 +1289,10 @@ partitionedTables:
       per (unitid, year, cipcode, majornum, award_level). Race/ethnicity and sex counts are
       wide columns (ctotalt, caiant, casiat, cbkaat, chispt, cnhpit, cwhitt, c2mort, cunknt,
       cnralt and per-sex _m/_w variants). cipcode is the full 6-digit dotted string
-      (e.g. "52.0101"). Source: nces.ed.gov/ipeds/datacenter/data/C{effective_year}_A.zip.
-      Configured from 2010; the source has a multi-year publication lag (final revised
-      files only, provisional-only vintages are skipped) — see observedCoverage below
-      for the actual latest loaded vintage rather than assuming a fixed lag length.
+      (e.g. "52.0101"). Source: nces.ed.gov/ipeds/complete-data-files/C{effective_year}_A.zip
+      for 2023 onward, nces.ed.gov/ipeds/datacenter/data/C{effective_year}_A.zip before that
+      (revised _rv file preferred). The newest award year is NCES's provisional release,
+      published about a year after the award year ends.
 
     columns:
       - name: unitid
@@ -1440,7 +1440,7 @@ partitionedTables:
       type: http
       # {effective_year} (year - dataLag), NOT {year}: dataLag only shifts effective_year, so the
       # request URL/extract must use it to actually fetch the latest published vintage.
-      url: "https://nces.ed.gov/ipeds/datacenter/data/C{effective_year}_A.zip"
+      url: "https://nces.ed.gov/ipeds/{ipeds_dir}/C{effective_year}_A.zip"
       method: GET
       response:
         format: csv
@@ -1456,17 +1456,20 @@ partitionedTables:
 
     hooks:
       responseTransformer: "org.apache.calcite.adapter.govdata.edu.IpedsCompletionsResponseTransformer"
+      dimensionResolver: "org.apache.calcite.adapter.govdata.edu.IpedsDataFilesDimensionResolver"
 
     dimensions:
       year:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
-        minYear: 2010
-        # IPEDS completions latest FINAL vintage is C2023 (has the _RV revised file the primary
-        # extractPattern matches, full ~9.3MB). C2024 exists but is provisional (~4.7MB, base file
-        # only, no _RV) and transforms to 0 rows. Lag 3 targets the latest complete vintage.
-        dataLag: 3
+        minYear: 2008  # publish year; the data floor is award year 2007
+        # NCES posts each award year's provisional C_A file within about a year of its end
+        # (probed 2026-12-04: C2025_A exists).
+        dataLag: 1
+      ipeds_dir:
+        type: custom
+        dataLag: 1   # IpedsDataFilesDimensionResolver picks the NCES directory from (year - dataLag)
 
     materialize:
       enabled: true
@@ -1488,13 +1491,13 @@ partitionedTables:
 
   # ==========================================================================
   # IPEDS FINANCIALS — NCES F survey, revenues and expenditures
-  # Source: NCES bulk CSV ZIPs — nces.ed.gov/ipeds/datacenter/data/
+  # Source: NCES bulk CSV ZIPs — nces.ed.gov/ipeds/
   # Three form types per fiscal year (combined in one table via form_type column):
   #   F1A = GASB reporting (mostly public institutions)
   #   F2  = FASB reporting (private not-for-profit, and some public institutions)
   #   F3  = private for-profit institutions
   # URL pattern: F{YY1}{YY2}_F{FORM}.zip  e.g. F2122_F1A.zip = FY2021-22 GASB
-  # Available: FY1987-88 through FY2021-22 (final); FY2022-23 provisional (~half coverage)
+  # Available: FY1987-88 onward; the newest fiscal year is provisional (base file only).
   # NOTE: Urban Institute API stops at 2017 — use NCES bulk ZIP for all years.
   # Column names use NCES coded names (F1B01, F1C011 etc.); the transformer maps each
   # canonical column to one variable or a sum of variables per form (see edu.md).
@@ -1522,15 +1525,18 @@ partitionedTables:
     comment: >
       NCES IPEDS Finance survey (F survey). Revenues, expenditures, endowment, and
       net position per institution per fiscal year. Sourced from NCES bulk ZIP downloads
-      (nces.ed.gov/ipeds/datacenter/data/). Three form_type variants:
+      (nces.ed.gov/ipeds/complete-data-files/ for fiscal 2023 onward,
+      nces.ed.gov/ipeds/datacenter/data/ before that; revised _rv file preferred).
+      Three form_type variants:
       F1A=GASB reporting (mostly public institutions), F2=FASB reporting (private
       not-for-profit and some public institutions), F3=private for-profit institutions.
       Forms differ in what they collect; a column the form does not report is null, as is a
       sum with an unreported part. For F3, research, public service, academic support,
       student services, institutional support, salaries and the federal/state
       appropriation and grant detail are null for fiscal 2012 and 2013. All monetary values
-      in dollars. FY2022-23 is provisional (flag with is_provisional=true); FY2021-22 is the
-      most recent final release. Joins to ipeds_institutions via unitid.
+      in dollars. The newest fiscal year is NCES's provisional release (is_provisional=1),
+      published about 18 months after the fiscal year ends. Joins to ipeds_institutions via
+      unitid.
 
     columns:
       - name: unitid
@@ -1548,7 +1554,7 @@ partitionedTables:
       - name: is_provisional
         type: int
         nullable: false
-        comment: 1 if this is a provisional release (FY2022-23 and later); 0 if final
+        comment: 1 if loaded from the provisional file (NCES had posted no revised file for the fiscal year); 0 if loaded from the revised _rv file
       - name: rev_tuition_fees_gross
         type: double
         nullable: true
@@ -1688,7 +1694,7 @@ partitionedTables:
 
     source:
       type: http
-      url: "https://nces.ed.gov/ipeds/datacenter/data/F{fiscal_yy1}{fiscal_yy2}_{form_type}.zip"
+      url: "https://nces.ed.gov/ipeds/{ipeds_dir}/F{fiscal_yy1}{fiscal_yy2}_{form_type}.zip"
       method: GET
       # ZIP contains base file and _rv (revised) file. Prefer _rv; fall back to base.
       extractPattern: "f{fiscal_yy1}{fiscal_yy2}_{form_type_lower}_rv.csv"
@@ -1713,18 +1719,19 @@ partitionedTables:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
-        minYear: 2015
-        # IPEDS finance (F{yy1}{yy2}_{form}.zip) publishes ~3 years in arrears (probed 2026-07:
-        # latest available is F2223 = FY2022-23 / eff_year 2023; F2324 → HTTP 404). Lag 3.
-        # NOTE: fiscal_yy1/yy2 are custom-resolved by IpedsFinancialsDimensionResolver — verify
-        # empirically that it derives them from the lagged (effective) year after this change.
-        dataLag: 3
+        minYear: 2014  # publish year; the data floor is fiscal 2012
+        # NCES posts each fiscal year's provisional finance files about 18 months after it ends
+        # (probed 2026-12-04: F2324 exists, F2425 returns 404).
+        dataLag: 2
+      ipeds_dir:
+        type: custom
+        dataLag: 2   # IpedsFinancialsDimensionResolver picks the NCES directory from (year - dataLag)
       fiscal_yy1:
         type: custom
-        dataLag: 3   # IpedsFinancialsDimensionResolver derives F{yy1}{yy2} from (year - dataLag)
+        dataLag: 2   # IpedsFinancialsDimensionResolver derives F{yy1}{yy2} from (year - dataLag)
       fiscal_yy2:
         type: custom
-        dataLag: 3
+        dataLag: 2
       form_type:
         - F1A
         - F2
@@ -2012,8 +2019,10 @@ partitionedTables:
       yield_rate = enrlt/admssn are derived. One row per (unitid, year); only institutions that
       report admissions (about 2,000 per year, mostly four-year, many open-admission schools
       report only partial fields). Source:
-      nces.ed.gov/ipeds/datacenter/data/ADM{effective_year}.zip (revised _rv file preferred).
-      Fall 2014 onward; latest vintage lags ~3 years in the configured URL form.
+      nces.ed.gov/ipeds/complete-data-files/ADM{effective_year}.zip for fall 2023 onward,
+      nces.ed.gov/ipeds/datacenter/data/ADM{effective_year}.zip before that (revised _rv file
+      preferred). Fall 2014 onward; the newest fall is NCES's provisional release, published
+      about a year after the collection.
       Joins to ipeds_institutions via unitid.
 
     columns:
@@ -2277,7 +2286,7 @@ partitionedTables:
     source:
       type: http
       # {effective_year} (year - dataLag), NOT {year}: dataLag only shifts effective_year.
-      url: "https://nces.ed.gov/ipeds/datacenter/data/ADM{effective_year}.zip"
+      url: "https://nces.ed.gov/ipeds/{ipeds_dir}/ADM{effective_year}.zip"
       method: GET
       response:
         format: csv
@@ -2291,16 +2300,20 @@ partitionedTables:
 
     hooks:
       responseTransformer: "org.apache.calcite.adapter.govdata.edu.IpedsAdmissionsResponseTransformer"
+      dimensionResolver: "org.apache.calcite.adapter.govdata.edu.IpedsDataFilesDimensionResolver"
 
     dimensions:
       year:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
-        minYear: 2017  # ADM{year}.zip exists from 2014 (earlier admissions data lived in the IC survey file); first supported vintage is ADM2014 (year-dataLag).
-        # NCES publishes ADM ~3 years behind the calendar year in the form this
-        # table loads (probed 2026-11-16: EF2023A / ADM2023 exist, 2024 files return 404).
-        dataLag: 3
+        minYear: 2016  # publish year; ADM{year}.zip exists from fall 2014 (earlier admissions data lived in the IC survey file)
+        # NCES posts each fall's provisional ADM file about a year after the collection
+        # (probed 2026-12-04: ADM2024 exists, ADM2025 returns 404).
+        dataLag: 2
+      ipeds_dir:
+        type: custom
+        dataLag: 2   # IpedsDataFilesDimensionResolver picks the NCES directory from (year - dataLag)
 
     materialize:
       enabled: true
@@ -4460,8 +4473,8 @@ partitionedTables:
 
   # ==========================================================================
   # IPEDS STUDENT FINANCIAL AID — NCES SFA survey, one row per institution per academic year
-  # Source: nces.ed.gov/ipeds/datacenter/data/SFA{yy1}{yy2}.zip (keyless public CSV; 2015-16 onward
-  # probed 2026-11-15, SFA2223 latest, SFA2324 → 404). Gap: sourcing #1230.
+  # Source: NCES IPEDS SFA{yy1}{yy2}.zip (keyless public CSV); net price from COST2_{year}.zip
+  # from 2023-24 on. Gap: sourcing #1230.
   # ==========================================================================
   - name: ipeds_financial_aid
     releaseWindow:
@@ -4493,8 +4506,11 @@ partitionedTables:
       recipients over three years (*_yr2 = the survey year, yr1/yr0 earlier). year is the
       academic-year-ending vintage (2023 = 2022-23). Joins to ipeds_institutions via unitid;
       sticker prices are in ipeds_tuition. Not by income band beyond net price — this table
-      carries no per-income-quintile breakdown. Source: SFA{yy1}{yy2}.zip (revised _rv file
-      preferred), published about 3 years in arrears.
+      carries no per-income-quintile breakdown. Source: SFA{yy1}{yy2}.zip, plus
+      COST2_{year}.zip for the net price columns from 2023-24 on, under
+      nces.ed.gov/ipeds/complete-data-files/ for 2022-23 onward and
+      nces.ed.gov/ipeds/datacenter/data/ before that (revised _rv file preferred). The newest
+      year is NCES's provisional release, published about 18 months after the academic year.
 
     columns:
       - name: unitid
@@ -4660,7 +4676,7 @@ partitionedTables:
 
     source:
       type: http
-      url: "https://nces.ed.gov/ipeds/datacenter/data/SFA{fiscal_yy1}{fiscal_yy2}.zip"
+      url: "https://nces.ed.gov/ipeds/{ipeds_dir}/SFA{fiscal_yy1}{fiscal_yy2}.zip"
       method: GET
       response:
         format: csv
@@ -4681,15 +4697,19 @@ partitionedTables:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
-        minYear: 2016
-        # SFA2223 is the latest published file (SFA2324 → 404 on 2026-11-15); lag 3 as ipeds_financials.
-        dataLag: 3
+        minYear: 2015  # publish year; the data floor is 2012-13
+        # NCES posts each academic year's provisional SFA file about 18 months after it ends
+        # (probed 2026-12-04: SFA2324 exists, SFA2425 returns 404).
+        dataLag: 2
+      ipeds_dir:
+        type: custom
+        dataLag: 2   # IpedsFinancialsDimensionResolver picks the NCES directory from (year - dataLag)
       fiscal_yy1:
         type: custom
-        dataLag: 3   # IpedsFinancialsDimensionResolver derives the file-name pair from (year - dataLag)
+        dataLag: 2   # IpedsFinancialsDimensionResolver derives the file-name pair from (year - dataLag)
       fiscal_yy2:
         type: custom
-        dataLag: 3
+        dataLag: 2
 
     materialize:
       enabled: true

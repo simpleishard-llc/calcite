@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Unit tests for the NCES variable mapping of {@link IpedsFinancialsResponseTransformer}. */
 @Tag("unit")
@@ -97,5 +98,11 @@ class IpedsFinancialsResponseTransformerTest {
   @Test void unknownFormFails() {
     assertThrows(IllegalArgumentException.class,
         () -> IpedsFinancialsResponseTransformer.bind("F9", header(F2_HEADER)));
+  }
+
+  @Test void onlyTheBaseFileIsProvisional() {
+    assertTrue(IpedsFinancialsResponseTransformer.isProvisional("f2324_f1a.csv"));
+    assertFalse(IpedsFinancialsResponseTransformer.isProvisional("f2223_f1a_rv.csv"));
+    assertFalse(IpedsFinancialsResponseTransformer.isProvisional("F2223_F1A_RV.CSV"));
   }
 }

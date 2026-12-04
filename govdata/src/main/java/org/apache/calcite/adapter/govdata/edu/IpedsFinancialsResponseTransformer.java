@@ -36,6 +36,7 @@ import java.util.Enumeration;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.zip.ZipEntry;
@@ -61,8 +62,6 @@ public class IpedsFinancialsResponseTransformer implements StreamingResponseTran
 
   static final int CONNECT_TIMEOUT_MS = 30_000;
   static final int READ_TIMEOUT_MS = 600_000;
-
-  private static final int PROVISIONAL_YEAR_THRESHOLD = 2023;
 
   /** Total-expenses column that identifies the F3 layout published through FY2012-13. */
   private static final String F3_LEGACY_MARKER = "F3E07";
@@ -234,7 +233,6 @@ public class IpedsFinancialsResponseTransformer implements StreamingResponseTran
     if (yearStr == null || yearStr.isEmpty()) {
       yearStr = context.getDimensionValues().get("year");
     }
-    int isProvisional = isProvisional(yearStr) ? 1 : 0;
 
     File tempZip = downloadToTemp(context.getUrl());
     ZipEntry entry = findCsvEntry(new ZipFile(tempZip), formType);
@@ -244,6 +242,7 @@ public class IpedsFinancialsResponseTransformer implements StreamingResponseTran
       return Collections.emptyIterator();
     }
 
+    int isProvisional = isProvisional(entry.getName()) ? 1 : 0;
     ZipFile zf = new ZipFile(tempZip);
     BufferedReader reader = new BufferedReader(
         new InputStreamReader(zf.getInputStream(zf.getEntry(entry.getName())),
@@ -316,13 +315,9 @@ public class IpedsFinancialsResponseTransformer implements StreamingResponseTran
     return sum;
   }
 
-  private static boolean isProvisional(String yearStr) {
-    try {
-      return Integer.parseInt(yearStr) >= PROVISIONAL_YEAR_THRESHOLD;
-    // fallback-guard: allow narrow guard on a framework-supplied dimension value for a low-stakes provisional-flag computation; consistent with this codebase's dimension-value-guard pattern
-    } catch (NumberFormatException e) {
-      return false;
-    }
+  /** NCES adds the revised {@code _rv} file to a ZIP when the provisional release is final. */
+  static boolean isProvisional(String csvName) {
+    return !csvName.toLowerCase(Locale.ROOT).endsWith("_rv.csv");
   }
 
   static File downloadToTemp(String url) throws IOException {
