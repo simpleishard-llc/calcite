@@ -278,7 +278,7 @@ public class AlphaVantageDownloader {
    * Fetches the compact (last ~100 trading days) daily series for one ticker and returns the rows
    * dated strictly after {@code afterDate} as {date, open, high, low, close, volume} string arrays.
    */
-  private List<String[]> fetchCompact(String ticker, String afterDate) throws IOException {
+  List<String[]> fetchCompact(String ticker, String afterDate) throws IOException {
     String urlString = String.format(
         "%s?function=TIME_SERIES_DAILY&symbol=%s&apikey=%s&outputsize=compact&datatype=json",
         ALPHA_VANTAGE_BASE_URL, ticker.toUpperCase(), apiKey);
