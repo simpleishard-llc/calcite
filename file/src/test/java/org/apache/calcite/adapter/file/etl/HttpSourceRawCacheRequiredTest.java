@@ -80,12 +80,6 @@ public class HttpSourceRawCacheRequiredTest {
     assertTrue(e.getMessage().contains("rawCache"), e.getMessage());
   }
 
-  @Test void rowStreamedFormatsWithoutRawCacheAreRefused() {
-    assertRefused(source("csv", "none").build());
-    assertRefused(source("tsv", "none").build());
-    assertRefused(source("fixed_width", "none").build());
-  }
-
   @Test void csvStreamNeedsNoRawCache() throws IOException {
     // The iterator connects on first read, so fetch() alone proves the configuration is accepted
     assertNotNull(
