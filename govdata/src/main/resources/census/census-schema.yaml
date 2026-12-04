@@ -6394,6 +6394,546 @@ partitionedTables:
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 5
 
+  # ---------------------------------------------------------------------------
+  # ACS 1-YEAR PROGRAM RECEIPT BY NATIVITY OF HOUSEHOLDER (S0501)
+  # ---------------------------------------------------------------------------
+  - name: acs1_program_receipt_by_nativity
+    pattern: "type=acs1/year=*/geography=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      SNAP (food stamp), SSI and cash public assistance receipt by nativity and
+      citizenship of the householder (all, native, foreign born, naturalized citizen,
+      non-citizen): immigrant versus native-born household welfare / means-tested
+      benefit participation rates. ACS 1-Year subject table S0501, state level
+      (including DC and Puerto Rico) plus one national row (geography = 'us'),
+      vintages 2010 onward; no 2020. The *_pct columns are percents of households
+      (0-100), not counts; multiply by households_* / 100 for an approximate count.
+      Each has a 90% margin of error in percentage points. Some small states are
+      NULL in a given year where Census publishes no estimate. Covers only these
+      three programs: no Medicaid, WIC, school meals, housing assistance or EITC.
+      It does not identify legal or unauthorized status. It is household-level ACS
+      self-report, so it is not comparable to SIPP-based participation studies or
+      to program administrative counts. Health coverage by citizenship (persons)
+      is in acs1_health_coverage_by_citizenship.
+
+    dimensions:
+      type:
+        - acs1
+      year:
+        <<: *acs1_year_range
+        minYear: 2011  # publish year = vintage + 1; ACS1 S0501 starts at vintage 2010
+      geography:
+        - state
+        - us
+
+    columns:
+      - *name_column
+      - *state_column
+      - name: households_total
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C01_089E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C01_089E" AS BIGINT) END'
+        comment: Households - all households (S0501_C01_089E)
+      - name: households_total_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C01_089M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C01_089M" AS BIGINT) END'
+        comment: 90% CI margin of error for households_total (S0501_C01_089M)
+      - name: households_native
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C02_089E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C02_089E" AS BIGINT) END'
+        comment: Households - households with a native householder (S0501_C02_089E)
+      - name: households_native_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C02_089M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C02_089M" AS BIGINT) END'
+        comment: 90% CI margin of error for households_native (S0501_C02_089M)
+      - name: households_foreign_born
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C03_089E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C03_089E" AS BIGINT) END'
+        comment: Households - households with a foreign-born householder (S0501_C03_089E)
+      - name: households_foreign_born_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C03_089M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C03_089M" AS BIGINT) END'
+        comment: 90% CI margin of error for households_foreign_born (S0501_C03_089M)
+      - name: households_naturalized
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C04_089E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C04_089E" AS BIGINT) END'
+        comment: Households - households with a foreign-born naturalized-citizen householder (S0501_C04_089E)
+      - name: households_naturalized_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C04_089M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C04_089M" AS BIGINT) END'
+        comment: 90% CI margin of error for households_naturalized (S0501_C04_089M)
+      - name: households_noncitizen
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C05_089E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C05_089E" AS BIGINT) END'
+        comment: Households - households with a foreign-born non-citizen householder (S0501_C05_089E)
+      - name: households_noncitizen_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C05_089M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C05_089M" AS BIGINT) END'
+        comment: 90% CI margin of error for households_noncitizen (S0501_C05_089M)
+      - name: snap_pct_total
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C01_100E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C01_100E" AS DOUBLE) END'
+        comment: Percent receiving Food Stamp/SNAP benefits in the past 12 months, of all households (S0501_C01_100E)
+      - name: snap_pct_total_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C01_100M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C01_100M" AS DOUBLE) END'
+        comment: 90% CI margin of error for snap_pct_total in percentage points (S0501_C01_100M)
+      - name: snap_pct_native
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C02_100E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C02_100E" AS DOUBLE) END'
+        comment: Percent receiving Food Stamp/SNAP benefits in the past 12 months, of households with a native householder (S0501_C02_100E)
+      - name: snap_pct_native_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C02_100M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C02_100M" AS DOUBLE) END'
+        comment: 90% CI margin of error for snap_pct_native in percentage points (S0501_C02_100M)
+      - name: snap_pct_foreign_born
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C03_100E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C03_100E" AS DOUBLE) END'
+        comment: Percent receiving Food Stamp/SNAP benefits in the past 12 months, of households with a foreign-born householder (S0501_C03_100E)
+      - name: snap_pct_foreign_born_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C03_100M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C03_100M" AS DOUBLE) END'
+        comment: 90% CI margin of error for snap_pct_foreign_born in percentage points (S0501_C03_100M)
+      - name: snap_pct_naturalized
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C04_100E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C04_100E" AS DOUBLE) END'
+        comment: Percent receiving Food Stamp/SNAP benefits in the past 12 months, of households with a foreign-born naturalized-citizen householder (S0501_C04_100E)
+      - name: snap_pct_naturalized_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C04_100M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C04_100M" AS DOUBLE) END'
+        comment: 90% CI margin of error for snap_pct_naturalized in percentage points (S0501_C04_100M)
+      - name: snap_pct_noncitizen
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C05_100E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C05_100E" AS DOUBLE) END'
+        comment: Percent receiving Food Stamp/SNAP benefits in the past 12 months, of households with a foreign-born non-citizen householder (S0501_C05_100E)
+      - name: snap_pct_noncitizen_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C05_100M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C05_100M" AS DOUBLE) END'
+        comment: 90% CI margin of error for snap_pct_noncitizen in percentage points (S0501_C05_100M)
+      - name: ssi_pct_total
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C01_094E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C01_094E" AS DOUBLE) END'
+        comment: Percent with Supplemental Security Income (SSI) in the past 12 months, of all households (S0501_C01_094E)
+      - name: ssi_pct_total_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C01_094M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C01_094M" AS DOUBLE) END'
+        comment: 90% CI margin of error for ssi_pct_total in percentage points (S0501_C01_094M)
+      - name: ssi_pct_native
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C02_094E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C02_094E" AS DOUBLE) END'
+        comment: Percent with Supplemental Security Income (SSI) in the past 12 months, of households with a native householder (S0501_C02_094E)
+      - name: ssi_pct_native_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C02_094M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C02_094M" AS DOUBLE) END'
+        comment: 90% CI margin of error for ssi_pct_native in percentage points (S0501_C02_094M)
+      - name: ssi_pct_foreign_born
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C03_094E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C03_094E" AS DOUBLE) END'
+        comment: Percent with Supplemental Security Income (SSI) in the past 12 months, of households with a foreign-born householder (S0501_C03_094E)
+      - name: ssi_pct_foreign_born_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C03_094M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C03_094M" AS DOUBLE) END'
+        comment: 90% CI margin of error for ssi_pct_foreign_born in percentage points (S0501_C03_094M)
+      - name: ssi_pct_naturalized
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C04_094E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C04_094E" AS DOUBLE) END'
+        comment: Percent with Supplemental Security Income (SSI) in the past 12 months, of households with a foreign-born naturalized-citizen householder (S0501_C04_094E)
+      - name: ssi_pct_naturalized_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C04_094M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C04_094M" AS DOUBLE) END'
+        comment: 90% CI margin of error for ssi_pct_naturalized in percentage points (S0501_C04_094M)
+      - name: ssi_pct_noncitizen
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C05_094E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C05_094E" AS DOUBLE) END'
+        comment: Percent with Supplemental Security Income (SSI) in the past 12 months, of households with a foreign-born non-citizen householder (S0501_C05_094E)
+      - name: ssi_pct_noncitizen_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C05_094M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C05_094M" AS DOUBLE) END'
+        comment: 90% CI margin of error for ssi_pct_noncitizen in percentage points (S0501_C05_094M)
+      - name: cash_assistance_pct_total
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C01_096E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C01_096E" AS DOUBLE) END'
+        comment: Percent with cash public assistance income (excludes SSI and SNAP) in the past 12 months, of all households (S0501_C01_096E)
+      - name: cash_assistance_pct_total_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C01_096M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C01_096M" AS DOUBLE) END'
+        comment: 90% CI margin of error for cash_assistance_pct_total in percentage points (S0501_C01_096M)
+      - name: cash_assistance_pct_native
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C02_096E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C02_096E" AS DOUBLE) END'
+        comment: Percent with cash public assistance income (excludes SSI and SNAP) in the past 12 months, of households with a native householder (S0501_C02_096E)
+      - name: cash_assistance_pct_native_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C02_096M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C02_096M" AS DOUBLE) END'
+        comment: 90% CI margin of error for cash_assistance_pct_native in percentage points (S0501_C02_096M)
+      - name: cash_assistance_pct_foreign_born
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C03_096E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C03_096E" AS DOUBLE) END'
+        comment: Percent with cash public assistance income (excludes SSI and SNAP) in the past 12 months, of households with a foreign-born householder (S0501_C03_096E)
+      - name: cash_assistance_pct_foreign_born_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C03_096M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C03_096M" AS DOUBLE) END'
+        comment: 90% CI margin of error for cash_assistance_pct_foreign_born in percentage points (S0501_C03_096M)
+      - name: cash_assistance_pct_naturalized
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C04_096E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C04_096E" AS DOUBLE) END'
+        comment: Percent with cash public assistance income (excludes SSI and SNAP) in the past 12 months, of households with a foreign-born naturalized-citizen householder (S0501_C04_096E)
+      - name: cash_assistance_pct_naturalized_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C04_096M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C04_096M" AS DOUBLE) END'
+        comment: 90% CI margin of error for cash_assistance_pct_naturalized in percentage points (S0501_C04_096M)
+      - name: cash_assistance_pct_noncitizen
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C05_096E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C05_096E" AS DOUBLE) END'
+        comment: Percent with cash public assistance income (excludes SSI and SNAP) in the past 12 months, of households with a foreign-born non-citizen householder (S0501_C05_096E)
+      - name: cash_assistance_pct_noncitizen_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C05_096M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C05_096M" AS DOUBLE) END'
+        comment: 90% CI margin of error for cash_assistance_pct_noncitizen in percentage points (S0501_C05_096M)
+
+    source:
+      type: http
+      url: "https://api.census.gov/data/{effective_year}/acs/acs1/subject?get=NAME,S0501_C01_089E,S0501_C01_089M,S0501_C02_089E,S0501_C02_089M,S0501_C03_089E,S0501_C03_089M,S0501_C04_089E,S0501_C04_089M,S0501_C05_089E,S0501_C05_089M,S0501_C01_100E,S0501_C01_100M,S0501_C02_100E,S0501_C02_100M,S0501_C03_100E,S0501_C03_100M,S0501_C04_100E,S0501_C04_100M,S0501_C05_100E,S0501_C05_100M,S0501_C01_094E,S0501_C01_094M,S0501_C02_094E,S0501_C02_094M,S0501_C03_094E,S0501_C03_094M,S0501_C04_094E,S0501_C04_094M,S0501_C05_094E,S0501_C05_094M,S0501_C01_096E,S0501_C01_096M,S0501_C02_096E,S0501_C02_096M,S0501_C03_096E,S0501_C03_096M,S0501_C04_096E,S0501_C04_096M,S0501_C05_096E,S0501_C05_096M&for={geography}:*&key={env:CENSUS_API_KEY}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.geo.CensusResponseTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=acs1/year=*/geography=*/"
+      partition:
+        columns: [type, year, geography]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: acs1_program_receipt_by_nativity
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # ACS 1-YEAR HEALTH COVERAGE BY CITIZENSHIP (B27020)
+  # ---------------------------------------------------------------------------
+  - name: acs1_health_coverage_by_citizenship
+    pattern: "type=acs1/year=*/geography=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Health insurance coverage by nativity and citizenship of the person (native,
+      foreign born, naturalized citizen, non-citizen): counts with any, private,
+      public and no coverage, from ACS 1-Year table B27020, state level (including
+      DC and Puerto Rico) plus one national row (geography = 'us'), vintages 2009
+      onward; no 2020. Universe is the civilian noninstitutionalized population;
+      counts are people, not households. public_coverage_* is all public insurance
+      combined (Medicare, Medicaid/CHIP, VA and others), not a Medicaid-only
+      measure. Private and public coverage overlap and do not sum to insured. The
+      foreign_born coverage columns are sums of the naturalized and non-citizen
+      cells. Does not identify legal or unauthorized status.
+
+    dimensions:
+      type:
+        - acs1
+      year:
+        <<: *acs1_year_range
+        minYear: 2010  # publish year = vintage + 1; B27020 starts at vintage 2009
+      geography:
+        - state
+        - us
+
+    columns:
+      - *name_column
+      - *state_column
+      - name: population_total
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_001E" AS BIGINT)'
+        comment: Civilian noninstitutionalized population (B27020_001E)
+      - name: population_total_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_001M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_001M" AS BIGINT) END'
+        comment: 90% CI margin of error for population_total (B27020_001M)
+      - name: population_native
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_002E" AS BIGINT)'
+        comment: Native-born population (B27020_002E)
+      - name: population_native_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_002M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_002M" AS BIGINT) END'
+        comment: 90% CI margin of error for population_native (B27020_002M)
+      - name: population_foreign_born
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_007E" AS BIGINT)'
+        comment: Foreign-born population (B27020_007E)
+      - name: population_foreign_born_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_007M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_007M" AS BIGINT) END'
+        comment: 90% CI margin of error for population_foreign_born (B27020_007M)
+      - name: population_naturalized
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_008E" AS BIGINT)'
+        comment: Naturalized-citizen population (B27020_008E)
+      - name: population_naturalized_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_008M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_008M" AS BIGINT) END'
+        comment: 90% CI margin of error for population_naturalized (B27020_008M)
+      - name: population_noncitizen
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_013E" AS BIGINT)'
+        comment: Non-citizen population (B27020_013E)
+      - name: population_noncitizen_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_013M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_013M" AS BIGINT) END'
+        comment: 90% CI margin of error for population_noncitizen (B27020_013M)
+      - name: insured_native
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_003E" AS BIGINT)'
+        comment: Native-born people with health insurance coverage (B27020_003E)
+      - name: insured_native_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_003M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_003M" AS BIGINT) END'
+        comment: 90% CI margin of error for insured_native (B27020_003M)
+      - name: insured_foreign_born
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_009E" AS BIGINT) + TRY_CAST(src."B27020_014E" AS BIGINT)'
+        comment: Foreign-born people with health insurance coverage (naturalized B27020_009E plus non-citizen B27020_014E)
+      - name: insured_foreign_born_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_009M" AS BIGINT) < 0 OR TRY_CAST(src."B27020_014M" AS BIGINT) < 0 THEN NULL ELSE CAST(ROUND(SQRT(POWER(TRY_CAST(src."B27020_009M" AS DOUBLE), 2) + POWER(TRY_CAST(src."B27020_014M" AS DOUBLE), 2))) AS BIGINT) END'
+        comment: 90% CI margin of error for insured_foreign_born (root sum of squares of B27020_009M and B27020_014M)
+      - name: insured_naturalized
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_009E" AS BIGINT)'
+        comment: Naturalized citizens with health insurance coverage (B27020_009E)
+      - name: insured_naturalized_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_009M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_009M" AS BIGINT) END'
+        comment: 90% CI margin of error for insured_naturalized (B27020_009M)
+      - name: insured_noncitizen
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_014E" AS BIGINT)'
+        comment: Non-citizens with health insurance coverage (B27020_014E)
+      - name: insured_noncitizen_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_014M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_014M" AS BIGINT) END'
+        comment: 90% CI margin of error for insured_noncitizen (B27020_014M)
+      - name: private_coverage_native
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_004E" AS BIGINT)'
+        comment: Native-born people with private health insurance (B27020_004E)
+      - name: private_coverage_native_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_004M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_004M" AS BIGINT) END'
+        comment: 90% CI margin of error for private_coverage_native (B27020_004M)
+      - name: private_coverage_foreign_born
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_010E" AS BIGINT) + TRY_CAST(src."B27020_015E" AS BIGINT)'
+        comment: Foreign-born people with private health insurance (naturalized B27020_010E plus non-citizen B27020_015E)
+      - name: private_coverage_foreign_born_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_010M" AS BIGINT) < 0 OR TRY_CAST(src."B27020_015M" AS BIGINT) < 0 THEN NULL ELSE CAST(ROUND(SQRT(POWER(TRY_CAST(src."B27020_010M" AS DOUBLE), 2) + POWER(TRY_CAST(src."B27020_015M" AS DOUBLE), 2))) AS BIGINT) END'
+        comment: 90% CI margin of error for private_coverage_foreign_born (root sum of squares of B27020_010M and B27020_015M)
+      - name: private_coverage_naturalized
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_010E" AS BIGINT)'
+        comment: Naturalized citizens with private health insurance (B27020_010E)
+      - name: private_coverage_naturalized_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_010M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_010M" AS BIGINT) END'
+        comment: 90% CI margin of error for private_coverage_naturalized (B27020_010M)
+      - name: private_coverage_noncitizen
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_015E" AS BIGINT)'
+        comment: Non-citizens with private health insurance (B27020_015E)
+      - name: private_coverage_noncitizen_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_015M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_015M" AS BIGINT) END'
+        comment: 90% CI margin of error for private_coverage_noncitizen (B27020_015M)
+      - name: public_coverage_native
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_005E" AS BIGINT)'
+        comment: Native-born people with public health coverage (all public plans combined, not Medicaid alone) (B27020_005E)
+      - name: public_coverage_native_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_005M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_005M" AS BIGINT) END'
+        comment: 90% CI margin of error for public_coverage_native (B27020_005M)
+      - name: public_coverage_foreign_born
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_011E" AS BIGINT) + TRY_CAST(src."B27020_016E" AS BIGINT)'
+        comment: Foreign-born people with public health coverage (all public plans combined, not Medicaid alone) (naturalized B27020_011E plus non-citizen B27020_016E)
+      - name: public_coverage_foreign_born_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_011M" AS BIGINT) < 0 OR TRY_CAST(src."B27020_016M" AS BIGINT) < 0 THEN NULL ELSE CAST(ROUND(SQRT(POWER(TRY_CAST(src."B27020_011M" AS DOUBLE), 2) + POWER(TRY_CAST(src."B27020_016M" AS DOUBLE), 2))) AS BIGINT) END'
+        comment: 90% CI margin of error for public_coverage_foreign_born (root sum of squares of B27020_011M and B27020_016M)
+      - name: public_coverage_naturalized
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_011E" AS BIGINT)'
+        comment: Naturalized citizens with public health coverage (all public plans combined, not Medicaid alone) (B27020_011E)
+      - name: public_coverage_naturalized_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_011M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_011M" AS BIGINT) END'
+        comment: 90% CI margin of error for public_coverage_naturalized (B27020_011M)
+      - name: public_coverage_noncitizen
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_016E" AS BIGINT)'
+        comment: Non-citizens with public health coverage (all public plans combined, not Medicaid alone) (B27020_016E)
+      - name: public_coverage_noncitizen_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_016M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_016M" AS BIGINT) END'
+        comment: 90% CI margin of error for public_coverage_noncitizen (B27020_016M)
+      - name: uninsured_native
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_006E" AS BIGINT)'
+        comment: Native-born people with no health insurance coverage (B27020_006E)
+      - name: uninsured_native_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_006M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_006M" AS BIGINT) END'
+        comment: 90% CI margin of error for uninsured_native (B27020_006M)
+      - name: uninsured_foreign_born
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_012E" AS BIGINT) + TRY_CAST(src."B27020_017E" AS BIGINT)'
+        comment: Foreign-born people with no health insurance coverage (naturalized B27020_012E plus non-citizen B27020_017E)
+      - name: uninsured_foreign_born_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_012M" AS BIGINT) < 0 OR TRY_CAST(src."B27020_017M" AS BIGINT) < 0 THEN NULL ELSE CAST(ROUND(SQRT(POWER(TRY_CAST(src."B27020_012M" AS DOUBLE), 2) + POWER(TRY_CAST(src."B27020_017M" AS DOUBLE), 2))) AS BIGINT) END'
+        comment: 90% CI margin of error for uninsured_foreign_born (root sum of squares of B27020_012M and B27020_017M)
+      - name: uninsured_naturalized
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_012E" AS BIGINT)'
+        comment: Naturalized citizens with no health insurance coverage (B27020_012E)
+      - name: uninsured_naturalized_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_012M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_012M" AS BIGINT) END'
+        comment: 90% CI margin of error for uninsured_naturalized (B27020_012M)
+      - name: uninsured_noncitizen
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_017E" AS BIGINT)'
+        comment: Non-citizens with no health insurance coverage (B27020_017E)
+      - name: uninsured_noncitizen_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_017M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_017M" AS BIGINT) END'
+        comment: 90% CI margin of error for uninsured_noncitizen (B27020_017M)
+
+    source:
+      type: http
+      url: "https://api.census.gov/data/{effective_year}/acs/acs1?get=NAME,B27020_001E,B27020_001M,B27020_002E,B27020_002M,B27020_003E,B27020_003M,B27020_004E,B27020_004M,B27020_005E,B27020_005M,B27020_006E,B27020_006M,B27020_007E,B27020_007M,B27020_008E,B27020_008M,B27020_009E,B27020_009M,B27020_010E,B27020_010M,B27020_011E,B27020_011M,B27020_012E,B27020_012M,B27020_013E,B27020_013M,B27020_014E,B27020_014M,B27020_015E,B27020_015M,B27020_016E,B27020_016M,B27020_017E,B27020_017M&for={geography}:*&key={env:CENSUS_API_KEY}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.geo.CensusResponseTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=acs1/year=*/geography=*/"
+      partition:
+        columns: [type, year, geography]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: acs1_health_coverage_by_citizenship
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
 # ============================================================================
 # ECONOMIC CENSUS
 # Comprehensive business statistics (every 5 years)
