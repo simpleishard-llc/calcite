@@ -40,6 +40,14 @@ INSERT INTO dq_results SELECT 'sec_prices','stock_prices','row_count',
   CASE WHEN n>=10000 THEN 'row count meets minimum' ELSE 'row count below minimum' END
 FROM (SELECT COUNT(*) n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/sec/stock_prices', allow_moved_paths=true)) t;
 
+SELECT '=== T3: TICKER FORM ===' AS section;
+
+INSERT INTO dq_results SELECT 'sec_prices','stock_prices','ticker_stooq_form',
+  CASE WHEN n=0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR),'0',
+  'rows whose ticker lacks the .US suffix'
+FROM (SELECT COUNT(*) n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/sec/stock_prices', allow_moved_paths=true)
+      WHERE ticker NOT LIKE '%.US') t;
+
 SELECT '=== DQ RESULTS ===' AS section;
 SELECT * FROM dq_results ORDER BY schema, tbl, test;
 
