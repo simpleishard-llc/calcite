@@ -163,10 +163,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The World Nuclear Association's reactor table lists 11 Chinese reactors connected to the grid from January 2023 through October 2026. EIA records two U.S. reactors entering commercial operation in that window, Vogtle 3 (July 2023) and Vogtle 4 (April 2024), both at one plant, so the U.S. count is one plant or two reactors depending on the unit counted; the China figure counts reactors.",
+   "evidence": [
+    {
+     "label": "PBS NewsHour report",
+     "url": "https://www.pbs.org/newshour/politics/watch-trump-signs-energy-and-infrastructure-permitting-reform-bill-at-interior-department"
+    },
+    {
+     "label": "World Nuclear Association, Nuclear Power in China",
+     "url": "https://world-nuclear.org/information-library/country-profiles/countries-a-f/china-nuclear-power"
+    },
+    {
+     "label": "EIA Today in Energy, Vogtle Unit 4",
+     "url": "https://www.eia.gov/todayinenergy/detail.php?id=61963"
+    }
+   ],
+   "check_run": "q201/askamerica/2026-12-04"
   },
   {
    "id": 2,
@@ -195,10 +208,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "contradicted",
+   "finding": "The White House Council of Economic Advisers' October 2026 permitting report projects, at the bill's review deadlines, $82 to $164 billion a year in added output, $306 to $637 in higher household wages and $178 to $251 in lower electric bills; even its faster one-year-review scenario reaches only $243 billion, $922 and $366. No CEA scenario reaches $400 a year in lower bills; the CEA says its estimates are likely conservative.",
+   "evidence": [
+    {
+     "label": "White House CEA, The Economic Benefits of Permitting Reform",
+     "url": "https://www.whitehouse.gov/research/2026/10/the-economic-benefits-of-permitting-reform/"
+    },
+    {
+     "label": "PBS NewsHour report",
+     "url": "https://www.pbs.org/newshour/politics/watch-trump-signs-energy-and-infrastructure-permitting-reform-bill-at-interior-department"
+    }
+   ],
+   "check_run": "q201/askamerica/2026-12-04"
   },
   {
    "id": 3,
@@ -507,7 +529,7 @@
    "speaker": "Donald Trump",
    "office": "President of the United States",
    "party": "R",
-   "context": "In the same Truth Social video about closing USAID, Trump said the agency wasted money.",
+   "context": "In a Truth Social video posted Tuesday about closing USAID, Trump said the foreign aid agency had wasted money.",
    "topic": "USAID",
    "broad_topic": "War and Foreign Affairs",
    "speaker_state": null,
@@ -529,10 +551,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The USAID Inspector General's Spring 2026 semiannual report lists questioned costs in the thousands to tens of millions of dollars, and billions in terminated awards and unaudited expenditures that it does not label waste. No audit or GAO record read totals USAID waste at a billion dollars or more, and none shows total losses far below that; 'wasted' has no fixed measure.",
+   "evidence": [
+    {
+     "label": "USAID OIG Semiannual Report to Congress, Spring 2026",
+     "url": "https://oig.usaid.gov/sites/default/files/2026-05/SARC%20Spring%202026_5.26.26.pdf"
+    },
+    {
+     "label": "NPR report",
+     "url": "https://www.npr.org/2026/12/04/g-s1-157072/fbi-usaid-website-trump-weaponization"
+    }
+   ],
+   "check_run": "q202/askamerica/2026-12-04"
   },
   {
    "id": 13,
@@ -561,10 +592,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "NHTSA's FARS-based Traffic Safety Facts for 2024, the latest final year, counts 11,904 alcohol-impaired-driving deaths, 30 percent of 39,254 traffic deaths, which works out to about one every 44 minutes.",
+   "evidence": [
+    {
+     "label": "NHTSA Traffic Safety Facts 2024, Alcohol-Impaired Driving (DOT HS 813 791)",
+     "url": "https://crashstats.nhtsa.dot.gov/Api/Public/ViewPublication/813791"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-04"
   },
   {
    "id": 14,
@@ -593,10 +629,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "AskAmerica's FARS data show 36,355 traffic deaths in 2019 and higher totals every year from 2020 through 2024 (39,254 in 2024). NHTSA's April 2026 early estimate projects 36,640 deaths for 2025, which would be the lowest since 2019, but the final 2025 count is not yet published.",
+   "evidence": [
+    {
+     "label": "transport.fatal_crashes (FARS traffic deaths by year, 2018-2024)",
+     "url": "https://askamerica.ai/catalog/schemas/transport/#fatal_crashes-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", SUM(fatalities) AS deaths FROM transport.fatal_crashes WHERE \"year\" >= 2018 GROUP BY \"year\" ORDER BY \"year\""
+    },
+    {
+     "label": "NHTSA Early Estimate of Motor Vehicle Traffic Fatalities in 2025 (DOT HS 813 800)",
+     "url": "https://crashstats.nhtsa.dot.gov/Api/Public/ViewPublication/813800"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-04"
   },
   {
    "id": 15,
@@ -625,10 +672,31 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "AskAmerica's congressional records show S. 5, the Laken Riley Act, signed on Jan. 29, 2025 as Public Law 119-1, before any other law of the 119th Congress (the next were signed March 14, 2025). The enrolled text adds detention for aliens charged with a crime resulting in death or serious bodily injury, the provision Sen. Ernst's office says was added as Sarah's Law; the text does not use that name.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (S. 5 signing date and later 119th Congress signings)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_date, text, action_type FROM law.bill_actions WHERE congress=119 AND bill_type='s' AND bill_number=5 ORDER BY action_seq DESC FETCH FIRST 4 ROWS ONLY;\nSELECT bill_type, bill_number, action_date, text FROM law.bill_actions WHERE congress=119 AND ((bill_type='hr' AND bill_number IN (3377,7194)) OR (bill_type='hjres' AND bill_number=35) OR (bill_type='sjres' AND bill_number=11)) AND text LIKE 'Signed by President%'"
+    },
+    {
+     "label": "law.bills (119th Congress Public Laws 119-1 to 119-3)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, law_number, latest_action_text FROM law.bills WHERE congress=119 AND law_number IN ('119-1','119-2','119-3')"
+    },
+    {
+     "label": "Enrolled S. 5 (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s5enr/html/BILLS-119s5enr.htm"
+    },
+    {
+     "label": "Sen. Ernst press release on Sarah's Law",
+     "url": "https://www.ernst.senate.gov/news/press-releases/ernsts-sarahs-law-signed-by-president-trump"
+    }
+   ],
+   "check_run": "q204/askamerica/2026-12-04"
   },
   {
    "id": 16,
