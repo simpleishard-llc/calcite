@@ -1071,6 +1071,33 @@ SELECT 'fiscal', 'ssa_benefits_by_geography', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL county_fips rows'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/ssa_benefits_by_geography', allow_moved_paths := true) WHERE county_fips IS NULL);
 
+-- County totals sum to the national beneficiary count: OASDI 55M-80M, SSI 6M-9M in every report year
+INSERT INTO dq_results
+SELECT 'fiscal', 'ssa_benefits_by_geography', 'T7_expected_values',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Year-program county totals outside the national range'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT year, program, SUM(num_beneficiaries) AS total
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/ssa_benefits_by_geography', allow_moved_paths := true)
+  WHERE beneficiary_type = 'total'
+  GROUP BY year, program)
+  WHERE (program = 'OASDI' AND total NOT BETWEEN 55000000 AND 80000000)
+     OR (program = 'SSI' AND total NOT BETWEEN 6000000 AND 9000000));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'ssa_benefits_by_geography', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate year-program-county-beneficiary_type keys'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT year, program, county_fips, beneficiary_type
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/ssa_benefits_by_geography', allow_moved_paths := true)
+  GROUP BY year, program, county_fips, beneficiary_type
+  HAVING COUNT(*) > 1));
+
+-- Report year N is requested from October of N+1, so the newest year is never older than current - 2
+INSERT INTO dq_results
+SELECT 'fiscal', 'ssa_benefits_by_geography', 'T9_latest_year',
+  CASE WHEN y >= year(current_date) - 2 THEN 'pass' ELSE 'fail' END, y, year(current_date) - 2, 'Newest report year loaded'
+FROM (SELECT MAX(CAST(year AS INTEGER)) AS y FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/ssa_benefits_by_geography', allow_moved_paths := true));
+
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: snap_benefits_by_geography (USDA FNA; partition cols: type, year)
 -- ─────────────────────────────────────────────────────────────
