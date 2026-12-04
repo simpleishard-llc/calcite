@@ -2404,10 +2404,17 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "AskAmerica's U.S. Code text shows 26 U.S.C. 3508, enacted in 1982 and amended in 1996, provides that qualified real estate agents and direct sellers are not treated as employees for federal tax purposes, provided they are paid by output and have a written contract saying so.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (26 U.S.C. 3508 text and source credit)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, section_seq, status, source_credit, section_text FROM law.usc_sections WHERE title_number='26' AND section_number='3508'"
+    }
+   ],
+   "check_run": "q219/askamerica/2026-12-04"
   },
   {
    "id": 59,
