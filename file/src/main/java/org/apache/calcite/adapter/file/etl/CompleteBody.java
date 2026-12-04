@@ -83,7 +83,7 @@ public final class CompleteBody {
     private void checkComplete() throws SocketException {
       if (seen < declared) {
         throw new SocketException("truncated body: " + seen + " of " + declared + " bytes from "
-            + url);
+            + SecretRedaction.redact(url));
       }
     }
   }
