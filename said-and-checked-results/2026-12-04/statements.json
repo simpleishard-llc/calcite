@@ -2525,10 +2525,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The U.S.-Iran hostilities began Feb. 28, 2026 with U.S. strikes on Iran ordered by Trump, as reported by CBS News, which also quotes his May 1 letter to Congress referring to 'the hostilities that began on February 28, 2026'. AskAmerica's congressional records show no declaration of war or authorization against Iran enacted; the one authorization resolution introduced was referred to committee.",
+   "evidence": [
+    {
+     "label": "law.bills (Iran resolutions in the 119th Congress)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND bill_type IN ('hconres','sconres') AND (title ILIKE '%Iran%') ORDER BY latest_action_date DESC;\nSELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND bill_type IN ('hconres','sconres','hjres','sjres') AND (title ILIKE '%Iran%') AND (latest_action_text ILIKE '%became%' OR latest_action_text ILIKE '%public law%' OR title ILIKE '%authoriz%' OR title ILIKE '%declar%') ORDER BY latest_action_date DESC"
+    },
+    {
+     "label": "CBS News, Trump tells Congress hostilities terminated",
+     "url": "https://www.cbsnews.com/news/trump-iran-war-powers-act-hostilities-terminated/"
+    }
+   ],
+   "check_run": "q221/askamerica/2026-12-04"
   },
   {
    "id": 62,
@@ -2557,10 +2568,17 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "AskAmerica's recorded-vote data show the House agreed to H. Con. Res. 86 on June 3, 2026 (215-208) and the Senate on June 23, 2026 (50-48).",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (H. Con. Res. 86 votes)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT action_date, action_text, url FROM law.bill_recorded_votes WHERE congress=119 AND bill_type='hconres' AND bill_number=86 ORDER BY action_date"
+    }
+   ],
+   "check_run": "q221/askamerica/2026-12-04"
   },
   {
    "id": 63,
@@ -2589,10 +2607,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "CBS News reports that Trump's May 1, 2026 letter to Congress said the hostilities had 'terminated' and did not seek the 30-day extension; no certification under 50 U.S.C. 1544(b) appears in those accounts, but the letter itself could not be read directly.",
+   "evidence": [
+    {
+     "label": "CBS News, Trump tells Congress hostilities terminated",
+     "url": "https://www.cbsnews.com/news/trump-iran-war-powers-act-hostilities-terminated/"
+    },
+    {
+     "label": "CBS News, 60-day deadline explainer",
+     "url": "https://www.cbsnews.com/news/iran-war-powers-resolution-60-day-deadline-congress-trump/"
+    }
+   ],
+   "check_run": "q221/askamerica/2026-12-04"
   },
   {
    "id": 64,
