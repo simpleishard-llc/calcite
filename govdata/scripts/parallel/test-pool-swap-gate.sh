@@ -7,9 +7,9 @@ SRC="${1:-$(cd "$(dirname "$0")" && pwd)/run-pool.sh}"
 fail=0; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 
 extract() { awk -v fn="$1" '$0 ~ "^"fn"\\(\\) \\{" {p=1} p {print} p && /^}/ {exit}' "$SRC"; }
-{ echo 'OS_RESERVE_MB=1500; SWAP_PRESSURE_PCT=70; SWAP_HARD_PCT=90; SWAP_ACTIVE_PAGES_SEC=200'
+{ echo 'OS_RESERVE_MB=1500; HOST_RESERVE_MB=1500; SWAP_PRESSURE_PCT=70; SWAP_HARD_PCT=90; SWAP_ACTIVE_PAGES_SEC=200'
   echo '_swap_prev_pages=""; _swap_prev_ts=0; _swap_rate=0'
-  extract swap_gate_reason; extract get_swap_rate_pages_sec; } > "$T/fns.sh"
+  extract gate_reserve_mb; extract memory_gate_reason; extract swap_gate_reason; extract get_swap_rate_pages_sec; } > "$T/fns.sh"
 grep -q "^swap_gate_reason()" "$T/fns.sh" && grep -q "^get_swap_rate_pages_sec()" "$T/fns.sh" \
   || { echo "FAIL: could not extract the functions from $SRC"; exit 1; }
 source "$T/fns.sh"
@@ -30,6 +30,33 @@ check "swap nearly full and swapping holds"        hold  92 5     40000 4096
 check "swap nearly full, idle, free RAM admits"    admit 92 0     40000 4096
 check "stale swap but low MemAvailable holds"      hold  72 0     4500  4096
 check "low swap, low MemAvailable is left to the memory check" admit 10 0 4500 4096
+
+# a budget claim (RESERVE_MB=49237 on a 56237MB host) bounds the worker budget, not free RAM
+OS_RESERVE_MB=49237
+check "claim active, full idle swap, 32GB available admits" admit 100 0 32166 4096
+check "claim active, full idle swap, low MemAvailable holds" hold 100 0 5000 4096
+check "claim active, active swapping still holds"           hold 100 500 32166 4096
+mem_check() { # name expect avail need
+  local out; out=$(memory_gate_reason "$3" "$4")
+  local got=admit; [ -n "$out" ] && got=hold
+  if [ "$got" = "$2" ]; then echo "ok   $1"; else echo "FAIL $1: got $got ('$out'), wanted $2"; fail=1; fi
+}
+mem_check "claim active, 20GB available admits" admit 20000 4096
+mem_check "claim active, below need plus host reserve holds" hold 4800 4096
+OS_RESERVE_MB=500
+mem_check "borrowed headroom lowers the memory gate" admit 4400 4096
+check "borrowed headroom lowers the swap gate" admit 100 0 4600 4096
+OS_RESERVE_MB=1500
+
+# a worker larger than a claimed budget is held, not failed as unrunnable
+if grep -q 'if \[ "$next_foot_mb" -gt "$machine_mb" \]' "$SRC"; then
+  echo "ok   unrunnable-skip is judged against the machine, not the live budget"
+else echo "FAIL unrunnable-skip uses the live budget"; fail=1; fi
+
+# the host reserve is fixed before the budget file is read
+if awk '/^HOST_RESERVE_MB=\$OS_RESERVE_MB/ {h=NR} /^  refresh_budget$/ {r=NR} END {exit !(h && r && h<r)}' "$SRC"; then
+  echo "ok   host reserve is captured before the budget file is read"
+else echo "FAIL host reserve capture order"; fail=1; fi
 
 # rate from /proc/vmstat deltas, called exactly as fill_pool does (no command substitution)
 export VMSTAT_FILE="$T/vmstat"

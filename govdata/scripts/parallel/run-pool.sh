@@ -48,6 +48,12 @@ WORKER_NATIVE_MB="${WORKER_NATIVE_MB:-1024}"
 # queued: SEC's historical slot count (up to 16 years x 3 sub-schemas) would otherwise take every
 # worker slot, and the workers all hit sec.gov.
 SEC_FAMILY_CAP="${SEC_FAMILY_CAP:-5}"
+# Two reserves. OS_RESERVE_MB is live (the budget file can change it) and bounds the committed
+# worker budget: budget = total - OS_RESERVE_MB. HOST_RESERVE_MB is what this invocation keeps for
+# the OS and is what the MemAvailable gates use: a budget claim's extra reservation belongs to
+# processes whose memory use MemAvailable already reflects, so those gates must not subtract it
+# again. A live reserve below HOST_RESERVE_MB (borrowed headroom) lowers the gates too.
+#
 # Swap gate. Swap-used percent alone cannot gate admission: pages swapped out during a past peak
 # stay in swap until touched, so a stale high percentage says nothing about current pressure. The
 # gate holds on active swapping (pswpin+pswpout pages/sec from /proc/vmstat between fill_pool
@@ -571,6 +577,7 @@ else
   total_mem_mb=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
 fi
 budget_mb=$((total_mem_mb - OS_RESERVE_MB))
+HOST_RESERVE_MB=$OS_RESERVE_MB
 
 # Live budget file: re-read every loop iteration (see refresh_budget below). While a pool is
 # running, any other process can edit RESERVE_MB/MAX_WORKERS in this file to borrow headroom
@@ -866,6 +873,24 @@ get_swap_rate_pages_sec() {
   _swap_prev_ts=$now
 }
 
+# Memory the MemAvailable gates keep free: the smaller of the live and host reserves.
+gate_reserve_mb() {
+  if [ "$OS_RESERVE_MB" -lt "$HOST_RESERVE_MB" ]; then
+    echo "$OS_RESERVE_MB"
+  else
+    echo "$HOST_RESERVE_MB"
+  fi
+}
+
+# Pure admission decision. Usage: memory_gate_reason <avail_mb> <need_mb>
+# Prints the reason to hold, or nothing to admit.
+memory_gate_reason() {
+  local avail=$1 need=$2
+  if [ "$avail" -lt "$((need + $(gate_reserve_mb) / 2))" ]; then
+    echo "${avail}MB available"
+  fi
+}
+
 # Pure admission decision. Usage: swap_gate_reason <swap_pct> <rate_pages_sec> <avail_mb> <need_mb>
 # Prints the reason to hold, or nothing to admit.
 swap_gate_reason() {
@@ -874,7 +899,7 @@ swap_gate_reason() {
     echo "actively swapping (${rate} pages/s, threshold ${SWAP_ACTIVE_PAGES_SEC}), ${pct}% swap used"
   elif [ "$pct" -ge "$SWAP_HARD_PCT" ] && [ "$rate" -gt 0 ]; then
     echo "${pct}% swap used (hard limit ${SWAP_HARD_PCT}%) and swapping (${rate} pages/s)"
-  elif [ "$pct" -ge "$SWAP_PRESSURE_PCT" ] && [ "$avail" -lt "$((need + OS_RESERVE_MB))" ]; then
+  elif [ "$pct" -ge "$SWAP_PRESSURE_PCT" ] && [ "$avail" -lt "$((need + $(gate_reserve_mb)))" ]; then
     echo "${pct}% swap used (threshold ${SWAP_PRESSURE_PCT}%) and only ${avail}MB available"
   fi
 }
@@ -980,9 +1005,11 @@ fill_pool() {
       continue
     fi
 
-    # Skip if this worker's footprint exceeds total budget — can never run on this machine
-    if [ "$next_foot_mb" -gt "$budget_mb" ]; then
-      log_info "SKIPPING ${next_id}: needs ${next_foot_mb}MB (heap ${next_heap_mb}MB + ${WORKER_NATIVE_MB}MB native) but budget is only ${budget_mb}MB"
+    # Skip if this worker's footprint exceeds what the machine can ever offer. A live budget that is
+    # temporarily smaller (a claim) is a hold, decided by Check 1.
+    local machine_mb=$((total_mem_mb - $(gate_reserve_mb)))
+    if [ "$next_foot_mb" -gt "$machine_mb" ]; then
+      log_info "SKIPPING ${next_id}: needs ${next_foot_mb}MB (heap ${next_heap_mb}MB + ${WORKER_NATIVE_MB}MB native) but the machine offers only ${machine_mb}MB"
       ((done_count++)) || true
       ((failed_count++)) || true
       if [ "$scan_idx" -eq "$queue_idx" ]; then
@@ -1019,10 +1046,11 @@ fill_pool() {
     # Check 2: actual available memory (belt + suspenders) for consumers outside the ledger
     # entirely — MinIO, the dashboard/runner daemons, page-cache pressure, or a worker whose
     # recorded footprint (or fallback estimate) undershot its real RSS.
-    local avail_mb
+    local avail_mb mem_reason
     avail_mb=$(get_available_mb)
-    if [ "$avail_mb" -lt "$((next_foot_mb + OS_RESERVE_MB / 2))" ]; then
-      log_info "Memory pressure: ${avail_mb}MB available, ${next_id} needs ${next_foot_mb}MB — holding"
+    mem_reason=$(memory_gate_reason "$avail_mb" "$next_foot_mb")
+    if [ -n "$mem_reason" ]; then
+      log_info "Memory pressure: ${mem_reason}, ${next_id} needs ${next_foot_mb}MB — holding"
       flock -u 9
       break
     fi
