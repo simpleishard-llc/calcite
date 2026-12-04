@@ -136,6 +136,12 @@ class ScotusCasePagesTest {
     assertEquals(Integer.valueOf(486), rule.citedPageAt(700));
   }
 
+  @Test void aPrintedPageSetAgainstTheTermHeaderIsRead() {
+    ScotusCasePages.PrintedPageRule rule = ScotusCasePages.printedPages(set(657));
+    assertTrue(rule.startsCase(216, "657OCTOBER TERM, 2019 Syllabus LITTLE SISTERS OF THE POOR"));
+    assertEquals(Integer.valueOf(657), rule.citedPageAt(216));
+  }
+
   @Test void theVolumesFirstCaseIsFoundByItsBanner() {
     ScotusCasePages.PrintedPageRule rule = ScotusCasePages.printedPages(set(1));
     assertTrue(rule.startsCase(200, FIRST_CASE));

@@ -77,9 +77,12 @@ final class ScotusCasePages {
   private static final Pattern OPENING_HEADING =
       Pattern.compile("Syllabus|Per Curiam|Opinion of|Opinion of the Court");
 
-  /** {@code 486 OCTOBER TERM, 2018 Syllabus ...}: the printed page precedes the term header. */
+  /**
+   * {@code 486 OCTOBER TERM, 2018 Syllabus ...}: the printed page precedes the term header, in
+   * some volume files with no space between them ({@code 657OCTOBER TERM, 2019}).
+   */
   private static final Pattern PAGE_BEFORE_TERM =
-      Pattern.compile("(?:^|\\s)(\\d+)\\s+OCTOBER TERM, \\d{4}");
+      Pattern.compile("(?:^|\\s)(\\d+)\\s*OCTOBER TERM, \\d{4}");
 
   /** {@code OCTOBER TERM, 2018 485 Syllabus ...}: the printed page follows the term header. */
   private static final Pattern PAGE_AFTER_TERM =
