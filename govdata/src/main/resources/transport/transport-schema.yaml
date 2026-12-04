@@ -602,7 +602,10 @@ partitionedTables:
       (accident.csv, grain ST_CASE) for the given data year, with fatality,
       person, vehicle, and pedestrian counts, crash date/hour/minute/day-of-week,
       lat/lon, and decoded conditions (weather, light, manner of collision,
-      roadway function). Delta by year: past years immutable, newest complete
+      roadway function). The 2008-2014 files carry codes only (county and city
+      names are also absent in 2015); those names are decoded from NHTSA's code
+      lists, and some condition and road-class wording differs by era (see the
+      column comments). Delta by year: past years immutable, newest complete
       year (effective_year = year - 2) re-fetched. Joins to geo.counties via
       county_fips; see fatal_crashes_by_state_year for the state x year rollup.
       Source: static.nhtsa.gov/nhtsa/downloads/FARS/{year}/National/FARS{year}NationalCSV.zip.
@@ -624,19 +627,19 @@ partitionedTables:
         type: string
         nullable: true
         expression: 'src."STATENAME"'
-        comment: State name
+        comment: 'State name (decoded from the state code for 2008-2014)'
       - <<: *county_fips_column
-        expression: 'CASE WHEN TRY_CAST(src."COUNTY" AS INTEGER) IS NULL OR TRY_CAST(src."COUNTY" AS INTEGER) >= 997 THEN NULL ELSE lpad(CAST(TRY_CAST(src."STATE" AS INTEGER) AS VARCHAR), 2, ''0'') || lpad(CAST(TRY_CAST(src."COUNTY" AS INTEGER) AS VARCHAR), 3, ''0'') END'
+        expression: 'CASE WHEN TRY_CAST(src."COUNTY" AS INTEGER) IS NULL OR TRY_CAST(src."COUNTY" AS INTEGER) NOT BETWEEN 1 AND 996 THEN NULL ELSE lpad(CAST(TRY_CAST(src."STATE" AS INTEGER) AS VARCHAR), 2, ''0'') || lpad(CAST(TRY_CAST(src."COUNTY" AS INTEGER) AS VARCHAR), 3, ''0'') END'
       - name: county_name
         type: string
         nullable: true
         expression: 'src."COUNTYNAME"'
-        comment: County name
+        comment: 'County name followed by its county code in parentheses (casing and punctuation as published by FARS); for 2008-2015 taken from the county code as named in later FARS files, null for the few retired codes no later file publishes'
       - name: city_name
         type: string
         nullable: true
         expression: 'src."CITYNAME"'
-        comment: City name
+        comment: 'City name as published by FARS; NOT APPLICABLE when the crash was outside a city. For 2008-2015 taken from the city code as named in later FARS files, null (about 2% of rows) for codes no later file publishes'
       - name: crash_date
         type: date
         nullable: true
@@ -671,27 +674,27 @@ partitionedTables:
         type: string
         nullable: true
         expression: 'src."HARM_EVNAME"'
-        comment: First harmful event (decoded)
+        comment: 'First harmful event (decoded; a few categories were split or reworded between years, and 2008-2009 keep their own wording for those codes)'
       - name: manner_of_collision
         type: string
         nullable: true
         expression: 'src."MAN_COLLNAME"'
-        comment: Manner of collision (decoded)
+        comment: 'Manner of collision (decoded). 2008-2009 split angle crashes into Front-to-Side values; 2010 on report Angle. The wording of the not-a-collision value changes in 2019'
       - name: light_condition
         type: string
         nullable: true
         expression: 'src."LGT_CONDNAME"'
-        comment: Light condition (decoded)
+        comment: 'Light condition (decoded). 2008 has a single Dark value for unlighted darkness; Dark - Not Lighted starts in 2009'
       - name: weather
         type: string
         nullable: true
         expression: 'src."WEATHERNAME"'
-        comment: Atmospheric conditions (decoded)
+        comment: 'Atmospheric conditions (decoded). 2008-2009 report Clear/Cloudy as one value; Clear and Cloudy are separate from 2010. Freezing Rain or Drizzle is separate from Sleet or Hail from 2013'
       - name: roadway_function
         type: string
         nullable: true
         expression: 'src."FUNC_SYSNAME"'
-        comment: Roadway functional classification (decoded)
+        comment: 'Roadway functional classification (decoded). 2008-2014 use the older rural/urban classes (for example Rural-Minor Arterial, Urban-Collector); 2015 on use the FHWA functional system names (for example Interstate, Minor Arterial, Major Collector)'
       - name: persons_count
         type: integer
         nullable: true
@@ -730,6 +733,14 @@ partitionedTables:
         maxRetries: 3
       rawCache:
         enabled: true
+
+    hooks:
+      rowTransformers:
+        - type: class
+          class: "org.apache.calcite.adapter.govdata.transport.FarsCodeDecodeTransformer"
+      errorHandling:
+        # A crash that cannot be decoded fails the batch; the default drops the row.
+        rowTransformer: FAIL
 
     materialize:
       format: iceberg
