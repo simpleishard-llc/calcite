@@ -92,6 +92,15 @@ public abstract class AbstractCdcWonderResponseTransformer implements ResponseTr
     return null;
   }
 
+  /**
+   * Hook run on each parsed detail row before it is emitted, for columns that are not a plain
+   * group level or measure cell. {@code cells} are the row's {@code <c>} cells; the measures
+   * start at {@code firstMeasureCell}.
+   */
+  protected void finishRow(ObjectNode row, NodeList cells, int firstMeasureCell,
+      RequestContext context) {
+  }
+
   @Override
   public String transform(String response, RequestContext context) {
     try {
@@ -148,6 +157,7 @@ public abstract class AbstractCdcWonderResponseTransformer implements ResponseTr
               ? measureValue((Element) cells.item(cellIndex)) : null;
           putOrNull(outRow, measures[m], value);
         }
+        finishRow(outRow, cells, labelCellCount, context);
         out.add(outRow);
       }
 

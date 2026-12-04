@@ -1546,9 +1546,10 @@ public class HttpSourceConfig {
     private final long retryBackoffMs;
     private final long readTimeoutMs;
     private final boolean hostWide;
+    private final long minIntervalMs;
 
     private RateLimitConfig(int requestsPerSecond, int[] retryOn, int[] skipOn, int maxRetries,
-        long retryBackoffMs, long readTimeoutMs, boolean hostWide) {
+        long retryBackoffMs, long readTimeoutMs, boolean hostWide, long minIntervalMs) {
       this.requestsPerSecond = requestsPerSecond;
       this.retryOn = retryOn;
       this.skipOn = skipOn;
@@ -1556,6 +1557,7 @@ public class HttpSourceConfig {
       this.retryBackoffMs = retryBackoffMs;
       this.readTimeoutMs = readTimeoutMs;
       this.hostWide = hostWide;
+      this.minIntervalMs = minIntervalMs;
     }
 
     /** Default wait for response headers, milliseconds. */
@@ -1563,7 +1565,7 @@ public class HttpSourceConfig {
 
     public static RateLimitConfig defaults() {
       return new RateLimitConfig(10, new int[]{429, 503}, new int[0], 3, 1000,
-          DEFAULT_READ_TIMEOUT_MS, false);
+          DEFAULT_READ_TIMEOUT_MS, false, 0);
     }
 
     public int getRequestsPerSecond() {
@@ -1594,6 +1596,15 @@ public class HttpSourceConfig {
      */
     public boolean isHostWide() {
       return hostWide;
+    }
+
+    /**
+     * Minimum milliseconds between the starts of consecutive requests, for an API whose limit is
+     * slower than the one request per second {@code requestsPerSecond} can express; 0 (the
+     * default) for none.
+     */
+    public long getMinIntervalMs() {
+      return minIntervalMs;
     }
 
     /** Milliseconds to wait for response headers on a data request (default 120000). */
@@ -1653,7 +1664,14 @@ public class HttpSourceConfig {
 
       boolean hostWide = Boolean.TRUE.equals(map.get("hostWide"));
 
-      return new RateLimitConfig(rps, retryOn, skipOn, maxRetries, backoff, readTimeout, hostWide);
+      long minInterval = 0;
+      Object minIntervalObj = map.get("minIntervalMs");
+      if (minIntervalObj instanceof Number) {
+        minInterval = ((Number) minIntervalObj).longValue();
+      }
+
+      return new RateLimitConfig(rps, retryOn, skipOn, maxRetries, backoff, readTimeout, hostWide,
+          minInterval);
     }
   }
 

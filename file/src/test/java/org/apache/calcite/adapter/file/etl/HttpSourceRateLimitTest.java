@@ -109,4 +109,21 @@ class HttpSourceRateLimitTest {
     assertTrue(otherOpensAt - System.nanoTime() <= 0,
         "another origin must not wait on this one's slot");
   }
+
+  @Test @Tag("unit") void minIntervalWidensThePerSecondSpacing() {
+    Map<String, Object> rateLimit = new LinkedHashMap<String, Object>();
+    rateLimit.put("requestsPerSecond", 1);
+    rateLimit.put("minIntervalMs", 30000);
+    HttpSource paced = new HttpSource(HttpSourceConfig.builder()
+        .url("http://paced.invalid/data")
+        .rateLimit(HttpSourceConfig.RateLimitConfig.fromMap(rateLimit))
+        .build());
+    long first = paced.reserveRateLimitSlot();
+    long second = paced.reserveRateLimitSlot();
+    long third = paced.reserveRateLimitSlot();
+    // The first slot of an idle origin is the limiter's zero; the two after it are 30 s apart.
+    assertTrue(third - second >= 30000000000L,
+        "slots must be at least the minimum interval apart, were " + (third - second) + " ns");
+    assertTrue(second > first, "the second slot follows the first");
+  }
 }
