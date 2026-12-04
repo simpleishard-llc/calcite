@@ -3173,6 +3173,210 @@ partitionedTables:
         batchPartitionColumns: [year]
         incrementalKeys: [year]
 
+  # ---------------------------------------------------------------------------
+  # ATF FIREARMS TRACE DATA - recovery abroad (Mexico, Canada, Caribbean, Central America)
+  # ---------------------------------------------------------------------------
+  - name: atf_trace_international
+    timeColumn: year
+    pattern: "type=atf_trace_international/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      ATF firearms trace data for firearms recovered in Mexico, Canada, the Caribbean and Central
+      America and submitted to ATF for tracing, by calendar year from 2020. One row per year,
+      recovery country, section, category group and category. Sections: source_country (how many
+      traced firearms were manufactured in the United States, made in the United States versus
+      imported into it, versus non-U.S. manufacturer or undetermined country of origin),
+      purchaser_status (of the U.S.-sourced traces, those traced to a retail purchaser, to a
+      foreign country, or with no purchaser determined) and firearm_type (pistols, revolvers,
+      rifles, shotguns, other). Use it for claims about guns trafficked from the U.S. to Mexico:
+      for Mexico in 2025, 22,817 of 32,144 traces were U.S.-sourced (71.0%), up from 15,084 of
+      22,846 in 2021, while the subset traced to a retail purchaser rose from 7,608 to 13,609
+      (the figures differ by which denominator a claim uses). recovery_region is Mexico, Canada,
+      The Caribbean or Central America; recovery_country is the country (Bahamas, Dominican
+      Republic, Jamaica, Guatemala, ...; equal to the region for Mexico and Canada). Rows with
+      category 'Subtotal' and 'Total' repeat the sums ATF prints; traces are counts of traces,
+      not firearms purchased in the U.S. in that year, and ATF notes the firearms traced are not a
+      random sample of firearms used by criminals. County-level source data is not published.
+      Pages: https://www.atf.gov/resource-center/data-statistics/firearms-trace-data-reports
+      (public domain). atf.gov answers HTTP 403 to non-browser clients, so the pages are read
+      through a headed browser session. The year is the calendar year the traces were recovered;
+      ATF publishes a year's pages the following spring (Caribbean and Central America country
+      columns vary by year with the countries that had traces).
+
+    dimensions:
+      type:
+        - atf_trace_international
+      year:
+        <<: *crime_year_range
+        minYear: 2020
+
+    columns:
+      - <<: *year_column
+      - name: recovery_region
+        type: string
+        nullable: false
+        comment: Mexico, Canada, The Caribbean or Central America
+      - name: recovery_country
+        type: string
+        nullable: false
+        comment: Country of recovery as printed by ATF (equal to recovery_region for Mexico and Canada)
+      - name: section
+        type: string
+        nullable: false
+        comment: source_country, purchaser_status or firearm_type
+      - name: category_group
+        type: string
+        nullable: false
+        comment: ATF table group the row sits under (U.S. Sourced Firearms, Undetermined Source Country for Firearms, Types of Firearms); Total for the total row
+      - name: category
+        type: string
+        nullable: false
+        comment: Row label (Manufactured in the United States, Traced to a Retail Purchaser, Pistols, Subtotal, Total, ...)
+      - name: traces
+        type: long
+        nullable: false
+        comment: Number of firearm traces
+      - name: pct_of_traces
+        type: double
+        nullable: true
+        comment: Percent of the denominator named in pct_basis; NULL on Total rows
+      - name: pct_basis
+        type: string
+        nullable: true
+        comment: Denominator of pct_of_traces (of all Traces, or of U.S. Sourced Traces); NULL on Total rows
+
+    source:
+      type: http
+      # The URL is never fetched by the ETL: the streaming transformer reads the atf.gov pages
+      # through a headed browser session (atf.gov answers HTTP 403 to non-browser clients).
+      # Headed Chrome needs a display (DISPLAY or WAYLAND_DISPLAY).
+      url: "https://www.atf.gov/resource-center/data-statistics/firearms-trace-data-reports"
+      method: GET
+      parameters:
+        browserScript: "${SSA_BROWSER_SCRIPT:}"
+        browserNodeCommand: "${SSA_NODE_COMMAND:node}"
+        browserChromeExecutable: "${SSA_CHROME_EXECUTABLE:}"
+        browserRequestDelayMs: "${SSA_REQUEST_DELAY_MS:4000}"
+        browserEntryPageUrl: "https://www.atf.gov/"
+      response:
+        format: TEXT
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.AtfTraceInternationalTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=atf_trace_international/year=*/"
+      partition:
+        columns: [type, year]
+      options:
+        compression: snappy
+        batchSize: 1000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: atf_trace_international
+        catalogType: hadoop
+        overwritePartitions: true
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  # ---------------------------------------------------------------------------
+  # ATF FIREARMS TRACE DATA - domestic recovery by state
+  # ---------------------------------------------------------------------------
+  - name: atf_trace_state
+    timeColumn: year
+    pattern: "type=atf_trace_state/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      ATF firearms trace data for firearms recovered in each U.S. state, the District of Columbia,
+      Puerto Rico, the U.S. Virgin Islands and Guam with the Northern Mariana Islands, by
+      calendar year from 2020. One row per year, recovery jurisdiction, section and category.
+      Sections: total (firearms recovered and traced), firearm_type, caliber (top calibers only),
+      offense_category (top offense categories reported on the trace requests), source_state
+      (top states where the firearm was first sold at retail, with the count of traces: use it for
+      how many guns recovered in a state came from another state, for example Georgia and
+      Mississippi as source states for Alabama), time_to_crime (bands from under 3 months to 3
+      years and over), possessor_age (age bands of the possessor) and recovery_city (top ten
+      recovery cities). Ranked sections list only the top entries ATF prints (ten, fifteen for
+      source states), not every value, so they do not sum to the total. Traces are not a random
+      sample of crime guns and say nothing about legal ownership. Source:
+      https://www.atf.gov/resource-center/data-statistics/firearms-trace-data-reports
+      (public domain). atf.gov answers HTTP 403 to non-browser clients, so the pages are read
+      through a headed browser session. ATF publishes a year's pages the following spring.
+
+    dimensions:
+      type:
+        - atf_trace_state
+      year:
+        <<: *crime_year_range
+        minYear: 2020
+
+    columns:
+      - <<: *year_column
+      - name: recovery_state
+        type: string
+        nullable: false
+        comment: Jurisdiction where the firearm was recovered, as named by ATF (state name, District of Columbia, Puerto Rico, U.S. Virgin Islands, Guam and Northern Mariana Islands)
+      - name: section
+        type: string
+        nullable: false
+        comment: total, firearm_type, caliber, offense_category, source_state, time_to_crime, possessor_age or recovery_city
+      - name: category
+        type: string
+        nullable: false
+        comment: Row label inside the section (Pistols, 9mm, Georgia, 3 Years and Over, 18 to 21, Birmingham, ...)
+      - name: traces
+        type: long
+        nullable: false
+        comment: Number of firearm traces
+
+    source:
+      type: http
+      # The URL is never fetched by the ETL: the streaming transformer reads the atf.gov pages
+      # through a headed browser session (atf.gov answers HTTP 403 to non-browser clients).
+      # Headed Chrome needs a display (DISPLAY or WAYLAND_DISPLAY).
+      url: "https://www.atf.gov/resource-center/data-statistics/firearms-trace-data-reports"
+      method: GET
+      parameters:
+        browserScript: "${SSA_BROWSER_SCRIPT:}"
+        browserNodeCommand: "${SSA_NODE_COMMAND:node}"
+        browserChromeExecutable: "${SSA_CHROME_EXECUTABLE:}"
+        browserRequestDelayMs: "${SSA_REQUEST_DELAY_MS:4000}"
+        browserEntryPageUrl: "https://www.atf.gov/"
+      response:
+        format: TEXT
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.AtfTraceStateTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=atf_trace_state/year=*/"
+      partition:
+        columns: [type, year]
+      options:
+        compression: snappy
+        batchSize: 1000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: atf_trace_state
+        catalogType: hadoop
+        overwritePartitions: true
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -3274,6 +3478,12 @@ constraints:
 
   ice_detention_population_by_criminality:
     primaryKey: [snapshot_date, arresting_agency, criminality]
+
+  atf_trace_international:
+    primaryKey: [year, recovery_country, section, category_group, category]
+
+  atf_trace_state:
+    primaryKey: [year, recovery_state, section, category]
 
   bjs_nibrs_estimates:
     primaryKey:
