@@ -46,6 +46,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/maven-central-mirror
+
       - uses: actions/setup-java@v4
         with:
           java-version: '21'
@@ -76,6 +78,8 @@ jobs:
             artifact_glob: "*.deb"
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/maven-central-mirror
+
       - uses: actions/setup-java@v4
         with:
           java-version: '21'
