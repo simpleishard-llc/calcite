@@ -26,6 +26,7 @@ import java.net.NoRouteToHostException;
 import java.net.SocketException;
 import java.net.UnknownHostException;
 import java.nio.channels.UnresolvedAddressException;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -38,13 +39,16 @@ import java.util.concurrent.atomic.AtomicLong;
  * time. The start and the end of a wait are each logged once.
  *
  * <p>The limit is one JVM-wide setting, taken from the model's {@code networkOutageWaitMinutes}
- * operand ({@link #configureMinutes}); 0 disables waiting. Waiting is off until a model sets it:
+ * operand ({@link #configureFrom}), which is applied before a schema's ETL runs and again when the
+ * schema is created; 0 disables waiting. Waiting is off until a model sets it:
  * the govdata schema YAMLs set 25 minutes for production runs, so a process that never loads one
  * (a unit test against an unreachable host) fails at once instead of waiting out an outage.
  */
 public final class NetworkOutageWait {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(NetworkOutageWait.class);
+
+  private static final String OPERAND = "networkOutageWaitMinutes";
 
   static final long DEFAULT_MAX_WAIT_MS = 0L;
   static final long FIRST_BACKOFF_MS = 5_000L;
@@ -68,6 +72,20 @@ public final class NetworkOutageWait {
       throw new IllegalArgumentException("networkOutageWaitMinutes must be >= 0: " + minutes);
     }
     MAX_WAIT_MS.set(minutes * 60_000L);
+  }
+
+  /**
+   * Applies a schema operand's {@code networkOutageWaitMinutes}; an operand without it leaves the
+   * current limit unchanged.
+   *
+   * @throws NumberFormatException if the value is not a whole number of minutes
+   */
+  public static void configureFrom(Map<String, Object> operand) {
+    Object value = operand.get(OPERAND);
+    if (value != null) {
+      configureMinutes(
+          Long.parseLong(VariableResolver.resolveEnvVars(String.valueOf(value)).trim()));
+    }
   }
 
   /** Visible for testing: sets the limit and backoff steps in milliseconds. */
