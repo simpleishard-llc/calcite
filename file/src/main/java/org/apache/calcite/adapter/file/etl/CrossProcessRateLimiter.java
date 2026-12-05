@@ -87,13 +87,27 @@ public final class CrossProcessRateLimiter {
   public static long blockedUntil(String key) {
     Path file = blockFile(key);
     try {
-      return Long.parseLong(new String(readMarker(file),
-          java.nio.charset.StandardCharsets.UTF_8).trim());
-    } catch (NoSuchFileException e) {
-      return 0L;
+      try {
+        return parseMarker(file);
+      } catch (NoSuchFileException e) {
+        // Windows can report the marker missing while a writer renames over it. Writers hold the
+        // key lock across the rename, so only an absence seen under that lock is real
+        return withKeyLock(key, () -> {
+          try {
+            return parseMarker(file);
+          } catch (NoSuchFileException absent) {
+            return 0L;
+          }
+        });
+      }
     } catch (IOException | NumberFormatException e) {
       throw new IllegalStateException("Cannot read block marker " + file, e);
     }
+  }
+
+  private static long parseMarker(Path file) throws IOException {
+    return Long.parseLong(
+        new String(readMarker(file), java.nio.charset.StandardCharsets.UTF_8).trim());
   }
 
   /**
@@ -131,13 +145,17 @@ public final class CrossProcessRateLimiter {
   public static long block(String key, long cooldownMs) {
     long until = System.currentTimeMillis() + cooldownMs;
     Path file = blockFile(key);
-    // Readers take no lock, so the marker is written beside itself and renamed into place
+    // A reader that finds the marker takes no lock, so it is written beside itself and renamed
+    // into place
     Path tmp = file.resolveSibling(file.getFileName() + "." + UUID.randomUUID() + ".tmp");
     try {
       try {
         Files.write(tmp, Long.toString(until).getBytes(java.nio.charset.StandardCharsets.UTF_8),
             StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
-        replace(tmp, file);
+        withKeyLock(key, () -> {
+          replace(tmp, file);
+          return null;
+        });
       } finally {
         Files.deleteIfExists(tmp);
       }
@@ -193,6 +211,36 @@ public final class CrossProcessRateLimiter {
     return Paths.get(System.getProperty("java.io.tmpdir"), "calcite-ratelimit-" + safe + ".slot");
   }
 
+  /** Work done while holding a key lock. */
+  interface LockedAction<T> {
+    T run() throws IOException;
+  }
+
+  /** Work done on the key's state file while holding its lock. */
+  private interface LockedStateAction<T> {
+    T run(FileChannel state) throws IOException;
+  }
+
+  /** Runs {@code action} while no other thread or process on the host holds {@code key}'s lock. */
+  static <T> T withKeyLock(String key, LockedAction<T> action) throws IOException {
+    return withStateLock(key, state -> action.run());
+  }
+
+  private static <T> T withStateLock(String key, LockedStateAction<T> action) throws IOException {
+    Path file = stateFile(key);
+    Files.createDirectories(file.getParent());
+    Object monitor = KEY_MONITORS.computeIfAbsent(file.toString(), k -> new Object());
+    // Serialize same-JVM callers before taking the OS file lock — see KEY_MONITORS.
+    synchronized (monitor) {
+      try (FileChannel channel = FileChannel.open(file,
+          StandardOpenOption.CREATE, StandardOpenOption.READ, StandardOpenOption.WRITE)) {
+        try (FileLock lock = channel.lock()) {
+          return action.run(channel);
+        }
+      }
+    }
+  }
+
   /**
    * Blocks until this caller's slot in the host-wide budget for {@code key},
    * then returns. No-op when {@code intervalMs <= 0}.
@@ -206,22 +254,12 @@ public final class CrossProcessRateLimiter {
     }
     long now = System.currentTimeMillis();
     long slot;
-    Object monitor = KEY_MONITORS.computeIfAbsent(
-        key == null ? "default" : key, k -> new Object());
     try {
-      Path file = stateFile(key);
-      Files.createDirectories(file.getParent());
-      // Serialize same-JVM callers before taking the OS file lock — see KEY_MONITORS.
-      synchronized (monitor) {
-        try (FileChannel channel = FileChannel.open(file,
-            StandardOpenOption.CREATE, StandardOpenOption.READ, StandardOpenOption.WRITE)) {
-          try (FileLock lock = channel.lock()) {
-            long last = readLong(channel);
-            slot = Math.max(now, last + intervalMs);
-            writeLong(channel, slot);
-          }
-        }
-      }
+      slot = withStateLock(key, channel -> {
+        long next = Math.max(now, readLong(channel) + intervalMs);
+        writeLong(channel, next);
+        return next;
+      });
     } catch (IOException e) {
       // Never let a limiter failure block ingestion; fall back to a local pause.
       LOGGER.warn("Rate limiter unavailable for key '{}' ({}), falling back to local pacing",
