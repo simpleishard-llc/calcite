@@ -41,6 +41,12 @@
 #     lobbying_registrants, lobbying_clients, lobbying_issue_codes,
 #     lobbying_government_entity_codes, lobbying_filing_types, lobbying_contribution_item_types.
 #
+# Data Source (federal appellate opinions):
+#   - GovInfo United States Courts Opinions collection (USCOURTS), courtType Appellate —
+#     GPO / Administrative Office of the U.S. Courts. appellate_opinions. Documents are listed
+#     by the GovInfo search API (keyed with API_DATA_GOV); each case's MODS record and each
+#     document's PDF come from the keyless content host. Participation is by court and varies.
+#
 # Features:
 #   - The U.S. Code and bill tables need no API key or rate limiting (bulk download); the
 #     lobbying tables need LDA_API_KEY
@@ -100,7 +106,9 @@ comment: >
   `lobbying_contribution_items` and `lobbying_contribution_pacs`; the registries `lobbyists`,
   `lobbying_registrants` and `lobbying_clients`; and the code lists `lobbying_issue_codes`,
   `lobbying_government_entity_codes`, `lobbying_filing_types` and
-  `lobbying_contribution_item_types`. The Senate Office of Public Records cannot vouch for
+  `lobbying_contribution_item_types`. `appellate_opinions` holds the opinions and orders of the
+  federal courts of appeals that the courts have deposited in GovInfo, with full text; its
+  coverage differs by circuit and is not complete. The Senate Office of Public Records cannot vouch for
   the lobbying data or analyses derived from it after retrieval from LDA.gov.
 
 # ============================================================================
@@ -281,6 +289,20 @@ dimension_values:
     minYear: 2014  # earliest year the source has data (observed); GOVDATA_START_YEAR cannot reach below it
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 0
+
+  # Issue years of the appeals-court documents in GovInfo's USCOURTS collection. The
+  # collection holds a few older documents, mostly D.C. and Tenth Circuit (verified live
+  # 2026-12-01: about 1,000 in 1995 and 5,300 in 2005, against about 17,000 in 2010); 2010 is
+  # this repo's default floor. The end follows GOVDATA_END_YEAR, else the current year.
+  appellate_year_range: &appellate_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+    descending: true
+
+  appellate_month: &appellate_month
+    type: month
 
 # ============================================================================
 # PARTITIONED TABLES
@@ -2568,6 +2590,154 @@ partitionedTables:
         tableName: scotus_reports_cases
         batchPartitionColumns: [year]
         incrementalKeys: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  # ---------------------------------------------------------------------------
+  # APPELLATE_OPINIONS — documents of the federal courts of appeals on GovInfo
+  # ---------------------------------------------------------------------------
+  - name: appellate_opinions
+    pattern: "type=appellate_opinions/year=*/month=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+        - *partition_year
+        - name: month
+          type: INTEGER
+    dataset_type: delta
+    backfill_period: monthly
+    # Courts deposit documents after they are issued (in a 2026 sample about 3% arrived in a later
+    # month), so the two newest published months are re-read on every run; this also widens a
+    # daily run's year range in January. Documents deposited later than that arrive only when
+    # their month is reprocessed.
+    lookbackPeriods: 2
+    # DQ sample cap per month (GOVDATA_DQ mode): a full month is about 1,200 PDFs.
+    dqRowLimit: 200
+    comment: >
+      Opinions and orders of the U.S. Courts of Appeals (the federal circuit courts), one row per
+      document, with the full text in `opinion_text`: what a circuit held, which circuits have
+      decided a question, and who the parties were. `court_code` gives the circuit,
+      `decision_date` the date, `docket_text` the court's own description of the document. A case
+      can have several rows (an opinion, an amended opinion, an order on rehearing) sharing
+      `package_id`; count cases by `package_id`, not rows. NOT COMPLETE: the source is GovInfo's
+      United States Courts Opinions collection, to which each court contributes its own
+      documents; coverage differs widely between circuits and years (the Second, Ninth and
+      D.C. Circuits in particular deposit only part of their output), so no matching row does not
+      mean a circuit never decided a question, and row counts do not measure a circuit's
+      caseload. Opinions issued before the coverage of this table, which include many older
+      leading cases, are not here. Supreme Court opinions are in scotus_slip_opinions and
+      scotus_reports_cases; district and bankruptcy court opinions are not in this table. There
+      is no structured field for precedential status or disposition. Courts deposit some
+      documents months or years after issuing them; the two newest months are re-read on each
+      run, so an older month can be missing deposits made since it was last loaded.
+
+    dimensions:
+      type:
+        - appellate_opinions
+      year: *appellate_year_range
+      month: *appellate_month
+
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Calendar year the document was issued (partition)"
+      - name: month
+        type: integer
+        nullable: false
+        comment: "Calendar month the document was issued, 1-12 (partition)"
+      - name: granule_id
+        type: string
+        nullable: false
+        comment: "GovInfo's ID of the document, e.g. USCOURTS-ca3-16-01247-0; unique per row"
+      - name: package_id
+        type: string
+        nullable: false
+        comment: "GovInfo's ID of the case docket, e.g. USCOURTS-ca3-16-01247; the documents of one case share it"
+      - name: decision_date
+        type: string
+        nullable: false
+        comment: "Date the document was issued (YYYY-MM-DD). An amended opinion or later order has its own date"
+      - name: court_code
+        type: string
+        nullable: false
+        comment: "GovInfo court code: ca1 through ca11 are the numbered circuits, ca13 is the Federal Circuit, caDC is the D.C. Circuit"
+      - name: court_name
+        type: string
+        nullable: true
+        comment: "Court name, e.g. United States Court of Appeals for the Third Circuit"
+      - name: circuit
+        type: string
+        nullable: true
+        comment: "Circuit as GovInfo labels it, e.g. 3rd"
+      - name: case_number
+        type: string
+        nullable: false
+        comment: "Appellate docket number as the source prints it, e.g. 16-1247 style or 23-30033"
+      - name: case_title
+        type: string
+        nullable: false
+        comment: "Case title as the source prints it; long titles are cut short at the source"
+      - name: docket_text
+        type: string
+        nullable: true
+        comment: "The court's docket entry for the document, free text; often names the document type (precedential, non-precedential, published, order), the panel and the outcome, in each court's own wording. The source itself prints some accented letters as ??"
+      - name: nature_of_suit_code
+        type: string
+        nullable: true
+        comment: "Nature-of-suit code of the case (e.g. 440); null for many cases"
+      - name: nature_of_suit
+        type: string
+        nullable: true
+        comment: "Nature of suit in words, e.g. Other Civil Rights; null for many cases"
+      - name: parties
+        type: array<string>
+        nullable: true
+        comment: "Parties to the appeal, each as name followed by the role in parentheses, e.g. Caleb Reese (Appellant)"
+      - name: date_ingested
+        type: string
+        nullable: true
+        comment: "Date GovInfo took the document in (YYYY-MM-DD)"
+      - name: pdf_url
+        type: string
+        nullable: false
+        comment: "govinfo.gov URL of the PDF the text was read from"
+      - name: page_count
+        type: integer
+        nullable: false
+        comment: "Pages in the PDF"
+      - name: opinion_text
+        type: string
+        nullable: true
+        comment: "Full text of the document as extracted from the PDF; null for a scanned PDF with no text layer. Text blob"
+
+    source:
+      type: http
+      url: "https://api.govinfo.gov/search"
+      method: POST
+      headers:
+        X-Api-Key: "${API_DATA_GOV}"
+      response:
+        format: json
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.law.AppellateOpinionsProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=appellate_opinions/year=*/month=*/"
+      partition:
+        columns: [type, year, month]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/law"
+        tableName: appellate_opinions
+        batchPartitionColumns: [year, month]
+        incrementalKeys: [year, month]
         overwritePartitions: true
         runMaintenance: true
         snapshotRetentionDays: 7
@@ -7391,6 +7561,9 @@ constraints:
       - columns: [filing_id]
         targetTable: fd_filings
         targetColumns: [filing_id]
+
+  appellate_opinions:
+    primaryKey: [granule_id]
 
   fd_compensation:
     primaryKey: [filing_id, row_seq]
