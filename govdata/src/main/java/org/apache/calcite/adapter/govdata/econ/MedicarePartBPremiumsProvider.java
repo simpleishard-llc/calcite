@@ -10,18 +10,20 @@
  */
 package org.apache.calcite.adapter.govdata.econ;
 
-import org.apache.calcite.adapter.file.etl.NetworkOutageWait;
-import org.apache.calcite.adapter.file.etl.RequestContext;
-import org.apache.calcite.adapter.file.etl.StreamingResponseTransformer;
+import org.apache.calcite.adapter.file.etl.CachingDataProvider;
+import org.apache.calcite.adapter.file.etl.EtlPipelineConfig;
+import org.apache.calcite.adapter.file.etl.HttpSourceConfig;
+import org.apache.calcite.adapter.file.etl.RawCache;
+import org.apache.calcite.adapter.file.etl.RetryableHttp;
+import org.apache.calcite.adapter.file.etl.SharedHttpClient;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -35,15 +37,19 @@ import java.util.regex.Pattern;
  * Builds the Medicare Part B standard monthly premium and annual deductible history from the
  * annual CMS notice "Medicare Program; Medicare Part B Monthly Actuarial Rates, Premium Rate(s),
  * and Annual Deductible" in the Federal Register. The configured source URL is the keyless
- * Federal Register documents API search for that notice; the transformer reads each notice's
+ * Federal Register documents API search for that notice; the provider reads each notice's
  * plain text and extracts the premium and deductible sentences. Correction notices and the
  * quarterly program-issuance listings that mention the same phrase are skipped. A notice whose
  * premium or deductible cannot be extracted, or a year published twice, fails the run.
+ *
+ * <p>The search is read from the source on every run, so a newly published notice is picked up. A
+ * published notice does not change, so its text is kept in the raw cache and only a text that
+ * yields both figures is committed there. Every request retries with backoff under the source's
+ * {@code rateLimit}.
  */
-public class MedicarePartBPremiumsTransformer implements StreamingResponseTransformer {
+public class MedicarePartBPremiumsProvider implements CachingDataProvider {
 
   private static final ObjectMapper MAPPER = new ObjectMapper();
-  private static final int TIMEOUT_MS = 120_000;
   /** A notice is about 1 MB of text; anything beyond this cap is not the notice we expect. */
   private static final int MAX_BYTES = 16 * 1024 * 1024;
 
@@ -63,28 +69,32 @@ public class MedicarePartBPremiumsTransformer implements StreamingResponseTransf
   private static final Pattern DEDUCTIBLE = Pattern.compile(
       "deductible for (?:calendar year )?(\\d{4}) is " + MONEY);
 
-  @Override public String transform(String response, RequestContext context) {
-    throw new UnsupportedOperationException(
-        "medicare_part_b_premiums is a StreamingResponseTransformer; call fetchAndTransform");
-  }
-
-  @Override public Iterator<Map<String, Object>> fetchAndTransform(RequestContext context)
-      throws IOException {
-    String url = context.getUrl();
-    JsonNode results = MAPPER.readTree(get(url)).path("results");
+  @Override public Iterator<Map<String, Object>> fetch(EtlPipelineConfig config,
+      Map<String, String> variables, RawCache rawCache) throws IOException {
+    String url = config.getSource().getUrl();
+    final HttpSourceConfig.RateLimitConfig rateLimit = config.getSource().getRateLimit();
+    JsonNode results = MAPPER.readTree(download(url, rateLimit)).path("results");
     if (!results.isArray() || results.size() == 0) {
       throw new IllegalStateException("medicare_part_b_premiums: no results from " + url);
     }
     Map<Integer, Map<String, Object>> byYear = new LinkedHashMap<Integer, Map<String, Object>>();
     for (JsonNode doc : results) {
-      String title = doc.path("title").asText();
+      final String title = doc.path("title").asText();
       if (!isAnnualNotice(title)) {
         continue;
       }
-      String docNumber = doc.path("document_number").asText();
-      Map<String, Object> row =
-          parseNotice(title, docNumber, doc.path("publication_date").asText(),
-              get(doc.path("raw_text_url").asText()));
+      final String docNumber = doc.path("document_number").asText();
+      final String published = doc.path("publication_date").asText();
+      final String textUrl = doc.path("raw_text_url").asText();
+      Map<String, Object> row;
+      try (InputStream in = rawCache.openStream(textUrl, () -> {
+        byte[] body = download(textUrl, rateLimit);
+        parseNotice(title, docNumber, published, new String(body, StandardCharsets.UTF_8));
+        return new ByteArrayInputStream(body);
+      })) {
+        row = parseNotice(title, docNumber, published,
+            new String(readCapped(in, textUrl), StandardCharsets.UTF_8));
+      }
       Integer year = (Integer) row.get("year");
       if (byYear.put(year, row) != null) {
         throw new IllegalStateException("medicare_part_b_premiums: more than one annual notice "
@@ -139,31 +149,26 @@ public class MedicarePartBPremiumsTransformer implements StreamingResponseTransf
     return null;
   }
 
-  private static String get(String url) throws IOException {
-    HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
-    try {
-      conn.setConnectTimeout(TIMEOUT_MS);
-      conn.setReadTimeout(TIMEOUT_MS);
-      conn.setRequestProperty("User-Agent", "GovData/1.0");
-      NetworkOutageWait.connect(conn);
-      int status = conn.getResponseCode();
-      if (status != HttpURLConnection.HTTP_OK) {
-        throw new IOException("HTTP " + status + " from " + url);
-      }
-      try (InputStream in = conn.getInputStream()) {
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        byte[] buf = new byte[8192];
-        int n;
-        while ((n = in.read(buf)) > 0) {
-          if (out.size() + n > MAX_BYTES) {
-            throw new IOException("response from " + url + " exceeds " + MAX_BYTES + " bytes");
-          }
-          out.write(buf, 0, n);
-        }
-        return new String(out.toByteArray(), StandardCharsets.UTF_8);
-      }
+  private static byte[] download(String url, HttpSourceConfig.RateLimitConfig rateLimit)
+      throws IOException {
+    SharedHttpClient.Response response = RetryableHttp.openWithRetry(url, null, rateLimit, true);
+    try (InputStream in = response.getInputStream()) {
+      return readCapped(in, url);
     } finally {
-      conn.disconnect();
+      response.disconnect();
     }
+  }
+
+  private static byte[] readCapped(InputStream in, String url) throws IOException {
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    byte[] buf = new byte[8192];
+    int n;
+    while ((n = in.read(buf)) > 0) {
+      if (out.size() + n > MAX_BYTES) {
+        throw new IOException("response from " + url + " exceeds " + MAX_BYTES + " bytes");
+      }
+      out.write(buf, 0, n);
+    }
+    return out.toByteArray();
   }
 }

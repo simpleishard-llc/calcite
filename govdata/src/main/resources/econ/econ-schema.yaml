@@ -6462,11 +6462,18 @@ partitionedTables:
       type: http
       url: "https://www.federalregister.gov/api/v1/documents.json?conditions[term]=%22Part+B+Monthly+Actuarial+Rates%22&conditions[type][]=NOTICE&per_page=100&order=oldest&fields[]=document_number&fields[]=title&fields[]=publication_date&fields[]=raw_text_url"
       method: GET
+      rateLimit:
+        requestsPerSecond: 1
+        retryOn: [429, 503]
+        maxRetries: 6
+        retryBackoffMs: 5000
+      rawCache:
+        enabled: true
       response:
         format: JSON
 
     hooks:
-      responseTransformer: "org.apache.calcite.adapter.govdata.econ.MedicarePartBPremiumsTransformer"
+      dataProvider: "org.apache.calcite.adapter.govdata.econ.MedicarePartBPremiumsProvider"
 
     materialize:
       enabled: true
