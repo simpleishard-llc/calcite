@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Unit tests for {@link FjcCivilFilingsProvider} and {@link FjcCivilFileDimensionResolver}. */
+/** Unit tests for {@link FjcCivilFilingsProvider}. */
 @Tag("unit")
 class FjcCivilFilingsProviderTest {
 
@@ -88,11 +88,12 @@ class FjcCivilFilingsProviderTest {
     assertThrows(IOException.class, () -> rows("2\t08\t1\n"));
   }
 
-  @Test void readsTheOneCivilFileNameFromThePage() throws IOException {
+  @Test void readsTheOneCivilFileFromThePage() throws IOException {
     String link = "<a href=\"https://www.fjc.gov/sites/default/files/idb/textfiles/cv88on_0.zip\">";
-    assertEquals("cv88on_0.zip", FjcCivilFileDimensionResolver.fileName(link + link));
-    assertThrows(IOException.class, () -> FjcCivilFileDimensionResolver.fileName("<a>"));
-    assertThrows(IOException.class, () -> FjcCivilFileDimensionResolver.fileName(
-        link + link.replace("_0", "_1")));
+    assertEquals("/sites/default/files/idb/textfiles/cv88on_0.zip",
+        FjcCivilFilingsProvider.filePath(link + link, "page"));
+    assertThrows(IOException.class, () -> FjcCivilFilingsProvider.filePath("<a>", "page"));
+    assertThrows(IOException.class,
+        () -> FjcCivilFilingsProvider.filePath(link + link.replace("_0", "_1"), "page"));
   }
 }
