@@ -12312,11 +12312,15 @@ partitionedTables:
       - name: net_weight_kg
         type: double
         nullable: true
-        comment: Net weight (kg) when reported
+        comment: >
+          Net weight (kg) as UN Comtrade publishes it; NULL when it publishes none. World-total
+          rows (partner_code='WLD') can lack a weight in years when the partner rows carry one;
+          summing net_weight_kg over partner rows (is_aggregate=false) then gives a lower bound
+          that covers only the partners with a published weight.
       - name: quantity
         type: double
         nullable: true
-        comment: Quantity in quantity_unit when reported
+        comment: Quantity in quantity_unit as UN Comtrade publishes it; NULL when it publishes none
       - name: quantity_unit
         type: string
         nullable: true
