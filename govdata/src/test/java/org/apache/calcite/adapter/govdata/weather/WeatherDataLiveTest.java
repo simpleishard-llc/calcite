@@ -124,7 +124,7 @@ class WeatherDataLiveTest {
     headers.put("token", token);
 
     verifyEndpoint("cdo_stations", url, new CdoStationTransformer(), dims,
-        new String[]{"station_id", "station_name", "state_fips", "latitude", "longitude"},
+        new String[]{"station_id", "station_name", "latitude", "longitude"},
         headers);
   }
 

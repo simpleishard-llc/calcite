@@ -363,6 +363,11 @@ FROM (
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/cdo_stations', allow_moved_paths=true)
 );
 
+-- cdo_stations: one row per station
+INSERT INTO dq_results
+SELECT 'weather', 'cdo_stations', 'pk_duplicates', CASE WHEN dups > 0 THEN 'fail' ELSE 'pass' END, CAST(dups AS VARCHAR), '0', 'duplicate station_id'
+FROM (SELECT COUNT(*) AS dups FROM (SELECT station_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/cdo_stations', allow_moved_paths=true) GROUP BY station_id HAVING COUNT(*) > 1));
+
 -- cdo_monthly_summaries non-null: state_fips, year
 INSERT INTO dq_results
 SELECT 'weather', 'cdo_monthly_summaries', 'pk_nulls',
