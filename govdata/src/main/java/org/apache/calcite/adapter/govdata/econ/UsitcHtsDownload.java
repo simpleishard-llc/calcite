@@ -28,9 +28,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Downloads a document from {@code hts.usitc.gov} with the system {@code curl}.
+ * Downloads a document from a USITC site ({@code hts.usitc.gov}, {@code www.usitc.gov}) with the
+ * system {@code curl}.
  *
- * <p>The site's edge filter answers {@code HTTP 403 Access Denied} to the JVM's HTTP client under
+ * <p>The sites' edge filter answers {@code HTTP 403 Access Denied} to the JVM's HTTP client under
  * its own or a project User-Agent, and serves {@code curl} (verified live 2026-12-04). {@code curl}
  * runs unmodified and identifies itself; {@code -q} keeps a local {@code .curlrc} from changing
  * the request. A host without {@code curl} fails with the launch error.
