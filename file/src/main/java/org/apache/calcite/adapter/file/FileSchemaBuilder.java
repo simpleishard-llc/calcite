@@ -294,6 +294,34 @@ public class FileSchemaBuilder {
   }
 
   /**
+   * Make the merged schema config and operand overrides readable under {@code schemaName} through
+   * {@link org.apache.calcite.adapter.file.etl.ModelOperand}, and apply the schema's network outage
+   * wait limit. Call before any hook configuration or ETL work that reads a schema setting;
+   * {@link #runEtl()} publishes again under the config's own schema name.
+   *
+   * @param schemaName name the settings are read under
+   */
+  public FileSchemaBuilder publishOperand(String schemaName) {
+    if (config == null) {
+      throw new IllegalStateException("Schema config must be set before publishing its operand");
+    }
+    publish(schemaName, mergedConfig());
+    return this;
+  }
+
+  /** The schema config with operand overrides applied. */
+  private Map<String, Object> mergedConfig() {
+    Map<String, Object> merged = new HashMap<>(config);
+    merged.putAll(operandOverrides);
+    return merged;
+  }
+
+  private static void publish(String schemaName, Map<String, Object> merged) {
+    org.apache.calcite.adapter.file.etl.ModelOperand.capture(schemaName, merged);
+    org.apache.calcite.adapter.file.etl.NetworkOutageWait.configureFrom(merged);
+  }
+
+  /**
    * Run the ETL pipeline with configured hooks.
    *
    * <p>This method can be called explicitly, or ETL will run automatically
@@ -310,14 +338,12 @@ public class FileSchemaBuilder {
     }
 
     // Merge operand overrides into config for ETL
-    Map<String, Object> mergedConfig = new HashMap<>(config);
-    mergedConfig.putAll(operandOverrides);
-
-    // The ETL's own requests run under this schema's outage-wait limit
-    org.apache.calcite.adapter.file.etl.NetworkOutageWait.configureFrom(mergedConfig);
+    Map<String, Object> mergedConfig = mergedConfig();
 
     // Build SchemaConfig from the merged config
     SchemaConfig schemaConfig = SchemaConfig.fromMap(mergedConfig);
+    // ETL-time readers see the same settings, and the same outage-wait limit, as the pipeline
+    publish(schemaConfig.getName(), mergedConfig);
     etlBuilder.config(schemaConfig);
 
     // If operand has materializeDirectory, set it on builder to override YAML
