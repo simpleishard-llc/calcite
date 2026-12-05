@@ -41,8 +41,8 @@ public final class SecretRedaction {
    * parameter name, so {@code key} does not match {@code monkey} or {@code sortkey}.
    */
   private static final Pattern CREDENTIAL_PARAM =
-      Pattern.compile("([?&](?:api[_-]?key|apikey|key|token|access[_-]?token|auth|secret|"
-          + "password|passwd|pwd|signature|sig)=)([^&#\\s\"']*)",
+      Pattern.compile("([?&](?:(?:census_)?api[_-]?key|apikey|key|token|access[_-]?token|auth|"
+          + "secret|password|passwd|pwd|signature|sig|userid|registrationkey)=)([^&#\\s\"']*)",
           Pattern.CASE_INSENSITIVE);
 
   /**
