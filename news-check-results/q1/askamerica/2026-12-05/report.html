@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Fortune article's claims about data centers, homebuilding labor and the housing shortage are mostly accurate.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s2-t1-s1:checked ~ table tbody.s0{display:none}
+#s2-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"]{color:var(--link)}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"] .srtcue{opacity:1}
+#s2-t1-s1:checked ~ .srtreset{display:inline-block}
+#s2-t1-s2:checked ~ table tbody.s0{display:none}
+#s2-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"]{color:var(--link)}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"] .srtcue{opacity:1}
+#s2-t1-s2:checked ~ .srtreset{display:inline-block}
+#s2-t1-s3:checked ~ table tbody.s0{display:none}
+#s2-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"]{color:var(--link)}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"] .srtcue{opacity:1}
+#s2-t1-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s1:checked ~ table tbody.s0{display:none}
+#s2-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"]{color:var(--link)}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"] .srtcue{opacity:1}
+#s2-t2-s1:checked ~ .srtreset{display:inline-block}
+#s2-t2-s2:checked ~ table tbody.s0{display:none}
+#s2-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"]{color:var(--link)}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"] .srtcue{opacity:1}
+#s2-t2-s2:checked ~ .srtreset{display:inline-block}
+#s2-t2-s3:checked ~ table tbody.s0{display:none}
+#s2-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"]{color:var(--link)}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"] .srtcue{opacity:1}
+#s2-t2-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s4:checked ~ table tbody.s0{display:none}
+#s2-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"]{color:var(--link)}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"] .srtcue{opacity:1}
+#s2-t2-s4:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Fortune article's claims about data centers, homebuilding labor and the housing shortage are mostly accurate.</h1>
+<p class="subtitle">BLS CES Nov 2026 (preliminary), KPMG Nov 3 2026, NAHB Oct 2026, Realtor.com Mar 2026, HBI 2025</p>
+<p class="under-review"><span>Article under review</span><a href="https://fortune.com/2026/12/05/housing-data-centers-skilled-workers-shortage/">https://fortune.com/2026/12/05/housing-data-centers-skilled-workers-shortage/</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 446" width="880" height="446" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="446" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Residential vs nonresidential specialty trade jobs, November each year</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">BLS CES, seasonally adjusted, thousands; Nov 2026 preliminary from BLS Table B-1</text>
+  <rect class="panel-edge" x="20" y="82" width="412" height="312" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="82" width="412" height="312" viewBox="0 0 412 312" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="312" class="chart-bg" fill="#ffffff"/>
+    <text id="p1-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="13" style="font-size:13px" font-weight="600" text-anchor="middle">Specialty trade contractors employment (thousands)</text>
+    <g id="p1-gridlines">
+      <line class="grid" x1="77" y1="234" x2="390" y2="234" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-0" class="tick" x="69" y="238" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="77" y1="204.33" x2="390" y2="204.33" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-1" class="tick" x="69" y="208.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">500</text>
+      <line class="grid" x1="77" y1="174.67" x2="390" y2="174.67" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-2" class="tick" x="69" y="178.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1,000</text>
+      <line class="grid" x1="77" y1="145" x2="390" y2="145" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-3" class="tick" x="69" y="149" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1,500</text>
+      <line class="grid" x1="77" y1="115.33" x2="390" y2="115.33" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-4" class="tick" x="69" y="119.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2,000</text>
+      <line class="grid" x1="77" y1="85.67" x2="390" y2="85.67" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-5" class="tick" x="69" y="89.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2,500</text>
+      <line class="grid" x1="77" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-6" class="tick" x="69" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">3,000</text>
+    </g>
+    <g id="p1-axes">
+      <line class="axis" x1="77" y1="56" x2="77" y2="234" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="77" y1="234" x2="390" y2="234" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p1-y-axis-title" class="axis-title" x="14" y="145" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 145)">Thousands</text>
+    <g id="p1-x-axis-labels">
+      <text id="p1-xtick-nov-2023" class="tick" x="116.13" y="252" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Nov 2023</text>
+      <text id="p1-xtick-nov-2024" class="tick" x="194.38" y="252" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Nov 2024</text>
+      <text id="p1-xtick-nov-2025" class="tick" x="272.63" y="252" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Nov 2025</text>
+      <text id="p1-xtick-nov-2026p" class="tick" x="350.88" y="252" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Nov 2026p</text>
+    </g>
+    <g id="p1-series-residential" class="series">
+      <g class="hover">
+        <title>Nov 2023 — Residential: 2,387.6</title>
+        <rect id="p1-mark-residential-nov-2023" class="bar" x="91.09" y="92.34" width="24.04" height="141.66" fill="#2563eb"/>
+        <rect class="hit" x="91.09" y="56" width="24.04" height="178" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Nov 2024 — Residential: 2,414.6</title>
+        <rect id="p1-mark-residential-nov-2024" class="bar" x="169.34" y="90.73" width="24.04" height="143.27" fill="#2563eb"/>
+        <rect class="hit" x="169.34" y="56" width="24.04" height="178" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Nov 2025 — Residential: 2,365.7</title>
+        <rect id="p1-mark-residential-nov-2025" class="bar" x="247.59" y="93.64" width="24.04" height="140.36" fill="#2563eb"/>
+        <rect class="hit" x="247.59" y="56" width="24.04" height="178" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Nov 2026p — Residential: 2,337.9</title>
+        <rect id="p1-mark-residential-nov-2026p" class="bar" x="325.84" y="95.28" width="24.04" height="138.72" fill="#2563eb"/>
+        <rect class="hit" x="325.84" y="56" width="24.04" height="178" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p1-series-nonresidential" class="series">
+      <g class="hover">
+        <title>Nov 2023 — Nonresidential: 2,741.7</title>
+        <rect id="p1-mark-nonresidential-nov-2023" class="bar" x="116.13" y="71.33" width="24.04" height="162.67" fill="#ea580c"/>
+        <rect class="hit" x="116.13" y="56" width="24.04" height="178" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Nov 2024 — Nonresidential: 2,823.9</title>
+        <rect id="p1-mark-nonresidential-nov-2024" class="bar" x="194.38" y="66.45" width="24.04" height="167.55" fill="#ea580c"/>
+        <rect class="hit" x="194.38" y="56" width="24.04" height="178" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Nov 2025 — Nonresidential: 2,868.8</title>
+        <rect id="p1-mark-nonresidential-nov-2025" class="bar" x="272.63" y="63.78" width="24.04" height="170.22" fill="#ea580c"/>
+        <rect class="hit" x="272.63" y="56" width="24.04" height="178" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Nov 2026p — Nonresidential: 2,949.4</title>
+        <rect id="p1-mark-nonresidential-nov-2026p" class="bar" x="350.88" y="59.00" width="24.04" height="175.00" fill="#ea580c"/>
+        <rect class="hit" x="350.88" y="56" width="24.04" height="178" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p1-legend">
+      <rect id="p1-legend-swatch-residential" x="114" y="278" width="11" height="11" fill="#2563eb"/>
+      <text id="p1-legend-label-residential" class="legend-label" x="130" y="287" fill="#1f2328" font-size="11" style="font-size:11px">Residential</text>
+      <rect id="p1-legend-swatch-nonresidential" x="204" y="278" width="11" height="11" fill="#ea580c"/>
+      <text id="p1-legend-label-nonresidential" class="legend-label" x="220" y="287" fill="#1f2328" font-size="11" style="font-size:11px">Nonresidential</text>
+    </g>
+    <g id="p1-annotations"><!-- panel annotations --></g>
+  </svg>
+  <rect class="panel-edge" x="448" y="82" width="412" height="312" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="82" width="412" height="312" viewBox="0 0 412 312" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="312" class="chart-bg" fill="#ffffff"/>
+    <text id="p2-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="14" style="font-size:14px" font-weight="600" text-anchor="middle">Housing starts, annual average SAAR (thousands)</text>
+    <g id="p2-gridlines">
+      <line class="grid" x1="77" y1="258" x2="390" y2="258" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-0" class="tick" x="69" y="262" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="77" y1="217.60" x2="390" y2="217.60" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-1" class="tick" x="69" y="221.60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">500</text>
+      <line class="grid" x1="77" y1="177.20" x2="390" y2="177.20" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-2" class="tick" x="69" y="181.20" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1,000</text>
+      <line class="grid" x1="77" y1="136.80" x2="390" y2="136.80" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-3" class="tick" x="69" y="140.80" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1,500</text>
+      <line class="grid" x1="77" y1="96.40" x2="390" y2="96.40" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-4" class="tick" x="69" y="100.40" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2,000</text>
+      <line class="grid" x1="77" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-5" class="tick" x="69" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2,500</text>
+    </g>
+    <g id="p2-axes">
+      <line class="axis" x1="77" y1="56" x2="77" y2="258" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="77" y1="258" x2="390" y2="258" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p2-y-axis-title" class="axis-title" x="14" y="157" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 157)">Thousands</text>
+    <g id="p2-x-axis-labels">
+      <text id="p2-xtick-2004" class="tick" x="99.36" y="276" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2004</text>
+      <text id="p2-xtick-2005" class="tick" x="144.07" y="276" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2005</text>
+      <text id="p2-xtick-2006" class="tick" x="188.79" y="276" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2006</text>
+      <text id="p2-xtick-2022" class="tick" x="233.50" y="276" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2022</text>
+      <text id="p2-xtick-2023" class="tick" x="278.21" y="276" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2023</text>
+      <text id="p2-xtick-2024" class="tick" x="322.93" y="276" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2024</text>
+      <text id="p2-xtick-2025" class="tick" x="367.64" y="276" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2025</text>
+    </g>
+    <g id="p2-series-houst" class="series">
+      <path id="p2-line-houst" class="line" d="M 99.36 100.48 L 144.07 90.51 L 188.79 111.60 L 233.50 132.74 L 278.21 143.19 L 322.93 147.30 L 367.64 148.45" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>2004 — HOUST: 1,949.5</title>
+        <circle id="p2-mark-houst-2004" class="point" cx="99.36" cy="100.48" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="99.36" cy="100.48" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2005 — HOUST: 2,072.9</title>
+        <circle id="p2-mark-houst-2005" class="point" cx="144.07" cy="90.51" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="144.07" cy="90.51" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2006 — HOUST: 1,811.9</title>
+        <circle id="p2-mark-houst-2006" class="point" cx="188.79" cy="111.60" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="188.79" cy="111.60" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2022 — HOUST: 1,550.3</title>
+        <circle id="p2-mark-houst-2022" class="point" cx="233.50" cy="132.74" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="233.50" cy="132.74" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2023 — HOUST: 1,420.9</title>
+        <circle id="p2-mark-houst-2023" class="point" cx="278.21" cy="143.19" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="278.21" cy="143.19" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2024 — HOUST: 1,370</title>
+        <circle id="p2-mark-houst-2024" class="point" cx="322.93" cy="147.30" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="322.93" cy="147.30" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025 — HOUST: 1,355.8</title>
+        <circle id="p2-mark-houst-2025" class="point" cx="367.64" cy="148.45" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="367.64" cy="148.45" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p2-annotations"><!-- panel annotations --></g>
+  </svg>
+  <g id="brand">
+  <svg x="20" y="405" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="420" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:58548/a/87c75a51d5fbc39eaa08f68a072e9870.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p><strong>1 Pinocchio.</strong> Every figure traced to a primary source matches: BLS (-27,800 residential and +80,600 nonresidential specialty trade jobs), KPMG (7% vs 4%; 6.7% vs 2.6%; 12-17%), NAHB (47% vs 42%), Realtor.com (1.82M; 1.36M starts), HBI ($10.8B; 19,000 homes). The weakness is framing: the BLS category is all nonresidential specialty trades, not data centers; KPMG's evidence is correlational and loses significance when chip and clean-energy states are excluded. Simonson's own view (rates and prices, not data centers, mostly explain the slump) is plausible on starts and rate data (starts 1.60M in 2021 to about 1.34M in 2026; 30-year rate 7.21% vs 6.23%) but KPMG attributes part of the residential job decline to data-center costs, so 'mostly' is not established. Residential trade jobs were already falling the prior year (-49k) and nonresidential jobs rose in each of the last three years. The Nov 2026 BLS figures are preliminary. The linked Aug 27 Fortune piece is about the 'upper-middle-class trap' and does not support the house-price-to-income point. Brooks and Osika quotes are not independently checkable; the Maleyev quote is verbatim from KPMG.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s0" checked><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s1"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s2"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s2-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s2-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 91/100 — honest</strong> &middot; <strong>Bias +100/100 — too few errors to characterize</strong></p><p>11 claims graded, 0 not gradable, 2 fell short. In this article only. <strong>Citejacking:</strong> #2, #12 lean on cited evidence that does not carry them.</p></div>
+<p><strong>9</strong> true &middot; <strong>2</strong> mostly true &middot; <strong>11</strong> assertions checked</p>
+<input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s0" checked><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s1"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s2"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s3"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s4"><table><thead><tr><th><label class="srth" for="s2-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>1</td><td>The contractors who work on houses shed 27,800 jobs in the year through November, while the ones who wire data centers, factories and offices added 80,600, according to the Bureau of Labor Statistics.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>econ.national_industry_employment</code>; <a href="https://www.bls.gov/news.release/empsit.t17.htm">BLS B-1</a></td></tr><tr class="verdict-mostly-true"><td>2</td><td>the ones who wire data centers, factories and offices</td><td><strong>mostly true</strong></td><td>#1 — overreach<br>Checked against: <a href="https://www.bls.gov/news.release/empsit.t17.htm">BLS B-1</a>; <a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></td></tr><tr class="verdict-mostly-true"><td>12</td><td>Headline: the economy's thirst for data centers is using up workers homebuilders need.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#1 — overreach<br>Checked against: <a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></td></tr><tr class="verdict-true"><td>3</td><td>An estimated 1.82 million millennial and Gen Z households were missing last year, according to a Realtor.com report.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.realtor.com/research/us-housing-supply-gap-2026/">Realtor.com</a></td></tr><tr class="verdict-true"><td>4</td><td>The median first-time homebuyer was 40 in 2025, the oldest on record.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.realtor.com/research/us-housing-supply-gap-2026/">Realtor.com</a></td></tr><tr class="verdict-true"><td>5</td><td>Between early 2024 and early 2026, weekly pay in those trades in the high-exposure states rose nearly 7% a year, compared with about 4% across all industries nationwide.</td><td><strong>true</strong></td><td>Checked against: <a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></td></tr><tr class="verdict-true"><td>6</td><td>Nationwide, KPMG found pay for non-residential electrical contractors rose 6.7% year over year in the first quarter of 2026, compared to 2.6% for residential electrical contractors, the widest gap since at least 2000 on a yearly average.</td><td><strong>true</strong></td><td>Checked against: <a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></td></tr><tr class="verdict-true"><td>7</td><td>When immigration enforcement shrank the construction workforce from 2008 to 2013, affected counties built fewer homes and charged more for them: quality-adjusted new-home prices rose 12% to 17% within three years, while construction wages didn't rise.</td><td><strong>true</strong></td><td>Checked against: <a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></td></tr><tr class="verdict-true"><td>8</td><td>Across nine construction trades, an average of 47% of homebuilders reported labor shortages in September, up from 42% in April 2025 and higher than it had been at any time during the boom period of 2004-2006.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eyeonhousing.org/2026/10/labor-shortages-a-growing-problem/">NAHB</a></td></tr><tr class="verdict-true"><td>9</td><td>Builders were starting more than 1.8 million homes a year during that boom. They started about 1.36 million last year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.realtor.com/research/us-housing-supply-gap-2026/">Realtor.com</a></td></tr><tr class="verdict-true"><td>10</td><td>A 2025 study estimated that longer construction times due to labor shortages had an economic impact of $10.8 billion per year, including a loss of 19,000 potential single-family homes not built in 2024.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.nahb.org/news-and-economics/press-releases/2025/06/new-study-reveals-significant-economic-impact-of-housing-industry-labor-shortage">NAHB press release</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-mostly-true"><td>12</td><td>Headline: the economy's thirst for data centers is using up workers homebuilders need.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#1 — overreach<br>Checked against: <a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></td></tr><tr class="verdict-true"><td>10</td><td>A 2025 study estimated that longer construction times due to labor shortages had an economic impact of $10.8 billion per year, including a loss of 19,000 potential single-family homes not built in 2024.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.nahb.org/news-and-economics/press-releases/2025/06/new-study-reveals-significant-economic-impact-of-housing-industry-labor-shortage">NAHB press release</a></td></tr><tr class="verdict-true"><td>9</td><td>Builders were starting more than 1.8 million homes a year during that boom. They started about 1.36 million last year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.realtor.com/research/us-housing-supply-gap-2026/">Realtor.com</a></td></tr><tr class="verdict-true"><td>8</td><td>Across nine construction trades, an average of 47% of homebuilders reported labor shortages in September, up from 42% in April 2025 and higher than it had been at any time during the boom period of 2004-2006.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eyeonhousing.org/2026/10/labor-shortages-a-growing-problem/">NAHB</a></td></tr><tr class="verdict-true"><td>7</td><td>When immigration enforcement shrank the construction workforce from 2008 to 2013, affected counties built fewer homes and charged more for them: quality-adjusted new-home prices rose 12% to 17% within three years, while construction wages didn't rise.</td><td><strong>true</strong></td><td>Checked against: <a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></td></tr><tr class="verdict-true"><td>6</td><td>Nationwide, KPMG found pay for non-residential electrical contractors rose 6.7% year over year in the first quarter of 2026, compared to 2.6% for residential electrical contractors, the widest gap since at least 2000 on a yearly average.</td><td><strong>true</strong></td><td>Checked against: <a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></td></tr><tr class="verdict-true"><td>5</td><td>Between early 2024 and early 2026, weekly pay in those trades in the high-exposure states rose nearly 7% a year, compared with about 4% across all industries nationwide.</td><td><strong>true</strong></td><td>Checked against: <a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></td></tr><tr class="verdict-true"><td>4</td><td>The median first-time homebuyer was 40 in 2025, the oldest on record.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.realtor.com/research/us-housing-supply-gap-2026/">Realtor.com</a></td></tr><tr class="verdict-true"><td>3</td><td>An estimated 1.82 million millennial and Gen Z households were missing last year, according to a Realtor.com report.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.realtor.com/research/us-housing-supply-gap-2026/">Realtor.com</a></td></tr><tr class="verdict-mostly-true"><td>2</td><td>the ones who wire data centers, factories and offices</td><td><strong>mostly true</strong></td><td>#1 — overreach<br>Checked against: <a href="https://www.bls.gov/news.release/empsit.t17.htm">BLS B-1</a>; <a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></td></tr><tr class="verdict-true"><td>1</td><td>The contractors who work on houses shed 27,800 jobs in the year through November, while the ones who wire data centers, factories and offices added 80,600, according to the Bureau of Labor Statistics.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>econ.national_industry_employment</code>; <a href="https://www.bls.gov/news.release/empsit.t17.htm">BLS B-1</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>10</td><td>A 2025 study estimated that longer construction times due to labor shortages had an economic impact of $10.8 billion per year, including a loss of 19,000 potential single-family homes not built in 2024.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.nahb.org/news-and-economics/press-releases/2025/06/new-study-reveals-significant-economic-impact-of-housing-industry-labor-shortage">NAHB press release</a></td></tr><tr class="verdict-true"><td>8</td><td>Across nine construction trades, an average of 47% of homebuilders reported labor shortages in September, up from 42% in April 2025 and higher than it had been at any time during the boom period of 2004-2006.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eyeonhousing.org/2026/10/labor-shortages-a-growing-problem/">NAHB</a></td></tr><tr class="verdict-true"><td>3</td><td>An estimated 1.82 million millennial and Gen Z households were missing last year, according to a Realtor.com report.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.realtor.com/research/us-housing-supply-gap-2026/">Realtor.com</a></td></tr><tr class="verdict-true"><td>5</td><td>Between early 2024 and early 2026, weekly pay in those trades in the high-exposure states rose nearly 7% a year, compared with about 4% across all industries nationwide.</td><td><strong>true</strong></td><td>Checked against: <a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></td></tr><tr class="verdict-true"><td>9</td><td>Builders were starting more than 1.8 million homes a year during that boom. They started about 1.36 million last year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.realtor.com/research/us-housing-supply-gap-2026/">Realtor.com</a></td></tr><tr class="verdict-mostly-true"><td>12</td><td>Headline: the economy's thirst for data centers is using up workers homebuilders need.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#1 — overreach<br>Checked against: <a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></td></tr><tr class="verdict-true"><td>6</td><td>Nationwide, KPMG found pay for non-residential electrical contractors rose 6.7% year over year in the first quarter of 2026, compared to 2.6% for residential electrical contractors, the widest gap since at least 2000 on a yearly average.</td><td><strong>true</strong></td><td>Checked against: <a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></td></tr><tr class="verdict-true"><td>1</td><td>The contractors who work on houses shed 27,800 jobs in the year through November, while the ones who wire data centers, factories and offices added 80,600, according to the Bureau of Labor Statistics.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>econ.national_industry_employment</code>; <a href="https://www.bls.gov/news.release/empsit.t17.htm">BLS B-1</a></td></tr><tr class="verdict-true"><td>4</td><td>The median first-time homebuyer was 40 in 2025, the oldest on record.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.realtor.com/research/us-housing-supply-gap-2026/">Realtor.com</a></td></tr><tr class="verdict-mostly-true"><td>2</td><td>the ones who wire data centers, factories and offices</td><td><strong>mostly true</strong></td><td>#1 — overreach<br>Checked against: <a href="https://www.bls.gov/news.release/empsit.t17.htm">BLS B-1</a>; <a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></td></tr><tr class="verdict-true"><td>7</td><td>When immigration enforcement shrank the construction workforce from 2008 to 2013, affected counties built fewer homes and charged more for them: quality-adjusted new-home prices rose 12% to 17% within three years, while construction wages didn't rise.</td><td><strong>true</strong></td><td>Checked against: <a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>2</td><td>the ones who wire data centers, factories and offices</td><td><strong>mostly true</strong></td><td>#1 — overreach<br>Checked against: <a href="https://www.bls.gov/news.release/empsit.t17.htm">BLS B-1</a>; <a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></td></tr><tr class="verdict-mostly-true"><td>12</td><td>Headline: the economy's thirst for data centers is using up workers homebuilders need.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#1 — overreach<br>Checked against: <a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></td></tr><tr class="verdict-true"><td>3</td><td>An estimated 1.82 million millennial and Gen Z households were missing last year, according to a Realtor.com report.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.realtor.com/research/us-housing-supply-gap-2026/">Realtor.com</a></td></tr><tr class="verdict-true"><td>4</td><td>The median first-time homebuyer was 40 in 2025, the oldest on record.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.realtor.com/research/us-housing-supply-gap-2026/">Realtor.com</a></td></tr><tr class="verdict-true"><td>5</td><td>Between early 2024 and early 2026, weekly pay in those trades in the high-exposure states rose nearly 7% a year, compared with about 4% across all industries nationwide.</td><td><strong>true</strong></td><td>Checked against: <a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></td></tr><tr class="verdict-true"><td>6</td><td>Nationwide, KPMG found pay for non-residential electrical contractors rose 6.7% year over year in the first quarter of 2026, compared to 2.6% for residential electrical contractors, the widest gap since at least 2000 on a yearly average.</td><td><strong>true</strong></td><td>Checked against: <a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></td></tr><tr class="verdict-true"><td>7</td><td>When immigration enforcement shrank the construction workforce from 2008 to 2013, affected counties built fewer homes and charged more for them: quality-adjusted new-home prices rose 12% to 17% within three years, while construction wages didn't rise.</td><td><strong>true</strong></td><td>Checked against: <a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></td></tr><tr class="verdict-true"><td>8</td><td>Across nine construction trades, an average of 47% of homebuilders reported labor shortages in September, up from 42% in April 2025 and higher than it had been at any time during the boom period of 2004-2006.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eyeonhousing.org/2026/10/labor-shortages-a-growing-problem/">NAHB</a></td></tr><tr class="verdict-true"><td>9</td><td>Builders were starting more than 1.8 million homes a year during that boom. They started about 1.36 million last year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.realtor.com/research/us-housing-supply-gap-2026/">Realtor.com</a></td></tr><tr class="verdict-true"><td>10</td><td>A 2025 study estimated that longer construction times due to labor shortages had an economic impact of $10.8 billion per year, including a loss of 19,000 potential single-family homes not built in 2024.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.nahb.org/news-and-economics/press-releases/2025/06/new-study-reveals-significant-economic-impact-of-housing-industry-labor-shortage">NAHB press release</a></td></tr><tr class="verdict-true"><td>1</td><td>The contractors who work on houses shed 27,800 jobs in the year through November, while the ones who wire data centers, factories and offices added 80,600, according to the Bureau of Labor Statistics.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>econ.national_industry_employment</code>; <a href="https://www.bls.gov/news.release/empsit.t17.htm">BLS B-1</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-mostly-true"><td>2</td><td>the ones who wire data centers, factories and offices</td><td><strong>mostly true</strong></td><td>#1 — overreach<br>Checked against: <a href="https://www.bls.gov/news.release/empsit.t17.htm">BLS B-1</a>; <a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></td></tr><tr class="verdict-mostly-true"><td>12</td><td>Headline: the economy's thirst for data centers is using up workers homebuilders need.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#1 — overreach<br>Checked against: <a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></td></tr><tr class="verdict-true"><td>9</td><td>Builders were starting more than 1.8 million homes a year during that boom. They started about 1.36 million last year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.realtor.com/research/us-housing-supply-gap-2026/">Realtor.com</a></td></tr><tr class="verdict-true"><td>1</td><td>The contractors who work on houses shed 27,800 jobs in the year through November, while the ones who wire data centers, factories and offices added 80,600, according to the Bureau of Labor Statistics.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>econ.national_industry_employment</code>; <a href="https://www.bls.gov/news.release/empsit.t17.htm">BLS B-1</a></td></tr><tr class="verdict-true"><td>5</td><td>Between early 2024 and early 2026, weekly pay in those trades in the high-exposure states rose nearly 7% a year, compared with about 4% across all industries nationwide.</td><td><strong>true</strong></td><td>Checked against: <a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></td></tr><tr class="verdict-true"><td>6</td><td>Nationwide, KPMG found pay for non-residential electrical contractors rose 6.7% year over year in the first quarter of 2026, compared to 2.6% for residential electrical contractors, the widest gap since at least 2000 on a yearly average.</td><td><strong>true</strong></td><td>Checked against: <a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></td></tr><tr class="verdict-true"><td>7</td><td>When immigration enforcement shrank the construction workforce from 2008 to 2013, affected counties built fewer homes and charged more for them: quality-adjusted new-home prices rose 12% to 17% within three years, while construction wages didn't rise.</td><td><strong>true</strong></td><td>Checked against: <a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></td></tr><tr class="verdict-true"><td>8</td><td>Across nine construction trades, an average of 47% of homebuilders reported labor shortages in September, up from 42% in April 2025 and higher than it had been at any time during the boom period of 2004-2006.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eyeonhousing.org/2026/10/labor-shortages-a-growing-problem/">NAHB</a></td></tr><tr class="verdict-true"><td>10</td><td>A 2025 study estimated that longer construction times due to labor shortages had an economic impact of $10.8 billion per year, including a loss of 19,000 potential single-family homes not built in 2024.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.nahb.org/news-and-economics/press-releases/2025/06/new-study-reveals-significant-economic-impact-of-housing-industry-labor-shortage">NAHB press release</a></td></tr><tr class="verdict-true"><td>3</td><td>An estimated 1.82 million millennial and Gen Z households were missing last year, according to a Realtor.com report.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.realtor.com/research/us-housing-supply-gap-2026/">Realtor.com</a></td></tr><tr class="verdict-true"><td>4</td><td>The median first-time homebuyer was 40 in 2025, the oldest on record.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.realtor.com/research/us-housing-supply-gap-2026/">Realtor.com</a></td></tr></tbody></table><label class="srtreset" for="s2-t2-s0">reset order</label>
+<h3>Claims by Ken Simonson (AGC) — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 75/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias 0/100 — too few errors to characterize</strong></p><p>1 claims graded, 0 not gradable, 1 fell short. In this article only.</p></div>
+<p><strong>1</strong> mostly true &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-mostly-true"><td>11</td><td>Simonson said he doubts data centers alone are contributing to the slump in homebuilding, attributing that decline mostly to high mortgage rates and high house prices relative to income.</td><td><strong>mostly true</strong> &middot; causal claim &middot; central claim</td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://fortune.com/2026/11/28/housing-market-outlook-zillow-30-year-fixed-mortgage-rates-7-percent-mid-2027/">Fortune Nov 28</a>; <a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></td></tr>
+</tbody></table>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; The contractors who work on houses shed 27,800 jobs in the year through November, while the ones who wire data centers, factories and offices added 80,600, according to the Bureau of Labor Statistics.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Nov 2025 bases 2365.7k and 2868.8k (CES); Nov 2026 not loaded <code>econ.national_industry_employment</code></dd>
+<dt>Independent evidence</dt><dd>BLS B-1 Nov 2026 SA: residential 2365.7 to 2337.9 (-27.8k); nonresidential 2868.8 to 2949.4 (+80.6k); preliminary<ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/empsit.t17.htm">BLS B-1</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series,&quot;year&quot;,period,value FROM econ.national_industry_employment WHERE series IN ('CES2023800101','CES2023800201') AND period='M11'</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#2 &middot; <strong>mostly true</strong> &mdash; the ones who wire data centers, factories and offices</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>BLS B-1 industry definition; KPMG wording on electrical contractors<ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/empsit.t17.htm">BLS B-1</a></li><li><a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></li></ul></dd>
+<dt>Rests on</dt><dd>#1</dd>
+<dt>What that evidence found</dt><dd>BLS category is nonresidential specialty trade contractors (all trades); KPMG's 'wire data centers, factories and offices' describes nonresidential electrical contractors only</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The article says these contractors wire data centers, factories and offices; the BLS category covers all nonresidential specialty trades (HVAC, concrete, roofing and others) and is not data-center specific.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; An estimated 1.82 million millennial and Gen Z households were missing last year, according to a Realtor.com report.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>1.82M (Realtor.com, Mar 2026)<ul class="claim-sources"><li><a href="https://www.realtor.com/research/us-housing-supply-gap-2026/">Realtor.com</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#4 &middot; <strong>true</strong> &mdash; The median first-time homebuyer was 40 in 2025, the oldest on record.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Realtor.com citing NAR<ul class="claim-sources"><li><a href="https://www.realtor.com/research/us-housing-supply-gap-2026/">Realtor.com</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; Between early 2024 and early 2026, weekly pay in those trades in the high-exposure states rose nearly 7% a year, compared with about 4% across all industries nationwide.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>KPMG text matches (caveats omitted by article)<ul class="claim-sources"><li><a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; Nationwide, KPMG found pay for non-residential electrical contractors rose 6.7% year over year in the first quarter of 2026, compared to 2.6% for residential electrical contractors, the widest gap since at least 2000 on a yearly average.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>KPMG<ul class="claim-sources"><li><a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#7 &middot; <strong>true</strong> &mdash; When immigration enforcement shrank the construction workforce from 2008 to 2013, affected counties built fewer homes and charged more for them: quality-adjusted new-home prices rose 12% to 17% within three years, while construction wages didn't rise.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>KPMG citing Howard, Wang and Zhang (2024)<ul class="claim-sources"><li><a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#8 &middot; <strong>true</strong> &mdash; Across nine construction trades, an average of 47% of homebuilders reported labor shortages in September, up from 42% in April 2025 and higher than it had been at any time during the boom period of 2004-2006.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>NAHB Eye on Housing Oct 14 2026<ul class="claim-sources"><li><a href="https://eyeonhousing.org/2026/10/labor-shortages-a-growing-problem/">NAHB</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; Builders were starting more than 1.8 million homes a year during that boom. They started about 1.36 million last year.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>HOUST annual avg 2004 1.95M, 2005 2.07M, 2006 1.81M; 2025 1.356M <code>econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.realtor.com/research/us-housing-supply-gap-2026/">Realtor.com</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT substr(cast(&quot;date&quot; as varchar),1,4) yr, avg(value) FROM econ.fred_indicators WHERE series='HOUST' GROUP BY 1</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; A 2025 study estimated that longer construction times due to labor shortages had an economic impact of $10.8 billion per year, including a loss of 19,000 potential single-family homes not built in 2024.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>$10.806B and ~19,000 homes (HBI/Univ. of Denver, commissioned by home builders' institute)<ul class="claim-sources"><li><a href="https://www.nahb.org/news-and-economics/press-releases/2025/06/new-study-reveals-significant-economic-impact-of-housing-industry-labor-shortage">NAHB press release</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#11 &middot; <strong>mostly true</strong> &mdash; Simonson said he doubts data centers alone are contributing to the slump in homebuilding, attributing that decline mostly to high mortgage rates and high house prices relative to income.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Ken Simonson (AGC) — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>HOUST annual avg: 2021 1.603M, 2022 1.550M, 2023 1.421M, 2024 1.370M, 2025 1.356M, 2026 YTD 1.344M <code>econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd>Fortune Nov 28: Freddie Mac 30-yr 7.21% vs 6.23% a year earlier; KPMG: weak housing demand explains much of residential job slide, a portion is data-center costs<ul class="claim-sources"><li><a href="https://fortune.com/2026/11/28/housing-market-outlook-zillow-30-year-fixed-mortgage-rates-7-percent-mid-2027/">Fortune Nov 28</a></li><li><a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>Simonson says the decline is mostly due to mortgage rates and prices relative to income; the evidence supports rates as a major driver (starts fell from 1.60M in 2021 to about 1.34M in 2026; 30-year rate 7.21% vs 6.23% a year earlier, existing sales lowest in 16 years), but KPMG attributes part of the residential job decline to data-center-driven costs, so 'mostly' is plausible rather than established.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT substr(cast(&quot;date&quot; as varchar),1,4) yr, avg(value) FROM econ.fred_indicators WHERE series='HOUST' GROUP BY 1</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#12 &middot; <strong>mostly true</strong> &mdash; Headline: the economy's thirst for data centers is using up workers homebuilders need.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>KPMG appendix<ul class="claim-sources"><li><a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Rests on</dt><dd>#1</dd>
+<dt>What that evidence found</dt><dd>KPMG finds a state-level correlation that loses significance when 5 chip/clean-energy states are excluded and says weak housing demand explains much of the residential job loss</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The headline states a cause; KPMG calls it early evidence of crowding out and the article's own source Simonson doubts data centers alone explain the slump.</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Figures in the article not graded as claims</h2>
+<ul><li><strong>Nov. 3</strong> &mdash; KPMG report date</li><li><strong>2008 to 2013</strong> &mdash; date range inside claim on immigration study</li><li><strong>1.8 million / 1.36 million</strong> &mdash; covered in the starts claim</li></ul>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>2 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 23 rows — 5540 ms</summary><pre><code>SELECT substr(cast(&quot;date&quot; as varchar),1,4) AS yr, avg(value) AS avg_saar FROM econ.fred_indicators WHERE series='HOUST' AND &quot;date&quot; &gt;= '2004-01-01' GROUP BY substr(cast(&quot;date&quot; as varchar),1,4) ORDER BY yr</code></pre></details>
+<details class="sqltoggle"><summary>query — 6 rows — 3566 ms</summary><pre><code>SELECT series, &quot;year&quot;, period, value FROM econ.national_industry_employment WHERE series IN ('CES2023800101','CES2023800201') AND period='M11' AND &quot;year&quot; IN (2023,2024,2025) ORDER BY series, &quot;year&quot;</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li><a href="https://www.bls.gov/news.release/empsit.t17.htm">BLS Table B-1</a></li>
+<li><a href="https://kpmg.com/us/en/articles/2026/ais-hidden-costs-november-2026.html">KPMG</a></li>
+<li><a href="https://eyeonhousing.org/2026/10/labor-shortages-a-growing-problem/">NAHB Eye on Housing</a></li>
+<li><a href="https://www.realtor.com/research/us-housing-supply-gap-2026/">Realtor.com</a></li>
+<li><a href="https://www.nahb.org/news-and-economics/press-releases/2025/06/new-study-reveals-significant-economic-impact-of-housing-industry-labor-shortage">NAHB/HBI</a></li>
+<li><a href="https://fortune.com/2026/11/28/housing-market-outlook-zillow-30-year-fixed-mortgage-rates-7-percent-mid-2027/">Fortune Nov 28 (mortgage rates)</a></li>
+<li><a href="https://fortune.com/2026/08/27/upper-middle-class-trap-get-rich-dont-feel-it/">Fortune Aug 27</a></li>
+</ol>
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>

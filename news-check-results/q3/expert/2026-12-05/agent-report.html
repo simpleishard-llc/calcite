@@ -1,0 +1,44 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Fact-check: WTTW Chicago November homicides</title>
+<style>body{font-family:Georgia,serif;max-width:980px;margin:2em auto;padding:0 1em;line-height:1.5}img{max-width:100%}table{border-collapse:collapse;width:100%;font-size:.92em}td,th{border:1px solid #bbb;padding:4px 6px;vertical-align:top}th{background:#eee}</style></head><body>
+<h1>Fact-check: WTTW, "Chicago Sees Historically Low Homicide Total in November" (3 Dec 2026)</h1>
+<img src="agent-dashboard.png" alt="Fact-check dashboard">
+<h2>The piece is accurate: 0 of 4 Pinocchios, with two limits on what could be checked</h2>
+<p>Chicago recorded <strong>25 homicides in November 2026</strong> and <strong>383 for 1 Jan-30 Nov</strong>, 4.5% below 401 in the same 2025 window. Both figures match the city's own victim-level data exactly. 25 is the lowest November in the portal's record, which starts in 1991. The previous low was 26, in 2005.</p>
+<ul>
+<li><strong>Could not read the article.</strong> WTTW returned HTTP 403 (Cloudflare) to every fetch and the Wayback Machine had no snapshot. I extracted the claims from search-engine summaries of the WTTW page plus two rewrites that cite it (ByteWire, News USA Today). I may have missed claims that appear only in the original.</li>
+<li><strong>Not checkable here:</strong> "fewest November since at least 1970." Portal homicide data starts in 1991. Annual totals (395 in 1965, 810 in 1970) make a 25-homicide month implausible for any 1970-1990 November, but I found no monthly table. Also not checkable: the exact CPD statement, since no CPD release was found, only its reproduction in secondary coverage.</li>
+<li><strong>One magnitude gap:</strong> robberies "down 15%." The portal shows -20.4% (5,386 to 4,286, Jan 1-Nov 26). The direction is confirmed, but I could not reproduce 15%. CPD's own definition may differ.</li>
+<li><strong>Misleading-by-framing risks (not false):</strong> a single month of 25 against 31 the year before is within normal month-to-month noise. The large decline was 2025 (Jan-Nov 550 to 401, -27%); 2026 is a further -4.5%. The department credit to "community partnerships" is self-attribution, and no data here tests it. "On track for fewest in decades" depends on December: on the portal basis 2026 beats 2025 if December has 43 or fewer (December totals ran 26-61 in 2019-2025).</li>
+</ul>
+<h2>Claim by claim</h2>
+<table><tr><th>Claim</th><th>Result</th><th>Evidence</th></tr>
+<tr><td>25 homicides in November 2026</td><td>Verified</td><td>Portal gumc-mgzr, victimization HOMICIDE, Nov 2026 = 25. HeyJackass tracker says 26 (different counting rules).</td></tr>
+<tr><td>Fewest for any November since at least 1970</td><td>Partly checkable: true back to 1991; earlier not checkable</td><td>Novembers 1991-2025 range 26-80 (2005 = 26, 2013 = 27).</td></tr>
+<tr><td>Less than half of 52 in Nov 2023</td><td>Verified</td><td>Nov 2023 = 52; 25/52 = 48%.</td></tr>
+<tr><td>383 homicides through November, down 4%</td><td>Verified</td><td>383 vs 401 = -4.5%. WiseVoter counted 382 through Nov 27 (eight fewer than 2025).</td></tr>
+<tr><td>2025 was a 60-year low</td><td>Consistent</td><td>WBEZ/Block Club: 416 in 2025, fewest since 1965. The portal shows 427 by injury date; the difference is definitional.</td></tr>
+<tr><td>Austin had the most homicides, 28</td><td>Verified</td><td>Portal Jan 1-Nov 30 2026: Austin 28 (next: Greater Grand Crossing 24 incl. Dec 1).</td></tr>
+<tr><td>Shootings 1,313, -5%</td><td>Verified</td><td>Distinct shooting incidents: 1,315 vs 1,385 (-5.1%).</td></tr>
+<tr><td>Shooting victims 1,671, -4%</td><td>Verified</td><td>1,683 vs 1,753 (-4.0%); gap of 12 is revision or definition.</td></tr>
+<tr><td>Robberies -15%</td><td>Direction confirmed, magnitude not reproduced</td><td>-20.4% in portal through Nov 26.</td></tr>
+<tr><td>Burglaries -5%</td><td>Verified on structure burglary</td><td>Excluding burglary-from-motor-vehicle: 5,691 to 5,352 (-6.0%). Including it the portal shows +45%, because that category jumped from 3,112 to 7,447, which looks like a classification change.</td></tr>
+<tr><td>Carjackings -22%</td><td>Verified</td><td>Vehicular hijacking descriptions, Jan 1-Nov 26: 444 to 339 (-23.6%).</td></tr>
+<tr><td>CTA train/bus violent crime -30%</td><td>Verified</td><td>FBI-index violent codes at CTA TRAIN or CTA BUS: 520 to 361 (-30.6%). A broader definition (all battery and assault) gives only -12%, so the figure depends on the Part I definition.</td></tr>
+<tr><td>Victims often young, Black, male; most shot</td><td>Verified (shooting); demographics reproduced only</td><td>337 of 383 2026 homicides were gunshot (88%).</td></tr>
+<tr><td>Declines for several straight years</td><td>Verified</td><td>Annual totals 806 (2021), 719, 623, 591, 427 (2025): four straight declines. Whether "fourth" or "fifth" is stated for 2026 could not be read in the original; one secondary source is internally inconsistent about it.</td></tr>
+<tr><td>CPD quote: "These declines represent the Chicago Police Department's commitment to community partnerships..."</td><td>Not independently checkable</td><td>Reproduced identically by two secondary outlets; no CPD release found.</td></tr>
+</table>
+<h2>Method and caveats</h2>
+<p>Data: Chicago Data Portal SODA API, no key. The victims table (gumc-mgzr) was filtered to victimization_primary = HOMICIDE and grouped by injury year and month (n = 384 for 2026 through 1 Dec). Table gumc-mgzr was inspected for distinct victimization types and the gunshot flag before aggregating. The Crimes table (ijzp-q8t2) ends 2026-11-26, so crime comparisons use Jan 1-Nov 26 in both years. The Crimes homicide count (414) for 2025 Jan-Nov differs from the victims table (401); counting units differ. Preliminary data can still be revised for late deaths. Series break: burglary-from-motor-vehicle in 2026 (see table). No causal claim about policing was tested; that would need a controlled design.</p>
+<p><strong>Confidence:</strong> high for the 25, 383, Austin, shooting, carjacking and CTA figures; medium for robbery and burglary magnitudes; low for anything dependent on text I could not read.</p>
+<h2>Sources</h2>
+<ul>
+<li>WTTW article (blocked, not read): https://news.wttw.com/2026/12/03/chicago-sees-historically-low-homicide-total-november-track-fewest-killings-decades</li>
+<li>ByteWire summary: https://bytewire.news/chicago-november-homicides-hit-lowest-since-1970-city-on-pace-for-fewest-killings-in-decades/</li>
+<li>News USA Today summary: https://news-usa.today/chicago-on-track-for-lowest-annual-homicides-in-decades/</li>
+<li>WiseVoter: https://wisevoter.com/world/us/il/chicago/2026/11/30/chicago-homicides-fall-382-through-november-2026</li>
+<li>Chicago Data Portal, Violence Reduction victims: https://data.cityofchicago.org/resource/gumc-mgzr</li>
+<li>Chicago Data Portal, Crimes 2001-present: https://data.cityofchicago.org/resource/ijzp-q8t2</li>
+<li>WBEZ on 2025: https://www.wbez.org/criminal-justice/2026/01/02/chicago-crime-murder-homicide-shooting-president-trump-mayor-johnson</li>
+<li>Historical annual totals: https://commons.wikimedia.org/wiki/File:Chicago_Homicides_each_Year.svg</li>
+</ul></body></html>

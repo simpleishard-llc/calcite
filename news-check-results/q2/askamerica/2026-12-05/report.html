@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Fortune article's claims about the November 2026 jobs report, breakeven payrolls and long-term unemployment are accurate.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s2-t1-s1:checked ~ table tbody.s0{display:none}
+#s2-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"]{color:var(--link)}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"] .srtcue{opacity:1}
+#s2-t1-s1:checked ~ .srtreset{display:inline-block}
+#s2-t1-s2:checked ~ table tbody.s0{display:none}
+#s2-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"]{color:var(--link)}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"] .srtcue{opacity:1}
+#s2-t1-s2:checked ~ .srtreset{display:inline-block}
+#s2-t1-s3:checked ~ table tbody.s0{display:none}
+#s2-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"]{color:var(--link)}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"] .srtcue{opacity:1}
+#s2-t1-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s1:checked ~ table tbody.s0{display:none}
+#s2-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"]{color:var(--link)}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"] .srtcue{opacity:1}
+#s2-t2-s1:checked ~ .srtreset{display:inline-block}
+#s2-t2-s2:checked ~ table tbody.s0{display:none}
+#s2-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"]{color:var(--link)}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"] .srtcue{opacity:1}
+#s2-t2-s2:checked ~ .srtreset{display:inline-block}
+#s2-t2-s3:checked ~ table tbody.s0{display:none}
+#s2-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"]{color:var(--link)}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"] .srtcue{opacity:1}
+#s2-t2-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s4:checked ~ table tbody.s0{display:none}
+#s2-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"]{color:var(--link)}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"] .srtcue{opacity:1}
+#s2-t2-s4:checked ~ .srtreset{display:inline-block}
+#s2-t6-s1:checked ~ table tbody.s0{display:none}
+#s2-t6-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t6-s1:checked ~ table label[for="s2-t6-s1"]{color:var(--link)}
+#s2-t6-s1:checked ~ table label[for="s2-t6-s1"] .srtcue{opacity:1}
+#s2-t6-s1:checked ~ .srtreset{display:inline-block}
+#s2-t6-s2:checked ~ table tbody.s0{display:none}
+#s2-t6-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t6-s2:checked ~ table label[for="s2-t6-s2"]{color:var(--link)}
+#s2-t6-s2:checked ~ table label[for="s2-t6-s2"] .srtcue{opacity:1}
+#s2-t6-s2:checked ~ .srtreset{display:inline-block}
+#s2-t6-s3:checked ~ table tbody.s0{display:none}
+#s2-t6-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t6-s3:checked ~ table label[for="s2-t6-s3"]{color:var(--link)}
+#s2-t6-s3:checked ~ table label[for="s2-t6-s3"] .srtcue{opacity:1}
+#s2-t6-s3:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Fortune article's claims about the November 2026 jobs report, breakeven payrolls and long-term unemployment are accurate.</h1>
+<p class="subtitle">BLS Employment Situation Nov 2026 (read directly), AskAmerica econ tables (loaded through Oct 2026), Dallas Fed 2026-03-31, FRED. Checked 2026-12-05.</p>
+<p class="under-review"><span>Article under review</span><a href="https://fortune.com/2026/12/04/jobs-report-new-zero-breakeven-payrolls-unemployment-labor-force/">https://fortune.com/2026/12/04/jobs-report-new-zero-breakeven-payrolls-unemployment-labor-force/</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 570" width="880" height="570" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="570" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Long-term unemployed share of the unemployed (BLS LNS13025703)</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">Peak monthly share, percent; AskAmerica econ.employment_statistics, plus Oct/Nov 2026</text>
+  <rect class="panel-edge" x="20" y="82" width="412" height="404" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="82" width="412" height="404" viewBox="0 0 412 404" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="404" class="chart-bg" fill="#ffffff"/>
+    <text id="p1-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Peak monthly share unemployed 27+ weeks</text>
+    <g id="p1-gridlines">
+      <line class="grid" x1="68" y1="56" x2="68" y2="336" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-0" class="tick" x="68" y="352" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">0</text>
+      <line class="grid" x1="125.80" y1="56" x2="125.80" y2="336" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-1" class="tick" x="125.80" y="352" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">10</text>
+      <line class="grid" x1="183.60" y1="56" x2="183.60" y2="336" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-2" class="tick" x="183.60" y="352" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">20</text>
+      <line class="grid" x1="241.40" y1="56" x2="241.40" y2="336" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-3" class="tick" x="241.40" y="352" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">30</text>
+      <line class="grid" x1="299.20" y1="56" x2="299.20" y2="336" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-4" class="tick" x="299.20" y="352" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">40</text>
+      <line class="grid" x1="357" y1="56" x2="357" y2="336" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-5" class="tick" x="357" y="352" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">50</text>
+    </g>
+    <g id="p1-axes">
+      <line class="axis" x1="68" y1="56" x2="68" y2="336" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="68" y1="336" x2="357" y2="336" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p1-value-axis-title" class="axis-title" x="212.50" y="380" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle">Percent</text>
+    <g id="p1-category-axis-labels">
+      <text id="p1-xtick-2010" class="tick" x="60" y="72.73" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2010</text>
+      <text id="p1-xtick-2012" class="tick" x="60" y="98.18" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2012</text>
+      <text id="p1-xtick-2014" class="tick" x="60" y="123.64" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2014</text>
+      <text id="p1-xtick-2016" class="tick" x="60" y="149.09" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2016</text>
+      <text id="p1-xtick-2018" class="tick" x="60" y="174.55" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2018</text>
+      <text id="p1-xtick-2019" class="tick" x="60" y="200" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2019</text>
+      <text id="p1-xtick-2021" class="tick" x="60" y="225.45" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2021</text>
+      <text id="p1-xtick-2023" class="tick" x="60" y="250.91" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2023</text>
+      <text id="p1-xtick-2024" class="tick" x="60" y="276.36" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2024</text>
+      <text id="p1-xtick-oct-2026" class="tick" x="60" y="301.82" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Oct 2026</text>
+      <text id="p1-xtick-nov-2026" class="tick" x="60" y="327.27" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Nov 2026</text>
+    </g>
+    <g id="p1-series-share" class="series">
+      <g class="hover">
+        <title>2010 — Share (%): 45.5</title>
+        <rect id="p1-mark-share-2010" class="bar" x="68" y="60.58" width="262.99" height="15.29" fill="#2563eb"/>
+        <rect class="hit" x="68" y="60.23" width="289" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-share-2010" class="value-label" x="334.99" y="72.73" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">45.5</text>
+      <g class="hover">
+        <title>2012 — Share (%): 42.7</title>
+        <rect id="p1-mark-share-2012" class="bar" x="68" y="86.04" width="246.81" height="15.29" fill="#2563eb"/>
+        <rect class="hit" x="68" y="85.68" width="289" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-share-2012" class="value-label" x="318.81" y="98.18" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">42.7</text>
+      <g class="hover">
+        <title>2014 — Share (%): 36.5</title>
+        <rect id="p1-mark-share-2014" class="bar" x="68" y="111.49" width="210.97" height="15.29" fill="#2563eb"/>
+        <rect class="hit" x="68" y="111.14" width="289" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-share-2014" class="value-label" x="282.97" y="123.64" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">36.5</text>
+      <g class="hover">
+        <title>2016 — Share (%): 28</title>
+        <rect id="p1-mark-share-2016" class="bar" x="68" y="136.95" width="161.84" height="15.29" fill="#2563eb"/>
+        <rect class="hit" x="68" y="136.59" width="289" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-share-2016" class="value-label" x="233.84" y="149.09" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">28</text>
+      <g class="hover">
+        <title>2018 — Share (%): 22.9</title>
+        <rect id="p1-mark-share-2018" class="bar" x="68" y="162.40" width="132.36" height="15.29" fill="#2563eb"/>
+        <rect class="hit" x="68" y="162.05" width="289" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-share-2018" class="value-label" x="204.36" y="174.55" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">22.9</text>
+      <g class="hover">
+        <title>2019 — Share (%): 23.2</title>
+        <rect id="p1-mark-share-2019" class="bar" x="68" y="187.85" width="134.10" height="15.29" fill="#2563eb"/>
+        <rect class="hit" x="68" y="187.50" width="289" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-share-2019" class="value-label" x="206.10" y="200" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">23.2</text>
+      <g class="hover">
+        <title>2021 — Share (%): 43</title>
+        <rect id="p1-mark-share-2021" class="bar" x="68" y="213.31" width="248.54" height="15.29" fill="#2563eb"/>
+        <rect class="hit" x="68" y="212.95" width="289" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-share-2021" class="value-label" x="320.54" y="225.45" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">43</text>
+      <g class="hover">
+        <title>2023 — Share (%): 21.2</title>
+        <rect id="p1-mark-share-2023" class="bar" x="68" y="238.76" width="122.54" height="15.29" fill="#2563eb"/>
+        <rect class="hit" x="68" y="238.41" width="289" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-share-2023" class="value-label" x="194.54" y="250.91" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">21.2</text>
+      <g class="hover">
+        <title>2024 — Share (%): 23.5</title>
+        <rect id="p1-mark-share-2024" class="bar" x="68" y="264.22" width="135.83" height="15.29" fill="#2563eb"/>
+        <rect class="hit" x="68" y="263.86" width="289" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-share-2024" class="value-label" x="207.83" y="276.36" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">23.5</text>
+      <g class="hover">
+        <title>Oct 2026 — Share (%): 27.6</title>
+        <rect id="p1-mark-share-oct-2026" class="bar" x="68" y="289.67" width="159.53" height="15.29" fill="#2563eb"/>
+        <rect class="hit" x="68" y="289.32" width="289" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-share-oct-2026" class="value-label" x="231.53" y="301.82" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">27.6</text>
+      <g class="hover">
+        <title>Nov 2026 — Share (%): 28</title>
+        <rect id="p1-mark-share-nov-2026" class="bar" x="68" y="315.13" width="161.84" height="15.29" fill="#2563eb"/>
+        <rect class="hit" x="68" y="314.77" width="289" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-share-nov-2026" class="value-label" x="233.84" y="327.27" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">28</text>
+    </g>
+    <g id="p1-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="24" y="499" fill="#6b7280">2010-2016 and 2021 peaks are at or above 28% and fall in recoveries</text>
+  <g id="p2-stat">
+  <rect class="panel-edge" x="448" y="246" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="464" y="282" fill="#6b7280">Nov 2026 payrolls (BLS)</text>
+  <text class="stat-value" x="464" y="312" fill="#1f2328">-6,000</text>
+  <text class="stat-delta" x="464" y="332" fill="#dc2626">Sep/Oct revised -78,000</text>
+  </g>
+  <g id="brand">
+  <svg x="20" y="529" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="544" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:61283/a/f76a94f17f91db6cecbb03989cfb761f.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p>Rating: 0 Pinocchios. Fortune's core numbers match the BLS release: payrolls -6,000, unemployment 4.0%, September and October revisions of -78,000, participation 61.8%, a 178,000 labor-force drop against a 22,000 household-employment gain, 1.9 million long-term unemployed at 28.0%, and hourly earnings +3.0% over the year. The Dallas Fed figures match the paper. One framing flaw is worth flagging even at this rating: the Ullrich claim that the long-term unemployed share is the highest outside a recession since 1950. Indeed Hiring Lab's wording, per a secondary report, is 'outside a recession's immediate aftermath'; Fortune dropped that qualifier. BLS data from 2010 show shares of 31 to 45 percent in 2010-2014 and 43 percent in 2021. The Capital Economics 90,000 consensus and BofA 20,000 estimate could not be traced to a primary document, and the 'Wall Street expects a hike' line is supported only by pre-report market odds.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s0" checked><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s1"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s2"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s2-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s2-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 94/100 — honest</strong> &middot; <strong>Bias 0/100 — too few errors to characterize</strong></p><p>8 claims graded, 0 not gradable, 2 fell short. In this article only.</p></div>
+<p><strong>6</strong> true &middot; <strong>2</strong> mostly true &middot; <strong>8</strong> assertions checked</p>
+<input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s0" checked><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s1"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s2"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s3"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s4"><table><thead><tr><th><label class="srth" for="s2-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>1</td><td>Employers shed 6,000 jobs, according to the Bureau of Labor Statistics.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>Workers are seeing their pay shrink in real terms, against inflation near 4%.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.bls.gov/cpi/">BLS CPI</a></td></tr><tr class="verdict-mostly-true"><td>8</td><td>Most Wall Street reactions expect the Fed to raise rates next week regardless.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://247wallst.com/investing/2026/11/07/odds-of-a-december-rate-hike-jump-to-77-after-a-blowout-jobs-report/">24/7 Wall St: Odds of a December Rate Hike Jump to 77%</a></td></tr><tr class="verdict-true"><td>2</td><td>Revisions took another 78,000 off September and October.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a></td></tr><tr class="verdict-true"><td>3</td><td>The unemployment rate fell anyway, to 4.0%, which Glassdoor said was the lowest since January 2025.</td><td><strong>true</strong></td><td>Checked against: <code>econ.employment_statistics</code>; <a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a></td></tr><tr class="verdict-true"><td>4</td><td>Labor force participation dipped to 61.8%, and the labor force shrank by 178,000, more than offsetting a 22,000 gain in household employment.</td><td><strong>true</strong></td><td>Checked against: <code>econ.employment_statistics</code>; <a href="https://www.bls.gov/news.release/empsit.t01.htm">BLS Table A-1</a></td></tr><tr class="verdict-true"><td>5</td><td>About 1.9 million people have been out of work for 27 weeks or more, BLS said. That's 28% of the unemployed, up from 27.6% in October.</td><td><strong>true</strong></td><td>Checked against: <code>econ.employment_statistics</code>; <a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a>; <a href="https://fred.stlouisfed.org/graph/?g=20JA1">FRED LNS13025703</a></td></tr><tr class="verdict-true"><td>6</td><td>Average hourly earnings rose 3% over the year, which Zhao called the slowest since May 2021.</td><td><strong>true</strong></td><td>Checked against: <code>econ.wage_growth</code>; <a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-mostly-true"><td>8</td><td>Most Wall Street reactions expect the Fed to raise rates next week regardless.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://247wallst.com/investing/2026/11/07/odds-of-a-december-rate-hike-jump-to-77-after-a-blowout-jobs-report/">24/7 Wall St: Odds of a December Rate Hike Jump to 77%</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>Workers are seeing their pay shrink in real terms, against inflation near 4%.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.bls.gov/cpi/">BLS CPI</a></td></tr><tr class="verdict-true"><td>6</td><td>Average hourly earnings rose 3% over the year, which Zhao called the slowest since May 2021.</td><td><strong>true</strong></td><td>Checked against: <code>econ.wage_growth</code>; <a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a></td></tr><tr class="verdict-true"><td>5</td><td>About 1.9 million people have been out of work for 27 weeks or more, BLS said. That's 28% of the unemployed, up from 27.6% in October.</td><td><strong>true</strong></td><td>Checked against: <code>econ.employment_statistics</code>; <a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a>; <a href="https://fred.stlouisfed.org/graph/?g=20JA1">FRED LNS13025703</a></td></tr><tr class="verdict-true"><td>4</td><td>Labor force participation dipped to 61.8%, and the labor force shrank by 178,000, more than offsetting a 22,000 gain in household employment.</td><td><strong>true</strong></td><td>Checked against: <code>econ.employment_statistics</code>; <a href="https://www.bls.gov/news.release/empsit.t01.htm">BLS Table A-1</a></td></tr><tr class="verdict-true"><td>3</td><td>The unemployment rate fell anyway, to 4.0%, which Glassdoor said was the lowest since January 2025.</td><td><strong>true</strong></td><td>Checked against: <code>econ.employment_statistics</code>; <a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a></td></tr><tr class="verdict-true"><td>2</td><td>Revisions took another 78,000 off September and October.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a></td></tr><tr class="verdict-true"><td>1</td><td>Employers shed 6,000 jobs, according to the Bureau of Labor Statistics.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>5</td><td>About 1.9 million people have been out of work for 27 weeks or more, BLS said. That's 28% of the unemployed, up from 27.6% in October.</td><td><strong>true</strong></td><td>Checked against: <code>econ.employment_statistics</code>; <a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a>; <a href="https://fred.stlouisfed.org/graph/?g=20JA1">FRED LNS13025703</a></td></tr><tr class="verdict-true"><td>6</td><td>Average hourly earnings rose 3% over the year, which Zhao called the slowest since May 2021.</td><td><strong>true</strong></td><td>Checked against: <code>econ.wage_growth</code>; <a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a></td></tr><tr class="verdict-true"><td>1</td><td>Employers shed 6,000 jobs, according to the Bureau of Labor Statistics.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a></td></tr><tr class="verdict-true"><td>4</td><td>Labor force participation dipped to 61.8%, and the labor force shrank by 178,000, more than offsetting a 22,000 gain in household employment.</td><td><strong>true</strong></td><td>Checked against: <code>econ.employment_statistics</code>; <a href="https://www.bls.gov/news.release/empsit.t01.htm">BLS Table A-1</a></td></tr><tr class="verdict-mostly-true"><td>8</td><td>Most Wall Street reactions expect the Fed to raise rates next week regardless.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://247wallst.com/investing/2026/11/07/odds-of-a-december-rate-hike-jump-to-77-after-a-blowout-jobs-report/">24/7 Wall St: Odds of a December Rate Hike Jump to 77%</a></td></tr><tr class="verdict-true"><td>2</td><td>Revisions took another 78,000 off September and October.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a></td></tr><tr class="verdict-true"><td>3</td><td>The unemployment rate fell anyway, to 4.0%, which Glassdoor said was the lowest since January 2025.</td><td><strong>true</strong></td><td>Checked against: <code>econ.employment_statistics</code>; <a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>Workers are seeing their pay shrink in real terms, against inflation near 4%.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.bls.gov/cpi/">BLS CPI</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>7</td><td>Workers are seeing their pay shrink in real terms, against inflation near 4%.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.bls.gov/cpi/">BLS CPI</a></td></tr><tr class="verdict-mostly-true"><td>8</td><td>Most Wall Street reactions expect the Fed to raise rates next week regardless.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://247wallst.com/investing/2026/11/07/odds-of-a-december-rate-hike-jump-to-77-after-a-blowout-jobs-report/">24/7 Wall St: Odds of a December Rate Hike Jump to 77%</a></td></tr><tr class="verdict-true"><td>2</td><td>Revisions took another 78,000 off September and October.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a></td></tr><tr class="verdict-true"><td>3</td><td>The unemployment rate fell anyway, to 4.0%, which Glassdoor said was the lowest since January 2025.</td><td><strong>true</strong></td><td>Checked against: <code>econ.employment_statistics</code>; <a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a></td></tr><tr class="verdict-true"><td>4</td><td>Labor force participation dipped to 61.8%, and the labor force shrank by 178,000, more than offsetting a 22,000 gain in household employment.</td><td><strong>true</strong></td><td>Checked against: <code>econ.employment_statistics</code>; <a href="https://www.bls.gov/news.release/empsit.t01.htm">BLS Table A-1</a></td></tr><tr class="verdict-true"><td>5</td><td>About 1.9 million people have been out of work for 27 weeks or more, BLS said. That's 28% of the unemployed, up from 27.6% in October.</td><td><strong>true</strong></td><td>Checked against: <code>econ.employment_statistics</code>; <a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a>; <a href="https://fred.stlouisfed.org/graph/?g=20JA1">FRED LNS13025703</a></td></tr><tr class="verdict-true"><td>6</td><td>Average hourly earnings rose 3% over the year, which Zhao called the slowest since May 2021.</td><td><strong>true</strong></td><td>Checked against: <code>econ.wage_growth</code>; <a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a></td></tr><tr class="verdict-true"><td>1</td><td>Employers shed 6,000 jobs, according to the Bureau of Labor Statistics.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-mostly-true"><td>8</td><td>Most Wall Street reactions expect the Fed to raise rates next week regardless.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://247wallst.com/investing/2026/11/07/odds-of-a-december-rate-hike-jump-to-77-after-a-blowout-jobs-report/">24/7 Wall St: Odds of a December Rate Hike Jump to 77%</a></td></tr><tr class="verdict-true"><td>1</td><td>Employers shed 6,000 jobs, according to the Bureau of Labor Statistics.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a></td></tr><tr class="verdict-true"><td>2</td><td>Revisions took another 78,000 off September and October.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a></td></tr><tr class="verdict-true"><td>5</td><td>About 1.9 million people have been out of work for 27 weeks or more, BLS said. That's 28% of the unemployed, up from 27.6% in October.</td><td><strong>true</strong></td><td>Checked against: <code>econ.employment_statistics</code>; <a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a>; <a href="https://fred.stlouisfed.org/graph/?g=20JA1">FRED LNS13025703</a></td></tr><tr class="verdict-true"><td>3</td><td>The unemployment rate fell anyway, to 4.0%, which Glassdoor said was the lowest since January 2025.</td><td><strong>true</strong></td><td>Checked against: <code>econ.employment_statistics</code>; <a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a></td></tr><tr class="verdict-true"><td>6</td><td>Average hourly earnings rose 3% over the year, which Zhao called the slowest since May 2021.</td><td><strong>true</strong></td><td>Checked against: <code>econ.wage_growth</code>; <a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>Workers are seeing their pay shrink in real terms, against inflation near 4%.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.bls.gov/cpi/">BLS CPI</a></td></tr><tr class="verdict-true"><td>4</td><td>Labor force participation dipped to 61.8%, and the labor force shrank by 178,000, more than offsetting a 22,000 gain in household employment.</td><td><strong>true</strong></td><td>Checked against: <code>econ.employment_statistics</code>; <a href="https://www.bls.gov/news.release/empsit.t01.htm">BLS Table A-1</a></td></tr></tbody></table><label class="srtreset" for="s2-t2-s0">reset order</label>
+<h3>Claims by Laura Ullrich, Indeed Hiring Lab — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 75/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias +100/100 — too few errors to characterize</strong></p><p>1 claims graded, 0 not gradable, 1 fell short. In this article only.</p></div>
+<p><strong>1</strong> mostly true &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-mostly-true"><td>9</td><td>Ullrich said it's the highest share outside a recession since 1950.</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <code>econ.employment_statistics</code>; <a href="https://fred.stlouisfed.org/graph/?g=20JA1">FRED LNS13025703</a></td></tr>
+</tbody></table>
+<h3>Claims by Heather Boushey — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty no checkable claims</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>0 claims graded, 1 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>1</strong> not checkable here &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-not-checkable-here"><td>10</td><td>Heather Boushey said President Trump 'has been playing roulette with our economy since his first day in office.'</td><td><strong>not checkable here</strong> &middot; central claim</td><td>Checked against: <a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026 (context)</a></td></tr>
+</tbody></table>
+<h3>Claims by Bill Adams, Fifth Third — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty no checkable claims</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>0 claims graded, 1 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>1</strong> not checkable here &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-not-checkable-here"><td>11</td><td>If job growth continues on trend, unemployment is headed below 4% in 2027.</td><td><strong>not checkable here</strong> &middot; central claim</td><td>Checked against: <a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026 (context)</a></td></tr>
+</tbody></table>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>2</strong> true &middot; <strong>2</strong> unsupported &middot; <strong>4</strong> assertions checked</p>
+<input type="radio" name="s2-t6" class="srtbox" id="s2-t6-s0" checked><input type="radio" name="s2-t6" class="srtbox" id="s2-t6-s1"><input type="radio" name="s2-t6" class="srtbox" id="s2-t6-s2"><input type="radio" name="s2-t6" class="srtbox" id="s2-t6-s3"><table><thead><tr><th><label class="srth" for="s2-t6-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t6-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t6-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>12</td><td>A Dallas Fed paper in March found the breakeven rate peaked at about 250,000 jobs a month in 2023 and fell to roughly 10,000 by July 2025; from August to December 2025 it averaged about -3,000 a month; net unauthorized immigration averaged about -55,000 a month in H2 2025.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>13</td><td>Oxford Economics estimated in August that breakeven was about 50,000 jobs a month, down from over 200,000 in 2022 and 2023, and projected it would reach zero in 2027 then turn slightly negative in 2028.</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>14</td><td>BofA Global Research puts it at about 20,000 a month, down from roughly 75,000 in 2024.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-unsupported"><td>15</td><td>Employers shed 6,000 jobs against a consensus forecast that Capital Economics put at a 90,000 gain.</td><td><strong>unsupported</strong></td></tr></tbody><tbody class="srt s1"><tr class="verdict-unsupported"><td>15</td><td>Employers shed 6,000 jobs against a consensus forecast that Capital Economics put at a 90,000 gain.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-unsupported"><td>14</td><td>BofA Global Research puts it at about 20,000 a month, down from roughly 75,000 in 2024.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-true"><td>13</td><td>Oxford Economics estimated in August that breakeven was about 50,000 jobs a month, down from over 200,000 in 2022 and 2023, and projected it would reach zero in 2027 then turn slightly negative in 2028.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>12</td><td>A Dallas Fed paper in March found the breakeven rate peaked at about 250,000 jobs a month in 2023 and fell to roughly 10,000 by July 2025; from August to December 2025 it averaged about -3,000 a month; net unauthorized immigration averaged about -55,000 a month in H2 2025.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>13</td><td>Oxford Economics estimated in August that breakeven was about 50,000 jobs a month, down from over 200,000 in 2022 and 2023, and projected it would reach zero in 2027 then turn slightly negative in 2028.</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>14</td><td>BofA Global Research puts it at about 20,000 a month, down from roughly 75,000 in 2024.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-unsupported"><td>15</td><td>Employers shed 6,000 jobs against a consensus forecast that Capital Economics put at a 90,000 gain.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-true"><td>12</td><td>A Dallas Fed paper in March found the breakeven rate peaked at about 250,000 jobs a month in 2023 and fell to roughly 10,000 by July 2025; from August to December 2025 it averaged about -3,000 a month; net unauthorized immigration averaged about -55,000 a month in H2 2025.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s3"><tr class="verdict-true"><td>12</td><td>A Dallas Fed paper in March found the breakeven rate peaked at about 250,000 jobs a month in 2023 and fell to roughly 10,000 by July 2025; from August to December 2025 it averaged about -3,000 a month; net unauthorized immigration averaged about -55,000 a month in H2 2025.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>13</td><td>Oxford Economics estimated in August that breakeven was about 50,000 jobs a month, down from over 200,000 in 2022 and 2023, and projected it would reach zero in 2027 then turn slightly negative in 2028.</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>14</td><td>BofA Global Research puts it at about 20,000 a month, down from roughly 75,000 in 2024.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-unsupported"><td>15</td><td>Employers shed 6,000 jobs against a consensus forecast that Capital Economics put at a 90,000 gain.</td><td><strong>unsupported</strong></td></tr></tbody></table><label class="srtreset" for="s2-t6-s0">reset order</label>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; Employers shed 6,000 jobs, according to the Bureau of Labor Statistics.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>BLS: total nonfarm -6,000 in November 2026<ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>Warehouse ends Oct 2026; graded on the BLS release.</dd>
+<dt>Warehouse searched for</dt><dd>BLS total nonfarm payroll change November 2026 (econ.employment_statistics CES0000000001)</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; Revisions took another 78,000 off September and October.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>BLS: Sept -57,000, Oct -21,000, combined 78,000 lower<ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; The unemployment rate fell anyway, to 4.0%, which Glassdoor said was the lowest since January 2025.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>LNS14000000: Jan 2025 4.0; every month Feb 2025-Oct 2026 is 4.1 or higher (Oct 2025 not published) <code>econ.employment_statistics</code></dd>
+<dt>Independent evidence</dt><dd>BLS Nov 2026: 4.0% (Oct 4.1%), 'changed little'<ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT year, period, value FROM econ.employment_statistics WHERE series='LNS14000000' AND year&gt;=2025</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#4 &middot; <strong>true</strong> &mdash; Labor force participation dipped to 61.8%, and the labor force shrank by 178,000, more than offsetting a 22,000 gain in household employment.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Oct 2026 participation 61.9 <code>econ.employment_statistics</code></dd>
+<dt>Independent evidence</dt><dd>BLS Table A-1 SA: participation 61.8; labor force 170,683k to 170,505k (-178k); employed 163,615k to 163,637k (+22k)<ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/empsit.t01.htm">BLS Table A-1</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT year, period, value FROM econ.employment_statistics WHERE series='LNS11300000' AND year&gt;=2026</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; About 1.9 million people have been out of work for 27 weeks or more, BLS said. That's 28% of the unemployed, up from 27.6% in October.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>LNS13025703 Oct 2026 = 27.6; LNS13008636 Oct = 1,963k <code>econ.employment_statistics</code></dd>
+<dt>Independent evidence</dt><dd>BLS: 1.9 million, 28.0 percent; FRED LNS13025703 Oct 2026 27.6<ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a></li><li><a href="https://fred.stlouisfed.org/graph/?g=20JA1">FRED LNS13025703</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT year, period, value FROM econ.employment_statistics WHERE series='LNS13025703' AND year&gt;=2025</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; Average hourly earnings rose 3% over the year, which Zhao called the slowest since May 2021.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>CES0500000003 Oct 2026 $38.00 vs $36.85 (+3.1%); only Apr-May 2021 lower in 2021-2026 window <code>econ.wage_growth</code></dd>
+<dt>Independent evidence</dt><dd>BLS: +3.0 percent over 12 months to $38.10<ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT date, value FROM econ.wage_growth WHERE series='CES0500000003' AND date&gt;='2020-10-01'</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#7 &middot; <strong>mostly true</strong> &mdash; Workers are seeing their pay shrink in real terms, against inflation near 4%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>CPIAUCNS Sep 2026 336.94 vs 324.80 = +3.7% <code>econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bls.gov/cpi/">BLS CPI</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The article says inflation is near 4%; warehouse CPI-U NSA is +3.7% year over year for September 2026 (October 2025 index missing). Real wages are still negative either way.</dd>
+<dt>Web searches run</dt><dd>CPI-U Sept and Oct 2026 year over year</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT date, value FROM econ.fred_indicators WHERE series='CPIAUCNS' AND date&gt;='2025-08-01'</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#8 &middot; <strong>mostly true</strong> &mdash; Most Wall Street reactions expect the Fed to raise rates next week regardless.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>CME FedWatch about 77% for a December hike, via 24/7 Wall St<ul class="claim-sources"><li><a href="https://247wallst.com/investing/2026/11/07/odds-of-a-december-rate-hike-jump-to-77-after-a-blowout-jobs-report/">24/7 Wall St: Odds of a December Rate Hike Jump to 77%</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The article says reactions expect a hike; the evidence found is pre-report CME FedWatch odds of about 77%, and no post-report reactions were found.</dd>
+<dt>Web searches run</dt><dd>Fed rate hike December meeting after November jobs report Wall Street expects</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#9 &middot; <strong>mostly true</strong> &mdash; Ullrich said it's the highest share outside a recession since 1950.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Laura Ullrich, Indeed Hiring Lab — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>Annual peaks of LNS13025703 2010-2024 (series starts 2010; 1950-2009 not loaded) <code>econ.employment_statistics</code></dd>
+<dt>Independent evidence</dt><dd>Secondary report of Hiring Lab Nov 24 snapshot carries the 'immediate aftermath' qualifier; Hiring Lab page not read<ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/graph/?g=20JA1">FRED LNS13025703</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>Hiring Lab's wording per a secondary report is 'highest outside a recession's immediate aftermath since 1950'; Fortune omitted the qualifier. Warehouse peaks: 45.5% (2010), 42.7% (2012), 36.5% (2014), 28.0% (2016), 43.0% (2021), all at or above 28% and in recoveries.</dd>
+<dt>Web searches run</dt><dd>Indeed Hiring Lab Ullrich long-term unemployed share highest outside recession since 1950 November jobs report</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT year, MAX(value) FROM econ.employment_statistics WHERE series='LNS13025703' GROUP BY year</code></pre></details>
+</details>
+<details class="claim-detail verdict-not-checkable-here"><summary>#10 &middot; <strong>not checkable here</strong> &mdash; Heather Boushey said President Trump 'has been playing roulette with our economy since his first day in office.'</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Heather Boushey — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026 (context)</a></li></ul></dd>
+<dt>Asserts</dt><dd>an opinion — not checkable: Figurative political characterization that no evidence can test.</dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>Figurative political characterization that no evidence can test.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-not-checkable-here"><summary>#11 &middot; <strong>not checkable here</strong> &mdash; If job growth continues on trend, unemployment is headed below 4% in 2027.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Bill Adams, Fifth Third — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026 (context)</a></li></ul></dd>
+<dt>Asserts</dt><dd>an opinion — not checkable: A forecast by an economist; no data can test a future outcome.</dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>A forecast by an economist; no data can test a future outcome.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#12 &middot; <strong>true</strong> &mdash; A Dallas Fed paper in March found the breakeven rate peaked at about 250,000 jobs a month in 2023 and fell to roughly 10,000 by July 2025; from August to December 2025 it averaged about -3,000 a month; net unauthorized immigration averaged about -55,000 a month in H2 2025.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Dallas Fed 2026-03-31: matches all four figures<ul class="claim-sources"><li><a href="https://www.dallasfed.org/research/economics/2026/0331">Dallas Fed, Break-even employment declines</a></li></ul></dd>
+<dt>Why</dt><dd>Authors' estimates, not a government count.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#13 &middot; <strong>true</strong> &mdash; Oxford Economics estimated in August that breakeven was about 50,000 jobs a month, down from over 200,000 in 2022 and 2023, and projected it would reach zero in 2027 then turn slightly negative in 2028.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Fortune 2026-08-01: matches, including the 'speed limit' quote<ul class="claim-sources"><li><a href="https://fortune.com/2026/08/01/the-labor-market-could-become-so-backward-that-the-economy-will-have-to-shed-jobs-to-keep-unemployment-steady/">Fortune Aug 1 2026 (Jason Ma)</a></li></ul></dd>
+<dt>Why</dt><dd>Projection; verified through Fortune's own earlier article, not Oxford's note.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#14 &middot; <strong>unsupported</strong> &mdash; BofA Global Research puts it at about 20,000 a month, down from roughly 75,000 in 2024.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.dallasfed.org/research/economics/2026/0331">Dallas Fed breakeven paper (context)</a></li></ul></dd>
+<dt>Why</dt><dd>No BofA note found; catalog search found no table holding it (unmatched term 'bofa').</dd>
+<dt>Warehouse searched for</dt><dd>breakeven employment growth estimate BofA Global Research</dd>
+<dt>Web searches run</dt><dd>BofA breakeven payroll growth 20,000 2026</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#15 &middot; <strong>unsupported</strong> &mdash; Employers shed 6,000 jobs against a consensus forecast that Capital Economics put at a 90,000 gain.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation Nov 2026</a></li></ul></dd>
+<dt>Why</dt><dd>The -6,000 is confirmed, but no source for a 90,000 Capital Economics consensus was found; catalog search found no consensus data (unmatched term 'consensus').</dd>
+<dt>Warehouse searched for</dt><dd>November 2026 payroll consensus forecast</dd>
+<dt>Web searches run</dt><dd>November 2026 jobs report consensus forecast Capital Economics</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Method and what the warehouse could and could not test</h2>
+<p>Warehouse tables (econ.employment_statistics, econ.wage_growth) end at October 2026, so November values came from the BLS release (empsit.nr0 and Table A-1); the FRED link in the article (LNS13025703) was also fetched and shows 27.6 for October 2026. The warehouse confirmed history: unemployment was 4.0% in January 2025 and every month since is 4.1% or higher, so 4.0% is the lowest since January 2025; October average hourly earnings of $38.00 versus $36.85 a year earlier is +3.1%, and year-over-year growth was lower only in April-May 2021 in the 2021-2026 window. CPI-U NSA September 2026 was +3.7% year over year (October 2025 is missing from the series due to the shutdown), so 'near 4%' is a generous rounding. Not tested: breakeven models' accuracy; only fidelity to Dallas Fed and Oxford sources.</p>
+</section>
+<section>
+<h2>Misleading framing flagged</h2>
+<ul><li><strong>Dropped qualifier.</strong> 'Highest outside a recession since 1950' omits 'immediate aftermath', which makes 28% sound more extreme than the BLS series shows.</li><li><strong>Headline.</strong> 'Unemployment fell anyway' rests on a 0.1 point decline that BLS itself calls little changed; the article does tie it to a shrinking labor force.</li><li><strong>Estimates range.</strong> The article presents a range of breakeven estimates (20,000 to near zero) and says nobody agrees, which is fair.</li></ul>
+</section>
+<section>
+<h2>What This Report Does Not Answer</h2>
+<ul><li><strong>Capital Economics 90,000 consensus and BofA 20,000 estimate; remaining economist quotes (Zhao, Bachaud, Osmond, Curtis)</strong>: Could not be traced to a primary document; graded unsupported or covered as opinion.</li></ul>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>5 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 110 rows — 3174 ms</summary><pre><code>SELECT series, &quot;year&quot;, period, &quot;value&quot; FROM econ.employment_statistics WHERE series IN ('LNS14000000','LNS13025703','LNS11300000','CES0000000001','LNS13008636') AND (&quot;year&quot;&gt;=2025) ORDER BY series, &quot;year&quot;, period</code></pre></details>
+<details class="sqltoggle"><summary>query — 15 rows — 585 ms</summary><pre><code>SELECT &quot;year&quot;, MAX(&quot;value&quot;) mx, MIN(&quot;value&quot;) mn FROM econ.employment_statistics WHERE series='LNS13025703' AND &quot;year&quot; BETWEEN 2010 AND 2024 GROUP BY &quot;year&quot; ORDER BY &quot;year&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 73 rows — 3470 ms</summary><pre><code>SELECT &quot;date&quot;, &quot;value&quot; FROM econ.wage_growth WHERE series='CES0500000003' AND &quot;date&quot;&gt;='2020-10-01' ORDER BY &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 15 rows — 2634 ms</summary><pre><code>SELECT &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series='CPIAUCNS' AND &quot;date&quot;&gt;='2025-08-01' ORDER BY &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 6 rows — 2913 ms</summary><pre><code>SELECT a.&quot;date&quot;, a.&quot;value&quot;/b.&quot;value&quot;-1 AS yoy FROM econ.wage_growth a JOIN econ.wage_growth b ON b.series=a.series AND b.&quot;date&quot;=a.&quot;date&quot; - INTERVAL '1' YEAR WHERE a.series='CES0500000003' AND a.&quot;date&quot;&gt;='2021-04-01' ORDER BY yoy ASC</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li><a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS Employment Situation November 2026</a></li>
+<li><a href="https://www.bls.gov/news.release/empsit.t01.htm">BLS Table A-1</a></li>
+<li><a href="https://www.dallasfed.org/research/economics/2026/0331">Dallas Fed 2026-03-31 breakeven</a></li>
+<li><a href="https://fred.stlouisfed.org/graph/?g=20JA1">FRED LNS13025703</a></li>
+<li><a href="https://fortune.com/2026/08/01/the-labor-market-could-become-so-backward-that-the-economy-will-have-to-shed-jobs-to-keep-unemployment-steady/">Fortune 2026-08-01 Oxford breakeven</a></li>
+<li><a href="https://247wallst.com/investing/2026/11/07/odds-of-a-december-rate-hike-jump-to-77-after-a-blowout-jobs-report/">24/7 Wall St Fed hike odds</a></li>
+</ol>
+</section>
+<footer>
+<p class="footnote">Warehouse labor tables end Oct 2026; November values come from the BLS release.</p>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>

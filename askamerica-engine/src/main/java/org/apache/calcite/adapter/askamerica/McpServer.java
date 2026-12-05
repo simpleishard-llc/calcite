@@ -886,7 +886,7 @@ public class McpServer {
             + "sources, and grade on what it returns: a figure that appears in any fetched "
             + "source must be accounted for. A primary source "
             + "web_fetch "
-            + "cannot reach (HTTP 401/403/429/451) must be retried with the client's own "
+            + "cannot reach (HTTP 401/403/429/451/511) must be retried with the client's own "
             + "fetch tool before it is graded 'unsupported'.\n"
             + "4. Quantitative evidence from outside this corpus is DATA, not prose: when a "
             + "cited study or an official release gives a rate, a series or a table, bring the "
@@ -15865,7 +15865,8 @@ public class McpServer {
 
     /** True for statuses a primary source returns to refuse an automated fetch. */
     private static boolean isAccessBlockStatus(int code) {
-        return code == 401 || code == 403 || code == 429 || code == 451;
+        // 511 (Network Authentication Required) is what some bot walls return to a script.
+        return code == 401 || code == 403 || code == 429 || code == 451 || code == 511;
     }
 
     /** Caller-facing fetch failure for the fetch_*_as_{json,text} tools — its message is
