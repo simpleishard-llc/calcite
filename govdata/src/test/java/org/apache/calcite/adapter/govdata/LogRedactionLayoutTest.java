@@ -16,7 +16,11 @@
  */
 package org.apache.calcite.adapter.govdata;
 
+import org.apache.calcite.adapter.file.etl.VariableResolver;
+
 import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.core.config.DefaultConfiguration;
+import org.apache.logging.log4j.core.config.plugins.util.PluginManager;
 import org.apache.logging.log4j.core.impl.Log4jLogEvent;
 import org.apache.logging.log4j.core.layout.PatternLayout;
 import org.apache.logging.log4j.message.SimpleMessage;
@@ -39,13 +43,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Tag("unit")
 public class LogRedactionLayoutTest {
 
+  // addPackage is what the configuration's packages attribute does when Log4j loads the file
+  @SuppressWarnings("deprecation")
   private static String render(String message, Throwable thrown) throws Exception {
     // the test classpath carries its own log4j2.xml, so read the shipped one by path
     // (the test working directory is the module's build directory)
     try (InputStream in = Files.newInputStream(Paths.get("../src/main/resources/log4j2.xml"))) {
       Element layout = (Element) DocumentBuilderFactory.newInstance().newDocumentBuilder()
           .parse(in).getElementsByTagName("PatternLayout").item(0);
+      PluginManager.addPackage(
+          layout.getOwnerDocument().getDocumentElement().getAttribute("packages"));
       PatternLayout pl = PatternLayout.newBuilder()
+          .withConfiguration(new DefaultConfiguration())
           .withPattern(layout.getAttribute("pattern")).build();
       Log4jLogEvent event = Log4jLogEvent.newBuilder().setLoggerName("t")
           .setLevel(Level.WARN).setMessage(new SimpleMessage(message)).setThrown(thrown).build();
@@ -60,5 +69,19 @@ public class LogRedactionLayoutTest {
         new SocketTimeoutException("Timed out waiting for response headers from " + url));
     assertFalse(out.contains("SECRETKEY123"), out);
     assertTrue(out.contains("api_key=<redacted>&file_type=json&series_id=CPIAUCNS"), out);
+  }
+
+  @Test void redactsKeyInUrlPathInMessageAndStackTrace() throws Exception {
+    System.setProperty("LAYOUT_TEST_API_KEY", "pathkey-0123456789");
+    try {
+      String url = VariableResolver.resolveEnvVars(
+          "https://urlhaus-api.abuse.ch/v2/files/exports/${LAYOUT_TEST_API_KEY:}/recent.csv");
+      String out = render("Fetched from " + url, new SocketTimeoutException("Timed out: " + url));
+      assertFalse(out.contains("pathkey-0123456789"), out);
+      assertTrue(out.contains("/v2/files/exports/<redacted>/recent.csv"), out);
+      assertTrue(out.contains("SocketTimeoutException"), out);
+    } finally {
+      System.clearProperty("LAYOUT_TEST_API_KEY");
+    }
   }
 }
