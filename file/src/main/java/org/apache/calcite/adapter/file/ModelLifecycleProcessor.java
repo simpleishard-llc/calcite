@@ -234,6 +234,10 @@ public class ModelLifecycleProcessor {
       def.operand.put("operatingDirectory", schemaOpDir);
     }
 
+    // A factory may do ETL work while configuring its hooks, so the schema's settings are
+    // published first
+    builder.publishOperand(def.name);
+
     // Apply factory's hooks
     def.factory.configureHooks(builder, def.operand);
 
