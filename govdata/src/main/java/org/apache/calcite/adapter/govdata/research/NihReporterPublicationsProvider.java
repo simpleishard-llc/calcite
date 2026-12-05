@@ -92,8 +92,6 @@ public class NihReporterPublicationsProvider implements CachingDataProvider {
   // iCite is a GET with pmids in the query string; 400 ids stays well under its URL-size limit
   // (1000 ids returns HTTP 413).
   private static final int ICITE_BATCH = 400;
-  // Projects endpoint: offset + limit must not exceed 14999.
-  private static final int MAX_OFFSET = 14999;
   // Publications endpoint: offset + limit must not exceed 10000 (stricter than projects).
   // Confirmed live via curl: offset=9500 succeeds, offset=10000 returns HTTP 400.
   private static final int MAX_PUBLICATIONS_OFFSET = 9500;
@@ -183,7 +181,7 @@ public class NihReporterPublicationsProvider implements CachingDataProvider {
 
     Limits limits = Limits.from(config);
     PACER.configure(limits.requestsPerMinute, limits.maxRetries);
-    List<Long> applIds = fetchApplIds(year, ic, rawCache);
+    List<Long> applIds = fetchApplIds(year, ic, rawCache, limits);
     // (appl_id, pmid) is the table's grain; a link is emitted once per slice.
     java.util.Map<String, Map<String, Object>> byLink =
         new LinkedHashMap<String, Map<String, Object>>();
@@ -239,28 +237,14 @@ public class NihReporterPublicationsProvider implements CachingDataProvider {
     }
   }
 
-  /** Walks /v2/projects/search for this (year, ic) slice, collecting only appl_id. */
-  private List<Long> fetchApplIds(String year, String ic, RawCache rawCache) throws IOException {
+  /** Reads every project of this (year, ic) slice from /v2/projects/search for its appl_id. */
+  private List<Long> fetchApplIds(String year, String ic, RawCache rawCache, Limits limits)
+      throws IOException {
     List<Long> applIds = new ArrayList<Long>();
-    int offset = 0;
-    while (offset <= MAX_OFFSET) {
-      String body = "{\"criteria\":{\"fiscal_years\":[" + year.trim() + "],\"agencies\":[\""
-          + ic.trim() + "\"]},\"limit\":" + PAGE_SIZE + ",\"offset\":" + offset + "}";
-      JsonNode root = postJson(PROJECTS_ENDPOINT, body, rawCache, "applids-offset-" + offset);
-      JsonNode results = root.path("results");
-      if (!results.isArray() || results.size() == 0) {
-        break;
-      }
-      for (JsonNode r : results) {
-        Long applId = longOrNull(r, "appl_id");
-        if (applId != null) {
-          applIds.add(applId);
-        }
-      }
-      if (results.size() < PAGE_SIZE) {
-        break;
-      }
-      offset += PAGE_SIZE;
+    for (JsonNode r : NihProjectsSearch.fetchAll(year, ic,
+        (body, pageLabel) -> postJson(PROJECTS_ENDPOINT, body, rawCache, pageLabel), "applids-",
+        limits.maxRetries)) {
+      applIds.add(longOrNull(r, "appl_id"));
     }
     return applIds;
   }
