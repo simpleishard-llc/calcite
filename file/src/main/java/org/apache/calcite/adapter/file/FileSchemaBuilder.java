@@ -313,6 +313,9 @@ public class FileSchemaBuilder {
     Map<String, Object> mergedConfig = new HashMap<>(config);
     mergedConfig.putAll(operandOverrides);
 
+    // The ETL's own requests run under this schema's outage-wait limit
+    org.apache.calcite.adapter.file.etl.NetworkOutageWait.configureFrom(mergedConfig);
+
     // Build SchemaConfig from the merged config
     SchemaConfig schemaConfig = SchemaConfig.fromMap(mergedConfig);
     etlBuilder.config(schemaConfig);
