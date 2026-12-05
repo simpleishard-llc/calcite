@@ -50,6 +50,13 @@ import java.util.Set;
  * appl_ids (500 per call, matching the projects-search page size) into {@code
  * /v2/publications/search} calls.
  *
+ * <p>The endpoint pages by offset and no sort it accepts is unique per row, so rows tied on the
+ * sort key move between pages from one request to the next. Pages are requested in {@code pmid}
+ * order, which fixes the pmid found at every position; a pmid whose rows cross a page boundary is
+ * re-queried with a {@code pmids} criterion until its rows arrive in a single page. A batch is
+ * accepted only when its distinct {@code (applid, pmid, coreproject)} count equals
+ * {@code meta.total}.
+ *
  * <p>The publications response's {@code applid} is not necessarily one of the appl_ids just
  * queried — confirmed live, a batch of FY2023/FIC appl_ids surfaced a linked FY2025/NHGRI appl_id
  * in the same response (a renewal-year continuation of the same underlying project, credited on
@@ -125,6 +132,13 @@ public class NihReporterPublicationsProvider implements CachingDataProvider {
     }
   }
 
+  /** The pages of one result do not add up to {@code meta.total} distinct links. */
+  static final class IncompleteResultException extends IOException {
+    IncompleteResultException(String message) {
+      super("publications/search incomplete result: " + message);
+    }
+  }
+
   /** The two required source settings, read once per fetch. */
   static final class Limits {
     final int maxRetries;
@@ -170,8 +184,7 @@ public class NihReporterPublicationsProvider implements CachingDataProvider {
     Limits limits = Limits.from(config);
     PACER.configure(limits.requestsPerMinute, limits.maxRetries);
     List<Long> applIds = fetchApplIds(year, ic, rawCache);
-    // Offset paging over an unsorted result set can return the same link on more than one page,
-    // so (appl_id, pmid) is deduplicated to keep it unique within the slice.
+    // (appl_id, pmid) is the table's grain; a link is emitted once per slice.
     java.util.Map<String, Map<String, Object>> byLink =
         new LinkedHashMap<String, Map<String, Object>>();
     Map<Long, String> invalid = new LinkedHashMap<Long, String>();
@@ -286,7 +299,7 @@ public class NihReporterPublicationsProvider implements CachingDataProvider {
       return fetchSingleId(ids.get(0), year, rawCache, label, invalid, limits);
     }
     try {
-      return fetchPublicationsPages(ids, year, rawCache, "batch" + label);
+      return fetchPublicationsPages(ids, year, rawCache, "batch" + label, limits);
     } catch (IOException e) {
       if (!(e instanceof ResultWindowExceededException) && !isHttp5xx(e)) {
         throw e;
@@ -309,7 +322,7 @@ public class NihReporterPublicationsProvider implements CachingDataProvider {
     List<Long> single = java.util.Collections.singletonList(applId);
     for (int attempt = 1;; attempt++) {
       try {
-        return fetchPublicationsPages(single, year, rawCache, "batch" + label);
+        return fetchPublicationsPages(single, year, rawCache, "batch" + label, limits);
       } catch (ResultWindowExceededException e) {
         // One grant does not have >10000 publications: for these ids the endpoint ignores the
         // appl_id filter and answers with an unrelated set of projects' papers (observed for
@@ -378,47 +391,151 @@ public class NihReporterPublicationsProvider implements CachingDataProvider {
     return -1;
   }
 
+  /**
+   * Every link of one id list, restricted to the queried appl_ids. A result that does not add up
+   * (the source changed between pages) is walked again under new raw-cache keys, up to the
+   * configured retries.
+   */
   private List<Map<String, Object>> fetchPublicationsPages(List<Long> applIdBatch, String year,
-      RawCache rawCache, String batchLabel) throws IOException {
+      RawCache rawCache, String batchLabel, Limits limits) throws IOException {
+    Map<String, JsonNode> links;
+    for (int walk = 0;; walk++) {
+      try {
+        links = fetchAllLinks(applIdBatch, rawCache,
+            walk == 0 ? batchLabel : batchLabel + "-walk" + walk);
+        break;
+      } catch (IncompleteResultException e) {
+        if (walk >= limits.maxRetries) {
+          throw e;
+        }
+        LOGGER.warn("nih_publications: {} for {} fy={}; walking again ({}/{})", e.getMessage(),
+            batchLabel, year, walk + 1, limits.maxRetries);
+        sleepBackoff(walk + 1);
+      }
+    }
     java.util.Set<Long> batchSet = new java.util.HashSet<Long>(applIdBatch);
     List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
-    StringBuilder idsJson = new StringBuilder();
-    for (int i = 0; i < applIdBatch.size(); i++) {
-      if (i > 0) {
-        idsJson.append(',');
-      }
-      idsJson.append(applIdBatch.get(i));
-    }
-    int offset = 0;
-    while (offset <= MAX_PUBLICATIONS_OFFSET) {
-      String body = "{\"criteria\":{\"appl_ids\":[" + idsJson + "]},\"offset\":" + offset
-          + ",\"limit\":" + PAGE_SIZE + "}";
-      JsonNode root = postJson(publicationsEndpoint, body, rawCache,
-          "pubs-" + batchLabel + "-offset-" + offset);
-      JsonNode results = root.path("results");
-      int total = root.path("meta").path("total").asInt(0);
-      if (total > MAX_REACHABLE_ROWS) {
-        throw new ResultWindowExceededException(total);
-      }
-      if (!results.isArray() || results.size() == 0) {
-        break;
-      }
-      for (JsonNode r : results) {
-        Long applId = longOrNull(r, "applid");
-        if (applId != null && batchSet.contains(applId)) {
-          Map<String, Object> row = toRow(applId, text(r, "coreproject"), longOrNull(r, "pmid"),
-              year);
-          row.put("record_status", STATUS_VALID);
-          row.put("record_issue", null);
-          rows.add(row);
-        }
-      }
-      offset += PAGE_SIZE;
-      if (offset >= total || results.size() < PAGE_SIZE) {
-        break;
+    for (JsonNode r : links.values()) {
+      Long applId = longOrNull(r, "applid");
+      if (applId != null && batchSet.contains(applId)) {
+        Map<String, Object> row = toRow(applId, text(r, "coreproject"), longOrNull(r, "pmid"),
+            year);
+        row.put("record_status", STATUS_VALID);
+        row.put("record_issue", null);
+        rows.add(row);
       }
     }
     return rows;
+  }
+
+  /** The complete result for one id list, keyed by {@link #linkKey}. */
+  private Map<String, JsonNode> fetchAllLinks(List<Long> applIds, RawCache rawCache, String label)
+      throws IOException {
+    List<JsonNode> pages = new ArrayList<JsonNode>();
+    int total = 0;
+    for (int offset = 0; offset <= MAX_PUBLICATIONS_OFFSET; offset += PAGE_SIZE) {
+      JsonNode root = searchPublications(applIds, null, offset, rawCache,
+          "pubs-" + label + "-offset-" + offset);
+      int pageTotal = total(root);
+      if (pageTotal > MAX_REACHABLE_ROWS) {
+        throw new ResultWindowExceededException(pageTotal);
+      }
+      if (offset > 0 && pageTotal != total) {
+        throw new IncompleteResultException(
+            "meta.total changed from " + total + " to " + pageTotal + " between pages");
+      }
+      total = pageTotal;
+      JsonNode results = root.path("results");
+      if (results.size() == 0) {
+        break;
+      }
+      pages.add(results);
+      if (offset + PAGE_SIZE >= total || results.size() < PAGE_SIZE) {
+        break;
+      }
+    }
+    Set<Long> split = new LinkedHashSet<Long>();
+    for (int i = 1; i < pages.size(); i++) {
+      JsonNode previous = pages.get(i - 1);
+      Long last = longOrNull(previous.get(previous.size() - 1), "pmid");
+      if (last != null && last.equals(longOrNull(pages.get(i).get(0), "pmid"))) {
+        split.add(last);
+      }
+    }
+    Map<String, JsonNode> links = new LinkedHashMap<String, JsonNode>();
+    for (JsonNode page : pages) {
+      for (JsonNode r : page) {
+        if (!split.contains(longOrNull(r, "pmid"))) {
+          links.put(linkKey(r), r);
+        }
+      }
+    }
+    if (!split.isEmpty()) {
+      addSplitPmidLinks(applIds, new ArrayList<Long>(split), links, rawCache,
+          "pubs-" + label + "-split");
+    }
+    if (links.size() != total) {
+      throw new IncompleteResultException(links.size() + " distinct links, meta.total " + total);
+    }
+    return links;
+  }
+
+  /**
+   * Adds the links of pmids whose rows crossed a page boundary, narrowing the pmid list, then the
+   * appl_id list, until each request's whole result fits one page.
+   */
+  private void addSplitPmidLinks(List<Long> applIds, List<Long> pmids,
+      Map<String, JsonNode> links, RawCache rawCache, String label) throws IOException {
+    JsonNode root = searchPublications(applIds, pmids, 0, rawCache, label);
+    int total = total(root);
+    if (total <= PAGE_SIZE) {
+      for (JsonNode r : root.path("results")) {
+        links.put(linkKey(r), r);
+      }
+    } else if (pmids.size() > 1) {
+      int mid = pmids.size() / 2;
+      addSplitPmidLinks(applIds, pmids.subList(0, mid), links, rawCache, label + "a");
+      addSplitPmidLinks(applIds, pmids.subList(mid, pmids.size()), links, rawCache, label + "b");
+    } else if (applIds.size() > 1) {
+      int mid = applIds.size() / 2;
+      addSplitPmidLinks(applIds.subList(0, mid), pmids, links, rawCache, label + "c");
+      addSplitPmidLinks(applIds.subList(mid, applIds.size()), pmids, links, rawCache, label + "d");
+    } else {
+      throw new IOException("nih_publications: appl_id " + applIds.get(0) + " pmid " + pmids.get(0)
+          + " alone returns " + total + " links, more than one page holds");
+    }
+  }
+
+  private JsonNode searchPublications(List<Long> applIds, List<Long> pmids, int offset,
+      RawCache rawCache, String pageLabel) throws IOException {
+    String body = "{\"criteria\":{\"appl_ids\":[" + join(applIds) + "]"
+        + (pmids == null ? "" : ",\"pmids\":[" + join(pmids) + "]")
+        + "},\"offset\":" + offset + ",\"limit\":" + PAGE_SIZE
+        + ",\"sort_field\":\"pmid\",\"sort_order\":\"asc\"}";
+    return postJson(publicationsEndpoint, body, rawCache, pageLabel);
+  }
+
+  private static int total(JsonNode root) throws IOException {
+    JsonNode total = root.path("meta").get("total");
+    if (total == null || !total.isNumber()) {
+      throw new IOException("nih_publications: publications/search response has no meta.total");
+    }
+    return total.asInt();
+  }
+
+  private static String linkKey(JsonNode r) {
+    return longOrNull(r, "applid") + ":" + longOrNull(r, "pmid") + ":" + text(r, "coreproject");
+  }
+
+  private static String join(List<Long> values) {
+    StringBuilder sb = new StringBuilder();
+    for (Long v : values) {
+      if (sb.length() > 0) {
+        sb.append(',');
+      }
+      sb.append(v);
+    }
+    return sb.toString();
   }
 
   private Map<String, Object> toRow(Long applId, String coreProjectNum, Long pmid, String year) {
