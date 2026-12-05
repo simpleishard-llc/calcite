@@ -1553,8 +1553,8 @@ partitionedTables:
       of returned segments across Illinois, Minnesota, Arizona, Utah, Nevada, and
       Colorado — not just the Marcellus-region subset the PA mirror is limited to.
       geometry_wkt carries each segment's own WGS84 line geometry (LINESTRING or, for
-      a small number of segments, MULTILINESTRING); length_m is EIA's own projected
-      segment length in meters, not a WGS84-degree approximation. No county field is
+      a small number of segments, MULTILINESTRING); length_m is the great-circle ground
+      length of that geometry in meters. No county field is
       present at the source — join geometry_wkt against geo.counties (DuckDB
       ST_Intersects) for county-grain rollups, following the same spatial-join pattern
       as lands.county_federal_fee_land_share; see energy.county_gas_pipeline_presence
@@ -1589,7 +1589,7 @@ partitionedTables:
       - name: length_m
         type: double
         nullable: true
-        comment: Segment length in meters (EIA's own projected measurement, not WGS84-degree)
+        comment: "Segment ground length in meters, great-circle over the WGS84 vertices of geometry_wkt; null where geometry_wkt is null"
       - name: geometry_wkt
         type: string
         nullable: true
@@ -1604,7 +1604,7 @@ partitionedTables:
       type: etag
     source:
       type: http
-      url: "https://services2.arcgis.com/FiaPA4ga0iQKduv3/arcgis/rest/services/Natural_Gas_Interstate_and_Intrastate_Pipelines_1/FeatureServer/0/query?where=1%3D1&outFields=FID%2CTYPEPIPE%2COperator%2CStatus%2CShape__Length&returnGeometry=true&outSR=4326&orderByFields=FID&f=json"
+      url: "https://services2.arcgis.com/FiaPA4ga0iQKduv3/arcgis/rest/services/Natural_Gas_Interstate_and_Intrastate_Pipelines_1/FeatureServer/0/query?where=1%3D1&outFields=FID%2CTYPEPIPE%2COperator%2CStatus&returnGeometry=true&outSR=4326&orderByFields=FID&f=json"
       method: GET
       response:
         format: json
@@ -1620,8 +1620,10 @@ partitionedTables:
       rateLimit:
         requestsPerSecond: 2.0
         maxRetries: 3
+      # Pages are fetched live: the paginated raw cache keeps no records from an ArcGIS
+      # "features" envelope.
       rawCache:
-        enabled: true
+        enabled: false
 
     hooks:
       responseTransformer: "org.apache.calcite.adapter.govdata.energy.GasPipelineTransformer"
@@ -4720,7 +4722,7 @@ views:
       of the segment's own line length that falls within the county
       (ST_Length(ST_Intersection(...)) / ST_Length(full segment), both in the same
       degree units, so the CRS-unaware-ness cancels out in the ratio) is applied to
-      that segment's real EIA-published length_m (meters, projected, not
+      that segment's length_m (great-circle ground meters, not
       degree-based) before converting to miles. A segment crossing multiple counties
       is prorated across each and sums back to (approximately) its own total length
       nationally, rather than counting its full length in every county it touches.
