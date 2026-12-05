@@ -1240,8 +1240,8 @@ FROM (
 );
 
 -- TERMCBCCALLNS (all accounts) and TERMCBCCINTNS (accounts assessed interest) G.19 credit card rates:
--- quarterly percent series, both published for every quarter of a closed year since 1995, so each
--- must be present, within [5, 40], and have as many quarters as the other.
+-- quarterly percent series published together, so each must have values (non-quarter months are NULL
+-- rows and are not counted), within [5, 40], and as many quarters as the other.
 INSERT INTO dq_results
 SELECT
   'econ', 'fred_indicators', 'expected_values',
@@ -1250,8 +1250,8 @@ SELECT
   'equal counts, >=3, 0 out of range',
   'TERMCBCCINTNS and TERMCBCCALLNS in [5,40] present'
 FROM (
-  SELECT COUNT(*) FILTER (WHERE series = 'TERMCBCCINTNS') AS n_int,
-         COUNT(*) FILTER (WHERE series = 'TERMCBCCALLNS') AS n_all,
+  SELECT COUNT(value) FILTER (WHERE series = 'TERMCBCCINTNS') AS n_int,
+         COUNT(value) FILTER (WHERE series = 'TERMCBCCALLNS') AS n_all,
          COUNT(*) FILTER (WHERE value NOT BETWEEN 5 AND 40) AS bad
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fred_indicators', allow_moved_paths := true)
   WHERE series IN ('TERMCBCCINTNS', 'TERMCBCCALLNS')
