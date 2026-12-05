@@ -17,7 +17,7 @@ run() { # env assignment (or empty) -> the `timeout` argument actually used
     unset GOVDATA_XSCHEMA_CHUNK_TIMEOUT
     [ -n "$1" ] && export GOVDATA_XSCHEMA_CHUNK_TIMEOUT="$1"
     timeout() { echo "$1"; }
-    JAR=x; GOVDATA_JAVA_BIN=java
+    JAR=x; GOVDATA_JAVA_BIN=java; GOVDATA_TMPDIR=/var/tmp
     eval "$(sed -n '/^run_step() {/,/^}/p' "$HERE/x-schema.sh")"
     limit="$(eval echo "$expr")"
     run_step "step" "$limit" some.Main | grep -v '^\[x-schema\]'
