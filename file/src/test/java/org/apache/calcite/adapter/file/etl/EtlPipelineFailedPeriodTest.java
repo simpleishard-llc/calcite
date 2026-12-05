@@ -151,6 +151,18 @@ class EtlPipelineFailedPeriodTest {
     assertTrue(EtlFailureLedger.drain().isEmpty(), "drain clears the ledger");
   }
 
+  @Test void ledgerEntryHidesTheKeyInTheFailureMessage() throws IOException {
+    EtlResult result = run(new java.io.UncheckedIOException(
+        new IOException("Timed out waiting for response headers from "
+            + "https://example.invalid/data?get=x&key=SECRETKEY123")));
+
+    EtlFailureLedger.enable();
+    EtlFailureLedger.record("census", "failed_period_test", result);
+    String entry = EtlFailureLedger.drain().get(0);
+    assertTrue(entry.contains("key=<redacted>"), entry);
+    assertFalse(entry.contains("SECRETKEY123"), entry);
+  }
+
   /** The legitimate skip is unchanged: an HTTP 404 is still skipped and does not fail the table. */
   @Test void notFoundPeriodStaysSkipped() throws IOException {
     EtlResult result = run(new RuntimeException("HTTP 404 from https://example.invalid/api"));

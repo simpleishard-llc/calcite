@@ -170,6 +170,7 @@ public final class SharedHttpClient {
   }
 
   private static Response executeOnce(Request request) throws IOException {
+    String safeUrl = SecretRedaction.redact(request.uri.toString());
     HttpRequest.Builder builder = HttpRequest.newBuilder(request.uri)
         .timeout(Duration.ofMillis(request.readTimeoutMs));
     for (Map.Entry<String, String> h : request.headers.entrySet()) {
@@ -188,24 +189,24 @@ public final class SharedHttpClient {
     } catch (TimeoutException e) {
       future.cancel(true);
       throw new IOException("Connection deadline exceeded (" + deadlineMs + "ms) for "
-          + request.uri + " - likely a stalled DNS resolution or blackholed connect, neither "
+          + safeUrl + " - likely a stalled DNS resolution or blackholed connect, neither "
           + "bounded by the response timeout", e);
     } catch (ExecutionException e) {
       Throwable cause = e.getCause();
       if (cause instanceof java.net.http.HttpTimeoutException) {
         SocketTimeoutException timeout = new SocketTimeoutException(
-            "Timed out waiting for response headers from " + request.uri);
+            "Timed out waiting for response headers from " + safeUrl);
         timeout.initCause(cause);
         throw timeout;
       }
       if (cause instanceof IOException) {
         throw (IOException) cause;
       }
-      throw new IOException("Request failed: " + request.uri, cause);
+      throw new IOException("Request failed: " + safeUrl, cause);
     } catch (InterruptedException e) {
       future.cancel(true);
       Thread.currentThread().interrupt();
-      throw new IOException("Interrupted while requesting: " + request.uri, e);
+      throw new IOException("Interrupted while requesting: " + safeUrl, e);
     }
   }
 
@@ -220,7 +221,16 @@ public final class SharedHttpClient {
 
     public Request(String method, String url) {
       this.method = method;
-      this.uri = URI.create(url);
+      this.uri = parse(url);
+    }
+
+    private static URI parse(String url) {
+      try {
+        return URI.create(url);
+      } catch (IllegalArgumentException e) {
+        // the parser's own exception quotes the raw URL, so it is not chained
+        throw new IllegalArgumentException(SecretRedaction.redact(e.getMessage()));
+      }
     }
 
     public Request setRequestProperty(String name, String value) {
@@ -319,7 +329,8 @@ public final class SharedHttpClient {
      */
     public InputStream getInputStream() throws IOException {
       if (response.statusCode() >= 400) {
-        throw new IOException("HTTP " + response.statusCode() + " from " + response.uri());
+        throw new IOException("HTTP " + response.statusCode() + " from "
+            + SecretRedaction.redact(response.uri().toString()));
       }
       return body;
     }
@@ -334,7 +345,8 @@ public final class SharedHttpClient {
       try {
         body.close();
       } catch (IOException e) {
-        LOGGER.debug("Error closing response body for {}: {}", response.uri(), e.toString());
+        LOGGER.debug("Error closing response body for {}: {}",
+            SecretRedaction.redact(response.uri().toString()), SecretRedaction.redact(e.toString()));
       }
     }
 
