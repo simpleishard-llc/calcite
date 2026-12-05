@@ -884,10 +884,7 @@ public class McpServer {
             + "ANY claim, call web_fetch with find and NO url, searching the claim's distinctive "
             + "figures and phrases (\"319 cases\", \"1,487\", \"63%\") across ALL fetched "
             + "sources, and grade on what it returns: a figure that appears in any fetched "
-            + "source must be accounted for. A primary source "
-            + "web_fetch "
-            + "cannot reach (HTTP 401/403/429/451/511) must be retried with the client's own "
-            + "fetch tool before it is graded 'unsupported'.\n"
+            + "source must be accounted for. " + QuestionGuidance.REFUSED_SOURCE_RULE + "\n"
             + "4. Quantitative evidence from outside this corpus is DATA, not prose: when a "
             + "cited study or an official release gives a rate, a series or a table, bring the "
             + "figures in and compute the comparison against your warehouse result — "
@@ -3165,8 +3162,9 @@ public class McpServer {
             + "boilerplate, it is the mechanism that catches a report quietly answering an "
             + "easier adjacent question instead of the one asked. MANDATORY before calling this: "
             + "for every number attributed to a named primary source, confirm you actually "
-            + "parsed that source's own data via web_fetch — a WebSearch result summary is not "
-            + "a primary-source read. If a primary fetch failed, say so in the report instead of "
+            + "parsed that source's own data via web_fetch (or, for a URL web_fetch reported "
+            + "refused, via your own fetch tool, saying so) — a WebSearch result summary is "
+            + "not a primary-source read. If a primary fetch failed, say so in the report instead of "
             + "naming a table or document you never opened.",
             schema(pubProps, new String[]{"title", "question_coverage"})));
 
@@ -3771,7 +3769,8 @@ public class McpServer {
             + "the claim's measure — see search_catalog's own description. This corpus's data "
             + "counts as evidence exactly as much as anything fetched here; the only thing that "
             + "should differ is which comes first.\n\n"
-            + "**MANDATORY**: use this tool for every URL. NEVER use WebFetch or Fetch. Detects "
+            + "**MANDATORY**: use this tool for every URL. NEVER use WebFetch or Fetch, except "
+            + "to retry a URL this tool reports as refused, as its message directs. Detects "
             + "the content type from the actual fetched bytes and returns it fully parsed: a "
             + "PDF's text, an .xlsx workbook as JSON sheets/rows, a .docx's text, a .pptx's "
             + "slide text, or an HTML page converted to Markdown — full content in every case, "
@@ -15826,13 +15825,8 @@ public class McpServer {
                     throw new FetchException("Could not fetch " + urlStr + " (HTTP " + code
                         + "). The server refused this engine's fetch (access control, bot"
                         + " protection or rate limit); that says nothing about the page's"
-                        + " content. Find the same document at another primary source and"
-                        + " fetch that: the publisher's own mirror or data file, govinfo.gov"
-                        + " for congress.gov bill text and the Congressional Record, the"
-                        + " agency's report PDF, or the dataset's API. Do not substitute a"
-                        + " summarizing fetch tool's paraphrase or a secondary write-up for"
-                        + " the primary text, and do not grade anything 'not checkable here'"
-                        + " until another primary source has been tried.");
+                        + " content. " + QuestionGuidance.REFUSED_SOURCE_RULE
+                        + " Do not grade anything 'not checkable here' because of this refusal.");
                 }
                 throw new FetchException("Could not fetch " + urlStr + " (HTTP " + code + ").");
             }

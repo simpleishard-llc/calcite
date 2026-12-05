@@ -21,8 +21,8 @@ import java.net.InetSocketAddress;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** A refused web_fetch (401/403/429/451/511) tells the model to find another primary source, not
- *  to fall back to a summarizing client fetch. */
+/** A refused web_fetch (401/403/429/451/511) tells the model to find another primary source and,
+ *  when there is none, to read the same URL with its own fetch tool. */
 @Tag("unit")
 class WebFetchBlockedStatusTest {
     private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -46,19 +46,22 @@ class WebFetchBlockedStatusTest {
         }
     }
 
-    @Test void blockedStatusesPointToAnotherPrimarySource() throws Exception {
+    @Test void blockedStatusesCarryTheRefusedSourceRule() throws Exception {
         for (int status : new int[] {401, 403, 429, 451, 511}) {
             String msg = fetchStatus(status);
             assertTrue(msg.contains("HTTP " + status), msg);
-            assertTrue(msg.contains("another primary source"), msg);
-            assertTrue(msg.contains("govinfo.gov"), msg);
-            assertFalse(msg.contains("WebFetch"), msg);
+            assertTrue(msg.contains(QuestionGuidance.REFUSED_SOURCE_RULE), msg);
         }
+    }
+
+    @Test void usageGuideCarriesTheRefusedSourceRule() {
+        assertTrue(QuestionGuidance.USAGE_GUIDE.stream()
+            .anyMatch(s -> s.contains(QuestionGuidance.REFUSED_SOURCE_RULE)));
     }
 
     @Test void otherErrorStatusDoesNotPointToAnotherSource() throws Exception {
         String msg = fetchStatus(404);
         assertTrue(msg.contains("HTTP 404"), msg);
-        assertFalse(msg.contains("another primary source"), msg);
+        assertFalse(msg.contains(QuestionGuidance.REFUSED_SOURCE_RULE), msg);
     }
 }

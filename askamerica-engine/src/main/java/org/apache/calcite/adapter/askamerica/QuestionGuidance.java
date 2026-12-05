@@ -44,6 +44,18 @@ final class QuestionGuidance {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
+    /** What to do when web_fetch is refused a source: the server instructions, the usage guide
+     *  and the refused-fetch tool result all carry this text. */
+    static final String REFUSED_SOURCE_RULE =
+        "When web_fetch is refused a source (HTTP 401, 403, 429, 451 or 511), first fetch the "
+        + "same document at another primary source (the publisher's mirror or data file, "
+        + "govinfo.gov for congress.gov bill text and the Congressional Record, the agency's "
+        + "report PDF, the dataset's API). When there is none, you MUST retry that same URL "
+        + "with your own fetch tool before grading anything from it 'unsupported': ask for the "
+        + "exact sentences carrying the figures, grade from that text, and state in the "
+        + "claim's reason that your own fetch tool read it because web_fetch was refused. A "
+        + "summary lacking those sentences, or a secondary write-up, is not the source's text.";
+
     private QuestionGuidance() {
     }
 
@@ -368,11 +380,7 @@ final class QuestionGuidance {
         + "reports for the same quantity, stop and find out why before publishing — this "
         + "is the cheapest check available and it catches the largest errors, including "
         + "ones in this connector's own data you would otherwise have no way to detect.\n\n"
-        + "Fetch every URL with web_fetch first. Only when web_fetch reports HTTP 401, 403, "
-        + "429 or 451 for a primary source, find the same document at another primary source "
-        + "(the publisher's mirror or data file, govinfo.gov for congress.gov bill text, the "
-        + "agency's report PDF, the dataset's API) and fetch that before grading anything "
-        + "'unsupported'. A summarizing fetch tool's paraphrase is not the primary text.",
+        + "Fetch every URL with web_fetch first. " + REFUSED_SOURCE_RULE,
 
         "AskAmerica usage guide 6/9 — ASKING WELL, worked rewrites (vague question -> "
         + "sharpened question -> why), part 1/2. Apply the same move to the user's "
