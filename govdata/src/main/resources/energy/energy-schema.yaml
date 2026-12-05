@@ -1749,8 +1749,11 @@ partitionedTables:
       rateLimit:
         requestsPerSecond: 2.0
         maxRetries: 3
+      # Not cached: the paginated raw cache keeps only a "results" or root array, so for an
+      # ArcGIS "features" envelope it would hold no records and a later cache hit would replay
+      # an empty response.
       rawCache:
-        enabled: true
+        enabled: false
 
     hooks:
       responseTransformer: "org.apache.calcite.adapter.govdata.energy.TransmissionLineTransformer"
