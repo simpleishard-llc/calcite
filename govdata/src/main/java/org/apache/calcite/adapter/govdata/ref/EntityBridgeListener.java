@@ -1101,9 +1101,44 @@ public class EntityBridgeListener implements TableLifecycleListener {
   // Shared staging (GLEIF dedup, EIN hub) and DuckDB connection setup
   // ========================================================================
 
-  private static void createMacros(Connection conn) throws SQLException {
+  /**
+   * Accented Latin letters (lowercase: names are lowercased first) and, position for position in
+   * {@link #FOLD_PLAIN}, the letter each folds to. Provisa's entity normalization uses the same
+   * table, so both resolve a name the same way.
+   */
+  private static final String FOLD_ACCENTED =
+      "\u00e0\u00e1\u00e2\u00e3\u00e4\u00e5\u0101\u0103\u0105"
+      + "\u00e7\u0107\u0109\u010b\u010d"
+      + "\u010f\u0111\u00f0"
+      + "\u00e8\u00e9\u00ea\u00eb\u0113\u0115\u0117\u0119\u011b"
+      + "\u011d\u011f\u0121\u0123"
+      + "\u0125\u0127"
+      + "\u00ec\u00ed\u00ee\u00ef\u0129\u012b\u012d\u012f\u0131"
+      + "\u0135\u0137"
+      + "\u013a\u013c\u013e\u0140\u0142"
+      + "\u00f1\u0144\u0146\u0148"
+      + "\u00f2\u00f3\u00f4\u00f5\u00f6\u00f8\u014d\u014f\u0151"
+      + "\u0155\u0157\u0159"
+      + "\u015b\u015d\u015f\u0161\u0219"
+      + "\u0163\u0165\u0167\u021b"
+      + "\u00f9\u00fa\u00fb\u00fc\u0169\u016b\u016d\u016f\u0171\u0173"
+      + "\u0175"
+      + "\u00fd\u00ff\u0177"
+      + "\u017a\u017c\u017e";
+  private static final String FOLD_PLAIN =
+      "aaaaaaaaacccccdddeeeeeeeeegggghhiiiiiiiiijklllllnnnnooooooooorrrsssssttttuuuuuuuuuuwyyyzzz";
+
+  static void createMacros(Connection conn) throws SQLException {
+    // A name compares the same written with or without its accents. Only Latin accents fold:
+    // letters of every other script are kept, so a non-Latin name stays a name.
+    execute(conn,
+        "CREATE OR REPLACE MACRO fold_accents(x) AS (regexp_replace(translate("
+        + "replace(replace(replace(replace(replace(x, '\u00df', 'ss'), '\u00e6', 'ae'), "
+        + "'\u0153', 'oe'), '\u0133', 'ij'), '\u00fe', 'th'), "
+        + "'" + FOLD_ACCENTED + "', '" + FOLD_PLAIN + "'), '[\u0300-\u036f]', '', 'g'))");
     // Normalization applied identically on every org-type source and on current_gleif: lowercase,
-    // '&' -> ' and ', strip '.'/',' , strip one trailing legal-suffix token, collapse whitespace.
+    // fold Latin accents, '&' -> ' and ', strip '.'/',' , strip trailing legal-suffix tokens,
+    // collapse whitespace.
     // Leading-article strip ('the '/'a '/'an ') runs BEFORE the block key is derived — without
     // it, block_key = first-normalized-token collapses ~67,000 GLEIF entities ("The Boeing
     // Company" etc.) into a single "the" block, and every source org starting with "The" then
@@ -1125,7 +1160,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
     execute(conn,
         "CREATE OR REPLACE MACRO norm_org_name(x) AS (trim(regexp_replace(strip_legal_suffix_once("
         + "strip_legal_suffix_once(strip_legal_suffix_once(regexp_replace(regexp_replace("
-        + "regexp_replace(lower(trim(x)), '&', ' and ', 'g'), '[.,]', '', 'g'), "
+        + "regexp_replace(fold_accents(lower(trim(x))), '&', ' and ', 'g'), '[.,]', '', 'g'), "
         + "'^(the|a|an) +', '', 'i')))), '\\s+', ' ', 'g')))");
     // Narrower sibling of strip_legal_suffix_once/norm_org_name, used only by
     // stageGleifCikMapping's CIK enrichment join. That join asserts a specific CIK value, not
@@ -1147,7 +1182,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
         "CREATE OR REPLACE MACRO sec_cik_norm_name(x) AS (trim(regexp_replace("
         + "strip_generic_corp_suffix_once(strip_generic_corp_suffix_once("
         + "strip_generic_corp_suffix_once(regexp_replace(regexp_replace(regexp_replace("
-        + "regexp_replace(lower(trim(x)), '\\s*/[a-z]{2}\\s*$', ''), "
+        + "regexp_replace(fold_accents(lower(trim(x))), '\\s*/[a-z]{2}\\s*$', ''), "
         + "'&', ' and ', 'g'), '[.,]', '', 'g'), '^(the|a|an) +', '', 'i')))), "
         + "'\\s+', ' ', 'g')))");
     execute(conn,
