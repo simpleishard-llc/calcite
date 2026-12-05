@@ -4,6 +4,7 @@
 # in-flight unit on the table. No network: stub rclone, stubbed closure body, throwaway state dir.
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 # shellcheck disable=SC1091

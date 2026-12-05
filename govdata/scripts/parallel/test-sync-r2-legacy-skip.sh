@@ -5,6 +5,7 @@ set -u
 S="$(cd "$(dirname "$0")" && pwd)/sync-to-r2.sh"; fail=0
 ok() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; fail=1; fi; }
 
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/bin" "$T/sec/year=2020" "$T/sec/filing_metadata/metadata"
 for i in $(seq 1 20000); do : > "$T/sec/year=2020/acc$i"; done

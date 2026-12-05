@@ -4,6 +4,7 @@
 set -u
 P="$(cd "$(dirname "$0")" && pwd)"; fail=0
 ok() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; fail=1; fi; }
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 SENTINEL="sentinel-secret-$$-ZXQ"
 mkdir -p "$T/root/govdata"

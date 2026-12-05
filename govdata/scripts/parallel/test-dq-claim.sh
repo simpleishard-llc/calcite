@@ -3,6 +3,7 @@
 # worker-dq-run.sh owners; part 2 runs the REAL worker-dq-run.sh against a schema that has no DQ script, so even
 # a missing refusal would stop at "DQ script not found" before any rebuild or purge could start.
 set -u
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 D="$(cd "$(dirname "$0")" && pwd)"; T=$(mktemp -d)
 trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$T" "$D/runs/worker-dq-zzclaimtest-daily"' EXIT
 export GOVDATA_TMPDIR="$T/tmp"

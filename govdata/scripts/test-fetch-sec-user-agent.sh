@@ -4,6 +4,7 @@
 # server, never sec.gov; java is stubbed, the resolver itself is covered by EdgarUserAgentTest.
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 mkdir "$work/tmp" "$work/out" "$work/feed" "$work/bin"; : > "$work/jar"
 cat > "$work/server.py" <<'PY'

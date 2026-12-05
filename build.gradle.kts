@@ -27,6 +27,9 @@ import de.thetaphi.forbiddenapis.gradle.CheckForbiddenApis
 import de.thetaphi.forbiddenapis.gradle.CheckForbiddenApisExtension
 import net.ltgt.gradle.errorprone.errorprone
 import org.apache.calcite.buildtools.buildext.dsl.ParenthesisBalancer
+import org.gradle.api.tasks.testing.TestDescriptor
+import org.gradle.api.tasks.testing.TestListener
+import org.gradle.api.tasks.testing.TestResult
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 
 plugins {
@@ -1145,6 +1148,25 @@ allprojects {
                 }
                 jvmArgs("-Xmx1536m")
                 jvmArgs("-Djdk.net.URLClassPath.disableClassPathURLCheck=true")
+                // Tests' temporary files go under the build directory, not the system temp
+                // directory, and are removed with the run, including any a test leaves behind.
+                val testTmpDir = project.layout.buildDirectory.dir("test-tmp/$name-jvm").get().asFile
+                systemProperty("java.io.tmpdir", testTmpDir.absolutePath)
+                environment("TMPDIR", testTmpDir.absolutePath)
+                doFirst {
+                    testTmpDir.deleteRecursively()
+                    check(testTmpDir.mkdirs()) { "Cannot create the test temp directory $testTmpDir" }
+                }
+                addTestListener(object : TestListener {
+                    override fun beforeSuite(suite: TestDescriptor) {}
+                    override fun beforeTest(testDescriptor: TestDescriptor) {}
+                    override fun afterTest(testDescriptor: TestDescriptor, result: TestResult) {}
+                    override fun afterSuite(suite: TestDescriptor, result: TestResult) {
+                        if (suite.parent == null) {
+                            testTmpDir.deleteRecursively()
+                        }
+                    }
+                })
                 // Pass the property to tests
                 fun passProperty(name: String, default: String? = null) {
                     val value = System.getProperty(name) ?: default

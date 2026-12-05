@@ -7,6 +7,7 @@ fail=0
 ok() { echo "PASS $1"; }
 bad() { echo "FAIL $1"; fail=1; }
 
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 tmp=$(mktemp -d); trap 'kill "$a" "$b" 2>/dev/null; rm -rf "$tmp"' EXIT
 wait_fn() { ( source "$HERE/common.sh" >/dev/null 2>&1; wait_for_sec_workers "$@" ); }
 
