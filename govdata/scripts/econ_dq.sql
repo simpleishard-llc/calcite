@@ -1494,6 +1494,7 @@ INSERT INTO dq_existence_counts_2 SELECT 'ilostat_indicators'   , (SELECT COUNT(
 INSERT INTO dq_existence_counts_2 SELECT 'jolts_industry'       , (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/jolts_industry', allow_moved_paths := true) LIMIT 1));
 INSERT INTO dq_existence_counts_2 SELECT 'trade_by_state'       , (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_by_state', allow_moved_paths := true) LIMIT 1));
 INSERT INTO dq_existence_counts_2 SELECT 'usitc_additional_duty_lists', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_additional_duty_lists', allow_moved_paths := true) LIMIT 1));
+INSERT INTO dq_existence_counts_2 SELECT 'usitc_import_duty_history', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_import_duty_history', allow_moved_paths := true) LIMIT 1));
 INSERT INTO dq_existence_counts_2 SELECT 'usitc_tariff_schedule', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_tariff_schedule', allow_moved_paths := true) LIMIT 1));
 INSERT INTO dq_existence_counts_2 SELECT 'usitc_tariffs'        , (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_tariffs', allow_moved_paths := true) LIMIT 1));
 
@@ -3414,6 +3415,80 @@ SELECT 'econ', 'usitc_additional_duty_lists', 'known_values', 'fail', 'hts8', '8
   'laptop rows=' || CAST(COUNT(*) FILTER (WHERE hts8 = '84713001') AS VARCHAR) || ' semi-equip List 2 rows=' || CAST(COUNT(*) FILTER (WHERE hts8 = '84862000' AND chapter99_heading = '9903.88.02') AS VARCHAR)
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_additional_duty_lists', allow_moved_paths := true)
 HAVING COUNT(*) FILTER (WHERE hts8 = '84713001') <> 0 OR COUNT(*) FILTER (WHERE hts8 = '84862000' AND chapter99_heading = '9903.88.02') <> 1;
+
+-- usitc_import_duty_history (USITC Table 1, 1891 on): 1891-2025 is 137 rows (135 years, 1918 and 1930 in two parts)
+INSERT INTO dq_results
+SELECT 'econ', 'usitc_import_duty_history', 'row_count', CASE WHEN n >= 137 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '137', CASE WHEN n >= 137 THEN 'row count meets minimum' ELSE 'row count below minimum' END
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_import_duty_history', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'econ', 'usitc_import_duty_history', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_import_duty_history', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+-- type is the partition constant; publication_date_label is one edition per load
+INSERT INTO dq_results
+SELECT 'econ', 'usitc_import_duty_history', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column holds a single value'
+FROM (SUMMARIZE SELECT * EXCLUDE (type, publication_date_label) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_import_duty_history', allow_moved_paths := true))
+WHERE approx_unique <= 1;
+
+INSERT INTO dq_results
+SELECT 'econ', 'usitc_import_duty_history', 'pk_nulls', 'fail', 'year, period', 'no null keys', CAST(COUNT(*) AS VARCHAR) || ' rows with null keys'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_import_duty_history', allow_moved_paths := true)
+WHERE year IS NULL OR period IS NULL
+HAVING COUNT(*) > 0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'usitc_import_duty_history', 'pk_duplicates', 'fail', 'year, period', 'no duplicate keys', CAST(COUNT(*) AS VARCHAR) || ' duplicated keys'
+FROM (SELECT year, period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_import_duty_history', allow_moved_paths := true) GROUP BY year, period HAVING COUNT(*) > 1)
+HAVING COUNT(*) > 0;
+
+-- every year from 1891 to the latest is present, and only 1918 and 1930 have two rows
+INSERT INTO dq_results
+SELECT 'econ', 'usitc_import_duty_history', 'year_coverage', 'fail', 'year', '1891 to latest (>= 2025) without gaps; two rows only in 1918 and 1930',
+  'min=' || CAST(MIN(year) AS VARCHAR) || ' max=' || CAST(MAX(year) AS VARCHAR) || ' years=' || CAST(COUNT(DISTINCT year) AS VARCHAR) || ' rows=' || CAST(COUNT(*) AS VARCHAR)
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_import_duty_history', allow_moved_paths := true)
+HAVING MIN(year) <> 1891 OR MAX(year) < 2025 OR COUNT(DISTINCT year) <> MAX(year) - 1890 OR COUNT(*) <> COUNT(DISTINCT year) + 2
+    OR COUNT(*) FILTER (WHERE period <> 'full_year' AND year NOT IN (1918, 1930)) > 0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'usitc_import_duty_history', 'expected_values', 'fail', 'ratios and sums', '0 inconsistent rows', CAST(COUNT(*) AS VARCHAR) || ' inconsistent rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_import_duty_history', allow_moved_paths := true)
+WHERE ave_rate_total_pct NOT BETWEEN 0 AND 100 OR ave_rate_dutiable_pct NOT BETWEEN 0 AND 100
+   OR ave_rate_total_pct > ave_rate_dutiable_pct
+   OR ABS(duty_free_value_usd + dutiable_value_usd - total_value_usd) > 2000
+   OR ABS(100.0 * duties_collected_usd / total_value_usd - ave_rate_total_pct) > 0.0501
+   OR ABS(100.0 * duties_collected_usd / dutiable_value_usd - ave_rate_dutiable_pct) > 0.0501
+HAVING COUNT(*) > 0;
+
+-- published spot values (dutiable %, total %): 1891, both parts of 1930, 1932, 1987, 2018
+INSERT INTO dq_results
+SELECT 'econ', 'usitc_import_duty_history', 'known_values', 'fail', 'year, period', 'published USITC ratios',
+  CAST(e.year AS VARCHAR) || ' ' || e.period || ' got ' || COALESCE(CAST(t.ave_rate_dutiable_pct AS VARCHAR), 'missing') || ' / ' || COALESCE(CAST(t.ave_rate_total_pct AS VARCHAR), 'missing')
+FROM (VALUES (1891, 'full_year', 46.3, 25.5), (1930, 'jan_jun17', 44.6, 15.8), (1930, 'jun18_dec31', 44.9, 13.7),
+             (1932, 'full_year', 59.1, 19.6), (1987, 'full_year', 5.2, 3.5), (2018, 'full_year', 5.6, 1.8)) AS e(year, period, dutiable, total)
+LEFT JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_import_duty_history', allow_moved_paths := true) t ON t.year = e.year AND t.period = e.period
+WHERE t.ave_rate_dutiable_pct IS DISTINCT FROM CAST(e.dutiable AS DOUBLE) OR t.ave_rate_total_pct IS DISTINCT FROM CAST(e.total AS DOUBLE);
+
+-- usitc_tariffs: every loaded year holds all 98 HTS chapters (01-99 without the reserved 77)
+INSERT INTO dq_results
+SELECT 'econ', 'usitc_tariffs', 'chapter_coverage', 'fail', 'hts8', '98 HTS chapters in every year',
+  year || ' holds ' || CAST(COUNT(DISTINCT substr(hts8, 1, 2)) AS VARCHAR) || ' chapters'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_tariffs', allow_moved_paths := true)
+GROUP BY year
+HAVING COUNT(DISTINCT substr(hts8, 1, 2)) <> 98;
+
+-- usitc_tariffs: yearly import value (within 1%) and duties (within 3%) agree with USITC Table 1
+INSERT INTO dq_results
+SELECT 'econ', 'usitc_tariffs', 'published_totals', 'fail', 'year', 'value within 1%, duties within 3% of usitc_import_duty_history',
+  CAST(h.year AS VARCHAR) || ' value ' || CAST(ROUND(100 * t.value_usd / h.total_value_usd, 2) AS VARCHAR)
+    || '%, duties ' || CAST(ROUND(100 * t.duties_usd / h.duties_collected_usd, 2) AS VARCHAR) || '% of published'
+FROM (SELECT CAST(year AS INTEGER) AS year, SUM(customs_value_usd) AS value_usd, SUM(calculated_duties_usd) AS duties_usd
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_tariffs', allow_moved_paths := true) GROUP BY 1) t
+JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_import_duty_history', allow_moved_paths := true) h
+  ON h.year = t.year AND h.period = 'full_year'
+WHERE ABS(t.value_usd / h.total_value_usd - 1) > 0.01 OR ABS(t.duties_usd / h.duties_collected_usd - 1) > 0.03;
 
 -- ============================================================================
 -- input_output_accounts (BEA InputOutput Use table 259 + Domestic Supply table 262, summary level)
