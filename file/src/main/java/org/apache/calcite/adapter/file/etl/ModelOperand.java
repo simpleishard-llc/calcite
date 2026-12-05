@@ -17,9 +17,10 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Typed, dotted-path accessor over the derived file-schema operand.
  *
- * <p>Every schema's fully-derived operand (the parsed schema YAML, env already
- * resolved at load, with model-JSON overrides applied) is captured here by
- * {@code FileSchemaFactory} keyed by schema name. Any class then reads a
+ * <p>Every schema's operand (the parsed schema YAML, env already resolved at
+ * load, with model-JSON overrides applied) is captured here keyed by schema name:
+ * by {@code FileSchemaBuilder} before hook configuration and ETL, and again, fully
+ * derived, by {@code FileSchemaFactory} when the schema is created. Any class then reads a
  * configuration value by its natural path in the model — for example
  * {@code ModelOperand.getString("cyber_vuln.partitionedTables.vuln_cross_refs.source.headers.Authorization")}
  * or {@code ModelOperand.getInt("test.thing.valueInt")} — instead of
@@ -44,7 +45,7 @@ public final class ModelOperand {
   private ModelOperand() {
   }
 
-  /** Capture a schema's derived operand. Called once per schema at {@code FileSchemaFactory.create}. */
+  /** Capture a schema's operand, replacing any earlier capture under the same name. */
   public static void capture(String schemaName, Map<String, Object> operand) {
     if (schemaName != null && operand != null) {
       BY_SCHEMA.put(schemaName, operand);

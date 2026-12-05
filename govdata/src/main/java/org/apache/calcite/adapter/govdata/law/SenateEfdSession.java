@@ -13,10 +13,8 @@ package org.apache.calcite.adapter.govdata.law;
 // object-store URI.
 
 import org.apache.calcite.adapter.file.etl.ModelOperand;
-import org.apache.calcite.adapter.file.etl.VariableResolver;
 import org.apache.calcite.adapter.govdata.BrowserHelperProcess;
 import org.apache.calcite.adapter.govdata.GovDataException;
-import org.apache.calcite.adapter.govdata.GovDataUtils;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -172,18 +170,9 @@ final class SenateEfdSession {
     Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING);
   }
 
-  /**
-   * A law schema setting: the model operand, or, when the operand is not yet published (an ETL-time
-   * reader runs before the top-level settings are merged into it), the schema YAML's own value.
-   */
+  /** A required law schema setting from the model operand. */
   private static String setting(String key) {
     String value = ModelOperand.getString("law." + key);
-    if (value == null) {
-      value = GovDataUtils.loadSchemaSetting(LawSchemaFactory.class, "/law/law-schema.yaml", key);
-      if (value != null && value.contains("${")) {
-        value = VariableResolver.resolveEnvVars(value);
-      }
-    }
     if (value == null || value.trim().isEmpty()) {
       throw new IllegalStateException("fd_*: law." + key + " is not set in the law schema model;"
           + " set " + key.replaceAll("([A-Z])", "_$1").toUpperCase(java.util.Locale.ROOT)
