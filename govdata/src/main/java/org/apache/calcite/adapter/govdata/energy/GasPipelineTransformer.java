@@ -21,6 +21,8 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
+
 /**
  * Transforms ArcGIS FeatureServer query responses into {@code gas_pipelines} rows.
  *
@@ -36,7 +38,7 @@ import org.slf4j.LoggerFactory;
  *     {
  *       "attributes": {
  *         "FID": 1, "TYPEPIPE": "Interstate", "Operator": "...",
- *         "Status": "Operating", "Shape__Length": 12181.74
+ *         "Status": "Operating"
  *       },
  *       "geometry": { "paths": [ [ [x, y], [x, y], ... ] ] }
  *     }
@@ -45,6 +47,9 @@ import org.slf4j.LoggerFactory;
  * </pre>
  *
  * <p>Output: JSON array string with columns matching the {@code gas_pipelines} schema.
+ * {@code length_m} is the great-circle length of the WGS84 paths: the layer's own length field
+ * is measured in its native Web Mercator projection, which stretches distance by the secant of
+ * the latitude.
  */
 public class GasPipelineTransformer implements ResponseTransformer {
 
@@ -52,42 +57,32 @@ public class GasPipelineTransformer implements ResponseTransformer {
   private static final ObjectMapper MAPPER = new ObjectMapper();
 
   @Override public String transform(String response, RequestContext context) {
-    if (response == null || response.isEmpty()) {
-      LOGGER.warn("gas_pipelines: empty response from ArcGIS");
-      return "[]";
-    }
-
     try {
       JsonNode root = MAPPER.readTree(response);
-      ArrayNode result = MAPPER.createArrayNode();
-
       JsonNode features = root.path("features");
       if (!features.isArray()) {
-        LOGGER.warn("gas_pipelines: no 'features' array in ArcGIS response");
-        return "[]";
+        // ArcGIS reports query failures as HTTP 200 with an "error" body.
+        throw new IllegalStateException(
+            "gas_pipelines: no 'features' array in ArcGIS response: " + root.path("error"));
       }
 
+      ArrayNode result = MAPPER.createArrayNode();
       for (JsonNode feature : features) {
         JsonNode attrs = feature.path("attributes");
-        if (attrs.isMissingNode()) {
-          continue;
-        }
-
-        ObjectNode row = MAPPER.createObjectNode();
+        JsonNode geometry = feature.path("geometry");
+        ObjectNode row = result.addObject();
         row.put("segment_id", intOrNull(attrs, "FID"));
         row.put("pipeline_type", textOrNull(attrs, "TYPEPIPE"));
         row.put("operator", textOrNull(attrs, "Operator"));
         row.put("status", textOrNull(attrs, "Status"));
-        row.put("length_m", doubleOrNull(attrs, "Shape__Length"));
-        row.put("geometry_wkt", EsriPolylineGeometryConverter.convert(feature.path("geometry")));
-        result.add(row);
+        row.put("length_m", EsriPolylineGeometryConverter.lengthMeters(geometry));
+        row.put("geometry_wkt", EsriPolylineGeometryConverter.convert(geometry));
       }
 
       LOGGER.debug("gas_pipelines: transformed {} features", result.size());
       return MAPPER.writeValueAsString(result);
-    } catch (Exception e) {
-      LOGGER.error("gas_pipelines: failed to transform ArcGIS response: {}", e.getMessage(), e);
-      throw new RuntimeException("gas_pipelines transform failed", e);
+    } catch (IOException e) {
+      throw new IllegalStateException("gas_pipelines: unreadable ArcGIS response", e);
     }
   }
 
@@ -102,13 +97,5 @@ public class GasPipelineTransformer implements ResponseTransformer {
       return null;
     }
     return val.asInt();
-  }
-
-  private Double doubleOrNull(JsonNode node, String field) {
-    JsonNode val = node.path(field);
-    if (val.isNull() || val.isMissingNode()) {
-      return null;
-    }
-    return val.asDouble();
   }
 }
