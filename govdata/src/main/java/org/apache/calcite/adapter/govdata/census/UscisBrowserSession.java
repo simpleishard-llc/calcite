@@ -28,6 +28,7 @@ import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * One headed-browser session for fetching uscis.gov workbooks (Akamai answers HTTP 403 to every
@@ -84,6 +85,36 @@ final class UscisBrowserSession {
         new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8));
   }
 
+  /**
+   * Fetches {@code url} through the shared session configured by a table's {@code uscis*} source
+   * parameters; null when uscis.gov answers 404.
+   */
+  static InputStream fetch(Map<String, String> settings, String url) {
+    Config config = new Config(
+        settings.get("uscisNodeCommand"),
+        settings.get("uscisBrowserScript"),
+        settings.get("uscisDataPageUrl"),
+        parseDelay(settings.get("uscisRequestDelayMs")),
+        settings.get("uscisBrowserCacheDir"),
+        settings.get("uscisChromeExecutable"));
+    try {
+      return get(config).fetch(url);
+    } catch (IOException e) {
+      throw new RuntimeException("uscis: browser fetch failed for " + url, e);
+    }
+  }
+
+  private static long parseDelay(String value) {
+    if (value == null || value.trim().isEmpty()) {
+      return -1L;
+    }
+    try {
+      return Long.parseLong(value.trim());
+    } catch (NumberFormatException e) {
+      throw new IllegalStateException("uscis: uscisRequestDelayMs is not a number: " + value, e);
+    }
+  }
+
   /** The shared session for {@code config}, started if needed. */
   static synchronized UscisBrowserSession get(Config config) {
     if (current != null && current.key.equals(config.key()) && current.process.isAlive()) {
@@ -96,16 +127,16 @@ final class UscisBrowserSession {
     if (config.nodeCommand == null || config.nodeCommand.trim().isEmpty()
         || config.dataPageUrl == null || config.dataPageUrl.trim().isEmpty()
         || config.delayMs < 0) {
-      throw new IllegalStateException("uscis_i765: browser settings missing from the table source "
+      throw new IllegalStateException("uscis: browser settings missing from the table source "
           + "parameters: uscisNodeCommand, uscisDataPageUrl and uscisRequestDelayMs must be set");
     }
     if (config.script == null || config.script.trim().isEmpty()) {
-      throw new IllegalStateException("uscis_i765: headed browser not configured: set "
+      throw new IllegalStateException("uscis: headed browser not configured: set "
           + "the uscisBrowserScript source parameter (USCIS_BROWSER_SCRIPT) to the installed fetch-uscis.js");
     }
     File script = new File(config.script.trim());
     if (!script.isFile()) {
-      throw new IllegalStateException("uscis_i765: browser helper script not found: "
+      throw new IllegalStateException("uscis: browser helper script not found: "
           + script + " (run govdata/scripts/uscis-browser/install.sh)");
     }
     List<String> cmd = new ArrayList<>();
@@ -119,13 +150,13 @@ final class UscisBrowserSession {
     try {
       p = new ProcessBuilder(cmd).redirectError(ProcessBuilder.Redirect.INHERIT).start();
     } catch (IOException e) {
-      throw new IllegalStateException("uscis_i765: cannot start the browser helper '"
+      throw new IllegalStateException("uscis: cannot start the browser helper '"
           + config.nodeCommand + "': " + e.getMessage(), e);
     }
     UscisBrowserSession s = new UscisBrowserSession(p, config.key());
     Runtime.getRuntime().addShutdownHook(new Thread(s::close, "uscis-browser-close"));
     current = s;
-    LOGGER.info("uscis_i765: started headed browser helper {}", script);
+    LOGGER.info("uscis: started headed browser helper {}", script);
     return s;
   }
 
@@ -147,13 +178,13 @@ final class UscisBrowserSession {
     }
     String line = fromHelper.readLine();
     if (line == null) {
-      throw new IllegalStateException("uscis_i765: browser helper exited without a reply for "
+      throw new IllegalStateException("uscis: browser helper exited without a reply for "
           + url + " (exit " + exitCode() + ")"
           + (writeFailure == null ? "" : ": " + writeFailure.getMessage()), writeFailure);
     }
     JsonNode reply = MAPPER.readTree(line);
     if (reply.has("error")) {
-      throw new IllegalStateException("uscis_i765: browser fetch failed: "
+      throw new IllegalStateException("uscis: browser fetch failed: "
           + reply.get("error").asText());
     }
     int status = reply.path("status").asInt();
@@ -161,7 +192,7 @@ final class UscisBrowserSession {
       return null;
     }
     if (status == 304) {
-      LOGGER.info("uscis_i765: {} not modified (HTTP 304), using cached copy", url);
+      LOGGER.info("uscis: {} not modified (HTTP 304), using cached copy", url);
     }
     return new FileInputStream(reply.path("file").asText());
   }
@@ -179,7 +210,7 @@ final class UscisBrowserSession {
     try {
       toHelper.close();
     } catch (IOException e) {
-      LOGGER.warn("uscis_i765: closing browser helper input failed: {}", e.getMessage());
+      LOGGER.warn("uscis: closing browser helper input failed: {}", e.getMessage());
     }
     process.destroy();
   }

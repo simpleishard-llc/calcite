@@ -91,7 +91,7 @@ public class UscisI765Transformer implements StreamingResponseTransformer {
         }
         for (String suffix : SUFFIXES) {
           String url = workbookUrl(folder, fiscalYear, quarter, suffix);
-          xlsx = openBrowser(settings, url);
+          xlsx = UscisBrowserSession.fetch(settings, url);
           if (xlsx != null) {
             LOGGER.info("uscis_i765: FY{} Q{} workbook served from {}", fiscalYear, quarter, url);
             break;
@@ -247,32 +247,5 @@ public class UscisI765Transformer implements StreamingResponseTransformer {
       }
     }
     return null;
-  }
-
-  /** Fetches the URL through the headed browser; null when uscis.gov answers 404. */
-  private static InputStream openBrowser(Map<String, String> settings, String url) {
-    UscisBrowserSession.Config config = new UscisBrowserSession.Config(
-        settings.get("uscisNodeCommand"),
-        settings.get("uscisBrowserScript"),
-        settings.get("uscisDataPageUrl"),
-        parseDelay(settings.get("uscisRequestDelayMs")),
-        settings.get("uscisBrowserCacheDir"),
-        settings.get("uscisChromeExecutable"));
-    try {
-      return UscisBrowserSession.get(config).fetch(url);
-    } catch (IOException e) {
-      throw new RuntimeException("uscis_i765: browser fetch failed for " + url, e);
-    }
-  }
-
-  private static long parseDelay(String value) {
-    if (value == null || value.trim().isEmpty()) {
-      return -1L;
-    }
-    try {
-      return Long.parseLong(value.trim());
-    } catch (NumberFormatException e) {
-      throw new IllegalStateException("uscis_i765: uscisRequestDelayMs is not a number: " + value, e);
-    }
   }
 }
