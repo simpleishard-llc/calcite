@@ -163,6 +163,10 @@ public class HttpSourceConfig {
   // Use for tables whose transformer downloads its own data and ignores the response parameter.
   private final boolean skipResponseBody;
 
+  // When false, a 3xx answer fails the request. For sources whose URL names one exact object
+  // and whose server answers with a redirect to a different one when it cannot serve it.
+  private final boolean followRedirects;
+
   // Optional indirection: resolve the real download URL from a JSON response before fetching.
   // Used for signed-URL / presigned-link services where the configured url returns JSON
   // pointing at the actual (e.g. S3) download location.
@@ -207,6 +211,7 @@ public class HttpSourceConfig {
     this.parallel = builder.parallel;
     this.incremental = builder.incremental;
     this.skipResponseBody = builder.skipResponseBody;
+    this.followRedirects = builder.followRedirects;
     this.urlResolver = builder.urlResolver;
   }
 
@@ -521,6 +526,10 @@ public class HttpSourceConfig {
     return skipResponseBody;
   }
 
+  public boolean isFollowRedirects() {
+    return followRedirects;
+  }
+
   public static Builder builder() {
     return new Builder();
   }
@@ -569,6 +578,15 @@ public class HttpSourceConfig {
       builder.skipResponseBody((Boolean) skipResponseBodyObj);
     } else if ("true".equalsIgnoreCase(String.valueOf(skipResponseBodyObj))) {
       builder.skipResponseBody(true);
+    }
+
+    Object followRedirectsObj = map.get("followRedirects");
+    if (followRedirectsObj != null) {
+      if (!(followRedirectsObj instanceof Boolean)) {
+        throw new IllegalArgumentException(
+            "source.followRedirects must be true or false: " + followRedirectsObj);
+      }
+      builder.followRedirects((Boolean) followRedirectsObj);
     }
 
     Object methodObj = map.get("method");
@@ -2775,6 +2793,7 @@ public class HttpSourceConfig {
     private int parallel = 0;  // 0 = unset; defer to global calcite.etl.threads
     private IncrementalConfig incremental;
     private boolean skipResponseBody;
+    private boolean followRedirects = true;
     private boolean providerBacked;
 
     public Builder url(String url) {
@@ -2904,6 +2923,11 @@ public class HttpSourceConfig {
 
     public Builder incremental(IncrementalConfig incremental) {
       this.incremental = incremental;
+      return this;
+    }
+
+    public Builder followRedirects(boolean followRedirects) {
+      this.followRedirects = followRedirects;
       return this;
     }
 
