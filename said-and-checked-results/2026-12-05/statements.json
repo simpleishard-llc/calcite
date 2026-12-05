@@ -4,7 +4,7 @@
   "lede": [
     "President Trump spoke at the groundbreaking for a Taiwan Semiconductor Manufacturing Company chip plant expansion in Phoenix, compared the company's pledged investment with five landmark American projects, and said he had seen nothing requiring Nvidia's chief executive Jensen Huang to leave his company. He also defended his foreign policy record before the Reagan National Defense Forum, posted about John Bolton after Bolton's sentencing, and issued a presidential message on Hanukkah.",
     "House Republicans unveiled a new congressional stock trading bill extending restrictions to the president and the Supreme Court; House Democratic leader Hakeem Jeffries and Republican Reps. Bryan Steil and Brian Fitzpatrick were quoted on it. Reps. John Moolenaar and Brian Mast commented on Huang's closed-door House testimony, Rep. Jamie Raskin and Sen. Richard Blumenthal wrote to the White House about congressional oversight requests, and Attorney General Todd Blanche gave a reason for a rise in immigration habeas petitions.",
-    "Seven of the 21 statements are checkable and are checked one dispatch at a time against AskAmerica's warehouse and primary sources; opinions, promises and personal attacks are shown as not checkable."
+    "All seven checkable statements were checked against AskAmerica's warehouse and primary sources, one dispatch at a time: three were supported and four were unsettled. Opinions, promises and personal attacks are shown as not checkable."
   ],
   "stories": [
     {
@@ -926,10 +926,33 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "Immigration habeas petitions rose sharply: Law360, citing the Administrative Office of the U.S. Courts, reports fewer than 500 in 2024, and the Justice Department's own count, as reported by NPR, is more than 97,000 since January 2025, while AskAmerica's ICE data show the detained population rising from 39,703 on Jan. 12, 2025 to 70,766 on Jan. 25, 2026. Sources read tie the rise to no-bond detention policy and the Supreme Court's limit on nationwide injunctions; no evidence was found measuring a share caused by an organized effort by immigration lawyers, nor ruling one out.",
+      "evidence": [
+        {
+          "label": "crime.ice_detention_population_by_criminality (total detained, Oct. 2024 to 2026)",
+          "url": "https://askamerica.ai/catalog/schemas/crime/#ice_detention_population_by_criminality-table",
+          "askamerica": true,
+          "sql": "SELECT snapshot_date, detained_population FROM crime.ice_detention_population_by_criminality WHERE arresting_agency='Total' AND criminality='All' AND snapshot_date >= DATE '2024-10-01' ORDER BY snapshot_date"
+        },
+        {
+          "label": "NPR report",
+          "url": "https://www.npr.org/2026/12/05/g-s1-156981/trump-administration-loses-immigrant-mexico-africa"
+        },
+        {
+          "label": "Law360 Pulse, immigration habeas filings, Feb. 3, 2026",
+          "url": "https://www.law360.com/pulse/articles/2436845"
+        },
+        {
+          "label": "Habeas Dockets, W.D. La.",
+          "url": "https://habeasdockets.org/dockets/court/lawd/"
+        },
+        {
+          "label": "Political.org on the Attorney General's memo",
+          "url": "https://political.org/2026/11/25/attorney-general-todd-blanche-orders-justice-department-civil-lawyers-into-fight-over-97000-immigration-detention-petitions/"
+        }
+      ],
+      "check_run": "q207/askamerica/2026-12-05"
     }
   ]
 }
