@@ -48,13 +48,11 @@ final class QuestionGuidance {
      *  and the refused-fetch tool result all carry this text. */
     static final String REFUSED_SOURCE_RULE =
         "When web_fetch is refused a source (HTTP 401, 403, 429, 451 or 511), first fetch the "
-        + "same document at another primary source (the publisher's mirror or data file, "
-        + "govinfo.gov for congress.gov bill text and the Congressional Record, the agency's "
-        + "report PDF, the dataset's API). When there is none, you MUST retry that same URL "
-        + "with your own fetch tool before grading anything from it 'unsupported': ask for the "
-        + "exact sentences carrying the figures, grade from that text, and state in the "
-        + "claim's reason that your own fetch tool read it because web_fetch was refused. A "
-        + "summary lacking those sentences, or a secondary write-up, is not the source's text.";
+        + "document at another primary source (publisher mirror or data file, govinfo.gov for "
+        + "congress.gov text, agency report PDF, dataset API). With none, you MUST retry that "
+        + "URL with your own fetch tool before grading it 'unsupported': grade from its "
+        + "verbatim sentences carrying the figures, and say in the claim's reason that your "
+        + "own tool read it. Summaries and secondary write-ups do not count.";
 
     private QuestionGuidance() {
     }
