@@ -10,7 +10,8 @@
 --         scotus_slip_opinions, scotus_dockets, scotus_docket_entries, member_stock_transactions,
 --         member_roll_call_votes,
 --         fd_filings, fd_assets, fd_income, fd_transactions, fd_liabilities, fd_gifts, fd_travel,
---         fd_positions, fd_agreements, fd_compensation (Senate eFD financial disclosures)
+--         fd_positions, fd_agreements, fd_compensation (Senate eFD financial disclosures),
+--         clemency_grants
 -- All tables are Iceberg; reads via iceberg_scan.
 -- T4/T5 exclude partition column 'title'; T5 also excludes 'release_point' (one value per run
 -- by design: the whole table is replaced from a single OLRC release point).
@@ -5159,6 +5160,102 @@ FROM (SELECT COUNT(*) AS n FROM (
         WHERE vote_cast NOT IN ('Yea', 'Nay', 'Aye', 'No', 'Present', 'Not Voting')
           AND COALESCE(legis_num, '') NOT IN ('QUORUM')
           AND COALESCE(vote_question, '') NOT ILIKE '%Election of the Speaker%'));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: clemency_grants
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'law', 'clemency_grants', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/clemency_grants', allow_moved_paths := true));
+
+-- T2: the five DOJ pages list 669 rows (Trump 2017-21: 144 pardons + 94 commutations; Biden: 76 + 183;
+-- Trump 2025-present: 172). Floor sits below that to allow for page edits.
+INSERT INTO dq_results
+SELECT 'law', 'clemency_grants', 'T2_row_count',
+  CASE WHEN n >= 600 THEN 'pass' ELSE 'fail' END, n, 600, 'Expected at least 600 rows across 2017-present'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/clemency_grants', allow_moved_paths := true));
+
+-- T3: sample
+SELECT year, grant_date, president, clemency_type, recipient_name, recipient_count, district, sentence, offense, warrant_url
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/clemency_grants', allow_moved_paths := true) LIMIT 3;
+
+-- T4: group_description is null for individual rows by design; it is not fully null (Biden group grants).
+INSERT INTO dq_results
+SELECT 'law', 'clemency_grants', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/clemency_grants', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')
+  )
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'clemency_grants', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'NULL grant_date, president, recipient_count, amended or source_url rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/clemency_grants', allow_moved_paths := true)
+      WHERE grant_date IS NULL OR president IS NULL OR recipient_count IS NULL
+         OR amended IS NULL OR source_url IS NULL);
+
+-- T6: a person row is identified by grant date, name, type and offense; a repeat means a page was read twice
+INSERT INTO dq_results
+SELECT 'law', 'clemency_grants', 'T6_pk_unique',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Duplicate (grant_date, recipient_name, clemency_type, district, offense, group_description) keys'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/clemency_grants', allow_moved_paths := true)
+        GROUP BY grant_date, recipient_name, clemency_type, district, offense, group_description
+        HAVING COUNT(*) > 1));
+
+-- T7: grant_date is YYYY-MM-DD and its year is the partition year
+INSERT INTO dq_results
+SELECT 'law', 'clemency_grants', 'T7_grant_date_matches_year',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Rows whose grant_date is not YYYY-MM-DD or whose year differs from the partition year'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/clemency_grants', allow_moved_paths := true)
+      WHERE NOT regexp_matches(grant_date, '^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+         OR CAST(substr(grant_date, 1, 4) AS INTEGER) <> year);
+
+-- T7: president is one of the two covered
+INSERT INTO dq_results
+SELECT 'law', 'clemency_grants', 'T7_president_known',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Rows whose president is not Donald J. Trump or Joseph R. Biden Jr.'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/clemency_grants', allow_moved_paths := true)
+      WHERE president NOT IN ('Donald J. Trump', 'Joseph R. Biden Jr.'));
+
+-- T7: clemency_type, where present, is pardon or commutation
+INSERT INTO dq_results
+SELECT 'law', 'clemency_grants', 'T7_clemency_type_values',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Rows whose clemency_type is neither pardon nor commutation'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/clemency_grants', allow_moved_paths := true)
+      WHERE clemency_type IS NOT NULL AND clemency_type NOT IN ('pardon', 'commutation'));
+
+-- T7: an individual row names its recipient and counts 1; a group row has no name and a description
+INSERT INTO dq_results
+SELECT 'law', 'clemency_grants', 'T7_individual_vs_group_shape',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Rows that are neither (name, count 1, no description) nor (no name, count > 1, description)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/clemency_grants', allow_moved_paths := true)
+      WHERE NOT ((recipient_name IS NOT NULL AND recipient_count = 1 AND group_description IS NULL)
+              OR (recipient_name IS NULL AND recipient_count > 1 AND group_description IS NOT NULL)));
+
+-- T7: warrant links point at justice.gov, or at whitehouse.gov where the Office's row links the White House
+-- proclamation instead of a warrant PDF (e.g. 2026-06-04 Stephen E. Buyer)
+INSERT INTO dq_results
+SELECT 'law', 'clemency_grants', 'T7_warrant_url_is_justice_gov',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END, n, 0,
+  'Rows with a warrant_url that is on neither www.justice.gov nor www.whitehouse.gov'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/clemency_grants', allow_moved_paths := true)
+      WHERE warrant_url IS NOT NULL AND warrant_url NOT LIKE 'https://www.justice.gov/%'
+        AND warrant_url NOT LIKE 'https://www.whitehouse.gov/%');
 
 -- ─────────────────────────────────────────────────────────────
 -- Final results
