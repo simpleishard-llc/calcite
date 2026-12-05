@@ -4365,6 +4365,99 @@ partitionedTables:
   # SEVIS ACTIVE STUDENT COUNTS — DHS Study in the States, SEVIS Data Mapping Tool feed.
   # Monthly JSON replaced wholesale each ETL run; no year dimension.
   # ==========================================================================
+  - name: teacher_salaries
+    dataset_type: snapshot
+    freshness:
+      type: etag
+    pattern: "type=teacher_salaries/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+    comment: >
+      Estimated average annual salary of teachers in public elementary and secondary schools, by
+      state, for "selected" school years 1969-70, 1979-80, 1989-90, 1999-2000, 2009-10 and each
+      year from 2015-16 through 2021-22 (NCES Digest of Education Statistics table 211.60, whose
+      underlying source is the National Education Association's Estimates of School Statistics).
+      One row per (jurisdiction, school year): the 50 states, the District of Columbia and a
+      'United States' national row. This is the table for "what do teachers earn in state X", state
+      rankings of teacher pay and teacher pay over time; the salary is a whole-teacher average, not
+      a step-schedule or starting salary, and it is in current dollars of that school year (no
+      inflation adjustment). The table is assembled from the 2017-2022 Digest editions, later
+      editions replacing revised figures, and source_edition records which edition supplied each
+      value. NCES did not publish table 211.60 in the 2023 and later editions, so the series ends at
+      2021-22 and school years 2022-23 onward are not in this table (NEA's own Rankings and
+      Estimates report carries them only as PDF). Does not cover instructional-staff salaries,
+      salary schedules, benefits or district-level pay; district payroll dollars are in
+      f33_district_finance. A frozen snapshot: the whole table is replaced on each fetch.
+    columns:
+      - name: state_name
+        type: string
+        nullable: false
+        comment: Full state name, 'District of Columbia', or 'United States' for the national row
+      - name: state_fips
+        type: integer
+        nullable: true
+        comment: State FIPS code (integer 1-56) — FK to geo.state_ref.state_fips; null on the 'United States' row
+      - name: geo_level
+        type: string
+        nullable: false
+        comment: "'state' for the 50 states and DC, 'national' for the United States row"
+      - name: school_year
+        type: string
+        nullable: false
+        comment: School year as printed by NCES, e.g. '2021-22' or '1999-2000'
+      - name: school_year_end
+        type: integer
+        nullable: false
+        comment: Calendar year in which the school year ends (2021-22 -> 2022), for joining to calendar-year tables
+      - name: avg_salary_current_usd
+        type: bigint
+        nullable: false
+        comment: Estimated average annual salary of public elementary and secondary school teachers, whole US dollars, current dollars of that school year
+      - name: source_edition
+        type: integer
+        nullable: false
+        comment: Digest of Education Statistics edition (2017-2022) the value comes from; the newest edition that published that school year wins
+
+    source:
+      type: http
+      url: "https://nces.ed.gov/programs/digest/d22/tables/dt22_211.60.asp"
+      method: GET
+      headers:
+        User-Agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+      response:
+        format: TEXT   # transformer also downloads the 2017-2021 editions and emits JSON rows
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.edu.TeacherSalariesTransformer"
+
+    dimensions:
+      type:
+        - teacher_salaries
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=teacher_salaries/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/edu"
+        tableName: teacher_salaries
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
   - name: sevis_student_counts
     dataset_type: snapshot
     freshness:

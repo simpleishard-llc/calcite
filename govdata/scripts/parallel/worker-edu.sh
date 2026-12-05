@@ -146,7 +146,8 @@ run_ungrouped_edu_tables() {
     "edfacts-ca|edfacts_chronic_absenteeism" \
     "scorecard|college_scorecard,college_scorecard_programs" \
     "fsa|fsa_pslf_discharge_summary,fsa_loan_portfolio_status,fsa_loan_delinquency" \
-    "sevis|sevis_student_counts")" || return 1
+    "sevis|sevis_student_counts" \
+    "teacher-salaries|teacher_salaries")" || return 1
 
   [ -n "$unassigned" ] || return 0
   IFS=',' read -ra _un <<< "$unassigned"
@@ -209,6 +210,10 @@ run_historical_cadence() {
 
   # sevis_student_counts: snapshot of DHS's monthly SEVIS feed, no year dimension (same as fsa).
   run_edu_model "edu-initial-sevis" '"sevis_student_counts"' "$START" "$END"
+
+  # teacher_salaries: NCES Digest table 211.60 editions 2017-2022, a frozen snapshot with no year
+  # dimension (NCES stopped publishing the table after the 2022 edition).
+  run_edu_model "edu-initial-teacher-salaries" '"teacher_salaries"' "$START" "$END"
 
   run_ungrouped_edu_tables "$START" "$END"
 }
@@ -282,6 +287,12 @@ run_annual_cadence() {
   if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "fsa_loan_portfolio_status"; then
     run_edu_model "edu-annual-fsa-loans" \
       '"fsa_loan_portfolio_status","fsa_loan_delinquency"' "$START"
+  fi
+
+  # teacher_salaries: frozen snapshot (last NCES edition is 2022); freshness: etag skips it
+  # once loaded.
+  if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "teacher_salaries"; then
+    run_edu_model "edu-annual-teacher-salaries" '"teacher_salaries"' "$START"
   fi
 
   # sevis_student_counts: DHS republishes the feed monthly; freshness: etag skips an unchanged
