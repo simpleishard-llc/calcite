@@ -14,11 +14,11 @@ They are removed by deleteOnExit()/delete(), which never run when a JVM is kille
 memory, or the VM dies, so leftovers accumulate (247 GB measured 2026-10-04).
 
   init    create the marker file that authorises this script to delete under a directory
-  reap    delete leftover temp files that no process has open
+  reap    delete leftover temp files that no process has open, and idle /tmp/junit* directories
   sample  append one usage line to a CSV, to size the temp disk from real peak data
   report  summarise the sampled CSV
 
-What reap may delete is an ALLOWLIST of the file names the ETL creates, never a denylist: the same
+In the ETL temp dir, what reap may delete is an ALLOWLIST of the file names the ETL creates, never a denylist: the same
 directory also holds pid files, rate-limit slots, the DataWeb API lock and the usitc slice plan,
 which must survive. It only unlinks regular files directly under the root (never recurses, never
 follows symlinks), skips any file a process has open, and refuses to run unless the root carries
@@ -31,6 +31,8 @@ import errno
 import fcntl
 import fnmatch
 import os
+import re
+import shutil
 import stat
 import sys
 import time
@@ -41,6 +43,11 @@ DEFAULT_STATE_DIR = os.path.expanduser("~/.govdata-tmp-usage")
 MARKER = ".tmp-hygiene-ok"
 LOCK = ".tmp-hygiene.lock"
 DEFAULT_MIN_AGE_HOURS = 6.0
+# JUnit @TempDir directories that outlive their test run (IDE runs, killed builds) sit in the
+# system temp filesystem, where their file count can use up every inode.
+DEFAULT_JUNIT_ROOT = "/tmp"
+DEFAULT_JUNIT_MIN_AGE_HOURS = 24.0
+JUNIT_DIR_NAME = re.compile(r"junit-?[0-9]+\Z")
 # Native libraries the JVM extracts on every start are mapped, not held open as a file descriptor,
 # so the open-file check cannot see them. Deleting a mapped file only unlinks the name, but a day's
 # margin keeps this from ever racing a starting JVM.
@@ -139,7 +146,85 @@ def cmd_init(args):
     log("init: authorised %s (%s)" % (root, marker))
 
 
+def latest_change(tree):
+    """Newest mtime of a directory and everything beneath it; symlinks are not followed."""
+    latest = os.lstat(tree).st_mtime
+    for dirpath, dirnames, filenames in os.walk(tree):
+        for name in dirnames + filenames:
+            try:
+                latest = max(latest, os.lstat(os.path.join(dirpath, name)).st_mtime)
+            except OSError as e:
+                if e.errno != errno.ENOENT:
+                    raise
+    return latest
+
+
+def names_in_use(root):
+    """Names of entries directly under root that a process works in or has a file open in."""
+    prefix = os.path.realpath(root) + "/"
+    names = set()
+    for pid in os.listdir("/proc"):
+        if not pid.isdigit():
+            continue
+        links = ["/proc/%s/cwd" % pid]
+        try:
+            links += ["/proc/%s/fd/%s" % (pid, fd) for fd in os.listdir("/proc/%s/fd" % pid)]
+        except OSError:
+            continue
+        for link in links:
+            try:
+                target = os.readlink(link)
+            except OSError:
+                continue
+            if target.startswith(prefix):
+                names.add(target[len(prefix):].split("/", 1)[0])
+    return names
+
+
+def reap_junit(root, min_age_hours, dry_run):
+    """Delete this user's JUnit temp directories directly under root that are idle and unused.
+
+    Returns the number of directories that could not be deleted."""
+    if not os.path.isdir(root):
+        sys.exit("tmp-hygiene: %s is not a directory" % root)
+    now = time.time()
+    in_use = names_in_use(root)
+    deleted = skipped_busy = skipped_young = errors = 0
+    with os.scandir(root) as it:
+        entries = [e for e in it if JUNIT_DIR_NAME.match(e.name)]
+    for entry in entries:
+        try:
+            if not entry.is_dir(follow_symlinks=False) \
+                    or entry.stat(follow_symlinks=False).st_uid != os.getuid():
+                continue
+            if entry.name in in_use:
+                skipped_busy += 1
+                continue
+            if now - latest_change(entry.path) < min_age_hours * 3600:
+                skipped_young += 1
+                continue
+            if not dry_run:
+                shutil.rmtree(entry.path)
+        except FileNotFoundError:
+            continue
+        except OSError as e:
+            errors += 1
+            log("reap junit: could not delete %s: %s" % (entry.path, e))
+            continue
+        deleted += 1
+    vfs = os.statvfs(root)
+    inodes = "%d of %d inodes in use" % (vfs.f_files - vfs.f_ffree, vfs.f_files)
+    log("reap junit%s: %s %d dir(s) under %s; skipped %d in use, %d younger than %.0fh; "
+        "%d error(s); %s" % (" --dry-run" if dry_run else "",
+                             "would delete" if dry_run else "deleted", deleted, root,
+                             skipped_busy, skipped_young, min_age_hours, errors, inodes))
+    return errors
+
+
 def cmd_reap(args):
+    # Runs first: it has its own root, so a refusal for the ETL temp dir does not stop it.
+    if reap_junit(args.junit_root, args.junit_min_age_hours, args.dry_run):
+        sys.exit(1)
     root = args.root
     if not os.path.isdir(root):
         sys.exit("tmp-hygiene: %s is not a directory" % root)
@@ -296,6 +381,9 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("init")
     r = sub.add_parser("reap")
+    r.add_argument("--junit-root", default=DEFAULT_JUNIT_ROOT,
+                   help="directory swept for leftover junit<digits> test directories")
+    r.add_argument("--junit-min-age-hours", type=float, default=DEFAULT_JUNIT_MIN_AGE_HOURS)
     r.add_argument("--dry-run", action="store_true")
     r.add_argument("--boot", action="store_true",
                    help="delete every unopened allowlisted file older than the last boot")
