@@ -1121,6 +1121,7 @@ public class HttpSource implements DataSource {
     failFastIfKnown404(fullUrl);
     SharedHttpClient.Request request = new SharedHttpClient.Request("GET", fullUrl)
         .setReadTimeoutMs(300000) // 5 min for large CSV files
+        .setFollowRedirects(config.isFollowRedirects())
         .setRequestProperty("User-Agent", DEFAULT_USER_AGENT);
     for (Map.Entry<String, String> e : config.getHeaders().entrySet()) {
       request.setRequestProperty(e.getKey(), e.getValue());
@@ -1128,7 +1129,7 @@ public class HttpSource implements DataSource {
     applyAuth(request, variables);
     SharedHttpClient.Response conn = SharedHttpClient.execute(request);
     int status = conn.getResponseCode();
-    if (status >= 400) {
+    if (status >= 300) {
       // A 403 from an S3-backed source can mean two very different things: a genuine gap
       // (weekend/holiday/future date — safe to skip via skipOn) or InvalidObjectState — the
       // object is real and has data, but its storage class (e.g. GLACIER/DEEP_ARCHIVE, from a
@@ -1409,7 +1410,8 @@ public class HttpSource implements DataSource {
       Map<String, Object> body) throws IOException {
     failFastIfKnown404(urlString);
     SharedHttpClient.Request request = new SharedHttpClient.Request(config.getMethod().name(),
-        urlString).setReadTimeoutMs(config.getRateLimit().getReadTimeoutMs());
+        urlString).setReadTimeoutMs(config.getRateLimit().getReadTimeoutMs())
+        .setFollowRedirects(config.isFollowRedirects());
     applyHeadersAndAuth(request, variables);
 
     // Send body
@@ -1688,7 +1690,8 @@ public class HttpSource implements DataSource {
       String rawCachePath, Map<String, Object> bodyOverride) throws IOException {
     failFastIfKnown404(urlString);
     SharedHttpClient.Request request = new SharedHttpClient.Request(config.getMethod().name(),
-        urlString).setReadTimeoutMs(config.getRateLimit().getReadTimeoutMs());
+        urlString).setReadTimeoutMs(config.getRateLimit().getReadTimeoutMs())
+        .setFollowRedirects(config.isFollowRedirects());
     {
       // Log headers being used for debugging
       if (LOGGER.isDebugEnabled()) {

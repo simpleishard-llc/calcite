@@ -941,12 +941,15 @@ partitionedTables:
       # banner/rewriting) as originally served — confirmed live as text/csv.
       url: "https://web.archive.org/web/{snapshot_ts}id_/https://www.accessdata.fda.gov/scripts/drugshortages/Drugshortages.cfm"
       method: GET
+      # Wayback answers a capture it cannot serve with a redirect to a neighbouring capture,
+      # whose body belongs to another snapshot_date.
+      followRedirects: false
       response:
         format: TEXT
       rateLimit:
         requestsPerSecond: 1.0
         maxRetries: 3
-        retryOn: [429, 503]
+        retryOn: [302, 429, 503]
       rawCache:
         enabled: true
 
