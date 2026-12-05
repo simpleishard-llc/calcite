@@ -1153,9 +1153,16 @@ allprojects {
                 val testTmpDir = project.layout.buildDirectory.dir("test-tmp/$name-jvm").get().asFile
                 systemProperty("java.io.tmpdir", testTmpDir.absolutePath)
                 environment("TMPDIR", testTmpDir.absolutePath)
+                // Windows refuses to delete a file that is still open, so a delete can be partial.
+                fun clearTestTmpDir() {
+                    if (!testTmpDir.deleteRecursively()) {
+                        logger.warn("Could not delete all of the test temp directory $testTmpDir")
+                    }
+                }
                 doFirst {
-                    testTmpDir.deleteRecursively()
-                    check(testTmpDir.mkdirs()) { "Cannot create the test temp directory $testTmpDir" }
+                    clearTestTmpDir()
+                    testTmpDir.mkdirs()
+                    check(testTmpDir.isDirectory) { "Cannot create the test temp directory $testTmpDir" }
                 }
                 addTestListener(object : TestListener {
                     override fun beforeSuite(suite: TestDescriptor) {}
@@ -1163,7 +1170,7 @@ allprojects {
                     override fun afterTest(testDescriptor: TestDescriptor, result: TestResult) {}
                     override fun afterSuite(suite: TestDescriptor, result: TestResult) {
                         if (suite.parent == null) {
-                            testTmpDir.deleteRecursively()
+                            clearTestTmpDir()
                         }
                     }
                 })
