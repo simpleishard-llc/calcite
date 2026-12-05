@@ -9,6 +9,7 @@ fail=0
 ok()  { echo "ok   $1"; }
 bad() { echo "FAIL $1"; fail=1; }
 
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 SANDBOX="$(mktemp -d)"
 trap 'rm -rf "$SANDBOX"' EXIT
 cp "$HERE/worker-health.sh" "$SANDBOX/"

@@ -91,7 +91,8 @@ set -uo pipefail
 # snapshot is unlinked once bash holds it open.
 if [ -z "${FIX_SEC_SNAPSHOT:-}" ]; then
   FIX_SEC_SELF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
-  _snap="$(mktemp "${TMPDIR:-/tmp}/fix-sec.XXXXXX")" || exit 1
+  mkdir -p "${GOVDATA_TMPDIR:-/var/tmp/govdata}" || exit 1
+  _snap="$(mktemp "${GOVDATA_TMPDIR:-/var/tmp/govdata}/fix-sec.XXXXXX")" || exit 1
   cp "$FIX_SEC_SELF" "$_snap" || exit 1
   export FIX_SEC_SNAPSHOT="$_snap" FIX_SEC_SELF
   exec bash "$_snap" "$@"

@@ -2,6 +2,7 @@
 # Tests for schema-claim.sh: one remediation run per (bucket, schema, years).
 set -u
 D="$(cd "$(dirname "$0")" && pwd)"
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 T=$(mktemp -d); trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$T"' EXIT
 export GOVDATA_TMPDIR="$T/tmp"          # common.sh creates its scratch dir at source time
 source "$D/common.sh"; source "$D/schema-claim.sh"

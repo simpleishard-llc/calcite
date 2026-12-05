@@ -7,6 +7,7 @@ fail=0
 ok() { echo "PASS $1"; }
 bad() { echo "FAIL $1"; fail=1; }
 
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 tmp=$(mktemp -d); pids="$tmp/pids"; mkdir -p "$pids"; mkfifo "$tmp/hold"
 holder=""
 # A holder blocks on the fifo and exits when it reads a line.

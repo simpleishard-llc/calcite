@@ -4,6 +4,7 @@
 # stuck/ hangs until STUB_FAST=1. fastone is an ordinary, unsplit schema.
 set -u
 SCRIPT="${1:-$(cd "$(dirname "$0")" && pwd)/sync-to-r2.sh}"
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/bin" "$T/home"
 cat > "$T/bin/rclone" <<'STUB'

@@ -4,6 +4,7 @@
 # directory hangs, then (once that is split) only its child "stuck/b" hangs; with STUB_FAST=1 everything is quick.
 set -u
 SCRIPT="${1:-$(cd "$(dirname "$0")" && pwd)/sync-to-r2.sh}"
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/bin" "$T/home"
 cat > "$T/bin/rclone" <<'STUB'

@@ -3,6 +3,7 @@
 # branch only once origin/main contains it. Runs entirely in a temp repo with a temp bare origin.
 set -u
 D="$(cd "$(dirname "$0")" && pwd)"; SRC="$D/../fix-branch.sh"
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 fail=0; ck() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; fail=1; fi; }
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
