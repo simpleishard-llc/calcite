@@ -341,15 +341,17 @@ if ! $DRY_RUN && ! { $SKIP_HISTORICAL && $SKIP_DAILY; }; then
   _claim_start=$START_YEAR
   _claim_end=$END_YEAR
   if ! $SKIP_DAILY; then _claim_start=0; _claim_end=9999; fi   # a daily run spans every year
-  CLAIM_DIR="${GOVDATA_CLAIM_DIR:-$SCRIPT_DIR/runs/claims}"
+  CLAIM_DIR="$(shared_claim_dir)"
   if ! claim_schema_years "$CLAIM_DIR" "$$" "${GOVDATA_PARQUET_DIR:-s3://govdata-parquet-v1}" \
         "$SCHEMA" "$_claim_start" "$_claim_end" "$TABLES"; then
     exit 3
   fi
   if ! target_is_dq_bucket; then
     # Whole-run write lock: run-pool.sh and worker.sh refuse to start this schema's workers meanwhile (#1064).
-    acquire_schema_lock "$(schema_lock_dir "$SCRIPT_DIR/runs/pids")" "$$" force-reprocess.sh "$SCHEMA" || exit 3
-    trap 'release_schema_years_claim "$CLAIM_DIR" "$$"; release_schema_lock "$(schema_lock_dir "$SCRIPT_DIR/runs/pids")" "$$" "$SCHEMA"' EXIT
+    PID_DIR="$(writer_pid_dir "$SCRIPT_DIR")"
+    _LOCK_DIR="$(schema_lock_dir "$PID_DIR")"
+    acquire_schema_lock "$_LOCK_DIR" "$$" force-reprocess.sh "$SCHEMA" || exit 3
+    trap 'release_schema_years_claim "$CLAIM_DIR" "$$"; release_schema_lock "$_LOCK_DIR" "$$" "$SCHEMA"' EXIT
     export GOVDATA_SCHEMA_LOCK_OWNER=$$
   else
     trap 'release_schema_years_claim "$CLAIM_DIR" "$$"' EXIT

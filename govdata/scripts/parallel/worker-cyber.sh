@@ -55,7 +55,7 @@ CYBER_THREAT_SCHEMA_YAML="$GOVDATA_ROOT/src/main/resources/cyber/cyber-threat-sc
 # run directly (not only through run-pool.sh), so it registers its own PID per real schema
 # and calls check_schema_year_conflict itself rather than relying on the pool's admission
 # check, which never runs for a direct invocation.
-PID_DIR="$SCRIPT_DIR/runs/pids"
+PID_DIR="$(writer_pid_dir "$SCRIPT_DIR")"
 mkdir -p "$PID_DIR"
 read -r _self_start_year _self_end_year <<< "$(_year_range_from_mode "$MODE")"
 _CYBER_REGISTERED_IDS=()

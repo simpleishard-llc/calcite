@@ -14,6 +14,8 @@ S="$T/govdata/scripts"; P="$S/parallel"; CALLS="$T/calls"; PIDS="$P/runs/pids"; 
 mkdir -p "$P" "$T/bin" "$T/claims"
 cp "$HERE"/../*.sh "$S/"
 cp "$HERE"/*.sh "$HERE"/*.py "$P/"
+# the run guards resolve against the checkout the scripts sit in
+git init -q "$T"
 echo "SELECT 1;" > "$S/zzgrd_dq.sql"
 for c in aws psql gh curl python3; do
   printf '#!/bin/sh\necho "%s $*" >> "%s"\n' "$c" "$CALLS" > "$T/bin/$c"
