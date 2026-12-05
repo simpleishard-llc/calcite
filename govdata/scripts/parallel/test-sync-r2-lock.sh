@@ -4,6 +4,7 @@
 # second pass can then take it. No network: stub rclone whose copy spawns a long-lived grandchild.
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 T=$(mktemp -d)
 cleanup() { pkill -f "$T/bin" 2>/dev/null; rm -rf "$T"; }
 trap cleanup EXIT

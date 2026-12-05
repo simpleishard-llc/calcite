@@ -3,6 +3,7 @@
 # partial, and no temporary file is left beside it.
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 export GOVDATA_TMPDIR="$work"
 # shellcheck source=sec-cooldown.sh

@@ -5,6 +5,7 @@
 #   - wait out a LIST that answers slower than the per-object timeout.
 set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 PORT_FILE=$(mktemp)
 SLOW_PORT_FILE=$(mktemp)
 PIDS=()

@@ -19,7 +19,7 @@
 #   ./sync-local-rawcache-to-minio.sh [OPTIONS]
 #
 # Options:
-#   --local-dir DIR     Source directory (default: /tmp/etl-raw-cache)
+#   --local-dir DIR     Source directory (default: $ETL_LOCAL_RAW_CACHE from the environment)
 #   --bucket BUCKET     MinIO bucket (default: govdata-raw-v1)
 #   --schema SCHEMA     Only sync files for this schema table prefix
 #                       e.g. --schema cftc_trades  (default: all)
@@ -35,7 +35,7 @@
 #   MinIO:  {BUCKET}/{table}/{partition_vars}/response.json
 #
 # Example:
-#   Local:  /tmp/etl-raw-cache/cftc_trades/asset_class=RATES/day=06/.../response.json
+#   Local:  $ETL_LOCAL_RAW_CACHE/cftc_trades/asset_class=RATES/day=06/.../response.json
 #   MinIO:  govdata-raw-v1/cftc_trades/asset_class=RATES/day=06/.../response.json
 
 set -euo pipefail
@@ -46,7 +46,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GOVDATA_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 # Defaults
-LOCAL_DIR="/tmp/etl-raw-cache"
+LOCAL_DIR=""
 BUCKET="govdata-raw-v1"
 SCHEMA_FILTER=""
 DRY_RUN=false
@@ -70,6 +70,13 @@ if [[ ! -f "$ENV_DQ" ]]; then
   exit 1
 fi
 source_env_file "$ENV_DQ"
+
+if [[ -z "$LOCAL_DIR" ]]; then
+  LOCAL_DIR="${ETL_LOCAL_RAW_CACHE:?pass --local-dir, or set ETL_LOCAL_RAW_CACHE}"
+fi
+# shellcheck source=tmp-guard.sh
+source "$SCRIPT_DIR/tmp-guard.sh"
+refuse_tmp_dirs LOCAL_DIR
 
 : "${AWS_ACCESS_KEY_ID:?AWS_ACCESS_KEY_ID not set in $ENV_DQ}"
 # length test: xtrace prints the length, never the secret

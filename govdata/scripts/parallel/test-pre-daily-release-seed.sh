@@ -7,6 +7,7 @@
 # of the code commit; any other state, or an unreadable one, releases and stages nothing and exits 1.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 fail=0
 ok() { echo "PASS $1"; }

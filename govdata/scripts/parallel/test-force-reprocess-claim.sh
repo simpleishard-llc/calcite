@@ -2,6 +2,7 @@
 # Integration test: force-reprocess.sh refuses a second run of the same schema+years (exit 3, nothing launched)
 # and takes no claim on --dry-run. Reads the tracker (read-only); the refusal path and --dry-run launch no pool.
 set -u
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 D="$(cd "$(dirname "$0")" && pwd)"; T=$(mktemp -d); trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$T"' EXIT
 export GOVDATA_CLAIM_DIR="$T/claims" GOVDATA_PARQUET_DIR="s3://govdata-parquet-v1" GOVDATA_TMPDIR="$T/tmp"
 mkdir -p "$GOVDATA_CLAIM_DIR"

@@ -14,15 +14,21 @@ They are removed by deleteOnExit()/delete(), which never run when a JVM is kille
 memory, or the VM dies, so leftovers accumulate (247 GB measured 2026-10-04).
 
   init    create the marker file that authorises this script to delete under a directory
-  reap    delete leftover temp files that no process has open
-  sample  append one usage line to a CSV, to size the temp disk from real peak data
-  report  summarise the sampled CSV
+  reap    delete leftover temp files that no process has open, and leftover JUnit directories
+  sample  append byte and inode usage to CSVs, to size the temp disk from real peak data
+  report  summarise the sampled CSVs
 
 What reap may delete is an ALLOWLIST of the file names the ETL creates, never a denylist: the same
 directory also holds pid files, rate-limit slots, the DataWeb API lock and the usitc slice plan,
-which must survive. It only unlinks regular files directly under the root (never recurses, never
-follows symlinks), skips any file a process has open, and refuses to run unless the root carries
-the marker written by `init`.
+which must survive. For the allowlisted files it only unlinks regular files directly under the
+root (never recurses, never follows symlinks), skips any file a process has open, and refuses to
+run unless the root carries the marker written by `init`.
+
+reap also removes JUnit temp directories (`junit<digits>`, directly under the root or /tmp) that
+belong to this user, that no process has open or uses as its working directory, and in which
+nothing has changed for the minimum age. A test run leaves one per temp directory it does not
+delete, thousands at a time, which exhausts a tmpfs's inodes long before its bytes: reap and
+sample therefore report inode use as well.
 """
 
 import argparse
@@ -31,6 +37,8 @@ import errno
 import fcntl
 import fnmatch
 import os
+import re
+import shutil
 import stat
 import sys
 import time
@@ -61,6 +69,8 @@ ALLOWLIST = [
     ("snappy-*-libsnappyjava.so", NATIVE_LIB_MIN_AGE_HOURS),
 ]
 GB = 1024.0 ** 3
+SYSTEM_TMP = "/tmp"
+JUNIT_DIR_NAME = re.compile(r"^junit\d+$")
 
 
 def log(msg):
@@ -108,6 +118,94 @@ def open_inodes(root):
                 continue
             found.add((st.st_dev, st.st_ino))
     return found
+
+
+def referenced_entries(parent):
+    """Names of the entries of parent that a process has open or uses as its working directory."""
+    prefix = os.path.realpath(parent) + "/"
+    found = set()
+    for pid in os.listdir("/proc"):
+        if not pid.isdigit():
+            continue
+        links = ["/proc/%s/cwd" % pid]
+        try:
+            links += ["/proc/%s/fd/%s" % (pid, fd) for fd in os.listdir("/proc/%s/fd" % pid)]
+        except OSError:
+            continue
+        for link in links:
+            try:
+                target = os.readlink(link)
+            except OSError:
+                continue
+            if target.startswith(prefix):
+                found.add(target[len(prefix):].split("/", 1)[0])
+    return found
+
+
+def tree_newest_mtime(path):
+    """Newest mtime of path and everything beneath it (symlinks are not followed)."""
+    newest = os.lstat(path).st_mtime
+    for dirpath, dirnames, filenames in os.walk(path):
+        for name in dirnames + filenames:
+            try:
+                newest = max(newest, os.lstat(os.path.join(dirpath, name)).st_mtime)
+            except OSError as e:
+                if e.errno != errno.ENOENT:
+                    raise
+    return newest
+
+
+def reap_junit(parent, min_age_hours, boot, dry_run):
+    """Delete leftover JUnit temp directories directly under parent; returns the error count."""
+    now = time.time()
+    in_use = referenced_entries(parent)
+    deleted = skipped_open = skipped_young = errors = 0
+    with os.scandir(parent) as it:
+        entries = [e for e in it if JUNIT_DIR_NAME.match(e.name)]
+    for entry in entries:
+        try:
+            if not entry.is_dir(follow_symlinks=False) \
+                    or entry.stat(follow_symlinks=False).st_uid != os.getuid():
+                continue
+            if entry.name in in_use:
+                skipped_open += 1
+                continue
+            newest = tree_newest_mtime(entry.path)
+            if (newest >= boot) if boot is not None else (now - newest < min_age_hours * 3600):
+                skipped_young += 1
+                continue
+            if not dry_run:
+                shutil.rmtree(entry.path)
+        except OSError as e:
+            if e.errno == errno.ENOENT:
+                continue
+            errors += 1
+            log("reap junit: could not delete %s: %s" % (entry.path, e))
+            continue
+        deleted += 1
+    log("reap junit %s: %s %d dir(s); skipped %d in use, %d too young; %d error(s)"
+        % (parent, "DRY RUN (nothing deleted): would delete" if dry_run else "deleted", deleted,
+           skipped_open, skipped_young, errors))
+    return errors
+
+
+def inode_usage(path):
+    """(used, total) inodes of the filesystem holding path."""
+    vfs = os.statvfs(path)
+    return vfs.f_files - vfs.f_ffree, vfs.f_files
+
+
+def inode_pct(used, total):
+    return 100.0 * used / total if total else 0.0
+
+
+def watched_dirs(args):
+    """The temp root and the other directories whose JUnit leftovers and inodes are watched."""
+    dirs = [args.root]
+    for d in args.system_tmp:
+        if os.path.realpath(d) not in [os.path.realpath(x) for x in dirs]:
+            dirs.append(d)
+    return dirs
 
 
 def boot_epoch():
@@ -208,6 +306,10 @@ def _reap_locked(args, root):
         biggest.sort(reverse=True)
         for size, hours, name in biggest[:10]:
             log("  %6.1f GB  %6.0fh old  %s" % (size / GB, hours, name))
+    for d in watched_dirs(args):
+        errors += reap_junit(d, args.min_age_hours, boot, args.dry_run)
+        used, total = inode_usage(d)
+        log("inodes %s: %d of %d used (%.0f%%)" % (d, used, total, inode_pct(used, total)))
     if errors:
         sys.exit(1)
 
@@ -236,6 +338,16 @@ def usage_snapshot(root, min_age_hours):
 
 CSV_FIELDS = ["iso", "epoch", "open_gb", "recent_gb", "orphan_gb", "open_files",
               "fs_used_gb", "fs_avail_gb"]
+INODE_CSV_FIELDS = ["iso", "path", "inodes_used", "inodes_total"]
+
+
+def append_rows(path, fields, rows):
+    new = not os.path.exists(path)
+    with open(path, "a", newline="") as f:
+        w = csv.writer(f)
+        if new:
+            w.writerow(fields)
+        w.writerows(rows)
 
 
 def cmd_sample(args):
@@ -243,17 +355,14 @@ def cmd_sample(args):
         sys.exit("tmp-hygiene: %s is not a directory" % args.root)
     snap = usage_snapshot(args.root, args.min_age_hours)
     os.makedirs(args.state_dir, exist_ok=True)
-    path = os.path.join(args.state_dir, "usage.csv")
-    new = not os.path.exists(path)
     now = time.time()
-    with open(path, "a", newline="") as f:
-        w = csv.writer(f)
-        if new:
-            w.writerow(CSV_FIELDS)
-        w.writerow([datetime.fromtimestamp(now).strftime("%Y-%m-%dT%H:%M:%S"), int(now),
-                    "%.2f" % snap["open_gb"], "%.2f" % snap["recent_gb"],
-                    "%.2f" % snap["orphan_gb"], snap["open_files"],
-                    "%.1f" % snap["fs_used_gb"], "%.1f" % snap["fs_avail_gb"]])
+    iso = datetime.fromtimestamp(now).strftime("%Y-%m-%dT%H:%M:%S")
+    append_rows(os.path.join(args.state_dir, "usage.csv"), CSV_FIELDS,
+                [[iso, int(now), "%.2f" % snap["open_gb"], "%.2f" % snap["recent_gb"],
+                  "%.2f" % snap["orphan_gb"], snap["open_files"],
+                  "%.1f" % snap["fs_used_gb"], "%.1f" % snap["fs_avail_gb"]]])
+    append_rows(os.path.join(args.state_dir, "inodes.csv"), INODE_CSV_FIELDS,
+                [[iso, d] + list(inode_usage(d)) for d in watched_dirs(args)])
 
 
 def percentile(sorted_vals, p):
@@ -286,6 +395,19 @@ def cmd_report(args):
         if ws[-1] > overall[0]:
             overall = (ws[-1], peak[3])
     print("overall peak working set: %.1f GB at %s" % overall)
+    report_inodes(os.path.join(args.state_dir, "inodes.csv"))
+
+
+def report_inodes(path):
+    if not os.path.isfile(path):
+        return
+    peaks = {}
+    with open(path, newline="") as f:
+        for row in csv.DictReader(f):
+            pct = inode_pct(int(row["inodes_used"]), int(row["inodes_total"]))
+            peaks[row["path"]] = max(peaks.get(row["path"], (0.0, "")), (pct, row["iso"]))
+    for d in sorted(peaks):
+        print("peak inode use %s: %.0f%% at %s" % (d, peaks[d][0], peaks[d][1]))
 
 
 def main():
@@ -293,6 +415,9 @@ def main():
     p.add_argument("--root", default=os.environ.get("GOVDATA_TMPDIR", DEFAULT_ROOT))
     p.add_argument("--state-dir", default=DEFAULT_STATE_DIR)
     p.add_argument("--min-age-hours", type=float, default=DEFAULT_MIN_AGE_HOURS)
+    p.add_argument("--system-tmp", action="append",
+                   help="directory besides the root to clear of JUnit leftovers and report inodes "
+                        "for (repeatable; default %s)" % SYSTEM_TMP)
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("init")
     r = sub.add_parser("reap")
@@ -302,6 +427,8 @@ def main():
     sub.add_parser("sample")
     sub.add_parser("report")
     args = p.parse_args()
+    if args.system_tmp is None:
+        args.system_tmp = [SYSTEM_TMP]
     {"init": cmd_init, "reap": cmd_reap, "sample": cmd_sample, "report": cmd_report}[args.cmd](args)
 
 

@@ -14,7 +14,7 @@ eval "$(extract_fn filter_enabled_tables)"
 
 for s in cyber_vuln lands edu patents; do
   unset GOVDATA_TABLES
-  out=$(drop_tables_unknown_to_jar "$s" "known_a,new_table,known_b" 2>"$(mktemp)")
+  out=$(drop_tables_unknown_to_jar "$s" "known_a,new_table,known_b" 2>/dev/null)
   [ "$out" = "known_a,known_b" ] && ok "$s: unknown table dropped, rest kept" || bad "$s: got '$out'"
   warn=$(drop_tables_unknown_to_jar "$s" "known_a,new_table" 2>&1 >/dev/null)
   case "$warn" in WARNING*new_table*) ok "$s: WARNING names the table" ;; *) bad "$s: no warning ('$warn')" ;; esac

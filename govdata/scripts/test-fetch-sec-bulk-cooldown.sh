@@ -5,6 +5,7 @@
 # for the marker's end instead of its backoff.
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 mkdir "$work/tmp" "$work/out" "$work/bin"; : > "$work/jar"
 # stub java: the User-Agent is resolved by the jar (see test-fetch-sec-user-agent.sh)
