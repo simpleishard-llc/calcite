@@ -95,6 +95,9 @@ comment: >
   `committee_meeting_committees` and `committee_meeting_witnesses` (House only), and
   `committee_hearings` with `committee_hearing_witnesses` (published hearing transcripts of
   both chambers and their witnesses, from GovInfo);
+  federal district court civil filings by month, district and nature of suit from the Federal
+  Judicial Center's Integrated Database in `federal_civil_filings` (including immigration habeas
+  corpus petitions, nature of suit 463);
   and federal lobbying disclosures from LDA.gov — `lobbying_filings` (LD-1 registrations and
   LD-2 quarterly reports: who lobbied for whom and for how much) with `lobbying_activities`
   (the issues, in free text that names bills), `lobbying_activity_lobbyists`,
@@ -2347,6 +2350,119 @@ partitionedTables:
         tableName: bill_notes
         batchPartitionColumns: [congress, bill_type]
         incrementalKeys: [congress, bill_type]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  # ---------------------------------------------------------------------------
+  # FEDERAL_CIVIL_FILINGS — U.S. district court civil filings by month, district and nature of suit
+  # ---------------------------------------------------------------------------
+  # Source: Federal Judicial Center Integrated Database, the cumulative civil text file (keyless,
+  # about 330 MB zipped, 11 million case records, updated quarterly). One download holds every
+  # year, so the table has no year fetch dimension: the provider aggregates the whole file and the
+  # rows are partitioned by their own year. idb_file is the file's current name, read from the FJC
+  # civil data page; the freshness probe on it skips an unchanged release.
+  - name: federal_civil_filings
+    pattern: "type=federal_civil_filings/year=*/*.parquet"
+    partitions: *scotus_year_partitions
+    dataset_type: snapshot
+    freshness:
+      type: last_modified
+    comment: >
+      Civil cases filed in the U.S. district courts, counted by filing month, federal judicial
+      district and nature of suit, from the Federal Judicial Center's Integrated Database of the
+      records the courts report to the Administrative Office of the U.S. Courts. One row per year,
+      month, district_code and nature_of_suit_code; a combination with no filing has no row, so
+      sum `filings` and treat a missing row as zero. Immigration habeas corpus petitions by
+      detained noncitizens are nature_of_suit_code '463' (Habeas Corpus - Alien Detainee), in use
+      since 2006; other habeas petitions are '530' (prisoner, general) and '535' (death penalty).
+      Filings are dated by the filing date the Administrative Office uses in its published tables,
+      so fiscal-year sums (`fiscal_year`, October-September) agree with Table C-2 within about
+      0.5 percent; the difference is records the courts revised after the table was printed.
+      Every filing is counted, including reopened, remanded, transferred and multidistrict
+      cases, as Table C-2 counts them; original_proceeding_filings and removed_filings are two
+      subsets. Large multidistrict product-liability waves (mostly nature_of_suit_code 365, 367
+      and 368) move national totals sharply. Coverage: filings from January 1988 through the
+      latest release (updated quarterly; the last year is partial). Includes the territorial
+      courts (PR, VI, GU, MP). Case-level fields (parties, outcomes, dates of termination) are
+      not carried.
+
+    dimensions:
+      idb_file:
+        type: custom
+      type:
+        - federal_civil_filings
+
+    columns:
+      - <<: *partition_type
+      - <<: *partition_year
+      - name: month
+        type: integer
+        nullable: false
+        comment: Calendar month (1-12) of filing, as the Administrative Office dates it
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: Federal fiscal year (October-September, named for the year it ends) of the filing month
+      - name: circuit
+        type: string
+        nullable: false
+        comment: Federal judicial circuit, '1' through '11', or 'DC'
+      - name: district_code
+        type: string
+        nullable: false
+        comment: Judicial district as the Courts code it, e.g. NY,S (New York Southern), CA,C (California Central), VT
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: State or territory postal code of the district; sum over it for state totals
+      - name: nature_of_suit_code
+        type: string
+        nullable: false
+        comment: Three-digit civil nature-of-suit code, e.g. '463' immigration habeas corpus, '442' employment civil rights
+      - name: nature_of_suit
+        type: string
+        nullable: true
+        comment: Name of the code in the FJC civil codebook; null for retired codes the codebook does not list
+      - name: filings
+        type: long
+        nullable: false
+        comment: Civil cases filed, of every origin
+      - name: original_proceeding_filings
+        type: long
+        nullable: false
+        comment: Filings that began in the district court (origin code 1)
+      - name: removed_filings
+        type: long
+        nullable: false
+        comment: Filings removed from a state court (origin code 2)
+
+    source:
+      type: http
+      url: "https://www.fjc.gov/sites/default/files/idb/textfiles/{idb_file}"
+      method: GET
+      response:
+        format: json
+      rawCache:
+        enabled: true
+
+    hooks:
+      dimensionResolver: "org.apache.calcite.adapter.govdata.law.FjcCivilFileDimensionResolver"
+      dataProvider: "org.apache.calcite.adapter.govdata.law.FjcCivilFilingsProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=federal_civil_filings/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/law"
+        tableName: federal_civil_filings
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
         overwritePartitions: true
         runMaintenance: true
         snapshotRetentionDays: 7
