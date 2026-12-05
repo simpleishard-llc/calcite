@@ -2,6 +2,7 @@
 # An active sec.gov cool-down defers sec workers (exit 75, no ETL started); an expired marker does not.
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 export GOVDATA_TMPDIR="$T"
 fail=0

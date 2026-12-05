@@ -316,7 +316,7 @@ fi
 # VERIFY_JOBS on a smaller box. Output is buffered per schema and printed whole, otherwise
 # interleaved probe lines from concurrent schemas would be unreadable.
 JOBS="${VERIFY_JOBS:-4}"
-_outdir=$(mktemp -d "${TMPDIR:-/tmp}/model-verify-XXXXXX")
+_outdir=$(mktemp -d "$TMPDIR/model-verify-XXXXXX")
 trap 'rm -rf "$_outdir"' EXIT
 
 run_one() {

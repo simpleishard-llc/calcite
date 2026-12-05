@@ -6,6 +6,7 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SENTINEL="SENTINEL-SECRET-$$-zq9"
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/bin"
 for tool in java duckdb; do

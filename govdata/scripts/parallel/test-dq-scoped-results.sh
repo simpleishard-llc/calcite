@@ -27,6 +27,7 @@ bad() { echo "FAIL $1"; fail=1; }
 DUCKDB="$(command -v duckdb || echo "$HOME/.local/bin/duckdb")"
 [ -x "$DUCKDB" ] || { echo "FAIL duckdb CLI not found"; exit 1; }
 
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 S="$T/govdata/scripts"; P="$S/parallel"; STORE="$T/store"
 mkdir -p "$P" "$T/bin" "$T/claims" "$STORE"

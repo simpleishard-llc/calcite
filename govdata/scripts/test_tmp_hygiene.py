@@ -29,7 +29,7 @@ HOUR = 3600
 class TmpHygieneTest(unittest.TestCase):
 
     def setUp(self):
-        self._dir = tempfile.TemporaryDirectory()
+        self._dir = tempfile.TemporaryDirectory(dir="/var/tmp")
         self.root = os.path.realpath(self._dir.name)
         self.state = os.path.join(self.root, "state-outside-scan")
         os.mkdir(self.state)
@@ -49,7 +49,8 @@ class TmpHygieneTest(unittest.TestCase):
         return path
 
     def reap(self, **kw):
-        args = argparse.Namespace(root=self.root, min_age_hours=6.0, dry_run=False, boot=False)
+        args = argparse.Namespace(root=self.root, min_age_hours=6.0, dry_run=False, boot=False,
+                                  system_tmp=[])
         for k, v in kw.items():
             setattr(args, k, v)
         with contextlib.redirect_stdout(io.StringIO()) as out:
@@ -92,7 +93,7 @@ class TmpHygieneTest(unittest.TestCase):
         self.assertTrue(os.path.isdir(d))
 
     def test_a_symlink_is_not_followed_or_removed(self):
-        with tempfile.TemporaryDirectory() as other:
+        with tempfile.TemporaryDirectory(dir="/var/tmp") as other:
             target = os.path.join(other, "precious.bin")
             with open(target, "w") as f:
                 f.write("keep")
@@ -163,7 +164,8 @@ class TmpHygieneTest(unittest.TestCase):
         self.make("http-source-part-1.tmp", hours_old=0.5, size=3 * 1024 * 1024)   # recent
         self.make("http-source-part-2.tmp", hours_old=50, size=5 * 1024 * 1024)    # orphan
         held = self.make("http-source-part-3.tmp", hours_old=0.5, size=7 * 1024 * 1024)
-        args = argparse.Namespace(root=self.root, state_dir=self.state, min_age_hours=6.0)
+        args = argparse.Namespace(root=self.root, state_dir=self.state, min_age_hours=6.0,
+                                  system_tmp=[])
         with open(held, "rb"):
             th.cmd_sample(args)
         snap = th.usage_snapshot(self.root, 6.0)
@@ -175,6 +177,47 @@ class TmpHygieneTest(unittest.TestCase):
             lines = f.read().splitlines()
         self.assertEqual(lines[0].split(",")[0], "iso")
         self.assertEqual(len(lines), 2)
+
+    def junit_dir(self, name, hours_old, sub=None):
+        parent = self.root if sub is None else os.path.join(self.root, sub)
+        d = os.path.join(parent, name)
+        inner = self.make("data.csv", hours_old=hours_old, sub=os.path.relpath(d, self.root))
+        t = time.time() - hours_old * HOUR
+        os.utime(d, (t, t))
+        return d, inner
+
+    def test_old_idle_junit_dirs_are_removed_from_the_root_and_the_system_temp_dir(self):
+        system = os.path.join(self.root, "systmp")
+        in_root, _ = self.junit_dir("junit123", 10)
+        in_system, _ = self.junit_dir("junit456", 10, sub="systmp")
+        out = self.reap(system_tmp=[system])
+        self.assertFalse(os.path.exists(in_root))
+        self.assertFalse(os.path.exists(in_system))
+        self.assertIn("inodes %s:" % system, out)
+
+    def test_junit_dirs_in_use_young_or_differently_named_are_kept(self):
+        busy, held = self.junit_dir("junit1", 10)
+        young, _ = self.junit_dir("junit2", 10)
+        self.make("new.csv", hours_old=0.1, sub="junit2")
+        other, _ = self.junit_dir("junit-notes", 10)
+        with open(held, "rb"):
+            self.reap()
+        for d in (busy, young, other):
+            self.assertTrue(os.path.isdir(d), d)
+
+    def test_a_dry_run_keeps_junit_dirs(self):
+        d, _ = self.junit_dir("junit7", 10)
+        out = self.reap(dry_run=True)
+        self.assertTrue(os.path.isdir(d))
+        self.assertIn("would delete 1 dir(s)", out)
+
+    def test_report_gives_the_peak_inode_use(self):
+        args = argparse.Namespace(root=self.root, state_dir=self.state, min_age_hours=6.0,
+                                  system_tmp=[])
+        th.cmd_sample(args)
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            th.cmd_report(args)
+        self.assertIn("peak inode use %s:" % self.root, out.getvalue())
 
 
 if __name__ == "__main__":

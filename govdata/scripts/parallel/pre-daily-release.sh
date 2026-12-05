@@ -81,7 +81,7 @@ log() { echo "[$(ts)] pre-daily-release: $*"; }
 # Returns non-zero (after reporting) on any failure; the checkout is always removed.
 build_jar() {
   local sha="$1" out="$2" wt built rc=0
-  wt="$(mktemp -d "${TMPDIR:-/tmp}/pre-daily-build.XXXXXX")"
+  wt="$(mktemp -d "${GOVDATA_TMPDIR:-/var/tmp/govdata}/pre-daily-build.XXXXXX")"
   git worktree add --detach --quiet "$wt" "$sha" || { rm -rf "$wt"; return 1; }
   log "building shadowJar from $sha in $wt"
   # --no-daemon: a daemon started from a shell in another mount namespace (one that predates the

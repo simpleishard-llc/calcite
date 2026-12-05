@@ -3,6 +3,7 @@
 # request and record the cool-down (except a 403 with an S3 AccessDenied body, an unpublished day: skipped); 503 is retried; a present cool-down marker refuses to start.
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 mkdir "$work/tmp" "$work/feed" "$work/bin"; : > "$work/jar"
 printf '#!/usr/bin/env bash\necho "test-agent test@example.org"\n' > "$work/bin/java"; chmod +x "$work/bin/java"

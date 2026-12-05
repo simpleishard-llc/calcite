@@ -5,6 +5,7 @@
 set -uo pipefail
 command -v rclone >/dev/null || export PATH="$HOME/.local/bin:$PATH"
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 T=$(mktemp -d); SRV=""
 trap '[ -z "$SRV" ] || kill "$SRV" 2>/dev/null; rm -rf "$T"' EXIT
 # shellcheck disable=SC1091

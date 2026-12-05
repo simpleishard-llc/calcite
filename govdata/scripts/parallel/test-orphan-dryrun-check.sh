@@ -3,6 +3,7 @@
 # scan or alert step must not fail the caller); run-scheduled.sh launches it detached after the daily workers.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 fail=0
 ok() { echo "PASS $1"; }

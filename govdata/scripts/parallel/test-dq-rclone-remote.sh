@@ -8,6 +8,7 @@ fail=0
 ok() { echo "PASS $1"; }
 bad() { echo "FAIL $1"; fail=1; }
 
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 S="$T/govdata/scripts"; P="$S/parallel"; CALLS="$T/calls"
 mkdir -p "$P" "$T/bin" "$T/claims"

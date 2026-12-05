@@ -135,7 +135,7 @@ JVM_PROPS=""
 [ -n "$SPILL" ]     && JVM_PROPS="$JVM_PROPS -Dcalcite.iceberg.sort.spill.records=$SPILL"
 
 # Dump the heap on OOM so a repeat failure is diagnosable instead of just a stack trace.
-HEAP_DUMP_DIR="${GOVDATA_HEAP_DUMP_DIR:-/tmp}"
+HEAP_DUMP_DIR="${GOVDATA_HEAP_DUMP_DIR:-$GOVDATA_TMPDIR}"
 JVM_PROPS="$JVM_PROPS -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=$HEAP_DUMP_DIR"
 
 WAREHOUSE_BASE="${GOVDATA_PARQUET_DIR/#s3:\/\//s3a://}"
