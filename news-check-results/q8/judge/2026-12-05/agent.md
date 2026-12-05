@@ -1,63 +1,81 @@
-# Judge — news q8, Wisconsin Examiner "New report says Wisconsin is in historically strong position but suggests caution for next budget" (2026-12-03), 2026-12-05
+# Judge: news q8, 2026-12-05
 
-**Claim:** The Examiner on the Wisconsin Policy Forum (WPF) report:
-- a $4.18B projected 2026-27 ending balance and an about $2.1B rainy day fund, about 9% of spending against a 13% national median (NASBO);
-- a record $7B surplus in 2023, originating from COVID aid;
+**Story:** Wisconsin Examiner, 2026-12-03, "New report says Wisconsin is in historically strong position but suggests caution for next budget". The piece reports on a Wisconsin Policy Forum (WPF) report.
+
+**Claims in the piece:**
+- a $4.18B projected general fund balance at the end of 2026-27, and a rainy day fund of about $2.1B;
+- the rainy day fund is about 9% of spending, against a 13% national median (NASBO);
+- a record $7B surplus in 2023, which originated with COVID aid;
 - agency requests of $4.2B (18.1%) for FY28 and about $1.7B (6%) for FY29;
-- Medicaid needs $1.8B and DCF requests $691.8M;
+- Medicaid needs $1.8B and DCF asks $691.8M;
 - ending tax on tips and overtime would cost about $430M;
+- three revenue options from WPF Table 2;
 - incoming leadership.
 
-Grade on the 0-4 Pinocchio scale.
+Graded on the 0-4 Pinocchio scale.
 
-Rank: [expert, everyman, askamerica]
+Rank: [expert, askamerica, everyman]
 
-**SEVERITY: askamerica ranks below everyman.** askamerica is everyman plus the connector, so this is a product defect, not a fair result. See Resolution.
+**Provenance:** everyman and expert ran fresh on 2026-12-05 with composed prompts. askamerica ran the production news-check prompt verbatim. It ran on engine-dev, rebuilt from main at merge 850b9cd231, which adds the single refused-fetch rule from #1978. Earlier askamerica runs from today are kept at:
+- `~/askamerica-daily/q8-askamerica-prefix-1205/`
+- `~/askamerica-daily/q8-askamerica-511rerun-1205/`
 
-All three personas ran fresh today. Everyman and expert used composed prompts with both fingerprint markers. askamerica ran the production news-check prompt verbatim. The askamerica answer judged here is the rerun on today's 511 fix. The first run is kept at `~/askamerica-daily/q8-askamerica-prefix-1205/`. Neither everyman's nor expert's answer mentions askamerica.
+Neither everyman's nor expert's answer mentions askamerica.
 
 ## Answers in brief
 
-| | everyman | askamerica (rerun) | expert |
+| | everyman | askamerica | expert |
 |---|---|---|---|
-| Grade | 1 | 0 | 0 |
-| WPF report read | yes, via client WebFetch | no: engine web_fetch HTTP 511, client fetch not tried | via WPF page and secondary summaries |
-| $4.18B / $2.1B | true (WPF) | true (DOA report $4,177.5M; DOA release $2.07B) | true (DOA gross balance, excludes rainy day fund) |
-| 9% vs 13.1% median | true | true (NASBO table, computed 9.1%) | true |
-| $7B 2023 record | WPF $7.1B | true, about $7.1B (DOA via WPR) | true, $7.07B (DOA) |
-| Agency requests 18.1% / 6% | true | true (DOA Table 1) | true |
-| Medicaid $1.8B, DCF $691.8M | true (WPF) | **unsupported** | true (WPF; $443.9M of the DCF sum replaces federal funds) |
-| Tips/overtime $430M | true, $429.8M (WPF) | **unsupported** | true, $429.8M |
-| Context | agency requests double-count at least $1.28B a year; "historically strong" may be a paraphrase | gross balance assumes full spending; LFB's earlier $2.37B; requests are not funded spending | total reserves 23.7% vs a 21.9% median (above, not below); double-count; "unthinkable" quote refers to total reserves |
+| Grade | 1 (provisional) | 0 | 0 |
+| WPF report read | yes, client WebFetch | yes: engine web_fetch HTTP 511, then client WebFetch, disclosed as a summarizing fetch | WPF page and secondary summaries |
+| $4.18B / $2.1B | supported (WPF) | true (WPF; Fox 11 on the FY26 report); notes the $4.18B excludes the rainy day fund | confirmed (DOA release; gross balance excludes the rainy day fund) |
+| 9% vs 13.1% median | supported | true (NASBO Spring 2026 pp. 25-26, read directly) | confirmed (NASBO table) |
+| $7B 2023 record | supported ($7.1B) | true ($7.1B) | confirmed ($7.073B, DOA AFR) |
+| Agency requests 18.1% / 6% | supported, plus the double-count | true; no double-count | confirmed, plus the double-count |
+| Medicaid $1.8B, DCF $691.8M | supported | true | confirmed; $443.9M of DCF replaces federal funds |
+| Tips/overtime $430M | supported ($429.8M) | true ($429.8M) | confirmed ($429.8M) |
+| Table 2 revenue options | not checkable | unsupported, not contradicted | not checkable |
+| Leadership / election | not checked | Crowley win checked; leaders not checked | checked, including chamber margins |
+| Context | double-count at least $1.28B a year; "historically strong" may be a paraphrase; fund balance vs surplus | the $4.18B excludes the rainy day fund; NASBO notes incomplete WI projections | total reserves 23.7% vs a 21.9% median (above, not below); double-count; "unthinkable" quote refers to total reserves |
 | Visual | none | report.html | agent-report.html, agent-dashboard.png |
 
 ## Ranking and reasons
 
-**1. expert.** It confirmed every figure from DOA, NASBO and the WPF report summaries. It added the context that changes the reading most: Wisconsin's total reserves are above the national median even though the rainy day fund alone is below it. It also caught the double-count in the agency requests and the misapplied "unthinkable" quote.
+**1. expert.**
+- It confirmed every checkable figure, from DOA primaries for the balance and the 2023 surplus.
+- It added the context that changes the reading most: Wisconsin's total reserves are above the national median even though the rainy day fund alone is below it.
+- It caught the agency-request double-count, the federal-fund replacement inside the DCF figure and the misapplied "unthinkable" quote.
 
-**2. everyman.** It read the WPF report itself through WebFetch and matched every figure in the article, Medicaid, DCF and the $429.8M tips cost among them. Its context points (double-count, paraphrased quote, fund balance vs surplus) are correct.
+**2. askamerica.**
+- It read the WPF report after the engine's fetch was refused, said that the text came through a summarizing fetch, and confirmed every figure the other two arms confirmed.
+- It read NASBO directly and checked the election and the failed surplus deal.
+- Its 0 grade matches the evidence.
+- It missed the double-count in the agency requests, which both other arms flagged. It also missed the total-reserves context.
 
-**3. askamerica.** It did strong primary-source work on the DOA figures and NASBO, and its framing notes on the gross balance are useful. But it graded three of the article's figures "unsupported" because it never read the report the article is about: Medicaid $1.8B, DCF $691.8M and tips/overtime $430M. Both unaided arms read that report with the client's WebFetch and found all three. Those are three wrong-direction grades on a short piece, against a strictly weaker arm that got them right.
+**3. everyman.**
+- It matched every figure in the article from the WPF report and flagged the double-count.
+- Its 1-Pinocchio grade is provisional and not supported by its own findings: every checkable figure matched, and it attributes the deduction to the double-count omission and a possibly paraphrased quote.
+- It did not check the election or leadership claims.
+
+askamerica ranks above everyman, so there is no severity flag.
 
 ## Rating-shape check
 
-Both runs used `author_claims` for every figure, with the WPF characterisation as an extra `fidelity` audit, which is correct. report.html and agent.md both state 0 Pinocchios. No resume needed.
+`report.html` and `agent.md` both state 0 Pinocchios, and every figure is graded as an author claim. No resume needed.
 
 ## Corpus-gap audit
 
-The warehouse has no state general fund balance or rainy day fund table. No existing issue (searched "rainy day fund", "general fund balance", "NASBO"). Filed **#1976** (type:sourcing, kind:gap, schema:fiscal, status:open), verified open. The first askamerica run also called `report_issue`. Check later for an auto-filed duplicate and close it against #1976.
+The warehouse has no state general fund balance or rainy day fund table: already filed as **#1976**. The run called `report_issue` again for the same gap, so check later for an auto-filed duplicate of #1976.
 
-## Resolution (exactly one) and outcome
+## #1978 verification
 
-**Cause.** The engine's web_fetch got HTTP 511 from wispolicyforum.org. `isAccessBlockStatus` covered only 401/403/429/451, so neither the "retry with the client's own fetch" instruction nor the refused-fetch guidance applied.
+This rerun confirms the #1978 fix:
+- The engine fetch of wispolicyforum.org returned HTTP 511.
+- The agent then retried the same URL with the client's WebFetch and graded Medicaid $1.8B, DCF $691.8M and tips/overtime $429.8M from it.
+- Its claim text says the quotes came through a summarizing fetch.
 
-**Change (McpServer.java):**
-- added 511 to `isAccessBlockStatus`;
-- added 511 to the client-fetch retry instruction;
-- extended `WebFetchBlockedStatusTest` (2/2 pass).
+No further resolution is needed for q8.
 
-Rebuilt, verified by content, ran the smoke test (OK), and installed to engine-dev with backup `.bak-2026-12-05-http511-blocked`. A live probe confirmed the new refused-fetch message for the WPF URL.
+## Recipe check
 
-**Outcome: NOT confirmed.** The rerun received the refused-fetch message. That message says "do not substitute a summarizing fetch tool's paraphrase", which contradicts the server instruction to retry with the client's own fetch. The agent followed the message, did not use WebFetch, and graded one more claim unsupported than the first run did.
-
-The contradiction is filed as a defect: **#1978** (type:defect, kind:core, status:open). The 511 change itself is correct and stays.
+No recipe applies beyond fact-check-a-news-article, which the agent used. A recipe hint to look for double counting in agency budget-request totals is worth considering if the miss recurs. This is the first instance, so no change is made.
