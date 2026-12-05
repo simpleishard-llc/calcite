@@ -40,7 +40,7 @@ public class SecretRedactionTest {
 
   @Test void redactsEachAliasAndIsCaseInsensitive() {
     String[] params = {"api_key", "api-key", "apikey", "key", "token", "access_token",
-        "auth", "secret", "password", "signature"};
+        "auth", "secret", "password", "signature", "userid", "registrationkey", "census_api_key"};
     for (String p : params) {
       String actual = SecretRedaction.redact("https://h/x?" + p.toUpperCase() + "=s3cr3tvalue");
       assertFalse(actual.contains("s3cr3tvalue"), p + " must be redacted regardless of case");
