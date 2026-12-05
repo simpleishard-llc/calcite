@@ -415,6 +415,7 @@ dimension_values:
     - "CORCCACBS"     # Charge-off rate on credit card loans, all commercial banks, SA (quarterly, percent)
     - "REVOLSL"       # Total revolving consumer credit owned and securitized, SA (monthly, $M; Fed G.19)
     - "TERMCBCCALLNS" # Commercial bank interest rate on credit card plans, all accounts (quarterly, percent)
+    - "TERMCBCCINTNS" # Same, accounts assessed interest only (quarterly, percent, from Nov 1994)
     # Production & activity
     - "INDPRO"
     - "TCU"
@@ -8452,6 +8453,9 @@ partitionedTables:
           type: VARCHAR
     comment: >
       Federal Reserve Economic Data (FRED) time series raw observations. For metadata (series name, units, frequency, etc.), JOIN with reference_fred_curated_series or use fred_indicators_enriched view.
+      Credit card interest rates (Fed G.19, quarterly) come as two different series: TERMCBCCALLNS is
+      the stated APR averaged across all accounts, TERMCBCCINTNS is the rate actually charged on
+      accounts assessed interest (finance charges over the balances charged), which runs higher.
     columns:
       - name: series
         type: string
@@ -8549,7 +8553,12 @@ partitionedTables:
           all commercial banks, quarterly, percent, seasonally adjusted annualized; REVOLSL =
           revolving consumer credit owned and securitized (mostly credit cards, Fed G.19), monthly,
           billions of dollars, seasonally adjusted; TERMCBCCALLNS = commercial bank interest rate on
-          credit card plans, all accounts, quarterly, percent; FYFSGDA188S = federal budget surplus or
+          credit card plans, all accounts (the stated APR averaged across all credit card accounts,
+          including those paying no interest; Fed G.19 credit card APR), quarterly, percent, not
+          seasonally adjusted; TERMCBCCINTNS = commercial bank interest rate on credit card plans,
+          accounts assessed interest (total finance charges over the balances they were charged on,
+          annualized, excluding accounts charged none; the higher average APR news coverage usually
+          quotes, Fed G.19), quarterly, percent, not seasonally adjusted, from November 1994; FYFSGDA188S = federal budget surplus or
           deficit as a percent of GDP (federal deficit as share of GDP, deficit-to-GDP ratio), annual
           by federal fiscal year, one observation per fiscal year dated Jan 1 of the fiscal year,
           negative = deficit, from 1929 (OMB Historical Table 1.2 via FRED, the latest fiscal year
@@ -8644,6 +8653,7 @@ partitionedTables:
         - "CORCCACBS"    # Charge-off rate on credit card loans, all commercial banks, SA (quarterly, percent)
         - "REVOLSL"      # Total revolving consumer credit owned and securitized, SA (monthly, $M; Fed G.19)
         - "TERMCBCCALLNS" # Commercial bank interest rate on credit card plans, all accounts (quarterly, percent)
+        - "TERMCBCCINTNS" # Same, accounts assessed interest only (quarterly, percent, from Nov 1994)
         # Production & activity
         - "INDPRO"       # Industrial production index
         - "TCU"          # Capacity utilization

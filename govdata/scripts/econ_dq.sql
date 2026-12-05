@@ -1239,6 +1239,24 @@ FROM (
   WHERE series IN ('FYFRGDA188S', 'FYONGDA188S', 'DFF')
 );
 
+-- TERMCBCCALLNS (all accounts) and TERMCBCCINTNS (accounts assessed interest) G.19 credit card rates:
+-- quarterly percent series, both published for every quarter of a closed year since 1995, so each
+-- must be present, within [5, 40], and have as many quarters as the other.
+INSERT INTO dq_results
+SELECT
+  'econ', 'fred_indicators', 'expected_values',
+  CASE WHEN n_int >= 3 AND n_int = n_all AND bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n_int AS VARCHAR) || ' assessed-interest rows, ' || CAST(n_all AS VARCHAR) || ' all-accounts rows, ' || CAST(bad AS VARCHAR) || ' out of range',
+  'equal counts, >=3, 0 out of range',
+  'TERMCBCCINTNS and TERMCBCCALLNS in [5,40] present'
+FROM (
+  SELECT COUNT(*) FILTER (WHERE series = 'TERMCBCCINTNS') AS n_int,
+         COUNT(*) FILTER (WHERE series = 'TERMCBCCALLNS') AS n_all,
+         COUNT(*) FILTER (WHERE value NOT BETWEEN 5 AND 40) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fred_indicators', allow_moved_paths := true)
+  WHERE series IN ('TERMCBCCINTNS', 'TERMCBCCALLNS')
+);
+
 -- employment_statistics: CPS rate/ratio series values in [0, 100]
 -- Headline unemployment rate and LFPR plus the by-educational-attainment breakouts
 -- (unemployment rate LNS140276xx, LFPR LNS113276xx, emp-pop ratio LNS123276xx).
