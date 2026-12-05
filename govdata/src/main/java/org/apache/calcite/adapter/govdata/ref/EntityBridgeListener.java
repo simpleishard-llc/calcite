@@ -198,8 +198,8 @@ public class EntityBridgeListener implements TableLifecycleListener {
       "CASE WHEN " + HONOREE_COMMA + " THEN list_element(" + HONOREE_AFTER_COMMA + ", 1) "
       + "ELSE list_element(" + HONOREE_TOKENS + ", 1) END";
   // Each middle name below is NULLIF(array_to_string(..), ''): no middle name is NULL, not ''.
-  // DuckDB 1.4 gave NULL for an empty list; 1.5 gives '', and any_value(middle_name) in
-  // stagePersonSource skips a NULL but not an '', so another row's real middle name would lose.
+  // DuckDB 1.4 gave NULL for an empty list; 1.5 gives '', and the middle-name pick in
+  // stagePersonMentions skips a NULL but not an '', so another row's real middle name would lose.
   static final String HONOREE_MIDDLE =
       "CASE WHEN " + HONOREE_COMMA + " THEN NULLIF(array_to_string(list_slice("
       + HONOREE_AFTER_COMMA + ", 2, len(" + HONOREE_AFTER_COMMA + ")), ' '), '') "
@@ -638,20 +638,21 @@ public class EntityBridgeListener implements TableLifecycleListener {
           src.schema, src.physicalTable, src.nameExpr, loc);
       return;
     }
+    matchOrgSource(conn, "iceberg_scan('" + loc + "', allow_moved_paths=true)", src);
+  }
+
+  /** Matches one org source, read from the {@code from} relation, into {@code all_org_mentions}. */
+  static void matchOrgSource(Connection conn, String from, OrgSource src) throws SQLException {
     // GROUP BY dedup, not QUALIFY row_number() OVER (...): some sources are enormous with very
     // low cardinality on the name column (cms_open_payments: 76.5M rows -> 3,233 distinct payer
     // names). A window-function rank over the full row set forced DuckDB to materialize/sort all
     // 76.5M rows before filtering to rank=1 and hard-OOM'd inside the worker's memory ceiling on
     // a live run; a hash GROUP BY collapses to the ~3k groups directly and is dramatically
     // cheaper (confirmed live: same source went from OOM to ~1s at a much tighter memory limit).
-    boolean hasOrder = src.orderByExpr != null;
-    String nameAgg = hasOrder
-        ? "arg_max(" + src.nameExpr + ", " + src.orderByExpr + ")"
-        : "any_value(" + src.nameExpr + ")";
+    String nameAgg = representative(src.nameExpr, src.orderByExpr);
     String einAgg = src.einExpr == null
         ? "CAST(NULL AS VARCHAR)"
-        : (hasOrder ? "arg_max(" + src.einExpr + ", " + src.orderByExpr + ")"
-            : "any_value(" + src.einExpr + ")");
+        : representative(src.einExpr, src.orderByExpr);
     StringBuilder stage = new StringBuilder();
     stage.append("CREATE OR REPLACE TEMP TABLE stage_norm AS ")
         .append("SELECT name_raw, norm_org_name(name_raw) AS name_norm, ")
@@ -668,7 +669,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
         // arbitrary one when a name maps to several (measured: Schlumberger's 10,227-patent id
         // vs. a sibling id with 1).
         .append("count(*) AS support_count ")
-        .append("FROM iceberg_scan('").append(loc).append("', allow_moved_paths=true) AS s ")
+        .append("FROM ").append(from).append(" AS s ")
         .append("WHERE ").append(src.nameExpr).append(" IS NOT NULL AND trim(").append(src.nameExpr)
         .append(") <> '' ")
         .append(src.extraWhere != null ? "AND (" + src.extraWhere + ") " : "")
@@ -680,17 +681,17 @@ public class EntityBridgeListener implements TableLifecycleListener {
     // block_key/remainder/last_token/given_part are all defined (see createMacros) as functions
     // of norm_org_name(x) alone, so two stage_norm rows sharing name_norm are guaranteed to agree
     // on all four -- collapsing to one row per distinct name_norm before the expensive exact/
-    // fuzzy matching is exact, not approximate, for those columns (is_person is the one column
-    // computed from the raw, un-normalized text; any_value's tiny residual imprecision there has
-    // the same acceptable, safety-biased shape as is_person_shaped's own javadoc already
-    // describes for a short unmarked business name). For most sources this is a no-op: keyExpr is
-    // usually null, so source_key already equals norm_org_name(name) and stage_norm is already
-    // ~1 row per name_norm.
+    // fuzzy matching is exact, not approximate, for those columns, and any_value returns the one
+    // value they share. is_person is computed from the raw, un-normalized text, so spellings of
+    // one name_norm can disagree: bool_or holds the name to the stricter person path when any of
+    // them is person-shaped (see is_person_shaped's comment in createMacros). For most sources
+    // the collapse is a no-op: keyExpr is usually null, so source_key already equals
+    // norm_org_name(name) and stage_norm is already ~1 row per name_norm.
     execute(conn,
         "CREATE OR REPLACE TEMP TABLE stage_norm_distinct AS "
         + "SELECT name_norm, any_value(block_key) AS block_key, "
         + "any_value(remainder) AS remainder, any_value(last_token) AS last_token, "
-        + "any_value(given_part) AS given_part, any_value(is_person) AS is_person "
+        + "any_value(given_part) AS given_part, bool_or(is_person) AS is_person "
         + "FROM stage_norm GROUP BY name_norm");
 
     // The distinct-name collapse above isn't enough on its own for every source: confirmed live,
@@ -755,7 +756,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
           + "  JOIN current_gleif g ON d.block_key = g.block_key "
           + "  WHERE NOT d.is_person "
           + "    AND d.name_norm NOT IN (SELECT name_norm FROM exact_matched) "
-          + "  QUALIFY row_number() OVER (PARTITION BY d.name_norm ORDER BY score DESC) = 1"
+          + "  QUALIFY row_number() OVER (PARTITION BY d.name_norm ORDER BY score DESC, g.lei) = 1"
           + "), fuzzy_best_person AS ("
           // Person-shaped rows (see is_person_shaped's javadoc in createMacros) get the person-track's
           // conservative pattern instead: blocked by an EXACT last-token match (never fuzzy the
@@ -769,7 +770,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
           + "  JOIN current_gleif g ON d.last_token = g.last_token "
           + "  WHERE d.is_person "
           + "    AND d.name_norm NOT IN (SELECT name_norm FROM exact_matched) "
-          + "  QUALIFY row_number() OVER (PARTITION BY d.name_norm ORDER BY score DESC) = 1"
+          + "  QUALIFY row_number() OVER (PARTITION BY d.name_norm ORDER BY score DESC, g.lei) = 1"
           + "), fuzzy_best AS ("
           + "  SELECT * FROM fuzzy_best_business UNION ALL SELECT * FROM fuzzy_best_person"
           + "), fuzzy_matched AS ("
@@ -828,6 +829,30 @@ public class EntityBridgeListener implements TableLifecycleListener {
         skippedOversizedBlock, MAX_FUZZY_BLOCK_SIZE);
   }
 
+  /**
+   * The aggregate that picks one value of {@code valueExpr} per group, the same one for the same
+   * rows whatever order DuckDB reads them in: the smallest value, or, with {@code orderExpr}, the
+   * value of the latest non-null {@code orderExpr}, the largest value among rows tied on it.
+   */
+  static String representative(String valueExpr, String orderExpr) {
+    return orderExpr == null
+        ? "min(" + valueExpr + ")"
+        : "arg_max(" + valueExpr + ", CASE WHEN (" + orderExpr + ") IS NOT NULL THEN row("
+            + orderExpr + ", " + valueExpr + ") END)";
+  }
+
+  /**
+   * As {@link #representative}, for the columns of one person mention: every column is picked by
+   * the same {@code (name_raw, last_name, first_name)} ranking, so a source key carrying several
+   * spellings takes its name parts from one of them, not a mix.
+   */
+  private static String representativeNamePart(String column, boolean hasOrder) {
+    String rank = (hasOrder ? "order_key, " : "") + "name_raw, last_name, first_name, " + column;
+    return hasOrder
+        ? "arg_max(" + column + ", CASE WHEN order_key IS NOT NULL THEN row(" + rank + ") END)"
+        : "arg_min(" + column + ", row(" + rank + "))";
+  }
+
   private CloseableRowIterator pivotOrg(Connection conn) throws SQLException {
     // See PivotOrgIterator's javadoc: a wide SQL GROUP BY (COALESCE/MAX(CASE...) over
     // 4 + 2*ORG_SOURCES.size() columns) hard-OOM'd DuckDB's own query execution once the
@@ -848,15 +873,22 @@ public class EntityBridgeListener implements TableLifecycleListener {
           src.schema, src.physicalTable, loc);
       return false;
     }
-    // GROUP BY dedup, matching the org-track fix — see runOrgSource for why QUALIFY
+    stagePersonMentions(conn, "iceberg_scan('" + loc + "', allow_moved_paths=true)", idx, src);
+    return true;
+  }
+
+  /** Stages one person source, read from the {@code from} relation, into person_stage_{idx}. */
+  static void stagePersonMentions(Connection conn, String from, int idx, PersonSource src)
+      throws SQLException {
+    // GROUP BY dedup, matching the org-track fix — see matchOrgSource for why QUALIFY
     // row_number() OVER (...) is unsafe here (forces a full-table sort/rank before
     // filtering, which hard-OOM'd on a 76M-row source in the org track).
     boolean hasOrder = src.orderByExpr != null;
     String orderCol = hasOrder ? ", " + src.orderByExpr + " AS order_key" : "";
-    String nameRawAgg = hasOrder ? "arg_max(name_raw, order_key)" : "any_value(name_raw)";
-    String lastAgg = hasOrder ? "arg_max(last_name, order_key)" : "any_value(last_name)";
-    String firstAgg = hasOrder ? "arg_max(first_name, order_key)" : "any_value(first_name)";
-    String middleAgg = hasOrder ? "arg_max(middle_name, order_key)" : "any_value(middle_name)";
+    String nameRawAgg = representativeNamePart("name_raw", hasOrder);
+    String lastAgg = representativeNamePart("last_name", hasOrder);
+    String firstAgg = representativeNamePart("first_name", hasOrder);
+    String middleAgg = representativeNamePart("middle_name", hasOrder);
     StringBuilder sql = new StringBuilder();
     sql.append("CREATE OR REPLACE TEMP TABLE person_stage_").append(idx).append(" AS SELECT ")
         .append("source_key, ")
@@ -873,7 +905,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
         .append(src.firstNameExpr).append(" AS first_name, ")
         .append(src.middleNameExpr != null ? src.middleNameExpr : "CAST(NULL AS VARCHAR)")
         .append(" AS middle_name").append(orderCol).append(" ")
-        .append("FROM iceberg_scan('").append(loc).append("', allow_moved_paths=true) AS s ")
+        .append("FROM ").append(from).append(" AS s ")
         .append("WHERE ").append(src.lastNameExpr).append(" IS NOT NULL AND trim(")
         .append(src.lastNameExpr)
         .append(") <> '' AND ").append(src.firstNameExpr).append(" IS NOT NULL AND trim(")
@@ -881,10 +913,9 @@ public class EntityBridgeListener implements TableLifecycleListener {
         .append(src.extraWhere != null ? "AND (" + src.extraWhere + ") " : "")
         .append(") t GROUP BY source_key");
     execute(conn, sql.toString());
-    return true;
   }
 
-  private List<Map<String, Object>> matchPersonPair(Connection conn, int i, int j, PersonSource a,
+  static List<Map<String, Object>> matchPersonPair(Connection conn, int i, int j, PersonSource a,
       PersonSource b, String runId) throws SQLException {
     String ta = "person_stage_" + i;
     String tb = "person_stage_" + j;
@@ -915,7 +946,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
         + "  SELECT a_key, a_name, b_key, b_name, 'fuzzy_first_name' AS match_method, "
         + "         'low' AS match_confidence, fscore AS match_score "
         + "  FROM fuzzy_candidates WHERE fscore >= " + FUZZY_LOW_THRESHOLD + " "
-        + "  QUALIFY row_number() OVER (PARTITION BY a_key ORDER BY fscore DESC) = 1"
+        + "  QUALIFY row_number() OVER (PARTITION BY a_key ORDER BY fscore DESC, b_key) = 1"
         + ") "
         + "SELECT '" + esc(a.schema) + "' AS source_a_schema, '" + esc(a.sourceTableLabel())
         + "' AS source_a_table, a_key AS source_a_key, a_name AS source_a_name_raw, "
@@ -1101,7 +1132,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
   // Shared staging (GLEIF dedup, EIN hub) and DuckDB connection setup
   // ========================================================================
 
-  private static void createMacros(Connection conn) throws SQLException {
+  static void createMacros(Connection conn) throws SQLException {
     // Normalization applied identically on every org-type source and on current_gleif: lowercase,
     // '&' -> ' and ', strip '.'/',' , strip one trailing legal-suffix token, collapse whitespace.
     // Leading-article strip ('the '/'a '/'an ') runs BEFORE the block key is derived — without
@@ -1201,6 +1232,11 @@ public class EntityBridgeListener implements TableLifecycleListener {
   }
 
   private static void stageGleif(Connection conn, String base) throws SQLException {
+    stageGleifFrom(conn, "iceberg_scan('" + loc(base, "ref", "gleif_entities")
+        + "', allow_moved_paths=true)");
+  }
+
+  static void stageGleifFrom(Connection conn, String from) throws SQLException {
     // ref.current_gleif_entities is a Calcite-level SQL view (ref-schema.yaml), not a physical
     // Iceberg table — there is nothing at <warehouse>/ref/current_gleif_entities for iceberg_scan
     // to read. The "latest row per LEI" dedup it performs is replicated here directly against the
@@ -1210,8 +1246,8 @@ public class EntityBridgeListener implements TableLifecycleListener {
         + "SELECT lei, legal_name, norm_org_name(legal_name) AS norm_name, "
         + "org_block_key(legal_name) AS block_key, org_remainder(legal_name) AS remainder, "
         + "org_last_token(legal_name) AS last_token, org_given_part(legal_name) AS given_part "
-        + "FROM iceberg_scan('" + loc(base, "ref", "gleif_entities") + "', allow_moved_paths=true) "
-        + "QUALIFY row_number() OVER (PARTITION BY lei ORDER BY last_update DESC) = 1");
+        + "FROM " + from + " "
+        + "QUALIFY row_number() OVER (PARTITION BY lei ORDER BY last_update DESC, legal_name) = 1");
     // Precomputed once, shared across every org-type source's fuzzy pass — see
     // MAX_FUZZY_BLOCK_SIZE's javadoc for the measured join-cost numbers this bounds.
     execute(conn,
@@ -1784,8 +1820,12 @@ public class EntityBridgeListener implements TableLifecycleListener {
       this.src = new ResultSetIterator(conn,
           "SELECT canonical_entity_id, canonical_column, source_key, match_confidence, "
           + "lei, sec_cik, gleif_legal_name, name_raw, support_count FROM all_org_mentions "
+          // A total order: the group's identity fields are taken from the first row that has
+          // them, and the longest name from the first of equal length.
           + "ORDER BY canonical_entity_id, "
-          + "CASE WHEN match_confidence = 'high' THEN 0 ELSE 1 END");
+          + "CASE WHEN match_confidence = 'high' THEN 0 ELSE 1 END, match_confidence, lei, "
+          + "sec_cik, gleif_legal_name, name_raw, canonical_column, source_key, "
+          + "support_count DESC");
       advanceLookahead();
     }
 
@@ -1939,7 +1979,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
   // ========================================================================
 
   /** One org-type source registry entry — see entity-resolution-plan.md's "Org-type sources". */
-  private static final class OrgSource {
+  static final class OrgSource {
     final String schema;
     final String physicalTable;
     private final String sourceTableLabel;
@@ -1973,7 +2013,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
   }
 
   /** One person-type registry entry — see entity-resolution-plan.md's "Person-type sources". */
-  private static final class PersonSource {
+  static final class PersonSource {
     final String schema;
     final String physicalTable;
     private final String sourceTableLabel;
