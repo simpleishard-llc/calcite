@@ -19,6 +19,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -29,8 +30,12 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -38,6 +43,9 @@ import java.util.zip.ZipInputStream;
  * DataProvider for {@code law.federal_civil_filings}: civil cases filed in the U.S. district courts,
  * counted by statistical filing month, judicial district and nature-of-suit code, from the Federal
  * Judicial Center's Integrated Database.
+ *
+ * <p>The file's name changes when it is re-uploaded ({@code cv88on.zip}, {@code cv88on_0.zip}), so
+ * the table's source URL is the FJC civil data page and the name is read from it.
  *
  * <p>The source is one zip holding one tab-delimited file with a record per civil case, covering the
  * cases terminated since statistical year 1988 and the cases pending at the last update. Filings
@@ -56,6 +64,8 @@ public class FjcCivilFilingsProvider implements CachingDataProvider {
   /** First calendar year the file holds every filing of. */
   static final int FIRST_YEAR = 1988;
   private static final String ENTRY = "cv88on.txt";
+  private static final Pattern FILE_LINK = Pattern.compile(
+      "href=\"(?:https://www\\.fjc\\.gov)?(/sites/default/files/idb/textfiles/cv88on(?:_\\d+)?\\.zip)\"");
   private static final String[] LEADING_COLUMNS = {
       "CIRCUIT", "DISTRICT", "OFFICE", "DOCKET", "ORIGIN", "FILEDATE", "FDATEUSE", "JURIS", "NOS"};
   private static final int CIRCUIT = 0;
@@ -72,11 +82,8 @@ public class FjcCivilFilingsProvider implements CachingDataProvider {
 
   @Override public Iterator<Map<String, Object>> fetch(EtlPipelineConfig config,
       Map<String, String> variables, RawCache rawCache) throws IOException {
-    String file = variables.get("idb_file");
-    if (file == null) {
-      throw new IOException("FJC IDB: no idb_file in dimension variables " + variables);
-    }
-    String url = config.getSource().getUrl().replace("{idb_file}", file);
+    String page = config.getSource().getUrl();
+    String url = new URL(new URL(page), filePath(page(page), page)).toString();
     // The cache entry is named for the release as well as the file: FJC can replace a file under
     // the same name, and a cache entry is trusted on existence alone.
     String release = lastModified(url);
@@ -95,16 +102,47 @@ public class FjcCivilFilingsProvider implements CachingDataProvider {
     }
   }
 
-  private static String lastModified(String url) throws IOException {
+  /** The path of the one cumulative civil text file the page links. */
+  static String filePath(String html, String pageUrl) throws IOException {
+    Set<String> paths = new LinkedHashSet<String>();
+    Matcher m = FILE_LINK.matcher(html);
+    while (m.find()) {
+      paths.add(m.group(1));
+    }
+    if (paths.size() != 1) {
+      throw new IOException("FJC IDB: expected one civil text file link on " + pageUrl
+          + ", found " + paths);
+    }
+    return paths.iterator().next();
+  }
+
+  private static HttpURLConnection connect(String url, String method) throws IOException {
     HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
     conn.setConnectTimeout(TIMEOUT_MS);
     conn.setReadTimeout(TIMEOUT_MS);
-    conn.setRequestMethod("HEAD");
+    conn.setRequestMethod(method);
     conn.setRequestProperty("User-Agent", USER_AGENT);
     int status = conn.getResponseCode();
     if (status != HttpURLConnection.HTTP_OK) {
       throw new IOException("FJC IDB: HTTP " + status + " from " + url);
     }
+    return conn;
+  }
+
+  private static String page(String url) throws IOException {
+    try (InputStream in = connect(url, "GET").getInputStream()) {
+      ByteArrayOutputStream out = new ByteArrayOutputStream();
+      byte[] buf = new byte[1 << 16];
+      int n;
+      while ((n = in.read(buf)) != -1) {
+        out.write(buf, 0, n);
+      }
+      return new String(out.toByteArray(), StandardCharsets.UTF_8);
+    }
+  }
+
+  private static String lastModified(String url) throws IOException {
+    HttpURLConnection conn = connect(url, "HEAD");
     long modified = conn.getLastModified();
     if (modified == 0) {
       throw new IOException("FJC IDB: no Last-Modified from " + url);
