@@ -1323,6 +1323,8 @@ partitionedTables:
       partition ZIPs on download.open.fda.gov (no API key, no pagination cap) — one
       quarter-partition file per request, every file in download.json published for
       2010q1 onward plus the files with no quarter, independent of the run's year window.
+      The files published for 2004-2009 are not loaded, so the table holds fewer reports than
+      openFDA's drug/event total.
       Joins to fda_ndc_products on primary_drug name (text).
 
     columns:
@@ -1433,8 +1435,11 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
         runCompaction: true
-        # A reload that would leave the table smaller is refused before it commits.
+        # A short reload must not replace the table. openFDA withdraws a few reports when it
+        # republishes a quarter, hence the tolerance; each file is also checked against the
+        # record count it declares.
         failOnPartitionShrink: true
+        maxPartitionShrinkFraction: 0.001
 
   # ==========================================================================
   # FDA DEVICE RECALLS — medical device enforcement actions
