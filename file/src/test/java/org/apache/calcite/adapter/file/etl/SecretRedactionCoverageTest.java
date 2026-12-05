@@ -44,11 +44,12 @@ public class SecretRedactionCoverageTest {
       "../src/main/java/org/apache/calcite/adapter/file/etl/DocumentSource.java",
       "../src/main/java/org/apache/calcite/adapter/file/etl/SchemaLifecycleProcessor.java",
       "../src/main/java/org/apache/calcite/adapter/file/storage/HttpStorageProvider.java",
+      "../src/main/java/org/apache/calcite/adapter/file/etl/SharedHttpClient.java",
   };
 
   private static final Pattern EMITS = Pattern.compile("LOGGER\\.|throw new ");
   private static final Pattern RAW_URL = Pattern.compile(
-      "\\b(url|urlStr|urlString|fullUrl|resolverUrl|sliceUrl)\\b|\\.getMessage\\(\\)");
+      "\\b(url|urlStr|urlString|fullUrl|resolverUrl|sliceUrl)\\b|\\b(request\\.uri\\b|response\\.uri\\(\\))|\\.getMessage\\(\\)");
 
   @Test void fredTimeoutMessageIsRedacted() {
     String msg = "Timed out waiting for response headers from "

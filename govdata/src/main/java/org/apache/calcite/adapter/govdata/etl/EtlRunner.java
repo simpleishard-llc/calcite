@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.govdata.etl;
 
 import org.apache.calcite.adapter.file.etl.EtlFailureLedger;
+import org.apache.calcite.adapter.file.etl.SecretRedaction;
 
 import org.apache.hadoop.util.ShutdownHookManager;
 
@@ -78,13 +79,14 @@ public class EtlRunner {
       EtlRunner runner = new EtlRunner(config);
       exitCode = runner.run();
     } catch (IllegalArgumentException e) {
-      System.err.println("Error: " + e.getMessage());
+      System.err.println("Error: " + SecretRedaction.redact(e.getMessage()));
       System.err.println();
       System.err.println("Use --help for usage information");
       exitCode = EXIT_FAILED;
     } catch (Exception e) {
-      System.err.println("Fatal error: " + e.getMessage());
-      e.printStackTrace(System.err);
+      System.err.println("Fatal error: " + SecretRedaction.redact(e.getMessage()));
+      // the stack trace goes through the logger, whose layout strips credentials from it
+      LOGGER.error("Fatal error", e);
       exitCode = EXIT_FAILED;
     }
 
@@ -286,7 +288,7 @@ public class EtlRunner {
     } catch (Exception e) {
       logWarn("Failed to process schema " + schema.getName() + ": " + e.getMessage());
       if (config.isVerbose()) {
-        e.printStackTrace(System.err);
+        LOGGER.error("Failed to process schema {}", schema.getName(), e);
       }
       return false;
     }
@@ -368,21 +370,22 @@ public class EtlRunner {
 
   private void log(String message) {
     if (!config.isCompact()) {
-      out.println(message);
+      out.println(SecretRedaction.redact(message));
     }
-    LOGGER.info(message);
+    LOGGER.info(SecretRedaction.redact(message));
   }
 
   private void logWarn(String message) {
-    out.println("WARN: " + message);
-    LOGGER.warn(message);
+    String safe = SecretRedaction.redact(message);
+    out.println("WARN: " + safe);
+    LOGGER.warn(safe);
   }
 
   private void verbose(String message) {
     if (config.isVerbose()) {
-      out.println("  " + message);
+      out.println("  " + SecretRedaction.redact(message));
     }
-    LOGGER.debug(message);
+    LOGGER.debug(SecretRedaction.redact(message));
   }
 
 }

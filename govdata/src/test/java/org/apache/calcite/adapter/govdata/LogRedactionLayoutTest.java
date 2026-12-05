@@ -53,6 +53,13 @@ public class LogRedactionLayoutTest {
     }
   }
 
+  @Test void redactsBeaAndBlsKeyParameters() throws Exception {
+    String out = render("GET https://apps.bea.gov/api/data?UserID=SECRETBEA&method=GetData "
+        + "https://api.bls.gov/x?registrationkey=SECRETBLS", null);
+    assertFalse(out.contains("SECRETBEA"), out);
+    assertFalse(out.contains("SECRETBLS"), out);
+  }
+
   @Test void redactsFredKeyInMessageAndStackTrace() throws Exception {
     String url = "https://api.stlouisfed.org/fred/series/observations?api_key=SECRETKEY123"
         + "&file_type=json&series_id=CPIAUCNS";

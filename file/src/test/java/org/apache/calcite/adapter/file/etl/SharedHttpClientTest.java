@@ -399,6 +399,39 @@ class SharedHttpClientTest {
         new SharedHttpClient.Request("GET", http11Url + "/hang").setReadTimeoutMs(300)));
   }
 
+  @Test void headerTimeoutMessageHidesTheKey() {
+    http11.createContext("/hangkey", ex -> {
+      try {
+        Thread.sleep(3_000);
+      } catch (InterruptedException ie) {
+        Thread.currentThread().interrupt();
+      }
+      ex.close();
+    });
+    SocketTimeoutException e = assertThrows(SocketTimeoutException.class,
+        () -> SharedHttpClient.execute(
+            new SharedHttpClient.Request("GET", http11Url + "/hangkey?a=1&key=SECRETKEY123")
+                .setReadTimeoutMs(300)));
+    assertTrue(e.getMessage().endsWith("/hangkey?a=1&key=<redacted>"), e.getMessage());
+  }
+
+  @Test void errorStatusMessageHidesTheKey() throws Exception {
+    http11.createContext("/denied", ex -> respond(ex, 403, "no"));
+    try (SharedHttpClient.Response r = SharedHttpClient.execute(
+        new SharedHttpClient.Request("GET", http11Url + "/denied?api_key=SECRETKEY123"))) {
+      IOException e = assertThrows(IOException.class, r::getInputStream);
+      assertTrue(e.getMessage().endsWith("/denied?api_key=<redacted>"), e.getMessage());
+    }
+  }
+
+  @Test void unparseableUrlMessageHidesTheKey() {
+    IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+        () -> new SharedHttpClient.Request("GET", "http://h/x?key=SECRETKEY123|tail"));
+    assertTrue(e.getMessage().contains("key=<redacted>"), e.getMessage());
+    assertTrue(!e.getMessage().contains("SECRETKEY123"), e.getMessage());
+    assertNull(e.getCause());
+  }
+
   // (e) HttpSource over the shared client: gzip, POST body, non-2xx body
 
   private static HttpSourceConfig.ResponseConfig response(String compressed) {

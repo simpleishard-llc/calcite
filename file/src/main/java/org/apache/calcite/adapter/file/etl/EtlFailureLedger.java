@@ -46,11 +46,11 @@ public final class EtlFailureLedger {
     if (!enabled) {
       return;
     }
-    ENTRIES.add("schema=" + schema + " table=" + table + " "
+    ENTRIES.add(SecretRedaction.redact("schema=" + schema + " table=" + table + " "
         + (result.isPartiallyFailed()
             ? result.getFailedBatches() + " of " + result.getTotalBatches() + " period(s) failed"
             : "table failed")
-        + ": " + result.getFailureMessage());
+        + ": " + result.getFailureMessage()));
   }
 
   /**
