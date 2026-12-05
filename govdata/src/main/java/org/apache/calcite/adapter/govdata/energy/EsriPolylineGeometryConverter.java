@@ -40,6 +40,9 @@ final class EsriPolylineGeometryConverter {
   private static final GeometryFactory GEOMETRY_FACTORY = new GeometryFactory(
       new org.locationtech.jts.geom.PrecisionModel(), 4326);
 
+  /** IUGG mean Earth radius in meters. */
+  private static final double EARTH_RADIUS_M = 6371008.8;
+
   private EsriPolylineGeometryConverter() {
   }
 
@@ -50,21 +53,7 @@ final class EsriPolylineGeometryConverter {
    * @return the WKT string, or {@code null} if the node carries no usable path
    */
   static String convert(JsonNode geometry) {
-    if (geometry == null || geometry.isMissingNode() || geometry.isNull()) {
-      return null;
-    }
-    JsonNode paths = geometry.path("paths");
-    if (!paths.isArray() || paths.size() == 0) {
-      return null;
-    }
-
-    List<LineString> lines = new ArrayList<LineString>();
-    for (JsonNode path : paths) {
-      Coordinate[] coords = toCoordinates(path);
-      if (coords != null) {
-        lines.add(GEOMETRY_FACTORY.createLineString(coords));
-      }
-    }
+    List<LineString> lines = toLines(geometry);
     if (lines.isEmpty()) {
       return null;
     }
@@ -73,6 +62,51 @@ final class EsriPolylineGeometryConverter {
         ? lines.get(0)
         : GEOMETRY_FACTORY.createMultiLineString(lines.toArray(new LineString[0]));
     return geom.toText();
+  }
+
+  /**
+   * Great-circle (haversine) ground length of a WGS84 Esri polyline, summed over the same paths
+   * {@link #convert} renders.
+   *
+   * @param geometry the {@code feature.geometry} node, with coordinates in WGS84 degrees
+   * @return the length in meters, or {@code null} if the node carries no usable path
+   */
+  static Double lengthMeters(JsonNode geometry) {
+    List<LineString> lines = toLines(geometry);
+    if (lines.isEmpty()) {
+      return null;
+    }
+    double total = 0;
+    for (LineString line : lines) {
+      Coordinate[] coords = line.getCoordinates();
+      for (int i = 1; i < coords.length; i++) {
+        total += haversineMeters(coords[i - 1], coords[i]);
+      }
+    }
+    return total;
+  }
+
+  private static double haversineMeters(Coordinate from, Coordinate to) {
+    double sinLat = Math.sin(Math.toRadians(to.y - from.y) / 2);
+    double sinLon = Math.sin(Math.toRadians(to.x - from.x) / 2);
+    double h = sinLat * sinLat
+        + Math.cos(Math.toRadians(from.y)) * Math.cos(Math.toRadians(to.y)) * sinLon * sinLon;
+    return 2 * EARTH_RADIUS_M * Math.asin(Math.sqrt(h));
+  }
+
+  /** Parses every usable path of an Esri polyline; empty when the node carries none. */
+  private static List<LineString> toLines(JsonNode geometry) {
+    List<LineString> lines = new ArrayList<LineString>();
+    if (geometry == null || geometry.isMissingNode() || geometry.isNull()) {
+      return lines;
+    }
+    for (JsonNode path : geometry.path("paths")) {
+      Coordinate[] coords = toCoordinates(path);
+      if (coords != null) {
+        lines.add(GEOMETRY_FACTORY.createLineString(coords));
+      }
+    }
+    return lines;
   }
 
   /** Parses one Esri path ({@code [[x,y],...]}) into a JTS coordinate array. */

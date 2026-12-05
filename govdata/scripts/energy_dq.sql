@@ -27,6 +27,8 @@
 
 INSTALL iceberg; LOAD iceberg;
 INSTALL httpfs; LOAD httpfs;
+INSTALL spatial; LOAD spatial;
+SET geometry_always_xy = true;
 
 SET s3_region = 'auto';
 SET s3_endpoint = '21cd637936a05913431a608f3f6d73bb.r2.cloudflarestorage.com';
@@ -768,6 +770,20 @@ FROM (
     100.0 * SUM(CASE WHEN geometry_wkt IS NULL THEN 1 ELSE 0 END) / COUNT(*) AS missing_geom_pct
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/gas_pipelines', allow_moved_paths := true)
 ) t;
+
+-- T7: length_m is ground length: within 1% of the ellipsoidal length of geometry_wkt
+INSERT INTO dq_results
+SELECT
+  'energy', 'gas_pipelines', 'T7_length_matches_geometry',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'segments where length_m is missing or differs from the geometry length by more than 1%'
+FROM (
+  SELECT length_m, ST_Length_Spheroid(ST_GeomFromText(geometry_wkt)) AS geom_m
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/gas_pipelines', allow_moved_paths := true)
+  WHERE geometry_wkt IS NOT NULL
+) g
+WHERE length_m IS NULL OR NOT abs(length_m - geom_m) <= 0.01 * geom_m;
 
 -- ============================================================
 -- interconnection_queue (LBNL Queued Up, static snapshot; ~38,200 rows)
