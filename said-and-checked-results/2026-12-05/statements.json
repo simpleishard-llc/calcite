@@ -599,10 +599,33 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "supported",
+      "finding": "AskAmerica's bill records list the bill as H.R. 11142, the Stop Insider Trading Act, introduced Nov. 24, 2026 by Rep. Bryan Steil. Its introduced text covers only members of Congress and their spouses and dependent children, so the president and vice president are left out. Bloomberg Government and AP report that some Republicans said the bill did not go far enough, though no source read quotes a Republican calling it not a real ban.",
+      "evidence": [
+        {
+          "label": "law.bills (H.R. 11142, 119th Congress)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+          "askamerica": true,
+          "sql": "SELECT bill_number, title, introduced_date, latest_action_date, latest_action_text FROM law.bills WHERE congress = 119 AND bill_type = 'hr' AND bill_number = 11142"
+        },
+        {
+          "label": "H.R. 11142 as introduced (GovInfo)",
+          "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11142ih/html/BILLS-119hr11142ih.htm"
+        },
+        {
+          "label": "Bloomberg Government, stock ban effort stalls as GOP members push back",
+          "url": "https://news.bgov.com/bloomberg-government-news/congressional-stock-ban-effort-stalls-as-gop-members-push-back"
+        },
+        {
+          "label": "Bloomberg Law, stock trading ban teed up for another vote",
+          "url": "https://news.bloomberglaw.com/bloomberg-government-news/lawmaker-stock-trading-ban-teed-up-for-another-vote-in-the-house"
+        },
+        {
+          "label": "PBS NewsHour report",
+          "url": "https://www.pbs.org/newshour/politics/house-gop-looks-to-extend-stock-trading-restrictions-to-the-president-and-supreme-court"
+        }
+      ],
+      "check_run": "q204/askamerica/2026-12-05"
     },
     {
       "id": 14,
