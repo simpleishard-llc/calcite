@@ -6738,7 +6738,8 @@ partitionedTables:
     comment: >
       Business Dynamics Statistics annual job creation, job destruction, net job creation,
       establishment, firm, and employee counts, at state level. No industry or firm-
-      characteristics breakdown in this table.
+      characteristics breakdown in this table; for firm size and firm age (small businesses,
+      startups) use bds_firm_characteristics.
 
     dimensions:
       type:
@@ -6814,6 +6815,229 @@ partitionedTables:
         snapshotRetentionDays: 7
         catalogType: hadoop
         runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # BDS FIRM CHARACTERISTICS - firm size and firm age, national and state
+  # ---------------------------------------------------------------------------
+  - name: bds_firm_characteristics
+    timeColumn: year
+    dataset_type: snapshot
+    # Each file is HEAD-probed separately; bds_file is in the partition key, so an unchanged file
+    # is skipped without touching the others.
+    freshness:
+      type: last_modified
+    pattern: "type=bds_firm/bds_file=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+        - name: bds_file
+          type: VARCHAR
+    comment: >
+      Business Dynamics Statistics (BDS) by FIRM SIZE and FIRM AGE: firms, establishments,
+      employees, job creation, job destruction, net job creation, establishment entry and exit,
+      firm deaths and the matching rates, annually from 1978 to the latest release, for the United
+      States and for states. Use it for questions about the share of job creation by small
+      businesses, young firms or startups. breakdown picks the published table: 'firm_size'
+      (national and state), 'firm_age' (national and state) or 'firm_age_by_size' (national
+      only); filter on exactly one, and on geography. Firm size is the average of the firm's
+      prior-year and current-year employment. Census BDS defines no "small business"; choose the
+      classes with firm_size_max (for example <= 499 or <= 19) and divide by the sum over all
+      classes of the same breakdown. That sum can differ by a fraction of a percent from the
+      published economy-wide total (state totals are in bds_dynamics). Withheld cells (disclosure,
+      data quality, structurally missing, rate not computable) are NULL, never zero, so a sum over
+      classes that includes a NULL is incomplete. Employer businesses only: the nonemployer
+      universe is not covered. No industry breakdown. Source:
+      www2.census.gov/programs-surveys/bds/tables/time-series/.
+
+    dimensions:
+      type:
+        - bds_firm
+      # The published files: national firm age, firm size and age by size; state firm age and
+      # state firm size.
+      bds_file:
+        type: list
+        values: ['fz', 'fa', 'fa_fz', 'st_fz', 'st_fa']
+      # Latest published BDS release (the 2023 data year, released September 2025). Raise this
+      # when Census publishes the next one; it revises every earlier year.
+      bds_vintage:
+        type: list
+        values: ['2023']
+
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: "BDS reference year (employment in the pay period including March 12; flows are March of the prior year to March of this year)"
+      - name: geography
+        type: string
+        nullable: false
+        comment: "'national' (United States) or 'state'"
+      - name: state
+        type: string
+        nullable: true
+        comment: "State FIPS code (2 digits); NULL on national rows"
+      - name: breakdown
+        type: string
+        nullable: false
+        comment: "Which published table the row comes from: 'firm_size', 'firm_age', or 'firm_age_by_size' (national only). The three repeat the same economy, so always filter on exactly one before summing"
+      - name: firm_age
+        type: string
+        nullable: false
+        comment: "Firm age class in years: '0' (startups), '1' to '5', '6 to 10', '11 to 15', '16 to 20', '21 to 25', '26+', 'Left Censored' (born before 1977, age unknown); 'all' when breakdown = 'firm_size'"
+      - name: firm_age_min
+        type: integer
+        nullable: true
+        comment: "Lower bound of the firm age class in years; NULL for all and Left Censored"
+      - name: firm_age_max
+        type: integer
+        nullable: true
+        comment: "Upper bound of the firm age class in years; NULL for all, 26+ and Left Censored"
+      - name: firm_size
+        type: string
+        nullable: false
+        comment: "Firm employment size class (average of the firm's prior-year and current-year employment): '1 to 4', '5 to 9', '10 to 19', '20 to 99', '100 to 499', '500 to 999', '1000 to 2499', '2500 to 4999', '5000 to 9999', '10000+'; 'all' when breakdown = 'firm_age'"
+      - name: firm_size_min
+        type: integer
+        nullable: true
+        comment: "Lower bound of the firm size class, employees; NULL for all"
+      - name: firm_size_max
+        type: integer
+        nullable: true
+        comment: "Upper bound of the firm size class, employees; NULL for all and 10000+. firm_size_max <= 499 selects the under-500 classes"
+      - name: firms
+        type: long
+        nullable: true
+        comment: "Number of firms; in state rows a multi-state firm counts once in each state"
+      - name: establishments
+        type: long
+        nullable: true
+        comment: "Number of establishments"
+      - name: employees
+        type: long
+        nullable: true
+        comment: "Paid employees in the pay period including March 12"
+      - name: dhs_denominator
+        type: long
+        nullable: true
+        comment: "Davis-Haltiwanger-Schuh denominator: average of prior-year and current-year employment, the base of the rates"
+      - name: establishments_entry
+        type: long
+        nullable: true
+        comment: "Establishments born in the 12 months to March"
+      - name: establishments_exit
+        type: long
+        nullable: true
+        comment: "Establishments exited in the 12 months to March"
+      - name: job_creation
+        type: long
+        nullable: true
+        comment: "Jobs created by opening and expanding establishments"
+      - name: job_creation_births
+        type: long
+        nullable: true
+        comment: "Jobs created by establishment openings"
+      - name: job_creation_continuers
+        type: long
+        nullable: true
+        comment: "Jobs created by expanding continuing establishments"
+      - name: job_destruction
+        type: long
+        nullable: true
+        comment: "Jobs lost at contracting and closing establishments"
+      - name: job_destruction_deaths
+        type: long
+        nullable: true
+        comment: "Jobs lost to establishment closings"
+      - name: job_destruction_continuers
+        type: long
+        nullable: true
+        comment: "Jobs lost at contracting continuing establishments"
+      - name: net_job_creation
+        type: long
+        nullable: true
+        comment: "job_creation minus job_destruction"
+      - name: firm_deaths
+        type: long
+        nullable: true
+        comment: "Firms that exited entirely"
+      - name: firm_death_establishments
+        type: long
+        nullable: true
+        comment: "Establishments of firms that exited entirely"
+      - name: firm_death_employees
+        type: long
+        nullable: true
+        comment: "Employment of firms that exited entirely"
+      - name: establishments_entry_rate
+        type: double
+        nullable: true
+        comment: "Establishment entry rate, percent"
+      - name: establishments_exit_rate
+        type: double
+        nullable: true
+        comment: "Establishment exit rate, percent"
+      - name: job_creation_rate
+        type: double
+        nullable: true
+        comment: "job_creation as a percent of dhs_denominator"
+      - name: job_creation_rate_births
+        type: double
+        nullable: true
+        comment: "job_creation_births as a percent of dhs_denominator"
+      - name: job_destruction_rate
+        type: double
+        nullable: true
+        comment: "job_destruction as a percent of dhs_denominator"
+      - name: job_destruction_rate_deaths
+        type: double
+        nullable: true
+        comment: "job_destruction_deaths as a percent of dhs_denominator"
+      - name: net_job_creation_rate
+        type: double
+        nullable: true
+        comment: "job_creation_rate minus job_destruction_rate, percent"
+      - name: reallocation_rate
+        type: double
+        nullable: true
+        comment: "Excess job reallocation rate, percent"
+      - name: vintage
+        type: string
+        nullable: false
+        comment: "BDS release vintage of the source file; each release revises the whole series"
+
+    source:
+      type: http
+      url: "https://www2.census.gov/programs-surveys/bds/tables/time-series/{bds_vintage}/bds{bds_vintage}_{bds_file}.csv"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.BdsFirmCharacteristicsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=bds_firm/bds_file=*/"
+      partition:
+        columns: [type, bds_file]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: bds_firm_characteristics
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 5
 
@@ -9418,6 +9642,14 @@ constraints:
   # Business Data
   bds_dynamics:
     primaryKey: [year, state]
+    foreignKeys:
+      - columns: [state]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+
+  bds_firm_characteristics:
+    primaryKey: [year, geography, state, breakdown, firm_age, firm_size]
     foreignKeys:
       - columns: [state]
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
