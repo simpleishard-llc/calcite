@@ -638,9 +638,10 @@ partitionedTables:
       plain error, not an empty page), and a single fiscal year runs ~85,000 awards nationally,
       well over that. NihReporterAwardsProvider slices by agency_ic (NIH Institute/Center) to
       stay under the cap per (year, IC) query — the largest IC (NCI) was ~13,200 awards in a
-      single year when this was checked live, versus the ~15,000 ceiling — and walks each
-      slice's own pages to exhaustion, so the (year, IC) union is the true complete population
-      for that year, not a sampled prefix. Not NCSES data (unlike the rest of this schema — see
+      single year when this was checked live, versus the ~15,000 ceiling — and reads every
+      page of each slice in appl_id order, accepting a slice only when it holds as many
+      distinct appl_ids as RePORTER reports for it, so the (year, IC) union is the complete
+      population for that year. Not NCSES data (unlike the rest of this schema — see
       the schema-level header note); NIH itself, added because this schema is where funding-
       input data already lives.
 
@@ -749,6 +750,9 @@ partitionedTables:
       # rawCache block means disabled, not enabled.
       rawCache:
         enabled: true
+      # Further walks of a (year, IC) slice whose pages do not add up to meta.total, before the
+      # slice fails. Read by the provider from this block.
+      maxRetries: 3
     hooks:
       dataProvider: "org.apache.calcite.adapter.govdata.research.NihReporterAwardsProvider"
 
