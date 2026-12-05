@@ -26,6 +26,8 @@
 #     per year — this endpoint does not support the for=state:* wildcard,
 #     confirmed live)
 #
+#   - NASBO Fiscal Survey of the States — edition PDFs (StateGeneralFundBalancesProvider)
+#
 # Design (project rules): one ETL table = one upstream source, tall (one row per
 # geography/entity x year). Every table uses a DataProvider hook because none of
 # these sources maps through the built-in HTTP+CSV path cleanly: the IRS SOI
@@ -234,6 +236,17 @@ dimension_values:
     minYear: 2010
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 2
+    descending: true
+
+  # NASBO Fiscal Survey of States: a calendar year's spring survey posts in June and its
+  # fall survey in December, so releaseMonth 7 first requests a year once its spring survey
+  # is out. 2002 is the first year whose editions the provider reads.
+  nasbo_survey_year_range: &nasbo_survey_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2002}"
+    minYear: 2002
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    releaseMonth: 7
     descending: true
 
   # Census govs-finance "Individual Unit File" per-year landing pages
@@ -6877,6 +6890,171 @@ partitionedTables:
       iceberg:
         warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
         tableName: state_tax_collections
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # NASBO FISCAL SURVEY OF THE STATES -- general fund balances and rainy day funds
+  # (one partition per survey calendar year: its spring and fall editions)
+  # ---------------------------------------------------------------------------
+  - name: state_general_fund_balances
+    pattern: "type=state_general_fund_balances/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      State general fund balances and rainy day (budget stabilization) fund balances from
+      the National Association of State Budget Officers (NASBO) Fiscal Survey of the
+      States, editions from Spring 2002: one row per survey year x survey_season x
+      fiscal_year x state, 50 states (no DC, territories or all-states total rows). Amounts
+      are in MILLIONS of dollars: beginning balance, revenues, expenditures, ending
+      balance, rainy day fund balance and total balance, with balances also as percent of
+      general fund expenditures. The same fiscal year is reported by several editions as it
+      moves from budget to actual, so ALWAYS filter to one edition or one data_stage before
+      summing or ranking. For fiscal year F, the editions in order are: year F-1 SPRING
+      (RECOMMENDED), year F-1 FALL (APPROPRIATED or ENACTED), year F SPRING (ESTIMATED),
+      year F FALL (PRELIMINARY_ACTUAL), then year F+1 SPRING and FALL (both ACTUAL, the
+      fall one the latest revision). Final history is data_stage = 'ACTUAL' AND
+      survey_season = 'FALL'; for the newest years use the latest edition that has the
+      fiscal year. Figures are what state budget offices reported to NASBO; states define
+      their general fund and rainy day funds differently (some count several reserve
+      funds). For the US median reserve ratio take the median of
+      rainy_day_fund_pct_of_expenditures over one fiscal_year, year and survey_season.
+      Source: https://www.nasbo.org/reports-data/fiscal-survey-of-states (state tables in
+      the PDF of each edition). NASBO's Fall 2026 report as first posted carries no state
+      tables and is picked up once NASBO lists a full "2026 Fall" edition; editions before
+      2002 are not loaded.
+
+    dimensions:
+      type:
+        - state_general_fund_balances
+      year: *nasbo_survey_year_range
+
+    columns:
+      - <<: *partition_year
+        nullable: false
+        comment: Calendar year of the survey edition (not the fiscal year); PK.
+      - name: survey_season
+        type: string
+        nullable: false
+        comment: >
+          SPRING (published about June; covers governors' recommended budgets) or FALL (published about December; covers enacted budgets); PK.
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: >
+          State fiscal year the amounts are for; PK. Each edition reports year-1, year and year+1.
+      - name: data_stage
+        type: string
+        nullable: false
+        comment: >
+          NASBO's label for the figures: ACTUAL (year-1); PRELIMINARY_ACTUAL (fall) or ESTIMATED (spring) for the current year; RECOMMENDED (spring, governor's budget), APPROPRIATED or ENACTED (fall) for the following year
+      - <<: *state_fips_column
+        nullable: false
+      - <<: *state_abbr_column
+        nullable: false
+        comment: 2-letter USPS state code (FK to geo.state_ref); PK.
+      - name: beginning_balance_millions
+        type: double
+        nullable: true
+        comment: >
+          Balance at the start of the fiscal year. MILLIONS of dollars.
+      - name: revenues_millions
+        type: double
+        nullable: true
+        comment: >
+          General fund revenues. MILLIONS of dollars.
+      - name: revenue_adjustments_millions
+        type: double
+        nullable: true
+        comment: >
+          Adjustments to revenues (transfers and other items). MILLIONS of dollars.
+      - name: total_resources_millions
+        type: double
+        nullable: true
+        comment: >
+          Beginning balance plus revenues and revenue adjustments. MILLIONS of dollars.
+      - name: expenditures_millions
+        type: double
+        nullable: true
+        comment: >
+          General fund expenditures. MILLIONS of dollars.
+      - name: expenditure_adjustments_millions
+        type: double
+        nullable: true
+        comment: >
+          Adjustments to expenditures, such as transfers to reserve funds. MILLIONS of dollars.
+      - name: ending_balance_millions
+        type: double
+        nullable: true
+        comment: >
+          General fund ending balance as NASBO prints it; whether it already holds the rainy day fund differs by state (see ending_balance_includes_rainy_day_fund). MILLIONS of dollars.
+      - name: rainy_day_fund_balance_millions
+        type: double
+        nullable: true
+        comment: >
+          Budget stabilization (rainy day) fund balance; NULL where the state reported none for that year (NASBO N/A). MILLIONS of dollars.
+      - name: ending_balance_includes_rainy_day_fund
+        type: boolean
+        nullable: false
+        comment: >
+          True when NASBO footnotes that this state's ending balance includes the rainy day fund balance
+      - name: total_balance_millions
+        type: double
+        nullable: true
+        comment: >
+          Total balance: ending balance plus rainy day fund, or the ending balance alone where it already includes the fund. MILLIONS of dollars; derived from the two published amounts.
+      - name: ending_balance_pct_of_expenditures
+        type: double
+        nullable: true
+        comment: >
+          ending_balance_millions as a percent (0-100) of expenditures_millions, computed from the printed millions
+      - name: rainy_day_fund_pct_of_expenditures
+        type: double
+        nullable: true
+        comment: >
+          rainy_day_fund_balance_millions as a percent (0-100) of expenditures_millions, computed from the printed millions; can differ from NASBO's printed percentage by rounding
+      - name: total_balance_pct_of_expenditures
+        type: double
+        nullable: true
+        comment: >
+          total_balance_millions as a percent (0-100) of expenditures_millions
+      - name: source_url
+        type: string
+        nullable: false
+        comment: >
+          PDF of the survey edition the row was read from
+
+    source:
+      type: http
+      url: "https://www.nasbo.org/reports-data/fiscal-survey-of-states/fiscal-survey-archives"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 0.5
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.fiscal.StateGeneralFundBalancesProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=state_general_fund_balances/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
+        tableName: state_general_fund_balances
         runMaintenance: true
         snapshotRetentionDays: 7
         catalogType: hadoop
