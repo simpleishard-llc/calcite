@@ -10,7 +10,8 @@
 --         scotus_slip_opinions, scotus_dockets, scotus_docket_entries, member_stock_transactions,
 --         member_roll_call_votes,
 --         fd_filings, fd_assets, fd_income, fd_transactions, fd_liabilities, fd_gifts, fd_travel,
---         fd_positions, fd_agreements, fd_compensation (Senate eFD financial disclosures)
+--         fd_positions, fd_agreements, fd_compensation (Senate eFD financial disclosures),
+--         federal_civil_filings (FJC Integrated Database)
 -- All tables are Iceberg; reads via iceberg_scan.
 -- T4/T5 exclude partition column 'title'; T5 also excludes 'release_point' (one value per run
 -- by design: the whole table is replaced from a single OLRC release point).
@@ -5159,6 +5160,107 @@ FROM (SELECT COUNT(*) AS n FROM (
         WHERE vote_cast NOT IN ('Yea', 'Nay', 'Aye', 'No', 'Present', 'Not Voting')
           AND COALESCE(legis_num, '') NOT IN ('QUORUM')
           AND COALESCE(vote_question, '') NOT ILIKE '%Election of the Speaker%'));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: federal_civil_filings
+-- One download holds every year (1988 onward), so a DQ run loads the whole table.
+-- ─────────────────────────────────────────────────────────────
+
+-- T1_existence
+INSERT INTO dq_results
+SELECT 'law', 'federal_civil_filings', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_civil_filings', allow_moved_paths := true));
+
+-- T2_row_count
+INSERT INTO dq_results
+SELECT 'law', 'federal_civil_filings', 'T2_row_count',
+  CASE WHEN n >= 1300000 THEN 'pass' ELSE 'fail' END,
+  n, 1300000, '1,402,457 month x district x nature-of-suit rows in the 2026-09-30 release'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_civil_filings', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_civil_filings', allow_moved_paths := true) LIMIT 3;
+
+-- T4_all_null_cols
+INSERT INTO dq_results
+SELECT 'law', 'federal_civil_filings', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'fail' END,
+  cnt, 0, CASE WHEN cnt = 0 THEN 'none' ELSE 'All-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_civil_filings', allow_moved_paths := true))
+  WHERE null_percentage = 100 AND column_name NOT IN ('type'));
+
+-- T5_all_same_value
+INSERT INTO dq_results
+SELECT 'law', 'federal_civil_filings', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'fail' END,
+  cnt, 0, CASE WHEN cnt = 0 THEN 'none' ELSE 'Single-valued columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_civil_filings', allow_moved_paths := true))
+  WHERE approx_unique = 1 AND column_name NOT IN ('type'));
+
+-- T6_pk_nulls
+INSERT INTO dq_results
+SELECT 'law', 'federal_civil_filings', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Null key columns'
+FROM (SELECT COUNT(*) FILTER (WHERE year IS NULL OR month IS NULL OR district_code IS NULL OR nature_of_suit_code IS NULL) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_civil_filings', allow_moved_paths := true));
+
+-- T8_pk_duplicates
+INSERT INTO dq_results
+SELECT 'law', 'federal_civil_filings', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (year, month, district_code, nature_of_suit_code)'
+FROM (SELECT COUNT(*) - COUNT(DISTINCT (year, month, district_code, nature_of_suit_code)) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_civil_filings', allow_moved_paths := true));
+
+-- T7_value_ranges
+INSERT INTO dq_results
+SELECT 'law', 'federal_civil_filings', 'T7_value_ranges',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows with an impossible month, count or fiscal year'
+FROM (SELECT COUNT(*) FILTER (WHERE month NOT BETWEEN 1 AND 12 OR filings < 1 OR original_proceeding_filings < 0 OR removed_filings < 0 OR original_proceeding_filings + removed_filings > filings OR fiscal_year <> year + CASE WHEN month >= 10 THEN 1 ELSE 0 END) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_civil_filings', allow_moved_paths := true));
+
+-- T7_year_floor
+INSERT INTO dq_results
+SELECT 'law', 'federal_civil_filings', 'T7_year_floor',
+  CASE WHEN n = 1988 THEN 'pass' ELSE 'fail' END,
+  n, 1988, 'First year loaded'
+FROM (SELECT MIN(year) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_civil_filings', allow_moved_paths := true));
+
+-- T7_districts
+INSERT INTO dq_results
+SELECT 'law', 'federal_civil_filings', 'T7_districts',
+  CASE WHEN n = 94 THEN 'pass' ELSE 'fail' END,
+  n, 94, 'Judicial districts'
+FROM (SELECT COUNT(DISTINCT district_code) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_civil_filings', allow_moved_paths := true));
+
+-- T7_years_contiguous
+INSERT INTO dq_results
+SELECT 'law', 'federal_civil_filings', 'T7_years_contiguous',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Years missing between first and last'
+FROM (SELECT MAX(year) - MIN(year) + 1 - COUNT(DISTINCT year) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_civil_filings', allow_moved_paths := true));
+
+-- T7: fiscal-year national totals agree with U.S. Courts Table C-2A (12 months ending September 30),
+-- all civil cases and nature of suit 463, within 0.5% (the courts revise records after printing)
+INSERT INTO dq_results
+SELECT 'law', 'federal_civil_filings', 'T7_matches_table_c2a',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, COALESCE(STRING_AGG('FY' || e.fy || ' total ' || a.total || ' vs ' || e.total || ', 463 ' || a.n463 || ' vs ' || e.n463, '; '), 'FY2021-2025 within 0.5%')
+FROM (VALUES (2021, 344567, 964), (2022, 274771, 327), (2023, 339731, 356), (2024, 290896, 432),
+             (2025, 303563, 2305)) e(fy, total, n463)
+LEFT JOIN (
+  SELECT fiscal_year, SUM(filings) AS total,
+         SUM(filings) FILTER (WHERE nature_of_suit_code = '463') AS n463
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_civil_filings', allow_moved_paths := true)
+  GROUP BY 1) a ON a.fiscal_year = e.fy
+WHERE a.total IS NULL OR a.n463 IS NULL
+   OR ABS(a.total - e.total) > 0.005 * e.total
+   OR ABS(a.n463 - e.n463) > GREATEST(0.005 * e.n463, 5);
 
 -- ─────────────────────────────────────────────────────────────
 -- Final results
