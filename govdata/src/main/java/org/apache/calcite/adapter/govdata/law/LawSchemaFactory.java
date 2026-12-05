@@ -41,6 +41,10 @@ import java.util.Map;
  *       {@link CongressBillStatusProvider}, fanned out by Congress and bill type.</li>
  * </ul>
  *
+ * <p>It also holds the lobbying, Supreme Court, roll-call and financial-disclosure tables; see
+ * law-schema.yaml, including {@code exec_fd_filings}, {@code exec_fd_assets} and
+ * {@code exec_fd_transactions} ({@link OgeDisclosureProvider}).
+ *
  * <p>Example model configuration:
  * <pre>
  * {
