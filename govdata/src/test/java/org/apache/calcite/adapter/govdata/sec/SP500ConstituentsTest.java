@@ -26,9 +26,9 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Unit test for S&P 500 constituents resolution.
+ * S&P 500 constituents resolution against the live sources (sec.gov and Wikipedia).
  */
-@Tag("unit")
+@Tag("integration")
 public class SP500ConstituentsTest {
 
   @BeforeAll static void declareSecUserAgent() {
