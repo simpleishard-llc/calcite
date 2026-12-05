@@ -220,21 +220,7 @@ tasks.named("compileJava") {
     dependsOn("cleanTestLogs")
 }
 
-// java.io.tmpdir of the test JVM. Temporary files and @TempDir directories left behind by a run
-// live under the build directory and are deleted when the run ends, whether it passes or fails.
-val testTmpDir = layout.buildDirectory.dir("test-tmp")
-val cleanTestTmp by tasks.registering(Delete::class) {
-    delete(testTmpDir)
-}
-
 tasks.test {
-    finalizedBy(cleanTestTmp)
-    val tmp = testTmpDir.get().asFile
-    systemProperty("java.io.tmpdir", tmp.absolutePath)
-    doFirst {
-        project.delete(tmp)
-        require(tmp.mkdirs()) { "cannot create test temp directory $tmp" }
-    }
     // The file adapter's Iceberg schema cache has no default directory (REQ-1992)
     systemProperty("iceberg.metadata.cache.directory",
         layout.buildDirectory.dir("iceberg-schema-cache").get().asFile.absolutePath)
