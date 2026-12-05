@@ -16,6 +16,7 @@ import org.apache.calcite.adapter.file.partition.PipelineTracker;
 import org.apache.calcite.adapter.file.storage.LocalFileStorageProvider;
 
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -49,7 +50,13 @@ class SecAbsentOutputsTest {
   private static final String ACC = "0001437749-24-007444";
   private static final String ACC_DIR = "000143774924007444";
 
-  @AfterEach void uninstall() {
+  @BeforeEach void stubTickerLookup() throws ReflectiveOperationException {
+    TickerLookupStub.installEmpty();
+  }
+
+  @AfterEach void uninstall() throws ReflectiveOperationException {
+    TickerLookupStub.clear();
+    DocumentSource.clearLocalContentResolvers();
     SecFeedStore.uninstall();
   }
 
