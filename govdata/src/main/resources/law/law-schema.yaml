@@ -2360,14 +2360,15 @@ partitionedTables:
   # Source: Federal Judicial Center Integrated Database, the cumulative civil text file (keyless,
   # about 330 MB zipped, 11 million case records, updated quarterly). One download holds every
   # year, so the table has no year fetch dimension: the provider aggregates the whole file and the
-  # rows are partitioned by their own year. idb_file is the file's current name, read from the FJC
-  # civil data page; the freshness probe on it skips an unchanged release.
+  # rows are partitioned by their own year. The file's name changes when FJC re-uploads it, so the
+  # source URL is the civil data page and the provider reads the name from it. The zip is kept in
+  # the raw cache per release; the hash gate skips the write when the aggregate is unchanged.
   - name: federal_civil_filings
     pattern: "type=federal_civil_filings/year=*/*.parquet"
     partitions: *scotus_year_partitions
     dataset_type: snapshot
     freshness:
-      type: last_modified
+      type: hash
     comment: >
       Civil cases filed in the U.S. district courts, counted by filing month, federal judicial
       district and nature of suit, from the Federal Judicial Center's Integrated Database of the
@@ -2388,8 +2389,6 @@ partitionedTables:
       not carried.
 
     dimensions:
-      idb_file:
-        type: custom
       type:
         - federal_civil_filings
 
@@ -2439,7 +2438,7 @@ partitionedTables:
 
     source:
       type: http
-      url: "https://www.fjc.gov/sites/default/files/idb/textfiles/{idb_file}"
+      url: "https://www.fjc.gov/research/idb/civil-cases-filed-terminated-and-pending-sy-1988-present"
       method: GET
       response:
         format: json
@@ -2447,7 +2446,6 @@ partitionedTables:
         enabled: true
 
     hooks:
-      dimensionResolver: "org.apache.calcite.adapter.govdata.law.FjcCivilFileDimensionResolver"
       dataProvider: "org.apache.calcite.adapter.govdata.law.FjcCivilFilingsProvider"
 
     materialize:
