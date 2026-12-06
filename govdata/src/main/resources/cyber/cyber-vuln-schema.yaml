@@ -144,7 +144,7 @@ partitionedTables:
       distinctYears: 28
       contiguous: true
       rowCount: 437509
-      checkedAt: "2026-12-05T00:15:01Z"
+      checkedAt: "2026-12-06T01:01:26Z"
     # Windowing is driven by NvdPublishedWindowDimensionResolver (pubStartDate/pubEndDate
     # dims): quarterly history + daily tip, GOVDATA_START_YEAR-bounded. Rows route to the
     # correct [type,year,quarter] partition via the pub_year/pub_month computed columns.
@@ -317,7 +317,7 @@ partitionedTables:
       distinctYears: 28
       contiguous: true
       rowCount: 395474
-      checkedAt: "2026-12-05T00:15:05Z"
+      checkedAt: "2026-12-06T01:01:29Z"
     # Same NvdPublishedWindowDimensionResolver windowing as vulnerabilities; rows route to
     # [type,year,quarter] via pub_year/pub_month, both taken from the parent CVE's published date
     # so a window run only ever rewrites the partitions its own fetch window covers.
@@ -437,7 +437,7 @@ partitionedTables:
       distinctYears: 28
       contiguous: true
       rowCount: 3270427
-      checkedAt: "2026-12-05T00:15:13Z"
+      checkedAt: "2026-12-06T01:01:35Z"
     dqRowLimit: 5000
     partitions:
       style: hive
@@ -1026,7 +1026,7 @@ partitionedTables:
       distinctYears: 3
       contiguous: true
       rowCount: 114
-      checkedAt: "2026-12-05T00:15:14Z"
+      checkedAt: "2026-12-06T01:01:36Z"
     dataset_type: delta
     partitions:
       style: hive
