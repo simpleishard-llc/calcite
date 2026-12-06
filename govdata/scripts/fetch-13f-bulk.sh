@@ -43,7 +43,7 @@ for release in "$@"; do
   if [ "$code" != 200 ]; then
     echo "[fetch-13f-bulk] unexpected HTTP $code for $url" >&2; exit 1
   fi
-  unzip -q -o "$work/z.zip" INFOTABLE.tsv -d "$work"
+  unzip -q -j -o "$work/z.zip" '*INFOTABLE.tsv' -d "$work"
   rm -f "$work/z.zip"
   duckdb -c "
     COPY (SELECT * FROM read_csv('$work/INFOTABLE.tsv', delim='\t', header=true,

@@ -136,6 +136,13 @@ class SharedHttpClientTest {
   private static final class H2Stream extends ChannelInboundHandlerAdapter {
     @Override public void channelRead(ChannelHandlerContext ctx, Object msg) {
       if (msg instanceof Http2HeadersFrame) {
+        if ("/short".contentEquals(((Http2HeadersFrame) msg).headers().path())) {
+          ctx.write(new DefaultHttp2HeadersFrame(
+              new DefaultHttp2Headers().status("200").set("content-length", "100"), false));
+          ctx.writeAndFlush(new DefaultHttp2DataFrame(
+              Unpooled.copiedBuffer("partial", StandardCharsets.UTF_8), true));
+          return;
+        }
         ByteBuf body = Unpooled.copiedBuffer("served-over-h2", StandardCharsets.UTF_8);
         ctx.write(new DefaultHttp2HeadersFrame(
             new DefaultHttp2Headers().status("200").set("etag", "\"h2-tag\""), false));
@@ -178,6 +185,14 @@ class SharedHttpClientTest {
       assertEquals("\"h2-tag\"", r.getHeaderField("ETag"));
       assertEquals("served-over-h2", readAll(r.getInputStream()));
     }
+  }
+
+  @Test void http2BodyEndingBeforeItsContentLengthIsRetryable() throws Exception {
+    SharedHttpClient.Response r = SharedHttpClient.execute(
+        new SharedHttpClient.Request("GET", h2Url + "/short"));
+    assertEquals(HttpClient.Version.HTTP_2, r.getVersion());
+    IOException e = assertThrows(IOException.class, () -> readAll(r.getInputStream()));
+    assertTrue(httpSourceRetries(e), "not retryable: " + e);
   }
 
   @Test void retryableHttpUsesHttp2WhenAvailable() throws Exception {
