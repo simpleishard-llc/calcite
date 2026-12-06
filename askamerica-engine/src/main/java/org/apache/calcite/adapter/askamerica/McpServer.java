@@ -6305,7 +6305,7 @@ public class McpServer {
      * told that no table carries a salary. Naming the unmatched word is what turns "proxy"
      * from a private decision into a stated one.
      */
-    private static void addUnmatchedTerms(ObjectNode out, String query, ArrayNode hits) {
+    static void addUnmatchedTerms(ObjectNode out, String query, ArrayNode hits) {
         StringBuilder hay = new StringBuilder();
         for (JsonNode h : hits) {
             hay.append(' ').append(h.path("table").asText("")).append(' ')
@@ -6321,7 +6321,14 @@ public class McpServer {
             }
             String stem = raw.endsWith("ies") ? raw.substring(0, raw.length() - 3) + "y"
                 : (raw.endsWith("s") ? raw.substring(0, raw.length() - 1) : raw);
-            if (!haystack.contains(stem)) {
+            boolean synonymPresent = false;
+            for (String syn : Catalog.synonymsOf(stem)) {
+                if (haystack.contains(syn) || !Catalog.locate(syn, 1).isEmpty()) {
+                    synonymPresent = true;
+                    break;
+                }
+            }
+            if (!haystack.contains(stem) && !synonymPresent) {
                 // Not in these results is not the same as not in the catalog: a table ranked
                 // below the cut still carries it, and saying "the corpus may not carry it"
                 // then sends the caller to the web for data that is here.
