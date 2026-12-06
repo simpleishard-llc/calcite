@@ -955,6 +955,7 @@ final class QuestionDiagnostics {
         }
         coveragePercentColumns(rows, columns, warnings);
         outOfCoverageYears(sql, rows, warnings);
+        staleYearPin(sql, latestYears(sql), warnings);
         seriesStartsAtFloor(sql, rows, warnings);
         smallNAndGrain(sql, grain, n, capped, warnings);
         uncontrolledAssociation(sql, warnings);
@@ -1319,6 +1320,92 @@ final class QuestionDiagnostics {
             if (startsAtFloor || namesEarlier) {
                 warnings.add(historyFloor(parts[0], parts[1], floor.intValue()));
             }
+        }
+    }
+
+    /**
+     * Highest year each year predicate allows: the value of an equality or upper bound, the
+     * larger bound of a {@code BETWEEN}, the largest member of an {@code IN} list. A predicate
+     * with only a lower bound has no ceiling and contributes nothing.
+     */
+    static Set<Integer> yearCeilings(String sql) {
+        Set<Integer> out = new LinkedHashSet<>();
+        if (sql == null) {
+            return out;
+        }
+        Matcher p = YEAR_PREDICATE.matcher(sql);
+        while (p.find()) {
+            String rest = p.group().replaceFirst("(?i)^\"?[a-z0-9_]*year[a-z0-9_]*\"?\\s*", "");
+            if (rest.startsWith(">")) {
+                continue;
+            }
+            int max = -1;
+            Matcher m = YEAR_LITERAL.matcher(rest);
+            while (m.find()) {
+                max = Math.max(max, Integer.parseInt(m.group(1)));
+            }
+            if (max > 0) {
+                out.add(Integer.valueOf(max));
+            }
+        }
+        return out;
+    }
+
+    /** Latest loaded year of each table the SQL references, observed first, else declared. */
+    private static Map<String, Integer> latestYears(String sql) {
+        Map<String, Integer> out = new LinkedHashMap<>();
+        if (yearCeilings(sql).isEmpty()) {
+            return out;
+        }
+        for (String ref : referencedTables(sql)) {
+            String[] parts = ref.split("\\.", 2);
+            ObjectNode cov = Catalog.coverage(parts[0], parts[1]);
+            if (cov == null) {
+                continue;
+            }
+            ObjectNode observed = IngestedYears.observed(parts[0], parts[1],
+                cov.path("column").asText("year"));
+            if (observed != null && "measured".equals(observed.path("status").asText(""))
+                    && observed.has("last_year")) {
+                out.put(ref, observed.get("last_year").asInt());
+            } else if (cov.has("observed_last_year")) {
+                out.put(ref, cov.get("observed_last_year").asInt());
+            } else if (cov.has("last_year")) {
+                out.put(ref, cov.get("last_year").asInt());
+            }
+        }
+        return out;
+    }
+
+    /** A year pinned this far behind a table's latest year is reported. */
+    private static final int STALE_PIN_YEARS = 2;
+
+    /**
+     * Flags a year equality or upper bound at least {@link #STALE_PIN_YEARS} years before the
+     * latest year a referenced table holds. The server never sees the question, so the warning
+     * asks the caller to state the reason rather than deciding whether the older year was asked
+     * for.
+     */
+    static void staleYearPin(String sql, Map<String, Integer> latestByTable, ArrayNode warnings) {
+        Set<Integer> ceilings = yearCeilings(sql);
+        if (ceilings.isEmpty()) {
+            return;
+        }
+        int pinned = Collections.max(ceilings).intValue();
+        for (Map.Entry<String, Integer> e : latestByTable.entrySet()) {
+            int latest = e.getValue().intValue();
+            if (pinned > latest - STALE_PIN_YEARS) {
+                continue;
+            }
+            ObjectNode w = warning("stale_year_pin", CAUTION,
+                "The SQL pins the year at " + pinned + " but this table's latest loaded year is "
+                + latest + ". Your answer MUST state why the older year was used, or use the "
+                + "latest year common to the joined tables. A year the question itself names "
+                + "needs only that statement.");
+            w.put("table", e.getKey());
+            w.put("pinned_year", pinned);
+            w.put("latest_year", latest);
+            warnings.add(w);
         }
     }
 
