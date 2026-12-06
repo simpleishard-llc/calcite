@@ -69,6 +69,23 @@ class PgwireGovDataConnectorBundleTest {
     assertNull(PgwireGovDataConnector.serverBundleSuperseded());
   }
 
+  @Test void aPreparedReleaseSupersedesARunningOlderServer() throws Exception {
+    Path dir = PgwireGovDataInstaller.cacheDir();
+    install(dir, "0.128.2");
+    Files.writeString(dir.resolve("pgwire.server-bundle-version"), "0.128.2");
+    assertNull(PgwireGovDataConnector.serverBundleSuperseded("0.131.4"),
+        "nothing newer to start yet");
+    install(PgwireGovDataInstaller.readyDir(dir, "0.131.4"), "0.131.4");
+    assertNotNull(PgwireGovDataConnector.serverBundleSuperseded("0.131.4"));
+  }
+
+  private static void install(Path dir, String stamp) throws Exception {
+    File launcher = PgwireGovDataInstaller.launcherPath(dir);
+    Files.createDirectories(launcher.toPath().getParent());
+    Files.writeString(launcher.toPath(), "x");
+    Files.writeString(dir.resolve(PgwireGovDataInstaller.MARKER), stamp);
+  }
+
   @Test void launcherBundleVersionReadsTheBundleRootsMarker() throws Exception {
     Path root = Files.createDirectories(home.resolve("b").resolve("bin")).getParent();
     Files.writeString(root.resolve(PgwireGovDataInstaller.MARKER), "0.99.2");

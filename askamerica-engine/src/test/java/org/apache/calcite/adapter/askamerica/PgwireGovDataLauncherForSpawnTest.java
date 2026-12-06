@@ -71,6 +71,32 @@ class PgwireGovDataLauncherForSpawnTest {
     assertEquals(1, scheduled.size(), "one background update, never run on the caller's thread");
   }
 
+  @Test void connectingFetchesTheReleaseForAnOlderBundleWithoutSwappingIt(@TempDir Path root)
+      throws Exception {
+    Path dir = root.resolve("b");
+    install(dir, "0.118.0");
+    List<Runnable> scheduled = new ArrayList<>();
+    PgwireGovDataInstaller.fetchIfBehind(dir, "0.124.4", scheduled::add);
+    assertEquals(1, scheduled.size());
+    install(PgwireGovDataInstaller.readyDir(dir, "0.124.4"), "0.124.4");
+    PgwireGovDataInstaller.fetchIfBehind(dir, "0.124.4", scheduled::add);
+    assertEquals(1, scheduled.size(), "a prepared release is not fetched again");
+    assertEquals("0.118.0", PgwireGovDataInstaller.readMarker(dir),
+        "a server may be running on the installed files");
+  }
+
+  @Test void connectingFetchesNothingForACurrentLocalOrMissingBundle(@TempDir Path root)
+      throws Exception {
+    Path dir = root.resolve("b");
+    List<Runnable> scheduled = new ArrayList<>();
+    PgwireGovDataInstaller.fetchIfBehind(dir, "0.124.4", scheduled::add);
+    install(dir, "0.124.4");
+    PgwireGovDataInstaller.fetchIfBehind(dir, "0.124.4", scheduled::add);
+    PgwireGovDataInstaller.fetchIfBehind(dir, "0.120.0", scheduled::add);
+    PgwireGovDataInstaller.fetchIfBehind(dir, null, scheduled::add);
+    assertTrue(scheduled.isEmpty());
+  }
+
   @Test void aPreparedReleaseIsSwappedInWithoutADownload(@TempDir Path root) throws Exception {
     Path dir = root.resolve("b");
     install(dir, "0.118.0");
