@@ -1298,6 +1298,94 @@ FROM (
 ) t;
 
 -- ============================================================
+-- recs_heating_equipment
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'recs_heating_equipment', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/recs_heating_equipment', allow_moved_paths := true);
+
+-- T2: row_count
+INSERT INTO dq_results
+SELECT
+  'energy', 'recs_heating_equipment', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 1000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1000, 'RECS 2020 aggregates to several thousand state x equipment x fuel x AC cells'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/recs_heating_equipment', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/recs_heating_equipment', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'recs_heating_equipment', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/recs_heating_equipment', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+) t;
+
+-- T5: all_same_value (survey_year and year are constant 2020: only the 2020 vintage is loaded)
+INSERT INTO dq_results
+SELECT
+  'energy', 'recs_heating_equipment', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/recs_heating_equipment', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'year', 'survey_year')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'recs_heating_equipment', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'a key column is NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/recs_heating_equipment', allow_moved_paths := true)
+WHERE survey_year IS NULL OR state_abbr IS NULL OR main_heating_equipment IS NULL
+   OR main_heating_fuel IS NULL OR air_conditioning_type IS NULL OR households IS NULL;
+
+-- T7: expected_values — weighted households reconcile to the RECS 2020 universe (about 123.5M)
+INSERT INTO dq_results
+SELECT
+  'energy', 'recs_heating_equipment', 'T7_expected_values',
+  CASE WHEN total BETWEEN 120000000 AND 127000000 THEN 'pass' ELSE 'fail' END,
+  CAST(total AS BIGINT), 123500000,
+  'sum(households) outside 120M-127M'
+FROM (
+  SELECT SUM(households) AS total
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/recs_heating_equipment', allow_moved_paths := true)
+) t;
+
+-- T8: pk duplication guard — one row per state x housing type x equipment x fuel x AC
+INSERT INTO dq_results
+SELECT
+  'energy', 'recs_heating_equipment', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'duplicate state/housing/equipment/fuel/AC keys'
+FROM (
+  SELECT 1
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/recs_heating_equipment', allow_moved_paths := true)
+  GROUP BY survey_year, state_fips, housing_unit_type, main_heating_equipment, main_heating_fuel, air_conditioning_type
+  HAVING COUNT(*) > 1
+) t;
+
+-- ============================================================
 -- eia_natural_gas_storage
 -- ============================================================
 
