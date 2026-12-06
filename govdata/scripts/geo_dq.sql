@@ -201,6 +201,13 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/zctas', allow_moved_paths := tr
 WHERE year >= '2011'
 HAVING SUM(CASE WHEN zcta IS NULL THEN 1 ELSE 0 END) > 0;
 
+-- zctas: one row per (zcta, year)
+INSERT INTO dq_results
+SELECT 'geo', 'zctas', 'pk_duplicates', CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*)::VARCHAR, '0', 'duplicate (zcta, year) keys'
+FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/zctas', allow_moved_paths := true)
+      GROUP BY zcta, year HAVING COUNT(*) > 1);
+
 -- census_tracts: tract_fips, state_fips, county_fips
 INSERT INTO dq_results
 SELECT 'geo', 'census_tracts', 'pk_nulls', 'fail',
