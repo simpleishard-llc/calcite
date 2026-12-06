@@ -27,6 +27,9 @@ import de.thetaphi.forbiddenapis.gradle.CheckForbiddenApis
 import de.thetaphi.forbiddenapis.gradle.CheckForbiddenApisExtension
 import net.ltgt.gradle.errorprone.errorprone
 import org.apache.calcite.buildtools.buildext.dsl.ParenthesisBalancer
+import org.gradle.api.tasks.testing.TestDescriptor
+import org.gradle.api.tasks.testing.TestListener
+import org.gradle.api.tasks.testing.TestResult
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 
 plugins {
@@ -1145,6 +1148,32 @@ allprojects {
                 }
                 jvmArgs("-Xmx1536m")
                 jvmArgs("-Djdk.net.URLClassPath.disableClassPathURLCheck=true")
+                // Tests' temporary files go under the build directory, not the system temp
+                // directory, and are removed with the run, including any a test leaves behind.
+                val testTmpDir = project.layout.buildDirectory.dir("test-tmp/$name-jvm").get().asFile
+                systemProperty("java.io.tmpdir", testTmpDir.absolutePath)
+                environment("TMPDIR", testTmpDir.absolutePath)
+                // Windows refuses to delete a file that is still open, so a delete can be partial.
+                fun clearTestTmpDir() {
+                    if (!testTmpDir.deleteRecursively()) {
+                        logger.warn("Could not delete all of the test temp directory $testTmpDir")
+                    }
+                }
+                doFirst {
+                    clearTestTmpDir()
+                    testTmpDir.mkdirs()
+                    check(testTmpDir.isDirectory) { "Cannot create the test temp directory $testTmpDir" }
+                }
+                addTestListener(object : TestListener {
+                    override fun beforeSuite(suite: TestDescriptor) {}
+                    override fun beforeTest(testDescriptor: TestDescriptor) {}
+                    override fun afterTest(testDescriptor: TestDescriptor, result: TestResult) {}
+                    override fun afterSuite(suite: TestDescriptor, result: TestResult) {
+                        if (suite.parent == null) {
+                            clearTestTmpDir()
+                        }
+                    }
+                })
                 // Pass the property to tests
                 fun passProperty(name: String, default: String? = null) {
                     val value = System.getProperty(name) ?: default

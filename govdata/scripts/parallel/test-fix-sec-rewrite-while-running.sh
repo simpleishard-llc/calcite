@@ -5,6 +5,7 @@
 # (via $FIX_SEC_SELF) between two commands, and asserts the second command still runs intact.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 # prologue = everything in fix-sec.sh up to and including the SCRIPT_DIR assignment
 awk '/^if \[ -z "\$\{FIX_SEC_SNAPSHOT/{p=1} p{print} /^SCRIPT_DIR=/{exit}' "$here/fix-sec.sh" > "$work/prologue"
@@ -23,5 +24,5 @@ BODY
 chmod +x "$work/t.sh"
 out=$("$work/t.sh" 2>&1)
 [ "$out" = "$(printf 'ran:psql_q\nran:psql_q\ndone')" ] || { echo "FAIL: got: $out" >&2; exit 1; }
-ls "${TMPDIR:-/tmp}"/fix-sec.?????? >/dev/null 2>&1 && { echo "FAIL: snapshot leaked" >&2; exit 1; }
+ls "${GOVDATA_TMPDIR:-/var/tmp/govdata}"/fix-sec.?????? >/dev/null 2>&1 && { echo "FAIL: snapshot leaked" >&2; exit 1; }
 echo "PASS: script survived being rewritten mid-run"

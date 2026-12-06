@@ -24,6 +24,7 @@ fail=0
 ok() { echo "PASS $1"; }
 bad() { echo "FAIL $1"; fail=1; }
 
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/home" "$T/bin"
 printf '#!/bin/sh\necho "$*" >> "%s/rclone-calls"\n[ "$1" = listremotes ] && printf "minio:\\nr2:\\nother:\\n"\nexit 0\n' "$T" > "$T/bin/rclone"

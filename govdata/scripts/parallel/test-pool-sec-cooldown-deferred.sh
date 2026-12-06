@@ -15,6 +15,7 @@
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 POOL="$HERE/run-pool.sh"
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 fail=0; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 ok() { echo "ok   $1"; }
 bad() { echo "FAIL $1"; fail=1; }

@@ -18,6 +18,11 @@
 set -e
 # shellcheck source=/dev/null
 source "$(dirname "${BASH_SOURCE[0]}")/env-source.sh"
+# shellcheck source=tmp-guard.sh
+source "$(dirname "${BASH_SOURCE[0]}")/tmp-guard.sh"
+GOVDATA_TMPDIR="${GOVDATA_TMPDIR:-/var/tmp/govdata}"
+refuse_tmp_dirs GOVDATA_TMPDIR
+mkdir -p "$GOVDATA_TMPDIR"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GOVDATA_HOME="${GOVDATA_HOME:-$(dirname "$SCRIPT_DIR")}"
@@ -333,7 +338,7 @@ while IFS='|' read -r job_num schema source type year cik_group filing_types; do
     fi
 
     # Build the model JSON dynamically
-    MODEL_FILE=$(mktemp /tmp/etl-model-XXXXXX.json)
+    MODEL_FILE=$(mktemp "$GOVDATA_TMPDIR/etl-model-XXXXXX.json")
 
     # Build s3Config JSON if using S3
     s3_config=""

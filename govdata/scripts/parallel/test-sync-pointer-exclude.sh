@@ -2,6 +2,7 @@
 # The unit pass of sync-to-r2.sh may use a table's metadata/ directory as the copy source, which
 # puts version-hint.text at the ROOT of that source. The exclude must hold at every depth.
 set -euo pipefail
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
 mkdir -p "$d/table/metadata"
 touch "$d/table/version-hint.text" "$d/table/metadata/version-hint.text" "$d/table/metadata/v1.metadata.json"

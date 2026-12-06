@@ -139,6 +139,9 @@ export PATH
 # full, surfaces as "No space left on device" mid-write. Point it at ext4 instead.
 # TMPDIR covers native/child processes, -Djava.io.tmpdir the JVM itself.
 export GOVDATA_TMPDIR="${GOVDATA_TMPDIR:-/var/tmp/govdata}"
+# shellcheck source=../tmp-guard.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../tmp-guard.sh"
+refuse_tmp_dirs GOVDATA_TMPDIR
 mkdir -p "$GOVDATA_TMPDIR"
 export TMPDIR="$GOVDATA_TMPDIR" TMP="$GOVDATA_TMPDIR" TEMP="$GOVDATA_TMPDIR"
 GOVDATA_JAVA_OPTS="$GOVDATA_JAVA_OPTS -Djava.io.tmpdir=$GOVDATA_TMPDIR"
@@ -158,7 +161,7 @@ fi
 # Caller-exported variables take precedence: if GOVDATA_START_YEAR or
 # GOVDATA_CACHE_DIR are already set in the calling environment, .env.prod
 # will NOT override them.  This allows per-run overrides like:
-#   GOVDATA_START_YEAR=2025 GOVDATA_CACHE_DIR=/tmp/cache ./run-pool.sh ...
+#   GOVDATA_START_YEAR=2025 GOVDATA_CACHE_DIR=/data/cache ./run-pool.sh ...
 load_env() {
   # xtrace stays off for the whole function: it assigns, saves and re-exports credential values,
   # and under set -x every one of those lines would be written to the trace with its value.
@@ -213,8 +216,7 @@ load_env() {
     [ "${_pre_start_year}" = "set" ] && export GOVDATA_START_YEAR="$_saved_start_year"
     [ "${_pre_cache_dir}" = "set" ] && export GOVDATA_CACHE_DIR="$_saved_cache_dir"
     [ "${_pre_parquet_dir}" = "set" ] && export GOVDATA_PARQUET_DIR="$_saved_parquet_dir"
-    # ETL_LOCAL_RAW_CACHE: .env.prod hardcodes /tmp; preserve a caller/overlay override
-    # (e.g. .env.preprod's durable ext4 path) so worker staging survives reboots/crashes.
+    # ETL_LOCAL_RAW_CACHE: a caller/overlay override of the staging location wins over .env.prod.
     [ "${_pre_raw_cache}" = "set" ] && export ETL_LOCAL_RAW_CACHE="$_saved_raw_cache"
     [ "${_pre_tracker_backend}" = "set" ] && export CALCITE_TRACKER_BACKEND="$_saved_tracker_backend"
     [ "${_pre_pg_url}" = "set" ] && export GOVDATA_TRACKER_PG_URL="$_saved_pg_url"
@@ -259,6 +261,8 @@ load_env() {
   if [ "${GOVDATA_RUN_MODE:-}" = "daily" ]; then
     export GOVDATA_START_YEAR="${GOVDATA_INCREMENTAL_START_YEAR:-$(date +%Y)}"
   fi
+
+  refuse_tmp_dirs GOVDATA_TMPDIR ETL_LOCAL_RAW_CACHE ETL_RAW_CACHE_DIR GOVDATA_HEAP_DUMP_DIR VSS_TEMP_DIR
 
   # Postgres is the canonical (and only) ETL state store — see govdata/scripts/tracker-backup.sh
   # for the backup that makes depending on it safe. The connection settings normally come from

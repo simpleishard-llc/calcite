@@ -3,6 +3,7 @@
 # comments, or formatting.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 cd "$tmp"; git init -q .; git config user.email t@t; git config user.name t
 R=govdata/src/main/resources; mkdir -p $R/aa $R/bb

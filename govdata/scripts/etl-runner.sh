@@ -40,6 +40,9 @@ JVM_OPTS="${JVM_OPTS:--Xmx4g -Xms1g}"
 # spill. Must be disk-backed: on a tmpfs /tmp this scratch is RAM and competes
 # with the heap. TMPDIR covers child processes, -Djava.io.tmpdir the JVM.
 GOVDATA_TMPDIR="${GOVDATA_TMPDIR:-/var/tmp/govdata}"
+# shellcheck source=tmp-guard.sh
+source "$SCRIPT_DIR/tmp-guard.sh"
+refuse_tmp_dirs GOVDATA_TMPDIR ETL_LOCAL_RAW_CACHE ETL_RAW_CACHE_DIR
 mkdir -p "$GOVDATA_TMPDIR"
 export TMPDIR="$GOVDATA_TMPDIR" TMP="$GOVDATA_TMPDIR" TEMP="$GOVDATA_TMPDIR"
 

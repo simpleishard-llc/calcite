@@ -6,6 +6,7 @@ set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 fail=0
 
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 SANDBOX="$(mktemp -d)"
 trap 'rm -rf "$SANDBOX"' EXIT
 cp "$HERE/worker.sh" "$SANDBOX"/

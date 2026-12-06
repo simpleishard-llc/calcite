@@ -34,7 +34,7 @@
 #      the Iceberg data, it keeps reporting the OLD nonzero count for a now-empty table.
 #   3. With --raw: the raw HTTP cache for the table — the object store at
 #      <raw bucket>/<schema>/<table> (govdata-raw-v1, what prod/DQ runs actually
-#      read/write) plus the local mirror at $ETL_RAW_CACHE_DIR/<table> if present.
+#      read/write) plus the local mirror at $ETL_LOCAL_RAW_CACHE/<table> if present.
 #      Use this when a prior run cached a corrupt/truncated/stale upstream response
 #      and HttpSource keeps re-using it instead of refetching. Note the raw cache is
 #      keyed by partition dims, not the URL, so a URL/transformer change does not
@@ -68,7 +68,6 @@ DRY_RUN=false
 ENV_NAME="prod"
 REMOTE_OVERRIDE=""
 PURGE_RAW=false
-RAW_CACHE_DIR="${ETL_RAW_CACHE_DIR:-/tmp/etl-raw-cache}"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -100,7 +99,7 @@ Flags:
   --raw     Also purge the raw HTTP cache for each table: the object store at
             <raw bucket>/<schema>/<table> (GOVDATA_RAW_DIR, default
             s3://govdata-raw-v1, via the env's rclone remote) plus the local
-            mirror at \$ETL_RAW_CACHE_DIR/<table> if present. Use when a cached
+            mirror at \$ETL_LOCAL_RAW_CACHE/<table> if present. Use when a cached
             response is corrupt or stale and is being reused instead of refetching.
 EOF
   exit 1
@@ -127,6 +126,13 @@ if [[ "$ENV_NAME" == "dq" ]]; then
     exit 1
   fi
   source_env_file "$GOVDATA_HOME/.env.dq"
+fi
+
+if $PURGE_RAW; then
+  : "${ETL_LOCAL_RAW_CACHE:?ETL_LOCAL_RAW_CACHE is not set (check .env.prod): --raw needs it to find the local raw cache mirror}"
+  # shellcheck source=tmp-guard.sh
+  source "$(dirname "${BASH_SOURCE[0]}")/tmp-guard.sh"
+  refuse_tmp_dirs ETL_LOCAL_RAW_CACHE
 fi
 
 if [[ -z "${AWS_ACCESS_KEY_ID:-}" ]]; then
@@ -186,7 +192,7 @@ echo "  Schema:    $SCHEMA"
 echo "  Tables:    ${TABLES[*]}"
 echo "  Iceberg:   ${PARQUET_BUCKET}/${SCHEMA}/<table>"
 echo "  Tracker:   ${PG_NS} (postgres) — pipeline_tracker + table_completion"
-$PURGE_RAW && echo "  Raw cache: ${RAW_BUCKET}/${SCHEMA}/<table>/  (+ local ${RAW_CACHE_DIR}/<table>/)"
+$PURGE_RAW && echo "  Raw cache: ${RAW_BUCKET}/${SCHEMA}/<table>/  (+ local ${ETL_LOCAL_RAW_CACHE}/<table>/)"
 case "$SCHEMA" in sec|sec_secondary)
   echo "  Documents: clearing per-accession completions (metadata/facts/contexts/relationships/mda/chunks/_no_xbrl/…) so the next run re-ingests filings" ;;
 esac
@@ -304,7 +310,7 @@ PY
   # runs actually read/write) and the local mirror if one is in use.
   if $PURGE_RAW; then
     RAW_OBJ_PATH="${RCLONE_RAW}${SCHEMA}/${TABLE}"
-    RAW_LOCAL_PATH="${RAW_CACHE_DIR}/${TABLE}"
+    RAW_LOCAL_PATH="${ETL_LOCAL_RAW_CACHE}/${TABLE}"
     echo "  [3/3] Raw cache: ${RAW_BUCKET}/${SCHEMA}/${TABLE}  (+ local ${RAW_LOCAL_PATH})"
     if $DRY_RUN; then
       echo "        [DRY RUN] Would purge $RAW_OBJ_PATH and remove $RAW_LOCAL_PATH"

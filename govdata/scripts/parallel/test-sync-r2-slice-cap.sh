@@ -3,6 +3,7 @@
 # (no network, no MinIO, throwaway $HOME) with one schema whose copy hangs and one that is instant.
 set -u
 SCRIPT="${1:-$(cd "$(dirname "$0")" && pwd)/sync-to-r2.sh}"   # optional: path of a script to test (must sit beside common.sh)
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/bin" "$T/home"
 cat > "$T/bin/rclone" <<'STUB'

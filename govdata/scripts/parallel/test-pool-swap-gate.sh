@@ -4,6 +4,7 @@
 # Usage: test-pool-swap-gate.sh [run-pool.sh path]
 set -u
 SRC="${1:-$(cd "$(dirname "$0")" && pwd)/run-pool.sh}"
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 fail=0; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 
 extract() { awk -v fn="$1" '$0 ~ "^"fn"\\(\\) \\{" {p=1} p {print} p && /^}/ {exit}' "$SRC"; }

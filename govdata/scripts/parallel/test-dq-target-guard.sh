@@ -9,6 +9,7 @@ fail=0
 ok() { echo "PASS $1"; }
 bad() { echo "FAIL $1"; fail=1; }
 
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/root"; : > "$T/root/.env.prod"
 printf '#!/bin/sh\ntouch "%s/java-called"\n' "$T" > "$T/java"; chmod +x "$T/java"

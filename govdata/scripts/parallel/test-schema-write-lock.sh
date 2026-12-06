@@ -7,6 +7,7 @@ fail=0
 ok() { echo "PASS $1"; }
 bad() { echo "FAIL $1"; fail=1; }
 
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 tmp=$(mktemp -d); mkdir -p "$tmp/pids"
 bash -c 'exec -a fix-sec.sh sleep 300' & holder=$!
 trap 'kill "$holder" 2>/dev/null; rm -rf "$tmp"' EXIT

@@ -7,6 +7,7 @@ fail=0
 ok() { echo "PASS $1"; }
 bad() { echo "FAIL $1"; fail=1; }
 
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 tmp=$(mktemp -d); trap 'kill "$sleeper" 2>/dev/null; rm -rf "$tmp"' EXIT
 sleep 300 & sleeper=$!
 echo "$sleeper" > "$tmp/worker-sec_secondary.pid"
