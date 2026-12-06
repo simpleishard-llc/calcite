@@ -29,12 +29,10 @@ import java.net.HttpURLConnection;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * DataProvider for {@code nih_award_projects} — award-level NIH grant microdata from RePORTER's
@@ -43,20 +41,31 @@ import java.util.Set;
  * <p>RePORTER caps every query at {@code offset <= 14999} (confirmed live: requesting a higher
  * offset returns a plain error string, not a paginated empty page) — a single fiscal year runs
  * ~85,000 awards, well over that cap. Slicing by {@code agencies} (NIH Institute/Center) keeps
- * every (year, IC) slice safely under the cap: the largest IC (NCI) was ~13,200 awards in a
- * single year when this was checked live, versus the ~15,000 ceiling. This is a real semantic
+ * most slices under the cap; NCI had 15,772 awards in FY2018, so a slice over the cap is read
+ * from both ends of the appl_id order. This is a real semantic
  * subdivision of the data (and IC is a useful column in its own right), not an arbitrary
  * truncation — every IC's own full page range is walked to exhaustion, so the (year, IC) union
- * is the true, complete population for that year, not a sampled prefix of it.
+ * is the true, complete population for that year, not a sampled prefix of it. {@link
+ * NihProjectsSearch} reads each slice and fails one whose pages do not add up to {@code
+ * meta.total}.
  */
 public class NihReporterAwardsProvider implements CachingDataProvider {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(NihReporterAwardsProvider.class);
   private static final ObjectMapper MAPPER = new ObjectMapper();
   private static final String ENDPOINT = "https://api.reporter.nih.gov/v2/projects/search";
-  private static final int PAGE_SIZE = 500;
-  // RePORTER's own documented ceiling: offset + limit must not exceed this.
-  private static final int MAX_OFFSET = 14999;
+  private static final String MAX_RETRIES_KEY = "maxRetries";
+
+  private static int maxRetries(EtlPipelineConfig config) {
+    Map<String, Object> source = config.getRawSourceConfig();
+    Object v = source == null ? null : source.get(MAX_RETRIES_KEY);
+    if (!(v instanceof Number)) {
+      throw new IllegalStateException(
+          "nih_award_projects: source." + MAX_RETRIES_KEY
+              + " is required in the schema YAML, got " + v);
+    }
+    return ((Number) v).intValue();
+  }
 
   @Override public Iterator<Map<String, Object>> fetch(EtlPipelineConfig config,
       Map<String, String> variables, RawCache rawCache) throws IOException {
@@ -67,30 +76,12 @@ public class NihReporterAwardsProvider implements CachingDataProvider {
       return java.util.Collections.emptyIterator();
     }
 
-    List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
-    // RePORTER's default sort has no documented tiebreaker, so a row can land on both sides
-    // of a page boundary across two offset calls. appl_id is unique per application, so
-    // dedup on it rather than trusting the API's pagination windows not to overlap.
-    Set<Long> seenApplIds = new HashSet<Long>();
-    int offset = 0;
-    while (offset <= MAX_OFFSET) {
-      String body = "{\"criteria\":{\"fiscal_years\":[" + year.trim() + "],\"agencies\":[\""
-          + ic.trim() + "\"]},\"limit\":" + PAGE_SIZE + ",\"offset\":" + offset + "}";
-      JsonNode root = postJson(ENDPOINT, body, rawCache, "offset-" + offset);
-      JsonNode results = root.path("results");
-      if (!results.isArray() || results.size() == 0) {
-        break;
-      }
-      for (JsonNode r : results) {
-        Long applId = longOrNull(r, "appl_id");
-        if (applId == null || seenApplIds.add(applId)) {
-          rows.add(toRow(r, year));
-        }
-      }
-      if (results.size() < PAGE_SIZE) {
-        break;
-      }
-      offset += PAGE_SIZE;
+    List<JsonNode> projects = NihProjectsSearch.fetchAll(year, ic,
+        (body, pageLabel) -> postJson(ENDPOINT, body, rawCache, pageLabel), "",
+        maxRetries(config));
+    List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>(projects.size());
+    for (JsonNode r : projects) {
+      rows.add(toRow(r, year));
     }
     LOGGER.info("nih_award_projects: {} awards for fy={} ic={}", rows.size(), year, ic);
     return rows.iterator();
