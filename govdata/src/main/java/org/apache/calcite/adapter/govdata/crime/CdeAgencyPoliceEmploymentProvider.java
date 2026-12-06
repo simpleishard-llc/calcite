@@ -141,6 +141,14 @@ public class CdeAgencyPoliceEmploymentProvider implements CachingDataProvider {
         if (ori == null) {
           continue;
         }
+        // The FBI roster carries a zero-width space in front of some ORIs (e.g. TX246340); the
+        // pe/agency endpoint answers HTTP 400 for that form, and the key would not join
+        // cde_agencies. The identifier itself is intact once the invisible character is removed.
+        if (ori.indexOf('​') >= 0) {
+          LOGGER.warn("cde_police_employment_by_agency: removing zero-width space from roster ORI {}",
+              ori.replace("​", "<ZWSP>"));
+          ori = ori.replace("​", "");
+        }
         AgencyInfo info = new AgencyInfo();
         info.countyName = text(agency, "counties");
         info.agencyName = text(agency, "agency_name");
