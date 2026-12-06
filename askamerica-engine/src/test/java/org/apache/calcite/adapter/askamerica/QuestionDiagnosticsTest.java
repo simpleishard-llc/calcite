@@ -14,6 +14,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
+import java.util.Map;
 import java.util.Collections;
 import java.util.List;
 
@@ -765,5 +766,47 @@ class QuestionDiagnosticsTest {
     assertFalse(QuestionDiagnostics.bivariateAssociation("SELECT AVG(a) FROM t"));
     // A column merely named like an aggregate is not a call to one.
     assertFalse(QuestionDiagnostics.bivariateAssociation("SELECT corr_id FROM t"));
+  }
+
+  // ── A year pinned well behind a table's latest loaded year ──
+
+  private static com.fasterxml.jackson.databind.node.ArrayNode stalePins(String sql,
+      Map<String, Integer> latest) {
+    com.fasterxml.jackson.databind.node.ArrayNode w =
+        new com.fasterxml.jackson.databind.ObjectMapper().createArrayNode();
+    QuestionDiagnostics.staleYearPin(sql, latest, w);
+    return w;
+  }
+
+  @Test void q163ShapePinnedTo2022WarnsPerTableWithItsLatestYear() {
+    Map<String, Integer> latest = new java.util.LinkedHashMap<>();
+    latest.put("housing.cfpb_mortgage_performance", 2026);
+    latest.put("housing.hmda_lar", 2025);
+    latest.put("census.acs_veterans_employment", 2024);
+    String sql = "SELECT 1 FROM housing.hmda_lar h "
+        + "JOIN housing.cfpb_mortgage_performance c ON c.fips = h.fips AND c.year = 2022 "
+        + "JOIN census.acs_veterans_employment v ON v.fips = h.fips AND v.year = 2022 "
+        + "WHERE h.activity_year = 2022";
+    com.fasterxml.jackson.databind.node.ArrayNode w = stalePins(sql, latest);
+    assertEquals(3, w.size());
+    assertEquals("stale_year_pin", w.get(0).path("type").asText());
+    assertEquals(2026, w.get(0).path("latest_year").asInt());
+    assertEquals(2025, w.get(1).path("latest_year").asInt());
+    assertEquals(2024, w.get(2).path("latest_year").asInt());
+    assertEquals(2022, w.get(2).path("pinned_year").asInt());
+    assertTrue(w.get(0).path("note").asText().contains("MUST state why"));
+  }
+
+  @Test void yearOneBehindOrLowerBoundOnlyDoesNotWarn() {
+    Map<String, Integer> latest = new java.util.LinkedHashMap<>();
+    latest.put("housing.hmda_lar", 2025);
+    assertEquals(0, stalePins("SELECT 1 FROM housing.hmda_lar WHERE activity_year = 2024",
+        latest).size());
+    assertEquals(0, stalePins("SELECT 1 FROM housing.hmda_lar WHERE activity_year >= 2018",
+        latest).size());
+    assertEquals(1, stalePins("SELECT 1 FROM housing.hmda_lar WHERE activity_year <= 2022",
+        latest).size());
+    assertEquals(0, stalePins("SELECT 1 FROM housing.hmda_lar WHERE activity_year "
+        + "BETWEEN 2020 AND 2025", latest).size());
   }
 }
