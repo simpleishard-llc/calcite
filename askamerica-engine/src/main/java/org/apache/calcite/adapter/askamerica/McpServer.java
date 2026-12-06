@@ -12430,23 +12430,68 @@ public class McpServer {
             + "FETCH FIRST " + cap + " ROWS ONLY";
     }
 
+    /** Accented Latin letters and, position for position in {@link #FOLD_PLAIN}, the letter each
+     *  folds to: the table {@code entity_org_bridge.source_name_normalized} is built with. */
+    private static final String FOLD_ACCENTED =
+        "\u00e0\u00e1\u00e2\u00e3\u00e4\u00e5\u0101\u0103\u0105"
+        + "\u00e7\u0107\u0109\u010b\u010d"
+        + "\u010f\u0111\u00f0"
+        + "\u00e8\u00e9\u00ea\u00eb\u0113\u0115\u0117\u0119\u011b"
+        + "\u011d\u011f\u0121\u0123"
+        + "\u0125\u0127"
+        + "\u00ec\u00ed\u00ee\u00ef\u0129\u012b\u012d\u012f\u0131"
+        + "\u0135\u0137"
+        + "\u013a\u013c\u013e\u0140\u0142"
+        + "\u00f1\u0144\u0146\u0148"
+        + "\u00f2\u00f3\u00f4\u00f5\u00f6\u00f8\u014d\u014f\u0151"
+        + "\u0155\u0157\u0159"
+        + "\u015b\u015d\u015f\u0161\u0219"
+        + "\u0163\u0165\u0167\u021b"
+        + "\u00f9\u00fa\u00fb\u00fc\u0169\u016b\u016d\u016f\u0171\u0173"
+        + "\u0175"
+        + "\u00fd\u00ff\u0177"
+        + "\u017a\u017c\u017e";
+    private static final String FOLD_PLAIN =
+        "aaaaaaaaacccccdddeeeeeeeeegggghhiiiiiiiiijklllllnnnnooooooooorrrsssssttttuuuuuuuuuuwyyyzzz";
+
+    /** Folds the Latin accents of an already-lowercased name, composed or decomposed. Letters of
+     *  every other script are returned as they are. */
+    private static String foldAccents(String lower) {
+        String s = lower.replace("\u00df", "ss").replace("\u00e6", "ae").replace("\u0153", "oe")
+            .replace("\u0133", "ij").replace("\u00fe", "th");
+        StringBuilder out = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            int at = FOLD_ACCENTED.indexOf(c);
+            if (at >= 0) {
+                out.append(FOLD_PLAIN.charAt(at));
+            } else if (c < '\u0300' || c > '\u036f') {
+                out.append(c);
+            }
+        }
+        return out.toString();
+    }
+
     /**
      * Mirrors the normalization {@code entity_org_bridge.source_name_normalized} was built with —
-     * lowercase, punctuation dropped, common legal suffixes removed, whitespace collapsed — so a
-     * caller typing "Alphabet Inc." matches rows stored as "alphabet".
+     * lowercase, Latin accents folded, punctuation dropped, common legal suffixes removed,
+     * whitespace collapsed — so a caller typing "Alphabet Inc." matches rows stored as "alphabet".
      *
      * <p>A term normalized differently from the column simply fails to match, silently, so this
      * deliberately stays conservative: it strips only what the bridge's own comment names.
      */
     static String normalizeOrgName(String term) {
-        String s = term.toLowerCase(java.util.Locale.ROOT)
-            .replaceAll("[^a-z0-9 ]", " ")
-            .replaceAll("\\b(inc|incorporated|corp|corporation|co|company|llc|llp|lp|ltd|"
+        String folded = foldAccents(term.toLowerCase(java.util.Locale.ROOT));
+        // (?U): word boundaries and spaces follow Unicode, so a suffix is never cut out of the
+        // middle of a non-Latin word.
+        String s = folded
+            .replaceAll("[^\\p{L}\\p{M}\\p{N} ]", " ")
+            .replaceAll("(?U)\\b(inc|incorporated|corp|corporation|co|company|llc|llp|lp|ltd|"
                 + "limited|plc|sa|nv|ag|gmbh|holdings|holding|group|the)\\b", " ")
-            .replaceAll("\\s+", " ")
+            .replaceAll("(?U)\\s+", " ")
             .trim();
         // An all-suffix term ("The Company") would normalize to nothing and match everything.
-        return s.isEmpty() ? term.toLowerCase(java.util.Locale.ROOT).trim() : s;
+        return s.isEmpty() ? folded.trim() : s;
     }
 
     /**
