@@ -57,6 +57,28 @@ class CatalogSearchTest {
     }
   }
 
+  /** Daily eval 2026-12-06: "rainfall" ranked no weather table and was reported unmatched. */
+  @Test void rainfallSurfacesTheGhcnDailyTables() {
+    for (String q : new String[]{"Florida November 2026 rainfall Brevard County",
+        "daily rainfall totals by weather station", "rain", "snowfall", "snow depth"}) {
+      ArrayNode hits = Catalog.search(q, 40);
+      assertTrue(rankOf(hits, "weather.ghcnd_daily") >= 0
+              || rankOf(hits, "weather.weather_daily_by_county") >= 0,
+          q + ": no weather daily table in " + hits);
+    }
+  }
+
+  @Test void rainfallIsNotReportedAsUnmatched() {
+    String q = "daily rainfall totals by weather station";
+    ObjectNode out = com.fasterxml.jackson.databind.json.JsonMapper.builder().build()
+        .createObjectNode();
+    ArrayNode hits = Catalog.search(q, 40);
+    McpServer.addUnmatchedTerms(out, q, hits);
+    assertTrue(!out.toString().contains("\"unmatched_terms\":[\"rainfall\"")
+            && !out.path("unmatched_terms").toString().contains("rainfall"),
+        out.toString());
+  }
+
   @Test void stopwordAloneMatchesNothing() {
     ArrayNode hits = Catalog.search("by", 50);
     assertTrue(hits.size() == 0,

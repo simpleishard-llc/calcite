@@ -456,6 +456,41 @@ final class Catalog {
         "at", "by", "with", "from", "into", "onto", "is", "are", "was", "were", "be", "been",
         "being", "this", "that", "these", "those", "it", "its", "as", "if", "than", "then"));
 
+    /**
+     * Everyday words for a measure whose catalog descriptions use another word: "rainfall" is
+     * "precipitation" (GHCN PRCP), and "snowfall" and "snow depth" are the SNOW and SNWD
+     * measures. Keys are tokens as produced by {@link #tokens}.
+     */
+    static final java.util.Map<String, List<String>> SYNONYMS = synonyms();
+
+    private static java.util.Map<String, List<String>> synonyms() {
+        java.util.Map<String, List<String>> m = new java.util.HashMap<>();
+        for (String w : new String[]{"rainfall", "rain", "rainy", "rainstorm", "downpour"}) {
+            m.put(w, Arrays.asList("precipitation", "prcp"));
+        }
+        m.put("snowfall", Arrays.asList("snow", "snwd"));
+        m.put("snow", Arrays.asList("snowfall", "snwd"));
+        m.put("snowy", Arrays.asList("snow", "snowfall"));
+        return java.util.Collections.unmodifiableMap(m);
+    }
+
+    /** The synonyms of one search token, or an empty list. */
+    static List<String> synonymsOf(String token) {
+        List<String> s = SYNONYMS.get(token);
+        return s == null ? java.util.Collections.<String>emptyList() : s;
+    }
+
+    /** The query with each word's {@link #SYNONYMS} appended, for keyword ranking. */
+    static String withSynonyms(String query) {
+        StringBuilder sb = new StringBuilder(query);
+        for (String t : new java.util.LinkedHashSet<>(tokens(query))) {
+            for (String syn : synonymsOf(t)) {
+                sb.append(' ').append(syn);
+            }
+        }
+        return sb.toString();
+    }
+
     /** Keyword search across schema/table/column names + descriptions; ranked, capped. */
     static ArrayNode search(String query, int limit) {
         ArrayNode all = searchAll(query);
@@ -615,7 +650,8 @@ final class Catalog {
     /** {@link #search} without the cap: every hit, best first. */
     static ArrayNode searchAll(String query) {
         Bm25Index idx = bm25();
-        List<String> toks = new ArrayList<>(new java.util.LinkedHashSet<>(tokens(query)));
+        List<String> toks =
+            new ArrayList<>(new java.util.LinkedHashSet<>(tokens(withSynonyms(query))));
         List<ObjectNode> hits = new ArrayList<>();
         for (Bm25Doc d : idx.docs) {
             double sc = 0;
