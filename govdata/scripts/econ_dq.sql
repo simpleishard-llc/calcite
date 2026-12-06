@@ -3643,6 +3643,25 @@ FROM (VALUES (1891, 'full_year', 46.3, 25.5), (1930, 'jan_jun17', 44.6, 15.8), (
 LEFT JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_import_duty_history', allow_moved_paths := true) t ON t.year = e.year AND t.period = e.period
 WHERE t.ave_rate_dutiable_pct IS DISTINCT FROM CAST(e.dutiable AS DOUBLE) OR t.ave_rate_total_pct IS DISTINCT FROM CAST(e.total AS DOUBLE);
 
+-- usitc_tariffs: every loaded year holds all 98 HTS chapters (01-99 without the reserved 77)
+INSERT INTO dq_results
+SELECT 'econ', 'usitc_tariffs', 'chapter_coverage', 'fail', 'hts8', '98 HTS chapters in every year',
+  year || ' holds ' || CAST(COUNT(DISTINCT substr(hts8, 1, 2)) AS VARCHAR) || ' chapters'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_tariffs', allow_moved_paths := true)
+GROUP BY year
+HAVING COUNT(DISTINCT substr(hts8, 1, 2)) <> 98;
+
+-- usitc_tariffs: yearly import value (within 1%) and duties (within 3%) agree with USITC Table 1
+INSERT INTO dq_results
+SELECT 'econ', 'usitc_tariffs', 'published_totals', 'fail', 'year', 'value within 1%, duties within 3% of usitc_import_duty_history',
+  CAST(h.year AS VARCHAR) || ' value ' || CAST(ROUND(100 * t.value_usd / h.total_value_usd, 2) AS VARCHAR)
+    || '%, duties ' || CAST(ROUND(100 * t.duties_usd / h.duties_collected_usd, 2) AS VARCHAR) || '% of published'
+FROM (SELECT CAST(year AS INTEGER) AS year, SUM(customs_value_usd) AS value_usd, SUM(calculated_duties_usd) AS duties_usd
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_tariffs', allow_moved_paths := true) GROUP BY 1) t
+JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_import_duty_history', allow_moved_paths := true) h
+  ON h.year = t.year AND h.period = 'full_year'
+WHERE ABS(t.value_usd / h.total_value_usd - 1) > 0.01 OR ABS(t.duties_usd / h.duties_collected_usd - 1) > 0.03;
+
 -- ============================================================================
 -- input_output_accounts (BEA InputOutput Use table 259 + Domestic Supply table 262, summary level)
 -- ============================================================================
