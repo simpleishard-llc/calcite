@@ -15828,6 +15828,10 @@ public class McpServer {
                         + " content. " + QuestionGuidance.REFUSED_SOURCE_RULE
                         + " Do not grade anything 'not checkable here' because of this refusal.");
                 }
+                if (code == 404 || code == 410) {
+                    throw new FetchException("Could not fetch " + urlStr + " (HTTP " + code
+                        + "). " + MISSING_ADDRESS_RULE);
+                }
                 throw new FetchException("Could not fetch " + urlStr + " (HTTP " + code + ").");
             }
             String contentType = c.getContentType();
@@ -15856,6 +15860,16 @@ public class McpServer {
             }
         }
     }
+
+    /** Returned with a 404/410. Measured live 2026-12-06 (daily news q7): a Supreme Court
+     *  transcript address was composed from memory, returned 404, and the claims it held were
+     *  graded "unsupported" though the real transcript was one search away. */
+    static final String MISSING_ADDRESS_RULE = "Nothing is at this address. Unless you took it "
+        + "from a search result or a link on a page you fetched, it is a guess, and a guess "
+        + "that misses says nothing about whether the document exists. You MUST search for "
+        + "the document by its title, docket or case number and publisher, and fetch the "
+        + "address the search returns, before grading any claim against it. You MUST NOT "
+        + "grade a claim 'unsupported' or 'not checkable here' because of this 404.";
 
     /** True for statuses a primary source returns to refuse an automated fetch. */
     private static boolean isAccessBlockStatus(int code) {

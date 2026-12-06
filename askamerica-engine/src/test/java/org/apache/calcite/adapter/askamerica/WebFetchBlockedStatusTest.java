@@ -64,4 +64,13 @@ class WebFetchBlockedStatusTest {
         assertTrue(msg.contains("HTTP 404"), msg);
         assertFalse(msg.contains(QuestionGuidance.REFUSED_SOURCE_RULE), msg);
     }
+
+    @Test void missingAddressTellsTheModelToSearchForTheRealOne() throws Exception {
+        for (int status : new int[] {404, 410}) {
+            String msg = fetchStatus(status);
+            assertTrue(msg.contains("HTTP " + status), msg);
+            assertTrue(msg.contains(McpServer.MISSING_ADDRESS_RULE), msg);
+        }
+        assertFalse(fetchStatus(500).contains(McpServer.MISSING_ADDRESS_RULE));
+    }
 }
