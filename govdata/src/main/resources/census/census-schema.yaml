@@ -3236,6 +3236,163 @@ partitionedTables:
         compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
+  # ACS HOUSE HEATING FUEL - Occupied housing units by main heating fuel (B25040)
+  # ---------------------------------------------------------------------------
+  - name: acs_house_heating_fuel
+    pattern: "type=acs/year=*/geography=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Occupied housing units by house heating fuel (utility gas, bottled/tank gas, electricity,
+      fuel oil, coal, wood, solar, other, none), from the ACS 5-Year survey table B25040, at
+      state and county levels, with 90% margins of error. electricity_households /
+      total_households is the share of homes that heat with electricity; the table does not
+      separate electric resistance (furnace, baseboard) from heat pumps - for equipment type by
+      fuel and air conditioning use energy.recs_heating_equipment (EIA RECS). Price context is
+      energy.eia_heating_fuel_prices.
+
+    dimensions:
+      type:
+        - acs
+      year: *acs_year_range  # B25040 verified live for 5-year vintages 2009-2024 (shared floor)
+      geography: *all_geographies
+
+    columns:
+      - *name_column
+      - *state_column
+      - *county_column
+      - *county_fips_column
+      - name: total_households
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B25040_001E" AS BIGINT)'
+        comment: Total occupied housing units (universe of B25040)
+      - name: total_households_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B25040_001M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B25040_001M" AS BIGINT) END'
+        comment: 90% CI margin of error for total_households (Census variable B25040_001M; negative sentinels normalized to null)
+      - name: utility_gas_households
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B25040_002E" AS BIGINT)'
+        comment: Occupied housing units heated with utility (piped) gas
+      - name: utility_gas_households_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B25040_002M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B25040_002M" AS BIGINT) END'
+        comment: 90% CI margin of error for utility_gas_households (Census variable B25040_002M; negative sentinels normalized to null)
+      - name: bottled_gas_households
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B25040_003E" AS BIGINT)'
+        comment: Occupied housing units heated with bottled, tank or LP gas (propane, butane)
+      - name: bottled_gas_households_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B25040_003M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B25040_003M" AS BIGINT) END'
+        comment: 90% CI margin of error for bottled_gas_households (Census variable B25040_003M; negative sentinels normalized to null)
+      - name: electricity_households
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B25040_004E" AS BIGINT)'
+        comment: Occupied housing units heated with electricity (resistance and heat pump are not separated; see energy.recs_heating_equipment)
+      - name: electricity_households_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B25040_004M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B25040_004M" AS BIGINT) END'
+        comment: 90% CI margin of error for electricity_households (Census variable B25040_004M; negative sentinels normalized to null)
+      - name: fuel_oil_households
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B25040_005E" AS BIGINT)'
+        comment: Occupied housing units heated with fuel oil, kerosene, etc.
+      - name: fuel_oil_households_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B25040_005M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B25040_005M" AS BIGINT) END'
+        comment: 90% CI margin of error for fuel_oil_households (Census variable B25040_005M; negative sentinels normalized to null)
+      - name: coal_households
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B25040_006E" AS BIGINT)'
+        comment: Occupied housing units heated with coal or coke
+      - name: coal_households_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B25040_006M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B25040_006M" AS BIGINT) END'
+        comment: 90% CI margin of error for coal_households (Census variable B25040_006M; negative sentinels normalized to null)
+      - name: wood_households
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B25040_007E" AS BIGINT)'
+        comment: Occupied housing units heated with wood
+      - name: wood_households_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B25040_007M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B25040_007M" AS BIGINT) END'
+        comment: 90% CI margin of error for wood_households (Census variable B25040_007M; negative sentinels normalized to null)
+      - name: solar_households
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B25040_008E" AS BIGINT)'
+        comment: Occupied housing units heated with solar energy
+      - name: solar_households_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B25040_008M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B25040_008M" AS BIGINT) END'
+        comment: 90% CI margin of error for solar_households (Census variable B25040_008M; negative sentinels normalized to null)
+      - name: other_fuel_households
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B25040_009E" AS BIGINT)'
+        comment: Occupied housing units heated with other fuel
+      - name: other_fuel_households_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B25040_009M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B25040_009M" AS BIGINT) END'
+        comment: 90% CI margin of error for other_fuel_households (Census variable B25040_009M; negative sentinels normalized to null)
+      - name: no_fuel_households
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B25040_010E" AS BIGINT)'
+        comment: Occupied housing units using no heating fuel
+      - name: no_fuel_households_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B25040_010M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B25040_010M" AS BIGINT) END'
+        comment: 90% CI margin of error for no_fuel_households (Census variable B25040_010M; negative sentinels normalized to null)
+    source:
+      type: http
+      url: "https://api.census.gov/data/{effective_year}/acs/acs5?get=NAME,B25040_001E,B25040_001M,B25040_002E,B25040_002M,B25040_003E,B25040_003M,B25040_004E,B25040_004M,B25040_005E,B25040_005M,B25040_006E,B25040_006M,B25040_007E,B25040_007M,B25040_008E,B25040_008M,B25040_009E,B25040_009M,B25040_010E,B25040_010M&for={geography}:*&key={env:CENSUS_API_KEY}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.geo.CensusResponseTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=acs/year=*/geography=*/"
+      partition:
+        columns: [type, year, geography]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: acs_house_heating_fuel
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
   # ACS NATIVITY - Nativity and citizenship status
   # ---------------------------------------------------------------------------
   - name: acs_nativity
