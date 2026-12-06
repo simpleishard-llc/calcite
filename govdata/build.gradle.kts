@@ -143,6 +143,8 @@ dependencies {
 
     testImplementation(project(":testkit"))
     testImplementation("org.junit.jupiter:junit-jupiter-api")
+    // TestExecutionListener that keeps unit tests off sec.gov (SecOfflineListener)
+    testImplementation("org.junit.platform:junit-platform-launcher")
     testImplementation("org.duckdb:duckdb_jdbc:1.5.6.0")
     implementation("org.apache.iceberg:iceberg-core:1.5.2")
     // hadoop-aws 3.4.x puts S3AFileSystem on AWS SDK v2; 3.3.x pulled the 296MB SDK v1
@@ -235,6 +237,18 @@ tasks.test {
     // UP-TO-DATE after a script-only edit and the drift check never re-runs — exactly the silent
     // skip the test exists to prevent.
     inputs.file("scripts/model-verify.sh").withPathSensitivity(PathSensitivity.RELATIVE)
+
+    // A unit-only run makes no sec.gov requests, and keeps its temporary files - which include
+    // the host-wide sec.gov cool-down marker and rate-limit slot - apart from the ETL's.
+    // Runs that include other tags reach sec.gov and share the host's budget.
+    val unitOnly = !project.hasProperty("runAllTests")
+        && (!project.hasProperty("includeTags") || project.property("includeTags") == "unit")
+    if (unitOnly) {
+        val testTmp = layout.buildDirectory.dir("test-tmp").get().asFile
+        systemProperty("govdata.test.secOffline", "true")
+        systemProperty("java.io.tmpdir", testTmp.absolutePath)
+        doFirst { testTmp.mkdirs() }
+    }
 
     // Run tests serially to avoid DuckDB file lock conflicts
     maxParallelForks = 1
