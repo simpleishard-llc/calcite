@@ -1392,7 +1392,7 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/f
 INSERT INTO dq_results
 SELECT 'health', 'fda_adverse_events', 'T2_row_count',
   CASE WHEN n >= 8000 THEN 'pass' ELSE 'fail' END,
-  n, 8000, 'Expected 2000 reports from each of 4 sampled partition files'
+  n, 8000, 'Expected 2000 reports from each of 4 sampled publication quarters'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_adverse_events', allow_moved_paths := true));
 
 -- T7: history_retained (a current-year run window must still load the older partition files)
@@ -1446,6 +1446,15 @@ SELECT 'health', 'fda_adverse_events', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
   n, 0, 'NULL safety_report_id rows'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_adverse_events', allow_moved_paths := true) WHERE safety_report_id IS NULL);
+
+-- T6: one row per report
+INSERT INTO dq_results
+SELECT 'health', 'fda_adverse_events', 'T6_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'safety_report_id values on more than one row'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT safety_report_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_adverse_events', allow_moved_paths := true)
+  GROUP BY safety_report_id HAVING COUNT(*) > 1));
 
 -- T7: serious flag values (1 = serious)
 INSERT INTO dq_results
