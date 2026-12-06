@@ -65,6 +65,7 @@ public class TransportSchemaFactory implements GovDataSubSchemaFactory {
     m.put("airline_ontime", "bts");
     m.put("t100_segments", "bts");
     m.put("airports", "faa");
+    m.put("faa_nav_fixes", "faa");
     m.put("faa_aircraft_master", "faa");
     m.put("faa_aircraft_reference", "faa");
     m.put("faa_engine_reference", "faa");
