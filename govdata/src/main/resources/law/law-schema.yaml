@@ -320,15 +320,15 @@ partitionedTables:
         - name: source_type
           type: VARCHAR
     comment: >
-      How many legal restrictions each state's rulebook contains, one row per state (50 states plus
-      DC), snapshot year and source_type: regulations (the state administrative code) or statutes
+      How many legal restrictions each state's rulebook contains, one row per state (the 50 states and DC;
+      Puerto Rico appears once, in the 2022 statutes), snapshot year and source_type: regulations (the state administrative code) or statutes
       (the state's enacted laws). Source is QuantGov State RegData from the Mercatus Center. The
       restrictions column counts the words "shall", "must", "may not", "prohibited" and "required"
       in the text, and words is the total word count, so restrictions / words is a density that
       adjusts for the size of the code. These are text-based restriction counts, not a measure of
       compliance burden or cost. Snapshot years differ by state: each state's code is downloaded
       once a year on its own date (snapshot_date, mostly April to August), snapshot_year is the year of
-      that date, and a state-year is absent where no snapshot was taken. Regulation snapshots start
+      that date, and a state-year is absent where no snapshot was taken (38 to 52 jurisdictions per year, 50 in 2026). Regulation snapshots start
       in 2017-2020 depending on the state; statute snapshots start in 2021. Use it to test
       whether states with lighter regulation differ in income, growth, or business formation, joined
       to other tables on state_abbr and the calendar year.
