@@ -210,6 +210,15 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 0
 
+  # Long-history floor for the three tables whose source serves 1985 onward: Return A master
+  # files (reta-1985.zip is the earliest published) and LEOKA police employment (the CDE pe API
+  # rejects from-years below 1985). Same dataLag rationale as crime_year_range.
+  crime_long_year_range: &crime_long_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:1985}"
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
   # Month range is encoded differently for CDE API (MM-YYYY format)
   # We use year dimension only; the API returns all months for the year range
 
@@ -456,13 +465,15 @@ partitionedTables:
       checkedAt: "2026-12-08T02:12:58Z"
     partitions: *standard_partitions
     comment: >
-      FBI CDE police employment data by state and year. Includes officers per 1,000
+      FBI CDE police employment data by state and year, 1985 onward (the CDE pe API rejects
+      from-years below 1985, so 1985 is the source's own floor; the lee_1960 bulk file is not
+      published under any CDE signed-URL key). Includes officers per 1,000
       population, male/female officer and civilian counts, and population coverage.
 
     dimensions:
       type:
         - pe
-      year: *crime_year_range
+      year: *crime_long_year_range
       state_abbr: *all_state_abbrs
 
     columns:
@@ -564,6 +575,10 @@ partitionedTables:
       differences can appear on years with late-arriving amendments between the two API paths'
       snapshots.
 
+      **History**: 1985 onward, every year fetched from the same pe/agency endpoint (1985 is the
+      endpoint's own floor). The ORI list comes from the current agency roster, so agencies that
+      closed or merged before today have no rows for the early years they reported.
+
       **Source**: two live endpoints, chained in the DataProvider —
       api.usa.gov/crime/fbi/cde/agency/byStateAbbr/{state} gives each state's ORI list plus
       FBI's own county label per agency, then cde.ucr.cjis.gov/LATEST/pe/agency/{ori}?from=Y&to=Y
@@ -588,7 +603,7 @@ partitionedTables:
     dimensions:
       type:
         - pe_by_agency
-      year: *crime_year_range
+      year: *crime_long_year_range
       state_abbr: *all_state_abbrs
 
     columns:
@@ -859,6 +874,10 @@ partitionedTables:
       agencies record a whole year's counts in a single month (typically December), so
       month-level seasonality is unreliable; annual totals are the safer grain.
 
+      History: 1985 onward (reta-1985.zip is the earliest master file the CDE publishes). Every
+      year, 1985-2009 included, comes from the same bulk master files and the same 7,386-byte
+      record layout, so columns and keys are identical across the whole range.
+
       The FBI revises this master file for the current and recent years as agencies file
       late or corrected submissions (e.g. NYPD's 2024 monthly murder counts increased
       after initial publication); a fixed year=YYYY.zip URL is not a stable snapshot. The
@@ -872,7 +891,7 @@ partitionedTables:
     dimensions:
       type:
         - reta
-      year: *crime_year_range
+      year: *crime_long_year_range
       month: ["${GOVDATA_CURRENT_MONTH:12}"]
 
     columns:
