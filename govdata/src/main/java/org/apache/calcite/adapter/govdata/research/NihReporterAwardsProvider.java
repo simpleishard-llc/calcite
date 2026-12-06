@@ -41,8 +41,8 @@ import java.util.Map;
  * <p>RePORTER caps every query at {@code offset <= 14999} (confirmed live: requesting a higher
  * offset returns a plain error string, not a paginated empty page) — a single fiscal year runs
  * ~85,000 awards, well over that cap. Slicing by {@code agencies} (NIH Institute/Center) keeps
- * every (year, IC) slice safely under the cap: the largest IC (NCI) was ~13,200 awards in a
- * single year when this was checked live, versus the ~15,000 ceiling. This is a real semantic
+ * most slices under the cap; NCI had 15,772 awards in FY2018, so a slice over the cap is read
+ * from both ends of the appl_id order. This is a real semantic
  * subdivision of the data (and IC is a useful column in its own right), not an arbitrary
  * truncation — every IC's own full page range is walked to exhaustion, so the (year, IC) union
  * is the true, complete population for that year, not a sampled prefix of it. {@link
