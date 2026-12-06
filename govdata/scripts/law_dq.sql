@@ -5624,15 +5624,17 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/stat
          OR restrictions IS NULL OR words IS NULL);
 
 -- T7: expected-value ranges. Restriction words are a few percent of all words in every state
--- observed (Alabama regulations 2026: 117,008 of 7.59M, 1.5 percent), the five modal counts sum
--- to restrictions, and the year is a plausible snapshot year.
+-- observed (Alabama regulations 2026: 117,008 of 7.59M, 1.5 percent), the five modal counts add
+-- up to within 2 percent of restrictions (the source's own restrictions column differs from the
+-- sum of the five in some documents, e.g. 143 Ohio 2024 documents by 1-2 each; Ohio 2024 is 0.3
+-- percent off), and the year is a plausible snapshot year.
 INSERT INTO dq_results
 SELECT 'law', 'state_regdata', 'T7_value_ranges',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
-  n, 0, 'Rows with restrictions <= 0, words <= restrictions, modal counts not summing to restrictions, or year outside 2015-2100'
+  n, 0, 'Rows with restrictions <= 0, words <= restrictions, modal counts more than 2 percent from restrictions, or year outside 2015-2100'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_regdata', allow_moved_paths := true)
       WHERE restrictions <= 0 OR words <= restrictions
-         OR shall_count + must_count + may_not_count + prohibited_count + required_count <> restrictions
+         OR ABS(shall_count + must_count + may_not_count + prohibited_count + required_count - restrictions) > 0.02 * restrictions
          OR snapshot_year NOT BETWEEN 2015 AND 2100);
 
 INSERT INTO dq_results
