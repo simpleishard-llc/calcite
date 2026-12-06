@@ -14,7 +14,7 @@ They are removed by deleteOnExit()/delete(), which never run when a JVM is kille
 memory, or the VM dies, so leftovers accumulate (247 GB measured 2026-10-04).
 
   init    create the marker file that authorises this script to delete under a directory
-  reap    delete leftover temp files that no process has open
+  reap    delete leftover temp files that no process has open, and runs/ dirs idle > 2 days
   sample  append one usage line to a CSV, to size the temp disk from real peak data
   report  summarise the sampled CSV
 
@@ -31,6 +31,7 @@ import errno
 import fcntl
 import fnmatch
 import os
+import shutil
 import stat
 import sys
 import time
@@ -45,6 +46,11 @@ DEFAULT_MIN_AGE_HOURS = 6.0
 # so the open-file check cannot see them. Deleting a mapped file only unlinks the name, but a day's
 # margin keeps this from ever racing a starting JVM.
 NATIVE_LIB_MIN_AGE_HOURS = 24.0
+# runs/ holds one directory per worker or remediation run (logs, models, scratch output). A run
+# directory is removed once nothing in it has changed for this long and no process uses it.
+# Plain files directly under runs/ (pool-budget.conf, CSVs) are never touched.
+RUNS_SUBDIR = "runs"
+DEFAULT_RUNS_MAX_AGE_DAYS = 2.0
 
 # (fnmatch pattern, minimum age in hours or None for the caller's). Every name the ETL writes with
 # File.createTempFile / Files.createTempFile. tiger-*-cached-* directories are deliberately absent:
@@ -108,6 +114,83 @@ def open_inodes(root):
                 continue
             found.add((st.st_dev, st.st_ino))
     return found
+
+
+def newest_mtime(path):
+    """Newest mtime of path and everything beneath it (symlinks are not followed)."""
+    newest = os.lstat(path).st_mtime
+    for dirpath, dirnames, filenames in os.walk(path, followlinks=False):
+        for name in dirnames + filenames:
+            try:
+                newest = max(newest, os.lstat(os.path.join(dirpath, name)).st_mtime)
+            except OSError as e:
+                if e.errno != errno.ENOENT:
+                    raise
+    return newest
+
+
+def busy_run_dirs(runs_dir):
+    """Names of runs/ subdirectories that a process has open or uses as its working directory."""
+    prefix = os.path.realpath(runs_dir) + "/"
+    busy = set()
+    for pid in os.listdir("/proc"):
+        if not pid.isdigit():
+            continue
+        links = ["/proc/%s/cwd" % pid]
+        try:
+            links += ["/proc/%s/fd/%s" % (pid, fd) for fd in os.listdir("/proc/%s/fd" % pid)]
+        except OSError:
+            continue
+        for link in links:
+            try:
+                target = os.path.realpath(os.readlink(link))
+            except OSError:
+                continue
+            if target.startswith(prefix):
+                busy.add(target[len(prefix):].split("/", 1)[0])
+    return busy
+
+
+def reap_runs(root, max_age_days, dry_run):
+    """Delete run directories under root/runs untouched for max_age_days and not in use.
+
+    Returns the number of directories that could not be deleted."""
+    runs_dir = os.path.join(root, RUNS_SUBDIR)
+    if not os.path.isdir(runs_dir) or os.path.islink(runs_dir):
+        return 0
+    now = time.time()
+    busy = busy_run_dirs(runs_dir)
+    deleted = skipped_busy = skipped_young = errors = 0
+    freed = 0
+    with os.scandir(runs_dir) as it:
+        entries = [e for e in it if e.is_dir(follow_symlinks=False)]
+    for entry in entries:
+        if entry.name in busy:
+            skipped_busy += 1
+            continue
+        if now - newest_mtime(entry.path) < max_age_days * 86400:
+            skipped_young += 1
+            continue
+        size = 0
+        for dirpath, _dirs, files in os.walk(entry.path, followlinks=False):
+            for f in files:
+                try:
+                    size += os.lstat(os.path.join(dirpath, f)).st_size
+                except OSError:
+                    pass
+        if not dry_run:
+            try:
+                shutil.rmtree(entry.path)
+            except OSError as e:
+                errors += 1
+                log("reap runs: could not delete %s: %s" % (entry.path, e))
+                continue
+        deleted += 1
+        freed += size
+    log("reap runs%s: %s %d run dir(s), %.1f GB; skipped %d in use, %d younger than %.1f day(s); "
+        "%d error(s)" % (" --dry-run" if dry_run else "", "would delete" if dry_run else "deleted",
+                         deleted, freed / GB, skipped_busy, skipped_young, max_age_days, errors))
+    return errors
 
 
 def boot_epoch():
@@ -208,6 +291,8 @@ def _reap_locked(args, root):
         biggest.sort(reverse=True)
         for size, hours, name in biggest[:10]:
             log("  %6.1f GB  %6.0fh old  %s" % (size / GB, hours, name))
+    if args.runs_max_age_days > 0:
+        errors += reap_runs(root, args.runs_max_age_days, args.dry_run)
     if errors:
         sys.exit(1)
 
@@ -299,6 +384,9 @@ def main():
     r.add_argument("--dry-run", action="store_true")
     r.add_argument("--boot", action="store_true",
                    help="delete every unopened allowlisted file older than the last boot")
+    r.add_argument("--runs-max-age-days", type=float, default=DEFAULT_RUNS_MAX_AGE_DAYS,
+                   help="also delete runs/ directories unchanged this long and not in use "
+                        "(0 disables)")
     sub.add_parser("sample")
     sub.add_parser("report")
     args = p.parse_args()

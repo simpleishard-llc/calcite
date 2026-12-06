@@ -85,8 +85,8 @@ run_health_model() {
   table_csv="$(drop_tables_unknown_to_jar health "$table_csv")" || return 1
   enabled_tables="$(filter_enabled_tables "$table_csv")"
   if [ -z "$enabled_tables" ]; then
-    log_info "$WORKER_ID: skipping $model_name — none of its tables match GOVDATA_TABLES=${GOVDATA_TABLES}"
-    return
+    log_info "$WORKER_ID: skipping $model_name — no runnable tables (unknown to the jar, or not in GOVDATA_TABLES=${GOVDATA_TABLES:-})"
+    return 0
   fi
 
   local model_file="$MODEL_DIR/${model_name}.json"
