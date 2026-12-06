@@ -49,7 +49,8 @@ class TmpHygieneTest(unittest.TestCase):
         return path
 
     def reap(self, **kw):
-        args = argparse.Namespace(root=self.root, min_age_hours=6.0, dry_run=False, boot=False)
+        args = argparse.Namespace(root=self.root, min_age_hours=6.0, dry_run=False, boot=False,
+                                  runs_max_age_days=0)
         for k, v in kw.items():
             setattr(args, k, v)
         with contextlib.redirect_stdout(io.StringIO()) as out:
@@ -175,6 +176,23 @@ class TmpHygieneTest(unittest.TestCase):
             lines = f.read().splitlines()
         self.assertEqual(lines[0].split(",")[0], "iso")
         self.assertEqual(len(lines), 2)
+
+    def test_runs_old_idle_dir_deleted_young_busy_and_files_kept(self):
+        old = self.make("a.log", hours_old=72, sub="runs/old")
+        young = self.make("a.log", hours_old=72, sub="runs/young")
+        self.make("fresh.log", hours_old=1, sub="runs/young")   # newest file keeps the dir alive
+        busy = self.make("a.log", hours_old=72, sub="runs/busy")
+        budget = self.make("pool-budget.conf", hours_old=72, sub="runs")
+        for d in ("old", "young", "busy"):
+            t = time.time() - 72 * HOUR
+            os.utime(os.path.join(self.root, "runs", d), (t, t))
+        with open(busy, "rb"):
+            out = self.reap(runs_max_age_days=2.0)
+        self.assertFalse(os.path.exists(os.path.dirname(old)))
+        self.assertTrue(os.path.exists(young))
+        self.assertTrue(os.path.exists(busy))
+        self.assertTrue(os.path.exists(budget))
+        self.assertIn("deleted 1 run dir(s)", out)
 
 
 if __name__ == "__main__":
