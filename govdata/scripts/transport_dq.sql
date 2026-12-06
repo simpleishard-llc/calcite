@@ -301,6 +301,56 @@ SELECT 'transport', 'airports', 'T6_pk_nulls',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/airports', allow_moved_paths := true) WHERE arpt_id IS NULL);
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: faa_nav_fixes (FAA ADDS ArcGIS snapshot; partition col: type)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'transport', 'faa_nav_fixes', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_nav_fixes', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'transport', 'faa_nav_fixes', 'T2_row_count',
+  CASE WHEN n >= 15000 THEN 'pass' ELSE 'fail' END, n, 15000, 'Expected >=15000 designated points (17,228 confirmed live 6 Dec 2026)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_nav_fixes', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_nav_fixes', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'transport', 'faa_nav_fixes', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_nav_fixes', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+
+INSERT INTO dq_results
+SELECT 'transport', 'faa_nav_fixes', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_nav_fixes', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type')));
+
+INSERT INTO dq_results
+SELECT 'transport', 'faa_nav_fixes', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL fix_id rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_nav_fixes', allow_moved_paths := true) WHERE fix_id IS NULL);
+
+INSERT INTO dq_results
+SELECT 'transport', 'faa_nav_fixes', 'T7_coordinate_range',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows with null or out-of-range latitude/longitude'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_nav_fixes', allow_moved_paths := true)
+  WHERE latitude IS NULL OR longitude IS NULL OR latitude NOT BETWEEN -90 AND 90 OR longitude NOT BETWEEN -180 AND 180);
+
+INSERT INTO dq_results
+SELECT 'transport', 'faa_nav_fixes', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (fix_id, latitude_dms, longitude_dms, remarks, chart_structures) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT fix_id, latitude_dms, longitude_dms, remarks, chart_structures FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/faa_nav_fixes', allow_moved_paths := true)
+  GROUP BY 1, 2, 3, 4, 5 HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
 -- TABLE: bridge_hazard_exposure (BTS NTAD ArcGIS snapshot; partition col: type)
 -- ─────────────────────────────────────────────────────────────
 INSERT INTO dq_results

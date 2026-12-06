@@ -1622,6 +1622,155 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # FAA NAVIGATION FIXES — FAA ADDS ArcGIS FeatureServer DesignatedPoints (snapshot, paginated JSON)
+  # ---------------------------------------------------------------------------
+  - name: faa_nav_fixes
+    freshness:
+      type: etag
+    pattern: "type=faa_nav_fixes/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      FAA designated navigation fixes / waypoints (NASR FIX_BASE, current 28-day cycle) — one row
+      per fix (~17,200): reporting points, RNAV waypoints and other named five-letter fixes used on
+      enroute charts, SIDs, STARs and approaches, with position (decimal degrees and as-published
+      DMS), fix type, state, the chart structures that use it and magnetic variation. Snapshot of
+      the cycle currently in effect: a fix announced but not yet effective (for example newly
+      named waypoints proposed for a procedure change) is absent until its NASR effective date.
+      fix_id is not unique on its own: a fix can appear twice at one position (a fly-over
+      waypoint variant carries different remarks and chart structures).
+      Source: FAA ADDS (services6.arcgis.com/ssFJjBXIUyZDrSYZ/.../DesignatedPoints/FeatureServer/0),
+      hosted by the FAA Aeronautical Information Services; re-verify if it 404s.
+
+    dimensions:
+      type:
+        - faa_nav_fixes
+
+    columns:
+      - name: fix_id
+        type: string
+        nullable: false
+        comment: NASR fix identifier (5-letter waypoint name, e.g. BOSOX) — not unique alone; the key is fix_id + latitude_dms + longitude_dms + remarks + chart_structures (a fly-over variant of a fix is a second row at the same position)
+      - name: fix_type_code
+        type: string
+        nullable: true
+        comment: "NASR fix type: RPT=reporting point, CN=computer navigation fix, MIL-REP-PT=military reporting point, etc."
+      - name: state_name
+        type: string
+        nullable: true
+        comment: State name (null for offshore/foreign fixes)
+      - name: country_name
+        type: string
+        nullable: true
+        comment: Country name
+      - name: latitude_dms
+        type: string
+        nullable: true
+        comment: Latitude as published (DD-MM-SS.SSSH)
+      - name: longitude_dms
+        type: string
+        nullable: true
+        comment: Longitude as published (DDD-MM-SS.SSSH)
+      - name: latitude
+        type: double
+        nullable: true
+        comment: Latitude, signed decimal degrees (derived from latitude_dms)
+      - name: longitude
+        type: double
+        nullable: true
+        comment: Longitude, signed decimal degrees (derived from longitude_dms)
+      - name: military_code
+        type: string
+        nullable: true
+        comment: CIVIL or MILITARY
+      - name: reporting_atc_code
+        type: string
+        nullable: true
+        comment: R=required, N=not required reporting point
+      - name: chart_structures
+        type: string
+        nullable: true
+        comment: Pipe-delimited charts/procedures using the fix (ENROUTE LOW, IAP, SID, STAR, ...)
+      - name: reference_facility
+        type: string
+        nullable: true
+        comment: Reference navaid/facility for the fix
+      - name: remarks
+        type: string
+        nullable: true
+        comment: NASR remarks (RNAV etc.)
+      - name: magnetic_variation_deg
+        type: double
+        nullable: true
+        comment: Magnetic variation at the fix (degrees; negative = west)
+      - name: onshore_flag
+        type: int
+        nullable: true
+        comment: 1 = onshore
+      - name: alaska_low_flag
+        type: int
+        nullable: true
+        comment: 1 = on Alaska low-altitude chart
+      - name: alaska_high_flag
+        type: int
+        nullable: true
+        comment: 1 = on Alaska high-altitude chart
+      - name: us_low_flag
+        type: int
+        nullable: true
+        comment: 1 = on US low-altitude enroute chart
+      - name: us_high_flag
+        type: int
+        nullable: true
+        comment: 1 = on US high-altitude enroute chart
+      - name: us_area_flag
+        type: int
+        nullable: true
+        comment: 1 = on US area chart
+      - name: pacific_flag
+        type: int
+        nullable: true
+        comment: 1 = on Pacific chart
+
+    source:
+      type: http
+      url: "https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/ArcGIS/rest/services/DesignatedPoints/FeatureServer/0/query?where=1%3D1&outFields=IDENT,TYPE_CODE,STATE,COUNTRY,LATITUDE,LONGITUDE,MIL_CODE,REPATC,STRUCTURE,REFFAC,REMARKS,MAGVAR,ONSHORE,AK_LOW,AK_HIGH,US_LOW,US_HIGH,US_AREA,PACIFIC&orderByFields=OBJECTID&returnGeometry=false&f=json"
+      method: GET
+      response:
+        format: json
+        pagination:
+          type: OFFSET
+          offsetParam: resultOffset
+          limitParam: resultRecordCount
+          pageSize: 1000
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.transport.FaaNavFixesTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=faa_nav_fixes/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/transport"
+        tableName: faa_nav_fixes
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        incrementalTtlDays: 30
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # FTA TRANSIT RIDERSHIP — DOT Socrata 8bui-9xvu (delta by month, JSON)
   # ---------------------------------------------------------------------------
   - name: transit_ridership
