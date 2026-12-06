@@ -45,11 +45,8 @@ import java.util.Map;
  * is likewise nulled, never left as the list endpoint's latest-party value — the row itself is
  * kept and a warning is logged, so a failed detail call cannot drop otherwise-good member data.
  *
- * <p>Reads {@code api_key} from this table's already-resolved {@code source.parameters} (the
- * same value the primary list-endpoint fetch uses) rather than {@link
- * org.apache.calcite.adapter.file.etl.ModelOperand} — {@code ModelOperand.capture} runs only
- * after {@code FileSchemaFactory}'s ETL phase completes, so during the ETL run itself (when row
- * transformers execute) a schema-level operand would still read back null.
+ * <p>Reads {@code api_key} from this table's already-resolved {@code source.parameters}, the
+ * same value the primary list-endpoint fetch uses.
  */
 public class CongressMemberCurrentEnricher implements RowTransformer {
 
