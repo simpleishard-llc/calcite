@@ -331,8 +331,11 @@ public class DimensionIterator {
    * that allows expanding one partition at a time via {@link #expandPartition}, keeping
    * only one partition's combinations in memory.
    *
-   * <p>Returns {@code null} if no CUSTOM dimensions exist or no context key can be identified.
-   * Callers should fall back to {@link #expand} in that case.
+   * <p>Returns {@code null} if no CUSTOM dimensions exist, no context key can be identified, or
+   * the first CUSTOM dimension sets the property {@code partitionedExpansion: "false"}. Callers
+   * fall back to {@link #expand} in that case. A table sets that property when one of its write
+   * partitions spans context values: full expansion lets partition reopening and
+   * {@code lookbackPeriods} act on every combination of a partition at once.
    *
    * @param dimensions Map of dimension name to configuration
    * @return Partition plan, or null if partitioning is not applicable
@@ -357,6 +360,11 @@ public class DimensionIterator {
 
     String firstCustomDimName = customDimNames.get(0);
     DimensionConfig firstCustomDimConfig = customDimConfigs.get(0);
+    Map<String, String> firstProperties = firstCustomDimConfig.getProperties();
+    if (firstProperties != null
+        && "false".equalsIgnoreCase(firstProperties.get("partitionedExpansion"))) {
+      return null;
+    }
 
     // Expand all non-CUSTOM dimensions (the "prefix" combinations)
     Map<String, DimensionConfig> prefixDimensions = new LinkedHashMap<String, DimensionConfig>();
