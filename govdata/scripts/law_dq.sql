@@ -5566,6 +5566,94 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/comm
       ANTI JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/committee_hearings', allow_moved_paths := true) p ON c.package_id = p.package_id);
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: state_regdata
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'law', 'state_regdata', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_regdata', allow_moved_paths := true));
+
+-- T2: row_count. 51 jurisdictions; regulations 2017-2026 and statutes 2021-2026 leave at least
+-- 51 * 10 regulation rows and 51 * 6 statute rows.
+INSERT INTO dq_results
+SELECT 'law', 'state_regdata', 'T2_row_count',
+  CASE WHEN n >= 700 THEN 'pass' ELSE 'fail' END,
+  n, 700, 'Expected at least 700 state-year rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_regdata', allow_moved_paths := true));
+
+-- T3: sample
+SELECT source_type, state_abbr, snapshot_year, snapshot_date, document_count, restrictions, words
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_regdata', allow_moved_paths := true) ORDER BY snapshot_year DESC, state_abbr LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'law', 'state_regdata', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_regdata', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+  )
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'state_regdata', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_regdata', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND null_percentage < 100.0
+  )
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'state_regdata', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL state_abbr, snapshot_year, source_type or restrictions rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_regdata', allow_moved_paths := true)
+      WHERE state_abbr IS NULL OR snapshot_year IS NULL OR source_type IS NULL
+         OR restrictions IS NULL OR words IS NULL);
+
+-- T7: expected-value ranges. Restriction words are a few percent of all words in every state
+-- observed (Alabama regulations 2026: 117,008 of 7.59M, 1.5 percent), the five modal counts sum
+-- to restrictions, and the year is a plausible snapshot year.
+INSERT INTO dq_results
+SELECT 'law', 'state_regdata', 'T7_value_ranges',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows with restrictions <= 0, words <= restrictions, modal counts not summing to restrictions, or year outside 2015-2100'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_regdata', allow_moved_paths := true)
+      WHERE restrictions <= 0 OR words <= restrictions
+         OR shall_count + must_count + may_not_count + prohibited_count + required_count <> restrictions
+         OR snapshot_year NOT BETWEEN 2015 AND 2100);
+
+INSERT INTO dq_results
+SELECT 'law', 'state_regdata', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (state_abbr, snapshot_year, source_type) keys'
+FROM (SELECT COUNT(*) AS n FROM (
+    SELECT state_abbr, snapshot_year, source_type FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_regdata', allow_moved_paths := true)
+    GROUP BY state_abbr, snapshot_year, source_type HAVING COUNT(*) > 1));
+
+-- T9: all 51 jurisdictions are present in the latest regulations snapshot year
+INSERT INTO dq_results
+SELECT 'law', 'state_regdata', 'T9_state_coverage',
+  CASE WHEN n = 51 THEN 'pass' ELSE 'fail' END,
+  n, 51, 'Jurisdictions in the latest regulations snapshot year'
+FROM (SELECT COUNT(DISTINCT state_abbr) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_regdata', allow_moved_paths := true)
+      WHERE source_type = 'regulations'
+        AND snapshot_year = (SELECT MAX(snapshot_year) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_regdata', allow_moved_paths := true)
+                             WHERE source_type = 'regulations'));
+
+-- ─────────────────────────────────────────────────────────────
 -- Final results
 -- ─────────────────────────────────────────────────────────────
 SELECT schema, tbl, test, status, value, threshold, detail
