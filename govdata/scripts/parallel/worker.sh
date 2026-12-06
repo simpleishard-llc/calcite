@@ -91,7 +91,8 @@ WORKER_ID="worker-${SCHEMA}-${MODE}"
 
 # A remediation pass holds the schema's write lock for its whole run (schema_lock_holder, common.sh).
 # Not a failure: exit 0 so the queue entry is left for a later attempt.
-if ! target_is_dq_bucket && _lock_h=$(schema_lock_holder "$(schema_lock_dir "$SCRIPT_DIR/runs/pids")" "$SCHEMA"); then
+PID_DIR="$(writer_pid_dir "$SCRIPT_DIR")"
+if ! target_is_dq_bucket && _lock_h=$(schema_lock_holder "$(schema_lock_dir "$PID_DIR")" "$SCHEMA"); then
   log_info "${WORKER_ID}: NOT STARTING -- schema '${SCHEMA}' is write-locked by remediation pass pid ${_lock_h%% *} ($(echo "$_lock_h" | cut -d' ' -f2)); leaving for a later attempt"
   exit 0
 fi
@@ -122,7 +123,6 @@ esac
 # time (snapshot history and row counts verified intact), but it was close. Checking here
 # too closes the gap regardless of invocation path, the same self-contained pattern
 # applied to x-schema.sh/vss-local.sh's exclusivity claim earlier the same day.
-PID_DIR="$SCRIPT_DIR/runs/pids"
 mkdir -p "$PID_DIR"
 read -r _self_start_year _self_end_year <<< "$(_year_range_from_mode "$MODE")"
 # An isolated DQ bucket shares no Iceberg tables with a production writer, so neither the
