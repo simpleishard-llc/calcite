@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Schema write lock (#1064): a live remediation holder blocks worker starts for its schema (exit 0, named in
-# the message); a stale holder does not; the holder's own workers pass; a DQ target is exempt.
+# Schema write lock (#1064): a live remediation holder blocks worker starts for its schema (exit
+# SCHEMA_LOCK_EXIT, named in the message); a stale holder does not; the holder's own workers pass; a DQ target is exempt.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 fail=0
@@ -25,9 +25,11 @@ src check_schema_year_conflict "$tmp/pids" sec_13f 2018 2025 >/dev/null 2>&1 && 
 ( export GOVDATA_PARQUET_DIR=s3://govdata-parquet-v1-dq; source "$HERE/common.sh" >/dev/null 2>&1; check_schema_year_conflict "$tmp/pids" sec_secondary 2018 2025 ) \
   && ok "DQ target exempt" || bad "DQ target refused"
 
-# worker.sh start: refused with exit 0 and a message
+# worker.sh start: refused with the lock exit status and a message
+want=$(src eval 'echo "$SCHEMA_LOCK_EXIT"')
 out=$(GOVDATA_LOCK_DIR="$lockdir" bash "$HERE/worker.sh" sec_secondary 2018 2>&1); rc=$?
-[ $rc -eq 0 ] && [[ "$out" == *"NOT STARTING"*"write-locked"* ]] && ok "worker.sh refuses, exit 0" || bad "worker.sh rc=$rc: $out"
+[ -n "$want" ] && [ "$want" -ne 0 ] && [ $rc -eq "$want" ] && [[ "$out" == *"NOT STARTING"*"write-locked"* ]] \
+  && ok "worker.sh refuses, exit $want" || bad "worker.sh rc=$rc: $out"
 
 src release_schema_lock "$lockdir" "$holder" sec_secondary sec_primary
 [ ! -e "$lockdir/sec_secondary.lock" ] && ok "release" || bad "release"
