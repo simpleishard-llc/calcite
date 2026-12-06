@@ -362,7 +362,7 @@ partitionedTables:
       - name: restrictions
         type: bigint
         nullable: false
-        comment: Total restriction words in the code, the sum of shall_count, must_count, may_not_count, prohibited_count and required_count; a text count, not a burden or cost estimate
+        comment: Total restriction words in the code as QuantGov counts them, within about 1 percent of shall_count + must_count + may_not_count + prohibited_count + required_count (QuantGov's own total differs slightly from that sum); a text count, not a burden or cost estimate
       - name: words
         type: bigint
         nullable: false
