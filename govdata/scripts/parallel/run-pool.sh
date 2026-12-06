@@ -687,6 +687,18 @@ count_unsuccessful_exit() {
   fi
 }
 
+# A worker that exited $SCHEMA_LOCK_EXIT ran nothing: a remediation pass took the schema's write lock
+# between this pool's admission check and the worker's own. The slot goes to the back of the queue,
+# where fill_pool holds it while the lock is live. The refused launch already consumed the original
+# queue entry, so requeue_count keeps the Queued figure from counting the slot twice.
+requeue_refused_worker() {
+  local id=$1 slot=$2
+  queue+=("$slot")
+  ((total++)) || true
+  ((requeue_count++)) || true
+  log_info "$id NOT RUN: schema write-locked by a remediation pass; re-queued $slot"
+}
+
 # Convert a heap size string (e.g., "3g", "2048m") to MB
 heap_to_mb() {
   local val=$1
@@ -1229,6 +1241,8 @@ while [ "${#active_pids[@]}" -gt 0 ] || [ "$queue_idx" -lt "$total" ]; do
             hcy_mark_complete "$_hcy_schema" "$_hcy_token"
           fi
         fi
+      elif [ "$exit_code" -eq "$SCHEMA_LOCK_EXIT" ]; then
+        requeue_refused_worker "$id" "${active_slots[$i]}"
       else
         count_unsuccessful_exit "$id" "$exit_code" "$mins"
       fi
