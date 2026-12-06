@@ -272,7 +272,21 @@ public final class SharedHttpClient {
 
     Response(HttpResponse<InputStream> response, long readTimeoutMs) {
       this.response = response;
-      this.body = new StallGuardInputStream(response.body(), readTimeoutMs, response.uri());
+      this.body = new StallGuardInputStream(response.body(), readTimeoutMs, response.uri(),
+          expectedBodyBytes(response));
+    }
+
+    /**
+     * The body length the server promised, or -1 when none applies: no Content-Length, a HEAD
+     * request, or a status that carries no body.
+     */
+    private static long expectedBodyBytes(HttpResponse<InputStream> response) {
+      int status = response.statusCode();
+      if ("HEAD".equals(response.request().method()) || status == 204 || status == 304
+          || status < 200) {
+        return -1L;
+      }
+      return response.headers().firstValueAsLong("Content-Length").orElse(-1L);
     }
 
     public int getResponseCode() {
@@ -363,14 +377,28 @@ public final class SharedHttpClient {
     private final InputStream delegate;
     private final long timeoutMs;
     private final URI uri;
+    private final long expectedBytes;
     private volatile boolean timedOut;
     private long bytesRead;
     private long nextProgressBytes = PROGRESS_LOG_BYTES;
 
-    StallGuardInputStream(InputStream delegate, long timeoutMs, URI uri) {
+    StallGuardInputStream(InputStream delegate, long timeoutMs, URI uri, long expectedBytes) {
       this.delegate = delegate;
       this.timeoutMs = timeoutMs;
       this.uri = uri;
+      this.expectedBytes = expectedBytes;
+    }
+
+    /**
+     * A body that ends before the Content-Length the server promised is a truncated download,
+     * never a complete one; surfacing it lets the caller retry instead of ingesting a partial
+     * file as if it were whole.
+     */
+    private void checkComplete() throws IOException {
+      if (expectedBytes >= 0 && bytesRead < expectedBytes) {
+        throw new IOException("fixed content-length: " + expectedBytes + ", bytes received: "
+            + bytesRead + " from " + SecretRedaction.redact(uri.toString()));
+      }
     }
 
     private void received(int n) {
@@ -415,6 +443,8 @@ public final class SharedHttpClient {
         int b = delegate.read();
         if (b >= 0) {
           received(1);
+        } else {
+          checkComplete();
         }
         return b;
       } catch (IOException e) {
@@ -430,6 +460,8 @@ public final class SharedHttpClient {
         int n = delegate.read(b, off, len);
         if (n > 0) {
           received(n);
+        } else if (n < 0) {
+          checkComplete();
         }
         return n;
       } catch (IOException e) {
