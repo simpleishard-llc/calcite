@@ -48,8 +48,12 @@ class NihProjectsSearchTest {
     Collections.shuffle(match, random);
     if ("appl_id".equals(request.path("sort_field").asText())) {
       Collections.sort(match);
+      if ("desc".equals(request.path("sort_order").asText())) {
+        Collections.reverse(match);
+      }
     }
     int offset = request.path("offset").asInt();
+    assertTrue(offset < NihProjectsSearch.MAX_REACHABLE_ROWS, "offset past the window: " + offset);
     int end = Math.min(match.size(), offset + request.path("limit").asInt());
     StringBuilder results = new StringBuilder();
     for (int i = offset; i < end; i++) {
@@ -101,10 +105,31 @@ class NihProjectsSearchTest {
     assertTrue(e.getMessage().contains("899 distinct appl_ids, meta.total 900"), e.getMessage());
   }
 
-  @Test void failsWhenTheSliceExceedsTheOffsetWindow() {
+  @Test void readsASliceOverTheOffsetWindowFromBothEnds() throws IOException {
+    serve(NihProjectsSearch.MAX_REACHABLE_ROWS + 772);
+    List<Long> found = fetch((body, label) -> {
+      labels.add(label);
+      return page(body, ids.size());
+    });
+    assertEquals(ids, found);
+    assertEquals("[desc-offset-0, desc-offset-500]",
+        labels.subList(labels.size() - 2, labels.size()).toString());
+  }
+
+  @Test void walksAgainWhenTotalChangesBetweenTheTwoEnds() throws IOException {
+    serve(NihProjectsSearch.MAX_REACHABLE_ROWS + 1);
+    List<Long> found = fetch((body, label) -> {
+      labels.add(label);
+      return page(body, "desc-offset-0".equals(label) ? ids.size() + 1 : ids.size());
+    });
+    assertEquals(ids, found);
+    assertTrue(labels.contains("walk1-desc-offset-0"), labels.toString());
+  }
+
+  @Test void failsWhenTheSliceExceedsBothWindows() {
     serve(600);
     IOException e = assertThrows(IOException.class,
-        () -> fetch((body, label) -> page(body, NihProjectsSearch.MAX_REACHABLE_ROWS + 1)));
-    assertTrue(e.getMessage().contains("offset window"), e.getMessage());
+        () -> fetch((body, label) -> page(body, NihProjectsSearch.MAX_SLICE_ROWS + 1)));
+    assertTrue(e.getMessage().contains("reachable from both ends"), e.getMessage());
   }
 }

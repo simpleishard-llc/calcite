@@ -17,6 +17,7 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,9 +27,10 @@ import java.util.Map;
  * {@code POST /v2/projects/search}.
  *
  * <p>The endpoint pages by offset, and its default order is not fixed from one request to the next,
- * so pages are requested sorted on {@code appl_id}, which is unique per project. A walk is accepted
- * only when every page reports the same {@code meta.total} and the walk holds that many distinct
- * appl_ids.
+ * so pages are requested sorted on {@code appl_id}, which is unique per project. A slice with more
+ * projects than offset paging reaches is read from both ends: the first window in ascending order,
+ * the rest in descending order. A walk is accepted only when every page reports the same
+ * {@code meta.total} and the walk holds that many distinct appl_ids.
  */
 final class NihProjectsSearch {
 
@@ -38,6 +40,8 @@ final class NihProjectsSearch {
   private static final int MAX_OFFSET = 14999;
   /** Rows reachable by paging: the last page starts at the highest page-aligned offset. */
   static final int MAX_REACHABLE_ROWS = (MAX_OFFSET / PAGE_SIZE + 1) * PAGE_SIZE;
+  /** The largest slice that can be read whole: one window from each end of the appl_id order. */
+  static final int MAX_SLICE_ROWS = 2 * MAX_REACHABLE_ROWS;
 
   /** Posts one request body, reading through the caller's raw cache under {@code pageLabel}. */
   interface PageReader {
@@ -78,11 +82,40 @@ final class NihProjectsSearch {
   private static List<JsonNode> walk(String year, String ic, PageReader reader, String labelPrefix)
       throws IOException {
     Map<Long, JsonNode> projects = new LinkedHashMap<Long, JsonNode>();
-    int total = 0;
+    int total = readWindow(year, ic, reader, labelPrefix, "asc", MAX_REACHABLE_ROWS, -1, projects);
+    if (total > MAX_REACHABLE_ROWS) {
+      readWindow(year, ic, reader, labelPrefix + "desc-", "desc", total - MAX_REACHABLE_ROWS, total,
+          projects);
+    }
+    if (projects.size() != total) {
+      throw new IncompleteWalkException(
+          projects.size() + " distinct appl_ids, meta.total " + total);
+    }
+    List<Long> applIds = new ArrayList<Long>(projects.keySet());
+    Collections.sort(applIds);
+    List<JsonNode> ordered = new ArrayList<JsonNode>(applIds.size());
+    for (Long applId : applIds) {
+      ordered.add(projects.get(applId));
+    }
+    return ordered;
+  }
+
+  /**
+   * Pages from one end of the appl_id order until {@code wanted} rows, or the whole slice if
+   * smaller, have been asked for, adding each project to {@code projects}.
+   *
+   * @param expectedTotal the {@code meta.total} every page must report, or -1 to take it from the
+   *     first page
+   * @return the slice's {@code meta.total}
+   */
+  private static int readWindow(String year, String ic, PageReader reader, String labelPrefix,
+      String sortOrder, int wanted, int expectedTotal, Map<Long, JsonNode> projects)
+      throws IOException {
+    int total = expectedTotal;
     for (int offset = 0;; offset += PAGE_SIZE) {
       String body = "{\"criteria\":{\"fiscal_years\":[" + year.trim() + "],\"agencies\":[\""
           + ic.trim() + "\"]},\"limit\":" + PAGE_SIZE + ",\"offset\":" + offset
-          + ",\"sort_field\":\"appl_id\",\"sort_order\":\"asc\"}";
+          + ",\"sort_field\":\"appl_id\",\"sort_order\":\"" + sortOrder + "\"}";
       JsonNode root = reader.read(body, labelPrefix + "offset-" + offset);
       JsonNode pageTotal = root.path("meta").get("total");
       JsonNode results = root.path("results");
@@ -90,14 +123,14 @@ final class NihProjectsSearch {
         throw new IOException("projects/search response for fy=" + year + " ic=" + ic
             + " offset=" + offset + " lacks meta.total or results");
       }
-      if (offset > 0 && pageTotal.asInt() != total) {
+      if (total >= 0 && pageTotal.asInt() != total) {
         throw new IncompleteWalkException(
             "meta.total changed from " + total + " to " + pageTotal.asInt() + " between pages");
       }
       total = pageTotal.asInt();
-      if (total > MAX_REACHABLE_ROWS) {
+      if (total > MAX_SLICE_ROWS) {
         throw new IOException("projects/search fy=" + year + " ic=" + ic + " has " + total
-            + " projects, more than the " + MAX_REACHABLE_ROWS + "-row offset window");
+            + " projects, more than the " + MAX_SLICE_ROWS + " reachable from both ends");
       }
       for (JsonNode r : results) {
         JsonNode applId = r.get("appl_id");
@@ -107,14 +140,9 @@ final class NihProjectsSearch {
         }
         projects.put(applId.asLong(), r);
       }
-      if (results.size() < PAGE_SIZE || offset + PAGE_SIZE >= total) {
-        break;
+      if (results.size() < PAGE_SIZE || offset + PAGE_SIZE >= Math.min(wanted, total)) {
+        return total;
       }
     }
-    if (projects.size() != total) {
-      throw new IncompleteWalkException(
-          projects.size() + " distinct appl_ids, meta.total " + total);
-    }
-    return new ArrayList<JsonNode>(projects.values());
   }
 }
