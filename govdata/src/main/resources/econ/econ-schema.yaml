@@ -5872,10 +5872,13 @@ partitionedTables:
       Bureau of Industry and Security Entity List (about 3,400 rows; 15 CFR 744 Supplement 4), UVL the
       Unverified List, MEU the Military End User List, DPL the Denied Persons List, DTC the State
       Department ITAR debarred parties, SDN the Treasury OFAC Specially Designated Nationals (about
-      19,500 rows), plus SSI, CMIC, NS-MBS List, PLC, ACN and CAP. For BIS rows federal_register_notice
-      and start_date give the Federal Register citation and effective date of the listing, so it
-      answers "is this company on the Entity List", "which Chinese companies were added and when" and
-      "under which rule". Entities amended several times list every citation in one string. country
+      19,500 rows), plus SSI, CMIC, NS-MBS List, PLC, ACN and CAP. It answers "is this company on the
+      Entity List". federal_register_notice and start_date carry the Federal Register citation and
+      effective date where the source list publishes them; the source leaves one or both blank on
+      some Entity List rows, including newly added ones, so a start_date or citation filter does not
+      return every addition. For when a party was added and under which rule when they are null, read
+      the Bureau of Industry and Security Entity List rules in fedregister.fr_documents (effective_on,
+      publication_date). Entities amended several times list every citation in one string. country
       is the first address country; use countries for multi-country listings. Not a historical
       record of additions and removals: removals and past states are in the Federal Register rules
       (fedregister.fr_documents). Source: https://data.trade.gov/downloadable_consolidated_screening_list/v1/consolidated.json
@@ -5915,12 +5918,12 @@ partitionedTables:
         type: string
         nullable: true
         comment: >
-          Federal Register citation(s) that added or amended the listing, for example 84 FR 22961 (Huawei Entity List additions), comma separated when several; BIS and State lists only, null for most Treasury rows.
+          Federal Register citation(s) that added or amended the listing, for example 84 FR 22961 (Huawei Entity List additions), comma separated when several; BIS and State lists only, null for most Treasury rows and where the source publishes none, including some recent Entity List additions.
       - name: start_date
         type: date
         nullable: true
         comment: >
-          Date the listing took effect (the Federal Register effective date for BIS Entity List rows); populated for about a fifth of rows, mostly BIS lists.
+          Date the listing took effect (the Federal Register effective date for BIS Entity List rows); populated for about a fifth of rows, mostly BIS lists. Null where the source publishes none, including some recent Entity List additions, so filtering on it can miss them.
       - name: end_date
         type: date
         nullable: true
