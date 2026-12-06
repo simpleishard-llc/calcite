@@ -34,6 +34,8 @@ class TmpHygieneTest(unittest.TestCase):
         self.state = os.path.join(self.root, "state-outside-scan")
         os.mkdir(self.state)
         th.cmd_init(argparse.Namespace(root=self.root))
+        self.junit = os.path.join(self.root, "system-tmp")
+        os.mkdir(self.junit)
 
     def tearDown(self):
         self._dir.cleanup()
@@ -49,7 +51,9 @@ class TmpHygieneTest(unittest.TestCase):
         return path
 
     def reap(self, **kw):
-        args = argparse.Namespace(root=self.root, min_age_hours=6.0, dry_run=False, boot=False)
+        args = argparse.Namespace(root=self.root, min_age_hours=6.0, dry_run=False, boot=False,
+                                  runs_max_age_days=0, junit_root=self.junit,
+                                  junit_min_age_hours=24.0)
         for k, v in kw.items():
             setattr(args, k, v)
         with contextlib.redirect_stdout(io.StringIO()) as out:
@@ -175,6 +179,66 @@ class TmpHygieneTest(unittest.TestCase):
             lines = f.read().splitlines()
         self.assertEqual(lines[0].split(",")[0], "iso")
         self.assertEqual(len(lines), 2)
+
+    def test_runs_old_idle_dir_deleted_young_busy_and_files_kept(self):
+        old = self.make("a.log", hours_old=72, sub="runs/old")
+        young = self.make("a.log", hours_old=72, sub="runs/young")
+        self.make("fresh.log", hours_old=1, sub="runs/young")   # newest file keeps the dir alive
+        busy = self.make("a.log", hours_old=72, sub="runs/busy")
+        budget = self.make("pool-budget.conf", hours_old=72, sub="runs")
+        for d in ("old", "young", "busy"):
+            t = time.time() - 72 * HOUR
+            os.utime(os.path.join(self.root, "runs", d), (t, t))
+        with open(busy, "rb"):
+            out = self.reap(runs_max_age_days=2.0)
+        self.assertFalse(os.path.exists(os.path.dirname(old)))
+        self.assertTrue(os.path.exists(young))
+        self.assertTrue(os.path.exists(busy))
+        self.assertTrue(os.path.exists(budget))
+        self.assertIn("deleted 1 run dir(s)", out)
+
+    def make_junit(self, name, hours_old):
+        path = self.make("data.csv", hours_old=hours_old, sub=os.path.join("system-tmp", name))
+        t = time.time() - hours_old * HOUR
+        os.utime(os.path.dirname(path), (t, t))
+        return path
+
+    def test_only_old_idle_junit_directories_are_removed(self):
+        old = self.make_junit("junit123", 48)
+        young = self.make_junit("junit456", 2)
+        busy = self.make_junit("junit789", 48)
+        other = self.make_junit("junit-notes", 48)
+        with open(busy, "rb"):
+            out = self.reap()
+        self.assertFalse(os.path.exists(os.path.dirname(old)))
+        self.assertTrue(os.path.exists(young))
+        self.assertTrue(os.path.exists(busy))
+        self.assertTrue(os.path.exists(other))
+        self.assertIn("deleted 1 dir(s)", out)
+        self.assertIn("inodes in use", out)
+
+    def test_a_recent_file_deep_inside_keeps_a_junit_directory(self):
+        old = self.make_junit("junit123", 48)
+        fresh = self.make("new.csv", sub=os.path.join("system-tmp", "junit123", "a"))
+        self.reap()
+        self.assertTrue(os.path.exists(old))
+        self.assertTrue(os.path.exists(fresh))
+
+    def test_junit_dry_run_and_symlinks_delete_nothing(self):
+        old = self.make_junit("junit123", 48)
+        precious = self.make("precious.bin", hours_old=900, sub="elsewhere")
+        os.symlink(os.path.dirname(precious), os.path.join(self.junit, "junit999"))
+        self.reap(dry_run=True)
+        self.assertTrue(os.path.exists(old))
+        self.reap()
+        self.assertTrue(os.path.exists(precious))
+
+    def test_junit_directories_are_swept_when_the_etl_root_is_refused(self):
+        os.unlink(os.path.join(self.root, th.MARKER))
+        old = self.make_junit("junit123", 48)
+        with self.assertRaises(SystemExit):
+            self.reap()
+        self.assertFalse(os.path.exists(old))
 
 
 if __name__ == "__main__":
