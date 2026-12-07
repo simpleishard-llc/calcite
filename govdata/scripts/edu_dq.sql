@@ -56,6 +56,8 @@ INSERT INTO dq_existence_counts SELECT 'fsa_pslf_discharge_summary', COUNT(*) FR
 INSERT INTO dq_existence_counts SELECT 'fsa_loan_portfolio_status', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_loan_portfolio_status', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'fsa_loan_delinquency', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_loan_delinquency', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'sevis_student_counts', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/sevis_student_counts', allow_moved_paths=true) LIMIT 1);
+INSERT INTO dq_existence_counts SELECT 'state_college_going_rates', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/state_college_going_rates', allow_moved_paths=true) LIMIT 1);
+INSERT INTO dq_existence_counts SELECT 'immediate_college_enrollment', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/immediate_college_enrollment', allow_moved_paths=true) LIMIT 1);
 
 INSERT INTO dq_results
 SELECT 'edu', tbl, 'existence',
@@ -108,12 +110,14 @@ INSERT INTO dq_row_count_counts SELECT 'fsa_pslf_discharge_summary',            
 INSERT INTO dq_row_count_counts SELECT 'fsa_loan_portfolio_status',            COUNT(*),   500       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_loan_portfolio_status', allow_moved_paths=true);  -- 4 portfolios x ~50 quarters x 7-8 statuses
 INSERT INTO dq_row_count_counts SELECT 'fsa_loan_delinquency',                 COUNT(*),   300       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_loan_delinquency', allow_moved_paths=true);  -- 3 portfolios x ~45 quarters x 6 buckets
 INSERT INTO dq_row_count_counts SELECT 'sevis_student_counts',                 COUNT(*), 500000       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/sevis_student_counts', allow_moved_paths=true);  -- ~72 months x ~229 countries x non-zero breakdown cells; ~844k rows verified 2026-11-16 (all non-zero cells of the feed)
+INSERT INTO dq_row_count_counts SELECT 'state_college_going_rates', COUNT(*), 51 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/state_college_going_rates', allow_moved_paths=true);  -- 51 per even fall year
+INSERT INTO dq_row_count_counts SELECT 'immediate_college_enrollment', COUNT(*), 190 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/immediate_college_enrollment', allow_moved_paths=true);  -- 3 sexes x 65 years (1960-2024)
 
 INSERT INTO dq_results
 SELECT 'edu', tbl, 'row_count',
   CASE
     WHEN n >= thresh                     THEN 'pass'
-    WHEN tbl IN ('ccd_schools','college_scorecard','college_scorecard_programs','college_scorecard_latest','ipeds_institutions','fsa_pslf_discharge_summary','fsa_loan_portfolio_status','fsa_loan_delinquency','sevis_student_counts') THEN 'fail'
+    WHEN tbl IN ('ccd_schools','college_scorecard','college_scorecard_programs','college_scorecard_latest','ipeds_institutions','fsa_pslf_discharge_summary','fsa_loan_portfolio_status','fsa_loan_delinquency','sevis_student_counts','state_college_going_rates','immediate_college_enrollment') THEN 'fail'
     ELSE 'warn'
   END,
   CAST(n AS VARCHAR), CAST(thresh AS VARCHAR), NULL
@@ -145,6 +149,8 @@ SELECT 'district_special_ed_counts' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_
 SELECT 'district_el_enrollment'  AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/district_el_enrollment', allow_moved_paths=true) LIMIT 1;
 SELECT 'edfacts_chronic_absenteeism' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/edfacts_chronic_absenteeism', allow_moved_paths=true) LIMIT 1;
 SELECT 'district_assessments'     AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/district_assessments',    allow_moved_paths=true) LIMIT 1;
+SELECT 'state_college_going_rates' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/state_college_going_rates', allow_moved_paths=true) LIMIT 1;
+SELECT 'immediate_college_enrollment' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/immediate_college_enrollment', allow_moved_paths=true) LIMIT 1;
 
 -- ============================================================
 -- T4: ALL-NULL COLUMNS
@@ -1730,6 +1736,90 @@ FROM (
     COUNT(size) AS n_size
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/college_scorecard_latest', allow_moved_paths=true)
 );
+
+-- state_college_going_rates: PK year, state_fips
+INSERT INTO dq_results
+SELECT 'edu', 'state_college_going_rates', 'all_null_cols',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', STRING_AGG(column_name, ', ')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/state_college_going_rates', allow_moved_paths=true))
+WHERE null_percentage = 100;
+
+INSERT INTO dq_results
+SELECT 'edu', 'state_college_going_rates', 'all_same_value',
+  CASE WHEN COUNT(*) > 0 THEN 'warn' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', STRING_AGG(column_name, ', ')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/state_college_going_rates', allow_moved_paths=true))
+WHERE approx_unique <= 1 AND column_name <> 'type';
+
+INSERT INTO dq_results
+SELECT 'edu', 'state_college_going_rates', 'pk_nulls',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', NULL
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/state_college_going_rates', allow_moved_paths=true)
+WHERE year IS NULL OR state_fips IS NULL;
+
+INSERT INTO dq_results
+SELECT 'edu', 'state_college_going_rates', 'pk_duplicates',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', NULL
+FROM (SELECT year, state_fips FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/state_college_going_rates', allow_moved_paths=true) GROUP BY year, state_fips HAVING COUNT(*) > 1);
+
+INSERT INTO dq_results
+SELECT 'edu', 'state_college_going_rates', 'value_ranges',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', NULL
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/state_college_going_rates', allow_moved_paths=true)
+WHERE college_going_rate NOT BETWEEN 20 AND 95 OR in_state_college_going_rate > college_going_rate
+    OR recent_grads_enrolled_in_state > recent_grads_enrolled_any_state
+    OR hs_graduates_total <> hs_graduates_public + hs_graduates_private
+    OR year % 2 <> 0 OR hs_graduates_status NOT IN ('reported','partly_projected','projected');
+
+-- immediate_college_enrollment: PK year, sex
+-- digest_edition is one value by construction: every row is read from the newest Digest.
+INSERT INTO dq_results
+SELECT 'edu', 'immediate_college_enrollment', 'all_null_cols',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', STRING_AGG(column_name, ', ')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/immediate_college_enrollment', allow_moved_paths=true))
+WHERE null_percentage = 100;
+
+INSERT INTO dq_results
+SELECT 'edu', 'immediate_college_enrollment', 'all_same_value',
+  CASE WHEN COUNT(*) > 0 THEN 'warn' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', STRING_AGG(column_name, ', ')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/immediate_college_enrollment', allow_moved_paths=true))
+WHERE approx_unique <= 1 AND column_name <> 'type' AND column_name <> 'digest_edition';
+
+INSERT INTO dq_results
+SELECT 'edu', 'immediate_college_enrollment', 'pk_nulls',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', NULL
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/immediate_college_enrollment', allow_moved_paths=true)
+WHERE year IS NULL OR sex IS NULL;
+
+INSERT INTO dq_results
+SELECT 'edu', 'immediate_college_enrollment', 'pk_duplicates',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', NULL
+FROM (SELECT year, sex FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/immediate_college_enrollment', allow_moved_paths=true) GROUP BY year, sex HAVING COUNT(*) > 1);
+
+INSERT INTO dq_results
+SELECT 'edu', 'immediate_college_enrollment', 'value_ranges',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', NULL
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/immediate_college_enrollment', allow_moved_paths=true)
+WHERE college_enrollment_rate NOT BETWEEN 25 AND 85 OR year < 1960
+    OR sex NOT IN ('total','female','male')
+    OR ABS(college_enrollment_rate - two_year_rate - four_year_rate) > 0.2;
+
+-- state_college_going_rates: every loaded year carries the 50 states and DC
+INSERT INTO dq_results
+SELECT 'edu', 'state_college_going_rates', 'states_per_year',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', STRING_AGG(year || ':' || n, ', ')
+FROM (SELECT year, COUNT(DISTINCT state_fips) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/state_college_going_rates', allow_moved_paths=true) GROUP BY year)
+WHERE n <> 51;
 
 -- ============================================================
 -- ALL RESULTS

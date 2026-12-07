@@ -4935,6 +4935,262 @@ partitionedTables:
         runCompaction: true
 
 
+  # ==========================================================================
+  # STATE COLLEGE-GOING RATES — IPEDS EF part C over WICHE high school graduates
+  # ==========================================================================
+  - name: state_college_going_rates
+    pattern: "year={year}"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+
+    comment: >
+      State college-going rate (immediate college enrollment rate): the share of a state's recent
+      high school graduates who enroll in college the next fall. One row per state (50 states and
+      DC) and even fall year from 2010. Numerator: IPEDS Fall Enrollment, Residence and Migration
+      (EF part C) first-time freshmen who finished high school in the past 12 months, counted by
+      state of residence at degree-granting Title IV institutions. The rate counts enrollment in
+      ANY state; in_state_college_going_rate counts only colleges in the home state. Denominator:
+      public plus private high school graduates from WICHE, Knocking at the College Door (11th
+      edition; projected for the newest classes, see hs_graduates_status). This is the method of
+      NCES Digest table 302.50. It differs from rates that states or the National Student
+      Clearinghouse compute from student-level records: part-year, non-degree-seeking and
+      non-Title-IV enrollment is not counted, and DC's denominator includes private-school
+      graduates who live outside DC. Odd years are absent because residence reporting is optional
+      then and covers only part of the institutions. No breakdown by family income or race.
+      For the national figure computed the same way, divide SUM(recent_grads_enrolled_any_state)
+      by SUM(hs_graduates_total); the Census CPS national rate, which is measured differently and
+      runs on the same level, is in immediate_college_enrollment.
+
+    columns:
+      - name: year
+        type: int
+        nullable: false
+        comment: >-
+          Fall year of enrollment and calendar year of high school graduation (2022 = class of 2021-22 enrolled in fall 2022). Even years only. PK component
+      - name: state_fips
+        type: string
+        nullable: false
+        comment: >-
+          Two-digit state FIPS code (50 states and DC). PK component
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: >-
+          USPS state abbreviation
+      - name: state_name
+        type: string
+        nullable: false
+        comment: >-
+          State name
+      - name: recent_grads_enrolled_any_state
+        type: int
+        nullable: false
+        comment: >-
+          First-time degree/certificate-seeking undergraduates from this state (state of residence) who finished high school in the past 12 months, enrolled in the fall at a degree-granting Title IV institution in any state
+      - name: recent_grads_enrolled_in_state
+        type: int
+        nullable: false
+        comment: >-
+          The subset enrolled at an institution in their own state
+      - name: hs_graduates_public
+        type: int
+        nullable: false
+        comment: >-
+          Public high school graduates of the class year in the state (WICHE)
+      - name: hs_graduates_private
+        type: int
+        nullable: false
+        comment: >-
+          Private high school graduates of the class year in the state (WICHE; projected for classes after 2021)
+      - name: hs_graduates_total
+        type: int
+        nullable: false
+        comment: >-
+          Public plus private high school graduates; the denominator of both rates
+      - name: hs_graduates_status
+        type: string
+        nullable: false
+        comment: >-
+          Whether the denominator is 'reported', 'partly_projected' (public reported, private projected) or 'projected' by WICHE
+      - name: college_going_rate
+        type: double
+        nullable: false
+        comment: >-
+          Percent (0-100) of the class that enrolled in college the next fall, in ANY state
+      - name: in_state_college_going_rate
+        type: double
+        nullable: false
+        comment: >-
+          Percent (0-100) of the class that enrolled the next fall at a college in its own state
+
+    source:
+      type: http
+      # The WICHE graduate dataset; StateCollegeGoingRatesProvider also reads the NCES
+      # EF{year}C.zip and HD{year}.zip of the effective year.
+      url: "https://www.wiche.edu/wp-content/uploads/2024/12/Knocking-at-the-College-Door-11th-Edition-Projections-Dataset-12-11-2024.xlsx"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 0.5
+        maxRetries: 3
+        retryOn: [429, 500, 503]
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.edu.StateCollegeGoingRatesProvider"
+
+    dimensions:
+      year:
+        # Publish years; the data year is year - dataLag. Even years only (cadence) because IPEDS
+        # residence reporting is mandatory in even falls. minYear 2012 = fall 2010.
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2012
+        cadenceStart: 2012
+        cadenceLength: 2
+        dataLag: 2
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "year=*/"
+      partition:
+        columns: [year]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/edu"
+        tableName: state_college_going_rates
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  # ==========================================================================
+  # IMMEDIATE COLLEGE ENROLLMENT, NATIONAL — NCES Digest table 302.10 (CPS)
+  # ==========================================================================
+  - name: immediate_college_enrollment
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=immediate_college_enrollment/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+
+    comment: >
+      National immediate college enrollment rate: percent of recent high school completers
+      (ages 16-24 who finished high school or a GED that year) enrolled in college the following
+      October, from the Census/BLS Current Population Survey as published in NCES Digest of
+      Education Statistics table 302.10. Annual from 1960, by sex (total, female, male), with the
+      2-year and 4-year split and standard errors. National only, no states, family income or
+      race. Compare a state with state_college_going_rates, noting that table is built from
+      institution reports rather than a household survey.
+
+    columns:
+      - name: year
+        type: int
+        nullable: false
+        comment: >-
+          Year the high school completion and October enrollment were measured. PK component
+      - name: sex
+        type: string
+        nullable: false
+        comment: >-
+          'total', 'female' or 'male'. PK component
+      - name: recent_completers_thousands
+        type: double
+        nullable: true
+        comment: >-
+          Recent high school completers ages 16-24, in thousands
+      - name: college_enrollment_rate
+        type: double
+        nullable: true
+        comment: >-
+          Percent (0-100) of recent completers enrolled in college (2-year or 4-year) in October
+      - name: college_enrollment_rate_se
+        type: double
+        nullable: true
+        comment: >-
+          Standard error of college_enrollment_rate, percentage points
+      - name: two_year_rate
+        type: double
+        nullable: true
+        comment: >-
+          Percent (0-100) enrolled in a 2-year college; null before NCES reports the split
+      - name: two_year_rate_se
+        type: double
+        nullable: true
+        comment: >-
+          Standard error of two_year_rate
+      - name: four_year_rate
+        type: double
+        nullable: true
+        comment: >-
+          Percent (0-100) enrolled in a 4-year college or university; null before NCES reports the split
+      - name: four_year_rate_se
+        type: double
+        nullable: true
+        comment: >-
+          Standard error of four_year_rate
+      - name: digest_edition
+        type: int
+        nullable: false
+        comment: >-
+          Digest of Education Statistics edition the row was read from
+
+    source:
+      type: http
+      # {edition} is the two-digit Digest edition; ImmediateCollegeEnrollmentProvider reads the
+      # newest one published.
+      url: "https://nces.ed.gov/programs/digest/d{edition}/tables/xls/tabn302.10.xlsx"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 0.5
+        maxRetries: 3
+        retryOn: [429, 500, 503]
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.edu.ImmediateCollegeEnrollmentProvider"
+
+    dimensions:
+      type:
+        - immediate_college_enrollment
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=immediate_college_enrollment/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/edu"
+        tableName: immediate_college_enrollment
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
 # ============================================================================
 # Views
 # ============================================================================

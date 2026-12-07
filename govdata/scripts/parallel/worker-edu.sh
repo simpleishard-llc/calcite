@@ -146,7 +146,8 @@ run_ungrouped_edu_tables() {
     "edfacts-ca|edfacts_chronic_absenteeism" \
     "scorecard|college_scorecard,college_scorecard_programs,college_scorecard_latest" \
     "fsa|fsa_pslf_discharge_summary,fsa_loan_portfolio_status,fsa_loan_delinquency" \
-    "sevis|sevis_student_counts")" || return 1
+    "sevis|sevis_student_counts" \
+    "college-going|state_college_going_rates,immediate_college_enrollment")" || return 1
 
   [ -n "$unassigned" ] || return 0
   IFS=',' read -ra _un <<< "$unassigned"
@@ -209,6 +210,9 @@ run_historical_cadence() {
 
   # sevis_student_counts: snapshot of DHS's monthly SEVIS feed, no year dimension (same as fsa).
   run_edu_model "edu-initial-sevis" '"sevis_student_counts"' "$START" "$END"
+
+  run_edu_model "edu-initial-college-going" \
+    '"state_college_going_rates", "immediate_college_enrollment"' "$START" "$END"
 
   run_ungrouped_edu_tables "$START" "$END"
 }
@@ -325,6 +329,13 @@ run_biennial_cadence() {
   if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "district_el_enrollment"; then
     run_edu_model "edu-biennial-crdc-el" \
       '"district_el_enrollment"' "$BIENNIAL_START"
+  fi
+
+  # state_college_going_rates: even falls only, dataLag:2. immediate_college_enrollment: a
+  # snapshot of the newest Digest table, written only when its rows change.
+  if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "state_college_going_rates"; then
+    run_edu_model "edu-biennial-college-going" \
+      '"state_college_going_rates", "immediate_college_enrollment"' "$BIENNIAL_START"
   fi
 
   if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "crdc_schools"; then
