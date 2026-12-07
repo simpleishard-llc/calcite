@@ -20,7 +20,8 @@ mkdir -p "$P/runs/historical-complete" "$T/tmp"
 cp "$SRC_ROOT"/scripts/*.sh "$T/govdata/scripts/"
 cp "$HERE"/*.sh "$P/"
 ln -s "$SRC_ROOT/src" "$T/govdata/src"
-echo jar > "$T/fake.jar"
+# The pool fingerprints its completion markers from the schema YAML inside its jar.
+(cd "$SRC_ROOT/src/main/resources" && python3 -m zipfile -c "$T/fake.jar" econ)
 printf 'pswpin 0\npswpout 0\n' > "$T/vmstat"
 mv "$P/worker.sh" "$P/worker-real.sh"
 

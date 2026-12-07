@@ -38,19 +38,20 @@ hcy_state_dir() {
 # added to the schema afterwards never ran in a slot already marked done. A marker line is now
 # "<token> <fingerprint>", where the fingerprint is a hash of the table names the slot covers
 # (year tokens: tables with a year dimension; "once": tables without; any other token: all
-# tables), read from the schema YAML in the source tree. A marker whose fingerprint differs from
-# the current one is stale and the slot runs again. A bare "<token>" line from before this change
-# stays valid (no fleet-wide re-run on deploy); the next successful run rewrites it fingerprinted.
+# tables), read from the schema YAML inside $GOVDATA_JAR: the pool's pinned jar, which is what its
+# workers run. The source tree can be ahead of that jar, and a table the jar does not carry has not
+# run. A marker whose fingerprint differs from the current one is stale and the slot runs again. A
+# bare "<token>" line carries no table set and stays valid until a successful run fingerprints it.
 hcy_fingerprint() {   # <schema> <token> — echoes the fingerprint, fails loudly if it cannot be computed
-  local schema="$1" token="$2" rel yaml
+  local schema="$1" token="$2" rel doc
   rel=$(schema_yaml_resource "$schema") || return 1
-  yaml="$SCRIPT_DIR/../../src/main/resources/$rel"
-  [ -f "$yaml" ] || { log_error "[historical-complete] schema YAML not found: $yaml"; return 1; }
-  python3 - "$yaml" "$token" <<'PY'
+  [ -f "${GOVDATA_JAR:-}" ] || { log_error "[historical-complete] GOVDATA_JAR is not a jar file: '${GOVDATA_JAR:-}'"; return 1; }
+  doc=$(unzip -p "$GOVDATA_JAR" "$rel") || { log_error "[historical-complete] $rel not readable in $GOVDATA_JAR"; return 1; }
+  python3 -c '
 import hashlib, sys
 import yaml
-path, token = sys.argv[1], sys.argv[2]
-doc = yaml.safe_load(open(path)) or {}
+resource, token = sys.argv[1], sys.argv[2]
+doc = yaml.safe_load(sys.stdin) or {}
 names = []
 for key in ("partitionedTables", "tables"):
     for t in doc.get(key) or []:
@@ -67,10 +68,10 @@ for key in ("partitionedTables", "tables"):
         if keep:
             names.append(name)
 if not names:
-    sys.stderr.write("no tables derived from %s for token %s\n" % (path, token))
+    sys.stderr.write("no tables derived from %s for token %s\n" % (resource, token))
     sys.exit(1)
 print(hashlib.sha1(",".join(sorted(names)).encode()).hexdigest()[:16])
-PY
+' "$rel" "$token" <<<"$doc"
 }
 
 hcy_is_complete() {   # <schema> <token>
