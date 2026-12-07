@@ -80,16 +80,31 @@ abstract class AbstractBulkCsvProvider implements CachingDataProvider {
     return null;
   }
 
+  /** One batch's download, readable from the start as many times as a subclass needs. */
+  interface RowSource {
+    Iterator<Map<String, Object>> open() throws IOException;
+  }
+
+  /** The rows this batch yields: by default every row of the download, in file order. */
+  Iterator<Map<String, Object>> rows(RowSource source) throws IOException {
+    return source.open();
+  }
+
   @Override public Iterator<Map<String, Object>> fetch(EtlPipelineConfig config,
-      Map<String, String> variables, RawCache rawCache) throws IOException {
+      final Map<String, String> variables, final RawCache rawCache) throws IOException {
     final String url = resolveUrl(variables);
     LOGGER.info("{}: reading {}", tableName(), url);
-    InputStream in = rawCache.openStream(cacheKey(url, variables), new RawCache.ContentSupplier() {
-      @Override public InputStream open() throws IOException {
-        return openUrl(url);
+    return rows(new RowSource() {
+      @Override public Iterator<Map<String, Object>> open() throws IOException {
+        InputStream in =
+            rawCache.openStream(cacheKey(url, variables), new RawCache.ContentSupplier() {
+              @Override public InputStream open() throws IOException {
+                return openUrl(url);
+              }
+            });
+        return new RowIterator(in, url);
       }
     });
-    return new RowIterator(in, url);
   }
 
   /** Consecutive resumes that make no progress before the download is abandoned. */

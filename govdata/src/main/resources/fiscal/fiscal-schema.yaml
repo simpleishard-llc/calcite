@@ -7694,8 +7694,16 @@ partitionedTables:
       total_dollars_obligated, current_total_value_of_award, potential_total_value_of_award and
       total_outlayed_amount_for_overall_award are cumulative per award and repeated on every row
       of that award, so take one row per contract_award_unique_key (the latest action_date)
-      before summing them. Orders against an indefinite-delivery vehicle name it in
-      parent_award_id_piid. recipient_parent_uei and recipient_parent_name are the SAM.gov
+      before summing them. Published USAspending and CRS contract totals count award_type_code
+      A, B, C and D only: filter on those to reproduce them. The other rows are
+      indefinite-delivery vehicles (award_or_idv_flag = 'IDV', award_type_code null), which sum
+      to zero for the Department of Defense but carry billions of dollars for some civilian
+      agencies (NASA, HHS). The archive file also keeps actions later re-reported under a new
+      transaction_number; the load drops the older copy (same award, modification, action date
+      and obligation, last modified on an earlier day), which are almost all Army and Defense
+      Logistics Agency actions. The newest fiscal year is incomplete for the Department of
+      Defense, which releases its contract actions about 90 days late. Orders against an
+      indefinite-delivery vehicle name it in parent_award_id_piid. recipient_parent_uei and recipient_parent_name are the SAM.gov
       ownership hierarchy as USAspending recorded it on each action, not today's owner: it changes
       between and within fiscal years, can name a sibling subsidiary or the recipient itself as the
       parent (actions from late FY2023 through FY2025 record most RTX and Raytheon awards under
