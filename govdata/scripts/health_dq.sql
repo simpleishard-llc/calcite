@@ -689,6 +689,174 @@ SELECT 'health', 'cdc_ari_activity_state', 'T7_coverage',
 FROM (SELECT COUNT(DISTINCT geography) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_ari_activity_state', allow_moved_paths := true));
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: cdc_covid_death_rates_state (data.cdc.gov mpx5-t7tu; one paginated JSON artifact)
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_covid_death_rates_state', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_covid_death_rates_state', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_covid_death_rates_state', 'T2_row_count',
+  CASE WHEN n >= 40000 THEN 'pass' ELSE 'fail' END,
+  n, 40000, 'Full history from 2020'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_covid_death_rates_state', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_covid_death_rates_state', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_covid_death_rates_state', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'fail' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'None' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_covid_death_rates_state', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+);
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_covid_death_rates_state', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'None' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_covid_death_rates_state', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'data_as_of')
+);
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_covid_death_rates_state', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows with a NULL key column'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_covid_death_rates_state', allow_moved_paths := true) WHERE jurisdiction IS NULL OR period_type IS NULL OR period_end IS NULL);
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_covid_death_rates_state', 'T7_state_coverage',
+  CASE WHEN n = 52 THEN 'pass' ELSE 'fail' END,
+  n, 52, 'Distinct state_fips: 50 states, DC, PR'
+FROM (SELECT COUNT(DISTINCT state_fips) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_covid_death_rates_state', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_covid_death_rates_state', 'T7_fips_on_state_rows',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'state_fips set exactly on geo_level=state'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_covid_death_rates_state', allow_moved_paths := true) WHERE (geo_level = 'state') <> (state_fips IS NOT NULL));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_covid_death_rates_state', 'T7_period_types',
+  CASE WHEN n = 3 THEN 'pass' ELSE 'fail' END,
+  n, 3, 'weekly, cumulative, three_month'
+FROM (SELECT COUNT(DISTINCT period_type) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_covid_death_rates_state', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_covid_death_rates_state', 'T7_us_cumulative_toll',
+  CASE WHEN n >= 1100000 THEN 'pass' ELSE 'fail' END,
+  n, 1100000, 'US cumulative COVID-19 deaths (about 1.24M through 2025)'
+FROM (SELECT MAX(covid_deaths) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_covid_death_rates_state', allow_moved_paths := true) WHERE geo_level = 'national' AND period_type = 'cumulative');
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_covid_death_rates_state', 'T7_age_adjusted_range',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Cumulative state age-adjusted rate outside 50-1000, or missing, at the latest period'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_covid_death_rates_state', allow_moved_paths := true) WHERE geo_level = 'state' AND period_type = 'cumulative' AND period_end = (SELECT MAX(period_end) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_covid_death_rates_state', allow_moved_paths := true)) AND (age_adjusted_rate IS NULL OR age_adjusted_rate NOT BETWEEN 50 AND 1000));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_covid_death_rates_state', 'T7_suppression_kept_null',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Suppressed weekly counts stay NULL'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_covid_death_rates_state', allow_moved_paths := true) WHERE period_type = 'weekly' AND covid_deaths IS NULL);
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_covid_death_rates_state', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate primary keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT jurisdiction, period_type, period_end FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_covid_death_rates_state', allow_moved_paths := true) GROUP BY ALL HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: cdc_covid_deaths_weekly_state (data.cdc.gov r8kw-7aab; one paginated JSON artifact)
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_covid_deaths_weekly_state', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_covid_deaths_weekly_state', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_covid_deaths_weekly_state', 'T2_row_count',
+  CASE WHEN n >= 18000 THEN 'pass' ELSE 'fail' END,
+  n, 18000, 'Full history from 2020'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_covid_deaths_weekly_state', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_covid_deaths_weekly_state', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_covid_deaths_weekly_state', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'fail' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'None' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_covid_deaths_weekly_state', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+);
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_covid_deaths_weekly_state', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'None' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_covid_deaths_weekly_state', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'data_as_of', 'footnote')
+);
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_covid_deaths_weekly_state', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows with a NULL key column'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_covid_deaths_weekly_state', allow_moved_paths := true) WHERE jurisdiction IS NULL OR week_ending_date IS NULL);
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_covid_deaths_weekly_state', 'T7_state_coverage',
+  CASE WHEN n = 51 THEN 'pass' ELSE 'fail' END,
+  n, 51, 'Distinct state_fips: 49 states (New York is partial_state), DC, PR'
+FROM (SELECT COUNT(DISTINCT state_fips) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_covid_deaths_weekly_state', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_covid_deaths_weekly_state', 'T7_reaches_2026',
+  CASE WHEN n >= 2026 THEN 'pass' ELSE 'fail' END,
+  n, 2026, 'Latest week-ending year'
+FROM (SELECT EXTRACT(YEAR FROM MAX(week_ending_date)) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_covid_deaths_weekly_state', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_covid_deaths_weekly_state', 'T7_us_covid_toll',
+  CASE WHEN n >= 1100000 THEN 'pass' ELSE 'fail' END,
+  n, 1100000, 'Sum of national weekly COVID-19 deaths'
+FROM (SELECT SUM(covid_deaths) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_covid_deaths_weekly_state', allow_moved_paths := true) WHERE geo_level = 'national');
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_covid_deaths_weekly_state', 'T7_suppression_kept_null',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Suppressed counts stay NULL'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_covid_deaths_weekly_state', allow_moved_paths := true) WHERE covid_deaths IS NULL);
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_covid_deaths_weekly_state', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate primary keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT jurisdiction, week_ending_date FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_covid_deaths_weekly_state', allow_moved_paths := true) GROUP BY ALL HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
 -- TABLE: cdc_ili_activity_state_archive (data.cdc.gov Socrata; one paginated JSON artifact)
 -- ─────────────────────────────────────────────────────────────
 
