@@ -3247,10 +3247,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a record of Huang's statements to the House Select Committee on China shows he said he was not aware the Chinese Communist Party was targeting Nvidia's technology. False if the record shows he said he was aware. Cannot be determined if no record of his statements is public.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The committees released the transcript of Huang's Dec. 1 interview on Dec. 4, but it could not be read (the file exceeded the fetch size limit). The committee's press release quotes Huang as having \"no knowledge of China's Ministry of State of Security or China's national security laws\", a related but different point; no page read has him saying he was or was not aware the Chinese Communist Party was targeting Nvidia's technology.",
+   "evidence": [
+    {
+     "label": "House Select Committee on China release of the Huang transcript, Dec. 4, 2026",
+     "url": "https://chinaselectcommittee.house.gov/media/press-releases/chairmen-moolenaar-and-mast-release-complete-transcript-of-jensen-huang-transcribed-interview"
+    },
+    {
+     "label": "ABC This Week transcript, Dec. 6, 2026",
+     "url": "https://abcnews.com/Politics/week-transcript-12-6-26-attorney-general-todd/story?id=138693803"
+    }
+   ],
+   "check_run": "q227/askamerica/2026-12-07",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3279,10 +3288,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official records (charges, an Entity List rule, official testimony) allege a smuggling operation involving Megaspeed with Alice Huang, her sister and her husband involved. False if official records show none of them was involved. Cannot be determined if no official record addresses it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Commerce rule 2026-23999 in AskAmerica's Federal Register data adds seven Megaspeed-related entities for diversion risk but does not name Alice Huang, a sister or a husband, and does not use the word smuggling. No official charge, rule or testimony read addresses the family members' involvement; news reports describe an open Justice Department criminal investigation.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_document_text (Entity List rule 2026-23999, names and wording)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_document_text-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, summary, position('Huang' in body_text) AS huang, position('Megaspeed' in body_text) AS mega, position('smuggl' in body_text) AS smug, position('sister' in body_text) AS sis, position('husband' in body_text) AS hus FROM fedregister.fr_document_text WHERE year=2026 AND month=11 AND body_text LIKE '%Megaspeed%'"
+    },
+    {
+     "label": "ABC This Week transcript, Dec. 6, 2026",
+     "url": "https://abcnews.com/Politics/week-transcript-12-6-26-attorney-general-todd/story?id=138693803"
+    }
+   ],
+   "check_run": "q228/askamerica/2026-12-07",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3311,10 +3331,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Commerce Department took no public action against Megaspeed between Nvidia's internal do-not-sell listing and November 2026. False if Commerce took public action against Megaspeed in that interval. Cannot be determined if the timing of either cannot be established.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "AskAmerica's Federal Register data show Commerce added Megaspeed to the Entity List by rule 2026-23999, effective Nov. 23 and published Nov. 25, 2026; Nvidia's block dates to June 2025, as reported by The Next Web. No earlier public Commerce action naming Megaspeed was found in Federal Register titles, which cannot rule out one named only in a rule's text, and whether the November listing falls inside the period meant decides the claim.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (rule 2026-23999, publication and effective dates)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, title, publication_date, effective_on FROM fedregister.fr_documents WHERE document_number = '2026-23999'"
+    },
+    {
+     "label": "econ.export_control_restricted_parties (Megaspeed entries)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+     "askamerica": true,
+     "sql": "SELECT name, source_list, federal_register_notice, start_date, remarks FROM econ.export_control_restricted_parties WHERE name ILIKE '%megaspeed%' OR alt_names ILIKE '%megaspeed%' OR addresses ILIKE '%megaspeed%'"
+    },
+    {
+     "label": "Federal Register record for rule 2026-23999",
+     "url": "https://www.federalregister.gov/d/2026-23999"
+    },
+    {
+     "label": "The Next Web on the Megaspeed listing",
+     "url": "https://thenextweb.com/news/us-blacklists-megaspeed-nvidia-scandal"
+    }
+   ],
+   "check_run": "q229/askamerica/2026-12-07",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
