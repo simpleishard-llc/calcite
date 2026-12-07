@@ -3691,7 +3691,12 @@ partitionedTables:
       share of each sector's deliveries that the price covers. One row per series, frequency
       and period; filter on frequency, sector and measure. Answers state gas bill claims such
       as a state residential price against the national average or year over year (series
-      N3010<ST>3, U.S. N3010US3). Henry Hub spot is in eia_natural_gas_price; electricity
+      N3010<ST>3, U.S. N3010US3). This is the table for retail and utility natural gas price
+      questions by state (Illinois, Ohio, New York ...): a household gas bill or price per
+      therm (residential sector; 1 Mcf is about 10.37 therms), and a utility gas supply rate
+      or purchased gas adjustment (PGA), for which the citygate price is the state's wholesale
+      supply cost. It holds state averages, not any one utility's tariff. Henry Hub spot is in
+      eia_natural_gas_price; electricity
       prices are in eia_electricity_prices_monthly. Recent months are preliminary, and EIA
       publishes no value for some state, sector and period combinations. Cross-references
       geo.state_ref via state_abbr.

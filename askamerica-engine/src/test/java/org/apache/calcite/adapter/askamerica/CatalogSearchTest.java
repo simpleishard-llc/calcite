@@ -79,6 +79,30 @@ class CatalogSearchTest {
         out.toString());
   }
 
+  /** Daily eval 2026-12-07: an Illinois gas supply rate question never reached the state and
+   *  sector gas price table. Ranked over the declared catalog, so the assertion does not wait
+   *  for the seed that first carries the table. */
+  @Test void retailGasQuestionsSurfaceTheSectorPriceTable() {
+    com.fasterxml.jackson.databind.JsonNode declared =
+        org.apache.calcite.adapter.govdata.GovDataCatalog.build(
+            java.util.Arrays.asList(McpServer.DEFAULT_SCHEMAS.split(",")));
+    for (String q : new String[]{
+        "Illinois utility purchased gas adjustment PGA gas supply rate per therm",
+        "Illinois gas supply price per therm", "Illinois utility gas bill",
+        "Illinois PGA", "natural gas price Illinois", "gas rate per therm"}) {
+      java.util.List<String> tables = new java.util.ArrayList<>();
+      for (com.fasterxml.jackson.databind.JsonNode h : Catalog.searchAll(declared, q)) {
+        String t = h.path("schema").asText() + "." + h.path("table").asText();
+        if (!tables.contains(t)) {
+          tables.add(t);
+        }
+      }
+      int rank = tables.indexOf("energy.eia_natural_gas_sector_prices");
+      assertTrue(rank >= 0 && rank < 5, q + ": sector prices at " + rank + " in "
+          + tables.subList(0, Math.min(10, tables.size())));
+    }
+  }
+
   @Test void stopwordAloneMatchesNothing() {
     ArrayNode hits = Catalog.search("by", 50);
     assertTrue(hits.size() == 0,
