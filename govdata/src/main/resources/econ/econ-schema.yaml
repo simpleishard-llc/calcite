@@ -892,7 +892,8 @@ partitionedTables:
       and day care and preschool SEEB03 (series ids are CUUR0000 + item code, not seasonally
       adjusted; CUSR0000 is the seasonally adjusted form of SAH1, SEHA, SEHC, SAM, SAM1, SAM2
       and SEEB03). There are no stored annual-average rows: the annual average of a series is
-      AVG(value) over its twelve months of a year. Base periods differ by series, so compare
+      AVG(value) over its twelve months of a year (value is NULL for October 2025, which BLS
+      did not publish because of the lapse in appropriations). Base periods differ by series, so compare
       changes within one series, not levels across series; the health insurance index is
       derived by BLS from insurers' retained earnings and does not track premiums. For county
       childcare prices in dollars see childcare_prices. The series CUUR0000SEHG02 is the
