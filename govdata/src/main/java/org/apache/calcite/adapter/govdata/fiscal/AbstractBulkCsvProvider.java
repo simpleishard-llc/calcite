@@ -100,7 +100,11 @@ abstract class AbstractBulkCsvProvider implements CachingDataProvider {
    * the bytes received against the declared {@code Content-Length} and, when the server closes
    * the connection early (files.usaspending.gov does, cleanly and without an error, partway
    * through multi-gigabyte files), reopens the URL with a {@code Range} request from the byte
-   * reached. It throws if the file cannot be completed, so a truncated archive is never cached.
+   * reached. A server that refuses ranges (416, or 200 for a ranged request) is asked for the
+   * whole file again and the bytes already delivered are discarded. Every reopen must report the
+   * first response's validator ({@code ETag}, else {@code Last-Modified}) so two builds of a file
+   * are never spliced. It throws if the file cannot be completed, so a truncated archive is never
+   * cached.
    */
   static InputStream openUrl(String url) throws IOException {
     return new ResumableStream(url);
@@ -115,6 +119,11 @@ abstract class AbstractBulkCsvProvider implements CachingDataProvider {
     private int resumes;
     private int stalled;
     private long posAtResume = -1;
+    private String validator;
+    private boolean rangesRefused;
+    /** Bytes of a whole-file response still to discard before it reaches {@link #pos}. */
+    private long toSkip;
+    private byte[] skipBuffer;
 
     ResumableStream(String url) throws IOException {
       this.url = url;
@@ -122,6 +131,44 @@ abstract class AbstractBulkCsvProvider implements CachingDataProvider {
     }
 
     private void open(long from) throws IOException {
+      boolean ranged = from > 0 && !rangesRefused;
+      int status = request(ranged ? from : 0);
+      if (ranged && status == 416) {
+        refuseRanges(status, from);
+        ranged = false;
+        status = request(0);
+      }
+      if (ranged && status == 206) {
+        requireSameFile(from);
+        toSkip = 0;
+      } else if (status == 200) {
+        if (from == 0) {
+          total = conn.getContentLengthLong();
+          if (total < 0) {
+            throw new IOException("No Content-Length from " + url + "; completeness cannot be "
+                + "verified");
+          }
+          validator = validatorOf(conn);
+        } else {
+          if (ranged) {
+            refuseRanges(status, from);
+          }
+          requireSameFile(from);
+          if (conn.getContentLengthLong() != total) {
+            throw new IOException("Length of " + url + " changed from " + total + " to "
+                + conn.getContentLengthLong() + " while resuming at byte " + from);
+          }
+        }
+        toSkip = from;
+      } else {
+        throw new IOException("HTTP " + status + (from == 0 ? " for " + url
+            : " resuming " + url + " at byte " + from));
+      }
+      in = conn.getInputStream();
+    }
+
+    /** Sends a GET, with a {@code Range} header when {@code from} is positive. */
+    private int request(long from) throws IOException {
       if (conn != null) {
         conn.disconnect();
       }
@@ -134,20 +181,26 @@ abstract class AbstractBulkCsvProvider implements CachingDataProvider {
         conn.setRequestProperty("Range", "bytes=" + from + "-");
       }
       NetworkOutageWait.connect(conn);
-      int status = conn.getResponseCode();
-      if (from == 0) {
-        if (status != 200) {
-          throw new IOException("HTTP " + status + " for " + url);
-        }
-        total = conn.getContentLengthLong();
-        if (total < 0) {
-          throw new IOException("No Content-Length from " + url + "; completeness cannot be "
-              + "verified");
-        }
-      } else if (status != 206) {
-        throw new IOException("HTTP " + status + " resuming " + url + " at byte " + from);
+      return conn.getResponseCode();
+    }
+
+    private void refuseRanges(int status, long from) {
+      rangesRefused = true;
+      LOGGER.warn("{} refused a Range request at byte {} (HTTP {}); re-reading from the start and "
+          + "discarding the bytes already received", url, from, status);
+    }
+
+    private static String validatorOf(HttpURLConnection c) {
+      String etag = c.getHeaderField("ETag");
+      return etag != null ? etag : c.getHeaderField("Last-Modified");
+    }
+
+    private void requireSameFile(long from) throws IOException {
+      String now = validatorOf(conn);
+      if (validator == null || !validator.equals(now)) {
+        throw new IOException("Cannot resume " + url + " at byte " + from + ": the file's "
+            + "ETag/Last-Modified was " + validator + " and is now " + now);
       }
-      in = conn.getInputStream();
     }
 
     @Override public int read() throws IOException {
@@ -161,19 +214,25 @@ abstract class AbstractBulkCsvProvider implements CachingDataProvider {
         if (pos >= total) {
           return -1;
         }
+        boolean skipping = toSkip > 0;
+        if (skipping && skipBuffer == null) {
+          skipBuffer = new byte[1 << 16];
+        }
         int n;
         try {
-          n = in.read(b, off, len);
+          n = skipping ? in.read(skipBuffer, 0, (int) Math.min(skipBuffer.length, toSkip))
+              : in.read(b, off, len);
         } catch (java.io.IOException e) {
           n = -2;
           LOGGER.warn("Read from {} failed at byte {} of {}: {}", url, pos, total, e.toString());
         }
+        if (n > 0 && skipping) {
+          toSkip -= n;
+          continue;
+        }
         if (n > 0) {
           pos += n;
           return n;
-        }
-        if (pos >= total) {
-          return -1;
         }
         stalled = pos == posAtResume ? stalled + 1 : 0;
         if (stalled > MAX_STALLED_RESUMES) {
