@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Citizens Utility Board's December 2026 gas-price report: year-over-year and month-over-month Illinois PGA claims are mostly accurate.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s2-t1-s1:checked ~ table tbody.s0{display:none}
+#s2-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"]{color:var(--link)}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"] .srtcue{opacity:1}
+#s2-t1-s1:checked ~ .srtreset{display:inline-block}
+#s2-t1-s2:checked ~ table tbody.s0{display:none}
+#s2-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"]{color:var(--link)}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"] .srtcue{opacity:1}
+#s2-t1-s2:checked ~ .srtreset{display:inline-block}
+#s2-t1-s3:checked ~ table tbody.s0{display:none}
+#s2-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"]{color:var(--link)}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"] .srtcue{opacity:1}
+#s2-t1-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s1:checked ~ table tbody.s0{display:none}
+#s2-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"]{color:var(--link)}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"] .srtcue{opacity:1}
+#s2-t2-s1:checked ~ .srtreset{display:inline-block}
+#s2-t2-s2:checked ~ table tbody.s0{display:none}
+#s2-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"]{color:var(--link)}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"] .srtcue{opacity:1}
+#s2-t2-s2:checked ~ .srtreset{display:inline-block}
+#s2-t2-s3:checked ~ table tbody.s0{display:none}
+#s2-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"]{color:var(--link)}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"] .srtcue{opacity:1}
+#s2-t2-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s4:checked ~ table tbody.s0{display:none}
+#s2-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"]{color:var(--link)}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"] .srtcue{opacity:1}
+#s2-t2-s4:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Citizens Utility Board's December 2026 gas-price report: year-over-year and month-over-month Illinois PGA claims are mostly accurate.</h1>
+<p class="subtitle">Checked 2026-12-07 against CUB's own Nov 2026 and Dec 2025 reports, its /gas/ page and supply-charge history; no warehouse table carries Illinois PGA rates</p>
+<p class="under-review"><span>Article under review</span><a href="https://www.citizensutilityboard.org/blog/2026/12/01/cubs-report-on-gas-prices-december-2026/">https://www.citizensutilityboard.org/blog/2026/12/01/cubs-report-on-gas-prices-december-2026/</a></p>
+</header>
+<section>
+<h2>Summary</h2>
+<p>Every figure in the piece recomputes from CUB's own November 2026 and December 2025 reports: all nine utilities are lower year over year (about 4% to 38%), and all nine month-over-month changes match. Rating: <strong>1 Pinocchio</strong> (borderline 0), for framing only: December 2025 was an unusually high base (Nicor and Peoples are still above Dec 2024), and the piece covers supply price only.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s0" checked><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s1"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s2"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s2-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s2-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 93/100 — honest</strong> &middot; <strong>Bias +100/100 — too few errors to characterize</strong></p><p>7 claims graded, 0 not gradable, 1 fell short. In this article only. <strong>Citejacking:</strong> #7 leans on cited evidence that does not carry it.</p></div>
+<p><strong>6</strong> true &middot; <strong>1</strong> mostly true &middot; <strong>7</strong> assertions checked</p>
+<input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s0" checked><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s1"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s2"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s3"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s4"><table><thead><tr><th><label class="srth" for="s2-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>1</td><td>Gas prices for all 9 of Illinois' major utilities were down from a year ago, according to a CUB review of December gas prices.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.citizensutilityboard.org/blog/2025/12/01/cubs-report-on-gas-market-volatility-december25/">CUB December 2025 report</a>; <a href="https://www.citizensutilityboard.org/gas/">CUB Gas page</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>Some promising news for utility customers: Gas prices for all 9 of Illinois' major utilities were down from a year ago.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#1 — overreach<br>Checked against: <a href="https://www.citizensutilityboard.org/gassupplycharges/">CUB historical supply charges</a>; <a href="https://www.citizensutilityboard.org/blog/2025/12/01/cubs-report-on-gas-market-volatility-december25/">CUB December 2025 report</a></td></tr><tr class="verdict-true"><td>2</td><td>Compared with December 2025, this month's prices were lower for all nine utilities, ranging from about 4 percent lower for Illinois Gas to about 38 percent lower for MidAmerican Energy.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citizensutilityboard.org/blog/2025/12/01/cubs-report-on-gas-market-volatility-december25/">CUB December 2025 report</a></td></tr><tr class="verdict-true"><td>3</td><td>Compared with November, six utilities charged lower rates: Ameren Illinois (about 17 percent lower), Illinois Gas (about 7 percent lower), Liberty Utilities (about 37 percent lower), MidAmerican Energy (about 10 percent lower), Mt. Carmel (about 36 percent lower) and Nicor Gas (about 10 percent lower).</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citizensutilityboard.org/blog/2026/11/01/cubs-report-on-gas-market-volatility-november-2026/">CUB November 2026 report</a></td></tr><tr class="verdict-true"><td>4</td><td>Three utilities charged higher rates: Consumers Gas (about 47 percent higher), North Shore Gas (about 8 percent higher) and Peoples Gas (about 5 percent higher).</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citizensutilityboard.org/blog/2026/11/01/cubs-report-on-gas-market-volatility-november-2026/">CUB November 2026 report</a></td></tr><tr class="verdict-true"><td>5</td><td>Nicor Gas 28.00, Peoples Gas 36.82 and Ameren Illinois 34.82 cents per therm for December.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citizensutilityboard.org/gassupplycharges/">CUB historical supply charges</a></td></tr><tr class="verdict-true"><td>6</td><td>Under Illinois law, gas utilities are not allowed to profit off supply prices. They pass those costs from gas producers and marketers on to customers with no markup.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citizensutilityboard.org/blog/2025/12/01/cubs-report-on-gas-market-volatility-december25/">CUB December 2025 report</a>; <a href="https://www.citizensutilityboard.org/blog/2026/07/02/cubs-report-on-gas-utility-prices-july-2026/">CUB July 2026 report</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-mostly-true"><td>7</td><td>Some promising news for utility customers: Gas prices for all 9 of Illinois' major utilities were down from a year ago.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#1 — overreach<br>Checked against: <a href="https://www.citizensutilityboard.org/gassupplycharges/">CUB historical supply charges</a>; <a href="https://www.citizensutilityboard.org/blog/2025/12/01/cubs-report-on-gas-market-volatility-december25/">CUB December 2025 report</a></td></tr><tr class="verdict-true"><td>6</td><td>Under Illinois law, gas utilities are not allowed to profit off supply prices. They pass those costs from gas producers and marketers on to customers with no markup.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citizensutilityboard.org/blog/2025/12/01/cubs-report-on-gas-market-volatility-december25/">CUB December 2025 report</a>; <a href="https://www.citizensutilityboard.org/blog/2026/07/02/cubs-report-on-gas-utility-prices-july-2026/">CUB July 2026 report</a></td></tr><tr class="verdict-true"><td>5</td><td>Nicor Gas 28.00, Peoples Gas 36.82 and Ameren Illinois 34.82 cents per therm for December.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citizensutilityboard.org/gassupplycharges/">CUB historical supply charges</a></td></tr><tr class="verdict-true"><td>4</td><td>Three utilities charged higher rates: Consumers Gas (about 47 percent higher), North Shore Gas (about 8 percent higher) and Peoples Gas (about 5 percent higher).</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citizensutilityboard.org/blog/2026/11/01/cubs-report-on-gas-market-volatility-november-2026/">CUB November 2026 report</a></td></tr><tr class="verdict-true"><td>3</td><td>Compared with November, six utilities charged lower rates: Ameren Illinois (about 17 percent lower), Illinois Gas (about 7 percent lower), Liberty Utilities (about 37 percent lower), MidAmerican Energy (about 10 percent lower), Mt. Carmel (about 36 percent lower) and Nicor Gas (about 10 percent lower).</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citizensutilityboard.org/blog/2026/11/01/cubs-report-on-gas-market-volatility-november-2026/">CUB November 2026 report</a></td></tr><tr class="verdict-true"><td>2</td><td>Compared with December 2025, this month's prices were lower for all nine utilities, ranging from about 4 percent lower for Illinois Gas to about 38 percent lower for MidAmerican Energy.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citizensutilityboard.org/blog/2025/12/01/cubs-report-on-gas-market-volatility-december25/">CUB December 2025 report</a></td></tr><tr class="verdict-true"><td>1</td><td>Gas prices for all 9 of Illinois' major utilities were down from a year ago, according to a CUB review of December gas prices.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.citizensutilityboard.org/blog/2025/12/01/cubs-report-on-gas-market-volatility-december25/">CUB December 2025 report</a>; <a href="https://www.citizensutilityboard.org/gas/">CUB Gas page</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>2</td><td>Compared with December 2025, this month's prices were lower for all nine utilities, ranging from about 4 percent lower for Illinois Gas to about 38 percent lower for MidAmerican Energy.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citizensutilityboard.org/blog/2025/12/01/cubs-report-on-gas-market-volatility-december25/">CUB December 2025 report</a></td></tr><tr class="verdict-true"><td>4</td><td>Three utilities charged higher rates: Consumers Gas (about 47 percent higher), North Shore Gas (about 8 percent higher) and Peoples Gas (about 5 percent higher).</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citizensutilityboard.org/blog/2026/11/01/cubs-report-on-gas-market-volatility-november-2026/">CUB November 2026 report</a></td></tr><tr class="verdict-true"><td>1</td><td>Gas prices for all 9 of Illinois' major utilities were down from a year ago, according to a CUB review of December gas prices.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.citizensutilityboard.org/blog/2025/12/01/cubs-report-on-gas-market-volatility-december25/">CUB December 2025 report</a>; <a href="https://www.citizensutilityboard.org/gas/">CUB Gas page</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>Some promising news for utility customers: Gas prices for all 9 of Illinois' major utilities were down from a year ago.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#1 — overreach<br>Checked against: <a href="https://www.citizensutilityboard.org/gassupplycharges/">CUB historical supply charges</a>; <a href="https://www.citizensutilityboard.org/blog/2025/12/01/cubs-report-on-gas-market-volatility-december25/">CUB December 2025 report</a></td></tr><tr class="verdict-true"><td>3</td><td>Compared with November, six utilities charged lower rates: Ameren Illinois (about 17 percent lower), Illinois Gas (about 7 percent lower), Liberty Utilities (about 37 percent lower), MidAmerican Energy (about 10 percent lower), Mt. Carmel (about 36 percent lower) and Nicor Gas (about 10 percent lower).</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citizensutilityboard.org/blog/2026/11/01/cubs-report-on-gas-market-volatility-november-2026/">CUB November 2026 report</a></td></tr><tr class="verdict-true"><td>5</td><td>Nicor Gas 28.00, Peoples Gas 36.82 and Ameren Illinois 34.82 cents per therm for December.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citizensutilityboard.org/gassupplycharges/">CUB historical supply charges</a></td></tr><tr class="verdict-true"><td>6</td><td>Under Illinois law, gas utilities are not allowed to profit off supply prices. They pass those costs from gas producers and marketers on to customers with no markup.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citizensutilityboard.org/blog/2025/12/01/cubs-report-on-gas-market-volatility-december25/">CUB December 2025 report</a>; <a href="https://www.citizensutilityboard.org/blog/2026/07/02/cubs-report-on-gas-utility-prices-july-2026/">CUB July 2026 report</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>7</td><td>Some promising news for utility customers: Gas prices for all 9 of Illinois' major utilities were down from a year ago.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#1 — overreach<br>Checked against: <a href="https://www.citizensutilityboard.org/gassupplycharges/">CUB historical supply charges</a>; <a href="https://www.citizensutilityboard.org/blog/2025/12/01/cubs-report-on-gas-market-volatility-december25/">CUB December 2025 report</a></td></tr><tr class="verdict-true"><td>2</td><td>Compared with December 2025, this month's prices were lower for all nine utilities, ranging from about 4 percent lower for Illinois Gas to about 38 percent lower for MidAmerican Energy.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citizensutilityboard.org/blog/2025/12/01/cubs-report-on-gas-market-volatility-december25/">CUB December 2025 report</a></td></tr><tr class="verdict-true"><td>3</td><td>Compared with November, six utilities charged lower rates: Ameren Illinois (about 17 percent lower), Illinois Gas (about 7 percent lower), Liberty Utilities (about 37 percent lower), MidAmerican Energy (about 10 percent lower), Mt. Carmel (about 36 percent lower) and Nicor Gas (about 10 percent lower).</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citizensutilityboard.org/blog/2026/11/01/cubs-report-on-gas-market-volatility-november-2026/">CUB November 2026 report</a></td></tr><tr class="verdict-true"><td>4</td><td>Three utilities charged higher rates: Consumers Gas (about 47 percent higher), North Shore Gas (about 8 percent higher) and Peoples Gas (about 5 percent higher).</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citizensutilityboard.org/blog/2026/11/01/cubs-report-on-gas-market-volatility-november-2026/">CUB November 2026 report</a></td></tr><tr class="verdict-true"><td>5</td><td>Nicor Gas 28.00, Peoples Gas 36.82 and Ameren Illinois 34.82 cents per therm for December.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citizensutilityboard.org/gassupplycharges/">CUB historical supply charges</a></td></tr><tr class="verdict-true"><td>6</td><td>Under Illinois law, gas utilities are not allowed to profit off supply prices. They pass those costs from gas producers and marketers on to customers with no markup.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citizensutilityboard.org/blog/2025/12/01/cubs-report-on-gas-market-volatility-december25/">CUB December 2025 report</a>; <a href="https://www.citizensutilityboard.org/blog/2026/07/02/cubs-report-on-gas-utility-prices-july-2026/">CUB July 2026 report</a></td></tr><tr class="verdict-true"><td>1</td><td>Gas prices for all 9 of Illinois' major utilities were down from a year ago, according to a CUB review of December gas prices.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.citizensutilityboard.org/blog/2025/12/01/cubs-report-on-gas-market-volatility-december25/">CUB December 2025 report</a>; <a href="https://www.citizensutilityboard.org/gas/">CUB Gas page</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-true"><td>6</td><td>Under Illinois law, gas utilities are not allowed to profit off supply prices. They pass those costs from gas producers and marketers on to customers with no markup.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citizensutilityboard.org/blog/2025/12/01/cubs-report-on-gas-market-volatility-december25/">CUB December 2025 report</a>; <a href="https://www.citizensutilityboard.org/blog/2026/07/02/cubs-report-on-gas-utility-prices-july-2026/">CUB July 2026 report</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>Some promising news for utility customers: Gas prices for all 9 of Illinois' major utilities were down from a year ago.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#1 — overreach<br>Checked against: <a href="https://www.citizensutilityboard.org/gassupplycharges/">CUB historical supply charges</a>; <a href="https://www.citizensutilityboard.org/blog/2025/12/01/cubs-report-on-gas-market-volatility-december25/">CUB December 2025 report</a></td></tr><tr class="verdict-true"><td>3</td><td>Compared with November, six utilities charged lower rates: Ameren Illinois (about 17 percent lower), Illinois Gas (about 7 percent lower), Liberty Utilities (about 37 percent lower), MidAmerican Energy (about 10 percent lower), Mt. Carmel (about 36 percent lower) and Nicor Gas (about 10 percent lower).</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citizensutilityboard.org/blog/2026/11/01/cubs-report-on-gas-market-volatility-november-2026/">CUB November 2026 report</a></td></tr><tr class="verdict-true"><td>4</td><td>Three utilities charged higher rates: Consumers Gas (about 47 percent higher), North Shore Gas (about 8 percent higher) and Peoples Gas (about 5 percent higher).</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citizensutilityboard.org/blog/2026/11/01/cubs-report-on-gas-market-volatility-november-2026/">CUB November 2026 report</a></td></tr><tr class="verdict-true"><td>1</td><td>Gas prices for all 9 of Illinois' major utilities were down from a year ago, according to a CUB review of December gas prices.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.citizensutilityboard.org/blog/2025/12/01/cubs-report-on-gas-market-volatility-december25/">CUB December 2025 report</a>; <a href="https://www.citizensutilityboard.org/gas/">CUB Gas page</a></td></tr><tr class="verdict-true"><td>2</td><td>Compared with December 2025, this month's prices were lower for all nine utilities, ranging from about 4 percent lower for Illinois Gas to about 38 percent lower for MidAmerican Energy.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citizensutilityboard.org/blog/2025/12/01/cubs-report-on-gas-market-volatility-december25/">CUB December 2025 report</a></td></tr><tr class="verdict-true"><td>5</td><td>Nicor Gas 28.00, Peoples Gas 36.82 and Ameren Illinois 34.82 cents per therm for December.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citizensutilityboard.org/gassupplycharges/">CUB historical supply charges</a></td></tr></tbody></table><label class="srtreset" for="s2-t2-s0">reset order</label>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; Gas prices for all 9 of Illinois' major utilities were down from a year ago, according to a CUB review of December gas prices.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Recomputed Dec 2026 vs Dec 2025 from CUB's Dec 2025 post: all nine lower (-3.8% to -38.3%)<ul class="claim-sources"><li><a href="https://www.citizensutilityboard.org/blog/2025/12/01/cubs-report-on-gas-market-volatility-december25/">CUB December 2025 report</a></li><li><a href="https://www.citizensutilityboard.org/gas/">CUB Gas page</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>Arithmetic matches; source is CUB itself, not the ICC.</dd>
+<dt>Warehouse searched for</dt><dd>Illinois utility purchased gas adjustment PGA gas supply rate per therm</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; Compared with December 2025, this month's prices were lower for all nine utilities, ranging from about 4 percent lower for Illinois Gas to about 38 percent lower for MidAmerican Energy.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Illinois Gas 47.36/49.23 = -3.8%; MidAmerican 41.53/67.31 = -38.3%; Ameren -21.0, Consumers -19.9, Liberty -21.1, Mt. Carmel -26.5, Nicor -28.2, North Shore -17.6, Peoples -9.4<ul class="claim-sources"><li><a href="https://www.citizensutilityboard.org/blog/2025/12/01/cubs-report-on-gas-market-volatility-december25/">CUB December 2025 report</a></li></ul></dd>
+<dt>Why</dt><dd>Range endpoints and all nine percentages recompute within rounding.</dd>
+<dt>Web searches run</dt><dd>Illinois Commerce Commission gas cost PGA December 2026 Nicor Gas 28 cents per therm</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; Compared with November, six utilities charged lower rates: Ameren Illinois (about 17 percent lower), Illinois Gas (about 7 percent lower), Liberty Utilities (about 37 percent lower), MidAmerican Energy (about 10 percent lower), Mt. Carmel (about 36 percent lower) and Nicor Gas (about 10 percent lower).</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Using CUB's Nov 2026 post: Ameren -17.3%; Illinois -7.2%; Liberty -36.9%; MidAm -10.2%; Mt. Carmel -36.3%; Nicor -9.7%<ul class="claim-sources"><li><a href="https://www.citizensutilityboard.org/blog/2026/11/01/cubs-report-on-gas-market-volatility-november-2026/">CUB November 2026 report</a></li></ul></dd>
+<dt>Why</dt><dd>All six match.</dd>
+<dt>Web searches run</dt><dd>Illinois Commerce Commission gas cost PGA December 2026</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#4 &middot; <strong>true</strong> &mdash; Three utilities charged higher rates: Consumers Gas (about 47 percent higher), North Shore Gas (about 8 percent higher) and Peoples Gas (about 5 percent higher).</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Consumers 39.16/26.61 +47.2%; North Shore 42.48/39.23 +8.3%; Peoples 36.82/35.18 +4.7%<ul class="claim-sources"><li><a href="https://www.citizensutilityboard.org/blog/2026/11/01/cubs-report-on-gas-market-volatility-november-2026/">CUB November 2026 report</a></li></ul></dd>
+<dt>Why</dt><dd>All three match.</dd>
+<dt>Web searches run</dt><dd>Illinois Commerce Commission gas cost PGA December 2026</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; Nicor Gas 28.00, Peoples Gas 36.82 and Ameren Illinois 34.82 cents per therm for December.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>CUB gassupplycharges history page lists Nicor Dec 2026 $0.2800, Peoples $0.3682, Ameren $0.3482<ul class="claim-sources"><li><a href="https://www.citizensutilityboard.org/gassupplycharges/">CUB historical supply charges</a></li></ul></dd>
+<dt>Why</dt><dd>Three of nine rates cross-checked on CUB's own table (same publisher); the ICC filing was not found.</dd>
+<dt>Web searches run</dt><dd>Illinois Commerce Commission gas cost PGA December 2026 Nicor Gas 28 cents per therm</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; Under Illinois law, gas utilities are not allowed to profit off supply prices. They pass those costs from gas producers and marketers on to customers with no markup.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Same statement appears in CUB's Dec 2025 and July 2026 posts; PGA is a pass-through cost-recovery mechanism filed with the ICC.<ul class="claim-sources"><li><a href="https://www.citizensutilityboard.org/blog/2025/12/01/cubs-report-on-gas-market-volatility-december25/">CUB December 2025 report</a></li><li><a href="https://www.citizensutilityboard.org/blog/2026/07/02/cubs-report-on-gas-utility-prices-july-2026/">CUB July 2026 report</a></li></ul></dd>
+<dt>Why</dt><dd>Consistent with the PGA mechanism; statute text not read.</dd>
+<dt>Web searches run</dt><dd>Illinois Commerce Commission gas cost PGA December 2026</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#7 &middot; <strong>mostly true</strong> &mdash; Some promising news for utility customers: Gas prices for all 9 of Illinois' major utilities were down from a year ago.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Nicor Dec 2024 $0.25 vs Dec 2026 $0.28 (+12%); Peoples Dec 2024 $0.3173 vs $0.3682 (+16%), CUB supply-charge history<ul class="claim-sources"><li><a href="https://www.citizensutilityboard.org/gassupplycharges/">CUB historical supply charges</a></li><li><a href="https://www.citizensutilityboard.org/blog/2025/12/01/cubs-report-on-gas-market-volatility-december25/">CUB December 2025 report</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Rests on</dt><dd>#1</dd>
+<dt>What that evidence found</dt><dd>CUB's Dec 2025 post: eight of nine utilities were 3% to 63% above Dec 2024 (Liberty +63, Nicor +56, Mt. Carmel +56). Implied Dec 2024 rates put Dec 2026 above Dec 2024 for Nicor (28.0 vs 25.0, per CUB history 2024 $0.25), Peoples (36.8 vs 31.7), Liberty and Mt. Carmel.</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>Year-over-year drops are measured off an unusually elevated December 2025; several utilities are still above their December 2024 supply price. The piece omits this and covers supply price only, not delivery charges or total bills.</dd>
+<dt>Why</dt><dd>Facts right; 'promising' framing partial because of the base effect.</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Method and limits</h2>
+<p>No warehouse table carries Illinois PGA supply rates (energy.eia_utility_annual is EIA-861 only; a Henry Hub query returned no rows). Percentages were recomputed from CUB's prior posts and history page; these are the same publisher, so they prove internal consistency, not independent truth. ICC filings were not found. I opened the linked CUB archive posts, the CUB gas, clean-energy and electrification pages, and the DCEO LIHEAP page; claude.ai/cowork/LINK returned 403 and the everyaction page was empty (neither bears on the claims). The LIHEAP and tips sections were not checked beyond confirming those pages exist.</p>
+</section>
+<section>
+<h2>Misleading-context flag</h2>
+<p>Dec 2025 prices were up 3% to 63% on Dec 2024 for eight utilities. CUB's April 2026 report also showed that price direction flips month to month, so one favorable December reading is not a trend. No factual error found.</p>
+</section>
+<section>
+<h2>What This Report Does Not Answer</h2>
+<ul><li><strong>Independent primary source (ICC) check</strong>: ICC PGA filings not found by search; verification is against CUB's own earlier posts and pages (same publisher), which proves consistency, not independent truth.</li></ul>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>2 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 3792 ms</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series = 'DHHNGSP' AND &quot;date&quot; &gt;= '2024-11-01' AND (&quot;date&quot; LIKE '2024-12%' OR &quot;date&quot; LIKE '2025-12%' OR &quot;date&quot; LIKE '2026-1%' OR &quot;date&quot; LIKE '2026-09%') ORDER BY &quot;date&quot; FETCH FIRST 5 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 3 rows — 2815 ms</summary><pre><code>SELECT utility_name, report_year FROM energy.eia_utility_annual WHERE state_abbr = 'IL' AND report_year = 2024 FETCH FIRST 3 ROWS ONLY</code></pre></details>
+
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>
