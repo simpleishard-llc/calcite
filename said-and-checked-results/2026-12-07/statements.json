@@ -2341,10 +2341,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Commerce granted licenses or approvals for Nvidia chip exports to China and published reports say Commerce investigators looking into Megaspeed were restrained. False if Commerce denied the exports or no such report exists. Cannot be determined if the approvals cannot be established from records.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Reuters reported, as relayed by The Next Web, that Commerce approved H200 licenses for about 10 Chinese buyers. The New York Times reported, as relayed by The Next Web, that Commerce's Megaspeed inquiry was paused at the Justice Department's request after Nvidia contacted the agents; that describes a pause, not investigators being restrained, and Commerce says it handled the case by the book. The originals could not be read directly.",
+   "evidence": [
+    {
+     "label": "The Next Web on the New York Times Megaspeed report",
+     "url": "https://thenextweb.com/news/megaspeed-probe-commerce-nvidia-lawyer-justice-department-nyt"
+    },
+    {
+     "label": "The Next Web on H200 export licences",
+     "url": "https://thenextweb.com/news/nvidia-h200-china-licences-huang-beijing-trip"
+    },
+    {
+     "label": "ABC This Week transcript, Dec. 6, 2026",
+     "url": "https://abcnews.com/Politics/week-transcript-12-6-26-attorney-general-todd/story?id=138693803"
+    }
+   ],
+   "check_run": "q218/askamerica/2026-12-07",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2373,10 +2386,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Jensen Huang publicly said that Nvidia accounts for every chip or knows where every chip is. False if his public statements on chip tracking say otherwise and no such statement exists. Cannot be determined if no public statement by Huang on chip tracking is found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Huang told Bloomberg, as quoted by PC Gamer, \"We've studied all their deployments of our GPUs and counted every one\", referring to Megaspeed's deployments rather than every Nvidia chip; no wording by Huang that he knew where every chip was was found. Whether the statement fits turns on that difference in scope.",
+   "evidence": [
+    {
+     "label": "Senate Banking Committee minority page, Warren questioning of Huang",
+     "url": "https://www.banking.senate.gov/newsroom/minority/warren-questioning-of-nvidia-ceo-jensen-huang"
+    },
+    {
+     "label": "PC Gamer live blog of the Huang hearing",
+     "url": "https://www.pcgamer.com/hardware/live/news/live-jensen-huangs-public-committee-hearing-is-today/"
+    },
+    {
+     "label": "Tom's Hardware on Huang at Computex 2025",
+     "url": "https://www.tomshardware.com/tech-industry/artificial-intelligence/nvidia-ceo-jensen-huang-says-theres-no-evidence-of-any-ai-chip-diversion"
+    },
+    {
+     "label": "NBC Meet the Press transcript, Dec. 6, 2026",
+     "url": "https://www.nbcnews.com/meet-the-press/transcripts/meet-press-december-6-2026-rcna613090"
+    }
+   ],
+   "check_run": "q219/askamerica/2026-12-07",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2405,10 +2435,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if three pending bills, each with sponsors from both parties, would stop advanced Nvidia chips from reaching China. False if fewer than three such bills are pending or they lack sponsors from both parties. Cannot be determined if the bills cannot be identified.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Warren named no bills, but AskAmerica's bill data show three pending Senate bills with sponsors from both parties that fit her three descriptions: S. 3374 (SAFE Chips Act), S. 3301 (chip equipment) and S. 1705 (chip security, which tracks chips rather than blocking them). Whether they would stop the flow of chips to China turns on bill texts that were not read.",
+   "evidence": [
+    {
+     "label": "law.bills (pending chip-export bills, 119th Congress)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, sponsor_party, sponsor_full_name, cosponsor_count, latest_action_text, latest_action_date FROM law.bills WHERE congress=119 AND (title ILIKE '%SAFE Chips%' OR title ILIKE '%Secure and Feasible%' OR title ILIKE '%semiconductor manufacturing equipment%' OR title ILIKE '%chipmaking%' OR title ILIKE '%chip security%' OR title ILIKE '%GAIN AI%' OR title ILIKE '%advanced artificial intelligence chips%' OR title ILIKE '%manufacturing equipment%' OR title ILIKE '%Chip EQUIP%' OR title ILIKE '%Stop Stealing%' OR title ILIKE '%location verification%') ORDER BY latest_action_date DESC FETCH FIRST 40 ROWS ONLY"
+    },
+    {
+     "label": "law.bill_cosponsors (cosponsors by party and state, S. 3374, S. 3301, S. 1705, S. 3150)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
+     "askamerica": true,
+     "sql": "SELECT bill_number, SUBSTR(full_name, LENGTH(full_name)-6) AS partystate, COUNT(*) n FROM law.bill_cosponsors WHERE congress=119 AND bill_type='s' AND bill_number IN (3374,3301,1705,3150) AND withdrawn_date IS NULL GROUP BY bill_number, SUBSTR(full_name, LENGTH(full_name)-6) ORDER BY bill_number"
+    },
+    {
+     "label": "NBC Meet the Press transcript, Dec. 6, 2026",
+     "url": "https://www.nbcnews.com/meet-the-press/transcripts/meet-press-december-6-2026-rcna613090"
+    }
+   ],
+   "check_run": "q220/askamerica/2026-12-07",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
