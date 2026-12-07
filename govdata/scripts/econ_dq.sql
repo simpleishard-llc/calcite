@@ -1436,6 +1436,38 @@ FROM (
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/inflation_metrics', allow_moved_paths := true)
 );
 
+-- inflation_metrics: the national shelter, medical care and day care/tuition CPI series
+INSERT INTO dq_results
+SELECT
+  'econ', 'inflation_metrics', 'expected_values',
+  CASE WHEN n_series = 19 AND bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n_series AS VARCHAR) || '/' || CAST(bad AS VARCHAR), '19/0',
+  'shelter/medical/childcare CPI: distinct series present / rows with value <= 0'
+FROM (
+  SELECT
+    COUNT(DISTINCT series) AS n_series,
+    COUNT(*) FILTER (WHERE value IS NOT NULL AND value <= 0) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/inflation_metrics', allow_moved_paths := true)
+  WHERE series IN (
+      'CUUR0000SAH1', 'CUUR0000SEHA', 'CUUR0000SEHC', 'CUUR0000SAM', 'CUUR0000SAM1',
+      'CUUR0000SAM2', 'CUUR0000SEMC', 'CUUR0000SEMD', 'CUUR0000SEME', 'CUUR0000SEEB',
+      'CUUR0000SEEB01', 'CUUR0000SEEB03', 'CUSR0000SAH1', 'CUSR0000SEHA', 'CUSR0000SEHC',
+      'CUSR0000SAM', 'CUSR0000SAM1', 'CUSR0000SAM2', 'CUSR0000SEEB03')
+);
+
+-- inflation_metrics: one row per (series, year, period)
+INSERT INTO dq_results
+SELECT
+  'econ', 'inflation_metrics', 'pk_duplication',
+  CASE WHEN dups = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(dups AS VARCHAR), '0',
+  'duplicate (series, year, period) keys'
+FROM (
+  SELECT COUNT(*) AS dups
+  FROM (SELECT series, year, period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/inflation_metrics', allow_moved_paths := true)
+        GROUP BY series, year, period HAVING COUNT(*) > 1)
+);
+
 -- regional_cpi: area_code must be one of the 4 Census region codes
 INSERT INTO dq_results
 SELECT

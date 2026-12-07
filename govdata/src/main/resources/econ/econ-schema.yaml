@@ -882,10 +882,20 @@ partitionedTables:
       checkedAt: "2026-12-09T02:46:29Z"
     partitions: *standard_partitions
     comment: >
-      National monthly CPI-U (all items, core less food and energy, and water/sewerage
-      maintenance), CPI-W (all items, NSA and SA; basis of the Social Security COLA) plus PPI
-      final demand finished goods — 6 index series (base period
-      1982-84=100), national level only, not rates. The series CUUR0000SEHG02 is the
+      National monthly CPI-U (all items, core less food and energy, shelter, rent, owners'
+      equivalent rent, medical care, health insurance, day care and preschool, tuition, and
+      water/sewerage maintenance), CPI-W (all items, NSA and SA; basis of the Social Security
+      COLA) plus PPI final demand finished goods — 25 index series, national level only, not
+      rates. Shelter is SAH1, rent SEHA, owners' equivalent rent SEHC, medical care SAM (with
+      commodities SAM1 and services SAM2), professional medical services SEMC, hospital
+      services SEMD, health insurance SEME, tuition and childcare SEEB, college tuition SEEB01
+      and day care and preschool SEEB03 (series ids are CUUR0000 + item code, not seasonally
+      adjusted; CUSR0000 is the seasonally adjusted form of SAH1, SEHA, SEHC, SAM, SAM1, SAM2
+      and SEEB03). There are no stored annual-average rows: the annual average of a series is
+      AVG(value) over its twelve months of a year. Base periods differ by series, so compare
+      changes within one series, not levels across series; the health insurance index is
+      derived by BLS from insurers' retained earnings and does not track premiums. For county
+      childcare prices in dollars see childcare_prices. The series CUUR0000SEHG02 is the
       price index for household water and sewer service (what consumers are billed);
       its period-over-period change is the national measure of how much water and sewer
       rates have risen, 1983 to present. BLS publishes no water/sewer index below the
@@ -901,7 +911,7 @@ partitionedTables:
         nullable: true
         comment: >
           BLS series identifier. This table is long-format: one row per (series, period), and it
-          mixes CPI with PPI, so ALWAYS filter on series. The 6 series loaded are:
+          mixes CPI with PPI, so ALWAYS filter on series. The 25 series loaded are:
           CUUR0000SA0 CPI-U, U.S. city average, all items, not seasonally adjusted (1982-84=100);
           CUUR0000SA0L1E CPI-U core, all items less food and energy, not seasonally adjusted;
           CUUR0000SEHG02 CPI-U Water and sewerage maintenance, U.S. city average, NSA;
@@ -910,12 +920,32 @@ partitionedTables:
           items, not seasonally adjusted (1982-84=100) — the index the Social Security cost-of-living
           adjustment (COLA) is computed from: COLA = average of the Jul-Sep (period M07-M09)
           CWUR0000SA0 values over the prior year's Jul-Sep average, minus 1, rounded to 0.1%;
-          CWSR0000SA0 the same CPI-W seasonally adjusted.
+          CWSR0000SA0 the same CPI-W seasonally adjusted;
+          CUUR0000SAH1 CPI-U Shelter, NSA;
+          CUUR0000SEHA CPI-U Rent of primary residence, NSA;
+          CUUR0000SEHC CPI-U Owners' equivalent rent of residences, NSA;
+          CUUR0000SAM CPI-U Medical care, NSA;
+          CUUR0000SAM1 CPI-U Medical care commodities, NSA;
+          CUUR0000SAM2 CPI-U Medical care services, NSA;
+          CUUR0000SEMC CPI-U Professional medical services, NSA;
+          CUUR0000SEMD CPI-U Hospital and related services, NSA;
+          CUUR0000SEME CPI-U Health insurance, NSA;
+          CUUR0000SEEB CPI-U Tuition, other school fees, and childcare, NSA;
+          CUUR0000SEEB01 CPI-U College tuition and fees, NSA;
+          CUUR0000SEEB03 CPI-U Day care and preschool (the childcare price index), NSA;
+          CUSR0000SAH1 CPI-U Shelter, seasonally adjusted;
+          CUSR0000SEHA CPI-U Rent of primary residence, seasonally adjusted;
+          CUSR0000SEHC CPI-U Owners' equivalent rent of residences, seasonally adjusted;
+          CUSR0000SAM CPI-U Medical care, seasonally adjusted;
+          CUSR0000SAM1 CPI-U Medical care commodities, seasonally adjusted;
+          CUSR0000SAM2 CPI-U Medical care services, seasonally adjusted;
+          CUSR0000SEEB03 CPI-U Day care and preschool (the childcare price index), seasonally adjusted.
           All are index levels, not rates — compute inflation as a period-over-period change.
-          The four series do not share one start date at the source: CUUR0000SA0 (the series
-          adjust_inflation uses) reaches back to 1913, CUUR0000SA0L1E and WPUFD49207 to the
-          1950s-70s, and CUUR0000SEHG02 not until 1983 (confirmed live 2026-09-10) — a year
-          before a series' own start simply has no row for it, not an error.
+          The series do not share one start date at the source: CUUR0000SA0 (the series
+          adjust_inflation uses) reaches back to 1913, others start decades later (shelter and
+          medical care before the 1960s, owners' equivalent rent in the 1980s, day care and
+          preschool in 1990). Check MIN(year) for a series before computing a long-run change;
+          a year before a series' own start simply has no row for it, not an error.
       - name: year
         type: integer
         nullable: true
@@ -967,6 +997,25 @@ partitionedTables:
         - "CUUR0000SEHG02"
         - "CWUR0000SA0"
         - "CWSR0000SA0"
+        - "CUUR0000SAH1"
+        - "CUUR0000SEHA"
+        - "CUUR0000SEHC"
+        - "CUUR0000SAM"
+        - "CUUR0000SAM1"
+        - "CUUR0000SAM2"
+        - "CUUR0000SEMC"
+        - "CUUR0000SEMD"
+        - "CUUR0000SEME"
+        - "CUUR0000SEEB"
+        - "CUUR0000SEEB01"
+        - "CUUR0000SEEB03"
+        - "CUSR0000SAH1"
+        - "CUSR0000SEHA"
+        - "CUSR0000SEHC"
+        - "CUSR0000SAM"
+        - "CUSR0000SAM1"
+        - "CUSR0000SAM2"
+        - "CUSR0000SEEB03"
       rateLimit:  # BLS API limits: 500 daily queries, 25/series per query
         minIntervalMs: 1100  # Wait time between requests
         maxRetries: 3
@@ -990,6 +1039,26 @@ partitionedTables:
           - "CUUR0000SEHG02"  # CPI Water and sewerage maintenance (U.S. city average, NSA)
           - "CWUR0000SA0"     # CPI-W all items, NSA (the index the Social Security COLA is computed from)
           - "CWSR0000SA0"     # CPI-W all items, seasonally adjusted
+          # 25 series in total: keep within the BLS API's per-request series limit.
+          - "CUUR0000SAH1"     # CPI Shelter, NSA
+          - "CUUR0000SEHA"     # CPI Rent of primary residence, NSA
+          - "CUUR0000SEHC"     # CPI Owners' equivalent rent of residences, NSA
+          - "CUUR0000SAM"      # CPI Medical care, NSA
+          - "CUUR0000SAM1"     # CPI Medical care commodities, NSA
+          - "CUUR0000SAM2"     # CPI Medical care services, NSA
+          - "CUUR0000SEMC"     # CPI Professional medical services, NSA
+          - "CUUR0000SEMD"     # CPI Hospital and related services, NSA
+          - "CUUR0000SEME"     # CPI Health insurance, NSA
+          - "CUUR0000SEEB"     # CPI Tuition, other school fees, and childcare, NSA
+          - "CUUR0000SEEB01"   # CPI College tuition and fees, NSA
+          - "CUUR0000SEEB03"   # CPI Day care and preschool (the childcare price index), NSA
+          - "CUSR0000SAH1"     # CPI Shelter, seasonally adjusted
+          - "CUSR0000SEHA"     # CPI Rent of primary residence, seasonally adjusted
+          - "CUSR0000SEHC"     # CPI Owners' equivalent rent of residences, seasonally adjusted
+          - "CUSR0000SAM"      # CPI Medical care, seasonally adjusted
+          - "CUSR0000SAM1"     # CPI Medical care commodities, seasonally adjusted
+          - "CUSR0000SAM2"     # CPI Medical care services, seasonally adjusted
+          - "CUSR0000SEEB03"   # CPI Day care and preschool (the childcare price index), seasonally adjusted
         startyear: "{year}"
         endyear: "{year}"
         registrationkey: "{env:BLS_API_KEY}"
@@ -2103,7 +2172,8 @@ partitionedTables:
       table rather than split across two. NATIONAL ONLY — confirmed against BLS's
       cu.series catalog, which does not publish these item codes at the region or metro
       level (only the all-items aggregate SA0 is, in regional_cpi/metro_cpi). Values are
-      index levels, not rates — compute inflation as a period-over-period change.
+      index levels, not rates — compute inflation as a period-over-period change. National
+      shelter, rent and owners' equivalent rent indexes are in inflation_metrics.
 
     dimensions:
       type:
@@ -2168,8 +2238,8 @@ partitionedTables:
         enabled: true
       # National U.S. city average (area 0000) only, NSA (CUUR), Furniture/bedding +
       # Appliances and their subcomponents listed in the table comment. This bulk file
-      # also carries the rest of the Housing major group (shelter, utilities, etc.),
-      # which is out of scope here.
+      # also carries the rest of the Housing major group; the national shelter and rent
+      # indexes are in inflation_metrics, and utilities are not loaded here.
       rowFilter:
         column: series_id
         pattern: '^CUUR0000(SEHJ|SEHJ01|SEHJ02|SEHJ03|SEHK|SEHK01|SEHK02)$'
