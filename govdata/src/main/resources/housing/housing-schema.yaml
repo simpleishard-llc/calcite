@@ -7,6 +7,7 @@
 #   - HUD USER Fair Market Rents API (fmr/statedata) — Bearer HUD_TOKEN
 #   - HUD USER Income Limits API (il/statedata) — Bearer HUD_TOKEN
 #   - Treasury FIO homeowners insurance metrics by ZIP, 2018-2022 workbook — free, no key
+#   - Census ACS 1-year PUMS microdata API (homeowners insurance cost) — CENSUS_API_KEY
 #   - NYC Open Data DHS Daily Shelter Census (Socrata k46n-sa2m + dwrg-kzni) — free, no key
 #
 # Design principles (see govdata-schema-authoring):
@@ -179,6 +180,19 @@ dimension_values:
     minYear: 2022
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 1
+
+  # ACS 1-year PUMS: `year` is the publish year, effective_year the survey year. The microdata
+  # file for survey year V appears from October of V+1 or later; an unpublished year answers
+  # 404 and is retried. excludeYears holds publish years: 2021 is survey year 2020, for which
+  # Census released no standard 1-year ACS. Publish year 2010 is survey year 2009.
+  acs_pums_year_range: &acs_pums_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    minYear: 2010
+    dataLag: 1
+    releaseMonth: 10
+    excludeYears: [2021]
 
   # NYC Open Data (Socrata) splits the DHS Daily Report series across two resources
   # rather than publishing one continuous dataset. Each value IS the Socrata resource
@@ -1886,8 +1900,9 @@ partitionedTables:
       published. Excludes residual-market (FAIR plan) and surplus-lines policies and flood
       insurance, and no year after 2022 exists. Policy counts are not published, only
       policy_count_decile, so exact state or national averages cannot be reconstructed
-      from these rows; see the housing_homeowners_premium_by_state view for state
-      figures computed across ZIP Codes. Treasury states it did not validate individual
+      from these rows; for a household-weighted state average premium series (2009 onward)
+      use homeowners_insurance_cost_state, and see the housing_homeowners_premium_by_state
+      view for state figures computed across these ZIP Codes. Treasury states it did not validate individual
       ZIP Code values: some carry negative claim amounts or extreme loss ratios, so use
       medians for comparisons. Texas insurers did not report renewals or cancellations,
       so nonrenewal_rate, nonpayment_cancellation_rate and other_cancellation_rate are
@@ -1974,6 +1989,108 @@ partitionedTables:
         runCompaction: true
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 3
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # CENSUS ACS PUMS HOMEOWNERS INSURANCE COST — microdata aggregated to state x year
+  # ---------------------------------------------------------------------------
+  - name: homeowners_insurance_cost_state
+    pattern: "type=homeowners_insurance_cost_state/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Average and median annual homeowners insurance premium (cost) by state and year,
+      2009 onward, for the 50 states and DC, computed from the Census Bureau American
+      Community Survey 1-year Public Use Microdata (PUMS). One row per (state_fips, year);
+      year is the survey year, and there is no 2020. Use it for state homeowners premium
+      trends and growth: mean_annual_premium_usd, median_annual_premium_usd and the p25 and
+      p75 values are nominal dollars per year, weighted by household, over owner-occupied
+      households that report a payment. The survey question asks owners for the yearly
+      payment for fire, hazard and flood insurance on the property, so values are
+      self-reported, include any flood cover, and are not an insurer's written premium per
+      policy or the NAIC average premium. Households reporting no separate payment (for
+      example uninsured, or covered through a condominium fee) are counted in
+      owner_households and left out of the cost statistics. Census top-codes the highest
+      values, which understates the mean where premiums are very high. These are sample
+      estimates; small states move more from year to year. Join state_fips to
+      geo.state_ref for the name, and to disasters.disaster_declarations for hazard
+      exposure. For ZIP-level insurer data (claims, non-renewals) in 2018-2022 see
+      homeowners_insurance_zip. Source: api.census.gov/data/{year}/acs/acs1/pums,
+      variables INSP, WGTP, TEN.
+
+    dimensions:
+      type:
+        - homeowners_insurance_cost_state
+      year: *acs_pums_year_range
+
+    columns:
+      - name: state_fips
+        type: string
+        nullable: false
+        comment: 2-digit state FIPS code (FK to geo.state_ref); part of the primary key with year
+      - name: owner_households
+        type: long
+        nullable: false
+        comment: Owner-occupied households in the state (weighted survey estimate)
+      - name: households_with_premium
+        type: long
+        nullable: false
+        comment: Owner-occupied households reporting an insurance payment above zero (weighted estimate); the base of the cost statistics
+      - name: sample_households_with_premium
+        type: long
+        nullable: false
+        comment: Number of sampled household records behind the cost statistics (unweighted)
+      - name: mean_annual_premium_usd
+        type: double
+        nullable: false
+        comment: Average annual homeowners insurance cost, nominal USD, household-weighted, among households with a payment
+      - name: p25_annual_premium_usd
+        type: integer
+        nullable: false
+        comment: 25th percentile annual insurance cost, nominal USD
+      - name: median_annual_premium_usd
+        type: integer
+        nullable: false
+        comment: Median annual homeowners insurance cost, nominal USD, among households with a payment
+      - name: p75_annual_premium_usd
+        type: integer
+        nullable: false
+        comment: 75th percentile annual insurance cost, nominal USD
+
+    source:
+      type: http
+      url: "https://api.census.gov/data/{effective_year}/acs/acs1/pums?get=INSP,WGTP&TEN=1,2&SPORDER=1&for=state:*&key=${CENSUS_API_KEY:}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.housing.AcsPumsHomeownersInsuranceProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=homeowners_insurance_cost_state/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/housing"
+        tableName: homeowners_insurance_cost_state
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
@@ -2989,6 +3106,14 @@ constraints:
         targetTable: state_ref
         targetColumns: [state_abbr]
 
+  homeowners_insurance_cost_state:
+    primaryKey: [year, state_fips]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+
   # No FK: citywide daily aggregate with no state/county grain, like house_price_index.
   homeless_shelter_census:
     primaryKey: [date_of_census]
@@ -3051,7 +3176,9 @@ views:
       (nominal USD per policy), median_zip_nonrenewal_rate (fraction) and zip_count.
       These are ZIP-level statistics in which every published ZIP Code counts equally;
       they are NOT the policy-weighted state average premium that NAIC or Treasury would
-      report, because the source publishes no policy counts. Each ZIP Code is assigned to
+      report, because the source publishes no policy counts. For state average premium
+      levels and growth use homeowners_insurance_cost_state (household-weighted, 2009
+      onward). Each ZIP Code is assigned to
       the one state holding the largest share of its residential addresses in
       geo.zip_county_crosswalk for the same year; ZIP Codes absent from that crosswalk
       are left out. Coverage varies by state with the source's publication threshold,
