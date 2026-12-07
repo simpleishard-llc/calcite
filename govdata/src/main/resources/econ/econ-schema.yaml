@@ -2470,6 +2470,10 @@ partitionedTables:
         targetFileSizeBytes: 134217728  # 128MB target for optimal read performance
         batchPartitionColumns: [year]
         incrementalKeys: [year]
+        # Every load replaces all years from one bulk file; a cut-short download must fail
+        # the run, not replace the table with a prefix of it.
+        failOnPartitionShrink: true
+        maxPartitionShrinkFraction: 0.2
         runMaintenance: true
         snapshotRetentionDays: 7
         runCompaction: true
@@ -3843,6 +3847,10 @@ partitionedTables:
         targetFileSizeBytes: 134217728  # 128MB target for optimal read performance
         batchPartitionColumns: [year]
         incrementalKeys: [year]
+        # Every load replaces all years from one bulk file; a cut-short download must fail
+        # the run, not replace the table with a prefix of it.
+        failOnPartitionShrink: true
+        maxPartitionShrinkFraction: 0.2
         runMaintenance: true
         snapshotRetentionDays: 7
         runCompaction: true
@@ -3985,6 +3993,10 @@ partitionedTables:
         targetFileSizeBytes: 134217728
         batchPartitionColumns: [year]
         incrementalKeys: [year]
+        # Every load replaces all years from one bulk file; a cut-short download must fail
+        # the run, not replace the table with a prefix of it.
+        failOnPartitionShrink: true
+        maxPartitionShrinkFraction: 0.2
         runMaintenance: true
         snapshotRetentionDays: 7
         runCompaction: true
