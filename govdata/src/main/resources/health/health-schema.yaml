@@ -4424,6 +4424,241 @@ partitionedTables:
         runCompaction: true
 
   # ==========================================================================
+  # HRSA Health Professional Shortage Area (HPSA) designations — primary care,
+  # dental health and mental health (one CSV per discipline, regenerated daily)
+  # ==========================================================================
+  - name: hrsa_hpsa_designations
+    freshness:
+      type: last_modified
+    pattern: "type=hrsa_hpsa_designations/discipline_code=*"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+        - name: discipline_code
+          type: VARCHAR
+
+    comment: >
+      HRSA Health Professional Shortage Area (HPSA) designations for primary care, dental
+      health and mental health: which counties, county subdivisions, census tracts and
+      facilities HRSA designates as shortage areas, with HPSA score, practitioner FTE
+      shortage, designation population and designation / withdrawal dates. A current snapshot
+      of HRSA's files (withdrawn designations included), not a time series. One row per
+      designation (hpsa_id) and component geography, so a designation spanning many tracts
+      repeats its score, FTE and population on every row: never SUM those across rows; first
+      reduce to one row per hpsa_id.
+
+      status_code: D = designated, P = proposed for withdrawal (HRSA still treats it as in
+      effect until it is withdrawn), W = withdrawn. A current-shortage question filters
+      status_code IN ('D','P'); status_code = 'D' alone gives a materially smaller count, so
+      say which was used.
+
+      Counting counties with a shortage area (pick one discipline; do not add disciplines):
+      any part of the county = COUNT(DISTINCT county_fips) over status_code IN ('D','P');
+      whole county designated for its whole population = the same with component_type_code =
+      'SCTY' AND designation_type_code IN ('Hpsa Geo','Hpsa Geo HN'). A 'SCTY' row with
+      designation_type_code = 'Hpsa Pop' covers only a population group (for example low
+      income residents) of that county. The two county counts differ widely.
+
+      Facility designations (component_type_code = 'UNK') carry only the facility types HRSA
+      publishes in these files. county_fips is NULL where HRSA reports the county as not
+      determined (mostly Connecticut rows on pre-2022 tract codes); Connecticut rows
+      otherwise mix legacy county codes and planning-region codes.
+
+    columns:
+      - name: hpsa_id
+        type: string
+        nullable: false
+        source: "HPSA ID"
+        comment: HRSA designation identifier
+      - name: hpsa_name
+        type: string
+        nullable: true
+        source: "HPSA Name"
+        comment: Designation name as HRSA publishes it
+      - name: discipline
+        type: string
+        nullable: false
+        source: "HPSA Discipline Class"
+        comment: "'Primary Care', 'Dental Health' or 'Mental Health'"
+      - name: designation_type
+        type: string
+        nullable: false
+        source: "Designation Type"
+        comment: Geographic HPSA, High Needs Geographic HPSA, HPSA Population, or a facility type
+      - name: designation_type_code
+        type: string
+        nullable: false
+        source: "HPSA Type Code"
+        comment: "'Hpsa Geo', 'Hpsa Geo HN', 'Hpsa Pop', or a facility code such as FQHC, RHC, ITU"
+      - name: status
+        type: string
+        nullable: false
+        source: "HPSA Status"
+        comment: Designated, Proposed For Withdrawal, or Withdrawn
+      - name: status_code
+        type: string
+        nullable: false
+        source: "HPSA Status Code"
+        comment: D = designated, P = proposed for withdrawal, W = withdrawn
+      - name: population_type
+        type: string
+        nullable: true
+        source: "HPSA Population Type"
+        comment: Population group designated (for example a low income population)
+      - name: component_type_code
+        type: string
+        nullable: false
+        source: "HPSA Component Type Code"
+        comment: "SCTY = whole single county, CSD = county subdivision, CT = census tract, UNK = facility"
+      - name: component_name
+        type: string
+        nullable: true
+        source: "HPSA Component Name"
+      - name: geography_id
+        type: string
+        nullable: false
+        source: "HPSA Geography Identification Number"
+        comment: Component geography code (5-digit county, 10-digit county subdivision or 11-digit tract)
+      - name: state_fips
+        type: string
+        nullable: true
+        source: "State FIPS Code"
+      - name: state_abbr
+        type: string
+        nullable: true
+        source: "State Abbreviation"
+        comment: FK to geo.state_ref.state_abbr
+      - name: state_name
+        type: string
+        nullable: true
+        source: "State Name"
+      - name: county_fips
+        type: string
+        nullable: true
+        expression: 'NULLIF(CAST(src."State and County Federal Information Processing Standard Code" AS VARCHAR), ''XXXXX'')'
+        comment: 5-digit county FIPS of the component; FK to geo.counties; NULL when HRSA has not determined it
+      - name: county_name
+        type: string
+        nullable: true
+        source: "County Equivalent Name"
+      - name: hpsa_score
+        type: integer
+        nullable: true
+        source: "HPSA Score"
+        comment: Priority score, higher is greater need (0-25 primary care and mental health, 0-26 dental)
+      - name: mcta_score
+        type: integer
+        nullable: true
+        source: "PC MCTA Score"
+        comment: Maternity Care Target Area score; published for primary care only
+      - name: practitioner_fte
+        type: double
+        nullable: true
+        source: "HPSA FTE"
+        comment: Practitioner full-time equivalents counted for the whole designation
+      - name: fte_shortage
+        type: double
+        nullable: true
+        source: "HPSA Shortage"
+        comment: Additional practitioner FTE the whole designation needs to reach the ratio goal
+      - name: designation_population
+        type: double
+        nullable: true
+        source: "HPSA Designation Population"
+        comment: Population of the whole designation
+      - name: estimated_underserved_population
+        type: long
+        nullable: true
+        source: "HPSA Estimated Underserved Population"
+        comment: HRSA estimate for the whole designation; can be negative as published
+      - name: formal_ratio
+        type: string
+        nullable: true
+        source: "HPSA Formal Ratio"
+        comment: Population to practitioner ratio as published, e.g. 6662:1
+      - name: provider_ratio_goal
+        type: string
+        nullable: true
+        source: "HPSA Provider Ratio Goal"
+      - name: rural_status
+        type: string
+        nullable: true
+        source: "Rural Status"
+      - name: designation_date
+        type: date
+        nullable: false
+        expression: 'CAST(STRPTIME(CAST(src."HPSA Designation Date" AS VARCHAR), ''%m/%d/%Y'') AS DATE)'
+      - name: last_update_date
+        type: date
+        nullable: true
+        expression: 'CAST(STRPTIME(CAST(src."HPSA Designation Last Update Date" AS VARCHAR), ''%m/%d/%Y'') AS DATE)'
+      - name: withdrawn_date
+        type: date
+        nullable: true
+        expression: 'CAST(STRPTIME(CAST(src."Withdrawn Date" AS VARCHAR), ''%m/%d/%Y'') AS DATE)'
+      - name: data_as_of_date
+        type: date
+        nullable: false
+        expression: 'CAST(STRPTIME(CAST(src."Data Warehouse Record Create Date" AS VARCHAR), ''%m/%d/%Y'') AS DATE)'
+        comment: Date HRSA generated the file this snapshot was loaded from
+      - name: type
+        type: string
+        nullable: false
+        comment: 'Always "hrsa_hpsa_designations"'
+      - name: discipline_code
+        type: string
+        nullable: false
+        comment: "HRSA file the row came from: PC (primary care), DH (dental health), MH (mental health)"
+
+    source:
+      type: http
+      url: "https://data.hrsa.gov/DataDownload/DD_Files/BCD_HPSA_FCT_DET_{discipline_code}.csv"
+      method: GET
+      response:
+        format: csv
+        rawFields: ["State and County Federal Information Processing Standard Code"]
+      rateLimit:
+        requestsPerSecond: 0.5
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      rowTransformers:
+        - type: class
+          class: "org.apache.calcite.adapter.govdata.health.HrsaHpsaExactDuplicateTransformer"
+      errorHandling:
+        rowTransformer: FAIL
+
+    dimensions:
+      type:
+        - hrsa_hpsa_designations
+      discipline_code:
+        - PC
+        - DH
+        - MH
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type, discipline_code]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  # ==========================================================================
   # MEDICAID DRUG UTILIZATION — Socrata SODA API, ~2.5M records/year
   # Default dataset: 2023 data (d890d3a9-6b00-43fd-8b31-fcba4c8e2909)
   # ==========================================================================
@@ -12848,6 +13083,20 @@ constraints:
         targetTable: counties
         targetColumns: [county_fips]
         comment: Links AHRF county row to geographic data
+
+  hrsa_hpsa_designations:
+    primaryKey: [hpsa_id, discipline_code, component_type_code, geography_id, designation_date]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_abbr]
+        comment: Links the component's state to geographic data
+      - columns: [county_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: counties
+        targetColumns: [county_fips]
+        comment: Links the component's county to geographic data
 
   va_claims_workload:
     primaryKey: [week_ending, line_type, line_description]
