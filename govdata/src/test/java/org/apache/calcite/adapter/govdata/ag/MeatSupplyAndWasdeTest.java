@@ -14,14 +14,17 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.StringReader;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Scanner;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -117,6 +120,33 @@ public class MeatSupplyAndWasdeTest {
     Map<YearMonth, WasdeReleaseIndex.Release> months = WasdeReleaseIndex.byMonth(listed, 2010);
     assertEquals("[2010-12]", months.keySet().toString());
     assertEquals(LocalDate.of(2010, 12, 10), months.get(YearMonth.of(2010, 12)).date);
+  }
+
+  @Test void takesTheCorrectedFileOverTheOriginal() throws IOException {
+    String both = row("2013-08-12", "a/ORIGwasde-08-12-2013.xml")
+        .replace("</td></tr>",
+            "<a href=\"/sites/default/release-files/1/b/wasde-08-12-2013.xml\">xml</a></td></tr>");
+    List<WasdeReleaseIndex.Release> listed =
+        WasdeReleaseIndex.parse("<tbody>" + both + "</tbody>");
+    assertEquals("https://esmis.nal.usda.gov/sites/default/release-files/1/b/wasde-08-12-2013.xml",
+        listed.get(0).xmlUrl);
+  }
+
+  @Test void readsAPriceRangeAsBoundsAndMidpoint() throws IOException {
+    String xml;
+    try (InputStream in = MeatSupplyAndWasdeTest.class.getResourceAsStream(
+        "/ag/wasde-2026-11-animal-products.xml")) {
+      Scanner scanner = new Scanner(in, "UTF-8").useDelimiter("\\A");
+      xml = scanner.next().replace("\"227.62\"", "\"16.95-17.05\"");
+    }
+    Map<String, Object> row = only(
+        WasdeLivestockProvider.parse(
+            new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)),
+            YearMonth.of(2026, 11), LocalDate.of(2026, 11, 10), "x"),
+        "quarterly_prices", "Steers", "Price", 2025, 4);
+    assertEquals(17.0, row.get("value"));
+    assertEquals(16.95, row.get("value_low"));
+    assertEquals(17.05, row.get("value_high"));
   }
 
   @Test void failsWhenAMonthHasNoXml() throws IOException {

@@ -25,6 +25,7 @@ import org.xml.sax.SAXException;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.Month;
 import java.time.YearMonth;
@@ -50,6 +51,8 @@ import javax.xml.parsers.ParserConfigurationException;
  * Production, U.S. Quarterly Prices for Animal Products and U.S. Egg Supply and Use. The annual
  * columns print the previous month's projection beside the current one; only the current
  * release's column is kept, because the previous one is that earlier release's own row.
+ * Until May 2019 price forecasts were published as ranges: those rows carry the bounds in
+ * {@code value_low} and {@code value_high} and their midpoint in {@code value}.
  * A label, period or value this class does not recognise fails the load.
  */
 public class WasdeLivestockProvider implements CachingDataProvider {
@@ -69,6 +72,9 @@ public class WasdeLivestockProvider implements CachingDataProvider {
   private static final Pattern QUARTER_LABEL = Pattern.compile("(IV|III|II|I)\\s*(\\*?)");
   private static final Pattern MONTH_COLUMN =
       Pattern.compile("([A-Za-z]{3,})\\.?\\s*(Est\\.|Proj\\.)");
+
+  private static final Pattern RANGE =
+      Pattern.compile("([0-9]+(?:\\.[0-9]+)?)\\s*-\\s*([0-9]+(?:\\.[0-9]+)?)");
 
   private static final Map<String, String> COMMODITIES = new HashMap<String, String>();
   private static final Map<String, String> ATTRIBUTES = new HashMap<String, String>();
@@ -280,11 +286,22 @@ public class WasdeLivestockProvider implements CachingDataProvider {
       }
 
       Double value;
-      try {
-        value = Double.valueOf(text);
-      } catch (NumberFormatException e) {
-        throw new IOException("WASDE: non-numeric value '" + text + "' for " + commodity + " "
-            + attribute + " in " + table + " of " + source, e);
+      Double low = null;
+      Double high = null;
+      Matcher range = RANGE.matcher(text);
+      if (range.matches()) {
+        low = Double.valueOf(range.group(1));
+        high = Double.valueOf(range.group(2));
+        // Decimal arithmetic: 16.95 and 17.05 average to 17.0, not 16.999999999999996.
+        value = new BigDecimal(range.group(1)).add(new BigDecimal(range.group(2)))
+            .divide(BigDecimal.valueOf(2)).doubleValue();
+      } else {
+        try {
+          value = Double.valueOf(text);
+        } catch (NumberFormatException e) {
+          throw new IOException("WASDE: non-numeric value '" + text + "' for " + commodity + " "
+              + attribute + " in " + table + " of " + source, e);
+        }
       }
 
       Map<String, Object> row = new LinkedHashMap<String, Object>();
@@ -299,6 +316,8 @@ public class WasdeLivestockProvider implements CachingDataProvider {
       row.put("quarter", quarter);
       row.put("estimate_type", estimateType);
       row.put("value", value);
+      row.put("value_low", low);
+      row.put("value_high", high);
       row.put("unit", unit);
       String key = table + "|" + commodity + "|" + attribute + "|" + marketYear + "|" + periodType
           + "|" + quarter;

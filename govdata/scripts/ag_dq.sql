@@ -1112,3 +1112,9 @@ SELECT 'ag', 'wasde_livestock_projections', 'T8_beef_imports_2025_as_of_2026_11'
 FROM (SELECT MAX(value) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/wasde_livestock_projections', allow_moved_paths := true)
   WHERE report_month = '2026-11' AND report_table = 'meat_supply_use' AND commodity = 'Beef'
     AND attribute = 'Imports' AND market_year = 2025);
+INSERT INTO dq_results
+SELECT 'ag', 'wasde_livestock_projections', 'T7_ranges_are_old_prices',
+  CASE WHEN n > 0 AND bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Ranges outside pre-2019-06 prices, or with value outside the range'
+FROM (SELECT COUNT(*) AS n, COUNT(*) FILTER (WHERE report_table <> 'quarterly_prices' OR report_month > '2019-05'
+    OR value_high IS NULL OR value NOT BETWEEN value_low AND value_high) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/wasde_livestock_projections', allow_moved_paths := true) WHERE value_low IS NOT NULL);

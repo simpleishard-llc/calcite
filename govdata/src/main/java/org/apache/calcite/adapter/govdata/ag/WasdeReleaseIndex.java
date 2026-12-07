@@ -21,6 +21,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -148,6 +149,15 @@ final class WasdeReleaseIndex {
         xml.add(HOST + link.group(1));
       }
       if (xml.size() > 1) {
+        // A corrected release keeps the superseded file beside it under an ORIG prefix.
+        for (Iterator<String> it = xml.iterator(); it.hasNext();) {
+          String url = it.next();
+          if (url.substring(url.lastIndexOf('/') + 1).startsWith("ORIG")) {
+            it.remove();
+          }
+        }
+      }
+      if (xml.size() != 1 && rows[i].contains(".xml\"")) {
         throw new IOException("WASDE: more than one XML file for release " + date.group(1) + ": "
             + xml);
       }

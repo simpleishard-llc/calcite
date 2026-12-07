@@ -3584,7 +3584,8 @@ partitionedTables:
       report_table. market_year is the calendar year being estimated. Example: the
       November 2026 projection of 2026 beef imports is report_month '2026-11',
       report_table 'meat_supply_use', commodity 'Beef', attribute 'Imports',
-      market_year 2026. Actual history is in ers_meat_supply_disappearance.
+      market_year 2026. Price forecasts before May 2019 are ranges (value_low,
+      value_high; value is their midpoint). Actual history is in ers_meat_supply_disappearance.
 
     dimensions:
       type:
@@ -3646,7 +3647,17 @@ partitionedTables:
         type: double
         source: value
         nullable: false
-        comment: "Value as published, in the unit column"
+        comment: "Value as published, in the unit column. For a price forecast published as a range (before May 2019), the midpoint of value_low and value_high"
+      - name: value_low
+        type: double
+        source: value_low
+        nullable: true
+        comment: "Low end of a price forecast published as a range; NULL for point values"
+      - name: value_high
+        type: double
+        source: value_high
+        nullable: true
+        comment: "High end of a price forecast published as a range; NULL for point values"
       - name: unit
         type: string
         source: unit
