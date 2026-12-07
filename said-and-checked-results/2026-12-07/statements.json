@@ -4215,10 +4215,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the president has not used any of the Russia sanctions authorities in the law McCaul referred to. False if records (Federal Register, Treasury or State actions) show at least one use of those authorities. Cannot be determined if the law cannot be identified.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The law meant is the Lindsey O. Graham Sanctioning Russia and Iran Act (Public Law 119-111). Executive Order 14436 of Oct. 16, 2026, in AskAmerica's Federal Register data, used the Act's waiver authority to waive its duties and most sanctions provisions and delegated the rest; no sanction or duty actually imposed under the Act was found, but Treasury and State designations were not searched. Whether the waiver counts as exercising an authority decides the claim.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_document_text (Executive Order 14436, document 2026-21599)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_document_text-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM fedregister.fr_document_text WHERE document_number = '2026-21599' FETCH FIRST 3 ROWS ONLY"
+    },
+    {
+     "label": "fedregister.fr_documents (Russia sanctions documents, Oct. and Nov. 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, title, publication_date FROM fedregister.fr_documents WHERE \"year\" = '2026' AND \"month\" IN ('10','11') AND (title ILIKE '%Russia%' OR title ILIKE '%Sanctioning%') ORDER BY publication_date DESC FETCH FIRST 30 ROWS ONLY"
+    },
+    {
+     "label": "Public Law 119-111 (GPO)",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ111/html/PLAW-119publ111.htm"
+    },
+    {
+     "label": "PBS NewsHour (AP) on the waiver, Oct. 17, 2026",
+     "url": "https://www.pbs.org/newshour/politics/trumps-decision-to-waive-russian-sanctions-outrages-congress-but-no-quick-counter-seen"
+    },
+    {
+     "label": "CBS Face the Nation transcript, Dec. 6, 2026",
+     "url": "https://www.cbsnews.com/news/face-the-nation-full-transcript-12-06-2026/"
+    }
+   ],
+   "check_run": "q235/askamerica/2026-12-07",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
