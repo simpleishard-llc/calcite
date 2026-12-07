@@ -996,3 +996,118 @@ INSERT INTO dq_results
 SELECT 'ag', 'agricultural_imports', 'T8_thailand_2025',
   CASE WHEN ABS(v - 4071578725) <= 4071578725 * 0.02 THEN 'pass' ELSE 'fail' END, v, 4071578725, '2025 Thailand agricultural imports, USD (USDA GATS/ERS basis, within 2% for Census revisions)'
 FROM (SELECT SUM(value_usd) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/agricultural_imports', allow_moved_paths := true) WHERE year = 2025 AND country_name = 'THAILAND' AND geo_level = 'country');
+
+-- ------------------------------------------------------------
+-- TABLE: ers_meat_supply_disappearance (partition cols: type, year)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'ers_meat_supply_disappearance', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_meat_supply_disappearance', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_meat_supply_disappearance', 'T2_row_count',
+  CASE WHEN n >= 28000 THEN 'pass' ELSE 'fail' END, n, 28000, 'Expected >=28000 rows (28,097 through 2025)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_meat_supply_disappearance', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_meat_supply_disappearance', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'ag', 'ers_meat_supply_disappearance', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No such columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_meat_supply_disappearance', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_meat_supply_disappearance', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No such columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_meat_supply_disappearance', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_meat_supply_disappearance', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL key or value rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_meat_supply_disappearance', allow_moved_paths := true)
+  WHERE commodity IS NULL OR attribute IS NULL OR unit IS NULL OR period_type IS NULL OR value IS NULL OR (period_type = 'quarter') <> (quarter IS NOT NULL));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_meat_supply_disappearance', 'T6_pk_dupes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (year, period_type, quarter, commodity, attribute, unit) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, period_type, quarter, commodity, attribute, unit FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_meat_supply_disappearance', allow_moved_paths := true)
+  GROUP BY year, period_type, quarter, commodity, attribute, unit HAVING COUNT(*) > 1));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_meat_supply_disappearance', 'T7_beef_imports_2025',
+  CASE WHEN v BETWEEN 5300 AND 5480 THEN 'pass' ELSE 'fail' END, v, 5388, '2025 beef imports, million pounds carcass weight'
+FROM (SELECT MAX(value) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_meat_supply_disappearance', allow_moved_paths := true)
+  WHERE year = 2025 AND period_type = 'annual' AND commodity = 'Beef' AND attribute = 'Imports');
+INSERT INTO dq_results
+SELECT 'ag', 'ers_meat_supply_disappearance', 'T7_quarters_sum_to_year',
+  CASE WHEN n > 0 AND bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Beef/pork years since 1990 whose quarterly imports do not add to the annual figure (0.5 percent)'
+FROM (SELECT COUNT(*) AS n, COUNT(*) FILTER (WHERE ABS(q - a) > a * 0.005) AS bad FROM (
+  SELECT year, commodity, SUM(value) FILTER (WHERE period_type = 'quarter') AS q,
+    MAX(value) FILTER (WHERE period_type = 'annual') AS a
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_meat_supply_disappearance', allow_moved_paths := true)
+  WHERE attribute = 'Imports' AND commodity IN ('Beef', 'Pork') AND year >= 1990 GROUP BY year, commodity));
+
+-- ------------------------------------------------------------
+-- TABLE: wasde_livestock_projections (partition cols: type, year = report year)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'wasde_livestock_projections', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/wasde_livestock_projections', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'wasde_livestock_projections', 'T2_row_count',
+  CASE WHEN n >= 5000 THEN 'pass' ELSE 'fail' END, n, 5000, 'Expected >=5000 rows (over 500 per monthly report)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/wasde_livestock_projections', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/wasde_livestock_projections', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'ag', 'wasde_livestock_projections', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No such columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/wasde_livestock_projections', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+INSERT INTO dq_results
+SELECT 'ag', 'wasde_livestock_projections', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No such columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/wasde_livestock_projections', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')));
+INSERT INTO dq_results
+SELECT 'ag', 'wasde_livestock_projections', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL key or value rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/wasde_livestock_projections', allow_moved_paths := true)
+  WHERE report_month IS NULL OR report_table IS NULL OR commodity IS NULL OR attribute IS NULL OR market_year IS NULL OR period_type IS NULL OR value IS NULL OR unit IS NULL);
+INSERT INTO dq_results
+SELECT 'ag', 'wasde_livestock_projections', 'T6_pk_dupes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (report_month, report_table, commodity, attribute, market_year, period_type, quarter) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT report_month, report_table, commodity, attribute, market_year, period_type, quarter FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/wasde_livestock_projections', allow_moved_paths := true)
+  GROUP BY report_month, report_table, commodity, attribute, market_year, period_type, quarter HAVING COUNT(*) > 1));
+INSERT INTO dq_results
+SELECT 'ag', 'wasde_livestock_projections', 'T7_all_four_tables',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Reports missing one of the four tables'
+FROM (SELECT COUNT(*) AS n FROM (SELECT report_month FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/wasde_livestock_projections', allow_moved_paths := true)
+  GROUP BY report_month HAVING COUNT(DISTINCT report_table) <> 4));
+INSERT INTO dq_results
+SELECT 'ag', 'wasde_livestock_projections', 'T7_reports_per_year',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Complete report years from 2011 with fewer than 11 reports'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/wasde_livestock_projections', allow_moved_paths := true)
+  WHERE year BETWEEN 2011 AND (SELECT MAX(year) - 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/wasde_livestock_projections', allow_moved_paths := true))
+  GROUP BY year HAVING COUNT(DISTINCT report_month) < 11));
+INSERT INTO dq_results
+SELECT 'ag', 'wasde_livestock_projections', 'T7_supply_balances',
+  CASE WHEN n > 0 AND bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Meat balances where total supply differs from stocks + production + imports by more than 3 million pounds'
+FROM (SELECT COUNT(*) AS n, COUNT(*) FILTER (WHERE ABS(ts - bs - pr - im) > 3) AS bad FROM (
+  SELECT report_month, commodity, market_year,
+    MAX(value) FILTER (WHERE attribute = 'Total Supply') AS ts,
+    MAX(value) FILTER (WHERE attribute = 'Beginning Stocks') AS bs,
+    MAX(value) FILTER (WHERE attribute = 'Production') AS pr,
+    MAX(value) FILTER (WHERE attribute = 'Imports') AS im
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/wasde_livestock_projections', allow_moved_paths := true)
+  WHERE report_table = 'meat_supply_use' GROUP BY 1, 2, 3));
+INSERT INTO dq_results
+SELECT 'ag', 'wasde_livestock_projections', 'T8_beef_imports_2025_as_of_2026_11',
+  CASE WHEN v = 5388 THEN 'pass' ELSE 'fail' END, v, 5388, 'November 2026 WASDE, 2025 beef imports, million pounds'
+FROM (SELECT MAX(value) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/wasde_livestock_projections', allow_moved_paths := true)
+  WHERE report_month = '2026-11' AND report_table = 'meat_supply_use' AND commodity = 'Beef'
+    AND attribute = 'Imports' AND market_year = 2025);

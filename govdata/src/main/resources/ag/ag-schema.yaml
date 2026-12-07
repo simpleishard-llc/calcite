@@ -33,7 +33,9 @@ comment: >
   country, published every Thursday); monthly U.S. agricultural exports and
   imports by partner country and HS-10 commodity on the USDA FAS agricultural
   product definition; plus USGS estimated agricultural
-  pesticide use by county (NAWQA Pesticide National Synthesis Project). County-
+  pesticide use by county (NAWQA Pesticide National Synthesis Project); U.S. beef,
+  pork, poultry and egg supply and disappearance (ERS) and USDA's monthly WASDE
+  projections of them. County-
   and state-level, joinable to geo.counties / geo.state_ref via state_fips_code +
   county_code, to disasters (drought/storm) for yield-impact analysis, and to
   econ.fred_indicators for commodity-price context.
@@ -342,6 +344,15 @@ dimension_values:
     minYear: 1999
     end: "${GOVDATA_END_YEAR:current}"
     periodLeadMonths: 7
+
+  # WASDE report year: the current year's reports are published monthly (no dataLag).
+  # XML releases start in July 2010.
+  wasde_year_range: &wasde_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    minYear: 2010
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
 
   # Full USDA FAS ESR commodity catalog (44 codes as of 2026-09-27), fetched live
   # from https://api.fas.usda.gov/api/esr/commodities and checked in as
@@ -3451,6 +3462,223 @@ partitionedTables:
         overwritePartitions: true
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # ERS_MEAT_SUPPLY_DISAPPEARANCE — red meat, poultry and egg supply and use
+  # ---------------------------------------------------------------------------
+  # One zip holds the whole history, so there is no year dimension: one fetch per run,
+  # partitioned by each row's own year.
+  - name: ers_meat_supply_disappearance
+    # ERS sends neither ETag nor Last-Modified; the zip's size changes with its content.
+    freshness:
+      type: size
+      probe_url: "https://www.ers.usda.gov/media/5539/livestock-domestic-data-machine-readable-files.zip"
+    pattern: "type=ers_meat_supply_disappearance/year=*/*.parquet"
+    partitions: *nass_partitions
+    comment: >
+      USDA ERS Livestock and Meat Domestic Data, supply and disappearance: U.S. beef,
+      veal, pork, lamb and mutton, broiler, other chicken, turkey, egg, total red meat,
+      total poultry and total red meat and poultry. Annual from 1970 and quarterly from
+      1989, complete calendar years only (the current year is in
+      wasde_livestock_projections). Tall — one row per year x period x commodity x
+      attribute x unit: commercial, farm and total production, beginning and ending
+      stocks, imports, exports, total supply, total disappearance, per-capita
+      disappearance (carcass, retail and boneless weight) and U.S. population. ALWAYS
+      filter period_type: annual and quarter rows cover the same pounds. Meat is in
+      million pounds carcass-weight equivalent. Example: beef imports as a share of
+      supply = value for attribute 'Imports' divided by value for 'Total Supply',
+      commodity 'Beef', period_type 'annual' (2025: 5,388 / 32,061 = 16.8%).
+
+    dimensions:
+      type:
+        - ers_meat_supply_disappearance
+
+    columns:
+      - name: year
+        type: int
+        source: year
+        nullable: false
+        comment: "Calendar year of the data (partition column)"
+      - name: period_type
+        type: string
+        source: period_type
+        nullable: false
+        comment: "'annual' or 'quarter'"
+      - name: quarter
+        type: int
+        source: quarter
+        nullable: true
+        comment: "Calendar quarter 1-4; NULL for annual rows"
+      - name: commodity
+        type: string
+        source: commodity
+        nullable: false
+        comment: "Beef, Veal, Pork, Lamb and mutton, Total red meat, Broiler, Other chicken, Turkey, Total poultry, Total red meat and poultry, Eggs and egg products"
+      - name: attribute
+        type: string
+        source: attribute
+        nullable: false
+        comment: "ERS attribute, e.g. Total Production, Commercial Production, Beginning Stocks, Imports, Exports, Total Supply, Ending Stocks, Total Disappearance, Disappearance Per Capita, U.S. Population"
+      - name: unit
+        type: string
+        source: unit
+        nullable: false
+        comment: "Million pounds, Million Dozens, 1000 persons, or the per-capita weight basis (carcass, retail, boneless retail)"
+      - name: value
+        type: double
+        source: value
+        nullable: false
+        comment: "Value in the unit column"
+
+    source:
+      type: http
+      url: "https://www.ers.usda.gov/data-products/livestock-and-meat-domestic-data"
+      method: GET
+      headers:
+        User-Agent: "Mozilla/5.0 (compatible; govdata-etl/1.0)"
+      # The zip is read through this cache keyed on its versioned URL; the landing page is
+      # not cached so a new release is discovered.
+      rawCache:
+        enabled: true
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.ag.ErsMeatSupplyDisappearanceProvider"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=ers_meat_supply_disappearance/year=*/"
+      partition:
+        columns: [type, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        # Cumulative full-file source: replace each year partition.
+        <<: *nass_iceberg
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # WASDE_LIVESTOCK_PROJECTIONS — monthly WASDE animal-product tables, all vintages
+  # ---------------------------------------------------------------------------
+  # year is the calendar year of the WASDE report; each partition holds that year's
+  # releases. XML exists from July 2010 (see WasdeReleaseIndex).
+  - name: wasde_livestock_projections
+    freshness:
+      type: last_modified
+    pattern: "type=wasde_livestock_projections/year=*/*.parquet"
+    partitions: *nass_partitions
+    comment: >
+      USDA World Agricultural Supply and Demand Estimates (WASDE), animal-product
+      tables, as published by every monthly release since July 2010: what USDA
+      projected, and when. U.S. beef, pork, total red meat, broiler, turkey and total
+      poultry supply and use (beginning stocks, production, imports, exports, ending
+      stocks, total supply, total use, per capita); quarterly and annual meat, egg and
+      milk production; quarterly and annual prices (steers, barrows and gilts,
+      broilers, turkeys, eggs, milk); and egg supply and use. Grain, oilseed, cotton,
+      sugar and dairy-product WASDE tables are not included. ALWAYS filter report_month
+      (one release) — summing across releases counts the same year many times — and
+      report_table. market_year is the calendar year being estimated. Example: the
+      November 2026 projection of 2026 beef imports is report_month '2026-11',
+      report_table 'meat_supply_use', commodity 'Beef', attribute 'Imports',
+      market_year 2026. Actual history is in ers_meat_supply_disappearance.
+
+    dimensions:
+      type:
+        - wasde_livestock_projections
+      year: *wasde_year_range
+
+    columns:
+      - name: year
+        type: int
+        source: year
+        nullable: false
+        comment: "Calendar year of the WASDE report (partition column); the year being estimated is market_year"
+      - name: report_month
+        type: string
+        source: report_month
+        nullable: false
+        comment: "WASDE report month, yyyy-MM — the vintage"
+      - name: release_date
+        type: string
+        source: release_date
+        nullable: false
+        comment: "Date that report was released, yyyy-MM-dd"
+      - name: report_table
+        type: string
+        source: report_table
+        nullable: false
+        comment: "meat_supply_use, quarterly_production, quarterly_prices or egg_supply_use"
+      - name: commodity
+        type: string
+        source: commodity
+        nullable: false
+        comment: "Beef, Pork, Total red meat, Broiler, Turkey, Total poultry, Total red meat and poultry, Eggs, Milk, Steers, Barrows and gilts"
+      - name: attribute
+        type: string
+        source: attribute
+        nullable: false
+        comment: "Beginning Stocks, Production, Imports, Total Supply, Exports, Ending Stocks, Total Use, Disappearance Per Capita, Hatching Use, Total Disappearance, or Price. Production in meat_supply_use includes farm production; in quarterly_production it is commercial (red meat) or federally inspected (poultry)"
+      - name: market_year
+        type: int
+        source: market_year
+        nullable: false
+        comment: "Calendar year the value describes"
+      - name: period_type
+        type: string
+        source: period_type
+        nullable: false
+        comment: "'annual' or 'quarter'"
+      - name: quarter
+        type: int
+        source: quarter
+        nullable: true
+        comment: "Calendar quarter 1-4; NULL for annual rows"
+      - name: estimate_type
+        type: string
+        source: estimate_type
+        nullable: false
+        comment: "actual, estimate or projection, as marked in that report"
+      - name: value
+        type: double
+        source: value
+        nullable: false
+        comment: "Value as published, in the unit column"
+      - name: unit
+        type: string
+        source: unit
+        nullable: false
+        comment: "Million pounds, Pounds per capita, Million dozen, Billion pounds, Eggs per capita, Dol./cwt, Cents/lb., Cents/doz."
+
+    source:
+      type: http
+      url: "https://esmis.nal.usda.gov/publication/world-agricultural-supply-and-demand-estimates"
+      method: GET
+      headers:
+        User-Agent: "Mozilla/5.0 (compatible; govdata-etl/1.0)"
+      # Each release XML is read through this cache keyed on its own URL; a reissued
+      # release has a new URL. The listing pages are not cached.
+      rawCache:
+        enabled: true
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.ag.WasdeLivestockProvider"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=wasde_livestock_projections/year=*/"
+      partition:
+        columns: [type, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        # Each fetch returns the whole report year: replace the partition.
+        <<: *nass_iceberg
+        overwritePartitions: true
 
 # ============================================================================
 # CONSTRAINTS

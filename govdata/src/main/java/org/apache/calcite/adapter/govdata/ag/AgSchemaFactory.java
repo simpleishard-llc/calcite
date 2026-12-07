@@ -31,7 +31,9 @@ import java.util.Set;
  * <ul>
  *   <li>{@code nass} — NASS QuickStats REST API (crop production, livestock inventory)</li>
  *   <li>{@code rma} — RMA Summary of Business (crop insurance)</li>
- *   <li>{@code ers} — ERS Farm Income and Wealth Statistics</li>
+ *   <li>{@code ers} — ERS Farm Income and Wealth Statistics, Food Dollar Series and meat
+ *       supply and disappearance</li>
+ *   <li>{@code wasde} — WASDE animal-product projections, one vintage per monthly report</li>
  *   <li>{@code fsa} — FSA program/conservation payments</li>
  *   <li>{@code fas} — FAS Export Sales Reporting (weekly export sales) and agricultural
  *       exports/imports by country (Census HS-10, FAS product definition)</li>
@@ -55,7 +57,12 @@ public class AgSchemaFactory implements GovDataSubSchemaFactory {
       "ers_farm_income",
       "ers_farm_income_releases",
       "ers_farm_income_forecast_history",
-      "food_dollar_series"
+      "food_dollar_series",
+      "ers_meat_supply_disappearance"
+  ));
+
+  private static final Set<String> WASDE_TABLES = new HashSet<>(Arrays.asList(
+      "wasde_livestock_projections"
   ));
 
   private static final Set<String> FSA_TABLES = new HashSet<>(Arrays.asList(
@@ -94,6 +101,10 @@ public class AgSchemaFactory implements GovDataSubSchemaFactory {
 
     for (final String tableName : ERS_TABLES) {
       builder.isEnabled(tableName, ctx -> isTableEnabled(tableName, "ers", enabledSources));
+    }
+
+    for (final String tableName : WASDE_TABLES) {
+      builder.isEnabled(tableName, ctx -> isTableEnabled(tableName, "wasde", enabledSources));
     }
 
     for (final String tableName : FSA_TABLES) {
