@@ -2133,10 +2133,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Nvidia gave or pledged $25 million to the White House ballroom project and $1 million to Trump's 2025 inaugural committee. False if records show clearly different amounts or no such gifts. Cannot be determined if neither gift can be found in records.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Nvidia's $25 million gift to the White House ballroom was reported from a donor list obtained by The Washington Post and acknowledged by Nvidia, and a $1 million Nvidia gift to the inaugural committee was reported from the committee's FEC filing. Both figures are as reported by news outlets; the filing itself could not be read directly, and one outlet described Nvidia's inaugural gift only as six figures. AskAmerica's FEC data register the inaugural committee but do not carry its donor report.",
+   "evidence": [
+    {
+     "label": "fec.committees (Trump Vance Inaugural Committee registration)",
+     "url": "https://askamerica.ai/catalog/schemas/fec/#committees-table",
+     "askamerica": true,
+     "sql": "SELECT committee_id, committee_name, \"year\" FROM fec.committees WHERE committee_name ILIKE '%INAUGURAL%' AND \"year\" >= 2024 FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "The Next Web on the Washington Post ballroom donor list",
+     "url": "https://thenextweb.com/news/nvidia-apple-25m-trump-ballroom-donors"
+    },
+    {
+     "label": "Report.az on the inaugural committee's filing",
+     "url": "https://report.az/en/amp/other-countries/donald-trump-raised-nearly-240m-for-his-inauguration"
+    },
+    {
+     "label": "Yahoo News on inaugural donors",
+     "url": "https://www.yahoo.com/news/major-corporate-interests-megadonors-gave-160337585.html"
+    }
+   ],
+   "check_run": "q216/askamerica/2026-12-07",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2165,10 +2184,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a Commerce Department rule adding Megaspeed to the Entity List was published or took effect in November 2026. False if Megaspeed was added in a different month or has not been added. Cannot be determined if the Federal Register record cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "AskAmerica's Federal Register data show Commerce rule 2026-23999, \"Additions to the Entity List\", published on Nov. 25, 2026, adding Megaspeed entities in Malaysia, Singapore and Thailand. The Consolidated Screening List in AskAmerica's data also carries the three Megaspeed entries.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (Entity List rules published since Oct. 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT d.document_number, d.publication_date, d.title FROM fedregister.fr_documents d WHERE d.title ILIKE '%Entity List%' AND d.publication_date >= '2026-10-01' ORDER BY d.publication_date"
+    },
+    {
+     "label": "fedregister.fr_document_text (document 2026-23999, Additions to the Entity List)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_document_text-table",
+     "askamerica": true,
+     "sql": "SELECT substr(body_text,1500,700) AS ctx FROM fedregister.fr_document_text WHERE document_number='2026-23999'"
+    },
+    {
+     "label": "econ.export_control_restricted_parties (Megaspeed entries)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+     "askamerica": true,
+     "sql": "SELECT name, federal_register_notice, start_date, remarks FROM econ.export_control_restricted_parties WHERE name ILIKE '%megaspeed%' OR alt_names ILIKE '%megaspeed%' OR addresses ILIKE '%megaspeed%'"
+    },
+    {
+     "label": "NBC Meet the Press transcript, Dec. 6, 2026",
+     "url": "https://www.nbcnews.com/meet-the-press/transcripts/meet-press-december-6-2026-rcna613090"
+    }
+   ],
+   "check_run": "q217/askamerica/2026-12-07",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
