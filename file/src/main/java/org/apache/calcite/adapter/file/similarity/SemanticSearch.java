@@ -43,6 +43,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Path B semantic search: two-stage brute-force over the quantized-code dataset in the lake
@@ -148,7 +149,7 @@ public final class SemanticSearch {
 
   /** Files the current load has to fetch, and how many it has committed. */
   private static volatile int loadFileCount;
-  private static volatile int loadFilesDone;
+  private static final AtomicInteger LOAD_FILES_DONE = new AtomicInteger();
 
   /** Runs on the load thread after each committed file; tests use it to hold a load mid-way. */
   static volatile Runnable afterFileLoaded = () -> { };
@@ -355,7 +356,7 @@ public final class SemanticSearch {
       duck = null;
       load = null;
       loadFileCount = 0;
-      loadFilesDone = 0;
+      LOAD_FILES_DONE.set(0);
       localReady = false;
       centroidCount = 0;
       corpusSize = -1;
@@ -722,7 +723,7 @@ public final class SemanticSearch {
 
   private static FutureTask<Void> startLoad(Connection c) {
     loadFileCount = 0;
-    loadFilesDone = 0;
+    LOAD_FILES_DONE.set(0);
     FutureTask<Void> task = new FutureTask<Void>(() -> {
       try {
         loadLocalCodes(c);
@@ -746,7 +747,7 @@ public final class SemanticSearch {
       pending.get(wait, TimeUnit.SECONDS);
     } catch (TimeoutException e) {
       String progress = loadFileCount == 0 ? "reading the file list"
-          : loadFilesDone + " of " + loadFileCount + " files loaded";
+          : LOAD_FILES_DONE.get() + " of " + loadFileCount + " files loaded";
       throw new SQLException("the local search index is still loading (" + progress
           + "). The load continues in the background; retry in a few minutes.", e);
     } catch (ExecutionException e) {
@@ -810,7 +811,7 @@ public final class SemanticSearch {
       for (String file : missing) {
         loadFile(c, st, file, haveTable);
         haveTable = true;
-        loadFilesDone++;
+        LOAD_FILES_DONE.incrementAndGet();
         afterFileLoaded.run();
       }
       removeDuplicateChunks(st);
