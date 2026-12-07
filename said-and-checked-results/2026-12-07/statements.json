@@ -1870,10 +1870,21 @@
    "kind": "premised_prediction",
    "premise": "Under Schumer as Senate majority leader, Democrats passed major legislation with narrow Senate majorities.",
    "test": "Premise only. True if, while Schumer was Senate majority leader, major bills passed the Senate with a narrow majority (for example a 50-50 Senate with the vice president's tie-breaking vote or a one- or two-seat margin). False if the Democratic majority was not narrow or no major legislation passed in that period. Cannot be determined if it turns on what counts as major legislation.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Premise only: with Schumer as majority leader in a 50-50 Senate, AskAmerica's vote records show the American Rescue Plan (H.R. 1319) passed the Senate 50-49 on March 6, 2021, and the Senate roll call shows the Inflation Reduction Act (H.R. 5376) passed 50-50 with the vice president's tie-breaking vote on Aug. 7, 2022.",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (Senate passage votes, H.R. 1319 and H.R. 5376, 117th Congress)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, action_date, action_text, url FROM law.bill_recorded_votes WHERE vote_congress=117 AND vote_chamber='Senate' AND ((bill_type='hr' AND bill_number IN (1319,5376)) ) AND action_text LIKE '%Passed%' ORDER BY bill_number, action_date"
+    },
+    {
+     "label": "Senate roll call vote 325, 117th Congress, 2nd session (H.R. 5376)",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1172/vote_117_2_00325.htm"
+    }
+   ],
+   "check_run": "q215/askamerica/2026-12-07",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
