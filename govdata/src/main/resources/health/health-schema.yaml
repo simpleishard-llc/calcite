@@ -4618,6 +4618,8 @@ partitionedTables:
       cover the 50 states, DC, New York City, Puerto Rico and a United States total, by
       state of occurrence. source_type distinguishes annual from weekly, and age_adjusted_rate is
       populated for annual rows only.
+      For age-adjusted COVID-19 death rates by state, and for COVID-19 deaths after 2023, use
+      cdc_covid_death_rates_state and cdc_covid_deaths_weekly_state.
       This table has no county grain. For county-level mortality outcomes use chr_premature_death_trends
       (all-cause years of potential life lost before age 75, county rows via
       geo_level='county', through 2023), or cdc_county_injury_mortality and
@@ -6250,6 +6252,268 @@ partitionedTables:
     dimensions:
       type:
         - cdc_resp_net_rates
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        overwritePartitions: true
+
+  - name: cdc_covid_death_rates_state
+    freshness:
+      type: etag
+    comment: >
+      COVID-19 deaths, crude death rate and age-adjusted death rate per 100,000 by state of residence,
+      2020 to the latest published week: the table for comparing COVID-19 mortality between states.
+      NCHS provisional data (data.cdc.gov mpx5-t7tu), deaths with COVID-19 as underlying or
+      contributing cause (ICD-10 U07.1). Age adjustment is direct, to the 2000 US standard population;
+      all periods use 2021 population estimates as the denominator. period_type says what a row covers:
+      weekly (one week), three_month (the latest three months only) or cumulative (everything from
+      2020-01-01 through period_end). Always filter on period_type; never add cumulative rows to each
+      other or to weekly rows. For the total toll or a state ranking take the cumulative rows at the
+      latest period_end; for deaths between two dates subtract the cumulative values at those dates.
+      Whole-state rows are geo_level=state (50 states, DC, Puerto Rico). For New York that row is the
+      jurisdiction New York and New York City; the New York row excludes the city. NULL counts and
+      rates are suppressed by CDC (counts 1-9, or rates on fewer than 20 deaths), not zero.
+
+    columns:
+      - name: state_fips
+        type: VARCHAR
+        nullable: true
+        comment: "Two-digit FIPS code; set only on rows covering a whole state, DC or Puerto Rico (geo_level=state)"
+      - name: state_name
+        type: VARCHAR
+        nullable: true
+        comment: "State, DC or Puerto Rico name; set only where state_fips is set"
+      - name: jurisdiction
+        type: VARCHAR
+        nullable: false
+        comment: "Jurisdiction name as CDC publishes it"
+      - name: geo_level
+        type: VARCHAR
+        nullable: false
+        comment: "state, partial_state (New York without New York City), city (New York City), national, hhs_region"
+      - name: period_type
+        type: VARCHAR
+        nullable: false
+        comment: "weekly, three_month or cumulative (from 2020-01-01 through period_end)"
+      - name: period_start
+        type: DATE
+        nullable: false
+        comment: "First day of the period; 2020-01-01 on every cumulative row"
+      - name: period_end
+        type: DATE
+        nullable: false
+        comment: "Last day of the period"
+      - name: covid_deaths
+        type: BIGINT
+        nullable: true
+        comment: "Deaths involving COVID-19 in the period; NULL = suppressed (1-9)"
+      - name: covid_pct_of_total
+        type: DOUBLE
+        nullable: true
+        comment: "COVID-19 deaths as a percent of all deaths in the period"
+      - name: pct_change_wk
+        type: DOUBLE
+        nullable: true
+        comment: "Relative week-over-week change in covid_pct_of_total (weekly rows)"
+      - name: pct_diff_wk
+        type: DOUBLE
+        nullable: true
+        comment: "Absolute week-over-week change in covid_pct_of_total (weekly rows)"
+      - name: crude_rate
+        type: DOUBLE
+        nullable: true
+        comment: "Crude COVID-19 deaths per 100,000 for the period (not annualized)"
+      - name: age_adjusted_rate
+        type: DOUBLE
+        nullable: true
+        comment: "Age-adjusted COVID-19 deaths per 100,000 for the period, 2000 US standard population (not annualized)"
+      - name: crude_rate_annualized
+        type: DOUBLE
+        nullable: true
+        comment: "Crude rate expressed per year per 100,000"
+      - name: age_adjusted_rate_annualized
+        type: DOUBLE
+        nullable: true
+        comment: "Age-adjusted rate expressed per year per 100,000, 2000 US standard population"
+      - name: footnote
+        type: VARCHAR
+        nullable: true
+        comment: "CDC suppression or reliability note"
+      - name: data_as_of
+        type: DATE
+        nullable: false
+        comment: "Date of the NCHS analysis"
+      - name: type
+        comment: "Constant record-type discriminator cdc_covid_death_rates_state"
+        type: VARCHAR
+        nullable: false
+
+    source:
+      type: http
+      url: "https://data.cdc.gov/resource/mpx5-t7tu.json"
+      method: GET
+      parameters:
+        # Socrata pages stably only in a total order (see cdc_county_overdose_deaths).
+        "$order": ":id"
+        "$limit": "1000"
+      response:
+        format: json
+        pagination:
+          type: OFFSET
+          pageSize: 1000
+          limitParam: "$limit"
+          offsetParam: "$offset"
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.health.CdcCovidDeathsResponseTransformer"
+
+    dimensions:
+      type:
+        - cdc_covid_death_rates_state
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        overwritePartitions: true
+
+  - name: cdc_covid_deaths_weekly_state
+    freshness:
+      type: etag
+    comment: >
+      Weekly death counts by state of occurrence from 2020 to the latest week: deaths involving
+      COVID-19 (ICD-10 U07.1), pneumonia, influenza and all causes. NCHS provisional data
+      (data.cdc.gov r8kw-7aab). Counts only, no rates; for crude and age-adjusted COVID-19 death rates
+      use cdc_covid_death_rates_state, which is by state of residence, so the two counts differ.
+      Covers the 50 states, DC, Puerto Rico, New York City and the United States. New York excludes
+      New York City, so add the two for the whole state. NULL counts are suppressed by CDC (1-9), not
+      zero. The most recent weeks are incomplete while death certificates are still being filed.
+
+    columns:
+      - name: state_fips
+        type: VARCHAR
+        nullable: true
+        comment: "Two-digit FIPS code; set only on rows covering a whole state, DC or Puerto Rico (geo_level=state)"
+      - name: state_name
+        type: VARCHAR
+        nullable: true
+        comment: "State, DC or Puerto Rico name; set only where state_fips is set"
+      - name: jurisdiction
+        type: VARCHAR
+        nullable: false
+        comment: "Jurisdiction name as CDC publishes it"
+      - name: geo_level
+        type: VARCHAR
+        nullable: false
+        comment: "state, partial_state (New York without New York City), city (New York City), national"
+      - name: week_ending_date
+        type: DATE
+        nullable: false
+        comment: "Saturday ending the week of death"
+      - name: mmwr_week
+        type: INTEGER
+        nullable: true
+        comment: "CDC MMWR week number"
+      - name: covid_deaths
+        type: BIGINT
+        nullable: true
+        comment: "Deaths involving COVID-19; NULL = suppressed (1-9)"
+      - name: total_deaths
+        type: BIGINT
+        nullable: true
+        comment: "Deaths from all causes"
+      - name: pneumonia_deaths
+        type: BIGINT
+        nullable: true
+        comment: "Deaths involving pneumonia (J12-J18)"
+      - name: pneumonia_and_covid_deaths
+        type: BIGINT
+        nullable: true
+        comment: "Deaths involving both pneumonia and COVID-19"
+      - name: influenza_deaths
+        type: BIGINT
+        nullable: true
+        comment: "Deaths involving influenza (J09-J11)"
+      - name: pneumonia_influenza_or_covid_deaths
+        type: BIGINT
+        nullable: true
+        comment: "Deaths involving pneumonia, influenza or COVID-19"
+      - name: percent_of_expected_deaths
+        type: DOUBLE
+        nullable: true
+        comment: "All-cause deaths as a percent of the expected number for that week"
+      - name: footnote
+        type: VARCHAR
+        nullable: true
+        comment: "CDC suppression note"
+      - name: data_as_of
+        type: DATE
+        nullable: false
+        comment: "Date of the NCHS analysis"
+      - name: type
+        comment: "Constant record-type discriminator cdc_covid_deaths_weekly_state"
+        type: VARCHAR
+        nullable: false
+
+    source:
+      type: http
+      url: "https://data.cdc.gov/resource/r8kw-7aab.json"
+      method: GET
+      parameters:
+        # Socrata pages stably only in a total order (see cdc_county_overdose_deaths).
+        "$order": ":id"
+        "$limit": "1000"
+        "$where": "`group`='By Week'"
+      response:
+        format: json
+        pagination:
+          type: OFFSET
+          pageSize: 1000
+          limitParam: "$limit"
+          offsetParam: "$offset"
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.health.CdcCovidDeathsResponseTransformer"
+
+    dimensions:
+      type:
+        - cdc_covid_deaths_weekly_state
 
     materialize:
       enabled: true
@@ -12439,6 +12703,24 @@ constraints:
         targetTable: zcta_ref
         targetColumns: [zcta]
         comment: 5-digit hospital ZIP to the conformed ZCTA dimension
+
+  cdc_covid_death_rates_state:
+    primaryKey: [type, jurisdiction, period_type, period_end]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+        comment: Whole-state rows link to the state reference; other geo levels carry NULL
+
+  cdc_covid_deaths_weekly_state:
+    primaryKey: [type, jurisdiction, week_ending_date]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+        comment: Whole-state rows link to the state reference; other geo levels carry NULL
 
   cdc_mortality:
     # week_ending_date distinguishes the weekly rows (cause_name is the constant
