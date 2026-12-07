@@ -71,7 +71,7 @@ public class WasdeLivestockProvider implements CachingDataProvider {
       Pattern.compile("([0-9]{4})(?:\\s*(Est\\.|Proj\\.))?");
   private static final Pattern QUARTER_LABEL = Pattern.compile("(IV|III|II|I)\\s*(\\*?)");
   private static final Pattern MONTH_COLUMN =
-      Pattern.compile("([A-Za-z]{3,})\\.?\\s*(Est\\.|Proj\\.)");
+      Pattern.compile("([A-Za-z]{3,})\\.?(?:\\s*(Est\\.|Proj\\.))?");
 
   private static final Pattern RANGE =
       Pattern.compile("([0-9]+(?:\\.[0-9]+)?)\\s*-\\s*([0-9]+(?:\\.[0-9]+)?)");
@@ -108,6 +108,9 @@ public class WasdeLivestockProvider implements CachingDataProvider {
     ATTRIBUTES.put("per capita (number)", "Disappearance Per Capita");
     ATTRIBUTES.put("hatching use", "Hatching Use");
     ATTRIBUTES.put("disappearance total", "Total Disappearance");
+    // The January 2011 XML cuts these two egg-table labels short.
+    ATTRIBUTES.put("beginning sto", "Beginning Stocks");
+    ATTRIBUTES.put("disappearance to", "Total Disappearance");
 
     QUARTERS.put("I", 1);
     QUARTERS.put("II", 2);
@@ -182,6 +185,9 @@ public class WasdeLivestockProvider implements CachingDataProvider {
     private final Map<String, Map<String, Object>> rows =
         new LinkedHashMap<String, Map<String, Object>>();
 
+    /** Est./Proj. marker of each quarterly table's annual column, by table and year. */
+    private final Map<String, String> annualMarkers = new HashMap<String, String>();
+
     Release(YearMonth reportMonth, LocalDate releaseDate, String source) {
       this.reportMonth = reportMonth;
       this.releaseDate = releaseDate;
@@ -246,14 +252,29 @@ public class WasdeLivestockProvider implements CachingDataProvider {
           periodType = "quarter";
           quarter = QUARTERS.get(quarterLabel.group(1));
           estimateType = quarterLabel.group(2).isEmpty() ? "actual" : "projection";
-        } else if (monthColumn.matches()) {
+        } else if (!"Annual".equals(column)) {
+          if (!monthColumn.matches()) {
+            throw new IOException("WASDE: unrecognised period '" + column + "' in " + table
+                + " of " + source);
+          }
+          // Some 2010 releases head one of a year's two month columns with the month alone;
+          // the other column, printed before or after it, carries the marker for the year.
+          String markerKey = table + "|" + marketYear;
+          String marker = monthColumn.group(2);
+          if (marker != null) {
+            annualMarkers.put(markerKey, marker);
+          }
           if (!isReportMonth(monthColumn.group(1))) {
             return;
           }
-          estimateType = estimateType(monthColumn.group(2));
-        } else if (!"Annual".equals(column)) {
-          throw new IOException("WASDE: unrecognised period '" + column + "' in " + table
-              + " of " + source);
+          if (marker == null) {
+            marker = annualMarkers.get(markerKey);
+          }
+          if (marker == null) {
+            throw new IOException("WASDE: no Est./Proj. marker for column '" + column + "' of "
+                + marketYear + " in " + table + " of " + source);
+          }
+          estimateType = estimateType(marker);
         }
       } else if (!column.isEmpty() && !isReportMonth(column)) {
         return;
