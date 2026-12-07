@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The LegiStorm article's claims about the Congress-to-K Street revolving door are arithmetically sound but rest solely on LegiStorm's own data are balanced and accurate; 4 claims could not be confirmed.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s1-t1-s1:checked ~ table tbody.s0{display:none}
+#s1-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s1-t1-s1:checked ~ table label[for="s1-t1-s1"]{color:var(--link)}
+#s1-t1-s1:checked ~ table label[for="s1-t1-s1"] .srtcue{opacity:1}
+#s1-t1-s1:checked ~ .srtreset{display:inline-block}
+#s1-t1-s2:checked ~ table tbody.s0{display:none}
+#s1-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s1-t1-s2:checked ~ table label[for="s1-t1-s2"]{color:var(--link)}
+#s1-t1-s2:checked ~ table label[for="s1-t1-s2"] .srtcue{opacity:1}
+#s1-t1-s2:checked ~ .srtreset{display:inline-block}
+#s1-t1-s3:checked ~ table tbody.s0{display:none}
+#s1-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s1-t1-s3:checked ~ table label[for="s1-t1-s3"]{color:var(--link)}
+#s1-t1-s3:checked ~ table label[for="s1-t1-s3"] .srtcue{opacity:1}
+#s1-t1-s3:checked ~ .srtreset{display:inline-block}
+#s1-t2-s1:checked ~ table tbody.s0{display:none}
+#s1-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s1-t2-s1:checked ~ table label[for="s1-t2-s1"]{color:var(--link)}
+#s1-t2-s1:checked ~ table label[for="s1-t2-s1"] .srtcue{opacity:1}
+#s1-t2-s1:checked ~ .srtreset{display:inline-block}
+#s1-t2-s2:checked ~ table tbody.s0{display:none}
+#s1-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s1-t2-s2:checked ~ table label[for="s1-t2-s2"]{color:var(--link)}
+#s1-t2-s2:checked ~ table label[for="s1-t2-s2"] .srtcue{opacity:1}
+#s1-t2-s2:checked ~ .srtreset{display:inline-block}
+#s1-t2-s3:checked ~ table tbody.s0{display:none}
+#s1-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s1-t2-s3:checked ~ table label[for="s1-t2-s3"]{color:var(--link)}
+#s1-t2-s3:checked ~ table label[for="s1-t2-s3"] .srtcue{opacity:1}
+#s1-t2-s3:checked ~ .srtreset{display:inline-block}
+#s1-t2-s4:checked ~ table tbody.s0{display:none}
+#s1-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s1-t2-s4:checked ~ table label[for="s1-t2-s4"]{color:var(--link)}
+#s1-t2-s4:checked ~ table label[for="s1-t2-s4"] .srtcue{opacity:1}
+#s1-t2-s4:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The LegiStorm article's claims about the Congress-to-K Street revolving door are arithmetically sound but rest solely on LegiStorm's own data are balanced and accurate; 4 claims could not be confirmed.</h1>
+<p class="subtitle">LegiStorm Caught Our Eye, Nov. 30, 2026. Checked 2026-12-07. Verdict: 0 Pinocchios.</p>
+<p class="under-review"><span>Article under review</span><a href="https://www.legistorm.com/pro_news/4499/congress-revolving-door-reaches-record-imbalance.html">https://www.legistorm.com/pro_news/4499/congress-revolving-door-reaches-record-imbalance.html</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 570" width="880" height="570" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="570" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Revolving door: LegiStorm counts and recomputed ratios</text>
+  <g id="p1-stat">
+  <rect class="panel-edge" x="20" y="221" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="36" y="257" fill="#6b7280">Recomputed ratio 556/38</text>
+  <text class="stat-value" x="36" y="287" fill="#1f2328">14.63 to 1</text>
+  </g>
+  <text class="caption" x="24" y="499" fill="#6b7280">Article: 14.6 to 1</text>
+  <rect class="panel-edge" x="448" y="64" width="412" height="454" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="64" width="412" height="454" viewBox="0 0 412 454" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="454" class="chart-bg" fill="#ffffff"/>
+    <text id="p2-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="13" style="font-size:13px" font-weight="600" text-anchor="middle">Staffers entering lobbying (LegiStorm, as published)</text>
+    <g id="p2-gridlines">
+      <line class="grid" x1="126" y1="56" x2="126" y2="400" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-0" class="tick" x="126" y="416" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">0</text>
+      <line class="grid" x1="172.80" y1="56" x2="172.80" y2="400" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-1" class="tick" x="172.80" y="416" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">200</text>
+      <line class="grid" x1="219.60" y1="56" x2="219.60" y2="400" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-2" class="tick" x="219.60" y="416" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">400</text>
+      <line class="grid" x1="266.40" y1="56" x2="266.40" y2="400" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-3" class="tick" x="266.40" y="416" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">600</text>
+      <line class="grid" x1="313.20" y1="56" x2="313.20" y2="400" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-4" class="tick" x="313.20" y="416" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">800</text>
+      <line class="grid" x1="360" y1="56" x2="360" y2="400" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-5" class="tick" x="360" y="416" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">1,000</text>
+    </g>
+    <g id="p2-axes">
+      <line class="axis" x1="126" y1="56" x2="126" y2="400" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="126" y1="400" x2="360" y2="400" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p2-category-axis-labels">
+      <text id="p2-xtick-2024" class="tick" x="118" y="88.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2024</text>
+      <text id="p2-xtick-2025-jan26-post" class="tick" x="118" y="146" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2025 (Jan26 post)</text>
+      <text id="p2-xtick-2025-feb26-post" class="tick" x="118" y="203.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2025 (Feb26 post)</text>
+      <text id="p2-xtick-2025-nov30-article" class="tick" x="118" y="260.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2025 (Nov30 article)</text>
+      <text id="p2-xtick-2026-aug-31" class="tick" x="118" y="318" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2026 Aug 31</text>
+      <text id="p2-xtick-2026-nov-30" class="tick" x="118" y="375.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2026 Nov 30</text>
+    </g>
+    <g id="p2-series-count" class="series">
+      <g class="hover">
+        <title>2024 — Count: 535</title>
+        <rect id="p2-mark-count-2024" class="bar" x="126" y="66.32" width="125.19" height="35.69" fill="#2563eb"/>
+        <rect class="hit" x="126" y="66.32" width="234" height="35.69" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-count-2024" class="value-label" x="255.19" y="88.67" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">535</text>
+      <g class="hover">
+        <title>2025 (Jan26 post) — Count: 755</title>
+        <rect id="p2-mark-count-2025-jan26-post" class="bar" x="126" y="123.65" width="176.67" height="35.69" fill="#2563eb"/>
+        <rect class="hit" x="126" y="123.65" width="234" height="35.69" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-count-2025-jan26-post" class="value-label" x="306.67" y="146" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">755</text>
+      <g class="hover">
+        <title>2025 (Feb26 post) — Count: 866</title>
+        <rect id="p2-mark-count-2025-feb26-post" class="bar" x="126" y="180.99" width="202.64" height="35.69" fill="#2563eb"/>
+        <rect class="hit" x="126" y="180.99" width="234" height="35.69" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-count-2025-feb26-post" class="value-label" x="332.64" y="203.33" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">866</text>
+      <g class="hover">
+        <title>2025 (Nov30 article) — Count: 882</title>
+        <rect id="p2-mark-count-2025-nov30-article" class="bar" x="126" y="238.32" width="206.39" height="35.69" fill="#2563eb"/>
+        <rect class="hit" x="126" y="238.32" width="234" height="35.69" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-count-2025-nov30-article" class="value-label" x="336.39" y="260.67" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">882</text>
+      <g class="hover">
+        <title>2026 Aug 31 — Count: 388</title>
+        <rect id="p2-mark-count-2026-aug-31" class="bar" x="126" y="295.65" width="90.79" height="35.69" fill="#2563eb"/>
+        <rect class="hit" x="126" y="295.65" width="234" height="35.69" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-count-2026-aug-31" class="value-label" x="220.79" y="318.00" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">388</text>
+      <g class="hover">
+        <title>2026 Nov 30 — Count: 556</title>
+        <rect id="p2-mark-count-2026-nov-30" class="bar" x="126" y="352.99" width="130.10" height="35.69" fill="#2563eb"/>
+        <rect class="hit" x="126" y="352.99" width="234" height="35.69" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-count-2026-nov-30" class="value-label" x="260.10" y="375.33" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">556</text>
+    </g>
+    <g id="p2-annotations"><!-- panel annotations --></g>
+  </svg>
+  <g id="brand">
+  <svg x="20" y="529" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="544" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:56350/a/eef73f00ab4a14539d1a30151f4b3e38.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s1-t1" class="srtbox" id="s1-t1-s0" checked><input type="radio" name="s1-t1" class="srtbox" id="s1-t1-s1"><input type="radio" name="s1-t1" class="srtbox" id="s1-t1-s2"><input type="radio" name="s1-t1" class="srtbox" id="s1-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s1-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s1-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s1-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s1-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — honest</strong> &middot; <strong>Bias 0/100 — no consistent lean</strong></p><p>7 claims graded, 0 not gradable, 4 fell short. In this article only.</p></div>
+<p><strong>3</strong> true &middot; <strong>4</strong> unsupported &middot; <strong>7</strong> assertions checked</p>
+<input type="radio" name="s1-t2" class="srtbox" id="s1-t2-s0" checked><input type="radio" name="s1-t2" class="srtbox" id="s1-t2-s1"><input type="radio" name="s1-t2" class="srtbox" id="s1-t2-s2"><input type="radio" name="s1-t2" class="srtbox" id="s1-t2-s3"><input type="radio" name="s1-t2" class="srtbox" id="s1-t2-s4"><table><thead><tr><th><label class="srth" for="s1-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s1-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s1-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s1-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr class="verdict-unsupported"><td>1</td><td>With a month remaining in 2026, 556 congressional staffers have entered lobbying, while just 38 lobbyists have taken jobs on Capitol Hill, according to LegiStorm data.</td><td><strong>unsupported</strong> &middot; central claim</td><td>Checked against: <code>law.lobbying_activity_lobbyists</code>; <a href="https://www.legistorm.com/pro_news/4473/k-streets-revolving-door-swings-red.html">LegiStorm K Street's revolving door swings red (388 YTD Aug 31)</a>; <a href="https://info.legistorm.com/blog/revolving-door-in-congress">LegiStorm blog Revolving Door in Congress 2025</a></td></tr><tr class="verdict-unsupported"><td>2</td><td>The ratio of 14.6 to 1 is the highest since LegiStorm began tracking the data in 2002, surpassing the previous record of 10.2 to 1 set during the 2022 midterms by 43%.</td><td><strong>unsupported</strong></td><td>#1 — supported<br>Checked against: <a href="https://info.legistorm.com/blog/revolving-door-in-congress">LegiStorm blog</a></td></tr><tr class="verdict-unsupported"><td>6</td><td>The disparity has widened in every successive midterm election year since 2010.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://info.legistorm.com/blog/revolving-door-in-congress">LegiStorm blog</a></td></tr><tr class="verdict-unsupported"><td>7</td><td>Although this year's figures remain preliminary, congressional departures to lobbying have already surpassed every previous midterm election year except 2022.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.legistorm.com/pro_news/4473/k-streets-revolving-door-swings-red.html">LegiStorm K Street's revolving door swings red</a></td></tr><tr class="verdict-true"><td>3</td><td>The number of lobbyists joining Congress is 42% below the previous midterm low of 65, also recorded in 2022.</td><td><strong>true</strong></td><td>#1 — supported<br>Checked against: <a href="https://www.legistorm.com/pro_news/4499/congress-revolving-door-reaches-record-imbalance.html">LegiStorm article (inputs)</a></td></tr><tr class="verdict-true"><td>4</td><td>Overall, the ratio stood at 5.7 to 1 during election years and 3.9 to 1 during non-election years.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.legistorm.com/pro_news/4473/k-streets-revolving-door-swings-red.html">LegiStorm K Street's revolving door swings red (2024 = 535)</a></td></tr><tr class="verdict-true"><td>5</td><td>Four of the five years with the greatest disparity have been election years, with 2025 the lone exception after a record 882 congressional staffers entered lobbying.</td><td><strong>true</strong></td><td>Checked against: <a href="https://info.legistorm.com/blog/revolving-door-in-congress">LegiStorm blog Revolving Door in Congress 2025</a>; <a href="https://info.legistorm.com/blog/congress-and-state-legislatures-2025-in-review">LegiStorm 2025 in review</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-unsupported"><td>7</td><td>Although this year's figures remain preliminary, congressional departures to lobbying have already surpassed every previous midterm election year except 2022.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.legistorm.com/pro_news/4473/k-streets-revolving-door-swings-red.html">LegiStorm K Street's revolving door swings red</a></td></tr><tr class="verdict-unsupported"><td>6</td><td>The disparity has widened in every successive midterm election year since 2010.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://info.legistorm.com/blog/revolving-door-in-congress">LegiStorm blog</a></td></tr><tr class="verdict-true"><td>5</td><td>Four of the five years with the greatest disparity have been election years, with 2025 the lone exception after a record 882 congressional staffers entered lobbying.</td><td><strong>true</strong></td><td>Checked against: <a href="https://info.legistorm.com/blog/revolving-door-in-congress">LegiStorm blog Revolving Door in Congress 2025</a>; <a href="https://info.legistorm.com/blog/congress-and-state-legislatures-2025-in-review">LegiStorm 2025 in review</a></td></tr><tr class="verdict-true"><td>4</td><td>Overall, the ratio stood at 5.7 to 1 during election years and 3.9 to 1 during non-election years.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.legistorm.com/pro_news/4473/k-streets-revolving-door-swings-red.html">LegiStorm K Street's revolving door swings red (2024 = 535)</a></td></tr><tr class="verdict-true"><td>3</td><td>The number of lobbyists joining Congress is 42% below the previous midterm low of 65, also recorded in 2022.</td><td><strong>true</strong></td><td>#1 — supported<br>Checked against: <a href="https://www.legistorm.com/pro_news/4499/congress-revolving-door-reaches-record-imbalance.html">LegiStorm article (inputs)</a></td></tr><tr class="verdict-unsupported"><td>2</td><td>The ratio of 14.6 to 1 is the highest since LegiStorm began tracking the data in 2002, surpassing the previous record of 10.2 to 1 set during the 2022 midterms by 43%.</td><td><strong>unsupported</strong></td><td>#1 — supported<br>Checked against: <a href="https://info.legistorm.com/blog/revolving-door-in-congress">LegiStorm blog</a></td></tr><tr class="verdict-unsupported"><td>1</td><td>With a month remaining in 2026, 556 congressional staffers have entered lobbying, while just 38 lobbyists have taken jobs on Capitol Hill, according to LegiStorm data.</td><td><strong>unsupported</strong> &middot; central claim</td><td>Checked against: <code>law.lobbying_activity_lobbyists</code>; <a href="https://www.legistorm.com/pro_news/4473/k-streets-revolving-door-swings-red.html">LegiStorm K Street's revolving door swings red (388 YTD Aug 31)</a>; <a href="https://info.legistorm.com/blog/revolving-door-in-congress">LegiStorm blog Revolving Door in Congress 2025</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-unsupported"><td>1</td><td>With a month remaining in 2026, 556 congressional staffers have entered lobbying, while just 38 lobbyists have taken jobs on Capitol Hill, according to LegiStorm data.</td><td><strong>unsupported</strong> &middot; central claim</td><td>Checked against: <code>law.lobbying_activity_lobbyists</code>; <a href="https://www.legistorm.com/pro_news/4473/k-streets-revolving-door-swings-red.html">LegiStorm K Street's revolving door swings red (388 YTD Aug 31)</a>; <a href="https://info.legistorm.com/blog/revolving-door-in-congress">LegiStorm blog Revolving Door in Congress 2025</a></td></tr><tr class="verdict-true"><td>3</td><td>The number of lobbyists joining Congress is 42% below the previous midterm low of 65, also recorded in 2022.</td><td><strong>true</strong></td><td>#1 — supported<br>Checked against: <a href="https://www.legistorm.com/pro_news/4499/congress-revolving-door-reaches-record-imbalance.html">LegiStorm article (inputs)</a></td></tr><tr class="verdict-true"><td>5</td><td>Four of the five years with the greatest disparity have been election years, with 2025 the lone exception after a record 882 congressional staffers entered lobbying.</td><td><strong>true</strong></td><td>Checked against: <a href="https://info.legistorm.com/blog/revolving-door-in-congress">LegiStorm blog Revolving Door in Congress 2025</a>; <a href="https://info.legistorm.com/blog/congress-and-state-legislatures-2025-in-review">LegiStorm 2025 in review</a></td></tr><tr class="verdict-unsupported"><td>7</td><td>Although this year's figures remain preliminary, congressional departures to lobbying have already surpassed every previous midterm election year except 2022.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.legistorm.com/pro_news/4473/k-streets-revolving-door-swings-red.html">LegiStorm K Street's revolving door swings red</a></td></tr><tr class="verdict-unsupported"><td>6</td><td>The disparity has widened in every successive midterm election year since 2010.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://info.legistorm.com/blog/revolving-door-in-congress">LegiStorm blog</a></td></tr><tr class="verdict-unsupported"><td>2</td><td>The ratio of 14.6 to 1 is the highest since LegiStorm began tracking the data in 2002, surpassing the previous record of 10.2 to 1 set during the 2022 midterms by 43%.</td><td><strong>unsupported</strong></td><td>#1 — supported<br>Checked against: <a href="https://info.legistorm.com/blog/revolving-door-in-congress">LegiStorm blog</a></td></tr><tr class="verdict-true"><td>4</td><td>Overall, the ratio stood at 5.7 to 1 during election years and 3.9 to 1 during non-election years.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.legistorm.com/pro_news/4473/k-streets-revolving-door-swings-red.html">LegiStorm K Street's revolving door swings red (2024 = 535)</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-true"><td>3</td><td>The number of lobbyists joining Congress is 42% below the previous midterm low of 65, also recorded in 2022.</td><td><strong>true</strong></td><td>#1 — supported<br>Checked against: <a href="https://www.legistorm.com/pro_news/4499/congress-revolving-door-reaches-record-imbalance.html">LegiStorm article (inputs)</a></td></tr><tr class="verdict-true"><td>4</td><td>Overall, the ratio stood at 5.7 to 1 during election years and 3.9 to 1 during non-election years.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.legistorm.com/pro_news/4473/k-streets-revolving-door-swings-red.html">LegiStorm K Street's revolving door swings red (2024 = 535)</a></td></tr><tr class="verdict-true"><td>5</td><td>Four of the five years with the greatest disparity have been election years, with 2025 the lone exception after a record 882 congressional staffers entered lobbying.</td><td><strong>true</strong></td><td>Checked against: <a href="https://info.legistorm.com/blog/revolving-door-in-congress">LegiStorm blog Revolving Door in Congress 2025</a>; <a href="https://info.legistorm.com/blog/congress-and-state-legislatures-2025-in-review">LegiStorm 2025 in review</a></td></tr><tr class="verdict-unsupported"><td>2</td><td>The ratio of 14.6 to 1 is the highest since LegiStorm began tracking the data in 2002, surpassing the previous record of 10.2 to 1 set during the 2022 midterms by 43%.</td><td><strong>unsupported</strong></td><td>#1 — supported<br>Checked against: <a href="https://info.legistorm.com/blog/revolving-door-in-congress">LegiStorm blog</a></td></tr><tr class="verdict-unsupported"><td>6</td><td>The disparity has widened in every successive midterm election year since 2010.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://info.legistorm.com/blog/revolving-door-in-congress">LegiStorm blog</a></td></tr><tr class="verdict-unsupported"><td>7</td><td>Although this year's figures remain preliminary, congressional departures to lobbying have already surpassed every previous midterm election year except 2022.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.legistorm.com/pro_news/4473/k-streets-revolving-door-swings-red.html">LegiStorm K Street's revolving door swings red</a></td></tr><tr class="verdict-unsupported"><td>1</td><td>With a month remaining in 2026, 556 congressional staffers have entered lobbying, while just 38 lobbyists have taken jobs on Capitol Hill, according to LegiStorm data.</td><td><strong>unsupported</strong> &middot; central claim</td><td>Checked against: <code>law.lobbying_activity_lobbyists</code>; <a href="https://www.legistorm.com/pro_news/4473/k-streets-revolving-door-swings-red.html">LegiStorm K Street's revolving door swings red (388 YTD Aug 31)</a>; <a href="https://info.legistorm.com/blog/revolving-door-in-congress">LegiStorm blog Revolving Door in Congress 2025</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-true"><td>5</td><td>Four of the five years with the greatest disparity have been election years, with 2025 the lone exception after a record 882 congressional staffers entered lobbying.</td><td><strong>true</strong></td><td>Checked against: <a href="https://info.legistorm.com/blog/revolving-door-in-congress">LegiStorm blog Revolving Door in Congress 2025</a>; <a href="https://info.legistorm.com/blog/congress-and-state-legislatures-2025-in-review">LegiStorm 2025 in review</a></td></tr><tr class="verdict-true"><td>4</td><td>Overall, the ratio stood at 5.7 to 1 during election years and 3.9 to 1 during non-election years.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.legistorm.com/pro_news/4473/k-streets-revolving-door-swings-red.html">LegiStorm K Street's revolving door swings red (2024 = 535)</a></td></tr><tr class="verdict-unsupported"><td>2</td><td>The ratio of 14.6 to 1 is the highest since LegiStorm began tracking the data in 2002, surpassing the previous record of 10.2 to 1 set during the 2022 midterms by 43%.</td><td><strong>unsupported</strong></td><td>#1 — supported<br>Checked against: <a href="https://info.legistorm.com/blog/revolving-door-in-congress">LegiStorm blog</a></td></tr><tr class="verdict-true"><td>3</td><td>The number of lobbyists joining Congress is 42% below the previous midterm low of 65, also recorded in 2022.</td><td><strong>true</strong></td><td>#1 — supported<br>Checked against: <a href="https://www.legistorm.com/pro_news/4499/congress-revolving-door-reaches-record-imbalance.html">LegiStorm article (inputs)</a></td></tr><tr class="verdict-unsupported"><td>1</td><td>With a month remaining in 2026, 556 congressional staffers have entered lobbying, while just 38 lobbyists have taken jobs on Capitol Hill, according to LegiStorm data.</td><td><strong>unsupported</strong> &middot; central claim</td><td>Checked against: <code>law.lobbying_activity_lobbyists</code>; <a href="https://www.legistorm.com/pro_news/4473/k-streets-revolving-door-swings-red.html">LegiStorm K Street's revolving door swings red (388 YTD Aug 31)</a>; <a href="https://info.legistorm.com/blog/revolving-door-in-congress">LegiStorm blog Revolving Door in Congress 2025</a></td></tr><tr class="verdict-unsupported"><td>6</td><td>The disparity has widened in every successive midterm election year since 2010.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://info.legistorm.com/blog/revolving-door-in-congress">LegiStorm blog</a></td></tr><tr class="verdict-unsupported"><td>7</td><td>Although this year's figures remain preliminary, congressional departures to lobbying have already surpassed every previous midterm election year except 2022.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.legistorm.com/pro_news/4473/k-streets-revolving-door-swings-red.html">LegiStorm K Street's revolving door swings red</a></td></tr></tbody></table><label class="srtreset" for="s1-t2-s0">reset order</label>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-unsupported"><summary>#1 &middot; <strong>unsupported</strong> &mdash; With a month remaining in 2026, 556 congressional staffers have entered lobbying, while just 38 lobbyists have taken jobs on Capitol Hill, according to LegiStorm data.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>4683 distinct lobbyists with a covered_position in 2026 LDA postings (not comparable) <code>law.lobbying_activity_lobbyists</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.legistorm.com/pro_news/4473/k-streets-revolving-door-swings-red.html">LegiStorm K Street's revolving door swings red (388 YTD Aug 31)</a></li><li><a href="https://info.legistorm.com/blog/revolving-door-in-congress">LegiStorm blog Revolving Door in Congress 2025</a></li><li><a href="https://news.bgov.com/bloomberg-government-news/lost-your-job-in-the-midterms-dont-take-lobbying-for-granted">Bloomberg Government on K Street job market</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Only source is LegiStorm's proprietary database, the publisher's own count; no government series counts staff-to-lobbyist moves. Warehouse law.lobbying_activity_lobbyists (LDA) holds covered_position free text only, not a count of new moves, and cannot confirm 556 or 38. Consistent with LegiStorm's own trajectory (388 on Aug 31, 2026) but that is the same party.</dd>
+<dt>No page loaded because</dt><dd>No government or third-party page publishes these counts; LegiStorm's own pages and Bloomberg Government were read but none states 556 or 38.</dd>
+<dt>Warehouse searched for</dt><dd>revolving door lobbyists former congressional staff</dd>
+<dt>Web searches run</dt><dd>LegiStorm revolving door 2026 staffers entered lobbying 556 lobbyists 38 Capitol Hill ratio</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, COUNT(DISTINCT lobbyist_id) FROM law.lobbying_activity_lobbyists WHERE covered_position IS NOT NULL AND covered_position &lt;&gt; '' AND &quot;year&quot; IN (2022,2024,2025,2026) GROUP BY &quot;year&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#2 &middot; <strong>unsupported</strong> &mdash; The ratio of 14.6 to 1 is the highest since LegiStorm began tracking the data in 2002, surpassing the previous record of 10.2 to 1 set during the 2022 midterms by 43%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://info.legistorm.com/blog/revolving-door-in-congress">LegiStorm blog</a></li></ul></dd>
+<dt>Rests on</dt><dd>#1</dd>
+<dt>What that evidence found</dt><dd>556/38 = 14.63; 14.63/10.2 = 1.434</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Arithmetic recomputed and correct (14.63 to 1; 43.4% above 10.2). The record itself relies on LegiStorm's undisclosed 2002-2025 series; no independent series found, so graded unsupported with LegiStorm the only source.</dd>
+<dt>No page loaded because</dt><dd>No independent publication of the 2002-2025 ratio series exists; LegiStorm pages read do not state it.</dd>
+<dt>Warehouse searched for</dt><dd>revolving door lobbyists former congressional staff</dd>
+<dt>Web searches run</dt><dd>LegiStorm revolving door record ratio 10.2 2022</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; The number of lobbyists joining Congress is 42% below the previous midterm low of 65, also recorded in 2022.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>41.5% below 65<ul class="claim-sources"><li><a href="https://www.legistorm.com/pro_news/4499/congress-revolving-door-reaches-record-imbalance.html">LegiStorm article (inputs)</a></li></ul></dd>
+<dt>Rests on</dt><dd>#1</dd>
+<dt>What that evidence found</dt><dd>1 - 38/65 = 41.5%</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Recomputed from the article's own inputs: 1 - 38/65 = 41.5%, rounds to 42%. The inputs themselves are LegiStorm's.</dd>
+<dt>Web searches run</dt><dd>LegiStorm 2022 lobbyists joining Congress 65</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#4 &middot; <strong>true</strong> &mdash; Overall, the ratio stood at 5.7 to 1 during election years and 3.9 to 1 during non-election years.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>433/76 = 5.70; 606/157 = 3.86<ul class="claim-sources"><li><a href="https://www.legistorm.com/pro_news/4473/k-streets-revolving-door-swings-red.html">LegiStorm K Street's revolving door swings red (2024 = 535)</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Recomputed from the article's stated averages: 433/76 = 5.70 and 606/157 = 3.86. Inputs are LegiStorm's. LegiStorm's 2024 election-year count of 535 is above the 433 average, so the average is plausible.</dd>
+<dt>Web searches run</dt><dd>LegiStorm election year non-election year revolving door averages</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; Four of the five years with the greatest disparity have been election years, with 2025 the lone exception after a record 882 congressional staffers entered lobbying.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>2025 record confirmed: 866 (LegiStorm, Feb 2026) vs prior high 777 (2007); article 882<ul class="claim-sources"><li><a href="https://info.legistorm.com/blog/revolving-door-in-congress">LegiStorm blog Revolving Door in Congress 2025</a></li><li><a href="https://info.legistorm.com/blog/congress-and-state-legislatures-2025-in-review">LegiStorm 2025 in review</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>2025 was a record year for staffers entering lobbying: LegiStorm's Feb. 2026 post gives 866 (as of Feb. 2, 2026), above the prior high of 777 in 2007; the article's 882 is a later, larger tally of the same series (earlier LegiStorm piece said 755), a revision not flagged in the article. The ranking of years is not independently checkable.</dd>
+<dt>Windows tested</dt><dd>LegiStorm 2025 in review: 755; LegiStorm blog as of Feb 2 2026: 866; Nov 30 2026 article: 882</dd>
+<dt>Web searches run</dt><dd>LegiStorm 2025 revolving door record 866 777 2007</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#6 &middot; <strong>unsupported</strong> &mdash; The disparity has widened in every successive midterm election year since 2010.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://info.legistorm.com/blog/revolving-door-in-congress">LegiStorm blog</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Needs 2010, 2014, 2018 ratios; the article gives only 2022 and 2026 and no public page lists earlier ratios. Catalog search returned only LDA lobbyist tables.</dd>
+<dt>No page loaded because</dt><dd>No public page lists 2010-2018 ratios.</dd>
+<dt>Warehouse searched for</dt><dd>revolving door lobbyists former congressional staff midterm ratio</dd>
+<dt>Web searches run</dt><dd>LegiStorm revolving door midterm ratio 2010 2014 2018</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#7 &middot; <strong>unsupported</strong> &mdash; Although this year's figures remain preliminary, congressional departures to lobbying have already surpassed every previous midterm election year except 2022.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.legistorm.com/pro_news/4473/k-streets-revolving-door-swings-red.html">LegiStorm K Street's revolving door swings red</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Prior midterm counts not published. 556 is consistent with the implied 2022 level (about 663 from 10.2 x 65) but that does not test 2010, 2014, 2018.</dd>
+<dt>No page loaded because</dt><dd>No public page lists prior midterm counts.</dd>
+<dt>Warehouse searched for</dt><dd>revolving door lobbyists former congressional staff midterm year counts</dd>
+<dt>Web searches run</dt><dd>LegiStorm congressional departures to lobbying midterm years</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>1 warehouse call ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 4 rows — 11991 ms</summary><pre><code>SELECT &quot;year&quot;, COUNT(DISTINCT lobbyist_id) AS lobbyists_with_covered_position FROM law.lobbying_activity_lobbyists WHERE covered_position IS NOT NULL AND covered_position &lt;&gt; '' AND &quot;year&quot; IN (2022,2024,2025,2026) GROUP BY &quot;year&quot; ORDER BY &quot;year&quot;</code></pre></details>
+
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>

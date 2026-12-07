@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Texas Tribune article's claims about Nathan Johnson, the Texas attorney general's office and its conservative legal power are mostly accurate.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s2-t1-s1:checked ~ table tbody.s0{display:none}
+#s2-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"]{color:var(--link)}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"] .srtcue{opacity:1}
+#s2-t1-s1:checked ~ .srtreset{display:inline-block}
+#s2-t1-s2:checked ~ table tbody.s0{display:none}
+#s2-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"]{color:var(--link)}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"] .srtcue{opacity:1}
+#s2-t1-s2:checked ~ .srtreset{display:inline-block}
+#s2-t1-s3:checked ~ table tbody.s0{display:none}
+#s2-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"]{color:var(--link)}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"] .srtcue{opacity:1}
+#s2-t1-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s1:checked ~ table tbody.s0{display:none}
+#s2-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"]{color:var(--link)}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"] .srtcue{opacity:1}
+#s2-t2-s1:checked ~ .srtreset{display:inline-block}
+#s2-t2-s2:checked ~ table tbody.s0{display:none}
+#s2-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"]{color:var(--link)}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"] .srtcue{opacity:1}
+#s2-t2-s2:checked ~ .srtreset{display:inline-block}
+#s2-t2-s3:checked ~ table tbody.s0{display:none}
+#s2-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"]{color:var(--link)}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"] .srtcue{opacity:1}
+#s2-t2-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s4:checked ~ table tbody.s0{display:none}
+#s2-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"]{color:var(--link)}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"] .srtcue{opacity:1}
+#s2-t2-s4:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Texas Tribune article's claims about Nathan Johnson, the Texas attorney general's office and its conservative legal power are mostly accurate.</h1>
+<p class="subtitle">Warehouse: officials.presidential_state_winners, geo.rural_urban_continuum. Outside checks: KUT/AP, Wikipedia, NPR/OPB, Texas Tribune linked stories. Checked 2026-12-07.</p>
+<p class="under-review"><span>Article under review</span><a href="https://www.texastribune.org/2026/12/04/texas-attorney-general-nathan-johnson-democrat-conservative-legal-power/">https://www.texastribune.org/2026/12/04/texas-attorney-general-nathan-johnson-democrat-conservative-legal-power/</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 570" width="880" height="570" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="570" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Texas 2024 presidential margin vs the article's 'nearly 14 points'</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">officials.presidential_state_winners, two-party margin (R minus D), percentage points</text>
+  <g id="p1-stat">
+  <rect class="panel-edge" x="20" y="230" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="36" y="266" fill="#6b7280">Trump 2024 Texas two-party margin</text>
+  <text class="stat-value" x="36" y="296" fill="#1f2328">13.88 pts</text>
+  </g>
+  <text class="caption" x="24" y="499" fill="#6b7280">6,393,597 R vs 4,835,250 D</text>
+  <rect class="panel-edge" x="448" y="82" width="412" height="436" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="82" width="412" height="436" viewBox="0 0 412 436" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="436" class="chart-bg" fill="#ffffff"/>
+    <text id="p2-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Trump margin in Texas (pts, two-party)</text>
+    <g id="p2-gridlines">
+      <line class="grid" x1="42" y1="382" x2="390" y2="382" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-0" class="tick" x="34" y="386" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="42" y1="335.43" x2="390" y2="335.43" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-1" class="tick" x="34" y="339.43" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2</text>
+      <line class="grid" x1="42" y1="288.86" x2="390" y2="288.86" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-2" class="tick" x="34" y="292.86" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">4</text>
+      <line class="grid" x1="42" y1="242.29" x2="390" y2="242.29" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-3" class="tick" x="34" y="246.29" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">6</text>
+      <line class="grid" x1="42" y1="195.71" x2="390" y2="195.71" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-4" class="tick" x="34" y="199.71" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">8</text>
+      <line class="grid" x1="42" y1="149.14" x2="390" y2="149.14" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-5" class="tick" x="34" y="153.14" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10</text>
+      <line class="grid" x1="42" y1="102.57" x2="390" y2="102.57" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-6" class="tick" x="34" y="106.57" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">12</text>
+      <line class="grid" x1="42" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-7" class="tick" x="34" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">14</text>
+    </g>
+    <g id="p2-axes">
+      <line class="axis" x1="42" y1="56" x2="42" y2="382" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="42" y1="382" x2="390" y2="382" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p2-x-axis-labels">
+      <text id="p2-xtick-2020" class="tick" x="129" y="400" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2020</text>
+      <text id="p2-xtick-2024" class="tick" x="303" y="400" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2024</text>
+    </g>
+    <g id="p2-series-r-margin" class="series">
+      <g class="hover">
+        <title>2020 — R margin: 5.66</title>
+        <rect id="p2-mark-r-margin-2020" class="bar" x="73.32" y="250.20" width="110.36" height="131.80" fill="#2563eb"/>
+        <rect class="hit" x="73.32" y="56" width="110.36" height="326" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-r-margin-2020" class="value-label" x="128.50" y="246.20" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">5.66</text>
+      <g class="hover">
+        <title>2024 — R margin: 13.88</title>
+        <rect id="p2-mark-r-margin-2024" class="bar" x="247.32" y="58.79" width="110.36" height="323.21" fill="#2563eb"/>
+        <rect class="hit" x="247.32" y="56" width="110.36" height="326" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-r-margin-2024" class="value-label" x="302.50" y="54.79" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">13.88</text>
+    </g>
+    <g id="p2-annotations"><!-- panel annotations --></g>
+  </svg>
+  <g id="brand">
+  <svg x="20" y="529" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="544" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:53398/a/dda1ca2de943958d84d952e606d18bc4.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p>The article is largely accurate. Its central claim (Johnson beat Middleton and is the first Democrat elected AG since 1994) is confirmed, as is the near-14-point Trump margin (13.88 two-party points in the warehouse). One detail is wrong: the Tribune's own Nov. 20 story says Paxton's dropped abortion-pill suits targeted providers in California and Delaware, not New York. Rating: 1 Pinocchio.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s0" checked><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s1"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s2"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s2-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s2-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 94/100 — honest</strong> &middot; <strong>Bias 0/100 — too few errors to characterize</strong></p><p>9 claims graded, 0 not gradable, 1 fell short. In this article only.</p></div>
+<p><strong>8</strong> true &middot; <strong>1</strong> partially false &middot; <strong>9</strong> assertions checked</p>
+<input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s0" checked><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s1"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s2"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s3"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s4"><table><thead><tr><th><label class="srth" for="s2-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>1</td><td>When Johnson defeated fellow state Sen. Mayes Middleton, he became the first Democrat elected Texas' top lawyer since 1994.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.kut.org/text/texas/2026-11-03/texas-nov-midterm-statewide-election-results">KUT election night results</a>; <a href="https://en.wikipedia.org/wiki/Attorney_General_of_Texas">Attorney General of Texas (Wikipedia)</a></td></tr><tr class="verdict-partially-false"><td>9</td><td>Paxton sued two telemedicine providers in New York and California, despite protections in their home states, then dropped the cases after the election.</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.texastribune.org/2026/11/20/texas-paxton-abortion-pill-lawsuits-dropped-california-delaware/">Tribune: Paxton drops abortion pill lawsuits (California, Delaware)</a></td></tr><tr class="verdict-true"><td>2</td><td>a state Donald Trump had just carried by nearly 14 points</td><td><strong>true</strong></td><td>Checked against: <code>officials.presidential_state_winners</code></td></tr><tr class="verdict-true"><td>3</td><td>During the Biden administration, Paxton filed more than 100 lawsuits seeking to derail the president's agenda.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.texastribune.org/2026/07/14/texas-ken-paxton-lawsuits-biden-administration-win-rate-senate-2026/">Tribune: Paxton Biden lawsuits</a></td></tr><tr class="verdict-true"><td>4</td><td>In Texas, then-Attorney General Dan Morales secured a $17 billion slice of the pie in what is still the largest single state settlement in U.S. history.</td><td><strong>true</strong></td><td>Checked against: <a href="https://en.wikipedia.org/wiki/Dan_Morales">Dan Morales (Wikipedia)</a></td></tr><tr class="verdict-true"><td>5</td><td>John Cornyn, the first GOP attorney general elected in Texas since Reconstruction</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.texastribune.org/2023/07/31/texas-federal-courts-conservative-takeover-cornyn-abbott/">Tribune: conservative takeover of federal courts</a>; <a href="https://en.wikipedia.org/wiki/Attorney_General_of_Texas">Attorney General of Texas (Wikipedia)</a></td></tr><tr class="verdict-true"><td>6</td><td>Nationalization accelerated after the Supreme Court ruled in 2007 that states have &quot;special solicitude&quot; to bring cases in federal court.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://supreme.justia.com/us/549/497/case.html">Massachusetts v. EPA (Justia)</a></td></tr><tr class="verdict-true"><td>10</td><td>The 5th Circuit upheld Texas' law and the parents who sued have asked the Supreme Court to weigh in.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.texastribune.org/2026/01/20/texas-ten-commandments-5th-circuit-court/">Tribune: Ten Commandments 5th Circuit</a></td></tr><tr class="verdict-true"><td>12</td><td>Paxton has secured several billion-dollar settlements against Meta and Google</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.texastribune.org/2024/07/30/texas-meta-facebook-biometric-data-settlement/">Meta $1.4B</a>; <a href="https://www.texastribune.org/2025/05/09/google-texas-privacy-lawsuit-settlement-ken-paxton/">Google $1.4B</a>; <a href="https://www.texastribune.org/2026/08/26/meta-texas-settlement-1-billion-dollars-social-media-child-safety-paxton/">Meta $1B</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>12</td><td>Paxton has secured several billion-dollar settlements against Meta and Google</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.texastribune.org/2024/07/30/texas-meta-facebook-biometric-data-settlement/">Meta $1.4B</a>; <a href="https://www.texastribune.org/2025/05/09/google-texas-privacy-lawsuit-settlement-ken-paxton/">Google $1.4B</a>; <a href="https://www.texastribune.org/2026/08/26/meta-texas-settlement-1-billion-dollars-social-media-child-safety-paxton/">Meta $1B</a></td></tr><tr class="verdict-true"><td>10</td><td>The 5th Circuit upheld Texas' law and the parents who sued have asked the Supreme Court to weigh in.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.texastribune.org/2026/01/20/texas-ten-commandments-5th-circuit-court/">Tribune: Ten Commandments 5th Circuit</a></td></tr><tr class="verdict-partially-false"><td>9</td><td>Paxton sued two telemedicine providers in New York and California, despite protections in their home states, then dropped the cases after the election.</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.texastribune.org/2026/11/20/texas-paxton-abortion-pill-lawsuits-dropped-california-delaware/">Tribune: Paxton drops abortion pill lawsuits (California, Delaware)</a></td></tr><tr class="verdict-true"><td>6</td><td>Nationalization accelerated after the Supreme Court ruled in 2007 that states have &quot;special solicitude&quot; to bring cases in federal court.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://supreme.justia.com/us/549/497/case.html">Massachusetts v. EPA (Justia)</a></td></tr><tr class="verdict-true"><td>5</td><td>John Cornyn, the first GOP attorney general elected in Texas since Reconstruction</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.texastribune.org/2023/07/31/texas-federal-courts-conservative-takeover-cornyn-abbott/">Tribune: conservative takeover of federal courts</a>; <a href="https://en.wikipedia.org/wiki/Attorney_General_of_Texas">Attorney General of Texas (Wikipedia)</a></td></tr><tr class="verdict-true"><td>4</td><td>In Texas, then-Attorney General Dan Morales secured a $17 billion slice of the pie in what is still the largest single state settlement in U.S. history.</td><td><strong>true</strong></td><td>Checked against: <a href="https://en.wikipedia.org/wiki/Dan_Morales">Dan Morales (Wikipedia)</a></td></tr><tr class="verdict-true"><td>3</td><td>During the Biden administration, Paxton filed more than 100 lawsuits seeking to derail the president's agenda.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.texastribune.org/2026/07/14/texas-ken-paxton-lawsuits-biden-administration-win-rate-senate-2026/">Tribune: Paxton Biden lawsuits</a></td></tr><tr class="verdict-true"><td>2</td><td>a state Donald Trump had just carried by nearly 14 points</td><td><strong>true</strong></td><td>Checked against: <code>officials.presidential_state_winners</code></td></tr><tr class="verdict-true"><td>1</td><td>When Johnson defeated fellow state Sen. Mayes Middleton, he became the first Democrat elected Texas' top lawyer since 1994.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.kut.org/text/texas/2026-11-03/texas-nov-midterm-statewide-election-results">KUT election night results</a>; <a href="https://en.wikipedia.org/wiki/Attorney_General_of_Texas">Attorney General of Texas (Wikipedia)</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>2</td><td>a state Donald Trump had just carried by nearly 14 points</td><td><strong>true</strong></td><td>Checked against: <code>officials.presidential_state_winners</code></td></tr><tr class="verdict-true"><td>3</td><td>During the Biden administration, Paxton filed more than 100 lawsuits seeking to derail the president's agenda.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.texastribune.org/2026/07/14/texas-ken-paxton-lawsuits-biden-administration-win-rate-senate-2026/">Tribune: Paxton Biden lawsuits</a></td></tr><tr class="verdict-true"><td>4</td><td>In Texas, then-Attorney General Dan Morales secured a $17 billion slice of the pie in what is still the largest single state settlement in U.S. history.</td><td><strong>true</strong></td><td>Checked against: <a href="https://en.wikipedia.org/wiki/Dan_Morales">Dan Morales (Wikipedia)</a></td></tr><tr class="verdict-true"><td>5</td><td>John Cornyn, the first GOP attorney general elected in Texas since Reconstruction</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.texastribune.org/2023/07/31/texas-federal-courts-conservative-takeover-cornyn-abbott/">Tribune: conservative takeover of federal courts</a>; <a href="https://en.wikipedia.org/wiki/Attorney_General_of_Texas">Attorney General of Texas (Wikipedia)</a></td></tr><tr class="verdict-true"><td>6</td><td>Nationalization accelerated after the Supreme Court ruled in 2007 that states have &quot;special solicitude&quot; to bring cases in federal court.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://supreme.justia.com/us/549/497/case.html">Massachusetts v. EPA (Justia)</a></td></tr><tr class="verdict-true"><td>12</td><td>Paxton has secured several billion-dollar settlements against Meta and Google</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.texastribune.org/2024/07/30/texas-meta-facebook-biometric-data-settlement/">Meta $1.4B</a>; <a href="https://www.texastribune.org/2025/05/09/google-texas-privacy-lawsuit-settlement-ken-paxton/">Google $1.4B</a>; <a href="https://www.texastribune.org/2026/08/26/meta-texas-settlement-1-billion-dollars-social-media-child-safety-paxton/">Meta $1B</a></td></tr><tr class="verdict-partially-false"><td>9</td><td>Paxton sued two telemedicine providers in New York and California, despite protections in their home states, then dropped the cases after the election.</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.texastribune.org/2026/11/20/texas-paxton-abortion-pill-lawsuits-dropped-california-delaware/">Tribune: Paxton drops abortion pill lawsuits (California, Delaware)</a></td></tr><tr class="verdict-true"><td>10</td><td>The 5th Circuit upheld Texas' law and the parents who sued have asked the Supreme Court to weigh in.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.texastribune.org/2026/01/20/texas-ten-commandments-5th-circuit-court/">Tribune: Ten Commandments 5th Circuit</a></td></tr><tr class="verdict-true"><td>1</td><td>When Johnson defeated fellow state Sen. Mayes Middleton, he became the first Democrat elected Texas' top lawyer since 1994.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.kut.org/text/texas/2026-11-03/texas-nov-midterm-statewide-election-results">KUT election night results</a>; <a href="https://en.wikipedia.org/wiki/Attorney_General_of_Texas">Attorney General of Texas (Wikipedia)</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-partially-false"><td>9</td><td>Paxton sued two telemedicine providers in New York and California, despite protections in their home states, then dropped the cases after the election.</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.texastribune.org/2026/11/20/texas-paxton-abortion-pill-lawsuits-dropped-california-delaware/">Tribune: Paxton drops abortion pill lawsuits (California, Delaware)</a></td></tr><tr class="verdict-true"><td>2</td><td>a state Donald Trump had just carried by nearly 14 points</td><td><strong>true</strong></td><td>Checked against: <code>officials.presidential_state_winners</code></td></tr><tr class="verdict-true"><td>3</td><td>During the Biden administration, Paxton filed more than 100 lawsuits seeking to derail the president's agenda.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.texastribune.org/2026/07/14/texas-ken-paxton-lawsuits-biden-administration-win-rate-senate-2026/">Tribune: Paxton Biden lawsuits</a></td></tr><tr class="verdict-true"><td>4</td><td>In Texas, then-Attorney General Dan Morales secured a $17 billion slice of the pie in what is still the largest single state settlement in U.S. history.</td><td><strong>true</strong></td><td>Checked against: <a href="https://en.wikipedia.org/wiki/Dan_Morales">Dan Morales (Wikipedia)</a></td></tr><tr class="verdict-true"><td>5</td><td>John Cornyn, the first GOP attorney general elected in Texas since Reconstruction</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.texastribune.org/2023/07/31/texas-federal-courts-conservative-takeover-cornyn-abbott/">Tribune: conservative takeover of federal courts</a>; <a href="https://en.wikipedia.org/wiki/Attorney_General_of_Texas">Attorney General of Texas (Wikipedia)</a></td></tr><tr class="verdict-true"><td>10</td><td>The 5th Circuit upheld Texas' law and the parents who sued have asked the Supreme Court to weigh in.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.texastribune.org/2026/01/20/texas-ten-commandments-5th-circuit-court/">Tribune: Ten Commandments 5th Circuit</a></td></tr><tr class="verdict-true"><td>12</td><td>Paxton has secured several billion-dollar settlements against Meta and Google</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.texastribune.org/2024/07/30/texas-meta-facebook-biometric-data-settlement/">Meta $1.4B</a>; <a href="https://www.texastribune.org/2025/05/09/google-texas-privacy-lawsuit-settlement-ken-paxton/">Google $1.4B</a>; <a href="https://www.texastribune.org/2026/08/26/meta-texas-settlement-1-billion-dollars-social-media-child-safety-paxton/">Meta $1B</a></td></tr><tr class="verdict-true"><td>6</td><td>Nationalization accelerated after the Supreme Court ruled in 2007 that states have &quot;special solicitude&quot; to bring cases in federal court.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://supreme.justia.com/us/549/497/case.html">Massachusetts v. EPA (Justia)</a></td></tr><tr class="verdict-true"><td>1</td><td>When Johnson defeated fellow state Sen. Mayes Middleton, he became the first Democrat elected Texas' top lawyer since 1994.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.kut.org/text/texas/2026-11-03/texas-nov-midterm-statewide-election-results">KUT election night results</a>; <a href="https://en.wikipedia.org/wiki/Attorney_General_of_Texas">Attorney General of Texas (Wikipedia)</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-true"><td>4</td><td>In Texas, then-Attorney General Dan Morales secured a $17 billion slice of the pie in what is still the largest single state settlement in U.S. history.</td><td><strong>true</strong></td><td>Checked against: <a href="https://en.wikipedia.org/wiki/Dan_Morales">Dan Morales (Wikipedia)</a></td></tr><tr class="verdict-true"><td>1</td><td>When Johnson defeated fellow state Sen. Mayes Middleton, he became the first Democrat elected Texas' top lawyer since 1994.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.kut.org/text/texas/2026-11-03/texas-nov-midterm-statewide-election-results">KUT election night results</a>; <a href="https://en.wikipedia.org/wiki/Attorney_General_of_Texas">Attorney General of Texas (Wikipedia)</a></td></tr><tr class="verdict-true"><td>6</td><td>Nationalization accelerated after the Supreme Court ruled in 2007 that states have &quot;special solicitude&quot; to bring cases in federal court.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://supreme.justia.com/us/549/497/case.html">Massachusetts v. EPA (Justia)</a></td></tr><tr class="verdict-true"><td>12</td><td>Paxton has secured several billion-dollar settlements against Meta and Google</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.texastribune.org/2024/07/30/texas-meta-facebook-biometric-data-settlement/">Meta $1.4B</a>; <a href="https://www.texastribune.org/2025/05/09/google-texas-privacy-lawsuit-settlement-ken-paxton/">Google $1.4B</a>; <a href="https://www.texastribune.org/2026/08/26/meta-texas-settlement-1-billion-dollars-social-media-child-safety-paxton/">Meta $1B</a></td></tr><tr class="verdict-true"><td>2</td><td>a state Donald Trump had just carried by nearly 14 points</td><td><strong>true</strong></td><td>Checked against: <code>officials.presidential_state_winners</code></td></tr><tr class="verdict-true"><td>5</td><td>John Cornyn, the first GOP attorney general elected in Texas since Reconstruction</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.texastribune.org/2023/07/31/texas-federal-courts-conservative-takeover-cornyn-abbott/">Tribune: conservative takeover of federal courts</a>; <a href="https://en.wikipedia.org/wiki/Attorney_General_of_Texas">Attorney General of Texas (Wikipedia)</a></td></tr><tr class="verdict-true"><td>3</td><td>During the Biden administration, Paxton filed more than 100 lawsuits seeking to derail the president's agenda.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.texastribune.org/2026/07/14/texas-ken-paxton-lawsuits-biden-administration-win-rate-senate-2026/">Tribune: Paxton Biden lawsuits</a></td></tr><tr class="verdict-partially-false"><td>9</td><td>Paxton sued two telemedicine providers in New York and California, despite protections in their home states, then dropped the cases after the election.</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.texastribune.org/2026/11/20/texas-paxton-abortion-pill-lawsuits-dropped-california-delaware/">Tribune: Paxton drops abortion pill lawsuits (California, Delaware)</a></td></tr><tr class="verdict-true"><td>10</td><td>The 5th Circuit upheld Texas' law and the parents who sued have asked the Supreme Court to weigh in.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.texastribune.org/2026/01/20/texas-ten-commandments-5th-circuit-court/">Tribune: Ten Commandments 5th Circuit</a></td></tr></tbody></table><label class="srtreset" for="s2-t2-s0">reset order</label>
+<h3>Claims by DAGA — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias 0/100 — too few errors to characterize</strong></p><p>2 claims graded, 0 not gradable, 1 fell short. In this article only.</p></div>
+<p><strong>1</strong> true &middot; <strong>1</strong> unsupported &middot; <strong>2</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>7</td><td>About half of all Americans were represented by a Democratic attorney general before Nov. 3. Now, it'll be 70%</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.opb.org/article/2026/11/28/new-democratic-attorneys-general-may-reshape-justice-system/">NPR/OPB: new wave of Democratic AGs</a></td></tr>
+<tr class="verdict-unsupported"><td>8</td><td>and three-quarters of the nation's gross domestic product, according to DAGA.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.opb.org/article/2026/11/28/new-democratic-attorneys-general-may-reshape-justice-system/">NPR/OPB: new wave of Democratic AGs</a></td></tr>
+</tbody></table>
+<h3>Claims by Ed Burbach — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 75/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias 0/100 — too few errors to characterize</strong></p><p>1 claims graded, 0 not gradable, 1 fell short. In this article only.</p></div>
+<p><strong>1</strong> mostly true &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-mostly-true"><td>11</td><td>The entire county has 251 people</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <code>geo.rural_urban_continuum</code>; <a href="https://www.texastribune.org/2025/11/07/texas-roblox-lawsuit-ken-paxton/">Tribune: Roblox lawsuit</a></td></tr>
+</tbody></table>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; When Johnson defeated fellow state Sen. Mayes Middleton, he became the first Democrat elected Texas' top lawyer since 1994.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>AP via KUT: Johnson about 52.4%, Middleton just under 46%. AG roster: Morales (D) 1991-99 (last elected 1994), then Republicans Cornyn, Abbott, Paxton.<ul class="claim-sources"><li><a href="https://www.kut.org/text/texas/2026-11-03/texas-nov-midterm-statewide-election-results">KUT election night results</a></li><li><a href="https://en.wikipedia.org/wiki/Attorney_General_of_Texas">Attorney General of Texas (Wikipedia)</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Warehouse searched for</dt><dd>Texas attorney general 2026 election results</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; a state Donald Trump had just carried by nearly 14 points</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>2024 Texas two-party margin 13.88 pts (R 6,393,597; D 4,835,250); raw margin 13.7 pts of total votes <code>officials.presidential_state_winners</code></dd>
+<dt>Why</dt><dd>Matches under either two-party or raw-vote basis.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT * FROM officials.presidential_state_winners WHERE state_name ILIKE 'TEXAS' AND year IN (2020,2024)</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; During the Biden administration, Paxton filed more than 100 lawsuits seeking to derail the president's agenda.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Tribune July 2026 analysis: 'more than 100 times'; Paxton campaign statement also says more than 100<ul class="claim-sources"><li><a href="https://www.texastribune.org/2026/07/14/texas-ken-paxton-lawsuits-biden-administration-win-rate-senate-2026/">Tribune: Paxton Biden lawsuits</a></li></ul></dd>
+<dt>Why</dt><dd>'Seeking to derail' is characterization; count matches.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#4 &middot; <strong>true</strong> &mdash; In Texas, then-Attorney General Dan Morales secured a $17 billion slice of the pie in what is still the largest single state settlement in U.S. history.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Sources give about $17.3B total (initially $15.3B in Jan 1998, raised by a July 1998 add-on); described as the largest single-case settlement in U.S. history.<ul class="claim-sources"><li><a href="https://en.wikipedia.org/wiki/Dan_Morales">Dan Morales (Wikipedia)</a></li></ul></dd>
+<dt>Why</dt><dd>$17 billion is a rounding of $17.3B; superlative is the standard description.</dd>
+<dt>Warehouse searched for</dt><dd>Texas tobacco settlement Morales</dd>
+<dt>Web searches run</dt><dd>Dan Morales Texas tobacco settlement $17.3 billion largest state settlement</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; John Cornyn, the first GOP attorney general elected in Texas since Reconstruction</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Tribune 2023 story: 'Cornyn won the attorney general's office for Republicans for the first time since Reconstruction'; roster shows Democrats through Morales (1999).<ul class="claim-sources"><li><a href="https://www.texastribune.org/2023/07/31/texas-federal-courts-conservative-takeover-cornyn-abbott/">Tribune: conservative takeover of federal courts</a></li><li><a href="https://en.wikipedia.org/wiki/Attorney_General_of_Texas">Attorney General of Texas (Wikipedia)</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; Nationalization accelerated after the Supreme Court ruled in 2007 that states have &quot;special solicitude&quot; to bring cases in federal court.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Massachusetts v. EPA, 549 U.S. 497 (2007), says states are entitled to 'special solicitude' in the standing analysis; the 'accelerated' link is the author's interpretation.<ul class="claim-sources"><li><a href="https://supreme.justia.com/us/549/497/case.html">Massachusetts v. EPA (Justia)</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Why</dt><dd>The holding is accurately described; the causal acceleration is interpretation.</dd>
+<dt>Web searches run</dt><dd>Massachusetts v. EPA 2007 special solicitude states standing federal court</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#7 &middot; <strong>true</strong> &mdash; About half of all Americans were represented by a Democratic attorney general before Nov. 3. Now, it'll be 70%</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by DAGA — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>NPR (via OPB) reports 'roughly seven in ten Americans set to live in a state with a Democratic attorney general', consistent with 70%; DAGA is an interested party and I did not recompute from Census state populations.<ul class="claim-sources"><li><a href="https://www.opb.org/article/2026/11/28/new-democratic-attorneys-general-may-reshape-justice-system/">NPR/OPB: new wave of Democratic AGs</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Warehouse searched for</dt><dd>Democratic attorneys general share of US population and GDP</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#8 &middot; <strong>unsupported</strong> &mdash; and three-quarters of the nation's gross domestic product, according to DAGA.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by DAGA — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.opb.org/article/2026/11/28/new-democratic-attorneys-general-may-reshape-justice-system/">NPR/OPB: new wave of Democratic AGs</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Only DAGA is the source; the NPR/OPB page I read has no GDP figure and I did not compute it from BEA state GDP.</dd>
+<dt>No page loaded because</dt><dd>No independent page states the GDP share; OPB page fetched and lacks it.</dd>
+<dt>Warehouse searched for</dt><dd>Democratic attorneys general share of US population and GDP</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#9 &middot; <strong>partially false</strong> &mdash; Paxton sued two telemedicine providers in New York and California, despite protections in their home states, then dropped the cases after the election.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Tribune Nov. 20, 2026: 'sued two doctors in California and nurse practitioner Debra Lynch in Delaware... on Friday, Paxton filed notices of nonsuit in both cases.'<ul class="claim-sources"><li><a href="https://www.texastribune.org/2026/11/20/texas-paxton-abortion-pill-lawsuits-dropped-california-delaware/">Tribune: Paxton drops abortion pill lawsuits (California, Delaware)</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The article says the two providers were in New York and California; the Tribune's own Nov. 20, 2026 report says the two suits dropped were against two doctors in California and a nurse practitioner in Delaware, with no mention of New York. The earlier New York doctor suit (Dec. 2024) is a separate case not reported dropped.</dd>
+<dt>Windows tested</dt><dd>Jan-Feb 2026 suits dropped Nov 20, 2026: California, Delaware; Dec 2024 NY doctor suit: separate case, dropped status not reported</dd>
+<dt>Warehouse searched for</dt><dd>Paxton lawsuits telemedicine abortion shield law New York California</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; The 5th Circuit upheld Texas' law and the parents who sued have asked the Supreme Court to weigh in.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Tribune: families asked SCOTUS after the 5th Circuit ruled Texas and Louisiana display laws constitutional.<ul class="claim-sources"><li><a href="https://www.texastribune.org/2026/01/20/texas-ten-commandments-5th-circuit-court/">Tribune: Ten Commandments 5th Circuit</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#11 &middot; <strong>mostly true</strong> &mdash; The entire county has 251 people</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Ed Burbach — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>King County, TX population 265 <code>geo.rural_urban_continuum</code></dd>
+<dt>Independent evidence</dt><dd>Tribune Roblox story: 'second least populous county in Texas with just 265 residents'<ul class="claim-sources"><li><a href="https://www.texastribune.org/2025/11/07/texas-roblox-lawsuit-ken-paxton/">Tribune: Roblox lawsuit</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>Burbach says King County has 251 people; the warehouse (geo.rural_urban_continuum, 2022-vintage county population) and the Tribune's Nov. 2025 Roblox story both give 265. Immaterial for his point that it is tiny.</dd>
+<dt>Warehouse searched for</dt><dd>King County Texas population</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT county_name, population FROM geo.rural_urban_continuum WHERE county_fips = '48269'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#12 &middot; <strong>true</strong> &mdash; Paxton has secured several billion-dollar settlements against Meta and Google</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Tribune headlines: Meta $1.4B (2024), Google $1.4B (2025), Meta over $1B (Aug 2026)<ul class="claim-sources"><li><a href="https://www.texastribune.org/2024/07/30/texas-meta-facebook-biometric-data-settlement/">Meta $1.4B</a></li><li><a href="https://www.texastribune.org/2025/05/09/google-texas-privacy-lawsuit-settlement-ken-paxton/">Google $1.4B</a></li><li><a href="https://www.texastribune.org/2026/08/26/meta-texas-settlement-1-billion-dollars-social-media-child-safety-paxton/">Meta $1B</a></li></ul></dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Figures in the article not graded as claims</h2>
+<ul><li><strong>$17 billion / 1994 / 2007 / 100 / 70% / 251</strong> &mdash; Each is covered by a graded claim above.</li></ul>
+</section>
+<section>
+<h2>Framing flags</h2>
+<ul><li>The DAGA 70%/GDP figures come from an interested party; the 70% is echoed by NPR, the GDP share is not independently confirmed.</li><li>The lead says Johnson's win 'halts a decades-long effort' to use the office for conservative causes; that is the author's framing, and Republican voices appear (Cruz, Texas Values) but briefly.</li><li>Johnson's pledges are presented as stated plans, and the piece notes he is undecided on other cases.</li><li>A Burbach quote gives King County as 251 people; the warehouse and the Tribune's earlier story say 265.</li></ul>
+</section>
+<section>
+<h2>Limits</h2>
+<p>Quotes were not tested for whether they were spoken. Not verified: the 361/200-mile distances, the ProPublica private-lawyer findings, and the final few paragraphs of the article, which the fetch did not return.</p>
+</section>
+<section>
+<h2>What This Report Does Not Answer</h2>
+<ul><li><strong>Read the whole article</strong>: The fetch returned the body except the last few paragraphs; linked stories other than those cited were opened only to their first lines.</li></ul>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>2 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 2 rows — 1371 ms</summary><pre><code>SELECT * FROM officials.presidential_state_winners WHERE state_name ILIKE 'TEXAS' AND year IN (2020,2024)</code></pre></details>
+<details class="sqltoggle"><summary>query — 1 rows — 2096 ms</summary><pre><code>SELECT county_name, population FROM geo.rural_urban_continuum WHERE county_fips = '48269'</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li><a href="https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/42MVDX">officials.presidential_state_winners</a><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT * FROM officials.presidential_state_winners WHERE state_name ILIKE 'TEXAS' AND year IN (2020,2024)</code></pre></details></li>
+<li><a href="https://www.ers.usda.gov/data-products/rural-urban-continuum-codes">geo.rural_urban_continuum</a><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT county_name, population FROM geo.rural_urban_continuum WHERE county_fips = '48269'</code></pre></details></li>
+<li><a href="https://www.kut.org/text/texas/2026-11-03/texas-nov-midterm-statewide-election-results">KUT election night results</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Attorney_General_of_Texas">Attorney General of Texas (Wikipedia)</a></li>
+<li><a href="https://www.opb.org/article/2026/11/28/new-democratic-attorneys-general-may-reshape-justice-system/">NPR/OPB new Democratic AGs</a></li>
+<li><a href="https://www.texastribune.org/2026/11/20/texas-paxton-abortion-pill-lawsuits-dropped-california-delaware/">Tribune dropped abortion pill suits</a></li>
+</ol>
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>
