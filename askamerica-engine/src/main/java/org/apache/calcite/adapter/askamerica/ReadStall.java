@@ -23,16 +23,15 @@ import java.util.regex.Pattern;
 
 /**
  * Turns a read timeout into an error that says what stalled. For an object-store read (DuckDB
- * httpfs / JDK socket "Read timed out"): the object, how long one read waits, that its
- * retries were used up, how long the call spent, and what to do; the cause text is carried,
+ * httpfs "Timeout was reached" / JDK socket "Read timed out"): the object, how long one
+ * request may take, that its retries were used up, how long the call spent, and what to do; the cause text is carried,
  * with signed query strings and credential-looking values removed. For the connection to the
  * data server: that the server did not reply within the connection's read limit.
  */
 final class ReadStall {
-  /** The server's per-read wait: DuckDBJdbcSchemaFactory's {@code http_timeout}
-   *  (calcite.duckdb.http.timeout.ms, default 12000). */
-  static final int READ_TIMEOUT_SECONDS = 12;
-  /** The server's {@code http_retries} for one read; a failed statement is then retried once. */
+  /** The server's limit on one request: the file adapter's {@code DuckDBHttpTimeout}. */
+  static final int READ_TIMEOUT_SECONDS = 60;
+  /** The server's {@code http_retries} for one request. */
   static final int READ_RETRIES = 6;
 
   private static final Pattern UNABLE_TO_CONNECT =
@@ -62,11 +61,16 @@ final class ReadStall {
   static boolean isReadTimeout(Throwable e) {
     for (Throwable t = e; t != null; t = t.getCause() == t ? null : t.getCause()) {
       if (t instanceof SocketTimeoutException
-          || (t.getMessage() != null && t.getMessage().contains("Read timed out"))) {
+          || (t.getMessage() != null && isTimeoutText(t.getMessage()))) {
         return true;
       }
     }
     return false;
+  }
+
+  /** The JDK socket's wording, and libcurl's, which DuckDB httpfs reports. */
+  private static boolean isTimeoutText(String message) {
+    return message.contains("Read timed out") || message.contains("Timeout was reached");
   }
 
   /** Whether the connection to the data server itself gave up waiting for a reply: the JDBC
@@ -132,7 +136,7 @@ final class ReadStall {
       if (object == null) {
         object = objectIn(msg);
       }
-      if (cause == null && msg.contains("Read timed out")) {
+      if (cause == null && isTimeoutText(msg)) {
         cause = msg;
       }
     }
@@ -142,9 +146,9 @@ final class ReadStall {
       sb.append("Stalled step: ").append(step).append(". ");
     }
     sb.append("Object: ").append(object == null ? "object unknown" : object).append(". ");
-    sb.append("One read waits ").append(READ_TIMEOUT_SECONDS).append("s before giving up; the "
-        + "server retries each read ").append(READ_RETRIES).append(" times and then the whole "
-        + "statement once more, so those retries were used up before this error reached you. ");
+    sb.append("One read is given ").append(READ_TIMEOUT_SECONDS).append("s before giving up; the "
+        + "server retries each read ").append(READ_RETRIES).append(" times, so those retries "
+        + "were used up before this error reached you. ");
     if (elapsed >= 0) {
       sb.append("Time spent on this call: ").append(elapsed / 1000).append("s. ");
     }

@@ -595,7 +595,7 @@ DQ_EXIT=0
   fi
   cat <<_DUCKDB_PREAMBLE_
 SET unsafe_enable_version_guessing = true;
-SET http_timeout = 60000;
+SET http_timeout = 60;
 SET http_retries = 1;
 CREATE OR REPLACE SECRET r2 (
     TYPE s3,

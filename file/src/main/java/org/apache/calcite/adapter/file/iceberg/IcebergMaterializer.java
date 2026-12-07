@@ -12,6 +12,7 @@ package org.apache.calcite.adapter.file.iceberg;
 // storage-provider-guard:allow-scheme - storage-dispatch layer: inspecting a URI scheme here is the legitimate job (provider dispatch / S3 path handling / endpoint SSL config), not a consumer branching local-vs-remote.
 
 import org.apache.calcite.adapter.file.DuckDbSpill;
+import org.apache.calcite.adapter.file.duckdb.DuckDBHttpTimeout;
 import org.apache.calcite.adapter.file.partition.IncrementalTracker;
 import org.apache.calcite.adapter.file.partition.PartitionedTableConfig;
 import org.apache.calcite.adapter.file.storage.StorageProvider;
@@ -4050,9 +4051,8 @@ public class IcebergMaterializer {
     try {
       stmt.execute("INSTALL httpfs");
       stmt.execute("LOAD httpfs");
-      // Reduce per-request timeout and retries to avoid silent stalls on R2 httpfs reads.
-      // Default (30s timeout × 4 attempts with exponential backoff) can stall for 10+ min per file.
-      stmt.execute("SET http_timeout=10000");
+      // Bound each request, with fewer retries than the default, so a stalled read surfaces.
+      DuckDBHttpTimeout.apply(stmt);
       stmt.execute("SET http_retries=2");
       stmt.execute("SET http_retry_wait_ms=500");
 

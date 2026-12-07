@@ -16,6 +16,8 @@
  */
 package org.apache.calcite.adapter.askamerica;
 
+import org.apache.calcite.adapter.file.duckdb.DuckDBHttpTimeout;
+
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -43,11 +45,26 @@ class ReadStallTest {
     assertFalse(m.contains("abcdef123"), m);
     assertFalse(m.contains("AKIASECRET"), m);
     assertFalse(m.contains("X-Amz"), m);
-    assertTrue(m.contains("One read waits 12s"), m);
+    assertTrue(m.contains("One read is given 60s"), m);
     assertTrue(m.contains("retries each read 6 times"), m);
     assertTrue(m.contains("Time spent on this call: 33s"), m);
     assertTrue(m.contains("narrow it with a year or state filter"), m);
     assertTrue(m.contains("Cause: "), m);
+  }
+
+  @Test void httpfsCurlTimeoutIsReportedAsAnObjectStoreStall() {
+    String m = McpServer.compactErrorMessage(
+        new SQLException("IO Error: Timeout was reached error for HTTP GET to "
+            + "'https://acct.r2.cloudflarestorage.com/govdata-parquet-v1/law/data/a.parquet'"),
+        61_000);
+    assertTrue(m.startsWith("THE OBJECT STORE DID NOT ANSWER IN TIME"), m);
+    assertTrue(m.contains("Object: https://acct.r2.cloudflarestorage.com/govdata-parquet-v1/law/"
+        + "data/a.parquet."), m);
+    assertTrue(m.contains("Cause: IO Error: Timeout was reached"), m);
+  }
+
+  @Test void statedWaitIsTheOneTheServerSets() {
+    assertEquals(DuckDBHttpTimeout.DEFAULT_SECONDS, ReadStall.READ_TIMEOUT_SECONDS);
   }
 
   @Test void aDataServerSocketTimeoutIsNotReportedAsAnObjectStoreStall() {
