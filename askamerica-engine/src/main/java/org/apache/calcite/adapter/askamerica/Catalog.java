@@ -458,8 +458,10 @@ final class Catalog {
 
     /**
      * Everyday words for a measure whose catalog descriptions use another word: "rainfall" is
-     * "precipitation" (GHCN PRCP), and "snowfall" and "snow depth" are the SNOW and SNWD
-     * measures. Keys are tokens as produced by {@link #tokens}.
+     * "precipitation" (GHCN PRCP), "snowfall" and "snow depth" are the SNOW and SNWD
+     * measures, and a retail gas question's "therm" or "PGA" (purchased gas adjustment) is a
+     * natural gas price per Mcf, with the city gate price as the supply cost. Keys are tokens
+     * as produced by {@link #tokens}.
      */
     static final java.util.Map<String, List<String>> SYNONYMS = synonyms();
 
@@ -471,6 +473,8 @@ final class Catalog {
         m.put("snowfall", Arrays.asList("snow", "snwd"));
         m.put("snow", Arrays.asList("snowfall", "snwd"));
         m.put("snowy", Arrays.asList("snow", "snowfall"));
+        m.put("therm", Arrays.asList("natural", "gas", "mcf"));
+        m.put("pga", Arrays.asList("natural", "gas", "citygate"));
         return java.util.Collections.unmodifiableMap(m);
     }
 
@@ -649,7 +653,16 @@ final class Catalog {
 
     /** {@link #search} without the cap: every hit, best first. */
     static ArrayNode searchAll(String query) {
-        Bm25Index idx = bm25();
+        return searchAll(bm25(), query);
+    }
+
+    /** Keyword search over the given catalog (the {@code GovDataCatalog} array shape) rather
+     *  than the served one, so ranking can be checked for a table no seed carries yet. */
+    static ArrayNode searchAll(JsonNode catalog, String query) {
+        return searchAll(index(catalog), query);
+    }
+
+    private static ArrayNode searchAll(Bm25Index idx, String query) {
         List<String> toks =
             new ArrayList<>(new java.util.LinkedHashSet<>(tokens(withSynonyms(query))));
         List<ObjectNode> hits = new ArrayList<>();
@@ -757,43 +770,48 @@ final class Catalog {
             if (bm25 != null) {
                 return bm25;
             }
-            idx = new Bm25Index();
-            for (JsonNode sc : root()) {
-                String schema = txt(sc.get("schema"));
-                idx.docs.add(new Bm25Doc("schema", schema, null, null, null, schema,
-                    txt(sc.get("comment")), 1.0));
-                for (JsonNode tb : sc.path("tables")) {
-                    String table = txt(tb.get("name"));
-                    idx.docs.add(new Bm25Doc("table", schema, table, null,
-                        tb.path("type").asText("table"), schema + " " + table,
-                        txt(tb.get("comment")), 1.0));
-                    for (JsonNode c : tb.path("columns")) {
-                        String col = txt(c.get("name"));
-                        String cComment = txt(c.get("comment"));
-                        idx.docs.add(new Bm25Doc("column", schema, table, col,
-                            txt(c.get("type")), col, withoutCodes(cComment), COLUMN_DOC_WEIGHT));
-                        // Each listed code is its own document: inside a 60-code comment one
-                        // code's words are diluted by length normalization; alone they are not.
-                        for (String[] code : codesIn(cComment)) {
-                            Bm25Doc cd = new Bm25Doc("code", schema, table, col,
-                                txt(c.get("type")), code[0], code[1], 1.0);
-                            cd.code = code[0];
-                            idx.docs.add(cd);
-                        }
-                    }
-                }
-            }
-            double total = 0;
-            for (Bm25Doc d : idx.docs) {
-                total += d.length;
-                for (String t : d.tf.keySet()) {
-                    idx.df.merge(t, 1, Integer::sum);
-                }
-            }
-            idx.avgLength = idx.docs.isEmpty() ? 1 : total / idx.docs.size();
+            idx = index(root());
             bm25 = idx;
             return idx;
         }
+    }
+
+    private static Bm25Index index(JsonNode catalog) {
+        Bm25Index idx = new Bm25Index();
+        for (JsonNode sc : catalog) {
+            String schema = txt(sc.get("schema"));
+            idx.docs.add(new Bm25Doc("schema", schema, null, null, null, schema,
+                txt(sc.get("comment")), 1.0));
+            for (JsonNode tb : sc.path("tables")) {
+                String table = txt(tb.get("name"));
+                idx.docs.add(new Bm25Doc("table", schema, table, null,
+                    tb.path("type").asText("table"), schema + " " + table,
+                    txt(tb.get("comment")), 1.0));
+                for (JsonNode c : tb.path("columns")) {
+                    String col = txt(c.get("name"));
+                    String cComment = txt(c.get("comment"));
+                    idx.docs.add(new Bm25Doc("column", schema, table, col,
+                        txt(c.get("type")), col, withoutCodes(cComment), COLUMN_DOC_WEIGHT));
+                    // Each listed code is its own document: inside a 60-code comment one
+                    // code's words are diluted by length normalization; alone they are not.
+                    for (String[] code : codesIn(cComment)) {
+                        Bm25Doc cd = new Bm25Doc("code", schema, table, col,
+                            txt(c.get("type")), code[0], code[1], 1.0);
+                        cd.code = code[0];
+                        idx.docs.add(cd);
+                    }
+                }
+            }
+        }
+        double total = 0;
+        for (Bm25Doc d : idx.docs) {
+            total += d.length;
+            for (String t : d.tf.keySet()) {
+                idx.df.merge(t, 1, Integer::sum);
+            }
+        }
+        idx.avgLength = idx.docs.isEmpty() ? 1 : total / idx.docs.size();
+        return idx;
     }
 
     /** Lower-cased word tokens with stopwords dropped and plurals stemmed ("rates" -> "rate",
