@@ -92,6 +92,19 @@ class S3StorageProviderWriteRetryTest {
     verify(client, times(1)).putObject(any(PutObjectRequest.class), any(RequestBody.class));
   }
 
+  @Test void directoryMarkerArrivingTruncatedIsRepeated() throws Exception {
+    S3Client client = mock(S3Client.class);
+    when(client.putObject(any(PutObjectRequest.class), any(RequestBody.class)))
+        .thenThrow(incompleteBody())
+        .thenReturn(PutObjectResponse.builder().build());
+    S3StorageProvider provider = S3StorageProvider.forTesting(client, config());
+    provider.transientRetryBackoffMillis = 0;
+
+    provider.createDirectories("s3://some-bucket/prefix/t/year=1985");
+
+    verify(client, times(2)).putObject(any(PutObjectRequest.class), any(RequestBody.class));
+  }
+
   @Test void existsTimingOutOnceIsRepeated() throws Exception {
     S3Client client = mock(S3Client.class);
     when(client.headObject(any(HeadObjectRequest.class)))
