@@ -2217,6 +2217,276 @@ partitionedTables:
         compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
+  # DEATHS IN ICE CUSTODY - one row per death
+  # ---------------------------------------------------------------------------
+  - name: ice_detention_deaths
+    timeColumn: death_date  # observation time; this table has no column named 'year'
+    # Snapshot table: every fetch returns the full history, so overwritePartitions replaces the
+    # single partition; the hash freshness gate skips the write when the page is unchanged.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=ice_deaths/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      Deaths of people in U.S. Immigration and Customs Enforcement (ICE) detention or custody, one
+      row per death: date, fiscal year, name, age, sex, country, facility and report link. Two ICE
+      publications, told apart by source_series: 'detainee_death_report' (the per-death reports ICE
+      posts under the DHS appropriations requirement, FY2018 onward, first death listed 2018-04-10)
+      and 'death_list_fy2004_2017' (ICE's "List of Deaths in ICE Custody", 2003-10-07 to 2017-06-05,
+      which also gives place and cause of death). Neither covers 2017-06-06 to 2018-04-09, so counts
+      for FY2017 and FY2018 are incomplete and must be reported as such. ICE has up to 90 days to
+      post a report, so the latest months undercount. Only deaths ICE itself reports are here; deaths
+      shortly after release, and counts compiled by advocacy groups, can be higher.
+      For a death rate join facility_key and fiscal_year to ice_detention_facility_population (sum its
+      average_daily_population over the rows of the key) or divide national counts by the sum of
+      average_daily_population for the year, times 10,000. Detention population by criminal history is
+      in ice_detention_population_by_criminality.
+
+    dimensions:
+      type:
+        - ice_deaths
+
+    columns:
+      - name: death_date
+        type: date
+        nullable: false
+        comment: "Date of death"
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: "U.S. federal fiscal year of the death (October to September)"
+      - name: detainee_name
+        type: string
+        nullable: false
+        comment: "Name as ICE publishes it, surname first"
+      - name: age
+        type: integer
+        nullable: true
+        comment: "Age at death in years; null when the report does not state it. For the 2003-2017 list, computed from date of birth"
+      - name: sex
+        type: string
+        nullable: true
+        comment: "'Male' or 'Female'; null when the report does not state it"
+      - name: country_of_citizenship
+        type: string
+        nullable: true
+        comment: "Country of citizenship as written in the death report; null for the 2003-2017 list"
+      - name: country_of_birth
+        type: string
+        nullable: true
+        comment: "Country of birth, 2003-2017 list only"
+      - name: facility_status
+        type: string
+        nullable: false
+        comment: "'detention_facility', 'ice_hold_room' (ICE field office), 'not_in_facility' (during an arrest or pursuit, or taken straight to hospital), 'not_named_in_report', or 'not_yet_reviewed' (report newer than the reviewed facility list, so facility columns are null)"
+      - name: facility_name
+        type: string
+        nullable: true
+        comment: "Facility where the person was last held. For death reports it is read from the report narrative; for the 2003-2017 list it is the location of last detention"
+      - name: facility_city
+        type: string
+        nullable: true
+        comment: "Facility city; null for the 2003-2017 list"
+      - name: facility_state
+        type: string
+        nullable: true
+        comment: "Facility state or territory abbreviation"
+      - name: facility_key
+        type: string
+        nullable: true
+        comment: "Join key to ice_detention_facility_population.facility_key; null where the facility is not in those workbooks or for the 2003-2017 list"
+      - name: death_location
+        type: string
+        nullable: true
+        comment: "Place of death, often a hospital; 2003-2017 list only"
+      - name: cause_of_death
+        type: string
+        nullable: true
+        comment: "Final cause of death as listed ('Pending' where undetermined); 2003-2017 list only"
+      - name: source_series
+        type: string
+        nullable: false
+        comment: "'detainee_death_report' or 'death_list_fy2004_2017'"
+      - name: report_url
+        type: string
+        nullable: false
+        comment: "PDF the row was read from"
+
+    source:
+      type: http
+      url: "https://www.ice.gov/detain/detainee-death-reporting"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.IceDetentionDeathsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=ice_deaths/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: ice_detention_deaths
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # ICE DETENTION FACILITY AVERAGE DAILY POPULATION - fiscal year workbooks
+  # ---------------------------------------------------------------------------
+  - name: ice_detention_facility_population
+    timeColumn: data_as_of  # observation time; this table has no column named 'year'
+    # Snapshot table: every fetch returns the full history, so overwritePartitions replaces the
+    # single partition; the hash freshness gate skips the write when the page is unchanged.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=ice_facility_population/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      Average daily population (ADP) and average length of stay of every ICE detention facility by
+      fiscal year, FY2019 onward, from the facility sheet of ICE's detention statistics workbooks
+      (ice.gov/detain/detention-management). One row per fiscal year and facility, with address, city,
+      state, area of responsibility and facility type. average_daily_population is the sum of the four
+      security classification levels. The newest fiscal year is year-to-date as of data_as_of, not a
+      full year. Hold rooms, hospitals and juvenile (ORR) sites are not listed by ICE. facility_name
+      changes between years; follow a facility with facility_key, and sum over rows because a staging
+      unit can share the key of the facility at the same address. This is the denominator for the
+      facility and national death rates of ice_detention_deaths.
+
+    dimensions:
+      type:
+        - ice_facility_population
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: "U.S. federal fiscal year of the workbook"
+      - name: facility_key
+        type: string
+        nullable: false
+        comment: "State, first three ZIP digits and street number; stable when ICE renames a facility"
+      - name: facility_name
+        type: string
+        nullable: false
+        comment: "Facility name as printed in that year"
+      - name: address
+        type: string
+        nullable: false
+        comment: "Street address"
+      - name: city
+        type: string
+        nullable: true
+        comment: "City"
+      - name: state
+        type: string
+        nullable: false
+        comment: "State or territory abbreviation"
+      - name: zip
+        type: string
+        nullable: false
+        comment: "5-digit ZIP code"
+      - name: area_of_responsibility
+        type: string
+        nullable: true
+        comment: "ICE field office area of responsibility code"
+      - name: facility_type
+        type: string
+        nullable: true
+        comment: "ICE detailed facility type code, e.g. SPC, CDF, DIGSA, IGSA, USMS IGA, STAGING"
+      - name: population_gender
+        type: string
+        nullable: true
+        comment: "Sexes held: Male, Female or Female/Male"
+      - name: average_length_of_stay_days
+        type: double
+        nullable: true
+        comment: "Average length of stay in days"
+      - name: adp_level_a
+        type: double
+        nullable: true
+        comment: "Average daily population, classification level A (lowest security)"
+      - name: adp_level_b
+        type: double
+        nullable: true
+        comment: "Average daily population, classification level B"
+      - name: adp_level_c
+        type: double
+        nullable: true
+        comment: "Average daily population, classification level C"
+      - name: adp_level_d
+        type: double
+        nullable: true
+        comment: "Average daily population, classification level D (highest security)"
+      - name: average_daily_population
+        type: double
+        nullable: true
+        comment: "Total average daily population: levels A to D summed; null if ICE leaves a level blank"
+      - name: data_as_of
+        type: date
+        nullable: false
+        comment: "Data date printed in the workbook; before September 30 means the year is partial"
+      - name: source_url
+        type: string
+        nullable: false
+        comment: "Workbook the row was read from"
+
+    source:
+      type: http
+      url: "https://www.ice.gov/detain/detention-management"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.IceDetentionFacilityPopulationTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=ice_facility_population/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: ice_detention_facility_population
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
   # DHS REMOVALS AND RETURNS - OHSS Yearbook of Immigration Statistics, Table 39
   # ---------------------------------------------------------------------------
   - name: dhs_repatriations_by_year
@@ -3485,6 +3755,12 @@ constraints:
 
   ice_detention_population_by_criminality:
     primaryKey: [snapshot_date, arresting_agency, criminality]
+
+  ice_detention_deaths:
+    primaryKey: [death_date, detainee_name]
+
+  ice_detention_facility_population:
+    primaryKey: [fiscal_year, facility_name, state, address]
 
   atf_trace_international:
     primaryKey: [year, recovery_country, section, category_group, category]

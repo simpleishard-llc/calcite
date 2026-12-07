@@ -961,6 +961,167 @@ SELECT 'crime', 'ice_detention_population_by_criminality', 'T8_worker_coverage',
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_detention_population_by_criminality', allow_moved_paths := true);
 
 -- ============================================================================
+-- ice_detention_deaths (ICE death reports FY2018+ and the FY2004-2017 death list)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'crime', 'ice_detention_deaths', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_detention_deaths', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'crime', 'ice_detention_deaths', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 296 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 296, 'full published history'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_detention_deaths', allow_moved_paths := true);
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_detention_deaths', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'crime', 'ice_detention_deaths', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_detention_deaths', allow_moved_paths := true))
+  WHERE null_percentage = 100.0 AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'ice_detention_deaths', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_detention_deaths', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'ice_detention_deaths', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'null primary key column'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_detention_deaths', allow_moved_paths := true)
+WHERE death_date IS NULL OR detainee_name IS NULL;
+
+INSERT INTO dq_results
+SELECT 'crime', 'ice_detention_deaths', 'T6_pk_dupes',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate primary key'
+FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_detention_deaths', allow_moved_paths := true)
+  GROUP BY death_date, detainee_name HAVING COUNT(*) > 1
+);
+
+INSERT INTO dq_results
+SELECT 'crime', 'ice_detention_deaths', 'T7_death_list_rows',
+  CASE WHEN COUNT(*) = 172 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 172, 'the 2003-2017 list numbers its rows 1-172'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_detention_deaths', allow_moved_paths := true)
+WHERE source_series = 'death_list_fy2004_2017';
+
+INSERT INTO dq_results
+SELECT 'crime', 'ice_detention_deaths', 'T7_fy2020_reports',
+  CASE WHEN COUNT(*) = 21 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 21, 'ICE death reports for FY2020'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_detention_deaths', allow_moved_paths := true)
+WHERE source_series = 'detainee_death_report' AND fiscal_year = 2020;
+
+INSERT INTO dq_results
+SELECT 'crime', 'ice_detention_deaths', 'T7_age_range',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'age outside 0-105'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_detention_deaths', allow_moved_paths := true)
+WHERE age < 0 OR age > 105;
+
+INSERT INTO dq_results
+SELECT 'crime', 'ice_detention_deaths', 'T7_facility_review_backlog',
+  CASE WHEN COUNT(*) <= 15 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 15, 'death reports missing from crime/ice_death_report_facilities.json'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_detention_deaths', allow_moved_paths := true)
+WHERE facility_status = 'not_yet_reviewed';
+
+INSERT INTO dq_results
+SELECT 'crime', 'ice_detention_deaths', 'T7_facility_join',
+  CASE WHEN COUNT(*) <= 3 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 3, 'FY2019-2026 facility_key with no population row that year (ICE omits some facilities in some years)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_detention_deaths', allow_moved_paths := true) d
+WHERE d.facility_key IS NOT NULL AND d.fiscal_year BETWEEN 2019 AND 2026
+  AND NOT EXISTS (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_detention_facility_population', allow_moved_paths := true) f
+    WHERE f.facility_key = d.facility_key AND f.fiscal_year = d.fiscal_year);
+
+-- ============================================================================
+-- ice_detention_facility_population (ICE fiscal-year detention statistics)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'crime', 'ice_detention_facility_population', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_detention_facility_population', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'crime', 'ice_detention_facility_population', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 1200 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1200, 'full published history'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_detention_facility_population', allow_moved_paths := true);
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_detention_facility_population', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'crime', 'ice_detention_facility_population', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_detention_facility_population', allow_moved_paths := true))
+  WHERE null_percentage = 100.0 AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'ice_detention_facility_population', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_detention_facility_population', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'ice_detention_facility_population', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'null primary key column'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_detention_facility_population', allow_moved_paths := true)
+WHERE fiscal_year IS NULL OR facility_name IS NULL OR state IS NULL OR address IS NULL;
+
+INSERT INTO dq_results
+SELECT 'crime', 'ice_detention_facility_population', 'T6_pk_dupes',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate primary key'
+FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_detention_facility_population', allow_moved_paths := true)
+  GROUP BY fiscal_year, facility_name, state, address HAVING COUNT(*) > 1
+);
+
+INSERT INTO dq_results
+SELECT 'crime', 'ice_detention_facility_population', 'T7_fy2019_national_adp',
+  CASE WHEN SUM(average_daily_population) BETWEEN 45000 AND 55000 THEN 'pass' ELSE 'fail' END,
+  CAST(SUM(average_daily_population) AS BIGINT), 49142, 'FY2019 national ADP summed over facilities (ICE reported about 50,000)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_detention_facility_population', allow_moved_paths := true)
+WHERE fiscal_year = 2019;
+
+INSERT INTO dq_results
+SELECT 'crime', 'ice_detention_facility_population', 'T7_stewart_fy2019',
+  CASE WHEN COUNT(*) = 1 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'Stewart Detention Center FY2019 ADP about 1,911'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_detention_facility_population', allow_moved_paths := true)
+WHERE fiscal_year = 2019 AND facility_name = 'STEWART DETENTION CENTER' AND average_daily_population BETWEEN 1900 AND 1920;
+
+INSERT INTO dq_results
+SELECT 'crime', 'ice_detention_facility_population', 'T8_worker_coverage',
+  CASE WHEN COUNT(DISTINCT fiscal_year) >= 8 THEN 'pass' ELSE 'warn' END,
+  COUNT(DISTINCT fiscal_year), 8, 'no year dim; FY2019-2026 present'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ice_detention_facility_population', allow_moved_paths := true);
+
+-- ============================================================================
 -- cde_supplemental (stolen/recovered property values; partitioned by type/year)
 -- ============================================================================
 
