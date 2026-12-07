@@ -199,7 +199,9 @@ dimension_values:
     - 'all'
 
   # Year range for FBI CDE data. Start floor 2010; the factory-set GOVDATA_START_YEAR
-  # system property overrides it for all schemas.
+  # system property overrides it for all schemas. minYear holds every table on this range at
+  # 2010 even when a caller passes an earlier start (a crime:1985-2009 backfill of the
+  # long-history tables below), since their sources were only checked from 2010.
   # dataLag MUST be 0: every crime URL templates the literal {year} (publish year), so the
   # stored partition year must equal the fetched year. dataLag>0 stores effective_year=year-lag,
   # which only makes sense when the URL uses {effective_year}. CDE/BJS data is fetchable by
@@ -208,15 +210,21 @@ dimension_values:
     type: yearRange
     start: "${GOVDATA_START_YEAR:2010}"
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    minYear: 2010
     dataLag: 0
 
   # Long-history floor for the three tables whose source serves 1985 onward: Return A master
   # files (reta-1985.zip is the earliest published) and LEOKA police employment (the CDE pe API
-  # rejects from-years below 1985). Same dataLag rationale as crime_year_range.
+  # rejects from-years below 1985). Same dataLag rationale as crime_year_range. minYear is that
+  # source floor, so a caller start below 1985 is clamped instead of requesting a missing year.
+  # The scheduled historical window passes GOVDATA_START_YEAR=2010 to every schema, so 1985-2009
+  # is loaded by an explicit backfill (worker mode 1985-2009, scoped to these tables), and the
+  # same backfill refills it after a drop/recreate.
   crime_long_year_range: &crime_long_year_range
     type: yearRange
     start: "${GOVDATA_START_YEAR:1985}"
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    minYear: 1985
     dataLag: 0
 
   # Month range is encoded differently for CDE API (MM-YYYY format)
@@ -2969,6 +2977,7 @@ partitionedTables:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2010
         # NCVS public-use files lag ~2 years (latest available = current-2). dataLag maps the
         # daily publish-year window to that vintage so daily fetches the most-recent published
         # year; historical covers the back catalogue. URL uses {effective_year}; the partition
@@ -3118,6 +3127,7 @@ partitionedTables:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2010
         # NCVS public-use files lag ~2 years (latest available = current-2). dataLag maps the
         # daily publish-year window to that vintage so daily fetches the most-recent published
         # year; historical covers the back catalogue. URL uses {effective_year}; the partition
@@ -3257,6 +3267,7 @@ partitionedTables:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2010
         # NCVS public-use files lag ~2 years (latest available = current-2). dataLag maps the
         # daily publish-year window to that vintage so daily fetches the most-recent published
         # year; historical covers the back catalogue. URL uses {effective_year}; the partition
@@ -3383,6 +3394,7 @@ partitionedTables:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2010
         # NCVS public-use files lag ~2 years (latest available = current-2). dataLag maps the
         # daily publish-year window to that vintage so daily fetches the most-recent published
         # year; historical covers the back catalogue. URL uses {effective_year}; the partition
