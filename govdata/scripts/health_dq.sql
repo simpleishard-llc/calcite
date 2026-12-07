@@ -2872,6 +2872,82 @@ FROM (SELECT COUNT(*) AS n, MAX(primary_care_physicians_per_100k) AS max_rate
   WHERE primary_care_physicians_per_100k IS NOT NULL);
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: hrsa_hpsa_designations (HRSA HPSA files; partition cols: type, discipline_code)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'health', 'hrsa_hpsa_designations', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1,
+  'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hrsa_hpsa_designations', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'hrsa_hpsa_designations', 'T2_row_count',
+  CASE WHEN n >= 140000 THEN 'pass' ELSE 'fail' END, n, 140000,
+  'Expected >=140000 rows (148,920 distinct source rows on 2026-12-07)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hrsa_hpsa_designations', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hrsa_hpsa_designations', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'health', 'hrsa_hpsa_designations', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hrsa_hpsa_designations', allow_moved_paths := true))
+  WHERE null_percentage = 100.0);
+
+-- type and data_as_of_date are constant by construction: one file generation per load.
+INSERT INTO dq_results
+SELECT 'health', 'hrsa_hpsa_designations', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hrsa_hpsa_designations', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'data_as_of_date'));
+
+INSERT INTO dq_results
+SELECT 'health', 'hrsa_hpsa_designations', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Rows with a NULL primary key column'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hrsa_hpsa_designations', allow_moved_paths := true)
+  WHERE hpsa_id IS NULL OR discipline_code IS NULL OR component_type_code IS NULL
+    OR geography_id IS NULL OR designation_date IS NULL);
+
+INSERT INTO dq_results
+SELECT 'health', 'hrsa_hpsa_designations', 'T7_discipline_coverage',
+  CASE WHEN n = 3 THEN 'pass' ELSE 'fail' END, n, 3,
+  'Disciplines with at least 20000 rows'
+FROM (SELECT COUNT(*) AS n FROM (SELECT discipline_code FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hrsa_hpsa_designations', allow_moved_paths := true)
+  GROUP BY discipline_code HAVING COUNT(*) >= 20000));
+
+INSERT INTO dq_results
+SELECT 'health', 'hrsa_hpsa_designations', 'T7_expected_values',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Rows with an unknown status or component type, a score outside 0-26, or a malformed county_fips'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hrsa_hpsa_designations', allow_moved_paths := true)
+  WHERE status_code NOT IN ('D','P','W') OR component_type_code NOT IN ('SCTY','CSD','CT','UNK')
+    OR hpsa_score NOT BETWEEN 0 AND 26
+    OR NOT regexp_full_match(county_fips, '[0-9]{5}'));
+
+-- Georgia has 159 counties; a designated primary care shortage area in part of a county is
+-- the common case there, so a low count means county_fips or status_code was lost.
+INSERT INTO dq_results
+SELECT 'health', 'hrsa_hpsa_designations', 'T7_county_count_plausible',
+  CASE WHEN n BETWEEN 100 AND 159 THEN 'pass' ELSE 'fail' END, n, 100,
+  'Georgia counties with any part in a primary care HPSA (status D or P)'
+FROM (SELECT COUNT(DISTINCT county_fips) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hrsa_hpsa_designations', allow_moved_paths := true)
+  WHERE state_abbr = 'GA' AND discipline_code = 'PC' AND status_code IN ('D','P'));
+
+INSERT INTO dq_results
+SELECT 'health', 'hrsa_hpsa_designations', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Duplicate (hpsa_id, discipline_code, component_type_code, geography_id, designation_date)'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hrsa_hpsa_designations', allow_moved_paths := true)
+  GROUP BY hpsa_id, discipline_code, component_type_code, geography_id, designation_date
+  HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
 -- TABLE: ahrf_physician_specialty (HRSA AHRF county x specialty x year; partition col: type)
 -- ─────────────────────────────────────────────────────────────
 INSERT INTO dq_results
