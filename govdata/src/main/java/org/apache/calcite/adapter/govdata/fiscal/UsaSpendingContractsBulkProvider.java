@@ -13,11 +13,15 @@ package org.apache.calcite.adapter.govdata.fiscal;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.util.Iterator;
 import java.util.Map;
 
 /**
@@ -29,13 +33,17 @@ import java.util.Map;
  * <p>The archive file name carries the build date ({@code FY2024_All_Contracts_Full_20261106.zip})
  * and the previous date is deleted after 60 days, so the current URL is looked up through
  * {@code POST /api/v2/bulk_download/list_monthly_files/}. A Full file is the complete history of
- * its fiscal year with corrections and deletes already applied, so each run replaces the year.
+ * its fiscal year, so each run replaces the year. It also keeps contract actions that were later
+ * re-reported under a new transaction number, which the file is read twice to drop
+ * (see {@link SupersededContractActions}).
  */
 public class UsaSpendingContractsBulkProvider extends AbstractBulkCsvProvider {
 
   private static final String LIST_ENDPOINT =
       "https://api.usaspending.gov/api/v2/bulk_download/list_monthly_files/";
   private static final ObjectMapper MAPPER = new ObjectMapper();
+  private static final Logger LOGGER =
+      LoggerFactory.getLogger(UsaSpendingContractsBulkProvider.class);
 
   private static final String[][] COLUMNS = {
       {"contract_transaction_unique_key", "contract_transaction_unique_key", S},
@@ -137,6 +145,18 @@ public class UsaSpendingContractsBulkProvider extends AbstractBulkCsvProvider {
 
   @Override String[][] columns() {
     return COLUMNS;
+  }
+
+  @Override Iterator<Map<String, Object>> rows(RowSource source) throws IOException {
+    SupersededContractActions actions = new SupersededContractActions();
+    long read = 0;
+    for (Iterator<Map<String, Object>> it = source.open(); it.hasNext();) {
+      actions.observe(it.next());
+      read++;
+    }
+    LOGGER.info("{}: indexed {} rows, {} distinct contract actions", tableName(), read,
+        actions.size());
+    return actions.current(source.open());
   }
 
   @Override String resolveUrl(Map<String, String> variables) throws IOException {
