@@ -68,6 +68,15 @@ class AcsPumsHomeownersInsuranceProviderTest {
     assertEquals(2000, row.get("p75_annual_premium_usd"));
   }
 
+  @Test void padsStateCodesReturnedWithoutALeadingZero() throws IOException {
+    List<Map<String, Object>> rows =
+        AcsPumsHomeownersInsuranceProvider.aggregate(
+            stream(response(record(500, 10, "1"))), 2010);
+
+    assertEquals("01", rows.get(0).get("state_fips"));
+    assertEquals("02", rows.get(1).get("state_fips"));
+  }
+
   @Test void failsWhenAStateIsMissing() {
     String json = HEADER + record(500, 10, "01") + ']';
 
