@@ -284,6 +284,66 @@ public class SemanticSearchLocalCodesTest {
     assertEquals(160L, localRowCount(incremental), "an appended merged file must add no rows");
   }
 
+  /** A load that dies part way keeps the files it committed, reports the failure, and the next
+   *  call picks up from there. */
+  @Test void resumesALoadThatFailedPartWay() throws Exception {
+    Path a = tmp.resolve("codes-a.parquet");
+    Path b = tmp.resolve("codes-b.parquet");
+    List<double[]> va = writeCodes(a, "a", 100, 1L);
+    java.nio.file.Files.write(b,
+        "not parquet".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    String db = tmp.resolve("local.duckdb").toAbsolutePath().toString();
+    System.setProperty("calcite.vss.localDb", db);
+    System.setProperty("calcite.vss.codes", codesArg(a, b));
+
+    RuntimeException failure = org.junit.jupiter.api.Assertions.assertThrows(
+        RuntimeException.class, () -> SemanticSearch.searchVector(va.get(0), 3));
+    assertTrue(failure.getMessage().contains("loading the local search index failed"),
+        failure.getMessage());
+    SemanticSearch.resetForTesting();
+    assertEquals(100L, localRowCount(db), "the file loaded before the failure stays committed");
+
+    java.nio.file.Files.delete(b);
+    writeCodes(b, "b", 60, 2L);
+    assertEquals("a0", SemanticSearch.searchVector(va.get(0), 3).get(0)[0]);
+    SemanticSearch.resetForTesting();
+    assertEquals(160L, localRowCount(db));
+  }
+
+  /** A call that outwaits its budget fails with the load's progress while the load carries on,
+   *  and a later call is answered. */
+  @Test void aCallDuringALongLoadFailsWithProgress() throws Exception {
+    Path a = tmp.resolve("codes-a.parquet");
+    Path b = tmp.resolve("codes-b.parquet");
+    List<double[]> va = writeCodes(a, "a", 100, 1L);
+    writeCodes(b, "b", 60, 2L);
+    System.setProperty("calcite.vss.localDb", tmp.resolve("local.duckdb").toString());
+    System.setProperty("calcite.vss.codes", codesArg(a, b));
+    System.setProperty("calcite.vss.loadWaitSeconds", "1");
+    java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+    Runnable prior = SemanticSearch.afterFileLoaded;
+    SemanticSearch.afterFileLoaded = () -> {
+      try {
+        release.await();
+      } catch (InterruptedException e) {
+        throw new IllegalStateException(e);
+      }
+    };
+    try {
+      RuntimeException failure = org.junit.jupiter.api.Assertions.assertThrows(
+          RuntimeException.class, () -> SemanticSearch.searchVector(va.get(0), 3));
+      assertTrue(failure.getMessage().contains("still loading (1 of 2 files loaded)"),
+          failure.getMessage());
+      release.countDown();
+      System.clearProperty("calcite.vss.loadWaitSeconds");
+      assertEquals("a0", SemanticSearch.searchVector(va.get(0), 3).get(0)[0]);
+    } finally {
+      release.countDown();
+      SemanticSearch.afterFileLoaded = prior;
+      System.clearProperty("calcite.vss.loadWaitSeconds");
+    }
+  }
+
   @Test void manifestNamesTheLiveFilesNotTheListing() throws Exception {
     Path ds = tmp.resolve("ds");
     java.nio.file.Files.createDirectories(ds);

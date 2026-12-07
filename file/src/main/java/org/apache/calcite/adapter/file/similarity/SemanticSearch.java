@@ -39,6 +39,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 /**
  * Path B semantic search: two-stage brute-force over the quantized-code dataset in the lake
@@ -61,6 +65,10 @@ import java.util.List;
  * client reading from a remote bucket. Without the property the codes are read remotely per
  * query, which keeps standalone and test use working.
  *
+ * <p>The load runs on its own thread, one file per transaction, so it outlives the call that
+ * started it and an interrupted one resumes at the first file not yet committed. A call waits for
+ * it only up to {@code calcite.vss.loadWaitSeconds} and then fails, naming how far the load is.
+ *
  * <p>Usage: {@code SELECT * FROM TABLE(SEMANTIC_SEARCH('material weakness in ICFR', 10))}, then
  * join {@code chunk_id} back to {@code vectorized_chunks} for text/metadata.
  *
@@ -73,6 +81,8 @@ import java.util.List;
  * <ul>
  *   <li>{@code calcite.vss.localDb} — path to the DuckDB file holding the local copy of the
  *       codes. Set it to search locally; leave it unset to read object storage per query</li>
+ *   <li>{@code calcite.vss.loadWaitSeconds} — how long one call waits for the local load
+ *       (default 30)</li>
  *   <li>{@code calcite.vss.codes} — override the {@code read_parquet(...)} argument entirely:
  *       either a single quoted glob (one schema) or a bracketed list of quoted globs (several)</li>
  *   <li>{@code calcite.vss.prefilter} — pin the stage-1 Hamming candidate count. Left unset it
@@ -130,6 +140,18 @@ public final class SemanticSearch {
 
   /** True once {@link #LOCAL_TABLE} is populated and searches should read it instead of S3. */
   private static volatile boolean localReady;
+
+  /** The running or failed local load; guarded by the class monitor. */
+  private static @Nullable FutureTask<Void> load;
+
+  private static final int DEFAULT_LOAD_WAIT_SECONDS = 30;
+
+  /** Files the current load has to fetch, and how many it has committed. */
+  private static volatile int loadFileCount;
+  private static volatile int loadFilesDone;
+
+  /** Runs on the load thread after each committed file; tests use it to hold a load mid-way. */
+  static volatile Runnable afterFileLoaded = () -> { };
 
   // Source schemas the routine embed step produces codes for. This is the consumer half of
   // vss-local.py's CODES_SOURCE_SCHEMAS and must list exactly what that one lists: a schema
@@ -327,9 +349,13 @@ public final class SemanticSearch {
    *  connection is otherwise deliberately process-lifetime, since reopening it would discard the
    *  local copy's warm state on every query. */
   static void resetForTesting() {
+    awaitLoadForTesting();
     synchronized (SemanticSearch.class) {
       Connection c = duck;
       duck = null;
+      load = null;
+      loadFileCount = 0;
+      loadFilesDone = 0;
       localReady = false;
       centroidCount = 0;
       corpusSize = -1;
@@ -340,6 +366,25 @@ public final class SemanticSearch {
           LOGGER.debug("closing the cached DuckDB connection failed: {}", e.getMessage());
         }
       }
+    }
+  }
+
+  /** Waits out a load still running, so its connection is not closed under it. */
+  private static void awaitLoadForTesting() {
+    FutureTask<Void> pending;
+    synchronized (SemanticSearch.class) {
+      pending = load;
+    }
+    if (pending == null) {
+      return;
+    }
+    try {
+      pending.get();
+    } catch (ExecutionException e) {
+      LOGGER.debug("discarding a failed load: {}", e.getMessage());
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new IllegalStateException("interrupted waiting for the codes load", e);
     }
   }
 
@@ -622,51 +667,100 @@ public final class SemanticSearch {
    * system properties are a fallback so the query can also run standalone.
    */
   private static Connection connection() throws SQLException {
-    Connection c = duck;
-    if (c != null && !c.isClosed()) {
-      return c;
-    }
+    Connection c;
+    FutureTask<Void> pending;
     synchronized (SemanticSearch.class) {
-      if (duck != null && !duck.isClosed()) {
-        return duck;
+      c = duck;
+      if (c == null || c.isClosed()) {
+        localReady = false;
+        load = null;
+        c = open();
+        duck = c;
       }
-      String region = firstNonEmpty(s3Region, System.getProperty("calcite.vss.s3.region"),
-          "us-east-1");
-      String endpoint = firstNonEmpty(s3Endpoint, System.getProperty("calcite.vss.s3.endpoint"));
-      RotatingS3Credentials live = s3Credentials;
-      String key = live != null ? live.accessKeyId()
-          : System.getProperty("calcite.vss.s3.accessKey");
-      String secret = live != null ? live.secretAccessKey()
-          : System.getProperty("calcite.vss.s3.secretKey");
-      String token = live != null ? live.sessionToken() : null;
-      boolean useSsl = s3Configured ? s3UseSsl
-          : Boolean.parseBoolean(System.getProperty("calcite.vss.s3.useSsl", "false"));
+      if (localReady || System.getProperty("calcite.vss.localDb", "").trim().isEmpty()) {
+        return c;
+      }
+      if (load == null) {
+        load = startLoad(c);
+      }
+      pending = load;
+    }
+    awaitLoad(pending);
+    return c;
+  }
 
-      // A file-backed DuckDB when calcite.vss.localDb names one, so the loaded codes survive the
-      // process; in-memory otherwise, which keeps standalone and test use working unchanged.
-      String localDb = System.getProperty("calcite.vss.localDb", "").trim();
-      Connection nc = DriverManager.getConnection(
-          localDb.isEmpty() ? "jdbc:duckdb:" : "jdbc:duckdb:" + localDb);
-      try (Statement st = nc.createStatement()) {
-        st.execute("INSTALL httpfs; LOAD httpfs");
-        st.execute("SET s3_region='" + esc(region) + "'");
-        if (endpoint != null) {
-          st.execute("SET s3_endpoint='" + esc(endpoint) + "'");
-        }
-        setS3Key(st, key, secret, token);
-        st.execute("SET s3_url_style='path'");
-        st.execute("SET s3_use_ssl=" + useSsl);
+  private static Connection open() throws SQLException {
+    String region = firstNonEmpty(s3Region, System.getProperty("calcite.vss.s3.region"),
+        "us-east-1");
+    String endpoint = firstNonEmpty(s3Endpoint, System.getProperty("calcite.vss.s3.endpoint"));
+    RotatingS3Credentials live = s3Credentials;
+    String key = live != null ? live.accessKeyId()
+        : System.getProperty("calcite.vss.s3.accessKey");
+    String secret = live != null ? live.secretAccessKey()
+        : System.getProperty("calcite.vss.s3.secretKey");
+    String token = live != null ? live.sessionToken() : null;
+    boolean useSsl = s3Configured ? s3UseSsl
+        : Boolean.parseBoolean(System.getProperty("calcite.vss.s3.useSsl", "false"));
+
+    // A file-backed DuckDB when calcite.vss.localDb names one, so the loaded codes survive the
+    // process; in-memory otherwise, which keeps standalone and test use working unchanged.
+    String localDb = System.getProperty("calcite.vss.localDb", "").trim();
+    Connection nc = DriverManager.getConnection(
+        localDb.isEmpty() ? "jdbc:duckdb:" : "jdbc:duckdb:" + localDb);
+    try (Statement st = nc.createStatement()) {
+      st.execute("INSTALL httpfs; LOAD httpfs");
+      st.execute("SET s3_region='" + esc(region) + "'");
+      if (endpoint != null) {
+        st.execute("SET s3_endpoint='" + esc(endpoint) + "'");
       }
-      if (!localDb.isEmpty()) {
-        try {
-          loadLocalCodes(nc);
-        } catch (SQLException e) {
-          nc.close();
-          throw e;
+      setS3Key(st, key, secret, token);
+      st.execute("SET s3_url_style='path'");
+      st.execute("SET s3_use_ssl=" + useSsl);
+    }
+    return nc;
+  }
+
+  private static FutureTask<Void> startLoad(Connection c) {
+    loadFileCount = 0;
+    loadFilesDone = 0;
+    FutureTask<Void> task = new FutureTask<Void>(() -> {
+      try {
+        loadLocalCodes(c);
+      } catch (Exception e) {
+        LOGGER.error("SEMANTIC_SEARCH could not load the local codes", e);
+        throw e;
+      }
+      return null;
+    });
+    Thread loader = new Thread(task, "semantic-search-load");
+    loader.setDaemon(true);
+    loader.start();
+    return task;
+  }
+
+  /** Waits a bounded time for the load. A failed load is reported once and then forgotten, so
+   *  the next call starts a new one, which resumes from the files already committed. */
+  private static void awaitLoad(FutureTask<Void> pending) throws SQLException {
+    int wait = Integer.getInteger("calcite.vss.loadWaitSeconds", DEFAULT_LOAD_WAIT_SECONDS);
+    try {
+      pending.get(wait, TimeUnit.SECONDS);
+    } catch (TimeoutException e) {
+      String progress = loadFileCount == 0 ? "reading the file list"
+          : loadFilesDone + " of " + loadFileCount + " files loaded";
+      throw new SQLException("the local search index is still loading (" + progress
+          + "). The load continues in the background; retry in a few minutes.", e);
+    } catch (ExecutionException e) {
+      synchronized (SemanticSearch.class) {
+        if (load == pending) {
+          load = null;
         }
       }
-      duck = nc;
-      return nc;
+      Throwable cause = e.getCause();
+      throw new SQLException("loading the local search index failed: " + cause.getMessage(),
+          cause);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new SQLException("interrupted while the local search index was loading", e);
     }
   }
 
@@ -679,10 +773,6 @@ public final class SemanticSearch {
    * copy holds. A purely additive change loads incrementally. Anything else means compaction has
    * retired files the local copy still carries, and that is a full reload rather than an append:
    * the merged file re-states every row it absorbed, so adding it alone would duplicate them.
-   *
-   * <p>Rows are deduplicated on chunk_id, preferring an assigned centroid over -1: a listing can
-   * still carry files compaction retired (the R2 mirror only copies), and a retired file holds the
-   * same code for a chunk as the file that replaced it.
    *
    * <p>A load that cannot complete throws: a configured local copy that is not ready must not
    * silently turn every query into a scan of object storage.
@@ -705,35 +795,27 @@ public final class SemanticSearch {
       }
 
       if (!haveTable || retired > 0) {
-        List<String> allFiles = new ArrayList<String>();
-        try (ResultSet rs = st.executeQuery("SELECT file FROM _vss_remote")) {
-          while (rs.next()) {
-            allFiles.add(rs.getString(1));
-          }
-        }
         st.execute("DROP TABLE IF EXISTS " + LOCAL_TABLE);
         st.execute("DELETE FROM " + LOCAL_SOURCE_TABLE);
-        st.execute("CREATE TABLE " + LOCAL_TABLE + " AS SELECT * FROM "
-            + selectCodes(c, allFiles)
-            + " QUALIFY row_number() OVER (PARTITION BY chunk_id ORDER BY centroid DESC) = 1");
-        st.execute("INSERT INTO " + LOCAL_SOURCE_TABLE + " SELECT file FROM _vss_remote");
-        LOGGER.info("SEMANTIC_SEARCH loaded the codes locally ({} files)", allFiles.size());
-      } else {
-        List<String> missing = new ArrayList<String>();
-        try (ResultSet rs = st.executeQuery("SELECT file FROM _vss_remote WHERE file NOT IN "
-            + "(SELECT file FROM " + LOCAL_SOURCE_TABLE + ")")) {
-          while (rs.next()) {
-            missing.add(rs.getString(1));
-          }
+        haveTable = false;
+      }
+      List<String> missing = new ArrayList<String>();
+      try (ResultSet rs = st.executeQuery("SELECT file FROM _vss_remote WHERE file NOT IN "
+          + "(SELECT file FROM " + LOCAL_SOURCE_TABLE + ") ORDER BY file")) {
+        while (rs.next()) {
+          missing.add(rs.getString(1));
         }
-        if (!missing.isEmpty()) {
-          st.execute("INSERT INTO " + LOCAL_TABLE + " SELECT * FROM " + selectCodes(c, missing)
-              + " QUALIFY row_number() OVER (PARTITION BY chunk_id ORDER BY centroid DESC) = 1"
-              + " AND chunk_id NOT IN (SELECT chunk_id FROM " + LOCAL_TABLE + ")");
-          st.execute("INSERT INTO " + LOCAL_SOURCE_TABLE + " SELECT file FROM _vss_remote "
-              + "WHERE file NOT IN (SELECT file FROM " + LOCAL_SOURCE_TABLE + ")");
-          LOGGER.info("SEMANTIC_SEARCH added {} new codes files locally", missing.size());
-        }
+      }
+      loadFileCount = missing.size();
+      for (String file : missing) {
+        loadFile(c, st, file, haveTable);
+        haveTable = true;
+        loadFilesDone++;
+        afterFileLoaded.run();
+      }
+      removeDuplicateChunks(st);
+      if (!missing.isEmpty()) {
+        LOGGER.info("SEMANTIC_SEARCH loaded {} codes files locally", missing.size());
       }
       loadCentroids(st);
       localReady = true;
@@ -742,6 +824,43 @@ public final class SemanticSearch {
       centroidCount = 0;
       throw e;
     }
+  }
+
+  /** Appends one codes file and records it in the same transaction. */
+  private static void loadFile(Connection c, Statement st, String file, boolean haveTable)
+      throws SQLException {
+    String rows = selectCodes(c, Collections.singletonList(file));
+    st.execute("BEGIN TRANSACTION");
+    boolean committed = false;
+    try {
+      if (!haveTable) {
+        st.execute("CREATE TABLE " + LOCAL_TABLE + " AS SELECT * FROM " + rows + " LIMIT 0");
+      }
+      st.execute("INSERT INTO " + LOCAL_TABLE + " SELECT * FROM " + rows);
+      st.execute("INSERT INTO " + LOCAL_SOURCE_TABLE + " VALUES ('" + esc(file) + "')");
+      st.execute("COMMIT");
+      committed = true;
+    } finally {
+      if (!committed) {
+        st.execute("ROLLBACK");
+      }
+    }
+  }
+
+  /**
+   * Leaves one row per chunk_id, preferring an assigned centroid over -1. Two files can carry the
+   * same chunk: it holds the same code in both.
+   *
+   * <p>Only the keys of the duplicated chunks are sorted. A window over whole rows would have to
+   * hold every {@code rerank_i8} vector in memory at once, which exhausts it on the full corpus.
+   */
+  private static void removeDuplicateChunks(Statement st) throws SQLException {
+    st.execute("CREATE OR REPLACE TEMP TABLE _vss_dup AS SELECT chunk_id FROM " + LOCAL_TABLE
+        + " GROUP BY chunk_id HAVING count(*) > 1");
+    st.execute("DELETE FROM " + LOCAL_TABLE + " WHERE rowid IN (SELECT rid FROM ("
+        + "SELECT rowid AS rid, row_number() OVER (PARTITION BY chunk_id ORDER BY centroid DESC)"
+        + " AS rn FROM " + LOCAL_TABLE
+        + " WHERE chunk_id IN (SELECT chunk_id FROM _vss_dup)) WHERE rn > 1)");
   }
 
   private static String firstNonEmpty(String... vals) {
