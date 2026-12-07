@@ -139,6 +139,14 @@ public class MeatSupplyAndWasdeTest {
     assertEquals(5387.954, rows.get(1).get("value"));
   }
 
+  @Test void readsAnUnpublishedErsValueAsNull() throws IOException {
+    List<Map<String, Object>> rows = ErsMeatSupplyDisappearanceProvider.rows(
+        new BufferedReader(
+            new StringReader(ERS_HEADER
+                + "\"Veal\",\"Imports\",\"Million pounds\",1989,13,\"Q1 Jan-Mar\",NA\n")));
+    assertNull(rows.get(0).get("value"));
+  }
+
   @Test void rejectsAnUnknownErsTimePeriod() {
     assertThrows(IOException.class, () -> ErsMeatSupplyDisappearanceProvider.rows(
         new BufferedReader(

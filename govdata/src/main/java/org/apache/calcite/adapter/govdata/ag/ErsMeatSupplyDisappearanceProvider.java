@@ -51,6 +51,12 @@ public class ErsMeatSupplyDisappearanceProvider implements CachingDataProvider {
   private static final String HOST = "https://www.ers.usda.gov";
   private static final String ENTRY_NAME = "Meat-Supply-Disappearance.csv";
 
+  /**
+   * The file's marker for a series it does not publish: veal imports and exports from 1989,
+   * which are counted in beef from that year.
+   */
+  private static final String NOT_PUBLISHED = "NA";
+
   private static final Pattern ZIP_LINK = Pattern.compile(
       "href=\"(/media/[0-9]+/livestock-domestic-data-machine-readable-files\\.zip[^\"]*)\"",
       Pattern.CASE_INSENSITIVE);
@@ -142,7 +148,8 @@ public class ErsMeatSupplyDisappearanceProvider implements CachingDataProvider {
       row.put("commodity", fields[columns.get("commodity_desc")].trim());
       row.put("attribute", fields[columns.get("attribute_desc")].trim());
       row.put("unit", fields[columns.get("unit_desc")].trim());
-      row.put("value", Double.valueOf(fields[columns.get("amount")].trim()));
+      String amount = fields[columns.get("amount")].trim();
+      row.put("value", NOT_PUBLISHED.equals(amount) ? null : Double.valueOf(amount));
       out.add(row);
     }
     if (out.isEmpty()) {

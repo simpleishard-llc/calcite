@@ -3485,7 +3485,8 @@ partitionedTables:
       stocks, imports, exports, total supply, total disappearance, per-capita
       disappearance (carcass, retail and boneless weight) and U.S. population. ALWAYS
       filter period_type: annual and quarter rows cover the same pounds. Meat is in
-      million pounds carcass-weight equivalent. Example: beef imports as a share of
+      million pounds carcass-weight equivalent. Beef trade includes veal from 1989.
+      Example: beef imports as a share of
       supply = value for attribute 'Imports' divided by value for 'Total Supply',
       commodity 'Beef', period_type 'annual' (2025: 5,388 / 32,061 = 16.8%).
 
@@ -3527,8 +3528,8 @@ partitionedTables:
       - name: value
         type: double
         source: value
-        nullable: false
-        comment: "Value in the unit column"
+        nullable: true
+        comment: "Value in the unit column; NULL where ERS publishes NA (veal imports and exports from 1989, which are counted in Beef)"
 
     source:
       type: http
@@ -3567,6 +3568,7 @@ partitionedTables:
   - name: wasde_livestock_projections
     freshness:
       type: last_modified
+      scope: "${GOVDATA_START_YEAR:2010}"   # one probe URL for all years: a token per year floor
     pattern: "type=wasde_livestock_projections/year=*/*.parquet"
     partitions: *nass_partitions
     comment: >

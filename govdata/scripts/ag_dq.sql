@@ -1027,7 +1027,8 @@ INSERT INTO dq_results
 SELECT 'ag', 'ers_meat_supply_disappearance', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL key or value rows'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_meat_supply_disappearance', allow_moved_paths := true)
-  WHERE commodity IS NULL OR attribute IS NULL OR unit IS NULL OR period_type IS NULL OR value IS NULL OR (period_type = 'quarter') <> (quarter IS NOT NULL));
+  WHERE commodity IS NULL OR attribute IS NULL OR unit IS NULL OR period_type IS NULL OR (period_type = 'quarter') <> (quarter IS NOT NULL)
+  OR (value IS NULL AND NOT (commodity = 'Veal' AND attribute IN ('Imports', 'Exports') AND year >= 1989)));
 INSERT INTO dq_results
 SELECT 'ag', 'ers_meat_supply_disappearance', 'T6_pk_dupes',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (year, period_type, quarter, commodity, attribute, unit) keys'
