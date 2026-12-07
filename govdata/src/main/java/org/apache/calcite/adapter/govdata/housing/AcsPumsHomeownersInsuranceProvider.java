@@ -37,6 +37,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -200,7 +201,9 @@ public class AcsPumsHomeownersInsuranceProvider implements CachingDataProvider {
       while ((record = readRecord(parser)) != null) {
         int cost = Integer.parseInt(record.get(costIdx));
         long weight = Long.parseLong(record.get(weightIdx));
-        String state = record.get(stateIdx);
+        // Survey years through 2019 return state codes without the leading zero ("1" for "01").
+        String state =
+            String.format(Locale.ROOT, "%02d", Integer.parseInt(record.get(stateIdx)));
         if (cost < 0) {
           throw new IOException("acs pums homeowners insurance: owner-occupied household with "
               + "insurance cost " + cost + " in state " + state);
