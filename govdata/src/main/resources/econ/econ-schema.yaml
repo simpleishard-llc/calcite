@@ -2851,6 +2851,162 @@ partitionedTables:
         compactionMinFiles: 5
         overwritePartitions: true
 
+  # --- FEDERAL RESERVE DISTRIBUTIONAL FINANCIAL ACCOUNTS ---
+  - name: household_wealth_distribution
+    # One keyless zip (about 0.9 MB, confirmed live 7 Dec 2026) holding every quarter since 1989Q3.
+    # Each release restates the whole history, so the table is a full snapshot rebuilt when the
+    # file's ETag changes. No raw cache: the url never changes between releases.
+    dataset_type: snapshot
+    freshness:
+      type: etag
+    pattern: "type=household_wealth_distribution/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+    comment: >
+      Federal Reserve Distributional Financial Accounts (DFA): U.S. household wealth, assets and
+      liabilities by generation, age, wealth percentile, income percentile, education and race,
+      quarterly from 1989Q3 to the latest release (2026Q2 as of September 2026). Answers "net worth
+      of millennials versus Gen X", "share of wealth held by the top 1 percent or bottom 50
+      percent", "how much of boomers' assets are stocks", "home mortgages and consumer credit by
+      age". Long format, one row per (distribution, group_code, item, quarter). distribution is one
+      of generation, age, wealth_percentile, income_percentile, education, race; each splits ALL
+      households, so always filter to one distribution before summing over group_code. item is a
+      balance sheet line (net_worth, assets, liabilities, real_estate,
+      corporate_equities_and_mutual_fund_shares and others); items are nested subtotals, so never
+      sum across items. level_millions_usd is the NOMINAL total held by every household in the
+      group, in millions of dollars, not per person, per household or inflation adjusted (divide
+      by household_count for a per-household average). share_pct is the group's percent of that
+      item across all households. Generations are by birth year: silent_and_earlier born before
+      1946, baby_boomer 1946-1964, gen_x 1965-1980, millennial_and_later born 1981 or later (so it
+      includes Gen Z). Households are classified by the Survey of Consumer Finances reference
+      person; quarters between and after surveys are Federal Reserve estimates and are revised.
+      Wealth percentile groups are by net worth, income percentile groups by usual income. Asset
+      share of a group = its item level divided by its assets level. Not in this table: medians,
+      population counts by cohort, state or metro detail. National aggregate net worth as a long
+      series is in fred_indicators (TNWBSHNO). Source: Board of Governors of the Federal Reserve
+      System, https://www.federalreserve.gov/releases/z1/dataviz/dfa/ (public domain, no key).
+
+    dimensions:
+      type:
+        - household_wealth_distribution
+
+    columns:
+      - name: distribution
+        type: string
+        nullable: false
+        comment: >
+          generation, age, wealth_percentile, income_percentile, education or race (PK part)
+      - name: group_code
+        type: string
+        nullable: false
+        comment: >
+          Group within the distribution (PK part). generation: silent_and_earlier, baby_boomer,
+          gen_x, millennial_and_later. age: under_40, 40_to_54, 55_to_69, 70_and_over.
+          wealth_percentile: top_0_1_pct, 99_to_99_9_pct, 90_to_99_pct, 50_to_90_pct,
+          bottom_50_pct (top 1 percent = top_0_1_pct plus 99_to_99_9_pct). income_percentile:
+          top_1_pct, 80_to_99_pct, 60_to_80_pct, 40_to_60_pct, 20_to_40_pct, bottom_20_pct.
+          education: college_degree, some_college, high_school, no_high_school_diploma. race:
+          white, black, hispanic, other
+      - name: item
+        type: string
+        nullable: false
+        comment: >
+          Balance sheet line (PK part). Totals: net_worth (assets minus liabilities), assets,
+          liabilities. Under assets: nonfinancial_assets (real_estate, consumer_durables),
+          financial_assets (deposits, money_market_fund_shares, debt_securities,
+          us_government_and_municipal_securities, corporate_and_foreign_bonds, loan_assets,
+          other_loan_assets, mortgage_assets, corporate_equities_and_mutual_fund_shares,
+          life_insurance_reserves, annuities, dc_pension_entitlements, db_pension_entitlements,
+          miscellaneous_other_equity which the Federal Reserve also labels unincorporated
+          businesses, miscellaneous_assets). Under liabilities: loan_liabilities, home_mortgages,
+          consumer_credit, depository_institution_loans, other_loan_liabilities,
+          deferred_life_insurance_premiums, other_liabilities (all liabilities except home
+          mortgages and consumer credit). Federal Reserve headline lines:
+          dc_pension_entitlements_and_annuities (defined contribution plans plus annuities) and
+          other_assets (assets except real estate, consumer durables, corporate equities and mutual
+          funds, pensions and unincorporated businesses). Corporate equities exclude those held
+          through defined contribution plans
+      - name: year
+        type: integer
+        nullable: false
+        comment: Calendar year of the quarter (PK part)
+      - name: quarter
+        type: integer
+        nullable: false
+        comment: Calendar quarter 1-4 (PK part); values are end-of-quarter positions
+      - name: period
+        type: string
+        nullable: false
+        comment: Year and quarter label, for example 2026Q2
+      - name: level_millions_usd
+        type: long
+        nullable: false
+        comment: >
+          Nominal total held by all households in the group, millions of US dollars. 0 for
+          millennial_and_later in the first quarters of the series
+      - name: share_pct
+        type: double
+        nullable: true
+        comment: >
+          Group's share of the item across all households, percent, as published (one decimal).
+          NULL where no household holding is reported (corporate_and_foreign_bonds from 2016Q2)
+      - name: household_count
+        type: long
+        nullable: false
+        comment: >
+          Number of households in the group that quarter. Repeated on every item row of the group,
+          so never sum it across items
+      - name: min_wealth_cutoff_usd
+        type: long
+        nullable: true
+        comment: >
+          Smallest net worth in the group, dollars. Only for wealth_percentile in survey quarters
+          (every third year from 1989Q3); NULL otherwise and for bottom_50_pct
+      - name: min_income_cutoff_usd
+        type: long
+        nullable: true
+        comment: >
+          Lower usual-income bound of the group, dollars. Only for income_percentile in survey
+          quarters; NULL otherwise
+      - name: max_income_cutoff_usd
+        type: long
+        nullable: true
+        comment: >
+          Upper usual-income bound of the group, dollars. Only for income_percentile in survey
+          quarters; NULL otherwise and for top_1_pct
+
+    source:
+      type: http
+      url: "https://www.federalreserve.gov/releases/z1/dataviz/download/zips/dfa.zip"
+      method: GET
+      headers:
+        User-Agent: "calcite-govdata"
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.econ.HouseholdWealthDistributionProvider"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=household_wealth_distribution/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        overwritePartitions: true
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
   # --- CENSUS BUSINESS FORMATION STATISTICS ---
   - name: business_formation_statistics
     # Census Bureau Business Formation Statistics (BFS), monthly file

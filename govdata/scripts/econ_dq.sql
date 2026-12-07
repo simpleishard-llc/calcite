@@ -65,6 +65,7 @@ INSERT INTO dq_existence_counts SELECT 'usgs_mineral_commodity_stats', (SELECT C
 INSERT INTO dq_existence_counts SELECT 'export_control_restricted_parties', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/export_control_restricted_parties', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'medicare_part_b_premiums', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/medicare_part_b_premiums', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'commerce_control_list', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_existence_counts SELECT 'household_wealth_distribution', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_wealth_distribution', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'childcare_prices', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/childcare_prices', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'treasury_foreign_holdings', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/treasury_foreign_holdings', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'international_interest_rates', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/international_interest_rates', allow_moved_paths := true) LIMIT 1) t);
@@ -138,6 +139,7 @@ INSERT INTO dq_row_count_counts SELECT 'usgs_mineral_commodity_stats', (SELECT C
 INSERT INTO dq_row_count_counts SELECT 'export_control_restricted_parties', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/export_control_restricted_parties', allow_moved_paths := true)), 20000;  -- CSL carries ~26,000 listings
 INSERT INTO dq_row_count_counts SELECT 'medicare_part_b_premiums',  (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/medicare_part_b_premiums', allow_moved_paths := true)), 20;  -- one row per year 2005-2026
 INSERT INTO dq_row_count_counts SELECT 'commerce_control_list', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true)), 600;  -- ~637 ECCN entries in Supplement No. 1 to Part 774
+INSERT INTO dq_row_count_counts SELECT 'household_wealth_distribution', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_wealth_distribution', allow_moved_paths := true)), 123876;  -- 27 groups x 31 items x 148 quarters (1989Q3-2026Q2)
 INSERT INTO dq_row_count_counts SELECT 'childcare_prices', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/childcare_prices', allow_moved_paths := true)), 980000;  -- NDCP 2008-2022 release: 984,982 priced (county, year, provider, age) rows
 INSERT INTO dq_row_count_counts SELECT 'treasury_foreign_holdings',  (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/treasury_foreign_holdings', allow_moved_paths := true)), 8000;  -- monthly 2012-2026, ~40-50 holders per month
 INSERT INTO dq_row_count_counts SELECT 'international_interest_rates', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/international_interest_rates', allow_moved_paths := true)), 60000;  -- 64,919 rows on 2026-12-08, grows ~130 a month
@@ -218,6 +220,7 @@ SELECT 'social_security_retirement_applications' AS tbl, * FROM iceberg_scan('s3
 SELECT 'export_control_restricted_parties' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/export_control_restricted_parties', allow_moved_paths := true) LIMIT 1;
 SELECT 'medicare_part_b_premiums'   AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/medicare_part_b_premiums', allow_moved_paths := true) LIMIT 1;
 SELECT 'commerce_control_list' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true) LIMIT 1;
+SELECT 'household_wealth_distribution' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_wealth_distribution', allow_moved_paths := true) LIMIT 1;
 SELECT 'childcare_prices' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/childcare_prices', allow_moved_paths := true) LIMIT 1;
 SELECT 'treasury_foreign_holdings' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/treasury_foreign_holdings', allow_moved_paths := true) LIMIT 1;
 SELECT 'international_interest_rates' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/international_interest_rates', allow_moved_paths := true) LIMIT 1;
@@ -3897,6 +3900,49 @@ WHERE year = 2022 AND provider_type = 'center' AND age_group = 'infant'
 HAVING COALESCE(ROUND(MAX(median_weekly_price) FILTER (WHERE county_fips = '11001'), 2), -1) <> 490
     OR COALESCE(ROUND(MAX(median_weekly_price) FILTER (WHERE county_fips = '25025'), 2), -1) <> 590
     OR COALESCE(ROUND(MAX(median_weekly_price) FILTER (WHERE county_fips = '01001'), 2), -1) <> 145.8;
+
+-- household_wealth_distribution
+INSERT INTO dq_results
+SELECT 'econ', 'household_wealth_distribution', 'all_null_cols', 'fail',
+  string_agg(column_name, ', '), '0', 'columns entirely NULL'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_wealth_distribution', allow_moved_paths := true))
+WHERE null_percentage = 100 HAVING COUNT(*) > 0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'household_wealth_distribution', 'pk_duplicates', 'fail',
+  CAST(COUNT(*) AS VARCHAR), '0', 'duplicate (distribution, group_code, item, year, quarter) rows'
+FROM (SELECT distribution, group_code, item, year, quarter FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_wealth_distribution', allow_moved_paths := true)
+      GROUP BY 1, 2, 3, 4, 5 HAVING COUNT(*) > 1)
+HAVING COUNT(*) > 0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'household_wealth_distribution', 'shape', 'fail',
+  CAST(COUNT(DISTINCT distribution) AS VARCHAR) || '/' || CAST(COUNT(DISTINCT (distribution, group_code)) AS VARCHAR)
+    || '/' || CAST(COUNT(DISTINCT item) AS VARCHAR) || '/' || MIN(period),
+  '6/27/31/1989Q3', 'expected 6 distributions, 27 groups, 31 items from 1989Q3'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_wealth_distribution', allow_moved_paths := true)
+HAVING COUNT(DISTINCT distribution) <> 6 OR COUNT(DISTINCT (distribution, group_code)) <> 27
+  OR COUNT(DISTINCT item) <> 31 OR MIN(period) <> '1989Q3';
+
+-- Assets less liabilities equals net worth (published levels are rounded to the million).
+INSERT INTO dq_results
+SELECT 'econ', 'household_wealth_distribution', 'balance_sheet_identity', 'fail',
+  CAST(COUNT(*) AS VARCHAR), '0', 'group quarters where assets - liabilities differs from net_worth by more than 2 million'
+FROM (SELECT distribution, group_code, period,
+        SUM(CASE item WHEN 'assets' THEN level_millions_usd WHEN 'liabilities' THEN -level_millions_usd
+                      WHEN 'net_worth' THEN -level_millions_usd ELSE 0 END) AS diff
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_wealth_distribution', allow_moved_paths := true) GROUP BY 1, 2, 3)
+WHERE ABS(diff) > 2
+HAVING COUNT(*) > 0;
+
+-- Every distribution splits the same households, so their net worth totals must agree.
+INSERT INTO dq_results
+SELECT 'econ', 'household_wealth_distribution', 'distributions_agree', 'fail',
+  CAST(COUNT(*) AS VARCHAR), '0', 'quarters where net worth totals of the six distributions differ by more than 0.1 percent'
+FROM (SELECT period FROM (SELECT period, distribution, SUM(level_millions_usd) AS total
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_wealth_distribution', allow_moved_paths := true) WHERE item = 'net_worth' GROUP BY 1, 2)
+      GROUP BY 1 HAVING MAX(total) - MIN(total) > 0.001 * MAX(total))
+HAVING COUNT(*) > 0;
 
 -- commerce_control_list
 INSERT INTO dq_results
