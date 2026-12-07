@@ -5,7 +5,7 @@
 --         committee_contributions, intercommittee_transactions, operating_expenditures,
 --         independent_expenditures, electioneering_communications, communication_costs,
 --         candidate_summaries, committee_summaries, ca_contributions, ca_expenditures,
---         ca_independent_expenditures, ca_filers
+--         ca_independent_expenditures, ca_filers, inaugural_donations
 -- All tables are Iceberg; reads via iceberg_scan.
 -- T4/T5 exclude partition columns 'type' and 'year'.
 -- T6 skipped for independent_expenditures, electioneering_communications, communication_costs
@@ -148,6 +148,13 @@ SELECT 'fec', 'ca_filers', 'T0_iceberg_snapshots',
   COUNT(*)::DOUBLE, 1.0,
   'Iceberg snapshot count (0 = catalog initialized but ETL never wrote data — worker likely terminated before FEC was scheduled)'
 FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/ca_filers');
+
+INSERT INTO dq_results
+SELECT 'fec', 'inaugural_donations', 'T0_iceberg_snapshots',
+  CASE WHEN COUNT(*) = 0 THEN 'warn' ELSE 'pass' END,
+  COUNT(*)::DOUBLE, 1.0,
+  'Iceberg snapshot count (0 = catalog initialized but ETL never wrote data — worker likely terminated before FEC was scheduled)'
+FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/inaugural_donations');
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: candidates
@@ -1422,6 +1429,83 @@ SELECT 'fec', 'ca_filers', 'T7_filer_id_format',
   n, 0, 'filer_id values that are not purely numeric'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/ca_filers', allow_moved_paths := true)
       WHERE filer_id IS NOT NULL AND NOT regexp_matches(filer_id, '^[0-9]+$'));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: inaugural_donations (FEC Form 13; a single snapshot, no year dimension)
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'fec', 'inaugural_donations', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/inaugural_donations', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fec', 'inaugural_donations', 'T2_row_count',
+  CASE WHEN n >= 50000 THEN 'pass' ELSE 'fail' END,
+  n, 50000, 'Five inaugurations hold over 50000 itemized records'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/inaugural_donations', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/inaugural_donations', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'fec', 'inaugural_donations', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/inaugural_donations', allow_moved_paths := true))
+  WHERE null_percentage = 100.0 AND column_name <> 'type'
+);
+
+INSERT INTO dq_results
+SELECT 'fec', 'inaugural_donations', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/inaugural_donations', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type'
+);
+
+INSERT INTO dq_results
+SELECT 'fec', 'inaugural_donations', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL key, committee, donor type or amount'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/inaugural_donations', allow_moved_paths := true) WHERE file_number IS NULL OR line_number IS NULL OR committee_id IS NULL OR donor_type IS NULL OR amount IS NULL);
+
+INSERT INTO dq_results
+SELECT 'fec', 'inaugural_donations', 'T7_inaugurations',
+  CASE WHEN n = 5 THEN 'pass' ELSE 'fail' END,
+  n, 5, 'Expected the 2009, 2013, 2017, 2021 and 2025 inaugurations'
+FROM (SELECT COUNT(DISTINCT inauguration_year) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/inaugural_donations', allow_moved_paths := true) WHERE inauguration_year IN (2009, 2013, 2017, 2021, 2025));
+
+INSERT INTO dq_results
+SELECT 'fec', 'inaugural_donations', 'T7_transaction_dates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END,
+  n, 0, 'Dates outside the two years around the inauguration'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/inaugural_donations', allow_moved_paths := true) WHERE year(transaction_date) NOT BETWEEN inauguration_year - 2 AND inauguration_year + 2);
+
+INSERT INTO dq_results
+SELECT 'fec', 'inaugural_donations', 'T7_2025_net_total',
+  CASE WHEN n BETWEEN 230000000 AND 260000000 THEN 'pass' ELSE 'fail' END,
+  n, 230000000, '2025 committee reports about $247.7M accepted and $6.2M refunded'
+FROM (SELECT COALESCE(SUM(amount), 0) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/inaugural_donations', allow_moved_paths := true) WHERE inauguration_year = 2025 AND NOT is_memo);
+
+INSERT INTO dq_results
+SELECT 'fec', 'inaugural_donations', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (file_number, line_number)'
+FROM (SELECT COUNT(*) - COUNT(DISTINCT (file_number, line_number)) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/inaugural_donations', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fec', 'inaugural_donations', 'T8_one_filing_per_report',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'A report counted from more than one filing'
+FROM (SELECT COUNT(DISTINCT file_number) - COUNT(DISTINCT (committee_id, report_type, coverage_start_date)) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/inaugural_donations', allow_moved_paths := true));
 
 -- ─────────────────────────────────────────────────────────────
 -- Final results

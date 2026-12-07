@@ -27,6 +27,7 @@ cycle filing deadline).
 | `independent_expenditures` | Independent expenditures (electioneering without coordination): candidate supported/opposed, amount, date | FEC independent expenditures bulk | Annual |
 | `electioneering_communications` | Electioneering communication disclosures (broadcast ads mentioning federal candidates within 30/60 days of election) | FEC electioneering bulk | Annual |
 | `communication_costs` | Corporate/union communication costs to members: candidate supported/opposed, amount | FEC communication costs bulk | Annual |
+| `inaugural_donations` | Donations to and refunds by presidential inaugural committees (2009 onward), including corporate donors | FEC Form 13 filing files | Per inauguration |
 | `candidate_summaries` | Pre-aggregated candidate financial summary: total receipts, disbursements, cash on hand, debt | FEC candidate summary bulk | Annual |
 | `committee_summaries` | Pre-aggregated committee financial summary: total receipts, disbursements, independent expenditures, cash on hand | FEC committee summary bulk | Annual |
 

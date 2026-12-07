@@ -14,6 +14,7 @@
 #   - Communication Costs (CommunicationCosts): Internal communications
 #   - Candidate Summaries (candidate_summary): Aggregated financial totals
 #   - Committee Summaries (committee_summary): Aggregated financial totals
+#   - Inaugural Donations (Form 13 filing files, not a bulk download)
 #
 # FEC Bulk Download Format:
 #   - Core files: pipe-delimited (|), NO header rows, inside ZIP archives
@@ -36,7 +37,8 @@ comment: >
   Federal Election Commission campaign finance data. Contains candidate and
   committee registrations, itemized contributions, expenditures, and inter-committee
   transfers. Covers all federal elections (President, Senate, House) with data
-  from 1980 to present. Bulk downloads are pipe-delimited files with no headers.
+  from 1980 to present, plus donations to presidential inaugural committees (FEC
+  Form 13). Bulk downloads are pipe-delimited files with no headers.
 
 # ============================================================================
 # DIMENSION TEMPLATES
@@ -2087,6 +2089,167 @@ partitionedTables:
             referencing candidates near elections.
 
   # ==========================================================================
+  # INAUGURAL DONATIONS — FEC Form 13, presidential inaugural committees
+  # ==========================================================================
+  - name: inaugural_donations
+    dataset_type: snapshot
+    pattern: "type=inaugural_donations/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+
+    comment: >
+      Donations to and refunds by presidential inaugural committees, including gifts from
+      corporations and other organizations, one row per itemized record of FEC Form 13
+      (Report of Donations Accepted for Inaugural Committee). Covers the 2009, 2013, 2017,
+      2021 and 2025 inaugurations; the 2005 reports were filed on paper with no
+      machine-readable file and are absent. This money is not in individual_contributions
+      or committee_contributions. Only donations of $200 or more are itemized, so sums can
+      be below a report's total. For 2017 only the original 90-day report is
+      machine-readable: later paper amendments and the supplement are not included (see
+      later_amendment_not_itemized). Exclude memo rows (is_memo) from sums. Each report is
+      its newest filing, so amendments are not counted twice. Source: openFEC /filings
+      (form_type F13) and the filing files at docquery.fec.gov.
+
+    columns:
+      - name: inauguration_year
+        type: integer
+        nullable: false
+        comment: "Year of the presidential inauguration the committee was raising for (2009, 2013, 2017, 2021, 2025)"
+      - name: committee_id
+        type: string
+        nullable: false
+        comment: "FEC committee ID of the inaugural committee; joins to committees.committee_id"
+      - name: committee_name
+        type: string
+        nullable: false
+        comment: "Inaugural committee name as filed"
+      - name: file_number
+        type: long
+        nullable: false
+        comment: "FEC file number of the Form 13 filing the row was read from"
+      - name: line_number
+        type: integer
+        nullable: false
+        comment: "Line of the record in the filing file; with file_number identifies the row"
+      - name: report_type
+        type: string
+        nullable: false
+        comment: "90D = the report due 90 days after the inauguration; 90S = a later supplement with donations or refunds after that report"
+      - name: coverage_start_date
+        type: date
+        nullable: false
+        comment: "First day the report covers"
+      - name: coverage_end_date
+        type: date
+        nullable: false
+        comment: "Last day the report covers"
+      - name: filing_date
+        type: date
+        nullable: false
+        comment: "Date the FEC received the filing"
+      - name: later_amendment_not_itemized
+        type: boolean
+        nullable: false
+        comment: "True when a newer paper amendment of this report exists that has no machine-readable file, so its changes are not in these rows (the 2017 report)"
+      - name: transaction_type
+        type: string
+        nullable: false
+        comment: "donation (Form 13 Schedule 13-A) or refund (Schedule 13-B)"
+      - name: transaction_id
+        type: string
+        nullable: true
+        comment: "Filer transaction ID; null for the paper-filed 2017 report"
+      - name: donor_name
+        type: string
+        nullable: true
+        comment: "Donor: organization name, or Last, First Middle for a person"
+      - name: donor_type
+        type: string
+        nullable: false
+        comment: "individual, organization (corporations, LLCs, associations and other non-committee entities; the FEC does not separate corporations), committee, party, or unitemized_total (one record a committee files for the sum of its unitemized donations, not a donor)"
+      - name: entity_type_code
+        type: string
+        nullable: true
+        comment: "FEC entity code as filed (IND, ORG, PAC, COM, CCM, PTY); null for the 2017 report"
+      - name: city
+        type: string
+        nullable: true
+        comment: "Donor city"
+      - name: state
+        type: string
+        nullable: true
+        comment: "Donor state"
+      - name: zip_code
+        type: string
+        nullable: true
+        comment: "Donor ZIP as filed, 5 or 9 digits"
+      - name: transaction_date
+        type: date
+        nullable: true
+        comment: "Date the donation was received or the refund made"
+      - name: amount
+        type: double
+        nullable: true
+        comment: "Amount in USD; positive for a donation, negative for a refund, so SUM(amount) over non-memo rows is net of itemized refunds. Includes in-kind donations"
+      - name: aggregate_amount
+        type: double
+        nullable: true
+        comment: "Donor total to date as filed on the donation record; null on refunds and on the 2017 report"
+      - name: is_memo
+        type: boolean
+        nullable: false
+        comment: "True for a memo record (money already counted on another row, such as the conduit of an earmarked donation); exclude from sums"
+      - name: memo_text
+        type: string
+        nullable: true
+        comment: "Filer note, such as an in-kind description"
+
+    source:
+      type: http
+      url: "https://api.open.fec.gov/v1/filings/"
+      method: GET
+      headers:
+        X-Api-Key: "${API_DATA_GOV}"
+        User-Agent: "govdata-etl"
+      parameters:
+        form_type: "F13"
+        per_page: "100"
+        sort: "-receipt_date"
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2
+        retryOn: [429, 500, 502, 503]
+        maxRetries: 6
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.fec.InauguralDonationsProvider"
+
+    dimensions:
+      type:
+        - inaugural_donations
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+        batchSize: 100000
+        stagingMode: local
+      iceberg:
+        catalogType: hadoop
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  # ==========================================================================
   # COMMUNICATION COSTS — Internal communications by corporations/unions
   # ==========================================================================
   - name: communication_costs
@@ -3481,6 +3644,9 @@ partitionedTables:
 # ============================================================================
 
 constraints:
+
+  inaugural_donations:
+    primaryKey: [type, file_number, line_number]
 
   candidates:
     primaryKey: [type, year, candidate_id]
