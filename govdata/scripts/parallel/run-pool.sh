@@ -151,6 +151,12 @@ if [ $# -eq 0 ]; then
   exit 1
 fi
 
+# Pin the jar for the whole pool, before the queue is built: resolve_classpath returns an immutable
+# copy, every worker inherits it through GOVDATA_JAR (a jar staged mid-run never reaches this pool),
+# and the historical alias fingerprints its completion markers against the schemas inside it.
+POOL_JAR="$(resolve_classpath)"
+export GOVDATA_JAR="$POOL_JAR"
+
 # Build queue of "schema:mode" slots
 queue=()
 
@@ -437,15 +443,6 @@ for _slot in "${queue[@]+"${queue[@]}"}"; do
     *) refuse_unscheduled_remediation "${_slot%%:*}" "run-pool.sh $_slot" || exit 2 ;;
   esac
 done
-
-# Verify shadow JAR before launching
-resolve_classpath > /dev/null
-
-# Pin the jar for the whole pool: resolve_classpath returns an immutable copy, and every worker
-# inherits it through GOVDATA_JAR, so a jar staged mid-run never reaches this pool. The next pool
-# to start picks up the new one.
-POOL_JAR="$(resolve_classpath)"
-export GOVDATA_JAR="$POOL_JAR"
 
 PID_DIR="$SCRIPT_DIR/runs/pids"
 mkdir -p "$PID_DIR"
