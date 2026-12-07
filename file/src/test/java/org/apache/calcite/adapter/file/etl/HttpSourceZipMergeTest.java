@@ -18,16 +18,23 @@ package org.apache.calcite.adapter.file.etl;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.zip.CRC32;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -125,5 +132,100 @@ public class HttpSourceZipMergeTest {
     List<String> lines = merge(Arrays.asList(only), true);
 
     assertEquals(Arrays.asList("GeoFIPS,GeoName,1929", "\"01000\",Alabama,11"), lines);
+  }
+
+  /**
+   * The FBI's 1990-1996 Return A archives use PKZIP "implode" (method 6), which
+   * {@code java.util.zip} cannot read.
+   */
+  @Test void extractsImplodedMember(@TempDir Path workDir) throws Exception {
+    byte[] content = "101ALAST008D690\r\n102ALAST008D690\r\n".getBytes(StandardCharsets.US_ASCII);
+    List<File> parts = new ArrayList<File>();
+    List<String> names = new ArrayList<String>();
+    Method m = HttpSource.class.getDeclaredMethod("readZipParts", InputStream.class,
+        String.class, List.class, List.class);
+    m.setAccessible(true);
+
+    HttpSource source =
+        new HttpSource(HttpSourceConfig.builder().url("http://localhost/reta.zip").build(),
+            null, null, null, workDir.toString());
+
+    m.invoke(source, new ByteArrayInputStream(implodedZip("KEN90", content)), "*", parts, names);
+
+    assertEquals(Arrays.asList("KEN90"), names);
+    assertArrayEquals(content, Files.readAllBytes(parts.get(0).toPath()));
+  }
+
+  /**
+   * A one-member zip imploded with a 4K window and two Shannon-Fano trees, every byte stored as a
+   * literal: a 1 bit followed by the byte, least significant bit first. {@code java.util.zip} has
+   * no implode writer.
+   */
+  private static byte[] implodedZip(String name, byte[] content) throws IOException {
+    ByteArrayOutputStream data = new ByteArrayOutputStream();
+    // Length and distance trees: 64 codes of 6 bits each. Declared but unused by literals.
+    for (int tree = 0; tree < 2; tree++) {
+      data.write(new byte[] {3, (byte) 0xF5, (byte) 0xF5, (byte) 0xF5, (byte) 0xF5});
+    }
+    int bits = 0;
+    int count = 0;
+    for (byte b : content) {
+      bits |= (((b & 0xFF) << 1) | 1) << count;
+      count += 9;
+      while (count >= 8) {
+        data.write(bits & 0xFF);
+        bits >>>= 8;
+        count -= 8;
+      }
+    }
+    if (count > 0) {
+      data.write(bits & 0xFF);
+    }
+    byte[] packed = data.toByteArray();
+    byte[] nameBytes = name.getBytes(StandardCharsets.US_ASCII);
+    CRC32 crc = new CRC32();
+    crc.update(content);
+
+    ByteArrayOutputStream zip = new ByteArrayOutputStream();
+    le(zip, 0x04034b50L, 4);
+    entryHeader(zip, crc.getValue(), packed.length, content.length, nameBytes.length);
+    zip.write(nameBytes);
+    zip.write(packed);
+    int centralStart = zip.size();
+    le(zip, 0x02014b50L, 4);
+    le(zip, 20, 2);
+    entryHeader(zip, crc.getValue(), packed.length, content.length, nameBytes.length);
+    le(zip, 0, 10); // comment length, disk, internal and external attributes
+    le(zip, 0, 4); // local header offset
+    zip.write(nameBytes);
+    int centralSize = zip.size() - centralStart;
+    le(zip, 0x06054b50L, 4);
+    le(zip, 0, 4);
+    le(zip, 1, 2);
+    le(zip, 1, 2);
+    le(zip, centralSize, 4);
+    le(zip, centralStart, 4);
+    le(zip, 0, 2);
+    return zip.toByteArray();
+  }
+
+  /** The fields shared by the local and central headers, from "version needed" to extra length. */
+  private static void entryHeader(ByteArrayOutputStream zip, long crc, int packedSize,
+      int size, int nameLength) {
+    le(zip, 20, 2); // version needed
+    le(zip, 0, 2); // flags: 4K window, no literal tree
+    le(zip, 6, 2); // method: implode
+    le(zip, 0, 4); // time and date
+    le(zip, crc, 4);
+    le(zip, packedSize, 4);
+    le(zip, size, 4);
+    le(zip, nameLength, 2);
+    le(zip, 0, 2); // extra length
+  }
+
+  private static void le(ByteArrayOutputStream out, long value, int width) {
+    for (int i = 0; i < width; i++) {
+      out.write(i < 8 ? (int) ((value >>> (8 * i)) & 0xFF) : 0);
+    }
   }
 }

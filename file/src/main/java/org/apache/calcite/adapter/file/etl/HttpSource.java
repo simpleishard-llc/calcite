@@ -20,6 +20,8 @@ import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import org.apache.commons.compress.archivers.zip.ZipArchiveEntry;
+import org.apache.commons.compress.archivers.zip.ZipArchiveInputStream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -2077,6 +2079,33 @@ public class HttpSource implements DataSource {
   }
 
   /**
+   * Stages every entry matching {@code pattern} in its own temp file.
+   *
+   * <p>Reads with commons-compress because published archives are not all deflated: the FBI's
+   * 1990-1996 Return A master files use PKZIP "implode" (method 6), which
+   * {@code java.util.zip.ZipInputStream} rejects with "invalid compression method".
+   */
+  private void readZipParts(InputStream input, String pattern, List<File> parts,
+      List<String> partNames) throws IOException {
+    try (ZipArchiveInputStream zis = new ZipArchiveInputStream(input)) {
+      ZipArchiveEntry entry;
+      while ((entry = zis.getNextEntry()) != null) {
+        String name = entry.getName();
+        if (zipEntryMatches(name, pattern)) {
+          LOGGER.info("Extracting from ZIP: {}", name);
+          File part = tempFile("http-source-part-", ".tmp");
+          part.deleteOnExit();
+          try (FileOutputStream pos = new FileOutputStream(part)) {
+            copyZipEntry(zis, pos, false);
+          }
+          parts.add(part);
+          partNames.add(name);
+        }
+      }
+    }
+  }
+
+  /**
    * Extracts every zip entry matching {@code pattern} into one concatenated cache file — a
    * wildcard pattern (e.g. {@code *__ALL_AREAS_*.csv}) can legitimately match many entries (BEA's
    * SAINC.zip carries one CSV per SAINC table), and dropping every match after the first silently
@@ -2091,23 +2120,7 @@ public class HttpSource implements DataSource {
     // rewound; staging on disk keeps the merge streaming row-by-row rather than in memory.
     List<File> parts = new ArrayList<File>();
     List<String> partNames = new ArrayList<String>();
-    try (ZipInputStream zis = new ZipInputStream(input)) {
-      ZipEntry entry;
-      while ((entry = zis.getNextEntry()) != null) {
-        String name = entry.getName();
-        if (zipEntryMatches(name, pattern)) {
-          LOGGER.info("Extracting from ZIP: {}", name);
-          File part = tempFile("http-source-part-", ".tmp");
-          part.deleteOnExit();
-          try (FileOutputStream pos = new FileOutputStream(part)) {
-            copyZipEntry(zis, pos, false);
-          }
-          parts.add(part);
-          partNames.add(name);
-        }
-        zis.closeEntry();
-      }
-    }
+    readZipParts(input, pattern, parts, partNames);
     if (parts.isEmpty()) {
       throw new IOException("No file matching pattern '" + pattern + "' found in ZIP");
     }

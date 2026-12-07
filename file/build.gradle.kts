@@ -48,6 +48,8 @@ dependencies {
     implementation("com.opencsv:opencsv:5.7.1")
     implementation("org.apache.calcite.avatica:avatica-core")
     implementation("commons-io:commons-io")
+    // Zip entries in methods java.util.zip cannot read (PKZIP implode)
+    implementation("org.apache.commons:commons-compress:1.27.1")
     implementation("org.apache.commons:commons-lang3")
     implementation("org.jsoup:jsoup")
     implementation("org.apache.poi:poi:5.3.0")
