@@ -1782,10 +1782,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if no Democratic senator has publicly said they asked Schumer to commit not to run again as a condition of their vote for leader. False if a senator publicly said they made that request to him. Cannot be determined beyond public statements, since private conversations cannot be checked.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "No Democratic senator was found saying publicly that they asked Schumer to commit not to run again as a condition of their vote; reporting on the 38-12 leadership vote mentions no such condition. The search was one web search and one article, and private conversations cannot be checked.",
+   "evidence": [
+    {
+     "label": "WGBH on Schumer's reelection as Democratic leader, Dec. 1, 2026",
+     "url": "https://www.wgbh.org/news/politics/2026-12-01/schumer-reelected-democratic-leader-markey-reveals-he-voted-for-rival-van-hollen"
+    },
+    {
+     "label": "CNN State of the Union transcript, Dec. 6, 2026",
+     "url": "https://transcripts.cnn.com/show/sotu/date/2026-12-06/segment/01"
+    }
+   ],
+   "check_run": "q214/askamerica/2026-12-07",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1816,10 +1825,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Schumer first took public office (the New York State Assembly, January 1975) at age 24, shortly after his Nov. 23 birthday. False if he first took office at another age or at another time. Cannot be determined if the dates cannot be established.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Schumer was born on Nov. 23, 1950 and began his New York State Assembly term on Jan. 1, 1975, at age 24, about five weeks after his birthday (dates from Wikipedia; the congressional biographical directory refused the fetch). AskAmerica's member data cover only his House and Senate service from 1981.",
+   "evidence": [
+    {
+     "label": "officials.members (New York senators' terms of service, 119th Congress)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#members-table",
+     "askamerica": true,
+     "sql": "SELECT bioguide_id, congress, party_name, terms_json FROM officials.members WHERE state_name='New York' AND district IS NULL AND congress=119 FETCH FIRST 5 ROWS ONLY"
+    },
+    {
+     "label": "Wikipedia, Chuck Schumer",
+     "url": "https://en.wikipedia.org/wiki/Chuck_Schumer"
+    }
+   ],
+   "check_run": "q214/askamerica/2026-12-07",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
