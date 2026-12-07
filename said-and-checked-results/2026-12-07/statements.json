@@ -98,10 +98,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if an official record (a Justice Department or FBI filing or statement, or official testimony) shows an open FBI investigation involving Alice Huang as of Dec. 6, 2026. False if an official record shows no FBI investigation involves her. Cannot be determined if no official record speaks to it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "No Justice Department or FBI record or testimony that was read names Alice Huang as the subject of an FBI investigation. On the same program, Attorney General Blanche described an ongoing investigation of Megaspeed without naming her or confirming an FBI inquiry into her.",
+   "evidence": [
+    {
+     "label": "CBS Face the Nation transcript, Dec. 6, 2026",
+     "url": "https://www.cbsnews.com/news/face-the-nation-full-transcript-12-06-2026/"
+    }
+   ],
+   "check_run": "q201/askamerica/2026-12-07",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -130,10 +135,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if filings or disclosures show that Donald Trump, members of his family and members of Howard Lutnick's family held investments in the firm Warner referred to (Nvidia, or the Huang-linked firm Megaspeed). False if records show none of them held such an investment. Cannot be determined if the firm meant or the holdings cannot be established from records.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Trump's own holdings of Nvidia stock are on record, $13 million to $62 million as of August 2026 as reported by The Washington Post (the disclosures could not be read directly), but no record found shows other Trump family members holding Nvidia. Lutnick's disclosures list no Nvidia stock; AskAmerica's 13F data show Nvidia positions at Cantor Fitzgerald, now run by his sons, which the firm says hedge client swaps. Warner did not name the firm; the hearing context points to Nvidia.",
+   "evidence": [
+    {
+     "label": "sec.institutional_holdings (Cantor Fitzgerald Nvidia positions, 13F, 2025-2026)",
+     "url": "https://askamerica.ai/catalog/schemas/sec/#institutional_holdings-table",
+     "askamerica": true,
+     "sql": "SELECT manager_name, report_period, issuer_name, put_call, SUM(shares_or_principal) AS sh, SUM(value_thousands) AS val_k FROM sec.institutional_holdings WHERE \"year\" >= 2025 AND manager_name ILIKE '%cantor fitzgerald%' AND issuer_name ILIKE '%nvidia%' GROUP BY manager_name, report_period, issuer_name, put_call ORDER BY report_period FETCH FIRST 30 ROWS ONLY"
+    },
+    {
+     "label": "CBS Face the Nation transcript, Dec. 6, 2026",
+     "url": "https://www.cbsnews.com/news/face-the-nation-full-transcript-12-06-2026/"
+    },
+    {
+     "label": "Transcript of Huang's Senate Banking testimony (TechPolicy.Press)",
+     "url": "https://www.techpolicy.press/transcript-of-nvidia-ceo-jensen-huangs-testimony-before-the-senate-banking-committee/"
+    },
+    {
+     "label": "Washington Post review of Trump's Nvidia stake (NZ Herald reprint)",
+     "url": "https://www.nzherald.co.nz/business/donald-trumps-stake-in-nvidia-grew-to-as-much-as-us62-million-before-scandal-broke-out/VSWTJFEASNHJ7DNS36GJJVCRSU/"
+    }
+   ],
+   "check_run": "q202/askamerica/2026-12-07",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -162,10 +186,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official investment data (such as BEA private fixed investment) or a published primary measurement shows AI-related investment at about 70 percent of U.S. capital investment in a recent period. False if official investment data show AI-related investment far below 70 percent under every ordinary definition. Cannot be determined if no measure of AI-related investment as a share of total capital investment exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "BEA publishes no AI investment series. In BEA data for the third quarter of 2026, information processing equipment plus software was about $1.78 trillion at an annual rate, about 36 percent of nonresidential fixed investment ($4.96 trillion) and 29 percent of all private fixed investment ($6.14 trillion); adding all research and development raises it to about 55 and 45 percent. No ordinary measure found reaches 70 percent; what remains open is that there is no official definition of AI investment.",
+   "evidence": [
+    {
+     "label": "econ.national_accounts (BEA Table 1.1.5, fixed investment, 2025 Q3 and 2026 Q2)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#national_accounts-table",
+     "askamerica": true,
+     "sql": "SELECT line_description, line_number, time_period, value FROM econ.national_accounts WHERE table_id = 'T10105' AND frequency='Q' AND line_number IN ('1','2','7','8','9','13') AND time_period IN ('2025Q3','2026Q2') ORDER BY time_period, CAST(line_number AS INTEGER)"
+    },
+    {
+     "label": "BEA fixed investment series via FRED (2025 Q4 to 2026 Q3)",
+     "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=Y034RC1Q027SBEA,B985RC1Q027SBEA,Y006RC1Q027SBEA,PNFI,FPI,A008RC1Q027SBEA&cosd=2025-10-01"
+    },
+    {
+     "label": "CRS IF13346, AI Investment and the U.S. Economy",
+     "url": "https://www.everycrsreport.com/reports/IF13346.html"
+    },
+    {
+     "label": "St. Louis Fed, Tracking AI's Contribution to GDP Growth",
+     "url": "https://www.stlouisfed.org/on-the-economy/2026/jan/tracking-ai-contribution-gdp-growth"
+    },
+    {
+     "label": "CBS Face the Nation transcript, Dec. 6, 2026",
+     "url": "https://www.cbsnews.com/news/face-the-nation-full-transcript-12-06-2026/"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-07",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -194,10 +241,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Nvidia's public statements or testimony put its export-compliance staff at about 26 people. False if those statements give a clearly different number for the same staff. Cannot be determined if no public figure exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "No public figure for Nvidia's export-compliance headcount was found. Searched: AskAmerica's catalog, Nvidia's announcement of expanded compliance programs (read by the check; it could not be read directly by the editor), and Sen. Warren's June 1, 2026 letter to Nvidia on compliance; Nvidia's 10-K and hearing transcripts were not searched.",
+   "evidence": [
+    {
+     "label": "Sen. Warren letter to Nvidia on export compliance, June 1, 2026",
+     "url": "https://www.banking.senate.gov/imo/media/doc/20260601lettertonvidiarecompliance.pdf"
+    },
+    {
+     "label": "Nvidia announcement of expanded national security and export controls compliance programs",
+     "url": "https://nvidianews.nvidia.com/news/nvidia-announces-expanded-national-security-and-export-controls-compliance-programs"
+    }
+   ],
+   "check_run": "q204/askamerica/2026-12-07",
    "counter_statements": [
     14
    ],
@@ -228,10 +284,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Warner has introduced a bill requiring more disclosure of financing by AI companies that has at least one Republican cosponsor. False if no such Warner bill exists or it has no cosponsor from the other party. Cannot be determined if the bill cannot be identified.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "S. 5785, the AUDIT AI Act, was introduced on Nov. 19, 2026 by Warner with Sens. Kennedy (R-La.), Alsobrooks (D-Md.) and Rounds (R-S.D.); it directs the SEC to require disclosure of AI-related financing vehicles, governance and risk.",
+   "evidence": [
+    {
+     "label": "S. 5785 as introduced (GPO)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s5785is/html/BILLS-119s5785is.htm"
+    },
+    {
+     "label": "Warner press release on the AUDIT AI Act",
+     "url": "https://www.warner.senate.gov/newsroom/press-releases/warner-kennedy-alsobrooks-rounds-introduce-bipartisan-legislation-to-increase-transparency-and-oversight-of-ai-investments/"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-07",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -260,10 +325,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if no federal requirement mandates safety testing of AI models before release and leading models are released without documented pre-release testing. False if federal law requires pre-release testing or leading developers publish documented pre-release safety testing for their models. Cannot be determined if it turns on what counts as testing.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "No federal rule requires AI models to be tested before release; Executive Order 14409 authorizes no mandatory pre-clearance and government testing agreements are voluntary. But leading developers publish documented evaluations of their models at release, such as OpenAI's GPT-5 system card with its Preparedness Framework assessments, so the claim that models are not tested is contradicted on that point.",
+   "evidence": [
+    {
+     "label": "OpenAI GPT-5 system card",
+     "url": "https://openai.com/index/gpt-5-system-card/"
+    },
+    {
+     "label": "Anthropic system cards index",
+     "url": "https://www.anthropic.com/system-cards"
+    },
+    {
+     "label": "Executive Order 14409 (Federal Register)",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-06-05/html/2026-11415.htm"
+    },
+    {
+     "label": "White House fact sheet on Executive Order 14409",
+     "url": "https://www.whitehouse.gov/fact-sheets/2026/06/fact-sheet-president-donald-j-trump-promotes-advanced-artificial-intelligence-innovation-and-security/"
+    },
+    {
+     "label": "CBS Face the Nation transcript, Dec. 6, 2026",
+     "url": "https://www.cbsnews.com/news/face-the-nation-full-transcript-12-06-2026/"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-07",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -292,10 +378,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Trump's executive orders or public statements reject federal AI safety rules altogether. False if Trump has endorsed or imposed federal AI safety rules. Cannot be determined if his record is mixed or the claim turns on the reading of 'basically'.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Trump's record is mixed: Executive Order 14365 (December 2025) targets state AI laws and Executive Order 14409 bars mandatory licensing or pre-clearance, while 14409 also sets up a voluntary frontier-model framework. Whether that amounts to no safety rules turns on reading \"basically\" and on whether voluntary measures count as rules.",
+   "evidence": [
+    {
+     "label": "White House fact sheet on Executive Order 14365",
+     "url": "https://www.whitehouse.gov/fact-sheets/2025/12/fact-sheet-president-donald-j-trump-ensures-a-national-policy-framework-for-artificial-intelligence/"
+    },
+    {
+     "label": "White House fact sheet on Executive Order 14409",
+     "url": "https://www.whitehouse.gov/fact-sheets/2026/06/fact-sheet-president-donald-j-trump-promotes-advanced-artificial-intelligence-innovation-and-security/"
+    },
+    {
+     "label": "Executive Order 14409 (Federal Register)",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-06-05/html/2026-11415.htm"
+    },
+    {
+     "label": "CBS Face the Nation transcript, Dec. 6, 2026",
+     "url": "https://www.cbsnews.com/news/face-the-nation-full-transcript-12-06-2026/"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-07",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -356,10 +459,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Jensen Huang appeared at an Nvidia conference in Washington, D.C. between his two congressional hearings last week and was received enthusiastically there. False if no such D.C. appearance occurred in that period. Cannot be determined if the appearance is confirmed but the claim turns on the characterization of his reception.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Huang made an unannounced appearance of about 20 minutes at Nvidia's GTC Washington conference on Dec. 2, between his Dec. 1 closed-door House interview and the Dec. 3 Senate Banking hearing; CNBC reported the crowd of about 600 cheered loudly. \"Conquering hero\" is a figure of speech; the reported cheering fits \"greeted\".",
+   "evidence": [
+    {
+     "label": "CNBC, Dec. 2, 2026",
+     "url": "https://www.cnbc.com/2026/12/02/jensen-huang-nvidia-gtc.html"
+    },
+    {
+     "label": "Fortune, Dec. 2, 2026",
+     "url": "https://fortune.com/2026/12/02/jensen-huang-nvidia-gtc-dc-joke-fired-reinstated-trump-congress-testimony/"
+    },
+    {
+     "label": "CBS Face the Nation transcript, Dec. 6, 2026",
+     "url": "https://www.cbsnews.com/news/face-the-nation-full-transcript-12-06-2026/"
+    }
+   ],
+   "check_run": "q205/askamerica/2026-12-07",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
