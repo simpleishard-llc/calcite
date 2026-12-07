@@ -1010,11 +1010,11 @@ public class S3StorageProvider implements StorageProvider {
     S3Uri s3Uri = parseS3Uri(fullPath);
     ensureBaseBucketBeforeWrite(s3Uri.bucket);
 
+    PutObjectRequest request = PutObjectRequest.builder()
+        .bucket(s3Uri.bucket).key(s3Uri.key).contentLength(0L).build();
     try {
-      s3Client.putObject(
-          PutObjectRequest.builder()
-              .bucket(s3Uri.bucket).key(s3Uri.key).contentLength(0L).build(),
-          RequestBody.fromBytes(new byte[0]));
+      retryTransient("put " + s3Uri.key,
+          () -> s3Client.putObject(request, RequestBody.fromBytes(new byte[0])));
     } catch (S3Exception e) {
       // Ignore if it already exists
       if (e.statusCode() != 409) { // 409 = Conflict
