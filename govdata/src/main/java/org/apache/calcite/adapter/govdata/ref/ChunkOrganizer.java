@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.govdata.ref;
 
 import org.apache.calcite.adapter.file.DuckDbSpill;
+import org.apache.calcite.adapter.file.duckdb.DuckDBHttpTimeout;
 import org.apache.calcite.adapter.file.partition.PGPipelineTracker;
 import org.apache.calcite.adapter.govdata.sec.SemanticTextChunker;
 
@@ -1043,7 +1044,7 @@ public class ChunkOrganizer {
       String endpoint, String region) throws SQLException {
     stmt.execute("INSTALL httpfs");
     stmt.execute("LOAD httpfs");
-    stmt.execute("SET http_timeout=10000");
+    DuckDBHttpTimeout.apply(stmt);
     stmt.execute("SET http_retries=2");
     stmt.execute("SET http_retry_wait_ms=500");
     StringBuilder secret = new StringBuilder("CREATE OR REPLACE SECRET calcite_s3 (TYPE S3");

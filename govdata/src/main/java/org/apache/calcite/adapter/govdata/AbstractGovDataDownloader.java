@@ -13,6 +13,7 @@ package org.apache.calcite.adapter.govdata;
 // storage-provider-guard:ignore-file - audited: all filesystem operations here target genuinely-local paths (temp / local cache / spill / local config), not object-store URIs.
 
 import org.apache.calcite.adapter.file.DuckDbSpill;
+import org.apache.calcite.adapter.file.duckdb.DuckDBHttpTimeout;
 import org.apache.calcite.adapter.file.etl.BulkDownloadConfig;
 import org.apache.calcite.adapter.file.etl.DateParseFormat;
 import org.apache.calcite.adapter.file.partition.PartitionedTableConfig;
@@ -2595,7 +2596,9 @@ public abstract class AbstractGovDataDownloader {
       conn.createStatement().execute("SET http_retries = 6");
       conn.createStatement().execute("SET http_retry_wait_ms = 500");
       conn.createStatement().execute("SET http_retry_backoff = 2");
-      conn.createStatement().execute("SET http_timeout = 60000");
+      try (java.sql.Statement stmt = conn.createStatement()) {
+        DuckDBHttpTimeout.apply(stmt);
+      }
 
       // Get S3 config from storage provider
       Map<String, String> s3Config = storageProvider != null ? storageProvider.getS3Config() : null;

@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.govdata.ref;
 
 import org.apache.calcite.adapter.file.DuckDbSpill;
+import org.apache.calcite.adapter.file.duckdb.DuckDBHttpTimeout;
 import org.apache.calcite.adapter.file.etl.ColumnConfig;
 import org.apache.calcite.adapter.file.etl.EtlPipelineConfig;
 import org.apache.calcite.adapter.file.etl.EtlResult;
@@ -1350,7 +1351,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
       throws SQLException {
     stmt.execute("INSTALL httpfs");
     stmt.execute("LOAD httpfs");
-    stmt.execute("SET http_timeout=10000");
+    DuckDBHttpTimeout.apply(stmt);
     stmt.execute("SET http_retries=2");
     stmt.execute("SET http_retry_wait_ms=500");
     String accessKey = s3Config.get("accessKeyId");

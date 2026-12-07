@@ -10,6 +10,7 @@
  */
 package org.apache.calcite.adapter.govdata.ref;
 
+import org.apache.calcite.adapter.file.duckdb.DuckDBHttpTimeout;
 import org.apache.calcite.adapter.file.partition.PGPipelineTracker;
 
 import org.junit.jupiter.api.AfterAll;
@@ -494,7 +495,7 @@ class ChunkOrganizerVcStagingTest {
       stmt.execute("SET unsafe_enable_version_guessing = true");
       stmt.execute("INSTALL httpfs");
       stmt.execute("LOAD httpfs");
-      stmt.execute("SET http_timeout=10000");
+      DuckDBHttpTimeout.apply(stmt);
       String accessKey = System.getenv("AWS_ACCESS_KEY_ID");
       String secretKey = System.getenv("AWS_SECRET_ACCESS_KEY");
       String endpoint = System.getenv("AWS_ENDPOINT_OVERRIDE");
