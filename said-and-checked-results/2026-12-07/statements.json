@@ -2874,10 +2874,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Nvidia statements, testimony or filings show Megaspeed was put on Nvidia's internal do-not-sell list in June to August 2025. False if they show a different time or no such listing. Cannot be determined if no record of the listing's date is public.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "NewsBytes, relaying a November 2026 Commerce and Justice Department joint statement, reports that \"by June 2025, NVIDIA had put Megaspeed on its 'no sell' list\", within the summer of 2025. Neither that statement nor any Nvidia statement, testimony or filing could be read directly, so the date rests on secondary reports.",
+   "evidence": [
+    {
+     "label": "NewsBytes, Nov. 17, 2026",
+     "url": "https://www.newsbytesapp.com/news/business/nvidia-put-megaspeed-on-no-sell-list-in-june-2025/story"
+    },
+    {
+     "label": "CBS 60 Minutes transcript, Dec. 6, 2026",
+     "url": "https://www.cbsnews.com/news/the-lawmakers-pressing-nvidias-jensen-huang-for-answers-60-minutes-transcript/"
+    }
+   ],
+   "check_run": "q224/askamerica/2026-12-07",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2906,10 +2915,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if an official record (a Commerce Entity List rule, a Justice Department filing or official testimony) shows Megaspeed gave Chinese companies, including companies on the Pentagon's list of Chinese military companies, access to Nvidia chips. False if official records show it did not. Cannot be determined if no official record addresses it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Commerce rule 2026-23999 in AskAmerica's Federal Register data adds Megaspeed entities for a \"significant risk\" of diverting advanced computing commodities to unauthorized end users, but names no Chinese customer or Pentagon-listed company; a Commerce and Justice Department statement, as reported by The Hill, describes an open criminal investigation. No official record read shows or rules out that Megaspeed gave Chinese military companies access to the chips.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_document_text (Entity List rule 2026-23999, stated reasons)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_document_text-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, summary, body_text FROM fedregister.fr_document_text WHERE document_number='2026-23999' AND year=2026 AND month=11"
+    },
+    {
+     "label": "Federal Register document 2026-23999",
+     "url": "https://www.federalregister.gov/d/2026-23999"
+    },
+    {
+     "label": "The Hill on the Commerce and Justice Department statement",
+     "url": "https://thehill.com/policy/technology/6224649-us-investigates-megaspeed-nvidia-chips/amp/"
+    },
+    {
+     "label": "CBS 60 Minutes transcript, Dec. 6, 2026",
+     "url": "https://www.cbsnews.com/news/the-lawmakers-pressing-nvidias-jensen-huang-for-answers-60-minutes-transcript/"
+    }
+   ],
+   "check_run": "q225/askamerica/2026-12-07",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
