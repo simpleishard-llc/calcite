@@ -868,17 +868,24 @@ partitionedTables:
       FBI Return A master file: agency-level monthly counts of Part I offenses
       (reported/unfounded/actual/cleared/juvenile-cleared) plus officers killed and
       assaulted, from the CDE bulk download (one national fixed-width file per year)
-      instead of per-ORI API calls. One row per agency (ORI7) per month, unpivoted from
-      the wide 12-month record. Cross-references cde_agencies via ori (ORI7 prefix).
+      instead of per-ORI API calls. One row per master-file record per month, unpivoted from
+      the wide 12-month record.
+
+      The table has no unique key, and ori does not identify one agency. The master file
+      carries only the first 7 characters of the 9-character ORI, so unrelated agencies
+      can share an ori (a city police department and a district attorney, university or
+      state park unit). To read one agency, filter on ori AND agency_name (upper or mixed
+      case as filed, cut at 24 characters). Never total, or join to cde_agencies, on ori
+      alone: the ORI7 prefix of cde_agencies.ori also matches several agencies.
 
       Values are the FBI master file's own, unmodified. The file carries no per-month
       completeness flag: a month row exists for every agency-year, and an agency that did
       not report a month can hold 0 or a small late-adjustment count there, which is
       indistinguishable from a genuine low month. number_of_months_reported is a single
       header-level count and does not identify which months are empty, so 12 rows are not
-      12 reported months. Some agencies also
-      carry a second record under the same ori (a different population_group, typically
-      zero or small adjustments) that must be summed with the primary record. Some
+      12 reported months. Some agencies
+      appear twice under the same ori and agency_name (the other record typically reports
+      no counts); sum the two. Some
       agencies record a whole year's counts in a single month (typically December), so
       month-level seasonality is unreliable; annual totals are the safer grain.
 
@@ -914,7 +921,7 @@ partitionedTables:
       - name: ori
         type: string
         nullable: false
-        comment: 7-character originating agency identifier (ORI7)
+        comment: First 7 characters of the originating agency identifier (ORI7); not unique to one agency, so filter on agency_name as well
       - name: population_group
         type: string
         nullable: true
@@ -1034,7 +1041,7 @@ partitionedTables:
       - name: agency_name
         type: string
         nullable: true
-        comment: Return A header field agency name
+        comment: Agency name as filed, cut at 24 characters; separates agencies that share an ori
       - name: agency_state_name
         type: string
         nullable: true
@@ -3736,10 +3743,10 @@ constraints:
         targetTable: state_ref
         targetColumns: [state_abbr]
 
-  # No FK to cde_agencies: the Return A master file carries the 7-character ORI7,
-  # whereas cde_agencies.ori is the 9-character ORI9 — the mapping is resolved in views.
+  # No primaryKey: the Return A master file identifies a record only by the 7-character ORI7,
+  # which several agencies can share, and no other column set is unique. No FK to
+  # cde_agencies for the same reason: its ori is the 9-character ORI9.
   cde_reta:
-    primaryKey: [ori, year, month]
     foreignKeys:
       - columns: [zip_code]
         targetSchema: geo
