@@ -73,4 +73,10 @@ class WebFetchBlockedStatusTest {
         }
         assertFalse(fetchStatus(500).contains(McpServer.MISSING_ADDRESS_RULE));
     }
+
+    @Test void missingAddressRuleExemptsNoSourceOfTheAddress() {
+        String rule = McpServer.MISSING_ADDRESS_RULE;
+        assertFalse(rule.matches("(?is).*\\b(unless|except|if you)\\b.*"), rule);
+        assertTrue(rule.contains("wherever the address came from: the article"), rule);
+    }
 }
