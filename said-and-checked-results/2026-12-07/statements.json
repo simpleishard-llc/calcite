@@ -4,7 +4,7 @@
  "lede": [
   "Most statements on this page come from the Sunday programs of Dec. 6 and concern Nvidia: Attorney General Todd Blanche, senators and House members spoke about the company's chips reaching China, its export-compliance staff, the Commerce Department's handling of the Singapore company Megaspeed, and President Trump's support for keeping Jensen Huang as chief executive.",
   "Sen. Chuck Schumer's announcement that he will not seek reelection in 2028 drew statements from Schumer and other Democrats, and Associated Press reporting on the 2028 presidential field quoted governors, senators and the secretary of state.",
-  "Other statements concern the Iran war, Russia's war in Ukraine and the Republican midterm losses. Each factual statement is being checked against AskAmerica's warehouse and primary sources; results are added as they return."
+  "Other statements concern the Iran war, Russia's war in Ukraine and the Republican midterm losses. Each factual statement was checked against AskAmerica's warehouse and primary sources."
  ],
  "stories": [
   {
@@ -4664,10 +4664,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records (Bessent's own words, interagency documents or testimony) show Treasury, Defense and State urged Commerce for months to add Megaspeed to the Entity List. False if records show they did not. Cannot be determined if only the reported account of Bessent's remark exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "A Reuters report syndicated by BusinessDay says Bessent told CNBC on Nov. 13, 2026 that Treasury, the Pentagon, State and the U.S. Trade Representative had favored adding Megaspeed to the Entity List for months, and that \"Commerce has the pen.\" Neither his own words in full nor any interagency document or testimony was read, and the report says the agencies favored the listing, not that they urged Commerce; the warehouse shows three Megaspeed entities now on the Entity List but no listing date.",
+   "evidence": [
+    {
+     "label": "Reuters via BusinessDay, Bessent on Megaspeed and Commerce, Nov. 13, 2026",
+     "url": "https://www.businessday.co.za/world/americas/2026-11-13-bessent-blames-lutnicks-department-over-lack-of-export-controls-for-nvidia-partner-megaspeed/"
+    },
+    {
+     "label": "NBC Meet the Press transcript, Dec. 6, 2026",
+     "url": "https://www.nbcnews.com/meet-the-press/transcripts/meet-press-december-6-2026-rcna613090"
+    },
+    {
+     "label": "AskAmerica: Megaspeed entities on the Entity List (Consolidated Screening List)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+     "askamerica": true,
+     "sql": "SELECT name, source_list, start_date, federal_register_notice FROM econ.export_control_restricted_parties WHERE name ILIKE '%megaspeed%' FETCH FIRST 10 ROWS ONLY"
+    }
+   ],
+   "check_run": "q239/askamerica/2026-12-07",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
