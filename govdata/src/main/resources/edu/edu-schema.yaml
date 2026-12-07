@@ -4961,9 +4961,10 @@ partitionedTables:
       non-Title-IV enrollment is not counted, and DC's denominator includes private-school
       graduates who live outside DC. Odd years are absent because residence reporting is optional
       then and covers only part of the institutions. No breakdown by family income or race.
-      For the national figure computed the same way, divide SUM(recent_grads_enrolled_any_state)
-      by SUM(hs_graduates_total); the Census CPS national rate, which is measured differently and
-      runs on the same level, is in immediate_college_enrollment.
+      To compare a state with the nation, divide SUM(recent_grads_enrolled_any_state) by
+      SUM(hs_graduates_total) over the states (55.5 for fall 2022). Do not compare a state rate
+      with the Census CPS national rate in immediate_college_enrollment (62.0 for 2022): the CPS
+      is a household survey that counts any college enrollment and runs several points higher.
 
     columns:
       - name: year
@@ -5097,8 +5098,9 @@ partitionedTables:
       October, from the Census/BLS Current Population Survey as published in NCES Digest of
       Education Statistics table 302.10. Annual from 1960, by sex (total, female, male), with the
       2-year and 4-year split and standard errors. National only, no states, family income or
-      race. Compare a state with state_college_going_rates, noting that table is built from
-      institution reports rather than a household survey.
+      race. State rates are in state_college_going_rates, which is built from institution reports
+      and runs several points below this survey, so compare states with each other or with that
+      table's own national sum, not with this rate.
 
     columns:
       - name: year
