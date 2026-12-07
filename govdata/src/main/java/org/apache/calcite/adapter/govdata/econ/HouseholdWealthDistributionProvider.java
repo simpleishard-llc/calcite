@@ -211,9 +211,9 @@ public class HouseholdWealthDistributionProvider implements DataProvider {
             + " " + period);
       }
       row.put("level_millions_usd", amount);
-      // Blank where the aggregate is zero (corporate and foreign bonds from 2016).
+      // NA where the aggregate is zero (corporate and foreign bonds from 2016).
       String pct = required(share, item[0]);
-      row.put("share_pct", pct.isEmpty() ? null : Double.valueOf(pct));
+      row.put("share_pct", "NA".equals(pct) ? null : Double.valueOf(pct));
       row.put("household_count", number(detail, "Household count"));
       // Cutoffs exist only in the percentile distributions, and only in survey quarters.
       row.put("min_wealth_cutoff_usd",

@@ -71,12 +71,13 @@ class HouseholdWealthDistributionProviderTest {
               }
               csv.append(quarter).append(',').append(category);
               for (int i = 2; i < columns.length; i++) {
-                boolean blank = columns[i].startsWith("Maximum")
-                    || kind.equals("shares-detail")
+                boolean blank = columns[i].startsWith("Maximum");
+                boolean notAvailable = kind.equals("shares-detail")
                     && columns[i].equals("Corporate and foreign bonds");
                 boolean headlineDc = kind.equals("levels")
                     && columns[i].equals("DC pension entitlements");
-                csv.append(',').append(blank ? "" : headlineDc ? "9" : "7");
+                csv.append(',')
+                    .append(blank ? "" : notAvailable ? "NA" : headlineDc ? "9" : "7");
               }
               csv.append('\n');
             }
