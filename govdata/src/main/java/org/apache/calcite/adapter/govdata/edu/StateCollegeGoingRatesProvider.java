@@ -200,8 +200,8 @@ public class StateCollegeGoingRatesProvider implements CachingDataProvider {
         "UNITID", "EFCSTATE", "EFRES02")) {
       Integer institutionState = institutions.get(Integer.valueOf(row.get("UNITID")));
       String count = row.get("EFRES02");
-      // A blank EFRES02 is an institution that reported no recent-graduate count for the state
-      if (institutionState == null || count.isEmpty()) {
+      // Blank, or "." in older files (flag A, not applicable): no recent-graduate count
+      if (institutionState == null || count.isEmpty() || ".".equals(count)) {
         continue;
       }
       Integer residence = Integer.valueOf(row.get("EFCSTATE"));

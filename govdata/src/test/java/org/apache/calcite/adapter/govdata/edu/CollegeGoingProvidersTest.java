@@ -72,7 +72,7 @@ class CollegeGoingProvidersTest {
     File ef = zip("ef.zip",
         "ef2022c.csv", "UNITID,EFCSTATE,EFRES02\n1,8,999\n",
         "ef2022c_rv.csv", "UNITID,EFCSTATE,EFRES02 \n"
-            + "1, 8,100\n2, 8,40\n9, 8,7\n1,48,\n");
+            + "1, 8,100\n2, 8,40\n9, 8,7\n1,48,\n1,98,.\n");
     Map<Integer, Integer> institutions = new HashMap<Integer, Integer>();
     institutions.put(1, 8);
     institutions.put(2, 56);
@@ -80,7 +80,7 @@ class CollegeGoingProvidersTest {
     Map<Integer, StateCollegeGoingRatesProvider.Enrolled> enrolled =
         StateCollegeGoingRatesProvider.readResidence(ef, 2022, institutions);
 
-    // unitid 9 is outside the universe; the blank count adds no state
+    // unitid 9 is outside the universe; blank and "." counts add no state
     assertEquals(1, enrolled.size());
     assertEquals(140, enrolled.get(8).anyState);
     assertEquals(100, enrolled.get(8).inState);
