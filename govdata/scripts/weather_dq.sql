@@ -1487,3 +1487,8 @@ INSERT INTO dq_results
 SELECT 'weather', 'nws_warnings', 'dec_2021_outbreak', CASE WHEN n BETWEEN 140 AND 160 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '140..160', 'tornado warnings on convective day 2021-12-10 (Mayfield outbreak, about 149 reported)'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/nws_warnings', allow_moved_paths=true)
       WHERE phenomena = 'TO' AND convective_date = '2021-12-10');
+
+INSERT INTO dq_results
+SELECT 'weather', 'nws_warnings', 'dec_2021_central_day', CASE WHEN n BETWEEN 100 AND 112 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '100..112', 'tornado warnings on Central date 2021-12-10 (106 widely reported)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/nws_warnings', allow_moved_paths=true)
+      WHERE phenomena = 'TO' AND issue_date_central = '2021-12-10');

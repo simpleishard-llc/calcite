@@ -65,6 +65,7 @@ class NwsWarningTransformerTest {
     assertEquals("2021-12-11 03:30", row.get("expire_utc").asText());
     assertEquals("2021-12-11", row.get("issue_date_utc").asText());
     assertEquals("2021-12-10", row.get("convective_date").asText());
+    assertEquals("2021-12-10", row.get("issue_date_central").asText());
     assertEquals("KY,MO", row.get("states").asText());
     assertEquals("KYC105,MOC133", row.get("ugc_codes").asText());
     assertEquals(2, row.get("ugc_count").asInt());
@@ -110,6 +111,8 @@ class NwsWarningTransformerTest {
             ",,,", "AB").replace("\n", "\r\n"));
 
     assertEquals(2, rows.size());
+    // 22:35 UTC in June is 17:35 Central daylight time.
+    assertEquals("2021-06-14", rows.get(0).get("issue_date_central").asText());
     assertEquals("ILC101", rows.get(0).get("ugc_codes").asText());
   }
 

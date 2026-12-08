@@ -19,6 +19,8 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -48,6 +50,8 @@ public class NwsWarningTransformer implements ResponseTransformer {
   private static final DateTimeFormatter SOURCE_COMPACT_TIME =
       DateTimeFormatter.ofPattern("yyyyMMddHHmm");
   private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+  private static final ZoneId CENTRAL = ZoneId.of("America/Chicago");
 
   private static final String[] COLUMNS = {
       "wfo", "utc_issue", "utc_expire", "utc_init_expire", "phenomena", "gtype", "significance",
@@ -170,6 +174,8 @@ public class NwsWarningTransformer implements ResponseTransformer {
     putText(out, "initial_expire_utc",
         initialExpire == null ? null : SOURCE_TIME.format(initialExpire));
     out.put("issue_date_utc", DATE.format(first.issue));
+    out.put("issue_date_central",
+        DATE.format(first.issue.atZone(ZoneOffset.UTC).withZoneSameInstant(CENTRAL)));
     // The convective (storm) day runs 12:00 UTC to 11:59 UTC, as SPC counts severe weather.
     out.put("convective_date", DATE.format(first.issue.minusHours(12)));
     putText(out, "states", join(states));
