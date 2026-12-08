@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Fox News article's claims about Memphis crime and the Memphis Safe Task Force are mostly accurate.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s2-t1-s1:checked ~ table tbody.s0{display:none}
+#s2-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"]{color:var(--link)}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"] .srtcue{opacity:1}
+#s2-t1-s1:checked ~ .srtreset{display:inline-block}
+#s2-t1-s2:checked ~ table tbody.s0{display:none}
+#s2-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"]{color:var(--link)}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"] .srtcue{opacity:1}
+#s2-t1-s2:checked ~ .srtreset{display:inline-block}
+#s2-t1-s3:checked ~ table tbody.s0{display:none}
+#s2-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"]{color:var(--link)}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"] .srtcue{opacity:1}
+#s2-t1-s3:checked ~ .srtreset{display:inline-block}
+#s2-t3-s1:checked ~ table tbody.s0{display:none}
+#s2-t3-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t3-s1:checked ~ table label[for="s2-t3-s1"]{color:var(--link)}
+#s2-t3-s1:checked ~ table label[for="s2-t3-s1"] .srtcue{opacity:1}
+#s2-t3-s1:checked ~ .srtreset{display:inline-block}
+#s2-t3-s2:checked ~ table tbody.s0{display:none}
+#s2-t3-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t3-s2:checked ~ table label[for="s2-t3-s2"]{color:var(--link)}
+#s2-t3-s2:checked ~ table label[for="s2-t3-s2"] .srtcue{opacity:1}
+#s2-t3-s2:checked ~ .srtreset{display:inline-block}
+#s2-t3-s3:checked ~ table tbody.s0{display:none}
+#s2-t3-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t3-s3:checked ~ table label[for="s2-t3-s3"]{color:var(--link)}
+#s2-t3-s3:checked ~ table label[for="s2-t3-s3"] .srtcue{opacity:1}
+#s2-t3-s3:checked ~ .srtreset{display:inline-block}
+#s2-t3-s4:checked ~ table tbody.s0{display:none}
+#s2-t3-s4:checked ~ table tbody.s4{display:table-row-group}
+#s2-t3-s4:checked ~ table label[for="s2-t3-s4"]{color:var(--link)}
+#s2-t3-s4:checked ~ table label[for="s2-t3-s4"] .srtcue{opacity:1}
+#s2-t3-s4:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Fox News article's claims about Memphis crime and the Memphis Safe Task Force are mostly accurate.</h1>
+<p class="subtitle">FBI Return A (crime.cde_reta, Memphis PD ori TNMPD00, 1985-Oct 2026) vs White House and U.S. Marshals figures relayed by Fox News Digital; overall 1 Pinocchio</p>
+<p class="under-review"><span>Article under review</span><a href="https://www.foxnews.com/us/memphis-track-lowest-crime-rate-25-years-trumps-task-force-tops-15k-arrests-wh-says">https://www.foxnews.com/us/memphis-track-lowest-crime-rate-25-years-trumps-task-force-tops-15k-arrests-wh-says</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 446" width="880" height="446" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="446" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Memphis PD Part I offenses (FBI Return A)</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">crime.cde_reta, ori TNMPD00; 2026 = Jan-Oct only</text>
+  <rect class="panel-edge" x="20" y="82" width="412" height="312" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="82" width="412" height="312" viewBox="0 0 412 312" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="312" class="chart-bg" fill="#ffffff"/>
+    <text id="p1-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Part I offenses per year (2015-2025)</text>
+    <g id="p1-gridlines">
+      <line class="grid" x1="44" y1="56" x2="44" y2="258" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-0" class="tick" x="44" y="274" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">0</text>
+      <line class="grid" x1="93.43" y1="56" x2="93.43" y2="258" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-1" class="tick" x="93.43" y="274" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">10,000</text>
+      <line class="grid" x1="142.86" y1="56" x2="142.86" y2="258" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-2" class="tick" x="142.86" y="274" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">20,000</text>
+      <line class="grid" x1="192.29" y1="56" x2="192.29" y2="258" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-3" class="tick" x="192.29" y="274" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">30,000</text>
+      <line class="grid" x1="241.71" y1="56" x2="241.71" y2="258" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-4" class="tick" x="241.71" y="274" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">40,000</text>
+      <line class="grid" x1="291.14" y1="56" x2="291.14" y2="258" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-5" class="tick" x="291.14" y="274" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">50,000</text>
+      <line class="grid" x1="340.57" y1="56" x2="340.57" y2="258" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-6" class="tick" x="340.57" y="274" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">60,000</text>
+      <line class="grid" x1="390" y1="56" x2="390" y2="258" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-7" class="tick" x="390" y="274" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">70,000</text>
+    </g>
+    <g id="p1-axes">
+      <line class="axis" x1="44" y1="56" x2="44" y2="258" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="44" y1="258" x2="390" y2="258" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p1-category-axis-labels">
+      <text id="p1-xtick-2015" class="tick" x="36" y="69.18" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2015</text>
+      <text id="p1-xtick-2016" class="tick" x="36" y="87.55" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2016</text>
+      <text id="p1-xtick-2017" class="tick" x="36" y="105.91" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2017</text>
+      <text id="p1-xtick-2018" class="tick" x="36" y="124.27" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2018</text>
+      <text id="p1-xtick-2019" class="tick" x="36" y="142.64" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2019</text>
+      <text id="p1-xtick-2020" class="tick" x="36" y="161" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2020</text>
+      <text id="p1-xtick-2021" class="tick" x="36" y="179.36" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2021</text>
+      <text id="p1-xtick-2022" class="tick" x="36" y="197.73" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2022</text>
+      <text id="p1-xtick-2023" class="tick" x="36" y="216.09" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2023</text>
+      <text id="p1-xtick-2024" class="tick" x="36" y="234.45" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2024</text>
+      <text id="p1-xtick-2025" class="tick" x="36" y="252.82" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2025</text>
+    </g>
+    <g id="p1-series-part-i" class="series">
+      <g class="hover">
+        <title>2015 — Part I: 48,585</title>
+        <rect id="p1-mark-part-i-2015" class="bar" x="44" y="59.31" width="240.15" height="10.75" fill="#2563eb"/>
+        <rect class="hit" x="44" y="56.68" width="346" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2016 — Part I: 49,012</title>
+        <rect id="p1-mark-part-i-2016" class="bar" x="44" y="77.67" width="242.26" height="10.75" fill="#2563eb"/>
+        <rect class="hit" x="44" y="75.05" width="346" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2017 — Part I: 54,354</title>
+        <rect id="p1-mark-part-i-2017" class="bar" x="44" y="96.03" width="268.66" height="10.75" fill="#2563eb"/>
+        <rect class="hit" x="44" y="93.41" width="346" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2018 — Part I: 54,697</title>
+        <rect id="p1-mark-part-i-2018" class="bar" x="44" y="114.40" width="270.36" height="10.75" fill="#2563eb"/>
+        <rect class="hit" x="44" y="111.77" width="346" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2019 — Part I: 52,744</title>
+        <rect id="p1-mark-part-i-2019" class="bar" x="44" y="132.76" width="260.71" height="10.75" fill="#2563eb"/>
+        <rect class="hit" x="44" y="130.14" width="346" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2020 — Part I: 51,866</title>
+        <rect id="p1-mark-part-i-2020" class="bar" x="44" y="151.12" width="256.37" height="10.75" fill="#2563eb"/>
+        <rect class="hit" x="44" y="148.50" width="346" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2021 — Part I: 50,132</title>
+        <rect id="p1-mark-part-i-2021" class="bar" x="44" y="169.49" width="247.80" height="10.75" fill="#2563eb"/>
+        <rect class="hit" x="44" y="166.86" width="346" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2022 — Part I: 60,051</title>
+        <rect id="p1-mark-part-i-2022" class="bar" x="44" y="187.85" width="296.82" height="10.75" fill="#2563eb"/>
+        <rect class="hit" x="44" y="185.23" width="346" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2023 — Part I: 69,181</title>
+        <rect id="p1-mark-part-i-2023" class="bar" x="44" y="206.21" width="341.95" height="10.75" fill="#2563eb"/>
+        <rect class="hit" x="44" y="203.59" width="346" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2024 — Part I: 57,744</title>
+        <rect id="p1-mark-part-i-2024" class="bar" x="44" y="224.58" width="285.42" height="10.75" fill="#2563eb"/>
+        <rect class="hit" x="44" y="221.95" width="346" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025 — Part I: 41,352</title>
+        <rect id="p1-mark-part-i-2025" class="bar" x="44" y="242.94" width="204.40" height="10.75" fill="#2563eb"/>
+        <rect class="hit" x="44" y="240.32" width="346" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p1-annotations"><!-- panel annotations --></g>
+  </svg>
+  <rect class="panel-edge" x="448" y="82" width="412" height="312" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="82" width="412" height="312" viewBox="0 0 412 312" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="312" class="chart-bg" fill="#ffffff"/>
+    <text id="p2-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="13" style="font-size:13px" font-weight="600" text-anchor="middle">Jan-Oct 2026 vs 2025: claimed vs Return A drop (%)</text>
+    <g id="p2-gridlines">
+      <line class="grid" x1="82" y1="56" x2="82" y2="234" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-0" class="tick" x="82" y="250" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">0</text>
+      <line class="grid" x1="133.33" y1="56" x2="133.33" y2="234" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-1" class="tick" x="133.33" y="250" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">10</text>
+      <line class="grid" x1="184.67" y1="56" x2="184.67" y2="234" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-2" class="tick" x="184.67" y="250" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">20</text>
+      <line class="grid" x1="236" y1="56" x2="236" y2="234" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-3" class="tick" x="236" y="250" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">30</text>
+      <line class="grid" x1="287.33" y1="56" x2="287.33" y2="234" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-4" class="tick" x="287.33" y="250" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">40</text>
+      <line class="grid" x1="338.67" y1="56" x2="338.67" y2="234" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-5" class="tick" x="338.67" y="250" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">50</text>
+      <line class="grid" x1="390" y1="56" x2="390" y2="234" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-6" class="tick" x="390" y="250" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">60</text>
+    </g>
+    <g id="p2-axes">
+      <line class="axis" x1="82" y1="56" x2="82" y2="234" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="82" y1="234" x2="390" y2="234" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p2-category-axis-labels">
+      <text id="p2-xtick-overall" class="tick" x="74" y="74.83" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Overall</text>
+      <text id="p2-xtick-murder" class="tick" x="74" y="104.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Murder</text>
+      <text id="p2-xtick-robbery" class="tick" x="74" y="134.17" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Robbery</text>
+      <text id="p2-xtick-agg-assault" class="tick" x="74" y="163.83" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Agg. assault</text>
+      <text id="p2-xtick-burglary" class="tick" x="74" y="193.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Burglary</text>
+      <text id="p2-xtick-vehicle-theft" class="tick" x="74" y="223.17" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Vehicle theft</text>
+    </g>
+    <g id="p2-series-white-house-fox-claim" class="series">
+      <g class="hover">
+        <title>Overall — White House/Fox claim: 36</title>
+        <rect id="p2-mark-white-house-fox-claim-overall" class="bar" x="82" y="61.34" width="184.80" height="8.49" fill="#2563eb"/>
+        <rect class="hit" x="82" y="57.59" width="308" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Murder — White House/Fox claim: 35</title>
+        <rect id="p2-mark-white-house-fox-claim-murder" class="bar" x="82" y="91.01" width="179.67" height="8.49" fill="#2563eb"/>
+        <rect class="hit" x="82" y="87.25" width="308" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Robbery — White House/Fox claim: 43</title>
+        <rect id="p2-mark-white-house-fox-claim-robbery" class="bar" x="82" y="120.67" width="220.73" height="8.49" fill="#2563eb"/>
+        <rect class="hit" x="82" y="116.92" width="308" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Agg. assault — White House/Fox claim: 26</title>
+        <rect id="p2-mark-white-house-fox-claim-agg-assault" class="bar" x="82" y="150.34" width="133.47" height="8.49" fill="#2563eb"/>
+        <rect class="hit" x="82" y="146.59" width="308" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Burglary — White House/Fox claim: 27</title>
+        <rect id="p2-mark-white-house-fox-claim-burglary" class="bar" x="82" y="180.01" width="138.60" height="8.49" fill="#2563eb"/>
+        <rect class="hit" x="82" y="176.25" width="308" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Vehicle theft — White House/Fox claim: 57</title>
+        <rect id="p2-mark-white-house-fox-claim-vehicle-theft" class="bar" x="82" y="209.67" width="292.60" height="8.49" fill="#2563eb"/>
+        <rect class="hit" x="82" y="205.92" width="308" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p2-series-return-a-recomputed" class="series">
+      <g class="hover">
+        <title>Overall — Return A recomputed: 31.2</title>
+        <rect id="p2-mark-return-a-recomputed-overall" class="bar" x="82" y="70.83" width="160.16" height="8.49" fill="#ea580c"/>
+        <rect class="hit" x="82" y="67.08" width="308" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Murder — Return A recomputed: 25.4</title>
+        <rect id="p2-mark-return-a-recomputed-murder" class="bar" x="82" y="100.50" width="130.39" height="8.49" fill="#ea580c"/>
+        <rect class="hit" x="82" y="96.75" width="308" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Robbery — Return A recomputed: 38.8</title>
+        <rect id="p2-mark-return-a-recomputed-robbery" class="bar" x="82" y="130.17" width="199.17" height="8.49" fill="#ea580c"/>
+        <rect class="hit" x="82" y="126.41" width="308" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Agg. assault — Return A recomputed: 21.2</title>
+        <rect id="p2-mark-return-a-recomputed-agg-assault" class="bar" x="82" y="159.83" width="108.83" height="8.49" fill="#ea580c"/>
+        <rect class="hit" x="82" y="156.08" width="308" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Burglary — Return A recomputed: 27.4</title>
+        <rect id="p2-mark-return-a-recomputed-burglary" class="bar" x="82" y="189.50" width="140.65" height="8.49" fill="#ea580c"/>
+        <rect class="hit" x="82" y="185.75" width="308" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Vehicle theft — Return A recomputed: 51.3</title>
+        <rect id="p2-mark-return-a-recomputed-vehicle-theft" class="bar" x="82" y="219.17" width="263.34" height="8.49" fill="#ea580c"/>
+        <rect class="hit" x="82" y="215.41" width="308" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p2-legend">
+      <rect id="p2-legend-swatch-white-house-fox-claim" x="63" y="278" width="11" height="11" fill="#2563eb"/>
+      <text id="p2-legend-label-white-house-fox-claim" class="legend-label" x="79" y="287" fill="#1f2328" font-size="11" style="font-size:11px">White House/Fox claim</text>
+      <rect id="p2-legend-swatch-return-a-recomputed" x="218" y="278" width="11" height="11" fill="#ea580c"/>
+      <text id="p2-legend-label-return-a-recomputed" class="legend-label" x="234" y="287" fill="#1f2328" font-size="11" style="font-size:11px">Return A recomputed</text>
+    </g>
+    <g id="p2-annotations"><!-- panel annotations --></g>
+  </svg>
+  <g id="brand">
+  <svg x="20" y="405" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="420" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:62853/a/d45dc780ae217400125dd24efafcafb8.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p><strong>1 Pinocchio.</strong> The article faithfully relays White House figures, and the direction and rough size hold against FBI Return A data for Memphis PD: Part I offenses fell 28% in 2025 and about 31% in Jan-Oct 2026 versus Jan-Oct 2025, and 2025's total is the lowest in the warehouse series (back to 1985). But several category drops are larger than the FBI data show (murder -25% not -35%; aggravated assault -21% not -26%), the December arrest and seizure totals have no source I could find, and the piece credits the task force for a decline that had already started before it began. Those omissions are the main reason it is not a 0.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s0" checked><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s1"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s2"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s2-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s2-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 83/100 — mostly honest</strong> &middot; <strong>Bias +100/100 — too few errors to characterize</strong></p><p>3 claims graded, 0 not gradable, 2 fell short. In this article only.</p></div>
+<p><strong>1</strong> true &middot; <strong>2</strong> mostly true &middot; <strong>3</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-mostly-true"><td>1</td><td>Memphis is on track to record its lowest crime rate in 25 years in 2026</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH release</a></td></tr>
+<tr class="verdict-mostly-true"><td>8</td><td>Administration officials and law enforcement leaders attributed the improvements to collaboration between local and federal agencies.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://tennesseelookout.com/2026/10/19/attorney-general-touts-success-of-trump-task-force-in-memphis/">Tennessee Lookout</a></td></tr>
+<tr class="verdict-true"><td>2</td><td>In 2025, Memphis recorded fewer than 200 murders for the first time since 2019.</td><td><strong>true</strong></td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH release</a></td></tr>
+</tbody></table>
+<h3>Claims by White House — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 83/100 — mostly honest</strong> &middot; <strong>Bias +13/100 — no consistent lean</strong></p><p>5 claims graded, 0 not gradable, 4 fell short. In this article only.</p></div>
+<p><strong>1</strong> true &middot; <strong>2</strong> mostly true &middot; <strong>2</strong> unsupported &middot; <strong>5</strong> assertions checked</p>
+<input type="radio" name="s2-t3" class="srtbox" id="s2-t3-s0" checked><input type="radio" name="s2-t3" class="srtbox" id="s2-t3-s1"><input type="radio" name="s2-t3" class="srtbox" id="s2-t3-s2"><input type="radio" name="s2-t3" class="srtbox" id="s2-t3-s3"><input type="radio" name="s2-t3" class="srtbox" id="s2-t3-s4"><table><thead><tr><th><label class="srth" for="s2-t3-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t3-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t3-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t3-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-mostly-true"><td>3</td><td>Under the Memphis Safe Task Force, which began operations in September 2025, overall crime in the Tennessee city has dropped 36% year-over-year, officials said.</td><td><strong>mostly true</strong> &middot; causal claim &middot; central claim</td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH release</a></td></tr><tr class="verdict-unsupported"><td>4</td><td>The task force has made more than 15,000 arrests across major criminal categories, including murder suspects, sex offenders and drug traffickers, while seizing more than 2,400 illegal firearms, according to the White House.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.usmarshals.gov/es/node/191116">USMS Aug 26 2026</a>; <a href="https://www.usmarshals.gov/es/node/191566">USMS Sept 1 2026</a>; <a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH Sept 15 2026</a></td></tr><tr class="verdict-unsupported"><td>5</td><td>Statistics show that among those arrested, 162 were homicide suspects, more than 1,500 were arrested in connection with drug-related crimes and more than 1,600 were identified as gang members. Additionally, 201 missing children were located, according to officials.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.usmarshals.gov/es/node/191116">USMS Aug 26 2026</a>; <a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH Sept 15 2026</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>Between those years, overall crime dropped 28%, while shootings fell nearly 40%, robberies declined 31%, murders decreased 26%, aggravated assaults fell 22%, burglaries dropped 21% and shoplifting declined 17%.</td><td><strong>mostly true</strong></td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH release</a></td></tr><tr class="verdict-true"><td>6</td><td>The enforcement efforts coincided with a 57% drop in auto thefts, a 43% decline in robberies, a 44% decrease in shoplifting, a 35% drop in murders, a 27% decline in burglaries and a 26% decrease in aggravated assaults.</td><td><strong>true</strong></td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH release</a>; <a href="https://www.foxnews.com/us/blue-city-staggering-40-violent-crime-drop-blueprint-cities-law-enforcement-expert-says">Fox MPD data</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-mostly-true"><td>7</td><td>Between those years, overall crime dropped 28%, while shootings fell nearly 40%, robberies declined 31%, murders decreased 26%, aggravated assaults fell 22%, burglaries dropped 21% and shoplifting declined 17%.</td><td><strong>mostly true</strong></td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH release</a></td></tr><tr class="verdict-true"><td>6</td><td>The enforcement efforts coincided with a 57% drop in auto thefts, a 43% decline in robberies, a 44% decrease in shoplifting, a 35% drop in murders, a 27% decline in burglaries and a 26% decrease in aggravated assaults.</td><td><strong>true</strong></td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH release</a>; <a href="https://www.foxnews.com/us/blue-city-staggering-40-violent-crime-drop-blueprint-cities-law-enforcement-expert-says">Fox MPD data</a></td></tr><tr class="verdict-unsupported"><td>5</td><td>Statistics show that among those arrested, 162 were homicide suspects, more than 1,500 were arrested in connection with drug-related crimes and more than 1,600 were identified as gang members. Additionally, 201 missing children were located, according to officials.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.usmarshals.gov/es/node/191116">USMS Aug 26 2026</a>; <a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH Sept 15 2026</a></td></tr><tr class="verdict-unsupported"><td>4</td><td>The task force has made more than 15,000 arrests across major criminal categories, including murder suspects, sex offenders and drug traffickers, while seizing more than 2,400 illegal firearms, according to the White House.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.usmarshals.gov/es/node/191116">USMS Aug 26 2026</a>; <a href="https://www.usmarshals.gov/es/node/191566">USMS Sept 1 2026</a>; <a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH Sept 15 2026</a></td></tr><tr class="verdict-mostly-true"><td>3</td><td>Under the Memphis Safe Task Force, which began operations in September 2025, overall crime in the Tennessee city has dropped 36% year-over-year, officials said.</td><td><strong>mostly true</strong> &middot; causal claim &middot; central claim</td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH release</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-mostly-true"><td>7</td><td>Between those years, overall crime dropped 28%, while shootings fell nearly 40%, robberies declined 31%, murders decreased 26%, aggravated assaults fell 22%, burglaries dropped 21% and shoplifting declined 17%.</td><td><strong>mostly true</strong></td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH release</a></td></tr><tr class="verdict-true"><td>6</td><td>The enforcement efforts coincided with a 57% drop in auto thefts, a 43% decline in robberies, a 44% decrease in shoplifting, a 35% drop in murders, a 27% decline in burglaries and a 26% decrease in aggravated assaults.</td><td><strong>true</strong></td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH release</a>; <a href="https://www.foxnews.com/us/blue-city-staggering-40-violent-crime-drop-blueprint-cities-law-enforcement-expert-says">Fox MPD data</a></td></tr><tr class="verdict-unsupported"><td>4</td><td>The task force has made more than 15,000 arrests across major criminal categories, including murder suspects, sex offenders and drug traffickers, while seizing more than 2,400 illegal firearms, according to the White House.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.usmarshals.gov/es/node/191116">USMS Aug 26 2026</a>; <a href="https://www.usmarshals.gov/es/node/191566">USMS Sept 1 2026</a>; <a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH Sept 15 2026</a></td></tr><tr class="verdict-mostly-true"><td>3</td><td>Under the Memphis Safe Task Force, which began operations in September 2025, overall crime in the Tennessee city has dropped 36% year-over-year, officials said.</td><td><strong>mostly true</strong> &middot; causal claim &middot; central claim</td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH release</a></td></tr><tr class="verdict-unsupported"><td>5</td><td>Statistics show that among those arrested, 162 were homicide suspects, more than 1,500 were arrested in connection with drug-related crimes and more than 1,600 were identified as gang members. Additionally, 201 missing children were located, according to officials.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.usmarshals.gov/es/node/191116">USMS Aug 26 2026</a>; <a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH Sept 15 2026</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>7</td><td>Between those years, overall crime dropped 28%, while shootings fell nearly 40%, robberies declined 31%, murders decreased 26%, aggravated assaults fell 22%, burglaries dropped 21% and shoplifting declined 17%.</td><td><strong>mostly true</strong></td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH release</a></td></tr><tr class="verdict-mostly-true"><td>3</td><td>Under the Memphis Safe Task Force, which began operations in September 2025, overall crime in the Tennessee city has dropped 36% year-over-year, officials said.</td><td><strong>mostly true</strong> &middot; causal claim &middot; central claim</td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH release</a></td></tr><tr class="verdict-true"><td>6</td><td>The enforcement efforts coincided with a 57% drop in auto thefts, a 43% decline in robberies, a 44% decrease in shoplifting, a 35% drop in murders, a 27% decline in burglaries and a 26% decrease in aggravated assaults.</td><td><strong>true</strong></td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH release</a>; <a href="https://www.foxnews.com/us/blue-city-staggering-40-violent-crime-drop-blueprint-cities-law-enforcement-expert-says">Fox MPD data</a></td></tr><tr class="verdict-unsupported"><td>4</td><td>The task force has made more than 15,000 arrests across major criminal categories, including murder suspects, sex offenders and drug traffickers, while seizing more than 2,400 illegal firearms, according to the White House.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.usmarshals.gov/es/node/191116">USMS Aug 26 2026</a>; <a href="https://www.usmarshals.gov/es/node/191566">USMS Sept 1 2026</a>; <a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH Sept 15 2026</a></td></tr><tr class="verdict-unsupported"><td>5</td><td>Statistics show that among those arrested, 162 were homicide suspects, more than 1,500 were arrested in connection with drug-related crimes and more than 1,600 were identified as gang members. Additionally, 201 missing children were located, according to officials.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.usmarshals.gov/es/node/191116">USMS Aug 26 2026</a>; <a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH Sept 15 2026</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-mostly-true"><td>3</td><td>Under the Memphis Safe Task Force, which began operations in September 2025, overall crime in the Tennessee city has dropped 36% year-over-year, officials said.</td><td><strong>mostly true</strong> &middot; causal claim &middot; central claim</td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH release</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>Between those years, overall crime dropped 28%, while shootings fell nearly 40%, robberies declined 31%, murders decreased 26%, aggravated assaults fell 22%, burglaries dropped 21% and shoplifting declined 17%.</td><td><strong>mostly true</strong></td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH release</a></td></tr><tr class="verdict-true"><td>6</td><td>The enforcement efforts coincided with a 57% drop in auto thefts, a 43% decline in robberies, a 44% decrease in shoplifting, a 35% drop in murders, a 27% decline in burglaries and a 26% decrease in aggravated assaults.</td><td><strong>true</strong></td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH release</a>; <a href="https://www.foxnews.com/us/blue-city-staggering-40-violent-crime-drop-blueprint-cities-law-enforcement-expert-says">Fox MPD data</a></td></tr><tr class="verdict-unsupported"><td>4</td><td>The task force has made more than 15,000 arrests across major criminal categories, including murder suspects, sex offenders and drug traffickers, while seizing more than 2,400 illegal firearms, according to the White House.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.usmarshals.gov/es/node/191116">USMS Aug 26 2026</a>; <a href="https://www.usmarshals.gov/es/node/191566">USMS Sept 1 2026</a>; <a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH Sept 15 2026</a></td></tr><tr class="verdict-unsupported"><td>5</td><td>Statistics show that among those arrested, 162 were homicide suspects, more than 1,500 were arrested in connection with drug-related crimes and more than 1,600 were identified as gang members. Additionally, 201 missing children were located, according to officials.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.usmarshals.gov/es/node/191116">USMS Aug 26 2026</a>; <a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH Sept 15 2026</a></td></tr></tbody></table><label class="srtreset" for="s2-t3-s0">reset order</label>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>1</strong> true &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th></tr></thead><tbody>
+<tr class="verdict-true"><td>9</td><td>That operation resulted in the arrest of 46 homicide suspects, the seizure of more than 2,400 illegal firearms and the recovery of 32 missing children, the White House told Fox News Digital last month.</td><td><strong>true</strong></td></tr>
+</tbody></table>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-mostly-true"><summary>#1 &middot; <strong>mostly true</strong> &mdash; Memphis is on track to record its lowest crime rate in 25 years in 2026</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>2025 Part I 41,352 (lowest since 1985); Jan-Oct 2026 25,082 <code>crime.cde_reta</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH release</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says a lowest crime rate in 25 years; the data show counts (not rates) that are the lowest since at least 1985, so the span is understated, and the decline began before the task force.</dd>
+<dt>Why</dt><dd>Return A counts for TNMPD00; 2026 is a partial-year projection.</dd>
+<dt>Warehouse searched for</dt><dd>Memphis police department Part I offenses monthly crime</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT year, sum(actual_murder+actual_rape_total+actual_robbery_total+actual_assault_total-actual_assault_simple+actual_burglary_total+actual_theft_total+actual_motor_vehicle_theft_total) FROM crime.cde_reta WHERE ori='TNMPD00' GROUP BY year</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; In 2025, Memphis recorded fewer than 200 murders for the first time since 2019.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>189 murders in 2025; 196 in 2019; 251 in 2024 <code>crime.cde_reta</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH release</a></li></ul></dd>
+<dt>Why</dt><dd>Return A murder counts.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT year, sum(actual_murder) FROM crime.cde_reta WHERE ori='TNMPD00' GROUP BY year</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#3 &middot; <strong>mostly true</strong> &mdash; Under the Memphis Safe Task Force, which began operations in September 2025, overall crime in the Tennessee city has dropped 36% year-over-year, officials said.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by White House — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>-31.2% (25,082 vs 36,441) <code>crime.cde_reta</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH release</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says -36% overall; Return A Part I for Jan-Oct 2026 vs 2025 shows -31.2%. The drop is a Sept 2025 step change; Sept-Oct year over year is only -9%.</dd>
+<dt>Why</dt><dd>Direction right, magnitude somewhat larger than FBI data; MPD's own counts may differ.</dd>
+<dt>Evidence found and set aside because</dt><dd>The WH release does state 'nearly 36%' (its basis is MPD data); the article relays it accurately, so fidelity is true. Graded mostly true because FBI Return A shows a smaller drop.</dd>
+<dt>Windows tested</dt><dd>Jan-Oct 2026 vs 2025: -31.2%; Sept-Oct 2026 vs 2025: -9.0%</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT year, sum(actual_murder+actual_rape_total+actual_robbery_total+actual_assault_total-actual_assault_simple+actual_burglary_total+actual_theft_total+actual_motor_vehicle_theft_total) FROM crime.cde_reta WHERE ori='TNMPD00' AND month&lt;=10 GROUP BY year</code></pre></details>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#4 &middot; <strong>unsupported</strong> &mdash; The task force has made more than 15,000 arrests across major criminal categories, including murder suspects, sex offenders and drug traffickers, while seizing more than 2,400 illegal firearms, according to the White House.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by White House — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.usmarshals.gov/es/node/191116">USMS Aug 26 2026</a></li><li><a href="https://www.usmarshals.gov/es/node/191566">USMS Sept 1 2026</a></li><li><a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH Sept 15 2026</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>No source states 15,000/2,400 for Memphis. U.S. Marshals reported 12,105 arrests and 2,066 firearms on Aug 26 2026 and 853 arrests/118 guns in August; the WH said 12,747 and 2,160 on Sept 15. At that pace the December totals are plausible, but the White House is the only source and a trajectory is not a source.</dd>
+<dt>Evidence found and set aside because</dt><dd>The only source stating 2,400 firearms is Fox's D.C. task force article, which attributes it to the D.C. operation, not Memphis; it does not support the Memphis figure.</dd>
+<dt>Warehouse searched for</dt><dd>Memphis Safe Task Force arrests and firearms seized</dd>
+<dt>Web searches run</dt><dd>Memphis Safe Task Force 15,000 arrests 2,400 firearms 201 missing children 162 homicide</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#5 &middot; <strong>unsupported</strong> &mdash; Statistics show that among those arrested, 162 were homicide suspects, more than 1,500 were arrested in connection with drug-related crimes and more than 1,600 were identified as gang members. Additionally, 201 missing children were located, according to officials.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by White House — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.usmarshals.gov/es/node/191116">USMS Aug 26 2026</a></li><li><a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH Sept 15 2026</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>USMS Aug 26 2026: 122 homicide, 1,312 drug, 1,327 gang arrests, 186 missing children; WH Sept 15: 131, 1,363, 1,408, 189. The article's totals continue the trend but no source states them.</dd>
+<dt>Warehouse searched for</dt><dd>Memphis Safe Task Force homicide, drug, gang arrests and missing children</dd>
+<dt>Web searches run</dt><dd>Memphis Safe Task Force 15,000 arrests 2,400 firearms 201 missing children 162 homicide</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; The enforcement efforts coincided with a 57% drop in auto thefts, a 43% decline in robberies, a 44% decrease in shoplifting, a 35% drop in murders, a 27% decline in burglaries and a 26% decrease in aggravated assaults.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by White House — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>FBI Return A Jan-Oct 2026 vs 2025: MVT -51.3, robbery -38.8, murder -25.4, burglary -27.4, agg assault -21.2 <code>crime.cde_reta</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH release</a></li><li><a href="https://www.foxnews.com/us/blue-city-staggering-40-violent-crime-drop-blueprint-cities-law-enforcement-expert-says">Fox MPD data</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Matches the White House release (57/42/36/26) and MPD figures cited by Fox (MVT -64%, robbery -45%, homicide -36%, burglary -28%); the same direction in every FBI Return A category, but FBI data show smaller drops for murder (-25%), aggravated assault (-21%), vehicle theft (-51%), robbery (-39%); burglary matches. Shoplifting not in Return A. Agency-reported figures, so graded true as relayed.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT year, sum(actual_murder), sum(actual_robbery_total), sum(actual_assault_total-actual_assault_simple), sum(actual_burglary_total), sum(actual_motor_vehicle_theft_total) FROM crime.cde_reta WHERE ori='TNMPD00' AND month&lt;=10 AND year IN (2025,2026) GROUP BY year</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#7 &middot; <strong>mostly true</strong> &mdash; Between those years, overall crime dropped 28%, while shootings fell nearly 40%, robberies declined 31%, murders decreased 26%, aggravated assaults fell 22%, burglaries dropped 21% and shoplifting declined 17%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by White House — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>Part I 57,744 to 41,352 <code>crime.cde_reta</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">WH release</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim says aggravated assaults -22%, murders -26%, burglaries -21%; Return A 2025 vs 2024 shows -26.4%, -24.7% and -22.9%. Overall (-28.4%) and robbery (-31.0%) match. Shootings and shoplifting are not in Return A.</dd>
+<dt>Why</dt><dd>Headline and robbery match; small category differences consistent with MPD vs FBI definitions.</dd>
+<dt>Windows tested</dt><dd>2025 vs 2024: -28.4%; 2024 vs 2023: -16.5%</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT year, sum(actual_murder+actual_rape_total+actual_robbery_total+actual_assault_total-actual_assault_simple+actual_burglary_total+actual_theft_total+actual_motor_vehicle_theft_total) FROM crime.cde_reta WHERE ori='TNMPD00' AND year IN (2024,2025) GROUP BY year</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#8 &middot; <strong>mostly true</strong> &mdash; Administration officials and law enforcement leaders attributed the improvements to collaboration between local and federal agencies.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Jan-Aug 2025 30,813 vs 39,637 in 2024 <code>crime.cde_reta</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://tennesseelookout.com/2026/10/19/attorney-general-touts-success-of-trump-task-force-in-memphis/">Tennessee Lookout</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The attribution was made as quoted, but the data cannot isolate it: Jan-Aug 2025 was already down 22% before the task force, and Sept-Oct 2026 was only 9% below Sept-Oct 2025.</dd>
+<dt>Why</dt><dd>Officials' attribution is reported accurately; causal support is weak and the piece offers no counterview.</dd>
+<dt>Windows tested</dt><dd>Jan-Aug 2025 vs 2024: -22.3%; Sept-Oct 2026 vs 2025: -9.0%</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT year, sum(CASE WHEN month&lt;=8 THEN actual_murder+actual_rape_total+actual_robbery_total+actual_assault_total-actual_assault_simple+actual_burglary_total+actual_theft_total+actual_motor_vehicle_theft_total END) FROM crime.cde_reta WHERE ori='TNMPD00' GROUP BY year</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; That operation resulted in the arrest of 46 homicide suspects, the seizure of more than 2,400 illegal firearms and the recovery of 32 missing children, the White House told Fox News Digital last month.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Fox News DC task force article (fetched) states: 46 homicide suspects, more than 2,400 illegal firearms, 32 missing children, per the White House<ul class="claim-sources"><li><a href="https://www.foxnews.com/politics/trumps-dc-crime-crackdown-tops-20000-arrests-more-americans-say-capital-safe">Fox DC article</a></li></ul></dd>
+<dt>Why</dt><dd>Matches Fox's own report of the White House release; it only proves fidelity. The same 2,400 firearms figure is given for both cities.</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Figures in the article not graded as claims</h2>
+<ul><li><strong>163</strong> &mdash; Appears only in a linked headline about a Florida operation, not an assertion of the article body.</li><li><strong>40%</strong> &mdash; Appears only in a linked headline about a different story.</li></ul>
+</section>
+<section>
+<h2>What the warehouse shows</h2>
+<p>Part I offenses (murder, rape, robbery, aggravated assault, burglary, larceny, vehicle theft): 2024 57,744; 2025 41,352 (-28.4%, matches the claimed 28%). 2025 is below every year since 1985 (previous low 1999 at 51,033). Murders: 189 in 2025, first year under 200 since 2019 (196); true. Jan-Oct 2026 vs Jan-Oct 2025: overall 25,082 vs 36,441 (-31.2%), murder 126 vs 169 (-25%), robbery -39%, aggravated assault -21%, burglary -27%, vehicle theft -51%, larceny -31%. Nov 2026 is partial and excluded. Return A may differ from Memphis PD's own counts (Fox's companion article cites MPD: violent crime -40.5%, vehicle theft -64%). The article's category percentages match the White House release and MPD-based figures, so they are graded true as relays; the FBI-data gaps are noted in each claim's reason.</p>
+</section>
+<section>
+<h2>Misleading context</h2>
+<ul><li>The decline pre-dates the task force: Jan-Aug 2025 was already 22% below Jan-Aug 2024 (30,813 vs 39,637); vehicle theft peaked in 2023 (15,716).</li><li>The 2026 year-over-year drop is mostly a step change in Sept 2025. For Sept-Oct, when the task force operated in both years, the decline was only about 9% (5,124 vs 5,628). A before/after comparison cannot separate the task force from other causes, yet the article reports officials' attribution with no dissent.</li><li>'Lowest in 25 years' is an on-pace claim for 2026 (a partial year); the data show the 2025 level is already the lowest in at least 40 years.</li><li>The 2,400 firearms figure is identical to the D.C. task force's total quoted in the same article.</li><li>The article omits criticism that task-force arrests include many immigration arrests without convictions (NPR, surfaced in search; not re-verified).</li></ul>
+</section>
+<section>
+<h2>Sources read</h2>
+<p>White House release of Sept 15, 2026; U.S. Marshals releases Aug 26 2026 (12,105 arrests, 122 homicide, 1,312 drug, 1,327 gang, 2,066 firearms, 186 missing children) and Sept 1 2026 (August: 853 arrests); Fox News D.C. task force articles; Fox companion Memphis article (MPD data). All links in the article were fetched.</p>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>5 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 7 rows — 4889 ms</summary><pre><code>SELECT ori, agency_name, state_abbr FROM crime.cde_agencies WHERE agency_name ILIKE '%Memphis%' FETCH FIRST 10 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 63 rows — 2200 ms</summary><pre><code>SELECT ori, year, count(*) n, sum(actual_murder) mur, sum(actual_robbery_total) rob, sum(actual_assault_total-actual_assault_simple) agg, sum(actual_burglary_total) bur, sum(actual_motor_vehicle_theft_total) mvt, sum(actual_theft_total) lar FROM crime.cde_reta WHERE agency_name ILIKE '%Memphis%' AND agency_state_name ILIKE '%Tenn%' AND year&gt;=2018 GROUP BY ori, year ORDER BY ori, year</code></pre></details>
+<details class="sqltoggle"><summary>query — 42 rows — 1227 ms</summary><pre><code>SELECT year, sum(actual_murder) mur, sum(actual_rape_total) rape, sum(actual_robbery_total) rob, sum(actual_assault_total-actual_assault_simple) agg, sum(actual_burglary_total) bur, sum(actual_theft_total) lar, sum(actual_motor_vehicle_theft_total) mvt, sum(actual_murder+actual_rape_total+actual_robbery_total+actual_assault_total-actual_assault_simple+actual_burglary_total+actual_theft_total+actual_motor_vehicle_theft_total) part1, max(number_of_months_reported) mo FROM crime.cde_reta WHERE ori='TNMPD00' GROUP BY year ORDER BY year</code></pre></details>
+<details class="sqltoggle"><summary>query — 36 rows — 1274 ms</summary><pre><code>SELECT year, month, actual_murder mur, actual_robbery_total rob, actual_assault_total-actual_assault_simple agg, actual_burglary_total bur, actual_motor_vehicle_theft_total mvt, actual_theft_total lar FROM crime.cde_reta WHERE ori='TNMPD00' AND year&gt;=2024 ORDER BY year, month</code></pre></details>
+<details class="sqltoggle"><summary>query — 4 rows — 1447 ms</summary><pre><code>SELECT year, sum(CASE WHEN month&lt;=8 THEN actual_murder+actual_rape_total+actual_robbery_total+actual_assault_total-actual_assault_simple+actual_burglary_total+actual_theft_total+actual_motor_vehicle_theft_total END) p1_janaug, sum(CASE WHEN month&gt;=9 AND month&lt;=10 THEN actual_murder+actual_rape_total+actual_robbery_total+actual_assault_total-actual_assault_simple+actual_burglary_total+actual_theft_total+actual_motor_vehicle_theft_total END) p1_sepoct, sum(CASE WHEN month&lt;=10 THEN actual_murder+actual_rape_total+actual_robbery_total+actual_assault_total-actual_assault_simple+actual_burglary_total+actual_theft_total+actual_motor_vehicle_theft_total END) p1_janoct FROM crime.cde_reta WHERE ori='TNMPD00' AND year IN (2023,2024,2025,2026) GROUP BY year ORDER BY year</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li><a href="https://cde.ucr.cjis.gov/">AskAmerica crime.cde_reta (FBI Return A), Memphis PD TNMPD00</a><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT year, sum(actual_murder+actual_rape_total+actual_robbery_total+actual_assault_total-actual_assault_simple+actual_burglary_total+actual_theft_total+actual_motor_vehicle_theft_total) part1 FROM crime.cde_reta WHERE ori='TNMPD00' GROUP BY year ORDER BY year</code></pre></details></li>
+<li><a href="https://www.whitehouse.gov/releases/2026/09/president-trump-promised-to-make-memphis-safe-again-one-year-later-the-numbers-prove-it/">White House, Sept 15 2026 Memphis release</a></li>
+<li><a href="https://www.usmarshals.gov/es/node/191116">U.S. Marshals, Aug 26 2026</a></li>
+<li><a href="https://www.usmarshals.gov/es/node/191566">U.S. Marshals, Sept 1 2026</a></li>
+<li><a href="https://www.foxnews.com/politics/trumps-dc-crime-crackdown-tops-20000-arrests-more-americans-say-capital-safe">Fox News DC task force article</a></li>
+<li><a href="https://www.foxnews.com/us/blue-city-staggering-40-violent-crime-drop-blueprint-cities-law-enforcement-expert-says">Fox News Memphis violent crime article</a></li>
+<li><a href="https://tennesseelookout.com/2026/10/19/attorney-general-touts-success-of-trump-task-force-in-memphis/">Tennessee Lookout, AG touts task force</a></li>
+</ol>
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>

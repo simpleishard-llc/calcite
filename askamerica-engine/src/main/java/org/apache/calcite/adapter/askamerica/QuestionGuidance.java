@@ -48,6 +48,12 @@ final class QuestionGuidance {
      *  and the refused-fetch tool result all carry this text. */
     static final String REFUSED_SOURCE_RULE =
         "When web_fetch is refused a source (HTTP 401, 403, 429, 451 or 511), first fetch the "
+        + "same publisher's AMP copy (the URL with /amp/ appended, e.g. "
+        + "thehill.com/policy/.../ becomes thehill.com/policy/.../amp/). When the refused URL "
+        + "is the article being fact-checked, another outlet's report of the same story is a "
+        + "different text: extract the claims from the assigned article's own wording (its AMP "
+        + "copy or your own fetch tool), and mark any claim you could only read in another "
+        + "outlet's version as such. Next, fetch the "
         + "document at another primary source (publisher mirror or data file, govinfo.gov for "
         + "congress.gov text, agency report PDF, dataset API). With none, you MUST retry that "
         + "URL with your own fetch tool before grading it 'unsupported': grade from its "

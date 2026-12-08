@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Fortune article's claims about Jensen Huang's Nvidia shareholdings, SEC filings and Senate testimony are biased and mostly accurate.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s2-t1-s1:checked ~ table tbody.s0{display:none}
+#s2-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"]{color:var(--link)}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"] .srtcue{opacity:1}
+#s2-t1-s1:checked ~ .srtreset{display:inline-block}
+#s2-t1-s2:checked ~ table tbody.s0{display:none}
+#s2-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"]{color:var(--link)}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"] .srtcue{opacity:1}
+#s2-t1-s2:checked ~ .srtreset{display:inline-block}
+#s2-t1-s3:checked ~ table tbody.s0{display:none}
+#s2-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"]{color:var(--link)}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"] .srtcue{opacity:1}
+#s2-t1-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s1:checked ~ table tbody.s0{display:none}
+#s2-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"]{color:var(--link)}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"] .srtcue{opacity:1}
+#s2-t2-s1:checked ~ .srtreset{display:inline-block}
+#s2-t2-s2:checked ~ table tbody.s0{display:none}
+#s2-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"]{color:var(--link)}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"] .srtcue{opacity:1}
+#s2-t2-s2:checked ~ .srtreset{display:inline-block}
+#s2-t2-s3:checked ~ table tbody.s0{display:none}
+#s2-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"]{color:var(--link)}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"] .srtcue{opacity:1}
+#s2-t2-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s4:checked ~ table tbody.s0{display:none}
+#s2-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"]{color:var(--link)}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"] .srtcue{opacity:1}
+#s2-t2-s4:checked ~ .srtreset{display:inline-block}
+#s2-t4-s1:checked ~ table tbody.s0{display:none}
+#s2-t4-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t4-s1:checked ~ table label[for="s2-t4-s1"]{color:var(--link)}
+#s2-t4-s1:checked ~ table label[for="s2-t4-s1"] .srtcue{opacity:1}
+#s2-t4-s1:checked ~ .srtreset{display:inline-block}
+#s2-t4-s2:checked ~ table tbody.s0{display:none}
+#s2-t4-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t4-s2:checked ~ table label[for="s2-t4-s2"]{color:var(--link)}
+#s2-t4-s2:checked ~ table label[for="s2-t4-s2"] .srtcue{opacity:1}
+#s2-t4-s2:checked ~ .srtreset{display:inline-block}
+#s2-t4-s3:checked ~ table tbody.s0{display:none}
+#s2-t4-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t4-s3:checked ~ table label[for="s2-t4-s3"]{color:var(--link)}
+#s2-t4-s3:checked ~ table label[for="s2-t4-s3"] .srtcue{opacity:1}
+#s2-t4-s3:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Fortune article's claims about Jensen Huang's Nvidia shareholdings, SEC filings and Senate testimony are biased and mostly accurate.</h1>
+<p class="under-review"><span>Article under review</span><a href="https://fortune.com/2026/12/02/jensen-huang-nvidia-less-stock-testimony/">https://fortune.com/2026/12/02/jensen-huang-nvidia-less-stock-testimony/</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 412" width="880" height="412" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="412" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Huang direct NVDA holdings: Form 4 (Sep 18) vs Form 3 (Dec 2)</text>
+  <g id="p1-stat">
+  <rect class="panel-edge" x="20" y="64" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="36" y="100" fill="#6b7280">Direct shares missing</text>
+  <text class="stat-value" x="36" y="130" fill="#1f2328">345,748</text>
+  </g>
+  <text class="caption" x="24" y="185" fill="#6b7280">70,100,666 to 69,754,918 (SEC forms)</text>
+  <g id="p2-stat">
+  <rect class="panel-edge" x="448" y="64" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="464" y="100" fill="#6b7280">Value at $151.72</text>
+  <text class="stat-value" x="464" y="130" fill="#1f2328">$52.46M</text>
+  </g>
+  <text class="caption" x="452" y="185" fill="#6b7280">Article: about $52.5M</text>
+  <g id="p3-stat">
+  <rect class="panel-edge" x="20" y="220" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="36" y="256" fill="#6b7280">Total stake, recomputed</text>
+  <text class="stat-value" x="36" y="286" fill="#1f2328">$123.07B</text>
+  </g>
+  <text class="caption" x="24" y="341" fill="#6b7280">811,175,412 sh x $151.72; article $123.1B</text>
+  <g id="p4-stat">
+  <rect class="panel-edge" x="448" y="220" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="464" y="256" fill="#6b7280">Price change vs $212.17</text>
+  <text class="stat-value" x="464" y="286" fill="#1f2328">-28.5%</text>
+  </g>
+  <text class="caption" x="452" y="341" fill="#6b7280">Article: about 28%</text>
+  <g id="brand">
+  <svg x="20" y="371" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="386" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:50671/a/4032f10d632d6af3369818886d6f9154.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p><strong>Rating: 1 Pinocchio.</strong> Every number in the Fortune piece checks out against the SEC forms: 345,748 fewer direct shares (70,100,666 to 69,754,918), the $52.5M value, 811,175,412 total shares, a $123.1B stake against $172.2B in September, and the 28% price drop (28.5% exact). The testimony quotes are accurate. The weakness is framing. The headline says the filings 'don't explain why', yet the Form 3 carries an event date of 11/22/2026, the day before Nvidia reinstated Huang, which the piece never mentions. That timing points to a procedural explanation. It is an inference, and Fortune does not allege wrongdoing.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s0" checked><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s1"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s2"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s2-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s2-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 85/100 — mostly honest</strong> &middot; <strong>Bias +50/100 — biased</strong></p><p>10 claims graded, 0 not gradable, 5 fell short. In this article only. <strong>Citejacking:</strong> #17 leans on cited evidence that does not carry it.</p></div>
+<p><strong>5</strong> true &middot; <strong>5</strong> mostly true &middot; <strong>10</strong> assertions checked</p>
+<input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s0" checked><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s1"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s2"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s3"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s4"><table><thead><tr><th><label class="srth" for="s2-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr class="verdict-mostly-true"><td>1</td><td>Nvidia CEO Jensen Huang holds 345,748 fewer shares of stock in the company he cofounded than he did in September, and his filings with the Securities and Exchange Commission don't say what happened to them.</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <code>sec.insider_transactions</code>; <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3 (filed 12/02/2026)</a>; <a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4 (filed 09/18/2026)</a></td></tr><tr class="verdict-mostly-true"><td>17</td><td>Headline: Jensen Huang holds $52.5 million less in Nvidia stock than he did in September. His filings don't explain why.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#1 — overreach<br>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a>; <a href="https://www.networkworld.com/article/3562856/__trashed-11.html">Network World timeline</a></td></tr><tr class="verdict-mostly-true"><td>8</td><td>The majority of Huang's holdings are held indirectly through three trusts and six LLCs, which did not change from September to December, the filings show.</td><td><strong>mostly true</strong></td><td>Checked against: <code>sec.insider_transactions</code>; <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a>; <a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4</a></td></tr><tr class="verdict-mostly-true"><td>9</td><td>Huang reported owning 811,175,412 shares in the Dec. 2 insider filing, and the stock closed at $151.72. That's about 28% lower than the Sept. 18 filing, which valued Nvidia shares at $212.17.</td><td><strong>mostly true</strong></td><td>Checked against: <code>sec.insider_transactions</code>; <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a>; <a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4</a></td></tr><tr class="verdict-mostly-true"><td>16</td><td>Overall, despite submitting his resignation and then returning, it's unclear if Huang has faced financial or other consequences directly from the Nvidia board for his conduct.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.networkworld.com/article/3562856/__trashed-11.html">Network World timeline</a></td></tr><tr class="verdict-true"><td>2</td><td>At Wednesday's closing price of $151.72, the shares are worth about $52.5 million.</td><td><strong>true</strong></td><td>#1 — supported<br>Checked against: <a href="https://www.heygotrade.com/en/news/nvidia-nvda-stock-news-december-3-2026/">heygotrade NVDA Dec 2 2026</a></td></tr><tr class="verdict-true"><td>5</td><td>Huang did not file any other ownership reports between the two.</td><td><strong>true</strong></td><td>Checked against: <code>sec.insider_transactions</code>; <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a></td></tr><tr class="verdict-true"><td>6</td><td>Companies often withhold shares to fulfill tax requirements, but Huang's September filing shows a withholding of 45,728 shares—a far cry from the missing 345,748.</td><td><strong>true</strong></td><td>#4 — supported<br>Checked against: <code>sec.insider_transactions</code>; <a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4</a></td></tr><tr class="verdict-true"><td>10</td><td>His entire Nvidia stake is worth about $123.1 billion, down from roughly $172.2 billion in September, according to Fortune calculations and his filings with the SEC.</td><td><strong>true</strong></td><td>#8 — supported<br>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a>; <a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4</a></td></tr><tr class="verdict-true"><td>11</td><td>Most of the decline comes from Nvidia's share price.</td><td><strong>true</strong> &middot; causal claim</td><td>#9, #10 — supported<br>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-mostly-true"><td>17</td><td>Headline: Jensen Huang holds $52.5 million less in Nvidia stock than he did in September. His filings don't explain why.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#1 — overreach<br>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a>; <a href="https://www.networkworld.com/article/3562856/__trashed-11.html">Network World timeline</a></td></tr><tr class="verdict-mostly-true"><td>16</td><td>Overall, despite submitting his resignation and then returning, it's unclear if Huang has faced financial or other consequences directly from the Nvidia board for his conduct.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.networkworld.com/article/3562856/__trashed-11.html">Network World timeline</a></td></tr><tr class="verdict-true"><td>11</td><td>Most of the decline comes from Nvidia's share price.</td><td><strong>true</strong> &middot; causal claim</td><td>#9, #10 — supported<br>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a></td></tr><tr class="verdict-true"><td>10</td><td>His entire Nvidia stake is worth about $123.1 billion, down from roughly $172.2 billion in September, according to Fortune calculations and his filings with the SEC.</td><td><strong>true</strong></td><td>#8 — supported<br>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a>; <a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4</a></td></tr><tr class="verdict-mostly-true"><td>9</td><td>Huang reported owning 811,175,412 shares in the Dec. 2 insider filing, and the stock closed at $151.72. That's about 28% lower than the Sept. 18 filing, which valued Nvidia shares at $212.17.</td><td><strong>mostly true</strong></td><td>Checked against: <code>sec.insider_transactions</code>; <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a>; <a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4</a></td></tr><tr class="verdict-mostly-true"><td>8</td><td>The majority of Huang's holdings are held indirectly through three trusts and six LLCs, which did not change from September to December, the filings show.</td><td><strong>mostly true</strong></td><td>Checked against: <code>sec.insider_transactions</code>; <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a>; <a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4</a></td></tr><tr class="verdict-true"><td>6</td><td>Companies often withhold shares to fulfill tax requirements, but Huang's September filing shows a withholding of 45,728 shares—a far cry from the missing 345,748.</td><td><strong>true</strong></td><td>#4 — supported<br>Checked against: <code>sec.insider_transactions</code>; <a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4</a></td></tr><tr class="verdict-true"><td>5</td><td>Huang did not file any other ownership reports between the two.</td><td><strong>true</strong></td><td>Checked against: <code>sec.insider_transactions</code>; <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a></td></tr><tr class="verdict-true"><td>2</td><td>At Wednesday's closing price of $151.72, the shares are worth about $52.5 million.</td><td><strong>true</strong></td><td>#1 — supported<br>Checked against: <a href="https://www.heygotrade.com/en/news/nvidia-nvda-stock-news-december-3-2026/">heygotrade NVDA Dec 2 2026</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>Nvidia CEO Jensen Huang holds 345,748 fewer shares of stock in the company he cofounded than he did in September, and his filings with the Securities and Exchange Commission don't say what happened to them.</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <code>sec.insider_transactions</code>; <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3 (filed 12/02/2026)</a>; <a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4 (filed 09/18/2026)</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>2</td><td>At Wednesday's closing price of $151.72, the shares are worth about $52.5 million.</td><td><strong>true</strong></td><td>#1 — supported<br>Checked against: <a href="https://www.heygotrade.com/en/news/nvidia-nvda-stock-news-december-3-2026/">heygotrade NVDA Dec 2 2026</a></td></tr><tr class="verdict-true"><td>6</td><td>Companies often withhold shares to fulfill tax requirements, but Huang's September filing shows a withholding of 45,728 shares—a far cry from the missing 345,748.</td><td><strong>true</strong></td><td>#4 — supported<br>Checked against: <code>sec.insider_transactions</code>; <a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4</a></td></tr><tr class="verdict-mostly-true"><td>17</td><td>Headline: Jensen Huang holds $52.5 million less in Nvidia stock than he did in September. His filings don't explain why.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#1 — overreach<br>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a>; <a href="https://www.networkworld.com/article/3562856/__trashed-11.html">Network World timeline</a></td></tr><tr class="verdict-true"><td>10</td><td>His entire Nvidia stake is worth about $123.1 billion, down from roughly $172.2 billion in September, according to Fortune calculations and his filings with the SEC.</td><td><strong>true</strong></td><td>#8 — supported<br>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a>; <a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4</a></td></tr><tr class="verdict-true"><td>5</td><td>Huang did not file any other ownership reports between the two.</td><td><strong>true</strong></td><td>Checked against: <code>sec.insider_transactions</code>; <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a></td></tr><tr class="verdict-mostly-true"><td>9</td><td>Huang reported owning 811,175,412 shares in the Dec. 2 insider filing, and the stock closed at $151.72. That's about 28% lower than the Sept. 18 filing, which valued Nvidia shares at $212.17.</td><td><strong>mostly true</strong></td><td>Checked against: <code>sec.insider_transactions</code>; <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a>; <a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4</a></td></tr><tr class="verdict-true"><td>11</td><td>Most of the decline comes from Nvidia's share price.</td><td><strong>true</strong> &middot; causal claim</td><td>#9, #10 — supported<br>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>Nvidia CEO Jensen Huang holds 345,748 fewer shares of stock in the company he cofounded than he did in September, and his filings with the Securities and Exchange Commission don't say what happened to them.</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <code>sec.insider_transactions</code>; <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3 (filed 12/02/2026)</a>; <a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4 (filed 09/18/2026)</a></td></tr><tr class="verdict-mostly-true"><td>16</td><td>Overall, despite submitting his resignation and then returning, it's unclear if Huang has faced financial or other consequences directly from the Nvidia board for his conduct.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.networkworld.com/article/3562856/__trashed-11.html">Network World timeline</a></td></tr><tr class="verdict-mostly-true"><td>8</td><td>The majority of Huang's holdings are held indirectly through three trusts and six LLCs, which did not change from September to December, the filings show.</td><td><strong>mostly true</strong></td><td>Checked against: <code>sec.insider_transactions</code>; <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a>; <a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>8</td><td>The majority of Huang's holdings are held indirectly through three trusts and six LLCs, which did not change from September to December, the filings show.</td><td><strong>mostly true</strong></td><td>Checked against: <code>sec.insider_transactions</code>; <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a>; <a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4</a></td></tr><tr class="verdict-mostly-true"><td>9</td><td>Huang reported owning 811,175,412 shares in the Dec. 2 insider filing, and the stock closed at $151.72. That's about 28% lower than the Sept. 18 filing, which valued Nvidia shares at $212.17.</td><td><strong>mostly true</strong></td><td>Checked against: <code>sec.insider_transactions</code>; <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a>; <a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4</a></td></tr><tr class="verdict-mostly-true"><td>16</td><td>Overall, despite submitting his resignation and then returning, it's unclear if Huang has faced financial or other consequences directly from the Nvidia board for his conduct.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.networkworld.com/article/3562856/__trashed-11.html">Network World timeline</a></td></tr><tr class="verdict-mostly-true"><td>17</td><td>Headline: Jensen Huang holds $52.5 million less in Nvidia stock than he did in September. His filings don't explain why.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#1 — overreach<br>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a>; <a href="https://www.networkworld.com/article/3562856/__trashed-11.html">Network World timeline</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>Nvidia CEO Jensen Huang holds 345,748 fewer shares of stock in the company he cofounded than he did in September, and his filings with the Securities and Exchange Commission don't say what happened to them.</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <code>sec.insider_transactions</code>; <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3 (filed 12/02/2026)</a>; <a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4 (filed 09/18/2026)</a></td></tr><tr class="verdict-true"><td>2</td><td>At Wednesday's closing price of $151.72, the shares are worth about $52.5 million.</td><td><strong>true</strong></td><td>#1 — supported<br>Checked against: <a href="https://www.heygotrade.com/en/news/nvidia-nvda-stock-news-december-3-2026/">heygotrade NVDA Dec 2 2026</a></td></tr><tr class="verdict-true"><td>5</td><td>Huang did not file any other ownership reports between the two.</td><td><strong>true</strong></td><td>Checked against: <code>sec.insider_transactions</code>; <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a></td></tr><tr class="verdict-true"><td>6</td><td>Companies often withhold shares to fulfill tax requirements, but Huang's September filing shows a withholding of 45,728 shares—a far cry from the missing 345,748.</td><td><strong>true</strong></td><td>#4 — supported<br>Checked against: <code>sec.insider_transactions</code>; <a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4</a></td></tr><tr class="verdict-true"><td>10</td><td>His entire Nvidia stake is worth about $123.1 billion, down from roughly $172.2 billion in September, according to Fortune calculations and his filings with the SEC.</td><td><strong>true</strong></td><td>#8 — supported<br>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a>; <a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4</a></td></tr><tr class="verdict-true"><td>11</td><td>Most of the decline comes from Nvidia's share price.</td><td><strong>true</strong> &middot; causal claim</td><td>#9, #10 — supported<br>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-true"><td>2</td><td>At Wednesday's closing price of $151.72, the shares are worth about $52.5 million.</td><td><strong>true</strong></td><td>#1 — supported<br>Checked against: <a href="https://www.heygotrade.com/en/news/nvidia-nvda-stock-news-december-3-2026/">heygotrade NVDA Dec 2 2026</a></td></tr><tr class="verdict-true"><td>11</td><td>Most of the decline comes from Nvidia's share price.</td><td><strong>true</strong> &middot; causal claim</td><td>#9, #10 — supported<br>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a></td></tr><tr class="verdict-true"><td>10</td><td>His entire Nvidia stake is worth about $123.1 billion, down from roughly $172.2 billion in September, according to Fortune calculations and his filings with the SEC.</td><td><strong>true</strong></td><td>#8 — supported<br>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a>; <a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4</a></td></tr><tr class="verdict-mostly-true"><td>17</td><td>Headline: Jensen Huang holds $52.5 million less in Nvidia stock than he did in September. His filings don't explain why.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#1 — overreach<br>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a>; <a href="https://www.networkworld.com/article/3562856/__trashed-11.html">Network World timeline</a></td></tr><tr class="verdict-true"><td>6</td><td>Companies often withhold shares to fulfill tax requirements, but Huang's September filing shows a withholding of 45,728 shares—a far cry from the missing 345,748.</td><td><strong>true</strong></td><td>#4 — supported<br>Checked against: <code>sec.insider_transactions</code>; <a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4</a></td></tr><tr class="verdict-mostly-true"><td>8</td><td>The majority of Huang's holdings are held indirectly through three trusts and six LLCs, which did not change from September to December, the filings show.</td><td><strong>mostly true</strong></td><td>Checked against: <code>sec.insider_transactions</code>; <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a>; <a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4</a></td></tr><tr class="verdict-mostly-true"><td>9</td><td>Huang reported owning 811,175,412 shares in the Dec. 2 insider filing, and the stock closed at $151.72. That's about 28% lower than the Sept. 18 filing, which valued Nvidia shares at $212.17.</td><td><strong>mostly true</strong></td><td>Checked against: <code>sec.insider_transactions</code>; <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a>; <a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>Nvidia CEO Jensen Huang holds 345,748 fewer shares of stock in the company he cofounded than he did in September, and his filings with the Securities and Exchange Commission don't say what happened to them.</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <code>sec.insider_transactions</code>; <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3 (filed 12/02/2026)</a>; <a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4 (filed 09/18/2026)</a></td></tr><tr class="verdict-true"><td>5</td><td>Huang did not file any other ownership reports between the two.</td><td><strong>true</strong></td><td>Checked against: <code>sec.insider_transactions</code>; <a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a></td></tr><tr class="verdict-mostly-true"><td>16</td><td>Overall, despite submitting his resignation and then returning, it's unclear if Huang has faced financial or other consequences directly from the Nvidia board for his conduct.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.networkworld.com/article/3562856/__trashed-11.html">Network World timeline</a></td></tr></tbody></table><label class="srtreset" for="s2-t2-s0">reset order</label>
+<h3>Claims by Jensen Huang — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 83/100 — mostly honest</strong> &middot; <strong>Bias 0/100 — too few errors to characterize</strong></p><p>3 claims graded, 0 not gradable, 2 fell short. In this article only.</p></div>
+<p><strong>1</strong> true &middot; <strong>2</strong> mostly true &middot; <strong>3</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-mostly-true"><td>14</td><td>He'll also repeat to the committee that he 'never provided sensitive or confidential information' to Alice Huang, the former Megaspeed executive with whom he had an affair.</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.banking.senate.gov/imo/media/doc/huang_testimony_12-3-26.pdf">Huang prepared testimony PDF</a></td></tr>
+<tr class="verdict-mostly-true"><td>15</td><td>He has since apologized to Nvidia employees and his family for his affairs and failing to meet company standards. Huang's testimony also states he is elevating Nvidia's chief security officer to report directly to him.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.banking.senate.gov/imo/media/doc/huang_testimony_12-3-26.pdf">Huang prepared testimony PDF</a></td></tr>
+<tr class="verdict-true"><td>13</td><td>Huang is slated to appear on Thursday before the Senate Banking Committee. According to his prepared testimony, Huang will tell the committee about Nvidia's Fleet Intelligence technology that he says will 'help detect and prevent chip smuggling.'</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.banking.senate.gov/hearings/protecting-americas-ai-advantage-oversight-of-us-export-controls">Senate Banking hearing page</a>; <a href="https://www.banking.senate.gov/imo/media/doc/huang_testimony_12-3-26.pdf">Huang prepared testimony PDF</a></td></tr>
+</tbody></table>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>2</strong> true &middot; <strong>2</strong> mostly true &middot; <strong>4</strong> assertions checked</p>
+<input type="radio" name="s2-t4" class="srtbox" id="s2-t4-s0" checked><input type="radio" name="s2-t4" class="srtbox" id="s2-t4-s1"><input type="radio" name="s2-t4" class="srtbox" id="s2-t4-s2"><input type="radio" name="s2-t4" class="srtbox" id="s2-t4-s3"><table><thead><tr><th><label class="srth" for="s2-t4-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t4-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t4-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>3</td><td>All the missing stock comes from shares Huang holds directly, which tumbled to 69,754,918 in a Form 3 dated Dec. 2. He previously filed a Form 4 ... dated Sept. 18, and his direct holdings showed 70,100,666 shares.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>4</td><td>Huang's September filing shows a withholding of 45,728 shares.</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>7</td><td>His most recent Form 144, the notice CEOs file when they plan to sell stock, is dated Oct. 29, 2025.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-mostly-true"><td>12</td><td>Huang ... sat for 11 hours in a closed-door session with the China select and House Foreign Affairs committees on Tuesday. Nvidia's general counsel, Tim Teter, submitted to a grilling on Wednesday.</td><td><strong>mostly true</strong></td></tr></tbody><tbody class="srt s1"><tr class="verdict-mostly-true"><td>12</td><td>Huang ... sat for 11 hours in a closed-door session with the China select and House Foreign Affairs committees on Tuesday. Nvidia's general counsel, Tim Teter, submitted to a grilling on Wednesday.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-mostly-true"><td>7</td><td>His most recent Form 144, the notice CEOs file when they plan to sell stock, is dated Oct. 29, 2025.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>4</td><td>Huang's September filing shows a withholding of 45,728 shares.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>3</td><td>All the missing stock comes from shares Huang holds directly, which tumbled to 69,754,918 in a Form 3 dated Dec. 2. He previously filed a Form 4 ... dated Sept. 18, and his direct holdings showed 70,100,666 shares.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>3</td><td>All the missing stock comes from shares Huang holds directly, which tumbled to 69,754,918 in a Form 3 dated Dec. 2. He previously filed a Form 4 ... dated Sept. 18, and his direct holdings showed 70,100,666 shares.</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>7</td><td>His most recent Form 144, the notice CEOs file when they plan to sell stock, is dated Oct. 29, 2025.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-mostly-true"><td>12</td><td>Huang ... sat for 11 hours in a closed-door session with the China select and House Foreign Affairs committees on Tuesday. Nvidia's general counsel, Tim Teter, submitted to a grilling on Wednesday.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>4</td><td>Huang's September filing shows a withholding of 45,728 shares.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>7</td><td>His most recent Form 144, the notice CEOs file when they plan to sell stock, is dated Oct. 29, 2025.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-mostly-true"><td>12</td><td>Huang ... sat for 11 hours in a closed-door session with the China select and House Foreign Affairs committees on Tuesday. Nvidia's general counsel, Tim Teter, submitted to a grilling on Wednesday.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>3</td><td>All the missing stock comes from shares Huang holds directly, which tumbled to 69,754,918 in a Form 3 dated Dec. 2. He previously filed a Form 4 ... dated Sept. 18, and his direct holdings showed 70,100,666 shares.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>4</td><td>Huang's September filing shows a withholding of 45,728 shares.</td><td><strong>true</strong></td></tr></tbody></table><label class="srtreset" for="s2-t4-s0">reset order</label>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-mostly-true"><summary>#1 &middot; <strong>mostly true</strong> &mdash; Nvidia CEO Jensen Huang holds 345,748 fewer shares of stock in the company he cofounded than he did in September, and his filings with the Securities and Exchange Commission don't say what happened to them.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>sec.insider_transactions: Form 4 acc. 0001197649-26-000012 filed 2026-09-18, direct shares_owned_after 70,100,666; no later Huang filings loaded (Form 3 of Dec 2 not yet ingested) <code>sec.insider_transactions</code></dd>
+<dt>Independent evidence</dt><dd>SEC Form 3 lists direct 69,754,918; Form 4 lists 70,100,666<ul class="claim-sources"><li><a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3 (filed 12/02/2026)</a></li><li><a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4 (filed 09/18/2026)</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>Arithmetic is exact (70,100,666 minus 69,754,918 = 345,748), but the Form 3 is an initial statement with an event date of 11/22/2026, which the piece never mentions; that timing (around his resignation and reinstatement) is the likely reason no Form 4 was filed, so the framing of an unexplained gap is stronger than the filings warrant.</dd>
+<dt>Warehouse searched for</dt><dd>insider transactions Form 4 Nvidia ownership</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT filing_date, filing_type, transaction_code, shares_transacted, price_per_share, shares_owned_after, ownership_type FROM sec.insider_transactions WHERE year = 2026 AND cik = '0001045810' AND reporting_person_cik = '0001197649' AND filing_date &gt;= '2026-08-01' AND transaction_code IN ('F','G')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; At Wednesday's closing price of $151.72, the shares are worth about $52.5 million.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>$52.46 million<ul class="claim-sources"><li><a href="https://www.heygotrade.com/en/news/nvidia-nvda-stock-news-december-3-2026/">heygotrade NVDA Dec 2 2026</a></li></ul></dd>
+<dt>Rests on</dt><dd>#1</dd>
+<dt>What that evidence found</dt><dd>345,748 x 151.72 = $52.46M; Dec 2 close of $151.72 per heygotrade (single secondary source, warehouse stock_prices has no NVDA rows)</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Own recomputation; close price from one secondary market-news source.</dd>
+<dt>Web searches run</dt><dd>Nvidia NVDA closing price December 2 2026 $151.72</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; All the missing stock comes from shares Huang holds directly, which tumbled to 69,754,918 in a Form 3 dated Dec. 2. He previously filed a Form 4 ... dated Sept. 18, and his direct holdings showed 70,100,666 shares.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Warehouse says</dt><dd>70,100,666 direct after Sept 16 tax withholding <code>sec.insider_transactions</code></dd>
+<dt>Independent evidence</dt><dd>Form 3 69,754,918 direct; every indirect line identical to Form 4<ul class="claim-sources"><li><a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a></li><li><a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT shares_owned_after FROM sec.insider_transactions WHERE year = 2026 AND cik = '0001045810' AND reporting_person_cik = '0001197649' AND transaction_code = 'F' AND filing_date = '2026-09-18'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#4 &middot; <strong>true</strong> &mdash; Huang's September filing shows a withholding of 45,728 shares.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Warehouse says</dt><dd>transaction_code F, 45,728 shares at $212.17, 2026-09-16 <code>sec.insider_transactions</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT shares_transacted, price_per_share FROM sec.insider_transactions WHERE year = 2026 AND cik = '0001045810' AND reporting_person_cik = '0001197649' AND transaction_code = 'F' AND filing_date = '2026-09-18'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; Huang did not file any other ownership reports between the two.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>No Huang rows with filing_date 2026-09-19 or later in sec.insider_transactions (Dec 2 Form 3 also not loaded, so weak confirmation) <code>sec.insider_transactions</code></dd>
+<dt>Independent evidence</dt><dd>EDGAR index not browsed; no contrary filing found<ul class="claim-sources"><li><a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a></li></ul></dd>
+<dt>Why</dt><dd>Not contradicted; EDGAR filing list not fetched.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT filing_date, filing_type, accession_number, COUNT(*) FROM sec.insider_transactions WHERE year=2026 AND cik='0001045810' AND reporting_person_cik='0001197649' AND filing_date &gt;= '2026-09-19' GROUP BY filing_date, filing_type, accession_number</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; Companies often withhold shares to fulfill tax requirements, but Huang's September filing shows a withholding of 45,728 shares—a far cry from the missing 345,748.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>45,728 shares, code F, in sec.insider_transactions <code>sec.insider_transactions</code></dd>
+<dt>Independent evidence</dt><dd>Form 4 footnote 1: shares withheld by the Issuer to satisfy taxes on RSU vesting; 45,728 is about 13% of 345,748.<ul class="claim-sources"><li><a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4</a></li></ul></dd>
+<dt>Rests on</dt><dd>#4</dd>
+<dt>What that evidence found</dt><dd>Form 4 footnote 1: 45,728 shares withheld for taxes on RSU vesting</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT shares_transacted FROM sec.insider_transactions WHERE year = 2026 AND cik = '0001045810' AND reporting_person_cik = '0001197649' AND transaction_code = 'F' AND filing_date = '2026-09-18'</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#7 &middot; <strong>mostly true</strong> &mdash; His most recent Form 144, the notice CEOs file when they plan to sell stock, is dated Oct. 29, 2025.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>The linked Form 144 is dated 10/29/2025 (25,000 shares, Rule 10b5-1 plan adopted 3/20/2025). That it is the most recent was not confirmed; EDGAR filing list not read.<ul class="claim-sources"><li><a href="https://www.sec.gov/Archives/edgar/data/1197649/000192109425001301/xsl144X01/primary_doc.xml">SEC Form 144</a></li></ul></dd>
+<dt>Inaccuracy</dt><dd>Date is right; 'most recent' unverified.</dd>
+<dt>Web searches run</dt><dd>Jensen Huang Form 144 Nvidia 2026</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#8 &middot; <strong>mostly true</strong> &mdash; The majority of Huang's holdings are held indirectly through three trusts and six LLCs, which did not change from September to December, the filings show.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Form 4 indirect lines in warehouse (467,693,547; 109,040,602; 31,421,011 etc.) match Form 3 share counts <code>sec.insider_transactions</code></dd>
+<dt>Independent evidence</dt><dd>Form 3 and Form 4 list 3 trusts and 6 LLCs with identical share counts (indirect 741,420,494 of 811,175,412 = 91%). Form 3 remarks say earlier Forms 4 mis-identified the LLC sole members.<ul class="claim-sources"><li><a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a></li><li><a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>Holdings unchanged; but the reporting of LLC membership was corrected, which the piece omits.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT shares_owned_after, ownership_type FROM sec.insider_transactions WHERE year = 2026 AND cik = '0001045810' AND reporting_person_cik = '0001197649' AND filing_date = '2026-09-18' AND ownership_type = 'I'</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#9 &middot; <strong>mostly true</strong> &mdash; Huang reported owning 811,175,412 shares in the Dec. 2 insider filing, and the stock closed at $151.72. That's about 28% lower than the Sept. 18 filing, which valued Nvidia shares at $212.17.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>$212.17 withholding price on 2026-09-16 in sec.insider_transactions <code>sec.insider_transactions</code></dd>
+<dt>Independent evidence</dt><dd>Sum of Form 3 lines = 811,175,412 (exact). 151.72/212.17 - 1 = -28.5%. Dec 2 close $151.72 from heygotrade.<ul class="claim-sources"><li><a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a></li><li><a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4</a></li><li><a href="https://www.heygotrade.com/en/news/nvidia-nvda-stock-news-december-3-2026/">heygotrade NVDA Dec 2 2026</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>28.5% rounds to 28 or 29; $212.17 is the Sept. 16 tax-withholding price, not a valuation stated in the Sept. 18 filing.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT price_per_share FROM sec.insider_transactions WHERE year = 2026 AND cik = '0001045810' AND reporting_person_cik = '0001197649' AND transaction_code = 'F' AND filing_date = '2026-09-18'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; His entire Nvidia stake is worth about $123.1 billion, down from roughly $172.2 billion in September, according to Fortune calculations and his filings with the SEC.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>$123.07B and $172.18B, own recomputation from the two SEC forms<ul class="claim-sources"><li><a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a></li><li><a href="https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml">SEC Form 4</a></li></ul></dd>
+<dt>Rests on</dt><dd>#8</dd>
+<dt>What that evidence found</dt><dd>811,175,412 x 151.72 = $123.07B; Sept total 811,521,160 x 212.17 = $172.18B</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Own recomputation from the two SEC forms.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; Most of the decline comes from Nvidia's share price.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Stake fell about $49.1B (172.18 to 123.07); the 345,748-share change accounts for about $52M, the rest is price.<ul class="claim-sources"><li><a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Rests on</dt><dd>#9, #10</dd>
+<dt>What that evidence found</dt><dd>Share-count effect is $52M of a roughly $49B decline (0.1%).</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#12 &middot; <strong>mostly true</strong> &mdash; Huang ... sat for 11 hours in a closed-door session with the China select and House Foreign Affairs committees on Tuesday. Nvidia's general counsel, Tim Teter, submitted to a grilling on Wednesday.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Fortune's companion article and the House Foreign Affairs release (dated Dec. 1) confirm the Tuesday Dec. 1 interview and Teter's Wednesday interview. The 11-hour length is Fortune's own and not in the committee release.<ul class="claim-sources"><li><a href="https://foreignaffairs.house.gov/news/press-releases/top-five-takeaways-from-jensen-huang-s-transcribed-interview-with-the-house-foreign-affairs-committee">House Foreign Affairs Committee takeaways</a></li><li><a href="https://fortune.com/2026/12/02/government-warn-nvidia-jensen-huang-hearings-testimony-congress/">Fortune companion article</a></li></ul></dd>
+<dt>Inaccuracy</dt><dd>Duration unconfirmed by a primary source.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#13 &middot; <strong>true</strong> &mdash; Huang is slated to appear on Thursday before the Senate Banking Committee. According to his prepared testimony, Huang will tell the committee about Nvidia's Fleet Intelligence technology that he says will 'help detect and prevent chip smuggling.'</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Jensen Huang — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Committee page: hearing Thursday Dec. 3, 2026, 10:00 AM, witness Jensen Huang. Testimony: 'new technology called Fleet Intelligence to help detect and prevent chip smuggling.'<ul class="claim-sources"><li><a href="https://www.banking.senate.gov/hearings/protecting-americas-ai-advantage-oversight-of-us-export-controls">Senate Banking hearing page</a></li><li><a href="https://www.banking.senate.gov/imo/media/doc/huang_testimony_12-3-26.pdf">Huang prepared testimony PDF</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#14 &middot; <strong>mostly true</strong> &mdash; He'll also repeat to the committee that he 'never provided sensitive or confidential information' to Alice Huang, the former Megaspeed executive with whom he had an affair.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Jensen Huang — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Testimony: 'With respect to Alice Huang, I never provided sensitive or confidential information to her.' and 'I was unfaithful to my wife.' The testimony does not say Alice Huang was one of the affairs or that she is a 'former' executive. The warehouse carries no testimony or Senate-statement table.<ul class="claim-sources"><li><a href="https://www.banking.senate.gov/imo/media/doc/huang_testimony_12-3-26.pdf">Huang prepared testimony PDF</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>Quote is verbatim; the affair and 'former' status come from other reporting, not the testimony.</dd>
+<dt>Warehouse searched for</dt><dd>insider transactions Form 4 Nvidia ownership</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#15 &middot; <strong>mostly true</strong> &mdash; He has since apologized to Nvidia employees and his family for his affairs and failing to meet company standards. Huang's testimony also states he is elevating Nvidia's chief security officer to report directly to him.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Jensen Huang — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Testimony: 'I fell short of the standards expected of everyone at NVIDIA... I am deeply sorry'; 'I am elevating our Chief Security Officer to report directly to me.' Apology to employees specifically is not in the testimony.<ul class="claim-sources"><li><a href="https://www.banking.senate.gov/imo/media/doc/huang_testimony_12-3-26.pdf">Huang prepared testimony PDF</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>Apology to employees not in the testimony itself.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#16 &middot; <strong>mostly true</strong> &mdash; Overall, despite submitting his resignation and then returning, it's unclear if Huang has faced financial or other consequences directly from the Nvidia board for his conduct.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>A Network World timeline reports Nvidia announced Huang's resignation then reinstated him on Nov. 23, 2026, the board citing US government input; the investigation was described as ongoing. No source found on any board-imposed compensation action.<ul class="claim-sources"><li><a href="https://www.networkworld.com/article/3562856/__trashed-11.html">Network World timeline</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>Resignation/return is single-sourced here (weak page); 'unclear' is an honest hedge.</dd>
+<dt>Web searches run</dt><dd>Jensen Huang resigned Nvidia returned CEO board Megaspeed</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#17 &middot; <strong>mostly true</strong> &mdash; Headline: Jensen Huang holds $52.5 million less in Nvidia stock than he did in September. His filings don't explain why.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Form 3 box 2 'Date of Event Requiring Statement' = 11/22/2026; Network World: reinstated Nov. 23, 2026.<ul class="claim-sources"><li><a href="https://www.sec.gov/Archives/edgar/data/1197649/000119764926000015/xslF345X06/wk-form3_1796262602.xml">SEC Form 3</a></li><li><a href="https://www.networkworld.com/article/3562856/__trashed-11.html">Network World timeline</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Rests on</dt><dd>#1</dd>
+<dt>What that evidence found</dt><dd>Form 3 (initial statement) event date 11/22/2026; Network World: reinstated Nov. 23. A fresh Form 3 is consistent with re-establishing Section 16 status after leaving and returning, and trades while out of office would not need a Form 4. This is an inference.</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The headline implies an unexplained disappearance while the filing's own event date, and the resignation the piece itself mentions, point to a probable procedural explanation. No wrongdoing is alleged, but the framing invites it.</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Method and limits</h2>
+<p>Warehouse: sec.insider_transactions holds the Sept. 18 Form 4 (45,728 withheld at $212.17; 70,100,666 direct). The query tool raised a broken_field warning on shares_transacted, price_per_share and shares_owned_after (values flagged out of domain, e.g. 45,728 and 212.17). I checked each value against the SEC Form 4 itself and they match, so the flag is a domain-check misfire and the figures are reliable here. The Dec. 2 Form 3 and any NVDA prices are not loaded in the warehouse, so those were read from EDGAR directly. The Dec. 2 close of $151.72 comes from a single news site. 'No other ownership reports' was checked only against the warehouse, not the EDGAR filing index. The resignation and reinstatement is single-sourced to a weak Network World page. Claims about Huang's own testimony are graded as subject claims with Huang as speaker.</p>
+</section>
+<section>
+<h2>What is misleading</h2>
+<ul><li>Form 3 is an initial statement. Its event date (11/22/2026) sits just before the Nov. 23 reinstatement. A person who leaves and returns as an officer files a new Form 3, and trades while out of office need not be reported on Form 4. The piece mentions the resignation but never connects it to the filing gap.</li><li>The 345,748 shares are 0.04% of his holdings and 0.1% of the $49B stake decline.</li><li>The Form 3 remarks correct earlier mis-descriptions of LLC ownership, so 'did not change' holds for share counts only.</li></ul>
+</section>
+<section>
+<h2>What This Report Does Not Answer</h2>
+<ul><li><strong>Independent confirmation of NVDA Dec 2 close and 11-hour duration</strong>: warehouse has no NVDA prices; close taken from one secondary news site; duration not in a primary source.</li></ul>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>1 warehouse call ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 2 rows — 2060 ms</summary><pre><code>SELECT filing_date, filing_type, transaction_code, shares_transacted, price_per_share, shares_owned_after, ownership_type FROM sec.insider_transactions WHERE year = 2026 AND cik = '0001045810' AND reporting_person_cik = '0001197649' AND filing_date &gt;= '2026-08-01' AND transaction_code IN ('F','G') ORDER BY filing_date</code></pre></details>
+
+</section>
+<footer>
+<p class="footnote">Pinocchio rating is the analyst's judgment on the 0-4 scale. Warehouse lacks the Dec 2 Form 3 and NVDA prices.</p>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>
