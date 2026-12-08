@@ -52,6 +52,17 @@ class HttpSourceTruncatedBodyRetryTest {
     assertTrue(shouldRetry(new SocketException("Connection reset")));
   }
 
+  @Test void establishedConnectionTimedOutIsRetried() throws Exception {
+    assertTrue(shouldRetry(new IOException("Connection timed out")));
+    assertTrue(shouldRetry(new SocketException("Connection timed out (Read failed)")));
+  }
+
+  @Test void connectTimeoutThatNeverReachedAServerIsNotRetried() throws Exception {
+    java.net.ConnectException connect = new java.net.ConnectException("Connection timed out");
+    assertFalse(shouldRetry(connect));
+    assertFalse(shouldRetry(new IOException("Network unavailable, giving up: " + connect, connect)));
+  }
+
   @Test void tlsStreamTruncatedMidRecordIsRetried() throws Exception {
     assertTrue(shouldRetry(new IOException("BUFFER_UNDERFLOW with EOF, 7481 bytes non decrypted.")));
   }
