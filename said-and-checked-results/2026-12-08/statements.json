@@ -172,10 +172,25 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "false",
+   "finding": "The Consumer Price Index for All Urban Consumers (not seasonally adjusted) stood at 336.940 in September 2026 against 324.800 a year earlier, a rise of about 3.7%, and the PCE price index rose about 3.8% from October 2025 to October 2026 (127.790 to 132.703). Neither official measure shows deflation.",
+   "evidence": [
+    {
+     "label": "econ.fred_indicators (CPI-U and PCE price index, 2025-2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#fred_indicators-table",
+     "askamerica": true,
+     "sql": "SELECT \"date\", series, \"value\" FROM econ.fred_indicators WHERE series IN ('CPIAUCNS','CPIAUCSL','PCEPI','CPILFESL') AND \"date\" >= '2025-06-01' ORDER BY series, \"date\""
+    },
+    {
+     "label": "FRED CPI-U series CPIAUCSL and CPIAUCNS (BLS), Aug. 2025 to Oct. 2026",
+     "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL,CPIAUCNS&cosd=2025-08-01"
+    },
+    {
+     "label": "PBS NewsHour/AP fact-check, Dec. 7, 2026",
+     "url": "https://www.pbs.org/newshour/politics/fact-checking-trumps-claims-that-there-is-no-real-inflation"
+    }
+   ],
+   "check_run": "q201/askamerica/2026-12-08"
   },
   {
    "id": 4,
@@ -268,10 +283,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The U.S. 10-year Treasury yield averaged 5.13% in October 2026, above the long-term government bond yields of major U.S. trading partners Japan (2.76%), Germany (3.42%), Canada (3.87%) and South Korea (4.21%), though below the United Kingdom (5.34%) and Mexico (9.25%). Whether those countries would be bankrupt without U.S. trade cannot be tested.",
+   "evidence": [
+    {
+     "label": "econ.fred_indicators (10-year Treasury yield, October 2026 average)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#fred_indicators-table",
+     "askamerica": true,
+     "sql": "SELECT AVG(\"value\") AS avg_dgs10_oct2026 FROM econ.fred_indicators WHERE series='DGS10' AND \"date\" >= '2026-10-01' AND \"date\" < '2026-11-01'"
+    },
+    {
+     "label": "FRED OECD long-term government bond yields (IRLTLT01 series), October 2026",
+     "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=IRLTLT01MXM156N,IRLTLT01JPM156N,IRLTLT01GBM156N,IRLTLT01DEM156N,IRLTLT01KRM156N,IRLTLT01CAM156N&cosd=2026-06-01"
+    }
+   ],
+   "check_run": "q201/askamerica/2026-12-08"
   },
   {
    "id": 7,
@@ -538,10 +564,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "On Friday, Dec. 4, 2026, Judge Christopher Cooper ruled in the Beatty suit that the Kennedy Center's main building may close for two years of renovations, three days before the Dec. 7 Honors, as reported by NPR; the opinion itself was not read directly. The same case had earlier gone against the administration on renaming the building and keeps court oversight, so the closure ruling, not the whole case, favored the administration.",
+   "evidence": [
+    {
+     "label": "NPR, Federal court allows Kennedy Center's main building to close for renovations (Dec. 4, 2026)",
+     "url": "https://www.npr.org/2026/12/04/nx-s1-6065248/kennedy-center-closure-renovations"
+    }
+   ],
+   "check_run": "q202/askamerica/2026-12-08"
   },
   {
    "id": 15,
@@ -606,10 +637,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "No official engineering or inspection assessment that was read calls the building dangerous or structurally unsafe. The judge's Dec. 4 ruling cited \"additional defects\" in the main building and the center's board called it unsafe for continued occupancy, which the plaintiff disputes; an engineering evaluation of corroded soffits could not be read directly.",
+   "evidence": [
+    {
+     "label": "NPR, Federal court allows closure (Dec. 4, 2026)",
+     "url": "https://www.npr.org/2026/12/04/nx-s1-6065248/kennedy-center-closure-renovations"
+    },
+    {
+     "label": "NPR, Kennedy Center says it's on the brink of bankruptcy (Sept. 14, 2026)",
+     "url": "https://www.npr.org/2026/09/14/nx-s1-5968690/kennedy-center-financial-physical-state"
+    },
+    {
+     "label": "NPR, Kennedy Center leaders offer behind-the-scenes tour (Apr. 22, 2026)",
+     "url": "https://www.npr.org/2026/04/22/nx-s1-5793830/kennedy-center-renovation-closure"
+    }
+   ],
+   "check_run": "q202/askamerica/2026-12-08"
   },
   {
    "id": 17,
@@ -804,10 +848,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "AP reports that South Africa's 2024 Expropriation Act does not mention race and has not been used to take any land, and experts cited by PolitiFact found no state-sponsored campaign of violence against white South Africans. Whether government employment, education and business policies discriminate against white South Africans, and how the Act will be applied, was not decided by any source read; a court challenge to the Act is pending.",
+   "evidence": [
+    {
+     "label": "Executive order: Addressing Egregious Actions of the Republic of South Africa (Feb. 7, 2025)",
+     "url": "https://www.whitehouse.gov/presidential-actions/2025/02/addressing-egregious-actions-of-the-republic-of-south-africa/"
+    },
+    {
+     "label": "PBS NewsHour/AP, Dec. 7, 2026",
+     "url": "https://www.pbs.org/newshour/world/why-the-trump-administration-has-barred-south-africa-from-the-g20-summit-in-florida"
+    },
+    {
+     "label": "PBS NewsHour/PolitiFact fact-check on South African farmers (May 2025)",
+     "url": "https://www.pbs.org/newshour/politics/fact-checking-trumps-claims-of-white-farmer-genocide-in-south-africa"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-08"
   },
   {
    "id": 23,
@@ -836,10 +893,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "South Africa hosted a January 2026 naval exercise in which Iranian warships took part before Iran withdrew, as reported by Daily Maverick. No government record of support for Hamas was read, and whether these amount to support for Hamas or close ties with Iran turns on what those terms mean.",
+   "evidence": [
+    {
+     "label": "Executive order: Addressing Egregious Actions of the Republic of South Africa (Feb. 7, 2025)",
+     "url": "https://www.whitehouse.gov/presidential-actions/2025/02/addressing-egregious-actions-of-the-republic-of-south-africa/"
+    },
+    {
+     "label": "Daily Maverick, Jan. 12, 2026",
+     "url": "https://www.dailymaverick.co.za/article/2026-01-12-iran-pulls-out-of-sas-joint-naval-exercise-amid-political-tensions/"
+    },
+    {
+     "label": "PBS NewsHour/AP, Dec. 7, 2026",
+     "url": "https://www.pbs.org/newshour/world/why-the-trump-administration-has-barred-south-africa-from-the-g20-summit-in-florida"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-08"
   },
   {
    "id": 24,
