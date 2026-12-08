@@ -48,7 +48,7 @@ import java.util.regex.Pattern;
  *   <li>Every warning type comes from a fixed catalog ({@code small_n}, {@code low_coverage},
  *       {@code row_fanout}, {@code grain_mismatch}, {@code vintage_misalignment},
  *       {@code broken_field}, {@code no_pushdown}, {@code collinear_controls},
- *       {@code history_floor}) and is derived
+ *       {@code history_floor}, {@code literal_format}) and is derived
  *       from something the server measured — a row count, a declared coverage window, a key
  *       fan-out, a value outside its own domain. Nothing here judges whether a question was
  *       worth asking or which specification is correct; relocating that judgment into the
@@ -897,6 +897,94 @@ final class QuestionDiagnostics {
         warnings.add(w);
     }
 
+    // ── Ticker literal format ─────────────────────────────────────────────────
+
+    private static final String PRICE_TABLE = "sec.stock_prices";
+
+    private static final Pattern PRICE_TABLE_ALIAS = Pattern.compile(
+        "(?i)\\b(?:FROM|JOIN)\\s+\"?sec\"?\\s*\\.\\s*\"?stock_prices\"?"
+        + "(?:\\s+(?:AS\\s+)?\"?([a-z_][a-z0-9_]*)\"?)?");
+
+    /** An equality, {@code LIKE} or {@code IN} list of string literals on a {@code ticker}
+     *  column, optionally qualified and optionally inside one function call. */
+    private static final Pattern TICKER_PREDICATE = Pattern.compile(
+        "(?i)(?:\\b([a-z_][a-z0-9_]*)\"?\\s*\\.\\s*)?(?<![a-z0-9_])\"?ticker(?![a-z0-9_])\"?"
+        + "\\s*\\)?\\s*(?:(?:=|\\bI?LIKE\\b)\\s*('[^']*')"
+        + "|\\bIN\\s*\\(\\s*('[^']*'(?:\\s*,\\s*'[^']*')*)\\s*\\))");
+
+    private static final Pattern STRING_LITERAL = Pattern.compile("'([^']*)'");
+
+    /**
+     * Flags {@code sec.stock_prices.ticker} compared to a symbol without the {@code .US}
+     * suffix every value in the column carries. Such a literal matches no row, which reads as
+     * a missing series. A qualified column belongs to this table when the qualifier is one of
+     * its aliases; an unqualified one when it is the closest table named before the predicate.
+     *
+     * @return true when every ticker literal compared on this table lacks the suffix, so an
+     *     empty result is explained by the format alone
+     */
+    private static boolean tickerLiteralFormat(String sql, ArrayNode warnings) {
+        if (sql == null || !referencedTables(sql).contains(PRICE_TABLE)) {
+            return false;
+        }
+        Set<String> aliases = new HashSet<>();
+        aliases.add("stock_prices");
+        Matcher a = PRICE_TABLE_ALIAS.matcher(sql);
+        while (a.find()) {
+            if (a.group(1) != null) {
+                aliases.add(a.group(1).toLowerCase(Locale.ROOT));
+            }
+        }
+        Map<String, String> bare = new LinkedHashMap<>();
+        boolean anySuffixed = false;
+        Matcher p = TICKER_PREDICATE.matcher(sql);
+        while (p.find()) {
+            String qualifier = p.group(1);
+            if (qualifier == null
+                    ? !PRICE_TABLE.equals(closestTableBefore(sql, p.start()))
+                    : !aliases.contains(qualifier.toLowerCase(Locale.ROOT))) {
+                continue;
+            }
+            Matcher lit = STRING_LITERAL.matcher(p.group(2) != null ? p.group(2) : p.group(3));
+            while (lit.find()) {
+                String value = lit.group(1);
+                String upper = value.toUpperCase(Locale.ROOT);
+                if (upper.endsWith(".US") || value.indexOf('%') >= 0) {
+                    anySuffixed = true;
+                } else {
+                    bare.put(value, upper.replace('.', '-') + ".US");
+                }
+            }
+        }
+        if (bare.isEmpty()) {
+            return false;
+        }
+        Map.Entry<String, String> first = bare.entrySet().iterator().next();
+        ObjectNode w = warning("literal_format", CAUTION,
+            PRICE_TABLE + ".ticker values all carry a '.US' suffix, so '" + first.getKey()
+            + "' matches no row here. Rerun with '" + first.getValue() + "'. This is a "
+            + "mistyped literal, not a gap in the data: do not report prices as missing on "
+            + "the strength of this result.");
+        w.put("table", PRICE_TABLE);
+        w.put("column", "ticker");
+        ObjectNode use = w.putObject("use_instead");
+        for (Map.Entry<String, String> e : bare.entrySet()) {
+            use.put(e.getKey(), e.getValue());
+        }
+        warnings.add(w);
+        return !anySuffixed;
+    }
+
+    /** The last {@code schema.table} reference that starts before {@code position}, or null. */
+    private static String closestTableBefore(String sql, int position) {
+        String closest = null;
+        Matcher m = TABLE_REF.matcher(sql);
+        while (m.find() && m.start() < position) {
+            closest = (m.group(1) + "." + m.group(2)).toLowerCase(Locale.ROOT);
+        }
+        return closest;
+    }
+
     // ── Envelope assembly ─────────────────────────────────────────────────────
 
     private static ObjectNode warning(String type, String severity, String note) {
@@ -947,7 +1035,9 @@ final class QuestionDiagnostics {
         int n = observationCount(rows, sql);
         boolean capped = rows != null && rowLimit > 0 && rows.size() >= rowLimit;
 
-        emptyOrLowCoverage(sql, rows, warnings);
+        if (!tickerLiteralFormat(sql, warnings)) {
+            emptyOrLowCoverage(sql, rows, warnings);
+        }
         if (offset > 0) {
             pageContinuation(capped, rowLimit, offset, warnings);
         } else {
@@ -1831,6 +1921,7 @@ final class QuestionDiagnostics {
             ArrayNode originalRows) {
         ArrayNode warnings = MAPPER.createArrayNode();
 
+        tickerLiteralFormat(sql, warnings);
         sampleAttrition(totalRows, dropped, droppedLabels, warnings);
         explicitExclusion(sql, originalRows, runner, warnings);
 
@@ -2015,6 +2106,7 @@ final class QuestionDiagnostics {
                 + "selecting. Add OR <column> IS NULL if NULLs belong in the universe."));
         }
 
+        tickerLiteralFormat(sql, warnings);
         outOfCoverageYears(sql, null, warnings);
         vintageMisalignment(sql, warnings);
         partialKeyJoin(conn, sql, warnings);
