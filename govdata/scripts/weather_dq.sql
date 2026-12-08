@@ -1429,3 +1429,61 @@ INSERT INTO dq_results
 SELECT 'weather', 'threadex_daily', 'phl_fall_1931', CASE WHEN n = 91 AND ROUND(v, 1) BETWEEN 63.5 AND 63.6 THEN 'pass' ELSE 'fail' END, CAST(ROUND(v, 2) AS VARCHAR), '63.55', 'Philadelphia Sep-Nov 1931 mean of daily tavg_f over 91 days'
 FROM (SELECT AVG(tavg_f) AS v, COUNT(tavg_f) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/threadex_daily', allow_moved_paths=true)
       WHERE station_id = 'PHLthr' AND year = 1931 AND month IN (9, 10, 11));
+
+-- ============================================================
+-- TABLE: nws_warnings (NWS tornado, severe thunderstorm and flash flood warnings, ops#2033)
+-- significance is W on every row by design and is excluded from the all-same check.
+-- ============================================================
+INSERT INTO dq_results
+SELECT 'weather', 'nws_warnings', 'existence', CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '1', 'readable and non-empty'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/nws_warnings', allow_moved_paths=true) LIMIT 1));
+
+INSERT INTO dq_results
+SELECT 'weather', 'nws_warnings', 'row_count', CASE WHEN n >= 400000 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '400000', 'warnings since 2002'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/nws_warnings', allow_moved_paths=true));
+
+SELECT 'nws_warnings' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/nws_warnings', allow_moved_paths=true) LIMIT 1;
+
+INSERT INTO dq_results
+SELECT 'weather', 'nws_warnings', 'all_null_cols', CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END, CAST(COUNT(*) AS VARCHAR), '0', COALESCE(STRING_AGG(column_name, ', '), '')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/nws_warnings', allow_moved_paths=true))
+WHERE null_percentage = 100.0 AND column_name NOT IN ('type');
+
+INSERT INTO dq_results
+SELECT 'weather', 'nws_warnings', 'all_same_value', CASE WHEN COUNT(*) > 0 THEN 'warn' ELSE 'pass' END, CAST(COUNT(*) AS VARCHAR), '0', COALESCE(STRING_AGG(column_name, ', '), '')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/nws_warnings', allow_moved_paths=true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name NOT IN ('type', 'significance', 'is_emergency', 'is_storm_based');
+
+INSERT INTO dq_results
+SELECT 'weather', 'nws_warnings', 'pk_nulls', CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END, CAST(n AS VARCHAR), '0', 'rows with a NULL primary-key column'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/nws_warnings', allow_moved_paths=true)
+      WHERE year IS NULL OR wfo IS NULL OR phenomena IS NULL OR event_id IS NULL OR issue_utc IS NULL);
+
+INSERT INTO dq_results
+SELECT 'weather', 'nws_warnings', 'pk_duplicates', CASE WHEN dups > 0 THEN 'fail' ELSE 'pass' END, CAST(dups AS VARCHAR), '0', 'duplicate (year, wfo, phenomena, event_id, issue_utc)'
+FROM (SELECT COUNT(*) AS dups FROM (SELECT year, wfo, phenomena, event_id, issue_utc FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/nws_warnings', allow_moved_paths=true)
+      GROUP BY year, wfo, phenomena, event_id, issue_utc HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'weather', 'nws_warnings', 'value_ranges', CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END, CAST(n AS VARCHAR), '0', 'unknown phenomenon or significance, or dates and year inconsistent with issue_utc'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/nws_warnings', allow_moved_paths=true)
+      WHERE phenomena NOT IN ('TO', 'SV', 'FF') OR significance <> 'W' OR issue_date_utc <> SUBSTR(issue_utc, 1, 10)
+        OR year <> CAST(SUBSTR(issue_utc, 1, 4) AS INTEGER) OR convective_date > issue_date_utc OR LENGTH(wfo) <> 3
+        OR NOT (is_emergency IS NOT NULL AND is_storm_based IS NOT NULL) OR (polygon_area_sqkm IS NOT NULL AND polygon_area_sqkm <= 0));
+
+INSERT INTO dq_results
+SELECT 'weather', 'nws_warnings', 'annual_counts', CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END, CAST(n AS VARCHAR), '0', 'complete years with implausible warning counts (TO 1000-6000, SV 12000-35000, FF 1500-8000)'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT year, COUNT(*) FILTER (WHERE phenomena = 'TO') AS t, COUNT(*) FILTER (WHERE phenomena = 'SV') AS s,
+               COUNT(*) FILTER (WHERE phenomena = 'FF') AS f
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/nws_warnings', allow_moved_paths=true) WHERE year < EXTRACT(YEAR FROM CURRENT_DATE) GROUP BY year)
+      WHERE t NOT BETWEEN 1000 AND 6000 OR s NOT BETWEEN 12000 AND 35000 OR f NOT BETWEEN 1500 AND 8000);
+
+INSERT INTO dq_results
+SELECT 'weather', 'nws_warnings', 'years_contiguous', CASE WHEN lo = 2002 AND d = hi - lo + 1 THEN 'pass' ELSE 'fail' END, CAST(d AS VARCHAR), CAST(hi - lo + 1 AS VARCHAR), 'distinct years from 2002 with no gap'
+FROM (SELECT MIN(year) AS lo, MAX(year) AS hi, COUNT(DISTINCT year) AS d FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/nws_warnings', allow_moved_paths=true));
+
+INSERT INTO dq_results
+SELECT 'weather', 'nws_warnings', 'dec_2021_outbreak', CASE WHEN n BETWEEN 140 AND 160 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '140..160', 'tornado warnings on convective day 2021-12-10 (Mayfield outbreak, about 149 reported)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/nws_warnings', allow_moved_paths=true)
+      WHERE phenomena = 'TO' AND convective_date = '2021-12-10');
