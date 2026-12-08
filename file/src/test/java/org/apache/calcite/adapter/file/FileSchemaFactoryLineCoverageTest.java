@@ -243,23 +243,16 @@ public class FileSchemaFactoryLineCoverageTest {
         FileSchemaFactory.class.getDeclaredMethod("writeDebugModel", File.class, String.class, Map.class, String.class);
     writeDebugModel.setAccessible(true);
 
-    String originalUserDir = System.getProperty("user.dir");
-    try {
-      System.setProperty("user.dir", tempDir.toString());
+    Map<String, Object> operand = new HashMap<String, Object>();
+    operand.put("directory",  "/some/dir");
+    operand.put("executionEngine", "PARQUET");
 
-      Map<String, Object> operand = new HashMap<String, Object>();
-      operand.put("directory",  "/some/dir");
-      operand.put("executionEngine", "PARQUET");
+    writeDebugModel.invoke(null, tempDir.toFile(), "TestSchema", operand, "root");
 
-      writeDebugModel.invoke(null, tempDir.toFile(), "TestSchema", operand, "root");
-
-      File aperioDir = new File(tempDir.toFile(), ".aperio");
-      File debugFile = new File(aperioDir, "debug-model-testschema.json");
-      assertTrue(debugFile.exists(), "Debug model file should have been created");
-      assertTrue(debugFile.length() > 0, "Debug model file should not be empty");
-    } finally {
-      System.setProperty("user.dir", originalUserDir);
-    }
+    File aperioDir = new File(tempDir.toFile(), ".aperio");
+    File debugFile = new File(aperioDir, "debug-model-testschema.json");
+    assertTrue(debugFile.exists(), "Debug model file should have been created");
+    assertTrue(debugFile.length() > 0, "Debug model file should not be empty");
   }
 
   @Test void testWriteDebugModelWithNullParent() throws Exception {
@@ -267,21 +260,14 @@ public class FileSchemaFactoryLineCoverageTest {
         FileSchemaFactory.class.getDeclaredMethod("writeDebugModel", File.class, String.class, Map.class, String.class);
     writeDebugModel.setAccessible(true);
 
-    String originalUserDir = System.getProperty("user.dir");
-    try {
-      System.setProperty("user.dir", tempDir.toString());
+    Map<String, Object> operand = new HashMap<String, Object>();
+    operand.put("directory",  "/some/dir");
 
-      Map<String, Object> operand = new HashMap<String, Object>();
-      operand.put("directory",  "/some/dir");
+    writeDebugModel.invoke(null, tempDir.toFile(), "NullParent", operand, null);
 
-      writeDebugModel.invoke(null, tempDir.toFile(), "NullParent", operand, null);
-
-      File aperioDir = new File(tempDir.toFile(), ".aperio");
-      File debugFile = new File(aperioDir, "debug-model-nullparent.json");
-      assertTrue(debugFile.exists(), "Debug model file should be created with null parent");
-    } finally {
-      System.setProperty("user.dir", originalUserDir);
-    }
+    File aperioDir = new File(tempDir.toFile(), ".aperio");
+    File debugFile = new File(aperioDir, "debug-model-nullparent.json");
+    assertTrue(debugFile.exists(), "Debug model file should be created with null parent");
   }
 
   // --- parseBooleanValue tests via reflection ---

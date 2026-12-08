@@ -14,6 +14,9 @@ import org.apache.calcite.adapter.file.util.LocalPaths;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.ResourceAccessMode;
+import org.junit.jupiter.api.parallel.ResourceLock;
+import org.junit.jupiter.api.parallel.Resources;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
@@ -315,6 +318,7 @@ class FileJdbcDriverDeepCoverageTest {
     assertTrue(cause.getMessage().contains("storage_path"), cause.getMessage());
   }
 
+  @ResourceLock(value = Resources.SYSTEM_PROPERTIES, mode = ResourceAccessMode.READ)
   @Test void testDefaultDataPathWhenNoneProvided() throws Exception {
     FileJdbcDriver driver = new FileJdbcDriver();
     Properties info = new Properties();
