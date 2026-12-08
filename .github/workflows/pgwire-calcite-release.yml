@@ -10,6 +10,10 @@ on:
       version:
         description: "release version (e.g. 0.1.0)"
         required: true
+      publish:
+        description: "attach the bundles to engine-v<version> (false: build and smoke-test only)"
+        type: boolean
+        default: true
   # 'published', not 'created': publishing a draft fires only 'published' (#1419). A non-draft
   # release fires both, so this covers it too; drafts made by CI are also dispatched explicitly.
   release:
@@ -150,27 +154,33 @@ jobs:
           print(f"bin/python -> {rel}")
           PY
 
+      - name: Make Windows venv relocatable
+        if: runner.os == 'Windows'
+        run: |
+          # `home` is this runner's path; bin\pgwire-calcite.cmd points it at the install's.
+          sed -i 's|^home = .*$|home = __PGWIRE_PYTHON_HOME__|' bundle/cpython/pyvenv.cfg
+          cat bundle/cpython/pyvenv.cfg
+
       - name: Minimal bundled JRE (jlink)
         run: |
-          "$JAVA_HOME/bin/jlink" --add-modules java.base,java.sql,java.naming,java.management,jdk.unsupported \
+          # Every JDK module: this runtime starts the launcher and, through JPype, the Calcite
+          # JVM that loads the whole classpath (PGWIRE_CALCITE_JAVA_HOME in the launcher).
+          "$JAVA_HOME/bin/jlink" --add-modules ALL-MODULE-PATH \
             --strip-debug --no-header-files --no-man-pages --compress=2 --output bundle/jre
 
       - name: Stage model + launcher
         working-directory: pgwire-calcite
         run: |
           mkdir -p ../bundle/model ../bundle/bin
-          cp tests/fixtures/file-model.json ../bundle/model/ 2>/dev/null || true
+          cp tests/fixtures/file-model.json ../bundle/model/
+          cp -R tests/fixtures/filedata ../bundle/model/
           # Entry is the Java launcher (PGW-025), which starts the bundled CPython.
-          cat > ../bundle/bin/pgwire-calcite <<'SH'
-          #!/usr/bin/env bash
-          HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-          ls "$HERE"/jars/*.jar | paste -sd: - > "$HERE/jars.classpath"
-          export PGWIRE_CALCITE_CLASSPATH_FILE="$HERE/jars.classpath"
-          exec "$HERE/jre/bin/java" \
-            "-Dpgwire.python=$HERE/cpython/bin/python" \
-            -jar "$HERE/pgwire-launcher.jar" "$@"
-          SH
-          chmod +x ../bundle/bin/pgwire-calcite
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            cp packaging/windows/pgwire-calcite.cmd packaging/windows/relocate_venv.py ../bundle/bin/
+          else
+            cp packaging/unix/pgwire-calcite ../bundle/bin/
+            chmod +x ../bundle/bin/pgwire-calcite
+          fi
 
       - name: Pack tarball + sha256
         run: |
@@ -186,6 +196,16 @@ jobs:
             | awk '{print $1}' > "${name}.tar.gz.sha256"
           echo "built ${name}.tar.gz ($(cat ${name}.tar.gz.sha256))"
 
+      # Before anything is uploaded: a bundle that does not start is never published.
+      - name: Start the packed bundle by its own launcher and query it
+        run: |
+          VER="${{ github.event.inputs.version || github.ref_name }}"
+          name="pgwire-calcite-${VER}-${{ matrix.variant }}"
+          rm -rf "$name"    # only what the tarball carries may be used
+          mkdir smoke
+          uv run --no-project --python "${PY_VERSION}" --with "psycopg[binary]" \
+            python .github/scripts/smoke_pgwire_calcite_bundle.py "${name}.tar.gz" smoke
+
       - uses: actions/upload-artifact@v4
         with:
           name: bundle-${{ matrix.variant }}
@@ -198,7 +218,7 @@ jobs:
         # by GITHUB_TOKEN emits no release event) target engine-v<version>. Plain upload with
         # --clobber: softprops/action-gh-release tries to *update* the release object as well,
         # which a dispatched run's token is not allowed to do.
-        if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'release' || inputs.publish == true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
