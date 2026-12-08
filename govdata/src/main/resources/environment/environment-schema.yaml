@@ -127,10 +127,13 @@ dimension_values:
 
   # EPA TRI publishes CY through 2024 (verified); GHGRP through ~2023. dataLag 2
   # targets the newest generally-available data year and never mislabels.
+  # minYear is a publication label (data year = label - 2): 1989 is reporting year
+  # 1987, the first TRI year. The default start stays 2010, so scheduled runs begin
+  # at data year 2008; older years load only when GOVDATA_START_YEAR asks for them.
   epa_year_range: &epa_year_range
     type: yearRange
     start: "${GOVDATA_START_YEAR:2010}"
-    minYear: 2010
+    minYear: 1989
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 2
     descending: true
@@ -1008,10 +1011,12 @@ partitionedTables:
       checkedAt: "2026-12-10T03:33:31Z"
     partitions: *standard_partitions
     comment: >
-      EPA Toxics Release Inventory — one row per facility × chemical × year,
-      with release amounts by pathway (fugitive air, stack air, surface water)
-      plus on-site, off-site, and total release totals, primary NAICS, and
-      facility location (city, county, state, zip, lat/lon). Per-year national
+      EPA Toxics Release Inventory — one row per submitted TRI form (facility,
+      chemical, year), with release amounts by pathway (fugitive air, stack air,
+      surface water) plus on-site, off-site, and total release totals, primary
+      NAICS, and facility location (city, county, state, zip, lat/lon). A
+      facility can file more than one form for a chemical in a year, so SUM by
+      tri_facility_id, chemical and year before ranking. Per-year national
       bulk CSV (efservice mv_tri_basic_download). Delta by year, reporting years
       1987 onward. Joins geo via state_abbr + county name; frs_id links
       epa_facilities. Release totals are not comparable across years without
@@ -1025,6 +1030,7 @@ partitionedTables:
       the 1987 total. Many chemicals were added for 1995, and metal mining, coal
       mining, electric utilities, hazardous waste management, solvent recovery,
       chemical wholesalers and petroleum bulk terminals began reporting in 1998.
+      Reporting thresholds were higher in 1987 and 1988.
       Dioxin and dioxin-like compounds are in grams, all other chemicals in
       pounds (unit_of_measure): filter or convert before summing amounts.
     dqRowLimit: 50000

@@ -146,6 +146,12 @@ INSERT INTO dq_results
 SELECT 'environment', 'tri_releases', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL tri_facility_id rows'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/tri_releases', allow_moved_paths := true) WHERE tri_facility_id IS NULL);
+INSERT INTO dq_results
+SELECT 'environment', 'tri_releases', 'T7_expected_values',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Rows before reporting year 1987, with an unknown unit, or with a negative total release'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/tri_releases', allow_moved_paths := true)
+  WHERE year < 1987 OR unit_of_measure NOT IN ('Pounds', 'Grams') OR total_releases < 0);
 
 -- ------------------------------------------------------------
 -- TABLE: ghg_facilities (partition cols: type, year)
