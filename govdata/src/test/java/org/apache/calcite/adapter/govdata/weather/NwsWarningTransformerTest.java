@@ -101,6 +101,32 @@ class NwsWarningTransformerTest {
     assertEquals(2, rows.get(0).get("ugc_count").asInt());
   }
 
+  @Test void carriageReturnsInsideAFieldDoNotSplitTheRecord() throws Exception {
+    JsonNode rows =
+        transform(HEADER
+        + line("ILX", "2021-06-14 22:35", "2021-06-14 23:15", "SV", "C", 90, "ILC101", "1.0",
+            ",,,", "\"000\rWUUS53 KILX 142235\rS\"")
+        + line("ILX", "2021-06-14 22:40", "2021-06-14 23:15", "SV", "C", 91, "ILC033", "1.0",
+            ",,,", "AB").replace("\n", "\r\n"));
+
+    assertEquals(2, rows.size());
+    assertEquals("ILC101", rows.get(0).get("ugc_codes").asText());
+  }
+
+  @Test void truncatedCharlestonOfficeCodeJoinsItsWarning() throws Exception {
+    String county =
+        line("HS ", "2021-08-23 19:50", "2021-08-23 20:15", "TO", "C", 18, "SCC019", "1.0",
+            ",,,", "").replace("P-HS ", "202108231950-KCHS-WFUS52-TORCHS");
+    JsonNode rows =
+        transform(HEADER + county
+        + line("CHS", "2021-08-23 19:50", "2021-08-23 20:15", "TO", "P", 18, "", "176.2",
+            ",,,", ""));
+
+    assertEquals(1, rows.size());
+    assertEquals("CHS", rows.get(0).get("wfo").asText());
+    assertEquals("SCC019", rows.get(0).get("ugc_codes").asText());
+  }
+
   @Test void headerOnlyResponseHasNoRows() throws Exception {
     assertEquals(0, transform(HEADER).size());
   }

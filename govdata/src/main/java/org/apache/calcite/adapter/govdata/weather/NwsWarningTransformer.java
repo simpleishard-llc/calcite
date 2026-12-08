@@ -17,9 +17,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.StringReader;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -87,47 +85,50 @@ public class NwsWarningTransformer implements ResponseTransformer {
   /** Rows keyed by office, phenomenon, significance and event number, in key order. */
   private static Map<String, List<Row>> readGroups(String response, int year) {
     Map<String, List<Row>> groups = new TreeMap<String, List<Row>>();
-    BufferedReader reader = new BufferedReader(new StringReader(response));
-    try {
-      String header = reader.readLine();
-      if (header == null) {
-        throw new RuntimeException("NWS warnings: empty response, not even a CSV header");
+    // Records end at a line feed only: the forecaster-name field can hold bare carriage returns,
+    // which a line reader would take as line breaks.
+    String[] lines = response.split("\n");
+    if (lines.length == 0) {
+      throw new RuntimeException("NWS warnings: empty response, not even a CSV header");
+    }
+    String header = trimLineEnd(lines[0]);
+    List<String> names = NceiSummaryBulkDataProvider.parseCsvLine(header);
+    Map<String, Integer> index = new HashMap<String, Integer>();
+    for (int i = 0; i < names.size(); i++) {
+      index.put(names.get(i), i);
+    }
+    for (String column : COLUMNS) {
+      if (!index.containsKey(column)) {
+        throw new RuntimeException("NWS warnings: column '" + column
+            + "' missing from response header '" + header + "'");
       }
-      List<String> names = NceiSummaryBulkDataProvider.parseCsvLine(header);
-      Map<String, Integer> index = new HashMap<String, Integer>();
-      for (int i = 0; i < names.size(); i++) {
-        index.put(names.get(i), i);
+    }
+    for (int i = 1; i < lines.length; i++) {
+      String line = trimLineEnd(lines[i]);
+      List<String> f = NceiSummaryBulkDataProvider.parseCsvLine(line);
+      if (f.size() != names.size()) {
+        throw new RuntimeException("NWS warnings: expected " + names.size()
+            + " fields, got " + f.size() + " in '" + line + "'");
       }
-      for (String column : COLUMNS) {
-        if (!index.containsKey(column)) {
-          throw new RuntimeException("NWS warnings: column '" + column
-              + "' missing from response header '" + header + "'");
-        }
+      Row row = new Row(f, index);
+      if (row.issue.getYear() != year) {
+        throw new RuntimeException("NWS warnings: row issued " + row.issue
+            + " in the response for year " + year);
       }
-      String line;
-      while ((line = reader.readLine()) != null) {
-        List<String> f = NceiSummaryBulkDataProvider.parseCsvLine(line);
-        if (f.size() != names.size()) {
-          throw new RuntimeException("NWS warnings: expected " + names.size()
-              + " fields, got " + f.size() + " in '" + line + "'");
-        }
-        Row row = new Row(f, index);
-        if (row.issue.getYear() != year) {
-          throw new RuntimeException("NWS warnings: row issued " + row.issue
-              + " in the response for year " + year);
-        }
-        String key = row.wfo + '|' + row.phenomena + '|' + row.significance + '|' + row.eventId;
-        List<Row> group = groups.get(key);
-        if (group == null) {
-          group = new ArrayList<Row>();
-          groups.put(key, group);
-        }
-        group.add(row);
+      String key = row.wfo + '|' + row.phenomena + '|' + row.significance + '|' + row.eventId;
+      List<Row> group = groups.get(key);
+      if (group == null) {
+        group = new ArrayList<Row>();
+        groups.put(key, group);
       }
-    } catch (IOException e) {
-      throw new RuntimeException("NWS warnings: cannot read response: " + e.getMessage(), e);
+      group.add(row);
     }
     return groups;
+  }
+
+  /** Drops the carriage return of a CRLF line ending. */
+  private static String trimLineEnd(String line) {
+    return line.endsWith("\r") ? line.substring(0, line.length() - 1) : line;
   }
 
   /** One warning from its rows, which are already in {@link #ROW_ORDER}. */
@@ -245,7 +246,7 @@ public class NwsWarningTransformer implements ResponseTransformer {
     final String productId;
 
     Row(List<String> f, Map<String, Integer> index) {
-      wfo = required(f, index, "wfo");
+      wfo = office(required(f, index, "wfo"), value(f, index, "product_id"));
       phenomena = required(f, index, "phenomena");
       significance = required(f, index, "significance");
       eventId = Integer.parseInt(required(f, index, "eventid"));
@@ -262,6 +263,18 @@ public class NwsWarningTransformer implements ResponseTransformer {
       tornadoTag = value(f, index, "tornadotag");
       damageTag = value(f, index, "damagetag");
       productId = value(f, index, "product_id");
+    }
+
+    /**
+     * The issuing office. The archive stores {@code HS} on the county rows of one 2012 Charleston
+     * tornado warning whose polygon row and product id say CHS; left as published it would count
+     * as two warnings.
+     */
+    private static String office(String wfo, String productId) {
+      if ("HS".equals(wfo) && productId != null && productId.contains("-KCHS-")) {
+        return "CHS";
+      }
+      return wfo;
     }
 
     private static String value(List<String> f, Map<String, Integer> index, String name) {
