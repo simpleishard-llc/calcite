@@ -590,14 +590,18 @@ HAVING ABS(COALESCE(MAX(rate_percent) FILTER (WHERE country_code = 'USA'), -99) 
     OR ABS(COALESCE(MAX(rate_percent) FILTER (WHERE country_code = 'JPN'), -99) - 1.245) > 0.05
     OR ABS(COALESCE(MAX(rate_percent) FILTER (WHERE country_code = 'DEU'), -99) - 2.484) > 0.05;
 
--- Long-term government yields stay within -2..50 percent; money market rates reach four digits
--- in hyperinflation episodes, so only their lower bound is checked.
+-- Long-term government yields stay within -2..50 percent, except Russia's after its 1998 default
+-- (published up to 110.55 percent, 1999-01 to 2000-02). Money market rates reach four digits in
+-- hyperinflation episodes, so only their lower bound is checked.
 INSERT INTO dq_results
-SELECT 'econ', 'international_interest_rates', 'value_range', 'fail', 'rate_percent / month', 'long-term -2..50, all >= -5, month 1-12',
+SELECT 'econ', 'international_interest_rates', 'value_range', 'fail', 'rate_percent / month',
+  'long-term -2..50 (RUS before 2001: -2..150), all >= -5, month 1-12',
   CAST(COUNT(*) AS VARCHAR) || ' rows out of range'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/international_interest_rates', allow_moved_paths := true)
 WHERE rate_percent < -5 OR month NOT BETWEEN 1 AND 12
-   OR (rate_type = 'LONG_TERM_GOVT_BOND' AND rate_percent NOT BETWEEN -2 AND 50)
+   OR (rate_type = 'LONG_TERM_GOVT_BOND'
+       AND (rate_percent < -2
+            OR rate_percent > CASE WHEN country_code = 'RUS' AND date < DATE '2001-01-01' THEN 150 ELSE 50 END))
 HAVING COUNT(*) > 0;
 
 -- treasury_foreign_holdings
