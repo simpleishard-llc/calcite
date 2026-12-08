@@ -212,21 +212,22 @@ public class NwsWarningTransformer implements ResponseTransformer {
     }
   }
 
-  private static final Comparator<Row> ROW_ORDER = new Comparator<Row>() {
-    @Override public int compare(Row a, Row b) {
-      int c = a.issue.compareTo(b.issue);
-      if (c == 0) {
-        c = nullToEmpty(a.productId).compareTo(nullToEmpty(b.productId));
-      }
-      if (c == 0) {
-        c = Boolean.compare(b.polygon, a.polygon);
-      }
-      if (c == 0) {
-        c = nullToEmpty(a.ugc).compareTo(nullToEmpty(b.ugc));
-      }
-      return c;
+  private static final Comparator<Row> ROW_ORDER = NwsWarningTransformer::compareRows;
+
+  /** Issue time, then product, polygon rows first, then county or zone. */
+  private static int compareRows(Row a, Row b) {
+    int c = a.issue.compareTo(b.issue);
+    if (c == 0) {
+      c = nullToEmpty(a.productId).compareTo(nullToEmpty(b.productId));
     }
-  };
+    if (c == 0) {
+      c = Boolean.compare(b.polygon, a.polygon);
+    }
+    if (c == 0) {
+      c = nullToEmpty(a.ugc).compareTo(nullToEmpty(b.ugc));
+    }
+    return c;
+  }
 
   private static String nullToEmpty(String s) {
     return s == null ? "" : s;
