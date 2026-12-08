@@ -564,111 +564,82 @@ public class FileSchemaFactoryTest {
   // ---------------------------------------------------------------------------
 
   @Test public void testWriteDebugModelCreatesFile() throws Exception {
-    // Save original user.dir and set to tempDir
-    String originalUserDir = System.getProperty("user.dir");
-    try {
-      System.setProperty("user.dir", tempDir.toString());
+    Map<String, Object> operand = new HashMap<>();
+    operand.put("directory",  "/some/path");
+    operand.put("ephemeralCache", true);
 
-      Map<String, Object> operand = new HashMap<>();
-      operand.put("directory",  "/some/path");
-      operand.put("ephemeralCache", true);
+    invokeWriteDebugModel("testschema", operand, "root");
 
-      invokeWriteDebugModel("testschema", operand, "root");
+    File aperioDir = new File(tempDir.toFile(), ".aperio");
+    assertTrue(aperioDir.exists(), ".aperio directory must be created");
 
-      File aperioDir = new File(tempDir.toFile(), ".aperio");
-      assertTrue(aperioDir.exists(), ".aperio directory must be created");
+    File debugFile = new File(aperioDir, "debug-model-testschema.json");
+    assertTrue(debugFile.exists(), "debug-model-testschema.json must be created");
+    assertTrue(debugFile.length() > 0, "Debug model file must not be empty");
 
-      File debugFile = new File(aperioDir, "debug-model-testschema.json");
-      assertTrue(debugFile.exists(), "debug-model-testschema.json must be created");
-      assertTrue(debugFile.length() > 0, "Debug model file must not be empty");
-
-      // Verify the JSON content is parseable and contains expected keys
-      ObjectMapper mapper = new ObjectMapper();
-      @SuppressWarnings("unchecked")
-      Map<String, Object> debugModel = mapper.readValue(debugFile, Map.class);
-      assertEquals("testschema", debugModel.get("schemaName"));
-      assertEquals("root", debugModel.get("parentSchema"));
-      assertNotNull(debugModel.get("generatedAt"),
-          "generatedAt timestamp must be present");
-      assertNotNull(debugModel.get("operands"),
-          "operands must be present");
-    } finally {
-      System.setProperty("user.dir", originalUserDir);
-    }
+    // Verify the JSON content is parseable and contains expected keys
+    ObjectMapper mapper = new ObjectMapper();
+    @SuppressWarnings("unchecked")
+    Map<String, Object> debugModel = mapper.readValue(debugFile, Map.class);
+    assertEquals("testschema", debugModel.get("schemaName"));
+    assertEquals("root", debugModel.get("parentSchema"));
+    assertNotNull(debugModel.get("generatedAt"),
+        "generatedAt timestamp must be present");
+    assertNotNull(debugModel.get("operands"),
+        "operands must be present");
   }
 
   @Test public void testWriteDebugModelSanitizesCredentials() throws Exception {
-    String originalUserDir = System.getProperty("user.dir");
-    try {
-      System.setProperty("user.dir", tempDir.toString());
+    Map<String, Object> operand = new HashMap<>();
+    operand.put("directory",  "/data");
+    operand.put("password", "supersecret");
+    operand.put("secretKey", "topsecret");
 
-      Map<String, Object> operand = new HashMap<>();
-      operand.put("directory",  "/data");
-      operand.put("password", "supersecret");
-      operand.put("secretKey", "topsecret");
+    invokeWriteDebugModel("sanitized", operand, "parent");
 
-      invokeWriteDebugModel("sanitized", operand, "parent");
+    File debugFile = new File(tempDir.toFile(), ".aperio/debug-model-sanitized.json");
+    assertTrue(debugFile.exists(), "Debug model file must be created");
 
-      File debugFile = new File(tempDir.toFile(), ".aperio/debug-model-sanitized.json");
-      assertTrue(debugFile.exists(), "Debug model file must be created");
+    ObjectMapper mapper = new ObjectMapper();
+    @SuppressWarnings("unchecked")
+    Map<String, Object> debugModel = mapper.readValue(debugFile, Map.class);
+    @SuppressWarnings("unchecked")
+    Map<String, Object> operands = (Map<String, Object>) debugModel.get("operands");
 
-      ObjectMapper mapper = new ObjectMapper();
-      @SuppressWarnings("unchecked")
-      Map<String, Object> debugModel = mapper.readValue(debugFile, Map.class);
-      @SuppressWarnings("unchecked")
-      Map<String, Object> operands = (Map<String, Object>) debugModel.get("operands");
-
-      assertEquals("********", operands.get("password"),
-          "password must be sanitized in debug model");
-      assertEquals("********", operands.get("secretKey"),
-          "secretKey must be sanitized in debug model");
-      assertEquals("/data", operands.get("directory"),
-          "directory should be preserved in debug model");
-    } finally {
-      System.setProperty("user.dir", originalUserDir);
-    }
+    assertEquals("********", operands.get("password"),
+        "password must be sanitized in debug model");
+    assertEquals("********", operands.get("secretKey"),
+        "secretKey must be sanitized in debug model");
+    assertEquals("/data", operands.get("directory"),
+        "directory should be preserved in debug model");
   }
 
   @Test public void testWriteDebugModelHandlesNullParentSchema() throws Exception {
-    String originalUserDir = System.getProperty("user.dir");
-    try {
-      System.setProperty("user.dir", tempDir.toString());
+    Map<String, Object> operand = new HashMap<>();
+    operand.put("directory",  "/path");
 
-      Map<String, Object> operand = new HashMap<>();
-      operand.put("directory",  "/path");
+    invokeWriteDebugModel("nullparent", operand, null);
 
-      invokeWriteDebugModel("nullparent", operand, null);
+    File debugFile = new File(tempDir.toFile(), ".aperio/debug-model-nullparent.json");
+    assertTrue(debugFile.exists(), "Debug file must be created even with null parent");
 
-      File debugFile = new File(tempDir.toFile(), ".aperio/debug-model-nullparent.json");
-      assertTrue(debugFile.exists(), "Debug file must be created even with null parent");
-
-      ObjectMapper mapper = new ObjectMapper();
-      @SuppressWarnings("unchecked")
-      Map<String, Object> debugModel = mapper.readValue(debugFile, Map.class);
-      assertEquals("", debugModel.get("parentSchema"),
-          "Null parent should be stored as empty string");
-    } finally {
-      System.setProperty("user.dir", originalUserDir);
-    }
+    ObjectMapper mapper = new ObjectMapper();
+    @SuppressWarnings("unchecked")
+    Map<String, Object> debugModel = mapper.readValue(debugFile, Map.class);
+    assertEquals("", debugModel.get("parentSchema"),
+        "Null parent should be stored as empty string");
   }
 
   @Test public void testWriteDebugModelLowercasesSchemaName() throws Exception {
-    String originalUserDir = System.getProperty("user.dir");
-    try {
-      System.setProperty("user.dir", tempDir.toString());
+    Map<String, Object> operand = new HashMap<>();
+    operand.put("directory",  "/path");
 
-      Map<String, Object> operand = new HashMap<>();
-      operand.put("directory",  "/path");
+    invokeWriteDebugModel("MySchema", operand, "root");
 
-      invokeWriteDebugModel("MySchema", operand, "root");
-
-      // File name should be lowercased
-      File debugFile = new File(tempDir.toFile(), ".aperio/debug-model-myschema.json");
-      assertTrue(debugFile.exists(),
-          "Debug model file name should use lowercase schema name");
-    } finally {
-      System.setProperty("user.dir", originalUserDir);
-    }
+    // File name should be lowercased
+    File debugFile = new File(tempDir.toFile(), ".aperio/debug-model-myschema.json");
+    assertTrue(debugFile.exists(),
+        "Debug model file name should use lowercase schema name");
   }
 
   // ---------------------------------------------------------------------------

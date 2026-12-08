@@ -14,6 +14,9 @@ import org.apache.calcite.adapter.file.util.LocalPaths;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.ResourceAccessMode;
+import org.junit.jupiter.api.parallel.ResourceLock;
+import org.junit.jupiter.api.parallel.Resources;
 
 import java.lang.reflect.Method;
 import java.util.List;
@@ -78,6 +81,7 @@ public class FileJdbcDriverRequirementsTest {
     assertEquals(4096, get(sc, "getBatchSize"), "batch_size");
   }
 
+  @ResourceLock(value = Resources.SYSTEM_PROPERTIES, mode = ResourceAccessMode.READ)
   @Test @Tag("FILE-146") void defaultsWhenOnlySchemaFileAndStoragePath() throws Exception {
     Object config = parseConfig("jdbc:calcite:;schema=file;storage_path=/s", new Properties());
     Object sc = schemasOf(config).get(0);
