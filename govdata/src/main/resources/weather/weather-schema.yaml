@@ -547,11 +547,12 @@ partitionedTables:
     comment: >
       Every National Weather Service Tornado, Severe Thunderstorm and Flash Flood Warning
       issued since 2002, one row per warning (VTEC event): issuing forecast office, phenomenon
-      (TO, SV, FF), issue and expiry times in UTC, convective day, states and counties covered,
+      (TO, SV, FF), issue and expiry times in UTC, Central-time, UTC and convective dates, states and counties covered,
       polygon area, emergency flag and impact-based tags. Use it to count warnings per day,
       month, year, office or state ("most tornado warnings in a December day"): COUNT(*) grouped
-      by convective_date (12 UTC to 12 UTC) or issue_date_utc, and state which one was used,
-      because tallies quoted in news reports differ by day definition. A warning is a forecast,
+      by issue_date_central (usual for national tallies), convective_date (12 UTC to 12 UTC) or
+      issue_date_utc. State which one was used: the choice can decide whether a record claim
+      holds. A warning is a forecast,
       not an observed tornado or flood: reported events and damage are in the disasters schema's
       NCEI Storm Events tables. Watches, advisories, flood warnings other than flash flood,
       winter and marine warnings are not included, and nws_alerts holds only currently active
@@ -600,10 +601,14 @@ partitionedTables:
         type: string
         nullable: false
         comment: "UTC calendar date of issuance (YYYY-MM-DD)"
+      - name: issue_date_central
+        type: string
+        nullable: false
+        comment: "US Central (America/Chicago) calendar date of issuance (YYYY-MM-DD), the day national warning tallies in news reports usually use"
       - name: convective_date
         type: string
         nullable: false
-        comment: "Convective (storm) day of issuance, 12:00 UTC to 11:59 UTC the next day, labelled by its starting date (YYYY-MM-DD). This is how SPC counts severe weather days: an evening outbreak in the US stays on one date, where issue_date_utc splits it at 6 or 7 p.m. Central"
+        comment: "Convective (storm) day of issuance, 12:00 UTC to 11:59 UTC the next day, labelled by its starting date (YYYY-MM-DD). This is how SPC counts severe weather reports: an overnight outbreak stays on one date, where the calendar-day columns split it at midnight"
       - name: states
         type: string
         nullable: true
