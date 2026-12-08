@@ -1778,10 +1778,17 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "USDA export sales in AskAmerica's warehouse show U.S. soybean shipments to China fell about 45% in the marketing year ended September 2026 (12.4 vs 22.5 million metric tons) and total soybean shipments fell about 18% (41.0 vs 50.1 million), while corn shipments reached a record 86.0 million metric tons. The figures are national, not Midwestern, and show a large partial loss rather than no market.",
+   "evidence": [
+    {
+     "label": "ag.fas_export_sales (soybean and corn shipments by marketing year, 2024-2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#fas_export_sales-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", commodity_name, MIN(week_ending_date) mn, MAX(week_ending_date) mx, SUM(CASE WHEN country_code='5700' THEN weekly_exports ELSE 0 END) AS china_ship, SUM(weekly_exports) AS total_ship, MAX(unit_name) u FROM ag.fas_export_sales WHERE commodity_name IN ('Soybeans','Corn') AND \"year\" >= 2024 GROUP BY \"year\", commodity_name ORDER BY commodity_name, \"year\""
+    }
+   ],
+   "check_run": "q206/askamerica/2026-12-08"
   },
   {
    "id": 48,
