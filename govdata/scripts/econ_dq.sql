@@ -2950,6 +2950,27 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_accounts', allow_move
 WHERE table_id = 'T20100' AND frequency = 'A' AND year = 1969
 HAVING COUNT(*) > 0 AND NOT COALESCE(MAX(value) FILTER (WHERE line_number = 17) / MAX(value) FILTER (WHERE line_number = 1) BETWEEN 0.06 AND 0.09, FALSE);
 
+-- T11000 (gross domestic income): GDI (line 1) and compensation of employees (line 2) for every
+-- annual year that GDP (T10105) loaded, and compensation / GDI within its published history.
+INSERT INTO dq_results
+SELECT 'econ', 'national_accounts', 'gdi_coverage', 'fail', CAST(COUNT(*) AS VARCHAR), '0',
+  'annual years with GDP (T10105) but without T11000 lines 1 and 2'
+FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_accounts', allow_moved_paths := true)
+      WHERE frequency = 'A'
+      GROUP BY year
+      HAVING COUNT(*) FILTER (WHERE table_id = 'T10105') > 0
+         AND COUNT(DISTINCT line_number) FILTER (WHERE table_id = 'T11000' AND line_number IN (1, 2) AND value > 0) < 2)
+HAVING COUNT(*) > 0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'national_accounts', 'expected_values', 'fail', CAST(COUNT(*) AS VARCHAR), '0',
+  'T11000 periods where compensation / GDI is outside 0.45 to 0.65'
+FROM (SELECT time_period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_accounts', allow_moved_paths := true)
+      WHERE table_id = 'T11000'
+      GROUP BY frequency, time_period
+      HAVING MAX(value) FILTER (WHERE line_number = 2) / MAX(value) FILTER (WHERE line_number = 1) NOT BETWEEN 0.45 AND 0.65)
+HAVING COUNT(*) > 0;
+
 -- private_fixed_investment: primary key, annual-only tables, chained-dollar floor, and the
 -- information processing equipment line (Y034*) present with a plausible value in every loaded
 -- table, frequency and year that table publishes.
