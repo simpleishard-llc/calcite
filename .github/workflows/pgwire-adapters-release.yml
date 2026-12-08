@@ -406,6 +406,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path bundle\bin | Out-Null
+          Copy-Item pgwire-calcite\packaging\windows\relocate_venv.py bundle\bin\relocate_venv.py
           # Single-quoted PowerShell here-string: 100% literal, no PowerShell variable
           # expansion at all -- required because the BATCH content itself is full of
           # %HERE%/%%f/!CP! syntax that must reach the file untouched. The adapter name
@@ -424,10 +425,14 @@ jobs:
           rem The venv's launcher stub (cpython\Scripts\python.exe) reads pyvenv.cfg's `home`
           rem line at every invocation to find the real interpreter to exec. It was built on
           rem a CI runner and ships with a placeholder there (see "Make Windows venv
-          rem relocatable" in the release workflow) -- resolve it to THIS install's actual
-          rem path before every launch, since that varies per machine.
+          rem relocatable" in the release workflow); relocate_venv.py resolves it to THIS
+          rem install's path, and is safe to run from launches that start together.
+          set "PYHOME="
           for /d %%d in ("%HERE%\python\cpython-*") do set "PYHOME=%%~fd"
-          if defined PYHOME powershell -NoProfile -Command "(Get-Content -Raw '%HERE%\cpython\pyvenv.cfg') -replace [regex]::Escape('__PGWIRE_PYTHON_HOME__'), '%PYHOME%' | Set-Content -NoNewline '%HERE%\cpython\pyvenv.cfg'"
+          if not defined PYHOME echo pgwire: the install has no bundled interpreter under its python directory 1>&2
+          if not defined PYHOME exit /b 1
+          "%PYHOME%\python.exe" -I -B "%HERE%\bin\relocate_venv.py" "%HERE%\cpython\pyvenv.cfg" "%PYHOME%"
+          if errorlevel 1 exit /b 1
           "%HERE%\jre\bin\java.exe" "-Dpgwire.python=%HERE%\cpython\Scripts\python.exe" -jar "%HERE%\pgwire-launcher.jar" --backend calcite --model "%HERE%\model\model.json" --database __ADAPTER__ __FLAGS__ %*
           '@
           $bat = $bat.Replace("__ADAPTER__", "${{ matrix.adapter.name }}")
@@ -750,6 +755,26 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force "$env:BUNDLE_DIR\model\data" | Out-Null
           Set-Content -Path "$env:BUNDLE_DIR\model\data\people.csv" -Value "id,name`n1,alice`n2,bob" -Encoding ascii
+
+      # Two clients can start the server at the same moment. This runs before the first start,
+      # so both launches find the venv still unresolved.
+      - name: Two servers started at once from a freshly unpacked bundle both listen
+        run: |
+          Remove-Item Env:JAVA_HOME -ErrorAction SilentlyContinue
+          foreach ($port in 5457, 5458) {
+            $env:PGWIRE_CALCITE_STATE_DIR = "$PWD\pair-state-$port"
+            Start-Process -FilePath "$env:BUNDLE_DIR\bin\pgwire-file.bat" -ArgumentList '--port', "$port", '--auth', 'trust' -RedirectStandardOutput "pair-$port.out" -RedirectStandardError "pair-$port.log" -WindowStyle Hidden
+          }
+          $down = @()
+          foreach ($port in 5457, 5458) {
+            $up = $false
+            foreach ($i in 1..120) {
+              try { $c = New-Object Net.Sockets.TcpClient; $c.Connect('127.0.0.1', $port); $c.Close(); $up = $true; break } catch { Start-Sleep -Milliseconds 500 }
+            }
+            if (-not $up) { $down += $port; Get-Content "pair-$port.out", "pair-$port.log" -ErrorAction SilentlyContinue }
+          }
+          Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith($env:BUNDLE_DIR) } | Stop-Process -Force -ErrorAction SilentlyContinue
+          if ($down) { throw "no server listening on port(s) $($down -join ', ')" }
 
       # One step: a Windows runner ends the processes a step started when the step ends, so a
       # server started in one step is gone by the next.
