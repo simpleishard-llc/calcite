@@ -12,7 +12,6 @@ package org.apache.calcite.adapter.govdata.housing;
 
 import org.apache.calcite.adapter.file.etl.DataProvider;
 import org.apache.calcite.adapter.file.etl.EtlPipelineConfig;
-import org.apache.calcite.adapter.file.etl.NetworkOutageWait;
 
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
@@ -25,11 +24,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URI;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -56,13 +51,6 @@ public class HvsHomeownershipByAgeDataProvider implements DataProvider {
       LoggerFactory.getLogger(HvsHomeownershipByAgeDataProvider.class);
 
   private static final String URL = "https://www.census.gov/housing/hvs/data/histtab12.xlsx";
-  private static final String REFERER = "https://www.census.gov/housing/hvs/data/histtabs.html";
-  private static final String USER_AGENT =
-      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-          + "(KHTML, like Gecko) Chrome/120.0 Safari/537.36";
-  private static final int CONNECT_TIMEOUT_MS = 30_000;
-  private static final int READ_TIMEOUT_MS = 180_000;
-  private static final int MAX_RETRIES = 3;
 
   /** Year header: four digits, then an optional footnote digit, revision tag or asterisk. */
   private static final Pattern YEAR_HEADER =
@@ -71,7 +59,7 @@ public class HvsHomeownershipByAgeDataProvider implements DataProvider {
   @Override public Iterator<Map<String, Object>> fetch(EtlPipelineConfig config,
       Map<String, String> variables) throws IOException {
     LOGGER.info("HvsHomeownershipByAgeDataProvider: fetching {} from {}", config.getName(), URL);
-    byte[] body = download(URL);
+    byte[] body = HvsDownload.fetch(URL);
     // key "<year>|<age_group>" -> row; revised columns replace originals
     Map<String, Map<String, Object>> rows = new LinkedHashMap<String, Map<String, Object>>();
     Map<String, Boolean> revised = new LinkedHashMap<String, Boolean>();
@@ -239,45 +227,5 @@ public class HvsHomeownershipByAgeDataProvider implements DataProvider {
     }
     throw new IOException("hvs table 12: row " + (rowIdx + 1) + " non-numeric cell '"
         + c + "'");
-  }
-
-  private byte[] download(String url) throws IOException {
-    IOException last = null;
-    for (int attempt = 1; attempt <= MAX_RETRIES; attempt++) {
-      HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
-      conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
-      conn.setReadTimeout(READ_TIMEOUT_MS);
-      conn.setRequestProperty("User-Agent", USER_AGENT);
-      conn.setRequestProperty("Referer", REFERER);
-      conn.setRequestProperty("Accept", "*/*");
-      try {
-        NetworkOutageWait.connect(conn);
-        int status = conn.getResponseCode();
-        if (status == HttpURLConnection.HTTP_OK) {
-          try (InputStream in = conn.getInputStream()) {
-            ByteArrayOutputStream out = new ByteArrayOutputStream(1 << 20);
-            byte[] buf = new byte[8192];
-            int n;
-            while ((n = in.read(buf)) != -1) {
-              out.write(buf, 0, n);
-            }
-            return out.toByteArray();
-          }
-        }
-        if (status != 429 && status < 500) {
-          throw new IOException("HTTP " + status + " from " + url);
-        }
-        last = new IOException("HTTP " + status + " from " + url);
-      } finally {
-        conn.disconnect();
-      }
-      try {
-        Thread.sleep(1000L * attempt);
-      } catch (InterruptedException e) {
-        Thread.currentThread().interrupt();
-        throw new IOException("interrupted during HVS retry backoff", e);
-      }
-    }
-    throw last;
   }
 }
