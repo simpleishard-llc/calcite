@@ -8558,9 +8558,10 @@ partitionedTables:
   - name: fred_indicators
     # FRED series mirror the revision cadence of their underlying source (e.g.
     # PAYEMS mirrors BLS CES -- prior months revised monthly, prior year restated each February).
-    # The lookback reopens the 72 most recently published months (= 6 years of monthly data); the
-    # hash check skips the write when unrevised.
-    lookbackPeriods: 72
+    # The lookback reopens the 24 most recently published months (= 2 years of monthly data); the
+    # hash check skips the write when unrevised. A restatement reaching back further than that
+    # requires a full reprocess.
+    lookbackPeriods: 24
     freshness:
       type: hash
     pattern: "type=fred_indicators/series=*/year=*/month=*/fred_indicators.parquet"
@@ -9376,10 +9377,9 @@ partitionedTables:
   - name: regional_price_parities
     # BEA advances quarterly GDP-family estimates (advance -> second -> third,
     # about a month apart) and can restate multiple prior years in its annual/comprehensive NIPA
-    # and regional revisions. The lookback reopens the 8 most recently published years, matching
-    # regional_income: both come from the same BEA regional program and are restated on the same
-    # cycle. Without it the period-completion gate marks each year complete on first success and
-    # the hash check can never re-fire.
+    # and regional revisions. The lookback reopens the 8 most recently published years, which
+    # covers the reach of a typical annual revision. Without it the period-completion gate marks
+    # each year complete on first success and the hash check can never re-fire.
     lookbackPeriods: 8
     freshness:
       type: hash
@@ -10282,10 +10282,10 @@ partitionedTables:
   - name: regional_income
     # BEA advances quarterly GDP-family estimates (advance -> second -> third,
     # about a month apart) and can restate multiple prior years in its annual/comprehensive NIPA
-    # and regional revisions. The lookback reopens the 8 most recently published years, which
-    # covers the reach of a typical annual revision; a comprehensive revision reaching back
-    # further than that still requires a full reprocess.
-    lookbackPeriods: 8
+    # and regional revisions. This table is fetched one API call per line and geography, so the
+    # lookback reopens only the 2 most recently published years to bound the daily run; a revision
+    # reaching back further than that requires a full reprocess.
+    lookbackPeriods: 2
     freshness:
       type: hash
     pattern: "type=*/year=*/*.parquet"
