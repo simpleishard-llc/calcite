@@ -2817,6 +2817,44 @@ FROM (SELECT COUNT(*) AS bad FROM (
         FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/new_vehicles_cpi', allow_moved_paths := true)
         GROUP BY series, year, period HAVING COUNT(*) > 1));
 
+-- national_accounts / gdp_statistics: primary key, BEA's quarterly floor, no holes in the annual
+-- history, and the 1969 social-benefits share of personal income (7.4% as published).
+INSERT INTO dq_results
+SELECT 'econ', 'national_accounts', 'pk_duplicates', 'fail', 'table_id, line_number, time_period', 'no duplicate keys',
+  CAST(COUNT(*) AS VARCHAR) || ' duplicated keys'
+FROM (SELECT table_id, line_number, time_period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_accounts', allow_moved_paths := true) GROUP BY table_id, line_number, time_period HAVING COUNT(*) > 1)
+HAVING COUNT(*) > 0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'national_accounts', 'quarterly_floor', 'fail', CAST(COUNT(*) AS VARCHAR), '0', 'quarterly rows before 1947'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_accounts', allow_moved_paths := true)
+WHERE frequency = 'Q' AND year < 1947
+HAVING COUNT(*) > 0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'national_accounts', 'annual_gaps', 'fail', table_id,
+  'consecutive annual years', CAST(MAX(year) - MIN(year) + 1 - COUNT(DISTINCT year) AS VARCHAR) || ' years missing'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_accounts', allow_moved_paths := true)
+WHERE frequency = 'A'
+GROUP BY table_id
+HAVING MAX(year) - MIN(year) + 1 <> COUNT(DISTINCT year);
+
+INSERT INTO dq_results
+SELECT 'econ', 'gdp_statistics', 'annual_gaps', 'fail', 'year',
+  'consecutive annual years', CAST(MAX(year) - MIN(year) + 1 - COUNT(DISTINCT year) AS VARCHAR) || ' years missing'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/gdp_statistics', allow_moved_paths := true)
+WHERE frequency = 'A'
+HAVING MAX(year) - MIN(year) + 1 <> COUNT(DISTINCT year);
+
+-- applies only when the run loaded 1969
+INSERT INTO dq_results
+SELECT 'econ', 'national_accounts', 'expected_values', 'fail',
+  COALESCE(CAST(MAX(value) FILTER (WHERE line_number = 17) / MAX(value) FILTER (WHERE line_number = 1) AS VARCHAR), 'line missing'),
+  '0.06 to 0.09', '1969 government social benefits (T20100 line 17) over personal income (line 1)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_accounts', allow_moved_paths := true)
+WHERE table_id = 'T20100' AND frequency = 'A' AND year = 1969
+HAVING COUNT(*) > 0 AND NOT COALESCE(MAX(value) FILTER (WHERE line_number = 17) / MAX(value) FILTER (WHERE line_number = 1) BETWEEN 0.06 AND 0.09, FALSE);
+
 -- private_fixed_investment: primary key, annual-only tables, chained-dollar floor, and the
 -- information processing equipment line (Y034*) present with a plausible value in every loaded
 -- table, frequency and year that table publishes.
