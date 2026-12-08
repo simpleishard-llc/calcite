@@ -387,6 +387,10 @@ partitionedTables:
         type: bigint
         nullable: false
         comment: Occurrences of "required"
+      - name: source_type
+        type: string
+        nullable: false
+        comment: "Partition column: regulations (state administrative code) or statutes (enacted laws)"
 
     source:
       type: http
