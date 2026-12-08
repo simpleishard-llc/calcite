@@ -2256,6 +2256,115 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # CENSUS HOUSING VACANCY SURVEY — homeownership rate by state (quarterly Table 3, annual
+  # Table 15 and Table B-3 margins of error; xlsx/xls snapshot)
+  # ---------------------------------------------------------------------------
+  - name: hvs_homeownership_by_state
+    timeColumn: data_year  # observation year; this table has no column named 'year'
+    # Freshness gate: rates.html is re-published with each quarterly release; its
+    # Last-Modified moves then and the whole table is rebuilt.
+    freshness:
+      type: last_modified
+    pattern: "type=hvs_homeownership_by_state/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      Census Current Population Survey / Housing Vacancy Survey (CPS/HVS) homeownership rate
+      by state and District of Columbia, quarterly (period Q1-Q4, 2005 onward) and annual
+      (period annual, 1984 onward), with the published 90 percent margin of error in
+      margin_of_error_pct. One row per (state_name, data_year, period). Annual rows also
+      carry the United States total (geo_level national); there are no national quarterly
+      rows here. Filter period before aggregating: annual and quarterly rows overlap.
+      State samples are small: a single-quarter estimate commonly carries a margin of 2 to 4
+      points, so compare estimates with their margins and prefer annual rows for change over
+      time. margin_of_error_pct is null for annual rows before 2008 (Census published
+      standard errors only), for annual 2022 (the margin workbook is not downloadable) and
+      for some national rows. October 2025 was not collected (federal funding lapse):
+      is_partial_collection marks Q4 2025 and annual 2025. Where Census publishes a revised
+      annual column (1993, 2002) the revised value is kept and is_revised is true. This is a
+      different survey from the ACS tenure tables (census.acs_housing_tenure) and its rates
+      differ from ACS. Sources: census.gov/housing/hvs/data/rates.html (Table 3) and
+      census.gov/housing/hvs/data/prevann.html (annual Tables 15 and B-3).
+
+    dimensions:
+      type:
+        - hvs_homeownership_by_state
+
+    columns:
+      - name: geo_level
+        type: string
+        nullable: false
+        comment: "state (50 states and District of Columbia) or national (United States; annual rows only)"
+      - name: state_fips
+        type: string
+        nullable: true
+        comment: "2-digit state FIPS code (FK to geo.state_ref.state_fips); null for the national row"
+      - name: state_name
+        type: string
+        nullable: false
+        comment: State name, or United States for the national row; part of the primary key
+      - name: data_year
+        type: integer
+        nullable: false
+        comment: Survey year; part of the primary key
+      - name: period
+        type: string
+        nullable: false
+        comment: "Q1, Q2, Q3, Q4 or annual; part of the primary key"
+      - name: quarter
+        type: integer
+        nullable: true
+        comment: Quarter 1-4; null for annual rows
+      - name: homeownership_rate_pct
+        type: double
+        nullable: false
+        comment: Homeownership rate, percent of occupied households that are owner-occupied
+      - name: margin_of_error_pct
+        type: double
+        nullable: true
+        comment: "90 percent margin of error in percentage points (rate plus or minus this); null where Census publishes none"
+      - name: is_revised
+        type: boolean
+        nullable: false
+        comment: True when the annual value comes from Census's revised column (1993, 2002)
+      - name: is_partial_collection
+        type: boolean
+        nullable: false
+        comment: True for estimates built without October 2025 data (Q4 2025 and annual 2025)
+
+    source:
+      type: http
+      url: "https://www.census.gov/housing/hvs/data/rates.html"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.housing.HvsHomeownershipByStateDataProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=hvs_homeownership_by_state/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/housing"
+        tableName: hvs_homeownership_by_state
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 3
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # CFPB MORTGAGE PERFORMANCE TRENDS — state / metro / county delinquency (snapshot, CSV)
   # ---------------------------------------------------------------------------
   - name: cfpb_mortgage_performance
@@ -2852,6 +2961,14 @@ partitionedTables:
 # ============================================================================
 
 constraints:
+
+  hvs_homeownership_by_state:
+    primaryKey: [state_name, data_year, period]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
 
   house_price_index:
     primaryKey: [hpi_type, hpi_flavor, frequency, level, place_id, data_year, period]
