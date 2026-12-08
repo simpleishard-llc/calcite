@@ -1002,7 +1002,7 @@ fill_pool() {
     # to be reattempted (it's still in the queue, `total` grows to cover it, same as a
     # kill-and-requeue), and everything behind it keeps flowing in the meantime.
     local next_cy_start next_cy_end _conflict_msg
-    read -r next_cy_start next_cy_end <<< "$(_year_range_from_mode "$next_mode")"
+    read -r next_cy_start next_cy_end <<< "$(_year_range_from_mode "$next_mode" "$next_schema")"
     if ! _conflict_msg=$(check_schema_year_conflict "$PID_DIR" "$next_schema" "$next_cy_start" "$next_cy_end" "$next_mode" 2>&1); then
       # Requeue at back with backoff: skip re-checking this job for 30 seconds to avoid
       # consuming the run loop with repeated rejections. Record rejection time for comparison.

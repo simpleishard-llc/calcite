@@ -43,7 +43,7 @@ mkdir -p "$MODEL_DIR"
 # check, which never runs for a direct invocation.
 PID_DIR="$SCRIPT_DIR/runs/pids"
 mkdir -p "$PID_DIR"
-read -r _self_start_year _self_end_year <<< "$(_year_range_from_mode "$MODE")"
+read -r _self_start_year _self_end_year <<< "$(_year_range_from_mode "$MODE" "lands")"
 # Check the suffixed (pool-launched) form first, same fix as worker.sh (#744): a
 # pool-launched invocation always has a freshly-written suffixed pid file, but the plain
 # ${WORKER_ID}.pid path can be a stale leftover from an unrelated earlier invocation and

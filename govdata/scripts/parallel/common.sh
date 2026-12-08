@@ -2392,20 +2392,31 @@ detect_active_schemas() {
   done
 }
 
-# Usage: _year_range_from_mode <mode>  -> echoes "START END"
+# Usage: _year_range_from_mode <mode> <schema>  -> echoes "START END"
 # A slot's "mode" is either a bare year (2019), a year range (2023-2026), or a keyword
 # (daily/historical/current/...). Keywords can't be bounded from the string alone, so
 # they're treated as spanning years 0-9999 -- conservative on purpose, see
 # check_schema_year_conflict below.
+# A year or range reaching the current year also writes the earlier years its tables'
+# lookbackPeriods reopen, so it starts at 0. The SEC schemas declare no lookbackPeriods, and
+# their current-year slots run beside their historical year slots.
 _year_range_from_mode() {
-  local _mode=$1
+  local _mode=$1 _schema=$2 _start _end
   if [[ "$_mode" =~ ^([0-9]{4})-([0-9]{4})$ ]]; then
-    echo "${BASH_REMATCH[1]} ${BASH_REMATCH[2]}"
+    _start=${BASH_REMATCH[1]}
+    _end=${BASH_REMATCH[2]}
   elif [[ "$_mode" =~ ^([0-9]{4})$ ]]; then
-    echo "${BASH_REMATCH[1]} ${BASH_REMATCH[1]}"
+    _start=${BASH_REMATCH[1]}
+    _end=${BASH_REMATCH[1]}
   else
     echo "0 9999"
+    return 0
   fi
+  case "$_schema" in
+    sec|sec_*) ;;
+    *) if (( _end >= $(date +%Y) )); then _start=0; fi ;;
+  esac
+  echo "$_start $_end"
 }
 
 # Usage: _schemas_write_same_tables <schema_a> <schema_b>
@@ -2527,7 +2538,7 @@ check_schema_year_conflict() {
     _rest=${_id_base#worker-}                         # <schema>-<mode>
     _other_schema="${_rest%%-*}"                       # up to first hyphen
     _other_mode="${_rest#*-}"                          # after first hyphen (may itself have hyphens)
-    read -r _o_start _o_end <<< "$(_year_range_from_mode "$_other_mode")"
+    read -r _o_start _o_end <<< "$(_year_range_from_mode "$_other_mode" "$_other_schema")"
     _schemas_write_same_tables "$_other_schema" "$_schema" || continue
     if [ "$_other_schema" = "$_schema" ] && _serial_split_pair "$_new_mode" "$_other_mode" \
         && _scope_within_mode_group "$_schema" "$_new_mode" "${GOVDATA_TABLES:-}" \
