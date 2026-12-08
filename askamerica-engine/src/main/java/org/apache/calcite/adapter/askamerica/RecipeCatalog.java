@@ -82,6 +82,38 @@ final class RecipeCatalog {
         throw new IllegalStateException("recipes.json has no recipe with id " + id);
     }
 
+    /** A tool the recipe's REQUIRED list cannot be completed without. */
+    static final class RequiredTool {
+        final String tool;
+        /** The argument a call must carry to count towards the step. */
+        final String argument;
+        final int minCalls;
+        final String step;
+
+        RequiredTool(String tool, String argument, int minCalls, String step) {
+            this.tool = tool;
+            this.argument = argument;
+            this.minCalls = minCalls;
+            this.step = step;
+        }
+    }
+
+    /** The {@code required_tools} of the recipe with this id; empty when it declares none. */
+    static List<RequiredTool> requiredTools(String id) {
+        List<RequiredTool> out = new ArrayList<>();
+        for (JsonNode r : root()) {
+            if (id.equals(r.path("id").asText(""))) {
+                for (JsonNode t : r.path("required_tools")) {
+                    out.add(
+                        new RequiredTool(t.required("tool").asText(),
+                            t.required("argument").asText(), t.required("min_calls").asInt(),
+                            t.required("step").asText()));
+                }
+            }
+        }
+        return out;
+    }
+
     static String find(String topic, int limit) {
         ArrayNode matches = MAPPER.createArrayNode();
         if (topic == null || topic.trim().isEmpty()) {
