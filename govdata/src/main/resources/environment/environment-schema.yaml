@@ -4118,7 +4118,8 @@ constraints:
         targetColumns: [county_fips]
 
   tri_releases:
-    primaryKey: [year, tri_facility_id, chemical]
+    # No primaryKey: one row per submitted TRI form, and a facility can file several forms for one
+    # chemical in a year, so (year, tri_facility_id, chemical) repeats.
     foreignKeys:
       - columns: [frs_id]
         targetTable: epa_facilities
