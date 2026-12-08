@@ -477,7 +477,8 @@ jobs:
         run: |
           python askamerica-engine/installer-test/mcp_server_reachable.py "$env:ASKAMERICA_EXE" "$env:SERVER_LAUNCHER" 1
           $code = $LASTEXITCODE
-          Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith($env:SERVER_ROOT) } | Stop-Process -Force -ErrorAction SilentlyContinue
+          . askamerica-engine/installer-test/server_processes.ps1
+          Stop-TestProcesses
           if ($code -ne 0) { throw "the server spawned by one MCP process did not come up and stay up" }
 
       - name: Two MCP processes at once leave a server listening
@@ -488,8 +489,25 @@ jobs:
         run: |
           python askamerica-engine/installer-test/mcp_server_reachable.py "$env:ASKAMERICA_EXE" "$env:SERVER_LAUNCHER" 2
           $code = $LASTEXITCODE
-          Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith($env:SERVER_ROOT) } | Stop-Process -Force -ErrorAction SilentlyContinue
+          . askamerica-engine/installer-test/server_processes.ps1
+          Stop-TestProcesses
           if ($code -ne 0) { throw "the server spawned by two MCP processes at once did not come up and stay up" }
+
+      # A server still being launched is only a cmd.exe naming the bundle; its executables
+      # appear later. The cleanup the other steps rely on must stop it at that point.
+      - name: The cleanup stops a server that is still being launched
+        if: always() && env.SERVER_LAUNCHER != ''
+        shell: pwsh
+        run: |
+          . askamerica-engine/installer-test/server_processes.ps1
+          $java = (Get-ChildItem $env:SERVER_ROOT -Recurse -Filter java.exe | Select-Object -First 1).FullName
+          if (-not $java) { throw "the bundle has no java.exe" }
+          $launching = Start-Process cmd.exe -ArgumentList "/c ping -n 20 127.0.0.1 >nul & `"$java`" -version & ping -n 60 127.0.0.1 >nul" -PassThru -WindowStyle Hidden
+          $seen = @(Get-ServerProcess)
+          if ($seen.ProcessId -notcontains $launching.Id) { throw "the launching cmd.exe (pid $($launching.Id)) is not counted as a server process:`n$(Format-ServerProcess $seen)" }
+          Stop-TestProcesses
+          if (-not $launching.HasExited) { throw "the launching cmd.exe (pid $($launching.Id)) is still running" }
+          Write-Host "stopped the launching cmd.exe (pid $($launching.Id)) before it started anything from the bundle"
 
       # What a new user without an API key reads when they ask a question: the released
       # server bundle, no key, no object-store settings, one query. The answer must say how to
@@ -500,12 +518,16 @@ jobs:
         env:
           ASKAMERICA_ENGINE_JAR: ${{ github.workspace }}\engine\askamerica-engine.jar
         run: |
+          . askamerica-engine/installer-test/server_processes.ps1
+          # Nothing from an earlier step may be running: what is found afterwards is this query's.
+          Stop-TestProcesses
           python askamerica-engine/installer-test/mcp_unreachable_query.py "$env:ASKAMERICA_EXE" "$env:SERVER_LAUNCHER"
           $code = $LASTEXITCODE
-          $started = @(Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith($env:SERVER_ROOT) })
-          $started | Stop-Process -Force -ErrorAction SilentlyContinue
+          $started = @(Get-ServerProcess)
+          $found = Format-ServerProcess $started
+          Stop-TestProcesses
           if ($code -ne 0) { throw "a query with no API key was not answered with how to supply one" }
-          if ($started.Count -gt 0) { throw "with no API key the engine started the server bundle: $($started.Path -join ', ')" }
+          if ($started.Count -gt 0) { throw "with no API key the engine started the server bundle:`n$found" }
 
   install-linux:
     name: Install the .deb, handshake, remove
