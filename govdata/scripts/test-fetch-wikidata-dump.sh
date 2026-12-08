@@ -4,6 +4,7 @@
 # pruned, and 429 stops the run.
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export TMPDIR=/var/tmp  # scratch stays off /tmp, which the launch scripts refuse
 work="$(mktemp -d)"; server=""
 trap 'if [ -n "$server" ]; then kill "$server" 2>/dev/null; fi; rm -rf "$work"' EXIT
 mkdir -p "$work/www/20260103" "$work/www/20260110" "$work/out"
