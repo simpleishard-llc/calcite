@@ -40,6 +40,6 @@ class SecOfflineListenerTest {
     assumeTrue(Boolean.getBoolean(SecOfflineListener.PROPERTY));
     // CrossProcessRateLimiter keeps the host cool-down marker in java.io.tmpdir
     String tmp = System.getProperty("java.io.tmpdir");
-    assertTrue(Paths.get(tmp).endsWith("test-tmp"), tmp);
+    assertTrue(Paths.get(tmp).endsWith(Paths.get("test-tmp", "test-jvm")), tmp);
   }
 }
