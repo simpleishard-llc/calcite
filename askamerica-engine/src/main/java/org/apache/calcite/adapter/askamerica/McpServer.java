@@ -1958,11 +1958,20 @@ public class McpServer {
             "Column names of the independent variables (x). An intercept is added "
             + "automatically — do not include one.");
         olsProps.set("predictors", predictorsProp);
+        ObjectNode jointProp = MAPPER.createObjectNode();
+        jointProp.put("type", "array");
+        jointProp.put("description",
+            "Optional subset of predictors to test jointly (H0: all their coefficients are "
+            + "zero); returns joint_test {f_statistic, df_num, df_den, p_value}. For a lead/lag "
+            + "direction (Granger) test, pass the other series' lag columns here, with the "
+            + "outcome's own lags among the predictors, once per direction.");
+        olsProps.set("joint_test", jointProp);
         tools.add(
             tool("ols_regression",
             "Multivariate OLS regression (y ~ intercept + x1 + x2 + ...) with proper "
             + "multiple covariates — coefficients, standard errors, t-stats, p-values, "
-            + "R²/adjusted R², and the overall F-test. Use this instead of corr()/regr_slope() "
+            + "R²/adjusted R², the overall F-test, and on request a joint F-test on a subset "
+            + "of the predictors (joint_test). Use this instead of corr()/regr_slope() "
             + "in query() when you have more than one predictor; those SQL aggregates only "
             + "do simple bivariate relationships. Always call this tool for a regression — "
             + "never write your own OLS/numpy/statsmodels code — it runs on the actual "
@@ -3899,6 +3908,7 @@ public class McpServer {
         // previous one that happened to run on the same worker thread.
         LAST_REPAIR_NOTICE.remove();
         PROCEDURE_SERVED_BY_CALL.remove();
+        RECIPES_SERVED_BY_CALL.remove();
         long t0 = System.currentTimeMillis();
         String text;
         String telemetrySql = null;
@@ -4095,6 +4105,11 @@ public class McpServer {
                         : 5;
                     log.println("[askamerica-mcp] tool=find_recipe topic=" + topic);
                     text = RecipeCatalog.find(topic, lim);
+                    // An empty topic browses the catalog; nothing there was served for the
+                    // question, so it puts no recipe's required tools on the report.
+                    if (!topic.trim().isEmpty()) {
+                        RECIPES_SERVED_BY_CALL.set(servedRecipeIds(text));
+                    }
                     if (text.contains("\"" + FACT_CHECK_RECIPE_ID + "\"")) {
                         FACT_CHECK_PROCEDURE_SERVED.set(true);
                         PROCEDURE_SERVED_BY_CALL.set(FACT_CHECK_RECIPE_ID);
@@ -4405,7 +4420,8 @@ public class McpServer {
                     List<String> predictors = textArray(args.path("predictors"));
                     log.println("[askamerica-mcp] tool=ols_regression outcome=" + outcome
                         + " predictors=" + predictors);
-                    StatsOutput r = olsRegressionTool(sql, outcome, predictors);
+                    StatsOutput r = olsRegressionTool(sql, outcome, predictors,
+                        textArray(args.path("joint_test")));
                     text = r.text;
                     diagnostics = r.diagnostics;
                     break;
@@ -4983,8 +4999,13 @@ public class McpServer {
                             combined.append('[').append(gi + 1).append("] ")
                                 .append(gateProblems.get(gi)).append('\n');
                         }
+                        // Advisory, so it is listed apart from the numbered refusals.
+                        for (String note : unrunRecipeSteps()) {
+                            combined.append("Also (does not block): ").append(note).append('\n');
+                        }
                         throw new IllegalArgumentException(combined.toString());
                     }
+                    diagnostics = recipeStepDiagnostics(unrunRecipeSteps());
                     REPORT_PASSED_QC = true;
                     MARKETS.resetSearch();
                     MARKET_VIEW.reset();
@@ -7234,6 +7255,9 @@ public class McpServer {
      * to whatever report that call concluded. A REJECTED attempt is deliberately not a boundary
      * (see the long-standing javadoc on this below); only a call that actually returned marks the
      * end of one.
+     * A publish that returned a {@code recipe_step_not_run} warning is not a boundary either: the
+     * caller is told to run the step and publish again, and that second publish needs the same
+     * report's earlier calls.
      *
      * <p>2. A gap of {@link #IDLE_GAP_BOUNDARY_MS} or more between two consecutive calls -- MCP
      * over stdio gives the server no protocol-level signal that a new conversation started (a
@@ -7264,7 +7288,8 @@ public class McpServer {
             ObjectNode entry = snapshot.get(i);
             String loggedTool = entry.path("tool").asText("");
             if (("preview_report".equals(loggedTool)
-                    || "create_report_artifact".equals(loggedTool)) && !entry.has("error")) {
+                    || "create_report_artifact".equals(loggedTool)) && !entry.has("error")
+                    && !leftRecipeStepOpen(entry)) {
                 boundary = i;
                 break;
             }
@@ -7359,6 +7384,14 @@ public class McpServer {
         if (served != null) {
             e.put("procedure_served", served);
             PROCEDURE_SERVED_BY_CALL.remove();
+        }
+        java.util.List<String> recipes = RECIPES_SERVED_BY_CALL.get();
+        if (recipes != null) {
+            ArrayNode recipeArr = e.putArray("recipes_served");
+            for (String id : recipes) {
+                recipeArr.add(id);
+            }
+            RECIPES_SERVED_BY_CALL.remove();
         }
         if (args != null && args.hasNonNull("sql")) {
             String sqlText = args.get("sql").asText();
@@ -8863,6 +8896,10 @@ public class McpServer {
      */
     static final ThreadLocal<String> PROCEDURE_SERVED_BY_CALL = new ThreadLocal<>();
 
+    /** Recipe ids the call now being handled returned, carried onto its call-log entry. */
+    private static final ThreadLocal<java.util.List<String>> RECIPES_SERVED_BY_CALL =
+        new ThreadLocal<>();
+
     private static final java.util.Set<String> DATA_FILE_SUFFIXES = java.util.Set.of(
         ".pdf", ".csv", ".xls", ".xlsx", ".json", ".xml", ".zip", ".txt",
         ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg");
@@ -9635,6 +9672,79 @@ public class McpServer {
             }
         }
         return null;
+    }
+
+    private static final String RECIPE_STEP_NOT_RUN = "recipe_step_not_run";
+
+    /** Ids of the recipes in a {@link RecipeCatalog#find} result. */
+    private static java.util.List<String> servedRecipeIds(String found)
+            throws java.io.IOException {
+        java.util.List<String> ids = new java.util.ArrayList<>();
+        for (JsonNode r : MAPPER.readTree(found).path("recipes")) {
+            ids.add(r.path("id").asText());
+        }
+        return ids;
+    }
+
+    /**
+     * One note per tool that a recipe served for this report requires and the session has not
+     * successfully called often enough. A recipe's REQUIRED list is read when the method is
+     * chosen, many calls before the answer is written; this states what is missing at the moment
+     * of publishing.
+     */
+    static java.util.List<String> unrunRecipeSteps() {
+        java.util.List<ObjectNode> snapshot = recentCallLogSnapshot();
+        java.util.Set<String> served = new java.util.LinkedHashSet<>();
+        for (ObjectNode e : snapshot) {
+            for (JsonNode id : e.path("recipes_served")) {
+                served.add(id.asText());
+            }
+        }
+        java.util.List<String> notes = new java.util.ArrayList<>();
+        for (String id : served) {
+            for (RecipeCatalog.RequiredTool need : RecipeCatalog.requiredTools(id)) {
+                int done = 0;
+                for (ObjectNode e : snapshot) {
+                    if (need.tool.equals(e.path("tool").asText("")) && !e.has("error")
+                            && e.path("args").has(need.argument)) {
+                        done++;
+                    }
+                }
+                if (done < need.minCalls) {
+                    notes.add("recipe " + id + ", " + need.step + ", was not completed: it needs "
+                        + need.minCalls + " " + need.tool + " calls with " + need.argument
+                        + " and this session made " + done + ".");
+                }
+            }
+        }
+        return notes;
+    }
+
+    /** The warning envelope sent with a published report, or null when nothing is missing. */
+    private static ObjectNode recipeStepDiagnostics(java.util.List<String> notes) {
+        if (notes.isEmpty()) {
+            return null;
+        }
+        ObjectNode envelope = MAPPER.createObjectNode();
+        ArrayNode warnings = envelope.putObject("diagnostics").putArray("warnings");
+        for (String note : notes) {
+            ObjectNode w = warnings.addObject();
+            w.put("type", RECIPE_STEP_NOT_RUN);
+            w.put("severity", "high");
+            w.put("note", note + " If the recipe applies to this question, run the step and "
+                + "publish again; otherwise say in your answer that it was not run and why. "
+                + "Check the recipe's other REQUIRED steps against your answer too.");
+        }
+        return envelope;
+    }
+
+    private static boolean leftRecipeStepOpen(ObjectNode entry) {
+        for (JsonNode t : entry.path("diagnostic_types")) {
+            if (t.asText("").startsWith(RECIPE_STEP_NOT_RUN + ":")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static String enforceRecipeConsultedImpl() {
@@ -14612,8 +14722,8 @@ public class McpServer {
 
     // ─── Regression / hypothesis-test tools (StatsEngine) ────────────────────────
 
-    static StatsOutput olsRegressionTool(String sql, String outcome, List<String> predictors)
-            throws Exception {
+    static StatsOutput olsRegressionTool(String sql, String outcome, List<String> predictors,
+            List<String> jointTerms) throws Exception {
         if (sql == null || sql.trim().isEmpty() || outcome == null || outcome.trim().isEmpty()) {
             throw new IllegalArgumentException("sql and outcome are required for ols_regression");
         }
@@ -14628,6 +14738,9 @@ public class McpServer {
         double[][] x = ex.columnsFor(predictors.toArray(new String[0]));
         StatsEngine.OlsResult result = StatsEngine.ols(y, x, predictors.toArray(new String[0]));
         ObjectNode out = result.toJson(MAPPER);
+        if (!jointTerms.isEmpty()) {
+            out.set("joint_test", StatsEngine.jointTest(result, jointTerms).toJson(MAPPER));
+        }
         return statsResult(out, sql, predictors, ex);
     }
 

@@ -659,6 +659,73 @@ final class StatsEngine {
             fPValue, n, dof, errorVariance, paramVariance);
     }
 
+    /**
+     * Joint F-test that the coefficients of every predictor in {@code terms} are zero, from an
+     * {@link #ols} fit. Testing one series' lags this way, in a regression that also holds the
+     * outcome's own lags, is the Granger direction test.
+     *
+     * @throws IllegalArgumentException if a term is not a predictor of the fit or is repeated
+     */
+    static JointTest jointTest(OlsResult fit, List<String> terms) {
+        int q = terms.size();
+        int[] idx = new int[q];
+        List<String> names = Arrays.asList(fit.names);
+        for (int i = 0; i < q; i++) {
+            idx[i] = names.indexOf(terms.get(i));
+            // index 0 is the intercept, which is not a predictor
+            if (idx[i] < 1 || terms.indexOf(terms.get(i)) != i) {
+                throw new IllegalArgumentException("joint_test must name distinct columns from "
+                    + "predictors; got " + terms);
+            }
+        }
+        double[][] sub = new double[q][q];
+        for (int i = 0; i < q; i++) {
+            for (int j = 0; j < q; j++) {
+                sub[i][j] = fit.errorVariance * fit.paramVariance[idx[i]][idx[j]];
+            }
+        }
+        RealMatrix inv = new org.apache.commons.math3.linear.LUDecomposition(
+            new Array2DRowRealMatrix(sub)).getSolver().getInverse();
+        double wald = 0;
+        for (int i = 0; i < q; i++) {
+            for (int j = 0; j < q; j++) {
+                wald += fit.coef[idx[i]] * inv.getEntry(i, j) * fit.coef[idx[j]];
+            }
+        }
+        double f = wald / q;
+        double p = 1 - new FDistribution(q, fit.dof).cumulativeProbability(f);
+        return new JointTest(terms, f, q, fit.dof, p);
+    }
+
+    static final class JointTest {
+        final List<String> terms;
+        final double fStat;
+        final int dfNum;
+        final int dfDen;
+        final double pValue;
+
+        JointTest(List<String> terms, double fStat, int dfNum, int dfDen, double pValue) {
+            this.terms = terms;
+            this.fStat = fStat;
+            this.dfNum = dfNum;
+            this.dfDen = dfDen;
+            this.pValue = pValue;
+        }
+
+        ObjectNode toJson(ObjectMapper mapper) {
+            ObjectNode out = mapper.createObjectNode();
+            ArrayNode t = out.putArray("terms");
+            for (String term : terms) {
+                t.add(term);
+            }
+            out.put("f_statistic", fStat);
+            out.put("df_num", dfNum);
+            out.put("df_den", dfDen);
+            out.put("p_value", pValue);
+            return out;
+        }
+    }
+
     static final class OlsResult {
         final String[] names;
         final double[] coef;

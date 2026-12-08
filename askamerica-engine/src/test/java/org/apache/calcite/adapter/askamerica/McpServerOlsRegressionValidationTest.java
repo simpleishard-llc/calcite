@@ -32,7 +32,7 @@ class McpServerOlsRegressionValidationTest {
   @Test @DisplayName("empty sql and outcome fail with an actionable message, not a parser crash")
   void rejectsEmptyCallBeforeTouchingSql() {
     IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-        () -> McpServer.olsRegressionTool("", "", Collections.emptyList()));
+        () -> McpServer.olsRegressionTool("", "", Collections.emptyList(), Collections.emptyList()));
     assertTrue(e.getMessage().contains("sql and outcome are required"),
         "expected an actionable message, got: " + e.getMessage());
   }
@@ -40,12 +40,12 @@ class McpServerOlsRegressionValidationTest {
   @Test @DisplayName("blank (whitespace-only) sql is treated the same as empty")
   void rejectsBlankSql() {
     assertThrows(IllegalArgumentException.class,
-        () -> McpServer.olsRegressionTool("   ", "gdp", Collections.emptyList()));
+        () -> McpServer.olsRegressionTool("   ", "gdp", Collections.emptyList(), Collections.emptyList()));
   }
 
   @Test @DisplayName("missing outcome alone is rejected even with sql present")
   void rejectsMissingOutcome() {
     assertThrows(IllegalArgumentException.class,
-        () -> McpServer.olsRegressionTool("SELECT 1", null, Collections.emptyList()));
+        () -> McpServer.olsRegressionTool("SELECT 1", null, Collections.emptyList(), Collections.emptyList()));
   }
 }
