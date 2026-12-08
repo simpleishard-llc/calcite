@@ -1151,7 +1151,14 @@ allprojects {
                 // Tests' temporary files go under the build directory, not the system temp
                 // directory, and are removed with the run, including any a test leaves behind.
                 val testTmpDir = project.layout.buildDirectory.dir("test-tmp/$name-jvm").get().asFile
-                systemProperty("java.io.tmpdir", testTmpDir.absolutePath)
+                // govdata runs with tags other than unit reach sec.gov; their java.io.tmpdir holds
+                // the host-wide cool-down marker and rate-limit slot, so it is not redirected.
+                val includeTags = project.findProperty("includeTags")
+                val reachesSecGov = project.path == ":govdata" &&
+                    (project.hasProperty("runAllTests") || (includeTags != null && includeTags != "unit"))
+                if (!reachesSecGov) {
+                    systemProperty("java.io.tmpdir", testTmpDir.absolutePath)
+                }
                 environment("TMPDIR", testTmpDir.absolutePath)
                 // Windows refuses to delete a file that is still open, so a delete can be partial.
                 fun clearTestTmpDir() {

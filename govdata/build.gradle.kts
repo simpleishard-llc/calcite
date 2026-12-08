@@ -238,16 +238,14 @@ tasks.test {
     // skip the test exists to prevent.
     inputs.file("scripts/model-verify.sh").withPathSensitivity(PathSensitivity.RELATIVE)
 
-    // A unit-only run makes no sec.gov requests, and keeps its temporary files - which include
-    // the host-wide sec.gov cool-down marker and rate-limit slot - apart from the ETL's.
-    // Runs that include other tags reach sec.gov and share the host's budget.
+    // A unit-only run makes no sec.gov requests, and keeps the temporary files - which include
+    // the host-wide sec.gov cool-down marker and rate-limit slot - in the run's own directory
+    // (root build.gradle.kts). Runs that include other tags reach sec.gov and share the host's
+    // budget, so their java.io.tmpdir stays at the host default (also set in the root build).
     val unitOnly = !project.hasProperty("runAllTests")
         && (!project.hasProperty("includeTags") || project.property("includeTags") == "unit")
     if (unitOnly) {
-        val testTmp = layout.buildDirectory.dir("test-tmp").get().asFile
         systemProperty("govdata.test.secOffline", "true")
-        systemProperty("java.io.tmpdir", testTmp.absolutePath)
-        doFirst { testTmp.mkdirs() }
     }
 
     // Run tests serially to avoid DuckDB file lock conflicts
