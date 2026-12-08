@@ -809,4 +809,66 @@ class QuestionDiagnosticsTest {
     assertEquals(0, stalePins("SELECT 1 FROM housing.hmda_lar WHERE activity_year "
         + "BETWEEN 2020 AND 2025", latest).size());
   }
+
+  // ── Bare tickers on sec.stock_prices ──────────────────────────────────────
+
+  @Test void bareTickerNamesTheSuffixedFormInsteadOfReadingAsAGap() {
+    String sql = "SELECT * FROM sec.stock_prices WHERE ticker = 'NVDA' "
+        + "AND \"date\" >= '2026-09-10'";
+    ObjectNode env = QuestionDiagnostics.forQuery(null, sql, rows("[]"), 500);
+
+    JsonNode w = firstOfType(env, "literal_format");
+    assertNotNull(w, env.toString());
+    assertEquals("NVDA.US", w.path("use_instead").path("NVDA").asText());
+    assertFalse(hasType(env, "low_coverage"), env.toString());
+  }
+
+  @Test void everyBareTickerInAListIsMappedThroughAliasAndFunction() {
+    ObjectNode env = QuestionDiagnostics.forQuery(null,
+        "SELECT p.ticker, p.close FROM sec.stock_prices AS p "
+        + "WHERE p.ticker IN ('NVDA', 'brk.b') OR UPPER(p.ticker) = 'AAPL'",
+        rows("[]"), 500);
+
+    JsonNode use = firstOfType(env, "literal_format").path("use_instead");
+    assertEquals("NVDA.US", use.path("NVDA").asText());
+    assertEquals("BRK-B.US", use.path("brk.b").asText());
+    assertEquals("AAPL.US", use.path("AAPL").asText());
+  }
+
+  @Test void partlyBareListKeepsTheEmptyResultWarning() {
+    ObjectNode env = QuestionDiagnostics.forQuery(null,
+        "SELECT * FROM sec.stock_prices WHERE ticker IN ('NVDA', 'AAPL.US')", rows("[]"), 500);
+
+    assertTrue(hasType(env, "literal_format"), env.toString());
+    assertTrue(hasType(env, "low_coverage"), env.toString());
+  }
+
+  @Test void suffixedPatternsAndNegationsAreNotFlagged() {
+    String[] fine = {
+        "SELECT * FROM sec.stock_prices WHERE ticker = 'NVDA.US'",
+        "SELECT * FROM sec.stock_prices WHERE ticker IN ('NVDA.US', 'AAPL.US')",
+        "SELECT * FROM sec.stock_prices WHERE ticker LIKE 'NVDA%'",
+        "SELECT * FROM sec.stock_prices WHERE ticker <> 'NVDA'",
+        "SELECT * FROM sec.stock_prices WHERE ticker NOT IN ('NVDA')",
+        "SELECT * FROM sec.stock_prices WHERE REPLACE(ticker, '.US', '') = 'NVDA'",
+        "SELECT * FROM sec.filing_metadata WHERE ticker = 'NVDA'",
+    };
+    for (String sql : fine) {
+      assertFalse(hasType(QuestionDiagnostics.forQuery(null, sql, rows("[]"), 500),
+          "literal_format"), sql);
+    }
+  }
+
+  @Test void bareTickerOnAnotherJoinedTableIsNotAttributedToPrices() {
+    String[] otherTable = {
+        "SELECT p.close FROM sec.stock_prices p JOIN ref.figi_instruments f "
+            + "ON REPLACE(p.ticker, '.US', '') = f.ticker WHERE f.ticker = 'NVDA'",
+        "SELECT close FROM sec.stock_prices WHERE cik IN "
+            + "(SELECT cik FROM sec.filing_metadata WHERE ticker = 'NVDA')",
+    };
+    for (String sql : otherTable) {
+      assertFalse(hasType(QuestionDiagnostics.forQuery(null, sql, rows("[]"), 500),
+          "literal_format"), sql);
+    }
+  }
 }
