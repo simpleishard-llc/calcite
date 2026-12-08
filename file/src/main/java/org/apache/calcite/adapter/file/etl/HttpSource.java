@@ -3652,6 +3652,19 @@ public class HttpSource implements DataSource {
     return false;
   }
 
+  /** True when the exception, or a cause, is the operating system's "Connection timed out". */
+  private static boolean isConnectionTimedOut(Throwable e) {
+    Throwable t = e;
+    for (int depth = 0; t != null && depth < MAX_CAUSE_DEPTH; depth++) {
+      String msg = t.getMessage();
+      if (msg != null && msg.contains("Connection timed out")) {
+        return true;
+      }
+      t = t.getCause() == t ? null : t.getCause();
+    }
+    return false;
+  }
+
   /** A 2xx response declared as JSON whose body does not parse. */
   private static final class MalformedBodyException extends IOException {
     MalformedBodyException(String message, Throwable cause) {
@@ -3687,6 +3700,13 @@ public class HttpSource implements DataSource {
     // are exhausted. Seen on OpenFEMA, which closes deep $skip pages early at random, and on the
     // Census flows API, which resets the connection on its multi-megabyte state responses.
     if (isTruncatedOrReset(e)) {
+      return true;
+    }
+
+    // An established connection that TCP gives up on (ETIMEDOUT while reading) is the same kind of
+    // transport fault, and a retry opens a new connection. A connect that never reached a server
+    // reads the same but is an outage, which NetworkOutageWait has already waited out.
+    if (isConnectionTimedOut(e) && !NetworkOutageWait.isOutage(e)) {
       return true;
     }
 
