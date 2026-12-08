@@ -57,7 +57,7 @@ CYBER_THREAT_SCHEMA_YAML="$GOVDATA_ROOT/src/main/resources/cyber/cyber-threat-sc
 # check, which never runs for a direct invocation.
 PID_DIR="$SCRIPT_DIR/runs/pids"
 mkdir -p "$PID_DIR"
-read -r _self_start_year _self_end_year <<< "$(_year_range_from_mode "$MODE")"
+read -r _self_start_year _self_end_year <<< "$(_year_range_from_mode "$MODE" "$SCHEMA_FILTER")"
 _CYBER_REGISTERED_IDS=()
 _cyber_cleanup_registrations() {
   local _ec=$? _wid

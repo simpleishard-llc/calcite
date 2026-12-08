@@ -463,9 +463,11 @@ public class EtlPipeline {
       // produced cannot be reopened however it was selected. In daily mode the configured range is
       // a single year, which is why the lookback is otherwise inert there — the window looks set
       // and does nothing. Resolving the lookback first and lowering the start is what makes it
-      // reach; it is a no-op for tables that declare none.
-      Map<String, DimensionConfig> effectiveDimensions =
-          widenYearRangeForLookback(config, pipelineName);
+      // reach; it is a no-op for tables that declare none. A forced reprocess rewrites exactly the
+      // requested range.
+      Map<String, DimensionConfig> effectiveDimensions = forceReprocessAll
+          ? config.getDimensions()
+          : widenYearRangeForLookback(config, pipelineName);
 
       // Phase 1: Expand dimensions (with optional custom DimensionResolver from hooks)
       LOGGER.info("Phase 1: Expanding dimensions for pipeline '{}'", pipelineName);
@@ -4067,6 +4069,9 @@ public class EtlPipeline {
    * reachable. The two are separate on purpose — selection is data-anchored and does no calendar or
    * lag arithmetic, while this only adjusts the range so the selection can be acted on.
    *
+   * <p>Only a range reaching the current year is widened. A range ending earlier is a backfill of
+   * exactly those years, which may be running beside backfills of the years below it.
+   *
    * @param config the pipeline config
    * @param pipelineName the pipeline name, for the period-completion lookups and logging
    * @return the dimension map to expand — year range widened, or the original map
@@ -4080,6 +4085,9 @@ public class EtlPipeline {
     }
     DimensionConfig year = dimensions.get("year");
     if (year == null || year.getType() != DimensionType.YEAR_RANGE || year.getStart() == null) {
+      return dimensions;
+    }
+    if (year.getEnd() != null && year.getEnd() < PipelineClock.currentYear()) {
       return dimensions;
     }
     List<Map<String, String>> periods = PeriodLookback.resolve(pipelineName, dimensions,
@@ -4098,8 +4106,8 @@ public class EtlPipeline {
 
   /**
    * Lowest year the lookback walk may probe, so a table with little or nothing published cannot
-   * walk indefinitely. Taken from the year dimension's declared start (or its hard {@code minYear}
-   * floor), since a period below that was never in scope to publish.
+   * walk indefinitely: the year dimension's hard {@code minYear} floor. The dimension's
+   * {@code start} bounds the requested range only, which the lookback reaches below.
    *
    * @param config the pipeline config
    * @return the floor year
@@ -4107,13 +4115,8 @@ public class EtlPipeline {
   private static int lookbackFloorYear(EtlPipelineConfig config) {
     Map<String, DimensionConfig> dimensions = config.getDimensions();
     DimensionConfig year = dimensions != null ? dimensions.get("year") : null;
-    if (year != null) {
-      if (year.getStart() != null) {
-        return year.getStart();
-      }
-      if (year.getMinYear() != null) {
-        return year.getMinYear();
-      }
+    if (year != null && year.getMinYear() != null) {
+      return year.getMinYear();
     }
     // No declared floor: bound the walk generously rather than letting it run to the step cap.
     return PipelineClock.currentYear() - 50;

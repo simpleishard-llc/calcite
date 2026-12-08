@@ -17,6 +17,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Isolated;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
@@ -44,6 +45,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * every run.
  */
 @Tag("unit")
+@Isolated("overrides the JVM-wide pipeline clock and the force-reprocess property")
 public class ClosedYearFreshnessTest {
 
   private static final String PIPE = "closed_year_pipeline";
@@ -136,6 +138,56 @@ public class ClosedYearFreshnessTest {
 
     assertEquals(new TreeSet<String>(Arrays.asList("2023", "2026")), seen.fetched);
     assertEquals(years(2023, 2023), seen.written);
+  }
+
+  @Test void dailyRangeReachesTheLookbackYearsBelowItsStart() throws IOException {
+    run(yearTable("hash", 2020, 2026, 3));
+    seen.clear();
+
+    run(yearTable("hash", 2026, 2026, 3));
+
+    assertEquals(years(2024, 2026), seen.fetched);
+    assertEquals(years(2024, 2026), seen.cacheDropped);
+  }
+
+  @Test void newYearRunStillChecksThePriorYearBeforeItPublishes() throws IOException {
+    run(yearTable("hash", 2024, 2026, 2));
+    seen.clear();
+    PipelineClock.setOverrideForTest(LocalDate.of(2027, 1, 7));
+
+    run(yearTable("hash", 2027, 2027, 2));
+
+    assertEquals(years(2025, 2027), seen.fetched);
+    assertEquals(years(2027, 2027), seen.written);
+  }
+
+  @Test void lookbackDoesNotReachBelowMinYear() throws IOException {
+    run(yearTable("hash", 2020, 2026, 5));
+    seen.clear();
+
+    run(flooredYearTable(2026, 2026, 2025, 5));
+
+    assertEquals(years(2025, 2026), seen.fetched);
+  }
+
+  @Test void backfillOfAPastYearIsNotWidened() throws IOException {
+    run(yearTable("hash", 2020, 2025, 3));
+    seen.clear();
+
+    run(yearTable("hash", 2025, 2025, 3));
+
+    assertEquals(years(2025, 2025), seen.fetched);
+  }
+
+  @Test void forcedReprocessKeepsTheRequestedRange() throws IOException {
+    run(yearTable("hash", 2020, 2026, 3));
+    seen.clear();
+    System.setProperty("GOVDATA_FORCE_REPROCESS_TABLES", PIPE);
+
+    run(yearTable("hash", 2026, 2026, 3));
+
+    assertEquals(years(2026, 2026), seen.fetched);
+    assertEquals(years(2026, 2026), seen.written);
   }
 
   @Test void neverLoadedYearIsStillLoaded() throws IOException {
@@ -337,6 +389,13 @@ public class ClosedYearFreshnessTest {
     Map<String, DimensionConfig> dims = new LinkedHashMap<String, DimensionConfig>();
     dims.put("year", yearDimension(from, to));
     return config(type, url, dims, "year", lookback);
+  }
+
+  private EtlPipelineConfig flooredYearTable(int from, int to, int minYear, int lookback) {
+    Map<String, DimensionConfig> dims = new LinkedHashMap<String, DimensionConfig>();
+    dims.put("year", DimensionConfig.builder().name("year").type(DimensionType.YEAR_RANGE)
+        .start(from).end(to).minYear(minYear).build());
+    return config("hash", "https://example.invalid/{year}", dims, "year", lookback);
   }
 
   /** Two states per year, both in the year's partition. */
