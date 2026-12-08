@@ -330,20 +330,18 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 1
 
-  # FAS ESR marketYear, not a calendar-lag data year: the weekly report for the
-  # active marketing year is published live (no dataLag). Confirmed live
-  # 2026-09-27: marketYear back to 1999 returns real weekly rows via
-  # /api/esr/exports; minYear matches that floor. Early-marketing-year
-  # commodities (corn/soybeans start Sept 1) are already reporting under next
-  # calendar year's marketYear before GOVDATA_CURRENT_YEAR rolls over -- set
-  # GOVDATA_END_YEAR one year ahead to pick up that leading edge immediately
-  # rather than waiting for the new calendar year.
+  # FAS ESR marketYear, labelled by the calendar year in which the marketing year ENDS. The
+  # earliest marketing years (wheat and the other small grains) start June 1, so from June the
+  # axis reaches the following year (periodLeadMonths 7). The end is unbounded unless
+  # GOVDATA_END_YEAR sets it; a calendar-year default would cap the lead. A commodity whose
+  # newest marketYear has not started (livestock is calendar-year) returns an empty array.
+  # marketYear back to 1999 returns weekly rows via /api/esr/exports; minYear is that floor.
   fas_year_range: &fas_year_range
     type: yearRange
     start: "${GOVDATA_START_YEAR:2010}"
     minYear: 1999
-    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
-    dataLag: 0
+    end: "${GOVDATA_END_YEAR:current}"
+    periodLeadMonths: 7
 
   # Full USDA FAS ESR commodity catalog (44 codes as of 2026-09-27), fetched live
   # from https://api.fas.usda.gov/api/esr/commodities and checked in as
@@ -2405,6 +2403,9 @@ partitionedTables:
   # replace the partition, not append (see materialize.iceberg below) --
   # confirmed live 2026-09-27 against https://api.fas.usda.gov/api/esr.
   - name: fas_export_sales
+    # Calendar-year commodities publish a marketYear's last weeks in the following January,
+    # while newer marketYears already exist, so the two newest published years are reopened.
+    lookbackPeriods: 2
     # Freshness gate: a REST query API has no meaningful Last-Modified for the
     # underlying data, so this hashes the response body post-fetch to skip the
     # materialize/commit when nothing changed since the last successful run
@@ -2424,8 +2425,10 @@ partitionedTables:
       USDA FAS Export Sales Reporting (ESR) — weekly net sales, outstanding
       sales, shipments, and marketing-year total commitment by commodity and
       destination country, published every Thursday. year is the FAS marketYear
-      (not calendar year; marketing-year start month varies by commodity — e.g.
-      corn/soybeans start September 1, wheat starts June 1). One row per
+      (not calendar year), labelled by the calendar year in which it ends; the start
+      month varies by commodity — wheat June 1, cotton and rice August 1,
+      corn/soybeans/sorghum September 1, soybean oil and meal October 1, beef, pork
+      and hides January 1 (corn year=2027 is September 2026 to August 2027). One row per
       commodity x country x week_ending_date. weekly_exports is that week's
       physical shipments; accumulated_exports is the marketing-year-to-date
       shipment total; outstanding_sales is contracted-but-not-yet-shipped

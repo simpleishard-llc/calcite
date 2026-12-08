@@ -804,6 +804,17 @@ SELECT 'ag', 'fas_export_sales', 'T7_china_soybeans_present',
   CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'China (5700) Soybeans (801) rows with non-null weekly_exports'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fas_export_sales', allow_moved_paths := true)
   WHERE country_code = 5700 AND commodity_code = 801 AND weekly_exports IS NOT NULL);
+-- T8: the marketing year in progress is loaded. All Wheat (107), Corn (401), Soybeans (801) and
+-- All Upland Cotton (1404) report every week of the year, so each has a week ending in the last
+-- 28 days (weekly report, one-week publication delay, holiday slippage).
+INSERT INTO dq_results
+SELECT 'ag', 'fas_export_sales', 'T8_current_marketing_year',
+  CASE WHEN n = 4 THEN 'pass' ELSE 'fail' END, n, 4,
+  'of wheat, corn, soybeans, upland cotton: commodities with a week_ending_date in the last 28 days'
+FROM (SELECT COUNT(DISTINCT commodity_code) AS n
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fas_export_sales', allow_moved_paths := true)
+  WHERE commodity_code IN (107, 401, 801, 1404)
+    AND CAST(week_ending_date AS DATE) >= current_date - INTERVAL 28 DAY);
 
 -- ============================================================================
 -- T1/T2 — tables previously absent from this file entirely.
