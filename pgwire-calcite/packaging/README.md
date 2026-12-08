@@ -33,8 +33,9 @@ you don't need those machines:
 - **`.github/workflows/pgwire-calcite-release.yml`** — builds the Calcite jars once
   (pure Java, cross-platform), then a **matrix** job per OS/arch stages a
   standalone CPython (`uv python`, = python-build-standalone), installs the app +
-  deps into a bundled venv (airgap-ready), jlinks a minimal JRE, assembles the
-  bundle, tars + sha256s it, uploads artifacts, and attaches them to the release.
+  deps into a bundled venv (airgap-ready), jlinks a JRE, assembles the
+  bundle, tars + sha256s it, starts the packed bundle by its own launcher and queries
+  it, uploads artifacts, and attaches them to the release.
 
 The only step still gated on secrets is the **optional** signed DMG/MSI (Apple /
 Windows signing identities) — not needed for the package-manager / `curl|sh`
@@ -57,7 +58,7 @@ pgwire-calcite-<os>-<arch>/
 │   └── arrow-jdbc-17.0.0.jar
 ├── natives/                 # signed native libs (duckdb, pyarrow, arrow) (PGW-031)
 ├── model/                   # Calcite model(s): file / govdata / … presets
-└── bin/pgwire-calcite       # launcher: provisions on first run, then serves
+└── bin/pgwire-calcite       # launcher (bin\\pgwire-calcite.cmd on Windows)
 ```
 
 Per PGW-030 the preferred form is **per-OS installers (~150 MB each, own variant

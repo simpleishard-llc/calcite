@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# bin/pgwire-calcite of the Linux and macOS bundles of the generic server.
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# Nothing is written under $HERE while the server runs: the install tree may be read-only. The
+# classpath is the jars directory itself, and what the server writes goes to the state directory.
+export PGWIRE_CALCITE_CLASSPATH_DIR="$HERE/jars"
+export PGWIRE_CALCITE_STATE_DIR="${PGWIRE_CALCITE_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/pgwire-calcite}"
+# The Calcite JVM starts from the runtime this bundle carries, so the host needs no Java.
+export PGWIRE_CALCITE_JAVA_HOME="$HERE/jre"
+exec "$HERE/jre/bin/java" \
+  "-Dpgwire.python=$HERE/cpython/bin/python" \
+  -jar "$HERE/pgwire-launcher.jar" "$@"

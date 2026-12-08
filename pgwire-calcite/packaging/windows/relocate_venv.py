@@ -1,8 +1,8 @@
 """Point the bundled venv at the interpreter shipped beside it (Windows bundles).
 
 ``cpython\\Scripts\\python.exe`` reads the ``home`` line of ``pyvenv.cfg`` each time it starts, and
-that line has to name this install's directory. The generated ``bin\\pgwire-<adapter>.bat`` runs
-this with the base interpreter, which needs no ``pyvenv.cfg``, before it starts the server.
+that line has to name this install's directory. The bundle's Windows launcher
+(``bin\\pgwire-<adapter>.bat``, ``bin\\pgwire-calcite.cmd``) runs this with the base interpreter, which needs no ``pyvenv.cfg``, before it starts the server.
 
 Launches overlap, so the file is written only when its ``home`` line is wrong, by one process at a
 time, and by renaming a complete file over it: once any launch has finished here, the file is not

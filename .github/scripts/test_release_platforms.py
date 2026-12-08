@@ -129,6 +129,21 @@ class CalciteReleaseTest(unittest.TestCase):
         include = workflow("pgwire-calcite-release.yml")["jobs"]["bundle"]["strategy"]["matrix"]["include"]
         self.assertEqual(SUPPORTED, {i["variant"]: i["os"] for i in include})
 
+    def test_the_windows_bundle_carries_the_launcher_the_scoop_manifest_names(self):
+        with open(os.path.join(ROOT, "pgwire-calcite", "packaging", "scoop", "pgwire-calcite.json")) as f:
+            launcher = json.load(f)["bin"][0][0].split("\\")[-1]
+        source = os.path.join(ROOT, "pgwire-calcite", "packaging", "windows", launcher)
+        self.assertTrue(os.path.isfile(source), source)
+        steps = {s.get("name"): s for s in workflow("pgwire-calcite-release.yml")["jobs"]["bundle"]["steps"]}
+        stage = steps["Stage model + launcher"]["run"]
+        self.assertIn("packaging/windows/" + launcher, stage)
+        self.assertIn("packaging/windows/relocate_venv.py", stage)
+
+    def test_a_bundle_is_started_before_it_is_attached(self):
+        names = [s.get("name") for s in workflow("pgwire-calcite-release.yml")["jobs"]["bundle"]["steps"]]
+        self.assertLess(names.index("Start the packed bundle by its own launcher and query it"),
+                        names.index("Attach to release"))
+
 
 FAKE_GH = r'''#!/usr/bin/env bash
 case "$1 $2" in
