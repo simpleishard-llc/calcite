@@ -7142,6 +7142,123 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  # --- INTERNATIONAL INTEREST RATES (OECD) ---
+  - name: international_interest_rates
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=international_interest_rates/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+    comment: >
+      Government bond yields and short-term interest rates by country, monthly, in percent per
+      annum, from the OECD "Financial market" statistics (the OECD Main Economic Indicators rates
+      that FRED mirrors as IRLTLT01, IR3TIB01 and IRSTCI01 series). Use it to compare U.S.
+      borrowing costs with other countries' (Japan, Germany, United Kingdom, Canada, France,
+      Italy, Korea, Mexico, China and others; OECD members, several non-members and the euro area).
+      One row per (country_code, rate_type, month), so ALWAYS filter on rate_type:
+      LONG_TERM_GOVT_BOND is the yield on government bonds of about 10 years (what a government
+      pays to borrow long term), SHORT_TERM_3_MONTH is the 3-month money market rate, and
+      IMMEDIATE_CALL_MONEY is the overnight interbank rate, which tracks the central bank policy
+      rate but is not the announced policy target. These are market rates, not each government's
+      average interest cost on its outstanding debt (see econ.treasury_interest_expense for the
+      U.S.). Coverage differs by country and rate: series start between the 1950s and 2000s, some
+      stop early (Russia, Iceland long-term, Indonesia long-term) and some countries lack a rate
+      altogether (Türkiye has only the overnight rate), so compare countries on the same month.
+      Euro area countries share one short-term rate. Monthly averages; U.S. daily Treasury yields
+      are in econ.fred_indicators (DGS10) and econ.treasury_yields. Source:
+      https://sdmx.oecd.org (dataflow OECD.SDD.STES,DSD_STES@DF_FINMARK).
+
+    dimensions:
+      type:
+        - international_interest_rates
+
+    columns:
+      - name: country_code
+        type: string
+        nullable: false
+        comment: >
+          OECD reference area code: ISO 3166 alpha-3 country code (USA, JPN, DEU, GBR, CAN, ...)
+          or EA20 for the euro area aggregate; part of the PK
+      - name: country_name
+        type: string
+        nullable: false
+        comment: Reference area name as OECD labels it (e.g. United States, Japan, Korea)
+      - name: rate_type
+        type: string
+        nullable: false
+        comment: >
+          LONG_TERM_GOVT_BOND (about 10-year government bond yield) | SHORT_TERM_3_MONTH (3-month
+          money market rate) | IMMEDIATE_CALL_MONEY (overnight interbank rate); part of the PK
+      - name: measure_code
+        type: string
+        nullable: false
+        comment: OECD measure code for rate_type (IRLT, IR3TIB or IRSTCI)
+      - name: date
+        type: date
+        nullable: false
+        comment: First day of the month the rate is averaged over; part of the PK
+      - name: year
+        type: integer
+        nullable: false
+        comment: Calendar year of the observation month
+      - name: month
+        type: integer
+        nullable: false
+        comment: Calendar month 1-12 of the observation
+      - name: rate_percent
+        type: double
+        nullable: false
+        comment: Interest rate or yield, percent per annum, monthly figure (can be negative)
+      - name: obs_status
+        type: string
+        nullable: false
+        comment: "OECD observation status: A = normal value, B = break in the series at this month"
+
+    source:
+      type: http
+      url: "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_FINMARK,4.0/.M.IRLT+IR3TIB+IRSTCI.PA....."
+      method: GET
+      # One request returns every country and month; the full history is replaced each time the
+      # content changes.
+      parameters:
+        startPeriod: "1950-01"
+        format: "csvfilewithlabels"
+      response:
+        format: csv
+      rateLimit:
+        requestsPerSecond: 0.2
+        retryOn: [429, 500, 502, 503, 504]
+        maxRetries: 4
+        retryBackoffMs: 10000
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.econ.OecdInterestRatesTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=international_interest_rates/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+        batchSize: 100000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        overwritePartitions: true
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
   # --- MONTHLY TREASURY STATEMENT OUTLAYS BY FUNCTION ---
   - name: mts_outlays_by_function
     pattern: "type=mts_outlays_by_function/year=*/mts_outlays_by_function.parquet"
@@ -14281,6 +14398,9 @@ constraints:
 
   treasury_foreign_holdings:
     primaryKey: [year, month, holder]
+
+  international_interest_rates:
+    primaryKey: [country_code, rate_type, date]
 
   federal_outlays_by_function:
     primaryKey:

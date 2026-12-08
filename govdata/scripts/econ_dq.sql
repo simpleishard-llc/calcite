@@ -67,6 +67,7 @@ INSERT INTO dq_existence_counts SELECT 'medicare_part_b_premiums', (SELECT COUNT
 INSERT INTO dq_existence_counts SELECT 'commerce_control_list', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'childcare_prices', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/childcare_prices', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'treasury_foreign_holdings', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/treasury_foreign_holdings', allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_existence_counts SELECT 'international_interest_rates', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/international_interest_rates', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'social_security_trustees_projections', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_trustees_projections', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'social_security_trust_fund_operations', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_trust_fund_operations', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'regional_employment',  (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/regional_employment',  allow_moved_paths := true) LIMIT 1) t);
@@ -138,6 +139,7 @@ INSERT INTO dq_row_count_counts SELECT 'medicare_part_b_premiums',  (SELECT COUN
 INSERT INTO dq_row_count_counts SELECT 'commerce_control_list', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true)), 600;  -- ~637 ECCN entries in Supplement No. 1 to Part 774
 INSERT INTO dq_row_count_counts SELECT 'childcare_prices', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/childcare_prices', allow_moved_paths := true)), 980000;  -- NDCP 2008-2022 release: 984,982 priced (county, year, provider, age) rows
 INSERT INTO dq_row_count_counts SELECT 'treasury_foreign_holdings',  (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/treasury_foreign_holdings', allow_moved_paths := true)), 8000;  -- monthly 2012-2026, ~40-50 holders per month
+INSERT INTO dq_row_count_counts SELECT 'international_interest_rates', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/international_interest_rates', allow_moved_paths := true)), 60000;  -- 64,919 rows on 2026-12-08, grows ~130 a month
 INSERT INTO dq_row_count_counts SELECT 'social_security_trustees_projections',  (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_trustees_projections', allow_moved_paths := true)), 30;  -- 3 funds x reports 2016-2026
 INSERT INTO dq_row_count_counts SELECT 'social_security_trust_fund_operations',  (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_trust_fund_operations', allow_moved_paths := true)), 220;  -- OASI 1937-2025 (89) + DI 1957-2025 (69) + OASDI (69) = 227
 INSERT INTO dq_row_count_counts SELECT 'regional_employment',   (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/regional_employment',   allow_moved_paths := true)), 200;
@@ -216,6 +218,7 @@ SELECT 'medicare_part_b_premiums'   AS tbl, * FROM iceberg_scan('s3://${GOVDATA_
 SELECT 'commerce_control_list' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true) LIMIT 1;
 SELECT 'childcare_prices' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/childcare_prices', allow_moved_paths := true) LIMIT 1;
 SELECT 'treasury_foreign_holdings' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/treasury_foreign_holdings', allow_moved_paths := true) LIMIT 1;
+SELECT 'international_interest_rates' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/international_interest_rates', allow_moved_paths := true) LIMIT 1;
 SELECT 'social_security_trustees_projections'   AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_trustees_projections', allow_moved_paths := true) LIMIT 1;
 SELECT 'social_security_trust_fund_operations'   AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_trust_fund_operations', allow_moved_paths := true) LIMIT 1;
 SELECT 'regional_employment'    AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/regional_employment',    allow_moved_paths := true) LIMIT 1;
@@ -545,6 +548,57 @@ SELECT 'econ', 'medicare_part_b_premiums', 'value_range', 'fail', 'standard_prem
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/medicare_part_b_premiums', allow_moved_paths := true)
 HAVING COUNT(*) FILTER (WHERE standard_premium <= 0 OR annual_deductible <= 0) > 0
     OR MAX(year) - MIN(year) + 1 <> COUNT(*);
+
+-- international_interest_rates
+INSERT INTO dq_results
+SELECT 'econ', 'international_interest_rates', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/international_interest_rates', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'international_interest_rates', 'pk_nulls', 'fail', 'country_code, rate_type, date, rate_percent', '0 nulls',
+  CAST(COUNT(*) AS VARCHAR) || ' rows with a null key or value'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/international_interest_rates', allow_moved_paths := true)
+WHERE country_code IS NULL OR rate_type IS NULL OR date IS NULL OR rate_percent IS NULL
+HAVING COUNT(*) > 0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'international_interest_rates', 'pk_duplicates', 'fail', 'country_code, rate_type, date', '0 duplicates',
+  CAST(COUNT(*) AS VARCHAR) || ' duplicated keys'
+FROM (SELECT country_code, rate_type, date FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/international_interest_rates', allow_moved_paths := true) GROUP BY 1, 2, 3 HAVING COUNT(*) > 1)
+HAVING COUNT(*) > 0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'international_interest_rates', 'coverage', 'fail', 'rate_type / country_code / latest USA long-term month',
+  '3 rate types, >= 45 areas, USA long-term within 120 days',
+  CAST(COUNT(DISTINCT rate_type) AS VARCHAR) || ' rate types, ' || CAST(COUNT(DISTINCT country_code) AS VARCHAR) || ' areas, latest '
+  || COALESCE(CAST(MAX(date) FILTER (WHERE country_code = 'USA' AND rate_type = 'LONG_TERM_GOVT_BOND') AS VARCHAR), 'no row')
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/international_interest_rates', allow_moved_paths := true)
+HAVING COUNT(DISTINCT rate_type) <> 3 OR COUNT(DISTINCT country_code) < 45
+    OR COALESCE(MAX(date) FILTER (WHERE country_code = 'USA' AND rate_type = 'LONG_TERM_GOVT_BOND'), DATE '1900-01-01') < CURRENT_DATE - INTERVAL 120 DAY;
+
+-- OECD long-term rates for January 2025: USA 4.63, JPN 1.245, DEU 2.484 (percent per annum)
+INSERT INTO dq_results
+SELECT 'econ', 'international_interest_rates', 'known_value', 'fail', 'long-term 2025-01 USA / JPN / DEU', '4.63 / 1.245 / 2.484',
+  'got ' || COALESCE(CAST(MAX(rate_percent) FILTER (WHERE country_code = 'USA') AS VARCHAR), 'no row') || ' / '
+  || COALESCE(CAST(MAX(rate_percent) FILTER (WHERE country_code = 'JPN') AS VARCHAR), 'no row') || ' / '
+  || COALESCE(CAST(MAX(rate_percent) FILTER (WHERE country_code = 'DEU') AS VARCHAR), 'no row')
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/international_interest_rates', allow_moved_paths := true)
+WHERE rate_type = 'LONG_TERM_GOVT_BOND' AND date = DATE '2025-01-01'
+HAVING ABS(COALESCE(MAX(rate_percent) FILTER (WHERE country_code = 'USA'), -99) - 4.63) > 0.05
+    OR ABS(COALESCE(MAX(rate_percent) FILTER (WHERE country_code = 'JPN'), -99) - 1.245) > 0.05
+    OR ABS(COALESCE(MAX(rate_percent) FILTER (WHERE country_code = 'DEU'), -99) - 2.484) > 0.05;
+
+-- Long-term government yields stay within -2..50 percent; money market rates reach four digits
+-- in hyperinflation episodes, so only their lower bound is checked.
+INSERT INTO dq_results
+SELECT 'econ', 'international_interest_rates', 'value_range', 'fail', 'rate_percent / month', 'long-term -2..50, all >= -5, month 1-12',
+  CAST(COUNT(*) AS VARCHAR) || ' rows out of range'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/international_interest_rates', allow_moved_paths := true)
+WHERE rate_percent < -5 OR month NOT BETWEEN 1 AND 12
+   OR (rate_type = 'LONG_TERM_GOVT_BOND' AND rate_percent NOT BETWEEN -2 AND 50)
+HAVING COUNT(*) > 0;
 
 -- treasury_foreign_holdings
 INSERT INTO dq_results
