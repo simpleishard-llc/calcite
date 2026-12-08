@@ -4511,6 +4511,22 @@ FROM (SELECT COUNT(*) AS bad FROM (
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/life_table_national', allow_moved_paths := true) GROUP BY report, data_year, sex, population_group)
   WHERE e65 NOT BETWEEN 8 AND 30 OR e65 >= e0);
 
+-- T7: one annual table per year from 2000 with no gap (govdata-ops#2027)
+INSERT INTO dq_results
+SELECT 'health', 'life_table_national', 'T7_year_coverage',
+  CASE WHEN mn = 2000 AND n = mx - mn + 1 THEN 'pass' ELSE 'fail' END, n, 25,
+  'Expected contiguous data years starting at 2000'
+FROM (SELECT MIN(data_year) AS mn, MAX(data_year) AS mx, COUNT(DISTINCT data_year) AS n
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/life_table_national', allow_moved_paths := true));
+
+-- T7: published anchor - U.S. total-population e65 for 2000 is 17.6 (Health, United States)
+INSERT INTO dq_results
+SELECT 'health', 'life_table_national', 'T7_e65_2000_anchor',
+  CASE WHEN n = 1 THEN 'pass' ELSE 'fail' END, n, 1, 'Total/total e65 rows for 2000 within 17.55-17.69'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/life_table_national', allow_moved_paths := true)
+      WHERE data_year = 2000 AND sex = 'total' AND population_group = 'Total population' AND age = 65
+        AND life_expectancy_years BETWEEN 17.55 AND 17.69);
+
 -- T7: the headline series exists for every loaded data year (total population, both sexes)
 INSERT INTO dq_results
 SELECT 'health', 'life_table_national', 'T7_total_population_each_year',
@@ -4587,6 +4603,72 @@ SELECT 'health', 'life_table_state', 'T7_51_jurisdictions',
 FROM (SELECT COUNT(*) AS bad FROM (
   SELECT report, COUNT(DISTINCT state_fips) AS j, COUNT(DISTINCT sex) AS sx FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/life_table_state', allow_moved_paths := true)
   GROUP BY report HAVING COUNT(DISTINCT state_fips) <> 51 OR COUNT(DISTINCT sex) <> 3));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: life_table_state_decennial (simpleishard-llc/govdata-ops#2027)
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'health', 'life_table_state_decennial', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/life_table_state_decennial', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'life_table_state_decennial', 'T2_row_count',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Tables not holding exactly 110 age rows (0..109)'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT state_name, population_group, sex, COUNT(*) AS c FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/life_table_state_decennial', allow_moved_paths := true) GROUP BY state_name, population_group, sex HAVING COUNT(*) <> 110));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/life_table_state_decennial', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'health', 'life_table_state_decennial', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/life_table_state_decennial', allow_moved_paths := true))
+        WHERE null_percentage = 100.0));
+
+INSERT INTO dq_results
+SELECT 'health', 'life_table_state_decennial', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL in a key or measure column, or state_fips not NULL exactly on state rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/life_table_state_decennial', allow_moved_paths := true)
+      WHERE geo_level IS NULL OR state_name IS NULL OR population_group IS NULL OR sex IS NULL OR age IS NULL
+         OR data_year IS NULL OR qx IS NULL OR lx IS NULL OR life_expectancy_years IS NULL
+         OR (geo_level = 'state') <> (state_fips IS NOT NULL));
+
+INSERT INTO dq_results
+SELECT 'health', 'life_table_state_decennial', 'T6_pk_dupes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (state_name, population_group, sex, age) rows'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT state_name, population_group, sex, age, COUNT(*) AS c FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/life_table_state_decennial', allow_moved_paths := true)
+  GROUP BY state_name, population_group, sex, age HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'health', 'life_table_state_decennial', 'T7_life_table_invariants',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0,
+  'Rows with lx(0) <> 100000, qx outside [0,1], ex <= 0, or e0 outside 55-90'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/life_table_state_decennial', allow_moved_paths := true)
+      WHERE (age = 0 AND (ABS(lx - 100000) > 0.5 OR life_expectancy_years NOT BETWEEN 55 AND 90))
+         OR qx < 0 OR qx > 1 OR life_expectancy_years <= 0);
+
+-- T7: all 51 jurisdictions plus the U.S., each with total-population total/male/female
+INSERT INTO dq_results
+SELECT 'health', 'life_table_state_decennial', 'T7_51_jurisdictions_plus_us',
+  CASE WHEN n = 156 THEN 'pass' ELSE 'fail' END, n, 156, 'Total-population (jurisdiction, sex) tables: 52 x 3'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT DISTINCT state_name, sex FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/life_table_state_decennial', allow_moved_paths := true) WHERE population_group = 'Total population'));
+
+-- T7: published anchors - NVSR 60-09 gives e65 20.42 for Hawaii (highest) and 16.61 for Kentucky (lowest)
+INSERT INTO dq_results
+SELECT 'health', 'life_table_state_decennial', 'T7_e65_published_extremes',
+  CASE WHEN n = 2 THEN 'pass' ELSE 'fail' END, n, 2, 'Hawaii 20.42 and Kentucky 16.61'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/life_table_state_decennial', allow_moved_paths := true)
+      WHERE geo_level = 'state' AND population_group = 'Total population' AND sex = 'total' AND age = 65
+        AND ((state_name = 'Hawaii' AND ROUND(life_expectancy_years, 2) = 20.42)
+          OR (state_name = 'Kentucky' AND ROUND(life_expectancy_years, 2) = 16.61)));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: foster_care_state_annual
