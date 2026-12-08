@@ -48,17 +48,14 @@ final class QuestionGuidance {
      *  and the refused-fetch tool result all carry this text. */
     static final String REFUSED_SOURCE_RULE =
         "When web_fetch is refused a source (HTTP 401, 403, 429, 451 or 511), first fetch the "
-        + "same publisher's AMP copy (the URL with /amp/ appended, e.g. "
-        + "thehill.com/policy/.../ becomes thehill.com/policy/.../amp/). When the refused URL "
-        + "is the article being fact-checked, another outlet's report of the same story is a "
-        + "different text: extract the claims from the assigned article's own wording (its AMP "
-        + "copy or your own fetch tool), and mark any claim you could only read in another "
-        + "outlet's version as such. Next, fetch the "
-        + "document at another primary source (publisher mirror or data file, govinfo.gov for "
-        + "congress.gov text, agency report PDF, dataset API). With none, you MUST retry that "
-        + "URL with your own fetch tool before grading it 'unsupported': grade from its "
-        + "verbatim sentences carrying the figures, and say in the claim's reason that your "
-        + "own tool read it. Summaries and secondary write-ups do not count.";
+        + "publisher's AMP copy (URL plus /amp/). Another outlet's report is not the article "
+        + "being fact-checked: take claims from its own wording (AMP copy or your own fetch "
+        + "tool) and mark any read only elsewhere. Next, try another primary source (publisher "
+        + "mirror or data file, govinfo.gov for congress.gov text, agency report PDF, dataset "
+        + "API). With none, you MUST retry that URL with your own fetch tool before grading it "
+        + "'unsupported': grade from its verbatim sentences carrying the figures, and say in "
+        + "the claim's reason that your own tool read it. Summaries and secondary write-ups do "
+        + "not count.";
 
     private QuestionGuidance() {
     }
@@ -364,26 +361,23 @@ final class QuestionGuidance {
         + "per_capita too.",
 
         "AskAmerica usage guide 5/9 — rules no single tool's description states.\n\n"
-        + "A 'premium'/'gap' claim (group X gets N-times group Y) computed as a raw ratio "
-        + "of two group means is confounded by everything else that differs between the "
-        + "groups — run ols_regression with the grouping as an indicator, or diff_in_diff "
-        + "if there's a before/after, before reporting a bare multiplier.\n\n"
+        + "A 'premium'/'gap' claim (group X gets N-times group Y) from a raw ratio of group "
+        + "means is confounded by everything else that differs between them — run "
+        + "ols_regression with the grouping as an indicator, or diff_in_diff if there's a "
+        + "before/after, before reporting a bare multiplier.\n\n"
         + "A coefficient that has not been leave-one-out tested is not a finding. Before "
         + "reporting ANY regression result, run sensitivity_analysis with the same SQL and "
-        + "a jurisdiction group_col — it leaves out one jurisdiction at a time and reports "
-        + "whether a single unit carries the effect, flips its sign, or crosses p=0.05.\n\n"
+        + "a jurisdiction group_col: it shows whether one unit carries the effect, flips "
+        + "its sign, or crosses p=0.05.\n\n"
         + "officials.state_political_index's composite score is SPI (State Political "
-        + "Index) — NEVER call it CPI, which means Consumer Price Index everywhere else in "
-        + "this corpus and would silently conflate a political-lean score with an "
-        + "inflation deflator. get_usage_guide_section_8 carries the methodology checklist "
-        + "to run BEFORE CALLING create_report_artifact — a different check than "
-        + "question_coverage, "
-        + "and read it even if question_coverage looks complete.\n\n"
+        + "Index) — NEVER call it CPI, which means Consumer Price Index elsewhere in this "
+        + "corpus. get_usage_guide_section_8 carries the methodology checklist to run "
+        + "BEFORE CALLING create_report_artifact — a different check than "
+        + "question_coverage; read it even if question_coverage looks complete.\n\n"
         + "Sanity-check any headline aggregate against a published figure before building "
-        + "on it. If your number is half or double what a widely-cited outside source "
-        + "reports for the same quantity, stop and find out why before publishing — this "
-        + "is the cheapest check available and it catches the largest errors, including "
-        + "ones in this connector's own data you would otherwise have no way to detect.\n\n"
+        + "on it. If yours is half or double a widely-cited outside figure for the same "
+        + "quantity, find out why before publishing — this cheap check catches the largest "
+        + "errors, including ones in this connector's own data.\n\n"
         + "Fetch every URL with web_fetch first. " + REFUSED_SOURCE_RULE,
 
         "AskAmerica usage guide 6/9 — ASKING WELL, worked rewrites (vague question -> "
