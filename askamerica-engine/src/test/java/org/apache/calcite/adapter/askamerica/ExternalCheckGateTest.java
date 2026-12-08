@@ -25,6 +25,7 @@ import java.lang.reflect.Method;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -1001,5 +1002,51 @@ class ExternalCheckGateTest {
         String other = (String) m.invoke(null, MAPPER.readTree(body), article, copy, false, null);
         assertNotNull(other);
         assertTrue(other.contains("different story"), other);
+    }
+
+    /** Daily news check q7 (2026-12-08): thehill.com returned 403 and its AMP page, which does
+     *  not repeat the URL's slug words together, was refused as a different story. */
+    @Test void thePublishersOwnAmpPageNeedsNoHeadlineMatch() throws Exception {
+        String article = "https://thehill.com/policy/energy-environment/"
+            + "6264088-dow-chemical-mississippi-river-pollution/";
+        String amp = article + "amp/";
+        Method m = McpServer.class.getDeclaredMethod("enforceArticleTextRead",
+            JsonNode.class, String.class, String.class, boolean.class, String.class);
+        m.setAccessible(true);
+        String figureless = "[{\"assertion\":\"The plant is the largest emitter in the state\","
+            + "\"verdict\":\"unsupported\"}]";
+        String figures = "[{\"assertion\":\"Releases rose 2.5% to 16,750 pounds\","
+            + "\"verdict\":\"true\"}]";
+        McpServer.FETCHED_TEXT.put(McpServer.normalizeUrlForMatch(amp),
+            java.util.Collections.singletonList(page("The plant is the largest emitter in the "
+                + "state. Releases rose 2.5% to 16,750 pounds.")));
+        assertNull(m.invoke(null, MAPPER.readTree(figureless), article, amp, false, null));
+        assertNull(m.invoke(null, MAPPER.readTree(figures), article, amp, false, null));
+
+        String otherHost = "https://www.example.com/policy/energy-environment/"
+            + "6264088-dow-chemical-mississippi-river-pollution/amp/";
+        McpServer.FETCHED_TEXT.put(McpServer.normalizeUrlForMatch(otherHost),
+            McpServer.FETCHED_TEXT.get(McpServer.normalizeUrlForMatch(amp)));
+        assertNotNull(m.invoke(null, MAPPER.readTree(figureless), article, otherHost, false, null));
+        assertNotNull(m.invoke(null, MAPPER.readTree(figures), article, otherHost, false, null));
+
+        McpServer.FETCHED_TEXT.put(McpServer.normalizeUrlForMatch(otherHost),
+            java.util.Collections.singletonList(page("Chemical pollution in the Mississippi "
+                + "River. Releases rose 2.5% to 16,750 pounds.")));
+        assertNull(m.invoke(null, MAPPER.readTree(figures), article, otherHost, false, null));
+    }
+
+    @Test void ampVariantsOfOneArticleAreRecognised() {
+        String article = "https://www.site.com/news/some-story-here";
+        assertTrue(McpServer.isAmpCopyOf(article, article + "/amp"));
+        assertTrue(McpServer.isAmpCopyOf(article, article + "/amp/"));
+        assertTrue(McpServer.isAmpCopyOf(article, article + "?amp"));
+        assertTrue(McpServer.isAmpCopyOf(article, article + "?amp=1"));
+        assertTrue(McpServer.isAmpCopyOf(article, article + "/?outputType=amp"));
+        assertTrue(McpServer.isAmpCopyOf(article + "?id=7", article + "/amp/?id=7"));
+        assertFalse(McpServer.isAmpCopyOf(article, article + "/another-story-entirely"));
+        assertFalse(McpServer.isAmpCopyOf(article + "?id=7", article + "?id=8&amp"));
+        assertFalse(McpServer.isAmpCopyOf("https://www.site.com/news",
+            "https://www.site.com/news/some-story-here/amp"));
     }
 }

@@ -8524,7 +8524,8 @@ public class McpServer {
         centralMissing.retainAll(missing);
         if (centralMissing.isEmpty() && 2 * missing.size() <= figures.size()) {
             java.util.Set<String> urlHeadline = headlineWords(articleUrl);
-            if (urlHeadline.size() >= MIN_HEADLINE_WORDS && !carriesHeadline(urlHeadline, text)) {
+            if (!isAmpCopyOf(articleUrl, copyUrl) && urlHeadline.size() >= MIN_HEADLINE_WORDS
+                    && !carriesHeadline(urlHeadline, text)) {
                 return "validation refused: `article_copy_url` " + copyUrl + " does not carry the "
                     + "article headline's words (" + urlHeadline + ") together in one passage, so it "
                     + "is a different story on the same topic, not a copy. Find a page that "
@@ -8651,7 +8652,33 @@ public class McpServer {
         return false;
     }
 
-    /** Headline words: the last non-identifier path segment of the article URL, split on hyphens. */
+    /**
+     * Whether {@code copyUrl} is the publisher's own AMP rendering of {@code articleUrl}: the same
+     * host and the same page once the AMP marker ({@code /amp} path suffix, {@code amp} or
+     * {@code outputType=amp} query parameter) is removed from each. The URL identifies the story,
+     * so such a copy needs no headline match.
+     */
+    static boolean isAmpCopyOf(String articleUrl, String copyUrl) {
+        return withoutAmpMarker(articleUrl).equals(withoutAmpMarker(copyUrl));
+    }
+
+    private static String withoutAmpMarker(String url) {
+        String u = normalizeUrlForMatch(url);
+        int q = u.indexOf('?');
+        String path = q < 0 ? u : u.substring(0, q);
+        StringBuilder kept = new StringBuilder();
+        if (q >= 0) {
+            for (String p : u.substring(q + 1).split("&")) {
+                if (!p.matches("(?i)amp(=(1|true)?)?|outputType=amp")) {
+                    kept.append(kept.length() == 0 ? "?" : "&").append(p);
+                }
+            }
+        }
+        return path.replaceFirst("(?i)/+(amp)?/*$", "") + kept;
+    }
+
+    /** Headline words: the last non-identifier path segment of the article URL, split on hyphens,
+     *  without the publisher's numeric story id. */
     private static java.util.Set<String> headlineWords(String articleUrl) {
         java.util.Set<String> out = new java.util.LinkedHashSet<>();
         String path = articleUrl.replaceFirst("^[a-z]+://[^/]+", "").replaceAll("[?#].*$", "");
@@ -8662,7 +8689,7 @@ public class McpServer {
             }
         }
         for (String w : slug.toLowerCase(java.util.Locale.ROOT).split("-")) {
-            if (w.length() >= 4 && !CLAIM_STOPWORDS.contains(w)) {
+            if (w.length() >= 4 && !CLAIM_STOPWORDS.contains(w) && !w.matches("\\d{5,}")) {
                 out.add(w);
             }
         }
@@ -8677,7 +8704,8 @@ public class McpServer {
     private static String enforceFigurelessCopy(JsonNode claims, String articleUrl,
             String copyUrl, String copyText) {
         java.util.Set<String> headline = headlineWords(articleUrl);
-        if (headline.size() < 3) {
+        boolean ampCopy = isAmpCopyOf(articleUrl, copyUrl);
+        if (!ampCopy && headline.size() < 3) {
             return "validation refused: the article " + articleUrl + " did not load and its claims "
                 + "carry no figure, and the URL gives no headline to check `article_copy_url` "
                 + "against. web_search the headline in quotes or the original outlet, web_fetch "
@@ -8692,6 +8720,9 @@ public class McpServer {
                 + "claim only restates its headline, so nothing was read from the article's body. "
                 + "web_search the headline in quotes or the original outlet (a syndicated page "
                 + "names its partner), web_fetch the full text and grade the claims in its body.";
+        }
+        if (ampCopy) {
+            return null;
         }
         String lower = copyText.toLowerCase(java.util.Locale.ROOT);
         int shared = 0;
