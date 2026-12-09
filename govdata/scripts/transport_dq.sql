@@ -942,6 +942,117 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transpor
   WHERE year_open IS NOT NULL AND (year_open < 1800 OR year_open > 2026));
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: fmcsa_inspections (FMCSA roadside inspections; partition col: type; dqRowLimit 200000)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'transport', 'fmcsa_inspections', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fmcsa_inspections', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'transport', 'fmcsa_inspections', 'T2_row_count',
+  CASE WHEN n >= 100000 THEN 'pass' ELSE 'fail' END, n, 100000, 'Expected >=100000 inspections (dqRowLimit sample of ~8.3M)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fmcsa_inspections', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fmcsa_inspections', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'transport', 'fmcsa_inspections', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fmcsa_inspections', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+
+INSERT INTO dq_results
+SELECT 'transport', 'fmcsa_inspections', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fmcsa_inspections', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type')));
+
+INSERT INTO dq_results
+SELECT 'transport', 'fmcsa_inspections', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL inspection_id rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fmcsa_inspections', allow_moved_paths := true) WHERE inspection_id IS NULL);
+
+INSERT INTO dq_results
+SELECT 'transport', 'fmcsa_inspections', 'T7_pk_dupes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate inspection_id rows'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT inspection_id, COUNT(*) AS c FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fmcsa_inspections', allow_moved_paths := true)
+  GROUP BY inspection_id HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'transport', 'fmcsa_inspections', 'T8_expected_values',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'insp_date unparsed or outside [2015-01-01, today], negative violation/OOS totals, or oos_total > viol_total'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fmcsa_inspections', allow_moved_paths := true)
+  WHERE insp_date IS NULL OR insp_date < DATE '2015-01-01' OR insp_date > CURRENT_DATE
+     OR viol_total < 0 OR oos_total < 0 OR driver_oos_total < 0 OR vehicle_oos_total < 0
+     OR oos_total > viol_total);
+
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: fmcsa_inspection_violations (FMCSA roadside violations; partition col: type; dqRowLimit 200000)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'transport', 'fmcsa_inspection_violations', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fmcsa_inspection_violations', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'transport', 'fmcsa_inspection_violations', 'T2_row_count',
+  CASE WHEN n >= 100000 THEN 'pass' ELSE 'fail' END, n, 100000, 'Expected >=100000 violations (dqRowLimit sample of ~13.6M)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fmcsa_inspection_violations', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fmcsa_inspection_violations', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'transport', 'fmcsa_inspection_violations', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fmcsa_inspection_violations', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+
+INSERT INTO dq_results
+SELECT 'transport', 'fmcsa_inspection_violations', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fmcsa_inspection_violations', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type')));
+
+INSERT INTO dq_results
+SELECT 'transport', 'fmcsa_inspection_violations', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL insp_violation_id rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fmcsa_inspection_violations', allow_moved_paths := true) WHERE insp_violation_id IS NULL);
+
+INSERT INTO dq_results
+SELECT 'transport', 'fmcsa_inspection_violations', 'T7_pk_dupes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate insp_violation_id rows'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT insp_violation_id, COUNT(*) AS c FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fmcsa_inspection_violations', allow_moved_paths := true)
+  GROUP BY insp_violation_id HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'transport', 'fmcsa_inspection_violations', 'T8_expected_values',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'out_of_service_indicator not in (Y, N) beyond the handful of blank source rows (>0.1% of rows), or NULL viol_code/inspection_id'
+FROM (SELECT
+    COUNT(*) FILTER (WHERE viol_code IS NULL OR inspection_id IS NULL)
+    + CASE WHEN COUNT(*) FILTER (WHERE out_of_service_indicator IS NULL OR out_of_service_indicator NOT IN ('Y','N'))
+              > 0.001 * COUNT(*) THEN 1 ELSE 0 END AS n
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fmcsa_inspection_violations', allow_moved_paths := true));
+
+
+-- ─────────────────────────────────────────────────────────────
 -- Final results
 -- ─────────────────────────────────────────────────────────────
 -- ============================================================================

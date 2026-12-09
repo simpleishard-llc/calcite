@@ -2886,6 +2886,346 @@ partitionedTables:
         failOnPartitionShrink: true
         maxPartitionShrinkFraction: 0.001
 
+  - name: fmcsa_inspections
+    # Freshness gate: Socrata dataset ETag (table level — see fmcsa_carriers).
+    freshness:
+      type: etag
+    pattern: "type=fmcsa_inspections/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      FMCSA Vehicle Inspection File — one row per roadside inspection of a commercial
+      motor vehicle or driver (~8.3M rows, rolling window of about the last three years:
+      insp_date runs from December 2023 to the present, measured live 2026-12-09), carrying
+      the inspection date, the reporting state, the carrier (dot_number joins
+      fmcsa_carriers.dot_number), the inspection level, and violation and out-of-service
+      totals split into driver, vehicle and hazmat. oos_total / driver_oos_total are the
+      count of out-of-service VIOLATIONS found in the inspection, not a flag — an
+      inspection with driver_oos_total > 0 placed the driver out of service. The
+      individual violations (violation code, description, per-violation out-of-service
+      indicator) are in fmcsa_inspection_violations, joined on inspection_id; the
+      fmcsa_oos_violations_by_state_month view does that join. Bulk CSV of DOT Socrata
+      dataset fx4q-ay7w (data.transportation.gov/resource/fx4q-ay7w.csv), refreshed daily
+      by FMCSA from MCMIS; the whole set is downloaded in one unpaginated request and the
+      partition overwritten each run, so this is a snapshot. Source dataset sits in the
+      MCMIS inspection file, which is also the basis of the SMS Input - Inspection file
+      (rbkj-cgst) — that file is a monthly derivative and is not loaded.
+    dqRowLimit: 200000
+
+    dimensions:
+      type:
+        - fmcsa_inspections
+
+    columns:
+      - name: inspection_id
+        type: string
+        nullable: false
+        expression: 'CAST(src."inspection_id" AS VARCHAR)'
+        comment: FMCSA inspection identifier — PK; joins fmcsa_inspection_violations.inspection_id
+      - name: dot_number
+        type: string
+        nullable: true
+        expression: 'CAST(src."dot_number" AS VARCHAR)'
+        comment: USDOT number of the inspected carrier (FK to fmcsa_carriers.dot_number; carriers no longer registered have no match)
+      - name: report_state
+        type: string
+        nullable: true
+        expression: 'src."report_state"'
+        comment: State (USPS abbr) of the agency that performed the inspection, i.e. where the roadside inspection happened
+      - name: report_number
+        type: string
+        nullable: true
+        expression: 'src."report_number"'
+        comment: Inspection report number assigned by the inspecting agency
+      - name: insp_date
+        type: date
+        nullable: true
+        expression: 'TRY_CAST(try_strptime(NULLIF(src."insp_date",''''), ''%Y%m%d'') AS DATE)'
+        comment: Date of the inspection
+      - name: insp_level_id
+        type: string
+        nullable: true
+        expression: 'src."insp_level_id"'
+        comment: North American Standard inspection level (1 full, 2 walk-around, 3 driver-only, 4 special, 5 vehicle-only, 6 enhanced radioactive)
+      - name: county_code_state
+        type: string
+        nullable: true
+        expression: 'src."county_code_state"'
+        comment: State of the inspection county (USPS abbr)
+      - name: county_code
+        type: string
+        nullable: true
+        expression: 'src."county_code"'
+        comment: FMCSA county code within county_code_state
+      - name: post_acc_ind
+        type: string
+        nullable: true
+        expression: 'src."post_acc_ind"'
+        comment: Y when the inspection followed a crash
+      - name: hazmat_placard_req
+        type: string
+        nullable: true
+        expression: 'src."hazmat_placard_req"'
+        comment: Y when hazardous-materials placards were required for the vehicle inspected
+      - name: gross_comb_veh_wt
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."gross_comb_veh_wt" AS BIGINT)'
+        comment: Gross combination vehicle weight (pounds) as recorded at inspection
+      - name: viol_total
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."viol_total" AS INTEGER)'
+        comment: Total violations cited in the inspection
+      - name: oos_total
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."oos_total" AS INTEGER)'
+        comment: Total out-of-service violations cited in the inspection (a count of violations, not a yes/no flag)
+      - name: driver_viol_total
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."driver_viol_total" AS INTEGER)'
+        comment: Driver violations cited
+      - name: driver_oos_total
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."driver_oos_total" AS INTEGER)'
+        comment: Driver out-of-service violations; greater than 0 means the driver was placed out of service
+      - name: vehicle_viol_total
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."vehicle_viol_total" AS INTEGER)'
+        comment: Vehicle violations cited
+      - name: vehicle_oos_total
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."vehicle_oos_total" AS INTEGER)'
+        comment: Vehicle out-of-service violations; greater than 0 means the vehicle was placed out of service
+      - name: hazmat_viol_total
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."hazmat_viol_total" AS INTEGER)'
+        comment: Hazardous-materials violations cited
+      - name: hazmat_oos_total
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."hazmat_oos_total" AS INTEGER)'
+        comment: Hazardous-materials out-of-service violations
+      - name: carrier_name
+        type: string
+        nullable: true
+        expression: 'src."insp_carrier_name"'
+        comment: Carrier name as written on the inspection report (may differ from fmcsa_carriers.carrier_name)
+      - name: carrier_city
+        type: string
+        nullable: true
+        expression: 'src."insp_carrier_city"'
+        comment: Carrier city as written on the inspection report
+      - name: carrier_state
+        type: string
+        nullable: true
+        expression: 'src."insp_carrier_state"'
+        comment: Carrier state as written on the inspection report (USPS abbr, or a Canadian/Mexican code)
+      - name: carrier_zip
+        type: string
+        nullable: true
+        expression: 'src."insp_carrier_zip_code"'
+        comment: Carrier ZIP as written on the inspection report
+      - name: interstate_flag
+        type: string
+        nullable: true
+        expression: 'src."insp_interstate"'
+        comment: Interstate indicator recorded for the inspected carrier
+      - name: change_date
+        type: string
+        nullable: true
+        expression: 'src."change_date"'
+        comment: Last change timestamp of the record in MCMIS (yyyymmdd hhmm); late-uploaded inspections carry a change_date after insp_date
+
+    source:
+      type: http
+      # SODA2 CSV, no app token required. $select drops the columns this table does not
+      # carry (shipper, SNET and upload bookkeeping) to cut the payload; $limit is above the
+      # dataset size so one request returns every row. Headers are the Socrata field names.
+      url: "https://data.transportation.gov/resource/fx4q-ay7w.csv?$select=inspection_id,dot_number,report_state,report_number,insp_date,insp_level_id,county_code_state,county_code,post_acc_ind,hazmat_placard_req,gross_comb_veh_wt,viol_total,oos_total,driver_viol_total,driver_oos_total,vehicle_viol_total,vehicle_oos_total,hazmat_viol_total,hazmat_oos_total,insp_carrier_name,insp_carrier_city,insp_carrier_state,insp_carrier_zip_code,insp_interstate,change_date&$limit=100000000"
+      method: GET
+      headers:
+        Accept-Encoding: gzip
+      response:
+        format: csv
+        hasHeader: true
+        compressed: gzip
+        strictRecords: true
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=fmcsa_inspections/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/transport"
+        tableName: fmcsa_inspections
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 3
+        incrementalTtlDays: 7
+        overwritePartitions: true
+        # Whole-file snapshot: a short download must not replace the table. The rolling
+        # window drops old inspections as new ones arrive, so the row count can shrink a
+        # little between publications.
+        failOnPartitionShrink: true
+        maxPartitionShrinkFraction: 0.05
+
+  - name: fmcsa_inspection_violations
+    # Freshness gate: Socrata dataset ETag (table level — see fmcsa_carriers).
+    freshness:
+      type: etag
+    pattern: "type=fmcsa_inspection_violations/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      FMCSA Vehicle Inspections and Violations — one row per violation cited in a roadside
+      inspection (~13.6M rows, same rolling three-year window as fmcsa_inspections), with
+      the violation code (viol_code, e.g. 391.11B2-Q = driver cannot meet the English
+      language proficiency requirement of 49 CFR 391.11(b)(2); 391.11B2S = cannot understand
+      highway traffic signs and signals in English), its description, and
+      out_of_service_indicator (Y when this violation placed the driver or vehicle out of
+      service). Count out-of-service orders by violation code with
+      out_of_service_indicator = 'Y'; this file carries NO date or state, so join
+      fmcsa_inspections on inspection_id for insp_date, report_state and dot_number (the
+      fmcsa_oos_violations_by_state_month view does that join). One inspection can carry
+      several violations and several Y rows, so a count of rows is a count of violations,
+      not of drivers or inspections — use COUNT(DISTINCT inspection_id) for inspections.
+      English-proficiency codes are a family (391.11B2, 391.11B2-Q, -S, -T, -Z, 391.11B2S),
+      match with viol_code LIKE '391.11B2%'. Bulk CSV of DOT Socrata dataset 876r-jsdb
+      (data.transportation.gov/resource/876r-jsdb.csv), refreshed daily from MCMIS; the
+      whole set is downloaded in one unpaginated request and the partition overwritten each
+      run, so this is a snapshot.
+    dqRowLimit: 200000
+
+    dimensions:
+      type:
+        - fmcsa_inspection_violations
+
+    columns:
+      - name: insp_violation_id
+        type: string
+        nullable: false
+        expression: 'CAST(src."insp_violation_id" AS VARCHAR)'
+        comment: FMCSA violation identifier — PK
+      - name: inspection_id
+        type: string
+        nullable: false
+        expression: 'CAST(src."inspection_id" AS VARCHAR)'
+        comment: Inspection the violation was cited in (FK to fmcsa_inspections.inspection_id)
+      - name: seq_no
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."seq_no" AS INTEGER)'
+        comment: Sequence of the violation within the inspection
+      - name: part_no
+        type: string
+        nullable: true
+        expression: 'CAST(src."part_no" AS VARCHAR)'
+        comment: 49 CFR part of the regulation violated (391 driver qualification, 393 vehicle parts, 395 hours of service, 396 inspection/repair, 177/172 hazmat)
+      - name: part_no_section
+        type: string
+        nullable: true
+        expression: 'CAST(src."part_no_section" AS VARCHAR)'
+        comment: Section within the part, with FMCSA's violation suffix (e.g. 11B2-Q)
+      - name: viol_code
+        type: string
+        nullable: true
+        expression: 'src."viol_code"'
+        comment: FMCSA violation code, part_no + '.' + part_no_section (e.g. 391.11B2-Q)
+      - name: viol_desc
+        type: string
+        nullable: true
+        expression: 'src."viol_desc"'
+        comment: FMCSA description of the violation
+      - name: insp_viol_unit
+        type: string
+        nullable: true
+        expression: 'src."insp_viol_unit"'
+        comment: Unit the violation applies to (D driver, 1 or 2 vehicle unit, per FMCSA coding)
+      - name: insp_unit_id
+        type: string
+        nullable: true
+        expression: 'CAST(src."insp_unit_id" AS VARCHAR)'
+        comment: Inspected unit identifier within the inspection
+      - name: violation_category_id
+        type: string
+        nullable: true
+        expression: 'CAST(src."insp_violation_category_id" AS VARCHAR)'
+        comment: FMCSA violation category code (99 when not categorised)
+      - name: out_of_service_indicator
+        type: string
+        nullable: true
+        expression: 'src."out_of_service_indicator"'
+        comment: Y when this violation placed the driver or vehicle out of service, N otherwise (blank on a few records)
+      - name: defect_verification_id
+        type: string
+        nullable: true
+        expression: 'CAST(src."defect_verification_id" AS VARCHAR)'
+        comment: Defect verification code recorded by the inspector
+      - name: citation_number
+        type: string
+        nullable: true
+        expression: 'src."citation_number"'
+        comment: Citation number when a citation was issued (blank otherwise)
+      - name: change_date
+        type: string
+        nullable: true
+        expression: 'src."change_date"'
+        comment: Last change timestamp of the record in MCMIS (yyyymmdd hhmm)
+
+    source:
+      type: http
+      url: "https://data.transportation.gov/resource/876r-jsdb.csv?$limit=100000000"
+      method: GET
+      headers:
+        Accept-Encoding: gzip
+      response:
+        format: csv
+        hasHeader: true
+        compressed: gzip
+        strictRecords: true
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=fmcsa_inspection_violations/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/transport"
+        tableName: fmcsa_inspection_violations
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 3
+        incrementalTtlDays: 7
+        overwritePartitions: true
+        failOnPartitionShrink: true
+        maxPartitionShrinkFraction: 0.05
+
   # ---------------------------------------------------------------------------
   # FAA AIRCRAFT REGISTRY — ReleasableAircraft.zip, one faithful table per file
   # ---------------------------------------------------------------------------
@@ -7372,6 +7712,21 @@ constraints:
         targetTable: state_ref
         targetColumns: [state_abbr]
 
+  fmcsa_inspections:
+    primaryKey: [inspection_id]
+    foreignKeys:
+      - columns: [report_state]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_abbr]
+
+  fmcsa_inspection_violations:
+    primaryKey: [insp_violation_id]
+    foreignKeys:
+      - columns: [inspection_id]
+        targetTable: fmcsa_inspections
+        targetColumns: [inspection_id]
+
   faa_aircraft_master:
     primaryKey: [n_number]
     unique:
@@ -7533,6 +7888,35 @@ views:
         AVG(o.dep_del15)                              AS pct_dep_delayed_15
       FROM airline_ontime o
       GROUP BY o.year, o.month, o.reporting_airline
+
+  - name: fmcsa_oos_violations_by_state_month
+    # Counts of out-of-service violations by month, inspecting state and violation code.
+    columnDefinitions:
+      - {name: year, type: INTEGER, storedDigits: 4}
+      - {name: month, type: INTEGER}
+    comment: >
+      Out-of-service violations from roadside inspections by inspection month, inspecting
+      state (report_state) and violation code: oos_violations is the number of violations
+      with out_of_service_indicator = 'Y' and inspections the number of distinct
+      inspections carrying one. Built to check out-of-service totals for a violation family,
+      e.g. English-language-proficiency orders are viol_code LIKE '391.11B2%'. Window is the
+      rolling three years in fmcsa_inspections, and the latest month may still be filling
+      in as inspections are uploaded late.
+    sql: >
+      SELECT
+        EXTRACT(YEAR FROM i.insp_date)                AS year,
+        EXTRACT(MONTH FROM i.insp_date)               AS month,
+        i.report_state,
+        v.viol_code,
+        MAX(v.viol_desc)                              AS viol_desc,
+        COUNT(*)                                      AS oos_violations,
+        COUNT(DISTINCT v.inspection_id)               AS inspections
+      FROM fmcsa_inspection_violations v
+      JOIN fmcsa_inspections i ON i.inspection_id = v.inspection_id
+      WHERE v.out_of_service_indicator = 'Y'
+        AND i.insp_date IS NOT NULL
+      GROUP BY EXTRACT(YEAR FROM i.insp_date), EXTRACT(MONTH FROM i.insp_date),
+               i.report_state, v.viol_code
 
   - name: fatal_crashes_by_state_year
     # year passes through fatal_crashes.year, stored as text: served as INTEGER (GOV-075).

@@ -39,7 +39,9 @@ import java.util.Set;
  *       and OPSNET {@code faa_opsnet_airport_operations} / {@code faa_opsnet_delays}</li>
  *   <li><b>FTA</b> — {@code transit_ridership} (Socrata monthly long-format)</li>
  *   <li><b>FHWA</b> — {@code vehicle_registrations} (Highway Statistics MV-1 XLSX)</li>
- *   <li><b>FMCSA</b> — {@code fmcsa_carriers} (Company Census bulk CSV)</li>
+ *   <li><b>FMCSA</b> — {@code fmcsa_carriers} (Company Census bulk CSV),
+ *       {@code fmcsa_inspections} and {@code fmcsa_inspection_violations}
+ *       (roadside inspection and violation bulk CSVs)</li>
  *   <li><b>NTSB</b> — {@code ntsb_aviation_accidents} (avall.mdb Access DB, Jackcess)</li>
  *   <li><b>CFS</b> — {@code cfs_shipments} (Commodity Flow Survey Public Use File, shipment
  *       microdata; the {@code bts_freight_flows} view aggregates it)</li>
@@ -74,6 +76,8 @@ public class TransportSchemaFactory implements GovDataSubSchemaFactory {
     m.put("transit_ridership", "fta");
     m.put("vehicle_registrations", "fhwa");
     m.put("fmcsa_carriers", "fmcsa");
+    m.put("fmcsa_inspections", "fmcsa");
+    m.put("fmcsa_inspection_violations", "fmcsa");
     m.put("ntsb_aviation_accidents", "ntsb");
     m.put("cfs_shipments", "cfs");
     TABLE_SOURCE = Collections.unmodifiableMap(m);
