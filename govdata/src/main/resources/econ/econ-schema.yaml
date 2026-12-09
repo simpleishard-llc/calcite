@@ -8686,6 +8686,107 @@ partitionedTables:
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 5
 
+  - name: imf_weo_indicators
+    # IMF World Economic Outlook (DataMapper API). Each April/October release restates every
+    # year of every series, so the whole indicator is replaced; the hash gate skips the write
+    # when the release is unchanged.
+    freshness:
+      type: hash
+    pattern: "type=imf_weo/indicator=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: string
+        - name: indicator
+          type: string
+    comment: >
+      IMF World Economic Outlook headline indicators by country and year, long format: one row per
+      (indicator, country_code, year). Unlike econ.world_indicators (World Bank outturns, latest
+      2025), this carries the IMF's current-year estimates and forecasts through 2031, e.g. 2026
+      real GDP growth for Iran or any country other than the U.S. Years after each country's last
+      reported year are IMF projections; the series is restated in full every April and October
+      release. Indicator codes (unit): NGDP_RPCH real GDP growth (annual percent change); NGDPD GDP
+      current prices (billions USD); NGDPDPC GDP per capita current prices (USD); PPPGDP GDP
+      PPP (billions international dollars); PPPPC GDP per capita PPP (international dollars);
+      PPPSH GDP PPP share of world (percent); PPPEX implied PPP conversion rate (national currency
+      per international dollar); PCPIPCH inflation, average consumer prices (annual percent
+      change); PCPIEPCH inflation, end of period (annual percent change); LP population (millions);
+      BCA current account balance (billions USD); BCA_NGDPD current account balance (percent of
+      GDP); LUR unemployment rate (percent); GGXCNL_NGDP general government net
+      lending/borrowing (percent of GDP); GGXWDG_NGDP general government gross debt (percent of
+      GDP). Rows with is_aggregate = true are IMF country groups and regional series (World, Euro
+      area, advanced economies, ...), not countries; filter them out before ranking countries.
+
+    dimensions:
+      type:
+        - imf_weo
+      indicator:
+        type: list
+        values: [NGDP_RPCH, NGDPD, NGDPDPC, PPPGDP, PPPPC, PPPSH, PPPEX, PCPIPCH, PCPIEPCH, LP,
+                 BCA, BCA_NGDPD, LUR, GGXCNL_NGDP, GGXWDG_NGDP]
+
+    columns:
+      - name: country_code
+        type: string
+        nullable: false
+        comment: >
+          IMF area code: ISO 3-letter country code (e.g., 'IRN', 'USA') for countries; IMF group or
+          regional code (e.g., 'WEOWORLD', 'EURO') when is_aggregate is true
+      - name: year
+        type: integer
+        nullable: false
+        comment: Calendar year of the observation or projection (1980 through 2031)
+      - name: value
+        type: double
+        nullable: true
+        comment: Indicator value in the unit given in the table comment for the indicator
+      - name: is_aggregate
+        type: boolean
+        nullable: false
+        comment: True for IMF country groups and regional series, false for countries
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.econ.ImfWeoResponseTransformer"
+      errorHandling:
+        rowTransformer: FAIL
+
+    source:
+      type: http
+      url: "https://www.imf.org/external/datamapper/api/v1/{indicator}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=imf_weo/indicator=*/"
+      partition:
+        columns: [type, indicator]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        batchPartitionColumns: [indicator]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
   # --- FRED INDICATORS ---
   - name: fred_indicators
     # FRED series mirror the revision cadence of their underlying source (e.g.
@@ -14417,6 +14518,13 @@ constraints:
     primaryKey:
       - year
       - agency
+
+  imf_weo_indicators:
+    primaryKey:
+      - type
+      - indicator
+      - country_code
+      - year
 
   world_indicators:
     primaryKey:

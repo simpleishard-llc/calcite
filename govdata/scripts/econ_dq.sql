@@ -74,6 +74,7 @@ INSERT INTO dq_existence_counts SELECT 'regional_employment',  (SELECT COUNT(*) 
 INSERT INTO dq_existence_counts SELECT 'treasury_yields',      (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/treasury_yields',      allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'federal_debt',         (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/federal_debt',         allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'world_indicators',     (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/world_indicators',     allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_existence_counts SELECT 'imf_weo_indicators',  (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/imf_weo_indicators', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'fred_indicators',      (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fred_indicators',      allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'national_accounts',    (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_accounts',    allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'private_fixed_investment', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/private_fixed_investment', allow_moved_paths := true) LIMIT 1) t);
@@ -146,6 +147,7 @@ INSERT INTO dq_row_count_counts SELECT 'regional_employment',   (SELECT COUNT(*)
 INSERT INTO dq_row_count_counts SELECT 'treasury_yields',       (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/treasury_yields',       allow_moved_paths := true)), 300;
 INSERT INTO dq_row_count_counts SELECT 'federal_debt',          (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/federal_debt',          allow_moved_paths := true)), 400;
 INSERT INTO dq_row_count_counts SELECT 'world_indicators',      (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/world_indicators',      allow_moved_paths := true)), 400;
+INSERT INTO dq_row_count_counts SELECT 'imf_weo_indicators',  (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/imf_weo_indicators', allow_moved_paths := true)), 30000;
 INSERT INTO dq_row_count_counts SELECT 'fred_indicators',       (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fred_indicators',       allow_moved_paths := true)), 3000;
 INSERT INTO dq_row_count_counts SELECT 'national_accounts',     (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_accounts',     allow_moved_paths := true)), 100;
 INSERT INTO dq_row_count_counts SELECT 'private_fixed_investment', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/private_fixed_investment', allow_moved_paths := true)), 100;
@@ -3973,3 +3975,58 @@ SELECT 'econ', 'cfoi_state_industry_rates', 'jurisdictions_complete', 'fail', 'y
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/cfoi_state_industry_rates', allow_moved_paths := true)
 GROUP BY year
 HAVING COUNT(*) FILTER (WHERE industry_sector = 'All industries') <> 52;
+
+-- ============================================================================
+-- imf_weo_indicators (IMF World Economic Outlook, DataMapper API)
+-- ============================================================================
+INSERT INTO dq_results
+SELECT 'econ', 'imf_weo_indicators', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/imf_weo_indicators', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+-- type is the constant partition value 'imf_weo'
+INSERT INTO dq_results
+SELECT 'econ', 'imf_weo_indicators', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has only 1 distinct value across all rows — may be a constant or ingestion issue'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/imf_weo_indicators', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
+
+-- primary key (type, indicator, country_code, year) must be unique
+INSERT INTO dq_results
+SELECT 'econ', 'imf_weo_indicators', 'pk_duplicates', 'fail', 'type, indicator, country_code, year', '0 duplicate keys',
+  CAST(COUNT(*) AS VARCHAR) || ' duplicate keys'
+FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/imf_weo_indicators', allow_moved_paths := true)
+      GROUP BY type, indicator, country_code, year HAVING COUNT(*) > 1)
+HAVING COUNT(*) > 0;
+
+-- all 15 WEO indicators delivered, and the series reach past the World Bank's latest year
+INSERT INTO dq_results
+SELECT 'econ', 'imf_weo_indicators', 'expected_values', 'fail', 'indicators and year range',
+  '15 indicators, years 1980 to at least current year + 1',
+  CAST(COUNT(DISTINCT indicator) AS VARCHAR) || ' indicators, years ' || CAST(MIN(year) AS VARCHAR) || ' to ' || CAST(MAX(year) AS VARCHAR)
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/imf_weo_indicators', allow_moved_paths := true)
+HAVING COUNT(DISTINCT indicator) <> 15 OR MIN(year) > 1980 OR MAX(year) < CAST(strftime(current_date, '%Y') AS INTEGER) + 1;
+
+-- real GDP growth is a percent change: countries stay within a plausible band, and the U.S. and Iran
+-- carry a current-year value (IMF October 2026 WEO: Iran 2026 growth -7.6)
+INSERT INTO dq_results
+SELECT 'econ', 'imf_weo_indicators', 'expected_values', 'fail', 'NGDP_RPCH country values', 'country growth between -100 and 200 percent; USA and IRN have current-year rows',
+  CAST(COUNT(*) FILTER (WHERE NOT is_aggregate AND value NOT BETWEEN -100 AND 200) AS VARCHAR) || ' out of range; USA rows ' ||
+  CAST(COUNT(*) FILTER (WHERE country_code = 'USA' AND year = CAST(strftime(current_date, '%Y') AS INTEGER)) AS VARCHAR) || '; IRN rows ' ||
+  CAST(COUNT(*) FILTER (WHERE country_code = 'IRN' AND year = CAST(strftime(current_date, '%Y') AS INTEGER)) AS VARCHAR)
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/imf_weo_indicators', allow_moved_paths := true)
+WHERE indicator = 'NGDP_RPCH'
+HAVING COUNT(*) FILTER (WHERE NOT is_aggregate AND value NOT BETWEEN -100 AND 200) > 0
+    OR COUNT(*) FILTER (WHERE country_code = 'USA' AND year = CAST(strftime(current_date, '%Y') AS INTEGER)) = 0
+    OR COUNT(*) FILTER (WHERE country_code = 'IRN' AND year = CAST(strftime(current_date, '%Y') AS INTEGER)) = 0;
+
+-- aggregates are flagged: the World series exists and is an aggregate, USA is not
+INSERT INTO dq_results
+SELECT 'econ', 'imf_weo_indicators', 'expected_values', 'fail', 'is_aggregate flag', 'WEOWORLD aggregate, USA country',
+  'WEOWORLD non-aggregate rows ' || CAST(COUNT(*) FILTER (WHERE country_code = 'WEOWORLD' AND NOT is_aggregate) AS VARCHAR) ||
+  ', USA aggregate rows ' || CAST(COUNT(*) FILTER (WHERE country_code = 'USA' AND is_aggregate) AS VARCHAR)
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/imf_weo_indicators', allow_moved_paths := true)
+HAVING COUNT(*) FILTER (WHERE country_code = 'WEOWORLD') = 0
+    OR COUNT(*) FILTER (WHERE country_code = 'WEOWORLD' AND NOT is_aggregate) > 0
+    OR COUNT(*) FILTER (WHERE country_code = 'USA' AND is_aggregate) > 0;
