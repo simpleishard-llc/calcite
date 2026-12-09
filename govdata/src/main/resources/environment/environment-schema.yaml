@@ -1012,8 +1012,21 @@ partitionedTables:
       with release amounts by pathway (fugitive air, stack air, surface water)
       plus on-site, off-site, and total release totals, primary NAICS, and
       facility location (city, county, state, zip, lat/lon). Per-year national
-      bulk CSV (efservice mv_tri_basic_download). Delta by year. Joins geo via
-      state_abbr + county name; frs_id links epa_facilities.
+      bulk CSV (efservice mv_tri_basic_download). Delta by year, reporting years
+      1987 onward. Joins geo via state_abbr + county name; frs_id links
+      epa_facilities. Release totals are not comparable across years without
+      holding chemicals and industry sectors constant. Chemicals EPA later
+      delisted stay in the years they were reported (last year in parentheses):
+      sodium sulfate solution (1987), non-fibrous aluminum oxide (1988; shown
+      under the current name 'Aluminum oxide (fibrous forms)'), sodium hydroxide
+      solution (1988), ammonium sulfate solution (1993), non-aerosol sulfuric
+      acid (1993), non-aerosol hydrochloric acid (1994) and ammonium nitrate
+      solution (1994). Sodium sulfate and aluminum oxide are most of
+      the 1987 total. Many chemicals were added for 1995, and metal mining, coal
+      mining, electric utilities, hazardous waste management, solvent recovery,
+      chemical wholesalers and petroleum bulk terminals began reporting in 1998.
+      Dioxin and dioxin-like compounds are in grams, all other chemicals in
+      pounds (unit_of_measure): filter or convert before summing amounts.
     dqRowLimit: 50000
 
     dimensions:
@@ -1086,7 +1099,7 @@ partitionedTables:
         type: string
         nullable: true
         expression: 'src."50. UNIT OF MEASURE"'
-        comment: Unit of measure for release amounts
+        comment: Unit of the release amounts on this row; Grams for dioxin and dioxin-like compounds, Pounds otherwise
       - name: fugitive_air
         type: double
         nullable: true
@@ -1116,7 +1129,7 @@ partitionedTables:
         type: double
         nullable: true
         expression: 'TRY_CAST(src."107. TOTAL RELEASES" AS DOUBLE)'
-        comment: Total releases (on-site + off-site)
+        comment: Total releases (on-site + off-site), in unit_of_measure
 
     source:
       type: http
