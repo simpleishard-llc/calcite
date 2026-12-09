@@ -303,6 +303,14 @@ dimension_values:
     start: "1843"
     end: "${GOVDATA_END_YEAR:current}"
 
+  # NWS warnings: the start is literal, not GOVDATA_START_YEAR, because "most warnings in a day or
+  # month on record" needs the whole record and the pool's 2010 history floor would cut it.
+  # Closed years load once.
+  nws_warning_year_range: &nws_warning_year_range
+    type: yearRange
+    start: "2002"
+    end: "${GOVDATA_END_YEAR:current}"
+
   # SNOTEL: states with NRCS SNOTEL stations (AWDB /stations?stationTriplets=*:*:SNTL).
   snotel_state_abbrs: &snotel_state_abbrs
     - 'AK'
@@ -524,6 +532,166 @@ partitionedTables:
         overwritePartitions: true
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # NWS WARNINGS - tornado, severe thunderstorm and flash flood warnings (no auth)
+  # ---------------------------------------------------------------------------
+  - name: nws_warnings
+    # The current year grows daily and the previous one can be corrected, so both are re-read
+    # each run; the hash check skips the write when a year is unchanged.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=nws_warning/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Every National Weather Service Tornado, Severe Thunderstorm and Flash Flood Warning
+      issued since 2002, one row per warning (VTEC event): issuing forecast office, phenomenon
+      (TO, SV, FF), issue and expiry times in UTC, Central-time, UTC and convective dates, states and counties covered,
+      polygon area, emergency flag and impact-based tags. Use it to count warnings per day,
+      month, year, office or state ("most tornado warnings in a December day"): COUNT(*) grouped
+      by issue_date_central (usual for national tallies), convective_date (12 UTC to 12 UTC) or
+      issue_date_utc. State which one was used: the choice can decide whether a record claim
+      holds. A warning is a forecast,
+      not an observed tornado or flood: reported events and damage are in the disasters schema's
+      NCEI Storm Events tables. Watches, advisories, flood warnings other than flash flood,
+      winter and marine warnings are not included, and nws_alerts holds only currently active
+      alerts. Warnings before the 2005-2007 switch to VTEC coding and storm-based polygons are
+      reconstructed by the archive from county-based text products. Source: Iowa Environmental
+      Mesonet (Iowa State University) archive of NWS warning products
+      (mesonet.agron.iastate.edu/request/gis/watchwarn.phtml), keyless, public domain; a
+      university archive rather than an NWS server, so re-verify the endpoint if it 404s.
+
+    dimensions:
+      type:
+        - nws_warning
+      year: *nws_warning_year_range
+
+    columns:
+      - name: wfo
+        type: string
+        nullable: false
+        comment: "Issuing NWS Weather Forecast Office, 3-letter id (e.g. OHX Nashville, OUN Norman, SJU San Juan)"
+      - name: phenomena
+        type: string
+        nullable: false
+        comment: "VTEC phenomenon code: TO = Tornado Warning, SV = Severe Thunderstorm Warning, FF = Flash Flood Warning"
+      - name: significance
+        type: string
+        nullable: false
+        comment: "VTEC significance code; W (warning) for every row, watches and advisories are not in this table"
+      - name: event_id
+        type: integer
+        nullable: false
+        comment: "VTEC event tracking number, assigned per office, phenomenon and year. Offices occasionally reuse a number, so identify a warning by year, wfo, phenomena, event_id and issue_utc together"
+      - <<: *year_column
+      - name: issue_utc
+        type: string
+        nullable: false
+        comment: "Issuance time in UTC, 'YYYY-MM-DD HH:MM'"
+      - name: expire_utc
+        type: string
+        nullable: false
+        comment: "Final expiry in UTC, 'YYYY-MM-DD HH:MM', after any extension or cancellation across the counties covered"
+      - name: initial_expire_utc
+        type: string
+        nullable: true
+        comment: "Expiry in UTC stated when the warning was issued, 'YYYY-MM-DD HH:MM'"
+      - name: issue_date_utc
+        type: string
+        nullable: false
+        comment: "UTC calendar date of issuance (YYYY-MM-DD)"
+      - name: issue_date_central
+        type: string
+        nullable: false
+        comment: "US Central (America/Chicago) calendar date of issuance (YYYY-MM-DD), the day national warning tallies in news reports usually use"
+      - name: convective_date
+        type: string
+        nullable: false
+        comment: "Convective (storm) day of issuance, 12:00 UTC to 11:59 UTC the next day, labelled by its starting date (YYYY-MM-DD). This is how SPC counts severe weather reports: an overnight outbreak stays on one date, where the calendar-day columns split it at midnight"
+      - name: states
+        type: string
+        nullable: true
+        comment: "Comma-separated 2-letter state codes of the counties or zones covered (from the UGC codes); a warning near a border lists more than one"
+      - name: ugc_codes
+        type: string
+        nullable: true
+        comment: "Comma-separated NWS UGC codes covered: state, C (county) or Z (zone), 3 digits. For a county code the digits are the county FIPS (KYC075 = Kentucky county 075, FIPS 21075). Null when the archive holds only the polygon"
+      - name: ugc_count
+        type: integer
+        nullable: false
+        comment: "Number of distinct counties or zones covered"
+      - name: is_storm_based
+        type: boolean
+        nullable: false
+        comment: "True when the archive holds a storm-based polygon for the warning (national practice since October 2007; partial before)"
+      - name: polygon_area_sqkm
+        type: double
+        nullable: true
+        comment: "Area of the storm-based polygon at issuance, square kilometres; null without a polygon"
+      - name: is_emergency
+        type: boolean
+        nullable: false
+        comment: "True for a Tornado Emergency or Flash Flood Emergency"
+      - name: tornado_tag
+        type: string
+        nullable: true
+        comment: "Impact-based tornado tag at issuance: RADAR INDICATED, OBSERVED (tornado warnings) or POSSIBLE (severe thunderstorm warnings); null for older warnings"
+      - name: damage_tag
+        type: string
+        nullable: true
+        comment: "Impact-based damage threat tag: CONSIDERABLE, DESTRUCTIVE or CATASTROPHIC; null for a base-level warning"
+      - name: wind_tag_mph
+        type: double
+        nullable: true
+        comment: "Expected maximum wind gust stated in the warning, mph (severe thunderstorm warnings)"
+      - name: hail_tag_inches
+        type: double
+        nullable: true
+        comment: "Expected maximum hail size stated in the warning, inches"
+      - name: product_id
+        type: string
+        nullable: true
+        comment: "Id of the issuing NWS text product, viewable at https://mesonet.agron.iastate.edu/p.php?pid=<product_id>"
+
+    source:
+      type: http
+      url: "https://mesonet.agron.iastate.edu/cgi-bin/request/gis/watchwarn.py?accept=csv&sts={year}-01-01T00:00Z&ets={year}-12-31T23:59:59Z&limitps=1&phenomena=TO,SV,FF&significance=W,W,W"
+      method: GET
+      headers:
+        User-Agent: "calcite-govdata"
+      response:
+        format: text
+      # A year is one 10-25 MB response; a free university service, so one request at a time.
+      rateLimit:
+        requestsPerSecond: 0.5
+        retryOn: [429, 500, 502, 503, 504]
+        maxRetries: 5
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.weather.NwsWarningTransformer"
+
+    materialize:
+      format: iceberg
+      options:
+        stagingMode: local
+      output:
+        pattern: "type=nws_warning/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/weather"
+        tableName: nws_warnings
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+        incrementalKeys: [year]
+        overwritePartitions: true
 
   # ---------------------------------------------------------------------------
   # CDO STATIONS - Climate observation station metadata (requires NOAA_CDO_TOKEN)
@@ -3499,6 +3667,9 @@ constraints:
         targetSchema: geo
         targetTable: state_ref
         targetColumns: [state_abbr]
+
+  nws_warnings:
+    primaryKey: [year, wfo, phenomena, event_id, issue_utc]
 
   nws_alerts:
     primaryKey: [alert_id, state_abbr]
