@@ -6528,15 +6528,18 @@ partitionedTables:
     comment: >
       BLS Major Sector Productivity and Costs (PR survey) labor productivity index — output per
       hour of all persons, chained index (2017=100), seasonally adjusted, quarterly — for 6
-      major-sector series: business, nonfarm business, manufacturing, manufacturing durable
-      goods, manufacturing nondurable goods, and nonfinancial corporations. National grain only;
-      BLS does not publish this series by state. api.bls.gov itself carries business/nonfarm
-      business/nonfinancial corporations back to 1947 and manufacturing (plus its durable/
-      nondurable subsectors) back to 1987 (not a uniform start) — but this table's own
-      observedCoverage below is the source of truth for what's actually loaded here, uniformly,
-      across all 6 series; check it rather than assuming it matches BLS's full range. Only the
-      productivity (output-per-hour) index is loaded — BLS's companion unit-labor-cost and
-      compensation series from the same PR survey (measure codes 06, 11, etc.) are not included.
+      major-sector series (business, nonfarm business, manufacturing, manufacturing durable
+      goods, manufacturing nondurable goods, nonfinancial corporations), plus percent-change
+      companions for two of them. National grain only;
+      BLS does not publish this series by state. History: business, nonfarm business and nonfinancial corporations start
+      1947-Q1 (the %-change series 1947-Q2 / 1948-Q1); manufacturing and its durable/nondurable
+      subsectors start 1987-Q1 -- not a uniform start, so filter on series and check
+      observedCoverage. Four percent-change series sit beside the index levels: ...091 = % change
+      from the same quarter a year ago, ...092 = % change from the previous quarter (not
+      annualised), for nonfarm business (PRS85006091/092) and business (PRS84006091/092). Use the
+      ...093 index levels to compute term or cycle averages. Only the productivity
+      (output-per-hour) measure is loaded -- BLS's companion unit-labor-cost and compensation
+      series (measure codes 06, 11, etc.) are not included.
       Long-format: one row per (series, period) — ALWAYS filter on series.
     columns:
       - name: date
@@ -6551,14 +6554,16 @@ partitionedTables:
         nullable: true
         comment: >
           BLS PR series identifier. This table is long-format: one row per (series, period), so
-          ALWAYS filter on series. The 6 series loaded are all output-per-hour index (measure 09,
-          duration 3 = index level, 2017=100): PRS85006093 nonfarm business; PRS84006093 business;
+          ALWAYS filter on series. Ten series are loaded, all output-per-hour (measure 09). Index
+          level series (duration 3, 2017=100) end in 093: PRS85006093 nonfarm business; PRS84006093 business;
           PRS30006093 manufacturing; PRS31006093 manufacturing, durable goods; PRS32006093
-          manufacturing, nondurable goods; PRS88003093 nonfinancial corporations.
+          manufacturing, nondurable goods; PRS88003093 nonfinancial corporations. Percent-change series: PRS85006091 / PRS84006091 =
+          nonfarm business / business, % change vs same quarter a year ago; PRS85006092 /
+          PRS84006092 = same sectors, % change vs previous quarter.
       - name: value
         type: double
         nullable: true
-        comment: Labor productivity index value (output per hour of all persons, 2017=100)
+        comment: Index level (2017=100) for the ...093 series; percent change for the ...091/...092 series
 
     # Dimension definitions for iteration
     dimensions:
@@ -6567,7 +6572,11 @@ partitionedTables:
       frequency: *quarterly_frequency
       year:
         type: yearRange
-        start: "${GOVDATA_START_YEAR:2010}"
+        # BLS carries nonfarm business/business/nonfinancial corporations from 1947 and
+        # manufacturing from 1987. A series asked for before its own start returns
+        # "No Data Available" for that series only (request still REQUEST_SUCCEEDED), so
+        # one wide dimension is safe. One POST per year, ~80 requests total.
+        start: "{env:GOVDATA_START_YEAR:1947}"
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
 
     # HTTP Source configuration for EtlPipeline
@@ -6586,6 +6595,10 @@ partitionedTables:
           - "PRS31006093"   # Manufacturing, durable goods
           - "PRS32006093"   # Manufacturing, nondurable goods
           - "PRS88003093"   # Nonfinancial corporations
+          - "PRS85006091"   # Nonfarm business, % change same quarter 1 year ago
+          - "PRS85006092"   # Nonfarm business, % change from previous quarter
+          - "PRS84006091"   # Business, % change same quarter 1 year ago
+          - "PRS84006092"   # Business, % change from previous quarter
         startyear: "{year}"
         endyear: "{year}"
         registrationkey: "{env:BLS_API_KEY}"
