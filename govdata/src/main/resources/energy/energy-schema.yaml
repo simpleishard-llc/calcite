@@ -36,7 +36,8 @@ comment: >
   prices, utility operations, power plant inventory, generator capacity changes, fossil
   fuel production, state energy consumption, natural gas storage, petroleum stocks, crude
   oil imports, refinery operations, coal mine production, and the IAEA PRIS list of nuclear
-  power reactors worldwide with grid-connection and commercial-operation dates. All state-level tables join
+  power reactors worldwide with grid-connection and commercial-operation dates, and U.S. electric
+  power transmission lines with line miles by county and voltage class. All state-level tables join
   with geo.state_ref via state_abbr. EIA API tables use OFFSET pagination against v2 endpoints.
   Bulk tables (EIA-860, EIA-861, EIA-860M, EIA-814) use TEXT format with transformers that
   download, extract, and parse XLSX/ZIP archives.
@@ -1644,6 +1645,133 @@ partitionedTables:
         # compacted_<uuid> name each pass — new snapshot, orphaned superseded file, and a
         # filename that defeats the R2 sync's size+modtime skip so the same rows re-upload
         # every time.
+        compactionMinFiles: 5
+        compactionTargetFileSizeBytes: 67108864
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # ELECTRIC_TRANSMISSION_LINES - HIFLD high-voltage line segments (federal data,
+  # 2024-09-30 edition, mirrored by Esri and no longer updated)
+  # ---------------------------------------------------------------------------
+  - name: electric_transmission_lines
+    pattern: "type=electric_transmission_lines/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      U.S. electric power transmission lines — one row per line segment (about 94,600
+      segments), from the Homeland Infrastructure Foundation-Level Data (HIFLD) layer as
+      mirrored in a public ArcGIS FeatureServer under Esri's Federal_User_Community org.
+      A fixed edition, data current as of 2024-09-30: the host has archived the layer and
+      will not update it, and could withdraw it (re-verify the URL if it 404s). Carries
+      operating voltage (voltage_kv), voltage class (volt_class: UNDER 100, 100-161,
+      220-287, 345, 500, 735 AND ABOVE, DC, NOT AVAILABLE and a stray SUB 100 / Unknown),
+      status, owner, overhead/underground type and the two end substations. About 9% of
+      segments have volt_class NOT AVAILABLE and about 22% have status NOT AVAILABLE;
+      coverage of lines under 100 kV is partial, so use 100 kV and above for national
+      comparisons. geometry_wkt is the WGS84 line geometry; length_m is the great-circle
+      length computed from those vertices (the service's own length field is measured in
+      Web Mercator and overstates distance by 11 to 44 percent, so it is not carried). No
+      county field exists at the source; see energy.county_transmission_lines for line
+      miles by county and voltage class. For generating capacity see
+      energy.eia_power_plants; for gas pipelines see energy.gas_pipelines.
+
+    dimensions:
+      type:
+        - electric_transmission_lines
+
+    columns:
+      - name: line_id
+        type: string
+        nullable: false
+        comment: HIFLD transmission line segment identifier
+      - name: line_type
+        type: string
+        nullable: true
+        comment: "Source line type, e.g. AC; OVERHEAD, AC; UNDERGROUND, DC; OVERHEAD, OVERHEAD, NOT AVAILABLE"
+      - name: status
+        type: string
+        nullable: true
+        comment: "IN SERVICE, INACTIVE, UNDER CONSTRUCTION or NOT AVAILABLE"
+      - name: owner
+        type: string
+        nullable: true
+        comment: Owning utility or company as listed by the source
+      - name: voltage_kv
+        type: double
+        nullable: true
+        comment: "Operating voltage in kilovolts; null where the source does not report it"
+      - name: volt_class
+        type: string
+        nullable: true
+        comment: "Voltage class: UNDER 100, 100-161, 220-287, 345, 500, 735 AND ABOVE, DC, NOT AVAILABLE"
+      - name: voltage_inferred
+        type: string
+        nullable: true
+        comment: "Y if the source inferred the voltage rather than observing it, N otherwise"
+      - name: substation_1
+        type: string
+        nullable: true
+        comment: Name of the substation at one end of the segment
+      - name: substation_2
+        type: string
+        nullable: true
+        comment: Name of the substation at the other end of the segment
+      - name: source_date
+        type: date
+        nullable: true
+        comment: Date of the source material the segment was digitized or checked against
+      - name: validation_date
+        type: date
+        nullable: true
+        comment: Date the segment was last validated by the data producer
+      - name: length_m
+        type: double
+        nullable: true
+        comment: Great-circle length of the segment in meters, computed from its WGS84 vertices
+      - name: geometry_wkt
+        type: string
+        nullable: true
+        comment: "Segment line geometry as WGS84 WKT (LINESTRING/MULTILINESTRING)"
+
+    # Archived layer with a stable ETag: fetched once, re-fetched only if the host changes it.
+    freshness:
+      type: etag
+    source:
+      type: http
+      url: "https://services2.arcgis.com/FiaPA4ga0iQKduv3/arcgis/rest/services/US_Electric_Power_Transmission_Lines/FeatureServer/0/query?where=1%3D1&outFields=ID%2CTYPE%2CSTATUS%2COWNER%2CVOLTAGE%2CVOLT_CLASS%2CINFERRED%2CSUB_1%2CSUB_2%2CSOURCEDATE%2CVAL_DATE&returnGeometry=true&outSR=4326&orderByFields=OBJECTID_1&f=json"
+      method: GET
+      response:
+        format: json
+        # No total-count field in an ArcGIS query response: pagination ends on a short page
+        # (maxRecordCount=2000).
+        pagination:
+          type: OFFSET
+          pageSize: 2000
+          limitParam: "resultRecordCount"
+          offsetParam: "resultOffset"
+      rateLimit:
+        requestsPerSecond: 2.0
+        maxRetries: 3
+      # Not cached: the paginated raw cache keeps only a "results" or root array, so for an
+      # ArcGIS "features" envelope it would hold no records and a later cache hit would replay
+      # an empty response.
+      rawCache:
+        enabled: false
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.TransmissionLineTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=electric_transmission_lines/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *iceberg_common
+        tableName: electric_transmission_lines
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        # Must stay >= 2 for a static reference table (see gas_pipelines).
         compactionMinFiles: 5
         compactionTargetFileSizeBytes: 67108864
         overwritePartitions: true
@@ -4616,6 +4744,9 @@ constraints:
   gas_pipelines:
     primaryKey: [segment_id]
 
+  electric_transmission_lines:
+    primaryKey: [line_id]
+
   eia_capacity_changes:
     primaryKey: [plant_id, generator_id, snapshot_year, snapshot_month, change_type]
     foreignKeys:
@@ -4794,6 +4925,84 @@ views:
         )                                                      AS pipeline_length_miles
       FROM matches
       GROUP BY county_fips, state_fips, county_name
+
+  - name: county_transmission_lines
+    comment: >
+      Electric transmission line miles and segment counts by county and voltage class, for
+      siting and power-access screens: join on county_fips. Spatially joins
+      electric_transmission_lines geometry against geo.counties boundaries (latest TIGER
+      vintage year, with the same validity repair as county_gas_pipeline_presence).
+      One row per county and volt_class present in it; a county that no line crosses has a
+      single row with volt_class null, line_count 0 and line_miles 0. line_miles prorates
+      each segment's great-circle length by the share of its geometry inside the county, so
+      a segment crossing a boundary is split rather than counted twice in miles; line_count
+      counts distinct segments touching the county, so a crossing segment counts in each.
+      Segments whose status is INACTIVE or UNDER CONSTRUCTION are excluded; status NOT
+      AVAILABLE is kept. For a 220 kV and above screen filter volt_class IN ('220-287',
+      '345', '500', '735 AND ABOVE', 'DC'); lines in class NOT AVAILABLE are of unknown
+      voltage. Source edition is data current as of 2024-09-30; line coverage under 100 kV
+      is partial. Presence of a line does not indicate spare capacity to serve new load.
+    sql: >
+      WITH latest_counties AS (
+        SELECT
+          c.county_fips,
+          c.state_fips,
+          c.county_name,
+          ST_CollectionExtract(ST_MakeValid(ST_Buffer(ST_GeomFromText(c.geometry), 0.0)), 3) AS geom
+        FROM "geo"."counties" c
+        WHERE c.year = (SELECT MAX(year) FROM "geo"."counties")
+          AND c.geometry IS NOT NULL
+      ),
+      line_geom AS (
+        SELECT
+          line_id,
+          volt_class,
+          voltage_kv,
+          length_m,
+          ST_GeomFromText(geometry_wkt) AS geom
+        FROM electric_transmission_lines
+        WHERE geometry_wkt IS NOT NULL
+          AND (status IS NULL OR status NOT IN ('INACTIVE', 'UNDER CONSTRUCTION'))
+      ),
+      matches AS (
+        SELECT
+          c.county_fips,
+          l.line_id,
+          l.volt_class,
+          l.voltage_kv,
+          l.length_m,
+          ST_Length(l.geom)                                  AS full_length_deg,
+          ST_Length(ST_Intersection(c.geom, l.geom))          AS overlap_length_deg
+        FROM latest_counties c
+        JOIN line_geom l
+          ON ST_Intersects(c.geom, l.geom)
+      ),
+      by_class AS (
+        SELECT
+          county_fips,
+          volt_class,
+          COUNT(DISTINCT line_id)                             AS line_count,
+          MAX(voltage_kv)                                     AS max_voltage_kv,
+          SUM(
+            CASE WHEN full_length_deg > 0
+              THEN length_m * LEAST(overlap_length_deg / full_length_deg, 1.0)
+              ELSE 0
+            END
+          ) / 1609.344                                        AS line_miles
+        FROM matches
+        GROUP BY county_fips, volt_class
+      )
+      SELECT
+        c.county_fips,
+        c.state_fips,
+        c.county_name,
+        b.volt_class,
+        COALESCE(b.line_count, 0)                             AS line_count,
+        ROUND(COALESCE(b.line_miles, 0), 2)                   AS line_miles,
+        b.max_voltage_kv
+      FROM latest_counties c
+      LEFT JOIN by_class b
+        ON b.county_fips = c.county_fips
 
   - name: county_interconnection_queue
     comment: >

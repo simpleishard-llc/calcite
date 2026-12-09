@@ -4,7 +4,7 @@
 -- Run: source .env.prod && envsubst < scripts/energy_dq.sql | duckdb
 --
 -- Tables: eia_electricity_generation, eia_electricity_prices,
---         eia_utility_annual, eia_utility_reliability, eia_service_territory, eia_power_plants, eia_plant_generation, gas_pipelines,
+--         eia_utility_annual, eia_utility_reliability, eia_service_territory, eia_power_plants, eia_plant_generation, gas_pipelines, electric_transmission_lines,
 --         interconnection_queue, eia_capacity_changes, eia_fossil_fuel_production,
 --         eia_state_energy_consumption, eia_natural_gas_storage,
 --         eia_petroleum_stocks, eia_retail_gasoline_prices, eia_crude_oil_imports, eia_refinery_operations,
@@ -784,6 +784,96 @@ FROM (
   WHERE geometry_wkt IS NOT NULL
 ) g
 WHERE length_m IS NULL OR NOT abs(length_m - geom_m) <= 0.01 * geom_m;
+
+-- ============================================================
+-- electric_transmission_lines (HIFLD, 2024-09-30 edition; 94,619 segments)
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'electric_transmission_lines', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/electric_transmission_lines', allow_moved_paths := true);
+
+-- T2: row_count (a short count means pagination ended early)
+INSERT INTO dq_results
+SELECT
+  'energy', 'electric_transmission_lines', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 94000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 94000, 'expected >= 94000 line segments'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/electric_transmission_lines', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * EXCLUDE (geometry_wkt) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/electric_transmission_lines', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'electric_transmission_lines', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/electric_transmission_lines', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+) t;
+
+-- T5: all_same_value (type is the partition constant)
+INSERT INTO dq_results
+SELECT
+  'energy', 'electric_transmission_lines', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/electric_transmission_lines', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'electric_transmission_lines', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'line_id IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/electric_transmission_lines', allow_moved_paths := true)
+WHERE line_id IS NULL;
+
+-- T7: expected ranges: no sentinel voltage, geodesic length present, geometry in WGS84
+INSERT INTO dq_results
+SELECT
+  'energy', 'electric_transmission_lines', 'T7_value_ranges',
+  CASE WHEN bad = 0 AND total_km BETWEEN 700000 AND 1400000 THEN 'pass' ELSE 'fail' END,
+  bad, 0, printf('bad_rows=%d, total_km=%.0f', bad, total_km)
+FROM (
+  SELECT
+    COUNT(*) FILTER (WHERE voltage_kv <= 0 OR voltage_kv > 1100
+                        OR length_m IS NULL OR length_m <= 0 OR geometry_wkt IS NULL) AS bad,
+    SUM(length_m) / 1000.0 AS total_km
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/electric_transmission_lines', allow_moved_paths := true)
+) t;
+
+-- T7: the 735 kV and above class is a few dozen lines
+INSERT INTO dq_results
+SELECT
+  'energy', 'electric_transmission_lines', 'T7_extra_high_voltage',
+  CASE WHEN n BETWEEN 30 AND 80 THEN 'pass' ELSE 'fail' END,
+  n, 30, '735 AND ABOVE segments'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/electric_transmission_lines', allow_moved_paths := true) WHERE volt_class = '735 AND ABOVE') t;
+
+-- T8: line_id uniqueness (a repeated page would duplicate ids)
+INSERT INTO dq_results
+SELECT
+  'energy', 'electric_transmission_lines', 'T8_line_id_uniqueness',
+  CASE WHEN dups = 0 THEN 'pass' ELSE 'fail' END,
+  dups, 0, 'Duplicate line_id values'
+FROM (
+  SELECT COUNT(*) AS dups
+  FROM (SELECT line_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/electric_transmission_lines', allow_moved_paths := true) GROUP BY line_id HAVING COUNT(*) > 1) d
+) t;
 
 -- ============================================================
 -- interconnection_queue (LBNL Queued Up, static snapshot; ~38,200 rows)
