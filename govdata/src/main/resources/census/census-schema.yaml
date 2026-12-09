@@ -9753,6 +9753,133 @@ partitionedTables:
         compactionMinFiles: 5
 
 
+  # ---------------------------------------------------------------------------
+  # btos_estimates - Census Business Trends and Outlook Survey, national/state/sector
+  # ---------------------------------------------------------------------------
+  - name: btos_estimates
+    timeColumn: collection_end
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=btos/geography_level=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+        - name: geography_level
+          type: VARCHAR
+    comment: >
+      Census Bureau Business Trends and Outlook Survey (BTOS): biweekly survey of about 1.2
+      million U.S. employer businesses (all employer businesses since September 2023; single-
+      location only before that, so do not compare across that break), published every other
+      Thursday and never revised. One row per geography x question x answer x collection period
+      with the published estimate (estimate_pct, percent of businesses giving that answer) and
+      its standard error (standard_error_pct). Covers the core questions on current performance,
+      revenue, employment, prices, expectations and the use of AI: question 7
+      (used AI in the last two weeks), question 28 (expects to use AI in the next six months),
+      question 8 (employees used generative AI), questions 9 and 10 (effect of AI on headcount
+      and hiring). geography_level is National (geography US), State (two-letter postal code)
+      or Sector (two-digit NAICS sector code; XX is multi-unit companies spanning several
+      sectors). period is the Census sample date (ISO week year of the collection start plus
+      fortnight 01-26, e.g. 202624); collection_start/end and reference_start/end are its
+      dates. Cells the source marks not collected or suppressed for disclosure avoidance have
+      no row. No data exists for periods 202521-202523 (federal funding lapse).
+      AI QUESTIONS: in these workbooks the AI questions (7, 8, 9, 10, 28) exist only from period
+      202524 (collected from 2025-11-17, when BTOS resumed after the federal funding lapse) and
+      carry the current wording, "Super Intelligence (SI), formerly referred to as Artificial
+      Intelligence or AI"; questions 8-10 start at 202622. The 2023-2025 AI-use series collected
+      under the earlier "AI" wording is not in these workbooks (Census publishes it separately
+      in its AI supplement tables) and is not in this table, so a long AI-use trend needs that
+      source too. Do not splice the two without noting the wording change. Source:
+      https://www.census.gov/hfp/btos/data_downloads (National.xlsx, State.xlsx, Sector.xlsx,
+      sheets "Response Estimates" and "Response Standard Errors").
+
+    dimensions:
+      type:
+        - btos
+      geography_level:
+        - National
+        - State
+        - Sector
+
+    columns:
+      - name: geography
+        type: string
+        nullable: false
+        comment: US for national rows, two-letter state postal code, or two-digit NAICS sector code (XX = multi-unit, multi-sector companies)
+      - name: question_id
+        type: integer
+        nullable: false
+        comment: BTOS question number (stable across periods)
+      - name: question
+        type: string
+        nullable: false
+        comment: Question text as published in the current workbook
+      - name: answer_id
+        type: integer
+        nullable: false
+        comment: Answer option number within the question
+      - name: answer
+        type: string
+        nullable: false
+        comment: Answer option text, for example Yes, No, Do not know
+      - name: period
+        type: string
+        nullable: false
+        comment: Census sample date, ISO week year plus fortnight 01-26, for example 202624
+      - name: collection_start
+        type: date
+        nullable: false
+        comment: First day of the collection window for this period
+      - name: collection_end
+        type: date
+        nullable: false
+        comment: Last day of the collection window for this period
+      - name: reference_start
+        type: date
+        nullable: false
+        comment: First day of the two-week reference period respondents were asked about
+      - name: reference_end
+        type: date
+        nullable: false
+        comment: Last day of the reference period
+      - name: estimate_pct
+        type: double
+        nullable: false
+        comment: Estimated percent of businesses giving this answer
+      - name: standard_error_pct
+        type: double
+        nullable: true
+        comment: Standard error of estimate_pct, in percentage points
+
+    source:
+      type: http
+      url: "https://www.census.gov/hfp/btos/downloads/{geography_level}.xlsx"
+      method: GET
+      # No rawCache: block - a StreamingResponseTransformer opens its own connection and HttpSource
+      # returns before its rawCache path runs.
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.BtosEstimatesTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=btos/geography_level=*/"
+      partition:
+        columns: [type, geography_level]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: btos_estimates
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+
 # ============================================================================
 # SQL VIEWS
 # ============================================================================
