@@ -1142,10 +1142,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The National Voter Registration Act's findings (52 U.S.C. 20501, as held in AskAmerica's law.usc_subsections and on govinfo.gov) say \"discriminatory and unfair registration laws and procedures\" can damage voter participation, and its stated purposes include increasing registration and enhancing participation, alongside protecting election integrity and keeping rolls accurate. The statute states no purpose in the words used, so whether it matches turns on how those purposes are read.",
+   "evidence": [
+    {
+     "label": "law.usc_subsections (52 U.S.C. 20501, findings and purposes)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_subsections-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.usc_subsections WHERE title_number='52' AND section_number='20501'"
+    },
+    {
+     "label": "52 U.S.C. 20501, Findings and purposes (govinfo.gov, U.S. Code 2023, title 52, chapter 205)",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title52/html/USCODE-2023-title52-subtitleII-chap205.htm"
+    }
+   ],
+   "check_run": "q207/askamerica/2026-12-09",
    "test": "True if the National Voter Registration Act's text or findings state a purpose of preventing requirements that make registration or voting too difficult. False if the statute states no such purpose. Cannot be determined (unsettled) if it turns on how the statute's stated purposes are read against \"requirements that make voting too difficult\"."
   },
   {
