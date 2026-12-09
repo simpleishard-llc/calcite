@@ -87,6 +87,14 @@ public class PeriodLeadMonthsTest {
     assertThrows(IllegalArgumentException.class,
         () -> yearRange("periodLeadMonths", 3, "dataMonthLag", 2));
     assertThrows(IllegalArgumentException.class, () -> yearRange("periodLeadMonths", 0));
-    assertThrows(IllegalArgumentException.class, () -> yearRange("periodLeadMonths", 12));
+    assertThrows(IllegalArgumentException.class, () -> yearRange("periodLeadMonths", 36));
+  }
+
+  @Test void leadOfTwoYearsReachesTwoLabelsAheadAllYear() {
+    PipelineClock.setOverrideForTest(LocalDate.of(2026, 1, 15));
+    assertEquals(java.util.Arrays.asList("2028", "2027", "2026"),
+        years(yearRange("periodLeadMonths", 24, "start", 2026, "end", null)));
+    PipelineClock.setOverrideForTest(LocalDate.of(2026, 12, 9));
+    assertEquals("2028", years(yearRange("periodLeadMonths", 24, "start", 2026, "end", null)).get(0));
   }
 }
