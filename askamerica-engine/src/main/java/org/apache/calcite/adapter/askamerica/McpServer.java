@@ -16505,6 +16505,16 @@ public class McpServer {
      */
     /** Most matches returned per search term. */
     static final int FIND_MAX_MATCHES = 25;
+
+    /** Point-of-use warning on a find term with no hits: a literal miss is not absence. */
+    static final String FIND_ZERO_MATCH_NOTE = "No literal match. This is NOT evidence that the "
+        + "claim is absent from this source: find is an exact substring search, so it misses "
+        + "contractions and rewording (\"not actively\" does not match \"wasn't actively\"), and a "
+        + "linked or short URL (?p=1234) can open a different article than the one the claim "
+        + "cites. Before grading a claim unsupported on this miss, MUST search one or two short "
+        + "distinctive words or figures from it (\"actively\", \"25 million\", \"2030\"), check "
+        + "that this page's title is the article the claim cites, and if it is not, find that "
+        + "outlet's article on the topic and search it.";
     /** Characters of context kept on each side of a match. */
     static final int FIND_CONTEXT = 160;
 
@@ -16695,6 +16705,9 @@ public class McpServer {
                 }
             }
             r.put("total_matches", total);
+            if (total == 0) {
+                r.put("note", FIND_ZERO_MATCH_NOTE);
+            }
             if (total > maxMatches) {
                 r.put("note", "Only the first " + maxMatches + " of " + total
                     + " matches are shown. Search a longer, more specific phrase.");

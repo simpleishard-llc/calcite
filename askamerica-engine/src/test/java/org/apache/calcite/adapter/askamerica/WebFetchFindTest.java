@@ -106,6 +106,18 @@ class WebFetchFindTest {
         assertTrue(hit.has("note"));
     }
 
+    @Test void zeroMatchCarriesNotAbsenceNote() {
+        ObjectNode r = McpServer.findMatches("u",
+            List.of("The official said it wasn't actively fundraising in 2025."),
+            List.of("not actively", "actively"));
+        JsonNode miss = r.path("find").get(0);
+        assertEquals(0, miss.path("total_matches").asInt());
+        assertEquals(McpServer.FIND_ZERO_MATCH_NOTE, miss.path("note").asText());
+        JsonNode hit = r.path("find").get(1);
+        assertEquals(1, hit.path("total_matches").asInt());
+        assertTrue(!hit.has("note"));
+    }
+
     @Test void searchesHtml() throws Exception {
         byte[] html = ("<html><body><article><p>Landlords filed 13,051 new eviction cases in "
             + "2025.</p></article></body></html>").getBytes(java.nio.charset.StandardCharsets.UTF_8);
