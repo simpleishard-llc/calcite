@@ -211,13 +211,16 @@ dimension_values:
   # year's BRA results as soon as that auction clears, typically 1-3 years ahead of the
   # delivery year itself. Verified live 2026-09-17: a real xlsx exists for every delivery
   # year 2021/2022 through 2028/2029; 2029/2030 has not cleared yet (PjmCapacityAuctionTransformer
-  # treats the resulting HTML landing page as "no data yet", not an error). Bump `end` as
-  # later auctions clear.
+  # treats the resulting HTML landing page as "no data yet", not an error). The axis
+  # ceiling is the clock plus periodLeadMonths, so no end year is hard-coded.
   pjm_bra_years: &pjm_bra_years
     type: yearRange
     start: "${GOVDATA_START_YEAR:2010}"
     minYear: 2021  # earliest year the source has data (observed); GOVDATA_START_YEAR cannot reach below it
-    end: "2028"
+    # PJM auctions each delivery year 1-3 years ahead (2027/28 cleared Dec 2025), so the axis
+    # runs two labels past the clock. A label whose auction has not cleared yet is empty and
+    # is re-checked each daily run; the transformer returns no rows until the workbook exists.
+    periodLeadMonths: 24
 
   # ERCOT wholesale price archive year range. ERCOT publishes one workbook per calendar year
   # (DAM report 13060, RTM report 13061); the current year's workbook is refreshed in place as
