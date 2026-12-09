@@ -53,7 +53,7 @@ public class ImfWeoResponseTransformer implements ResponseTransformer {
       throw new IllegalStateException("IMF DataMapper returned no data for indicator "
           + indicator + ": " + abbreviate(response));
     }
-    Set<String> countries = countries(context.getUrl());
+    Set<String> countries = countries(context);
     ArrayNode rows = MAPPER.createArrayNode();
     for (Map.Entry<String, JsonNode> area : areas.properties()) {
       for (Map.Entry<String, JsonNode> obs : area.getValue().properties()) {
@@ -71,7 +71,8 @@ public class ImfWeoResponseTransformer implements ResponseTransformer {
     return rows.toString();
   }
 
-  private static Set<String> countries(String requestUrl) {
+  private static Set<String> countries(RequestContext context) {
+    String requestUrl = context.getUrl();
     Set<String> cached = countryCodes;
     if (cached != null) {
       return cached;
@@ -83,8 +84,12 @@ public class ImfWeoResponseTransformer implements ResponseTransformer {
           throw new IllegalStateException("Not an IMF DataMapper URL: " + requestUrl);
         }
         String url = requestUrl.substring(0, apiEnd) + "/api/v1/countries";
-        try (SharedHttpClient.Response resp =
-            SharedHttpClient.execute(new SharedHttpClient.Request("GET", url))) {
+        SharedHttpClient.Request request = new SharedHttpClient.Request("GET", url);
+        String userAgent = context.getHeaders().get("User-Agent");
+        if (userAgent != null) {
+          request.setRequestProperty("User-Agent", userAgent);
+        }
+        try (SharedHttpClient.Response resp = SharedHttpClient.execute(request)) {
           if (resp.getResponseCode() != 200) {
             throw new IllegalStateException("IMF DataMapper " + url + " returned HTTP "
                 + resp.getResponseCode());

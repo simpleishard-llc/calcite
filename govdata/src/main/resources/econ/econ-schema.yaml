@@ -8755,6 +8755,10 @@ partitionedTables:
       type: http
       url: "https://www.imf.org/external/datamapper/api/v1/{indicator}"
       method: GET
+      headers:
+        # www.imf.org (Akamai) answers 403 to the default GovData/1.0 and Java user agents; a
+        # self-identifying bot user agent is accepted
+        User-Agent: "Mozilla/5.0 (compatible; GovDataBot/1.0)"
       response:
         format: json
       rateLimit:
