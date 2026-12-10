@@ -1439,7 +1439,8 @@ FROM (
   )
 );
 
--- labor_force_nativity: decoded columns, value ranges
+-- labor_force_nativity: decoded columns, value ranges. BLS published no October 2025 estimate
+-- (lapse in appropriations), so that month alone carries NULL values.
 INSERT INTO dq_results
 SELECT 'econ', 'labor_force_nativity', 'expected_values',
   CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
@@ -1448,7 +1449,7 @@ SELECT 'econ', 'labor_force_nativity', 'expected_values',
 FROM (
   SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/labor_force_nativity', allow_moved_paths := true)
   WHERE nativity IS NULL OR sex IS NULL OR measure IS NULL OR unit IS NULL
-     OR date IS NULL OR value IS NULL OR value < 0
+     OR date IS NULL OR (value IS NULL AND NOT (year = 2025 AND period = 'M10')) OR value < 0
      OR (unit = 'percent' AND value > 100)
 );
 
@@ -1470,8 +1471,9 @@ FROM (
     FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/labor_force_nativity', allow_moved_paths := true)
     GROUP BY year, period, nativity, sex
   )
-  WHERE pop IS NULL OR lf IS NULL OR emp IS NULL OR unemp IS NULL OR nilf IS NULL
-     OR ABS(emp + unemp - lf) > 2 OR ABS(lf + nilf - pop) > 2
+  WHERE (pop IS NULL OR lf IS NULL OR emp IS NULL OR unemp IS NULL OR nilf IS NULL
+     OR ABS(emp + unemp - lf) > 2 OR ABS(lf + nilf - pop) > 2)
+    AND NOT (year = 2025 AND period = 'M10')
 );
 
 INSERT INTO dq_results
