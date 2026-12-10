@@ -1195,6 +1195,76 @@ SELECT 'fiscal', 'snap_participants_by_age', 'T8_pk_duplication',
 FROM (SELECT COUNT(*) AS n FROM (SELECT state_fips, year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/snap_participants_by_age', allow_moved_paths := true) GROUP BY 1, 2 HAVING COUNT(*) > 1));
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: snap_payment_error_rates (USDA FNA SNAP Quality Control charts; partition col: type)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'fiscal', 'snap_payment_error_rates', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/snap_payment_error_rates', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'snap_payment_error_rates', 'T2_row_count',
+  CASE WHEN n >= 1037 THEN 'pass' ELSE 'fail' END, n, 1037, '19 full years x 54 rows plus 11 states for FY2015, through FY2025'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/snap_payment_error_rates', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/snap_payment_error_rates', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'snap_payment_error_rates', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/snap_payment_error_rates', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+
+-- geo_level has two values that approx_unique can read as one; T7_national_rows checks it exactly.
+INSERT INTO dq_results
+SELECT 'fiscal', 'snap_payment_error_rates', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/snap_payment_error_rates', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'rate_assigned', 'geo_level')));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'snap_payment_error_rates', 'T7_national_rows',
+  CASE WHEN n = years THEN 'pass' ELSE 'fail' END, n, years,
+  'One national row for every fiscal year except FY2015'
+FROM (SELECT COUNT(*) FILTER (WHERE geo_level = 'national') AS n,
+    COUNT(DISTINCT fiscal_year) FILTER (WHERE fiscal_year <> 2015) AS years FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/snap_payment_error_rates', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'snap_payment_error_rates', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Null key or rate columns, or a state row without state_fips'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/snap_payment_error_rates', allow_moved_paths := true) WHERE fiscal_year IS NULL OR state_name IS NULL OR payment_error_rate IS NULL OR (geo_level = 'state' AND state_fips IS NULL));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'snap_payment_error_rates', 'T7_known_values',
+  CASE WHEN n = 6 THEN 'pass' ELSE 'fail' END, n, 6,
+  'WV FY2023=10.98, FY2024=9.43, FY2025=6.69; national FY2004=5.88, FY2019=7.36, FY2025=10.62'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/snap_payment_error_rates', allow_moved_paths := true)
+  WHERE (state_abbr = 'WV' AND ((fiscal_year = 2023 AND payment_error_rate = 10.98)
+      OR (fiscal_year = 2024 AND payment_error_rate = 9.43) OR (fiscal_year = 2025 AND payment_error_rate = 6.69)))
+    OR (geo_level = 'national' AND ((fiscal_year = 2004 AND payment_error_rate = 5.88)
+      OR (fiscal_year = 2019 AND payment_error_rate = 7.36) OR (fiscal_year = 2025 AND payment_error_rate = 10.62))));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'snap_payment_error_rates', 'T7_year_coverage',
+  CASE WHEN missing = 0 AND unpublished = 0 THEN 'pass' ELSE 'fail' END, missing + unpublished, 0,
+  'Every published year from FY2003 to the latest, and none for FY2016/2020/2021'
+FROM (SELECT
+    (SELECT COUNT(*) FROM range(2003, 2026) t(y) WHERE y NOT IN (2016, 2020, 2021)
+      AND y NOT IN (SELECT fiscal_year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/snap_payment_error_rates', allow_moved_paths := true))) AS missing,
+    (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/snap_payment_error_rates', allow_moved_paths := true) WHERE fiscal_year IN (2016, 2020, 2021)) AS unpublished);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'snap_payment_error_rates', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (fiscal_year, state_name) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT fiscal_year, state_name FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/snap_payment_error_rates', allow_moved_paths := true) GROUP BY fiscal_year, state_name HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
 -- TABLE: snap_authorized_retailers (USDA FNS Historical SNAP Retailer Locator; partition col: type)
 -- ─────────────────────────────────────────────────────────────
 INSERT INTO dq_results

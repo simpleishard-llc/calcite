@@ -6054,6 +6054,116 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # SNAP PAYMENT ERROR RATES — USDA FNA Quality Control charts (one PDF per fiscal year)
+  # ---------------------------------------------------------------------------
+  # No freshness gate: FNA corrects a year's PDF in place, which leaves the index page
+  # unchanged. The 20 charts total under 2 MB, so every run reads them all.
+  - name: snap_payment_error_rates
+    dataset_type: snapshot
+    pattern: "type=snap_payment_error_rates/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      SNAP (food stamp) payment error rates by state and federal fiscal year, with the
+      national rate: the official USDA Quality Control payment error rate and its two parts,
+      the overpayment rate and the underpayment rate, in percent of benefit dollars. One row
+      per fiscal_year and area (50 states, District of Columbia, Guam, Virgin Islands, plus a
+      geo_level='national' row), FY2003 onward, released each June. Answers "what is West
+      Virginia's SNAP error rate" and "which states are above 6 percent" (under the 2025
+      reconciliation law, P.L. 119-21, a state rate of 6 percent or more brings a state share
+      of benefit costs). No rates were published for FY2016, FY2020 or FY2021, so those years
+      have no rows; FY2015 has only a few states and no national rate. The small-error
+      tolerance threshold changes between years (for example $37 in FY2014, $57 in FY2025),
+      so compare long trends with care. An error rate counts both over- and underpayments and
+      is not a measure of fraud. For caseloads and benefit dollars see
+      snap_benefits_by_geography. Source: https://www.fna.usda.gov/snap/qc/per.
+
+    dimensions:
+      type:
+        - snap_payment_error_rates
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: Federal fiscal year (October-September) the rate measures
+      - name: geo_level
+        type: string
+        nullable: false
+        comment: "'state' (states, DC, Guam, Virgin Islands) or 'national'"
+      - <<: *state_fips_column
+        comment: 2-digit state FIPS code (FK to geo.state_ref); null for the national row
+      - <<: *state_abbr_column
+        comment: 2-letter USPS state code (FK to geo.state_ref); null for the national row
+      - name: state_name
+        type: string
+        nullable: false
+        comment: State or territory name, or 'United States' for the national row
+      - name: overpayment_rate
+        type: double
+        nullable: false
+        comment: Percent of benefit dollars issued in excess or to ineligible households
+      - name: underpayment_rate
+        type: double
+        nullable: false
+        comment: Percent of benefit dollars that eligible households were short-paid
+      - name: payment_error_rate
+        type: double
+        nullable: false
+        comment: >
+          Total payment error rate in percent (overpayments plus underpayments), as published;
+          rounding can make it differ slightly from the sum of the two parts
+      - name: rate_assigned
+        type: boolean
+        nullable: false
+        comment: >
+          True where USDA assigned the rate instead of measuring it (Louisiana FY2005-2006 and
+          Mississippi FY2005, after Hurricane Katrina)
+      - name: source_url
+        type: string
+        nullable: false
+        comment: The fiscal year's published chart (PDF) the row was read from
+
+    source:
+      type: http
+      # Documentary URL: the provider reads the chart links from this page and parses each PDF.
+      url: "https://www.fna.usda.gov/snap/qc/per"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 0.5
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.fiscal.SnapPaymentErrorRatesProvider"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=snap_payment_error_rates/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+        batchSize: 2000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
+        tableName: snap_payment_error_rates
+        catalogType: hadoop
+        overwritePartitions: true
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  # ---------------------------------------------------------------------------
   # SNAP AUTHORIZED RETAILERS — USDA FNS Historical SNAP Retailer Locator (zip of one CSV)
   # ---------------------------------------------------------------------------
   - name: snap_authorized_retailers
@@ -10434,6 +10544,16 @@ constraints:
       # state_fips is null for jurisdiction_type FEDERAL/TERRITORY (Guam/Puerto
       # Rico/U.S. Virgin Islands are not in geo.state_ref); the FK only applies
       # to the STATE/DISTRICT rows where it is populated.
+
+  snap_payment_error_rates:
+    primaryKey: [fiscal_year, state_name]
+    foreignKeys:
+      # state_fips is null on the national row, and Guam and the Virgin Islands are not in
+      # geo.state_ref; the key applies to the state and DC rows.
+      - columns: [state_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
 
   federal_funding_gaps:
     primaryKey: [fiscal_year, gap_seq_in_fiscal_year]
