@@ -1228,10 +1228,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The only Senate roll call AskAmerica holds for Dec. 9, 2026 (roll 299, a motion to proceed) was rejected, with 45 Democrats and independents voting no and Republicans split 40 to 13, and no source found shows Senate Democratic leaders had agreed to the package. That it was put forward without agreement is as reported by NPR; which measure roll 299 was on is not recorded in the table.",
+   "evidence": [
+    {
+     "label": "law.member_roll_call_votes (Senate roll calls, Dec. 8 to 9, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT roll_number, vote_result, party, vote_cast, count(*) n FROM law.member_roll_call_votes WHERE chamber='Senate' AND vote_date >= '2026-12-08' GROUP BY roll_number, vote_result, party, vote_cast ORDER BY roll_number, party, vote_cast;\nSELECT DISTINCT roll_number, vote_date FROM law.member_roll_call_votes WHERE chamber='Senate' AND vote_date >= '2026-12-08' ORDER BY roll_number"
+    },
+    {
+     "label": "NPR, Republicans are on divergent paths as they try to avoid another government shutdown (Dec. 9, 2026)",
+     "url": "https://www.npr.org/2026/12/09/nx-s1-6070659/government-funding-congress-shutdown"
+    }
+   ],
+   "check_run": "q207/askamerica/2026-12-10"
   },
   {
    "id": 35,
