@@ -927,7 +927,7 @@ partitionedTables:
           countPath: "pagination.count"
       rateLimit:
         # The API allows 60 requests a minute.
-        requestsPerSecond: 0.9
+        requestsPerSecond: 1
         retryOn: [429, 503]
         maxRetries: 5
       # A cached response would be replayed on later runs and freeze the dates.
