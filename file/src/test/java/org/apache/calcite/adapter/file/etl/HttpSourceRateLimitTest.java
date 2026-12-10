@@ -27,6 +27,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -108,5 +109,30 @@ class HttpSourceRateLimitTest {
         "the busy origin's second slot must still be in the future");
     assertTrue(otherOpensAt - System.nanoTime() <= 0,
         "another origin must not wait on this one's slot");
+  }
+
+  @Test @Tag("unit") void aRateBelowOnePerSecondIsPaced() {
+    HttpSource slow = source(baseUrl + "/data", 0.5);  // 2 s interval
+    long before = System.nanoTime();
+    slow.reserveRateLimitSlot();
+    long secondOpensAt = slow.reserveRateLimitSlot();
+    assertTrue(secondOpensAt - before >= 2000000000L,
+        "0.5 per second must space requests 2 s apart, spaced "
+            + (secondOpensAt - before) / 1000000L + " ms");
+  }
+
+  @Test @Tag("unit") void fractionalRatesKeepTheirInterval() {
+    assertEquals(2000L, interval(0.5));
+    assertEquals(667L, interval(1.5));
+    assertEquals(1112L, interval(0.9));
+    assertEquals(334L, interval(3));
+    assertEquals(100L, interval(10));
+    assertEquals(0L, interval(0));
+  }
+
+  private static long interval(Number requestsPerSecond) {
+    return HttpSourceConfig.RateLimitConfig
+        .fromMap(Collections.<String, Object>singletonMap("requestsPerSecond", requestsPerSecond))
+        .getMinIntervalMs();
   }
 }

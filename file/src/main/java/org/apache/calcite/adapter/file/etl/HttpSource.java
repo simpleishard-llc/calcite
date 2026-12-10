@@ -3566,7 +3566,7 @@ public class HttpSource implements DataSource {
     HttpSourceConfig.RateLimitConfig limit = config.getRateLimit();
     if (limit.isHostWide() && limit.getRequestsPerSecond() > 0 && config.getUrl() != null) {
       CrossProcessRateLimiter.acquire(java.net.URI.create(config.getUrl()).getHost(),
-          1000L / limit.getRequestsPerSecond());
+          limit.getMinIntervalMs());
       return;
     }
     long slotOpensAt = reserveRateLimitSlot();
@@ -3594,11 +3594,10 @@ public class HttpSource implements DataSource {
    * at which it opens, or {@link #NO_RATE_LIMIT} when the source is not limited.
    */
   long reserveRateLimitSlot() {
-    int rps = config.getRateLimit().getRequestsPerSecond();
-    if (rps <= 0) {
+    long intervalNanos = config.getRateLimit().getMinIntervalNanos();
+    if (intervalNanos == 0) {
       return NO_RATE_LIMIT;
     }
-    long intervalNanos = 1000000000L / rps;
     AtomicLong slot = rateLimitSlot();
     while (true) {
       long current = slot.get();

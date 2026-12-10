@@ -133,11 +133,11 @@ public final class RetryableHttp {
         ? rateLimit.getMaxRetries() : DEFAULT_MAX_RETRIES;
     long baseBackoffMs = rateLimit != null && rateLimit.getRetryBackoffMs() > 0
         ? rateLimit.getRetryBackoffMs() : DEFAULT_BASE_BACKOFF_MS;
-    int requestsPerSecond = rateLimit != null ? rateLimit.getRequestsPerSecond() : 0;
+    long spacingMs = rateLimit != null ? rateLimit.getMinIntervalMs() : 0L;
 
     IOException last = null;
     for (int attempt = 0; attempt <= maxRetries; attempt++) {
-      throttle(requestsPerSecond);
+      throttle(spacingMs);
       SharedHttpClient.Request request = new SharedHttpClient.Request("GET", url)
           .setReadTimeoutMs(READ_TIMEOUT_MS)
           .setFollowRedirects(followRedirects)
@@ -196,12 +196,11 @@ public final class RetryableHttp {
     backoff(attempt, -1L, baseBackoffMs);
   }
 
-  /** Enforces a minimum spacing of {@code 1000/requestsPerSecond} ms between calls, JVM-wide. */
-  private static void throttle(int requestsPerSecond) {
-    if (requestsPerSecond <= 0) {
+  /** Enforces a minimum spacing of {@code spacingMs} between calls, JVM-wide; 0 is unlimited. */
+  private static void throttle(long spacingMs) {
+    if (spacingMs <= 0) {
       return;
     }
-    long spacingMs = 1000L / requestsPerSecond;
     while (true) {
       long now = System.currentTimeMillis();
       long prevNext = NEXT_ALLOWED_MS.get();

@@ -108,7 +108,7 @@ public class DocumentSource {
     // Calculate minimum request interval from rate limit config
     HttpSourceConfig.RateLimitConfig rateLimit = config.getRateLimit();
     if (rateLimit != null && rateLimit.getRequestsPerSecond() > 0) {
-      this.minRequestIntervalMs = (long) (1000.0 / rateLimit.getRequestsPerSecond());
+      this.minRequestIntervalMs = rateLimit.getMinIntervalMs();
     } else {
       this.minRequestIntervalMs = 125; // Default: 8 requests/second
     }

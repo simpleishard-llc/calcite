@@ -1557,7 +1557,7 @@ public class HttpSourceConfig {
    * Rate limit configuration.
    */
   public static class RateLimitConfig {
-    private final int requestsPerSecond;
+    private final double requestsPerSecond;
     private final int[] retryOn;
     private final int[] skipOn;
     private final int maxRetries;
@@ -1565,7 +1565,7 @@ public class HttpSourceConfig {
     private final long readTimeoutMs;
     private final boolean hostWide;
 
-    private RateLimitConfig(int requestsPerSecond, int[] retryOn, int[] skipOn, int maxRetries,
+    private RateLimitConfig(double requestsPerSecond, int[] retryOn, int[] skipOn, int maxRetries,
         long retryBackoffMs, long readTimeoutMs, boolean hostWide) {
       this.requestsPerSecond = requestsPerSecond;
       this.retryOn = retryOn;
@@ -1584,8 +1584,22 @@ public class HttpSourceConfig {
           DEFAULT_READ_TIMEOUT_MS, false);
     }
 
-    public int getRequestsPerSecond() {
+    /** Requests allowed per second; may be fractional. Zero or less means unlimited. */
+    public double getRequestsPerSecond() {
       return requestsPerSecond;
+    }
+
+    /**
+     * Minimum spacing between request starts in nanoseconds, rounded up so the declared rate is
+     * never exceeded; 0 when unlimited.
+     */
+    public long getMinIntervalNanos() {
+      return requestsPerSecond > 0 ? (long) Math.ceil(1_000_000_000d / requestsPerSecond) : 0L;
+    }
+
+    /** {@link #getMinIntervalNanos()} in milliseconds, rounded up. */
+    public long getMinIntervalMs() {
+      return (getMinIntervalNanos() + 999_999L) / 1_000_000L;
     }
 
     public int[] getRetryOn() {
@@ -1625,10 +1639,10 @@ public class HttpSourceConfig {
         return defaults();
       }
 
-      int rps = 10;
+      double rps = 10;
       Object rpsObj = map.get("requestsPerSecond");
       if (rpsObj instanceof Number) {
-        rps = ((Number) rpsObj).intValue();
+        rps = ((Number) rpsObj).doubleValue();
       }
 
       int[] retryOn = new int[]{429, 503};
