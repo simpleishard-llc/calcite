@@ -181,6 +181,9 @@ final class PgwireGovDataConnector {
       }
       String superseded = serverBundleSuperseded();
       if (superseded != null) {
+        // Recorded before the kill: if the spawn that follows cannot swap the prepared release
+        // in, its server carries the same stamp and must not be killed for it again.
+        replacedForPreparedRelease = serverBundleVersion();
         killAndRespawn(superseded);
       }
       existing = sharedConnection;
@@ -202,6 +205,10 @@ final class PgwireGovDataConnector {
   static final class Starter {
     private java.util.concurrent.CompletableFuture<Connection> starting;
     private long sinceMillis;
+
+    synchronized boolean inProgress() {
+      return starting != null;
+    }
 
     /**
      * Waits, for at most {@code waitMillis}, on the start in progress, beginning it with
@@ -308,6 +315,11 @@ final class PgwireGovDataConnector {
     // spawned server would need. Said to the caller at once, not left in a log behind a
     // server that was started only to fail.
     requireApiKey();
+    // A server already listening is never spawned over, so the spawn's own update check would
+    // never run while it lives: the installed bundle is checked on every connect too.
+    if (usesInstalledBundle()) {
+      PgwireGovDataInstaller.fetchIfBehind();
+    }
     Connection c = tryDirectConnect();
     if (c != null) {
       return c;
@@ -696,7 +708,7 @@ final class PgwireGovDataConnector {
       }
       if (!booleansReadBack) {
         // The server is there and answered: waiting or spawning another will not help.
-        throw new IllegalStateException(booleanEncodingMessage(host(), port()));
+        throw new IllegalStateException(booleanEncodingMessage(host(), port(), updateState()));
       }
       boundDataReads(c, McpServer.queryTimeoutSeconds());
       return c;
@@ -803,12 +815,61 @@ final class PgwireGovDataConnector {
     }
   }
 
-  static String booleanEncodingMessage(String host, int port) {
+  static String booleanEncodingMessage(String host, int port, String remedy) {
     return "The data server on " + host + ":" + port + " is out of date: a boolean TRUE it "
         + "sends reads as false, so true values in results would be wrong. It is not being "
-        + "used. Stop that server and restart Claude Desktop so a current one starts. If "
-        + "ASKAMERICA_PGWIRE_PORT or ASKAMERICA_PGWIRE_LAUNCHER points at your own build, "
-        + "rebuild it from AskAmerica 0.128.8 or later.";
+        + "used. " + remedy + " If ASKAMERICA_PGWIRE_PORT or ASKAMERICA_PGWIRE_LAUNCHER "
+        + "points at your own build, rebuild it from AskAmerica 0.128.8 or later.";
+  }
+
+  /** What happens next, or what the user must do, about a refused out-of-date server. */
+  private static String updateState() {
+    String own = PgwireGovDataInstaller.ownEngineVersion();
+    java.nio.file.Path dir = PgwireGovDataInstaller.cacheDir();
+    if (!usesInstalledBundle() || own == null) {
+      return "Stop that server so a current one can start.";
+    }
+    String installed = PgwireGovDataInstaller.readMarker(dir);
+    if (installed == null) {
+      return "Stop that server, then open the AskAmerica application to reinstall its data "
+          + "server.";
+    }
+    boolean prepared = PgwireGovDataInstaller.isPrepared(dir, own);
+    boolean behind = PgwireGovDataInstaller.compareVersions(installed, own) < 0;
+    String server = serverBundleVersion();
+    boolean replacedAutomatically = server != null
+        && PgwireGovDataInstaller.compareVersions(server, own) < 0
+        && !server.equals(replacedForPreparedRelease);
+    return outOfDateRemedy(own, behind && !prepared, replacedAutomatically,
+        PgwireGovDataInstaller.installProgress(), PgwireGovDataInstaller.lastUpdateFailure());
+  }
+
+  /**
+   * Pure form of the remedy: {@code downloading} while release {@code own} is still being
+   * fetched; {@code replacedAutomatically} when the running server is known to be older than
+   * the engine, so a later call replaces it without the user doing anything.
+   */
+  static String outOfDateRemedy(String own, boolean downloading, boolean replacedAutomatically,
+      String progress, String lastFailure) {
+    String next = replacedAutomatically
+        ? "a later call replaces this server with it; nothing needs restarting."
+        : "stop that server, and the next call starts the new one.";
+    if (!downloading) {
+      return replacedAutomatically
+          ? "AskAmerica " + own + " is ready: try this call again."
+          : "Stop that server and try this call again, so a current one starts.";
+    }
+    String state = "The AskAmerica " + own + " data server is downloading in the background"
+        + (progress == null ? "" : " (" + progress + ")") + "; once it is ready, " + next;
+    return lastFailure == null ? state
+        : state + " The last download attempt failed (" + lastFailure + "); each call retries "
+            + "it, resuming where it stopped.";
+  }
+
+  /** Whether a spawn would use the bundle under {@code ~/.askamerica/pgwire-govdata}, which this
+   *  engine keeps current, and not an operator's or the installer's own copy. */
+  private static boolean usesInstalledBundle() {
+    return resolveLauncher() == null;
   }
 
   private static boolean verifyIsGovData(Connection c) {
@@ -1066,28 +1127,49 @@ final class PgwireGovDataConnector {
     }
   }
 
-  /** Reason the running server must be replaced because it runs an older bundle than both this
-   *  engine and the installed bundle, or null when it need not be. */
-  static String serverBundleSuperseded() {
+  /** The bundle release of the server whose prepared replacement this process last asked for. */
+  private static volatile String replacedForPreparedRelease;
+
+  /** The release the running server was spawned from, or null when none is recorded. */
+  private static String serverBundleVersion() {
     File f = serverBundleVersionFile();
     if (!f.isFile()) {
       return null;
     }
-    String server;
     try {
-      server = java.nio.file.Files.readString(f.toPath()).trim();
+      return java.nio.file.Files.readString(f.toPath()).trim();
     } catch (java.io.IOException e) {
       throw new IllegalStateException("Cannot read " + f + " to check pgwire-govdata's bundle "
           + "release", e);
     }
-    return bundleSupersededReason(server, PgwireGovDataInstaller.ownEngineVersion(),
-        PgwireGovDataInstaller.readMarker(PgwireGovDataInstaller.cacheDir()));
+  }
+
+  /** Reason the running server must be replaced because it runs an older bundle than both this
+   *  engine and the bundle a spawn would now start, or null when it need not be. */
+  static String serverBundleSuperseded() {
+    return serverBundleSuperseded(PgwireGovDataInstaller.ownEngineVersion());
+  }
+
+  static String serverBundleSuperseded(String engine) {
+    String server = serverBundleVersion();
+    if (server == null) {
+      return null;
+    }
+    java.nio.file.Path dir = PgwireGovDataInstaller.cacheDir();
+    // A prepared release is swapped in by the next spawn, so it counts as installed. Not while
+    // a start is in progress: killing the server it waits on would fail that start.
+    boolean prepared = engine != null && usesInstalledBundle()
+        && !server.equals(replacedForPreparedRelease) && !STARTER.inProgress()
+        && PgwireGovDataInstaller.isPrepared(dir, engine);
+    return bundleSupersededReason(server, engine,
+        prepared ? engine : PgwireGovDataInstaller.readMarker(dir));
   }
 
   /**
    * Pure form of {@link #serverBundleSuperseded()}. Only a server strictly OLDER than this
    * engine is replaced, so engines of different releases sharing one machine cannot keep
-   * killing each other's server. And only when the installed bundle is newer than the server:
+   * killing each other's server. And only when the installed (or prepared) bundle is newer
+   * than the server:
    * an update is downloaded in the background while the server runs on the installed bundle,
    * so until it lands a respawn would start the same release again — killing it would cost a
    * cold start on every query and gain nothing.
