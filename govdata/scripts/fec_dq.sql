@@ -5,7 +5,7 @@
 --         committee_contributions, intercommittee_transactions, operating_expenditures,
 --         independent_expenditures, electioneering_communications, communication_costs,
 --         candidate_summaries, committee_summaries, ca_contributions, ca_expenditures,
---         ca_independent_expenditures, ca_filers
+--         ca_independent_expenditures, ca_filers, committee_registrations
 -- All tables are Iceberg; reads via iceberg_scan.
 -- T4/T5 exclude partition columns 'type' and 'year'.
 -- T6 skipped for independent_expenditures, electioneering_communications, communication_costs
@@ -1422,6 +1422,84 @@ SELECT 'fec', 'ca_filers', 'T7_filer_id_format',
   n, 0, 'filer_id values that are not purely numeric'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/ca_filers', allow_moved_paths := true)
       WHERE filer_id IS NOT NULL AND NOT regexp_matches(filer_id, '^[0-9]+$'));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: committee_registrations (one current row per committee, no year)
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'fec', 'committee_registrations', 'T0_iceberg_snapshots',
+  CASE WHEN COUNT(*) = 0 THEN 'warn' ELSE 'pass' END,
+  COUNT(*)::DOUBLE, 1.0, 'Iceberg snapshot count (0 = ETL never wrote data)'
+FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/fec/committee_registrations');
+
+INSERT INTO dq_results
+SELECT 'fec', 'committee_registrations', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/committee_registrations', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fec', 'committee_registrations', 'T2_row_count',
+  CASE WHEN n >= 85000 THEN 'pass' ELSE 'fail' END,
+  n, 85000, 'The API listed 90,087 committees on 2026-12-10; fewer means a truncated crawl'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/committee_registrations', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/committee_registrations', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'fec', 'committee_registrations', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0, CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/committee_registrations', allow_moved_paths := true))
+  WHERE null_percentage = 100.0 AND column_name <> 'type'
+);
+
+INSERT INTO dq_results
+SELECT 'fec', 'committee_registrations', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0, CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/committee_registrations', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type'
+);
+
+INSERT INTO dq_results
+SELECT 'fec', 'committee_registrations', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL committee_id rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/committee_registrations', allow_moved_paths := true)
+      WHERE committee_id IS NULL);
+
+INSERT INTO dq_results
+SELECT 'fec', 'committee_registrations', 'T7_first_file_date_coverage',
+  CASE WHEN n >= 0.95 THEN 'pass' ELSE 'fail' END,
+  n, 0.95, 'Share of committees with a first filing date'
+FROM (SELECT COUNT(first_file_date)::DOUBLE / NULLIF(COUNT(*), 0) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/committee_registrations', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fec', 'committee_registrations', 'T7_date_range',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END,
+  n, 0, 'Filing dates before 1972 or after today'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/committee_registrations', allow_moved_paths := true)
+      WHERE first_file_date < DATE '1972-01-01' OR last_file_date > current_date);
+
+INSERT INTO dq_results
+SELECT 'fec', 'committee_registrations', 'T7_date_order',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END,
+  n, 0, 'Rows whose first filing is after the latest filing'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/committee_registrations', allow_moved_paths := true)
+      WHERE first_file_date > last_file_date);
+
+INSERT INTO dq_results
+SELECT 'fec', 'committee_registrations', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate committee_id rows'
+FROM (SELECT COUNT(*) - COUNT(DISTINCT committee_id) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/committee_registrations', allow_moved_paths := true));
 
 -- ─────────────────────────────────────────────────────────────
 -- Final results

@@ -698,6 +698,9 @@ partitionedTables:
       designation, connected organization, treasurer, and filing frequency.
       Source: cm{YY}.zip bulk download (pipe-delimited, no header).
 
+      This file carries no dates. For when a committee registered or first filed, join
+      committee_registrations on committee_id.
+
       To reach a committee's connected organization FROM another schema rather than by
       name, join ref.canonical_org_entity on fec_committee_id = committee_id — that table
       carries one foreign key per source, so the org's LEI/SEC CIK and its committee_id
@@ -819,6 +822,134 @@ partitionedTables:
         catalogType: hadoop
         overwritePartitions: true
         batchPartitionColumns: [type, year]
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ==========================================================================
+  # COMMITTEE REGISTRATIONS — First and latest filing dates per committee
+  # ==========================================================================
+  - name: committee_registrations
+    # One current row per committee, replaced on every run. The API updates these dates as
+    # committees file and publishes no change signal that covers every row, so there is no
+    # freshness probe.
+    pattern: "type=committee_registrations/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+
+    comment: >
+      When each federal political committee was set up: the date of its first filing and of
+      its first Statement of Organization (FEC Form 1), plus the date of its latest filing.
+      One row per committee ever registered with the FEC (PACs, Super PACs, party and campaign
+      committees), as of the latest load. Name, type, designation, state and treasurer are the
+      committee's current values; committees holds them per election cycle. Join on
+      committee_id. Source: FEC API /v1/committees/.
+
+    dimensions:
+      type:
+        - committee_registrations
+
+    columns:
+      - *committee_id_column
+      - name: committee_name
+        type: string
+        nullable: true
+        comment: Current committee name
+        source: name
+      - name: first_file_date
+        type: date
+        nullable: true
+        comment: Date of the committee's first filing with the FEC
+        source: first_file_date
+      - name: first_f1_date
+        type: date
+        nullable: true
+        comment: >
+          Date of the committee's first Statement of Organization (Form 1), its registration.
+          NULL where the FEC holds no Form 1 for the committee
+        source: first_f1_date
+      - name: last_file_date
+        type: date
+        nullable: true
+        comment: Date of the committee's most recent filing of any kind
+        source: last_file_date
+      - name: last_f1_date
+        type: date
+        nullable: true
+        comment: Date of the committee's most recent Statement of Organization or amendment to it
+        source: last_f1_date
+      - name: committee_type
+        type: string
+        nullable: true
+        comment: >
+          Current committee type code (H=House, S=Senate, P=Presidential, O=Super PAC,
+          N=PAC nonqualified, Q=PAC qualified, V/W=Hybrid PAC, X/Y=Party)
+        source: committee_type
+      - name: designation
+        type: string
+        nullable: true
+        comment: >
+          Current designation: A=Authorized by candidate, B=Lobbyist/Registrant PAC,
+          D=Leadership PAC, J=Joint fundraiser, P=Principal campaign committee, U=Unauthorized
+        source: designation
+      - name: state
+        type: string
+        nullable: true
+        comment: Current committee state (two-letter postal)
+        source: state
+      - name: treasurer_name
+        type: string
+        nullable: true
+        comment: Current treasurer name
+        source: treasurer_name
+
+    source:
+      type: http
+      url: "https://api.open.fec.gov/v1/committees/"
+      method: GET
+      parameters:
+        api_key: "${API_DATA_GOV}"
+        # A unique sort key keeps page boundaries stable across the crawl.
+        sort: "committee_id"
+      response:
+        format: json
+        dataPath: "results"
+        pagination:
+          type: PAGE
+          pageParam: "page"
+          limitParam: "per_page"
+          pageSize: 100
+          countPath: "pagination.count"
+      rateLimit:
+        # The API allows 60 requests a minute.
+        requestsPerSecond: 0.9
+        retryOn: [429, 503]
+        maxRetries: 5
+      # A cached response would be replayed on later runs and freeze the dates.
+      rawCache:
+        enabled: false
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=committee_registrations/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+        batchSize: 200000
+        stagingMode: local
+        emptyResultTtlMillis: 86400000
+      iceberg:
+        catalogType: hadoop
+        overwritePartitions: true
+        batchPartitionColumns: [type]
         runMaintenance: true
         snapshotRetentionDays: 7
         runCompaction: true
@@ -3522,6 +3653,15 @@ constraints:
         targetTable: zcta_ref
         targetColumns: [zcta]
         comment: Mailing ZIP to the conformed ZCTA dimension (best-effort; FEC ZIPs may be ZIP+4, only 5-digit resolve)
+
+  committee_registrations:
+    primaryKey: [type, committee_id]
+    foreignKeys:
+      - columns: [state]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_abbr]
+        comment: Links committee state to geographic state data
 
   candidate_committee_linkages:
     primaryKey: [type, year, linkage_id]
