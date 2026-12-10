@@ -4527,6 +4527,14 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/l
       WHERE data_year = 2000 AND sex = 'total' AND population_group = 'Total population' AND age = 65
         AND life_expectancy_years BETWEEN 17.55 AND 17.69);
 
+-- T7: one canonical spelling per population group
+INSERT INTO dq_results
+SELECT 'health', 'life_table_national', 'T7_population_group_labels',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows whose population_group is not a canonical label'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/life_table_national', allow_moved_paths := true)
+      WHERE population_group NOT IN ('Total population', 'Hispanic', 'White', 'Black', 'White, non-Hispanic',
+        'Black, non-Hispanic', 'Asian, non-Hispanic', 'American Indian and Alaska Native, non-Hispanic'));
+
 -- T7: the headline series exists for every loaded data year (total population, both sexes)
 INSERT INTO dq_results
 SELECT 'health', 'life_table_national', 'T7_total_population_each_year',
@@ -4638,6 +4646,13 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/l
       WHERE geo_level IS NULL OR state_name IS NULL OR population_group IS NULL OR sex IS NULL OR age IS NULL
          OR data_year IS NULL OR qx IS NULL OR lx IS NULL OR life_expectancy_years IS NULL
          OR (geo_level = 'state') <> (state_fips IS NOT NULL));
+
+-- T7: one canonical spelling per population group
+INSERT INTO dq_results
+SELECT 'health', 'life_table_state_decennial', 'T7_population_group_labels',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows whose population_group is not a canonical label'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/life_table_state_decennial', allow_moved_paths := true)
+      WHERE population_group NOT IN ('Total population', 'White', 'Black'));
 
 INSERT INTO dq_results
 SELECT 'health', 'life_table_state_decennial', 'T6_pk_dupes',
