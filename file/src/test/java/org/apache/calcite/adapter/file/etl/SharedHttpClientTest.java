@@ -395,8 +395,11 @@ class SharedHttpClientTest {
       }
       ex.close();
     });
-    try (SharedHttpClient.Response r = SharedHttpClient.execute(
-        new SharedHttpClient.Request("GET", http11Url + "/slow").setReadTimeoutMs(1_000))) {
+    // As in stalledBodyReadTimesOut: only the body reads meet the 1s guard, not connect or headers.
+    HttpResponse<InputStream> answered = SharedHttpClient.client(false).send(
+        HttpRequest.newBuilder(URI.create(http11Url + "/slow")).build(),
+        HttpResponse.BodyHandlers.ofInputStream());
+    try (SharedHttpClient.Response r = new SharedHttpClient.Response(answered, 1_000)) {
       assertEquals("c0c1c2c3c4", readAll(r.getInputStream()));
     }
   }
