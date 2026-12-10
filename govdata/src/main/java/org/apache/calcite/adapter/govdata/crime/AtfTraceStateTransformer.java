@@ -75,23 +75,18 @@ public class AtfTraceStateTransformer implements StreamingResponseTransformer {
   };
 
   /**
-   * Section name by the page's anchor id that precedes each table. Some 2020 pages use
-   * {@code source}, {@code caliber} or {@code recovery-cities} for a section's id.
+   * Section name by the wording of the heading above each table. The pages' anchor ids are not
+   * usable: they vary between years, and some pages give two tables the same id.
    */
-  static final Map<String, String> SECTIONS = new LinkedHashMap<String, String>();
-  static {
-    SECTIONS.put("types", "firearm_type");
-    SECTIONS.put("calibers", "caliber");
-    SECTIONS.put("categories", "offense_category");
-    SECTIONS.put("sources", "source_state");
-    SECTIONS.put("time-to-crime", "time_to_crime");
-    SECTIONS.put("age", "possessor_age");
-    SECTIONS.put("cities", "recovery_city");
-    SECTIONS.put("caliber", "caliber");
-    SECTIONS.put("source", "source_state");
-    SECTIONS.put("recovery-cities", "recovery_city");
-  }
-  private static final int SECTION_COUNT = new HashSet<String>(SECTIONS.values()).size();
+  private static final String[][] SECTIONS = {
+      {"Firearm Types", "firearm_type"},
+      {"Calibers Reported", "caliber"},
+      {"Categories Reported", "offense_category"},
+      {"Source States", "source_state"},
+      {"Time-To-Crime", "time_to_crime"},
+      {"Age of Possessors", "possessor_age"},
+      {"Recovery Cit", "recovery_city"},
+  };
 
   @Override public String transform(String response, RequestContext context) {
     throw new UnsupportedOperationException(
@@ -146,24 +141,12 @@ public class AtfTraceStateTransformer implements StreamingResponseTransformer {
     }
     add(out, keys, year, state, "total", "Firearms recovered and traced",
         count(total.nextElementSibling().text(), url), url);
-    int tables = 0;
     Set<String> sections = new HashSet<String>();
     for (Element table : doc.select("table")) {
-      Element anchor = null;
-      for (Element p = table.previousElementSibling(); p != null; p = p.previousElementSibling()) {
-        Element a = p.selectFirst("a.ck-anchor[id]");
-        if (a != null) {
-          anchor = a;
-          break;
-        }
+      String section = section(table, url);
+      if (!sections.add(section)) {
+        throw new IllegalStateException(TABLE + ": " + url + " has two " + section + " tables");
       }
-      String section = anchor == null ? null : SECTIONS.get(anchor.id());
-      if (section == null) {
-        throw new IllegalStateException(TABLE + ": " + url + " has a table under unrecognised "
-            + "anchor '" + (anchor == null ? "" : anchor.id()) + "'");
-      }
-      tables++;
-      sections.add(section);
       for (Element tr : table.select("tr")) {
         Element th = tr.selectFirst("th");
         Element td = tr.selectFirst("td");
@@ -175,10 +158,25 @@ public class AtfTraceStateTransformer implements StreamingResponseTransformer {
             count(td.text(), url), url);
       }
     }
-    if (tables != SECTION_COUNT || sections.size() != SECTION_COUNT) {
-      throw new IllegalStateException(TABLE + ": " + url + " has " + tables + " tables covering "
-          + sections + ", expected one for each of " + SECTION_COUNT + " sections");
+    if (sections.size() != SECTIONS.length) {
+      throw new IllegalStateException(TABLE + ": " + url + " has tables for " + sections
+          + ", expected all of " + SECTIONS.length + " sections");
     }
+  }
+
+  private static String section(Element table, String url) {
+    Element h = table.previousElementSibling();
+    while (h != null && !h.tagName().equals("h4")) {
+      h = h.previousElementSibling();
+    }
+    String heading = h == null ? "" : h.text();
+    for (String[] s : SECTIONS) {
+      if (heading.contains(s[0])) {
+        return s[1];
+      }
+    }
+    throw new IllegalStateException(TABLE + ": " + url + " has a table under unrecognised "
+        + "heading '" + heading + "'");
   }
 
   private static void add(List<Map<String, Object>> out, Set<String> keys, int year,

@@ -30,13 +30,13 @@ class AtfTraceTransformerTest {
     return "<html><head><title>" + title + " | ATF</title></head><body>"
         + "<h4>Total Number of Firearms Recovered and Traced in Alabama in Calendar Year 2025</h4>"
         + "<p>12,516</p>"
-        + "<p><a class=\"ck-anchor\" id=\"types\"></a></p><h4>t</h4>" + t
-        + "<p><a class=\"ck-anchor\" id=\"calibers\"></a></p><h4>t</h4>" + t
-        + "<p><a class=\"ck-anchor\" id=\"categories\"></a></p><h4>t</h4>" + t
-        + "<p><a class=\"ck-anchor\" id=\"sources\"></a></p><h4>t</h4>" + sourcesTable
-        + "<p><a class=\"ck-anchor\" id=\"time-to-crime\"></a></p><h4>t</h4>" + t
-        + "<p><a class=\"ck-anchor\" id=\"age\"></a></p><h4>t</h4>" + t
-        + "<p><a class=\"ck-anchor\" id=\"cities\"></a></p><h4>t</h4>"
+        + "<h4>Firearm Types with an Alabama Recovery</h4><h5>January 1, 2025</h5>" + t
+        + "<h4>Top Calibers Reported on Firearm Traces</h4><h5>January 1, 2025</h5>" + t
+        + "<h4>Top Categories Reported on Firearm Traces</h4><h5>January 1, 2025</h5>" + t
+        + "<h4>Top 15 Source States</h4><h5>January 1, 2025</h5>" + sourcesTable
+        + "<h4>Time-To-Crime Rates</h4><h5>January 1, 2025</h5>" + t
+        + "<h4>Age of Possessors</h4><h5>January 1, 2025</h5>" + t
+        + "<h4>Top Recovery Cities</h4><h5>January 1, 2025</h5>"
         + "<table><tbody><tr><th>Mobile</th><td>1,412</td></tr></tbody></table>"
         + "</body></html>";
   }
@@ -97,23 +97,28 @@ class AtfTraceTransformerTest {
     assertEquals(Long.valueOf(32144L), out.get(2).get("traces"));
   }
 
-  @Test void parsesStatePageVariants() {
+  @Test void parsesTitleWithoutSpaceBeforeYear() {
     String src = "<table><tbody><tr><th>Georgia</th><td>446</td></tr></tbody></table>";
-    String html = statePage("Firearms Trace Data: Alabama- 2025", src)
-        .replace("id=\"calibers\"", "id=\"caliber\"")
-        .replace("id=\"sources\"", "id=\"source\"")
-        .replace("id=\"cities\"", "id=\"recovery-cities\"");
+    List<Map<String, Object>> out = new ArrayList<Map<String, Object>>();
+    AtfTraceStateTransformer.parsePage(statePage("Firearms Trace Data: Alabama- 2025", src),
+        "Alabama", 2025, "u", out);
+    assertEquals(8, out.size());
+  }
+
+  @Test void takesSectionFromHeadingNotAnchor() {
+    String src = "<table><tbody><tr><th>Georgia</th><td>446</td></tr></tbody></table>";
+    String html = statePage("Firearms Trace Data: Alabama - 2025", src)
+        .replace("<h4>Top Categories", "<p><a class=\"ck-anchor\" id=\"calibers\"></a></p>"
+            + "<h4>Top Categories");
     List<Map<String, Object>> out = new ArrayList<Map<String, Object>>();
     AtfTraceStateTransformer.parsePage(html, "Alabama", 2025, "u", out);
-    assertEquals("caliber", out.get(2).get("section"));
-    assertEquals("source_state", out.get(4).get("section"));
-    assertEquals("recovery_city", out.get(7).get("section"));
+    assertEquals("offense_category", out.get(3).get("section"));
   }
 
   @Test void rejectsRepeatedStateSection() {
     String src = "<table><tbody><tr><th>Georgia</th><td>446</td></tr></tbody></table>";
     String html = statePage("Firearms Trace Data: Alabama - 2025", src)
-        .replace("id=\"age\"", "id=\"caliber\"");
+        .replace("Age of Possessors", "Top Calibers Reported");
     assertThrows(IllegalStateException.class, () ->
         AtfTraceStateTransformer.parsePage(html, "Alabama", 2025, "u",
             new ArrayList<Map<String, Object>>()));
