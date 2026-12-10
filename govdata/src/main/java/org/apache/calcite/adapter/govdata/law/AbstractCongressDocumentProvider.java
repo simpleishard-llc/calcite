@@ -38,8 +38,8 @@ import java.util.NoSuchElementException;
  * share the cache.
  *
  * <p>The listing is read in full before any document, and a listing that yields fewer distinct
- * items than the source's own total fails: paging by offset over a source that is being updated
- * can skip an item, and a partition replaced from such a listing would drop it.
+ * items than the source's own total fails: paging by offset can skip an item, and a partition
+ * replaced from such a listing would drop it.
  *
  * <p>Failures are not swallowed: an HTTP error that outlasts the retries or a document without
  * the expected shape fails the crawl.
@@ -187,8 +187,7 @@ abstract class AbstractCongressDocumentProvider implements StorageAwareDataProvi
   static void requireComplete(String url, int distinct, int total) {
     if (distinct < total) {
       throw new GovDataException("Listing " + url + " yielded " + distinct
-          + " distinct items of the " + total + " the source reports; the source changed while "
-          + "it was being paged, so rerun");
+          + " distinct items of the " + total + " the source reports");
     }
   }
 

@@ -14,10 +14,16 @@ import org.apache.calcite.adapter.govdata.GovDataException;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sun.net.httpserver.HttpServer;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import java.io.OutputStream;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -27,7 +33,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Tests {@link CongressCommitteeMeetingProvider#rowsOf} against the shape the Congress.gov API
+ * Tests the listing passes of {@link CongressCommitteeMeetingProvider}, and its
+ * {@link CongressCommitteeMeetingProvider#rowsOf} against the shape the Congress.gov API
  * returned on 2026-11-25 (event 338900 of the 119th Congress, with witnesses added in the shape
  * its House records carry them).
  */
@@ -97,4 +104,59 @@ class CongressCommitteeMeetingProviderTest {
     assertThrows(GovDataException.class,
         () -> AbstractCongressDocumentProvider.requireComplete("u", 9, 10));
   }
+
+  @Test void meetingSkippedAtOnePageSizeIsReadAtAnother() throws Exception {
+    // At 250 a page the second page repeats the first page's last meeting instead of the 251st.
+    assertEquals(251, listFrom(251, 250).size());
+  }
+
+  @Test void meetingSkippedAtEveryPageSizeFails() {
+    assertThrows(GovDataException.class, () -> listFrom(251, 0));
+  }
+
+  /**
+   * Lists {@code total} meetings from a local server. A request whose page size is
+   * {@code tiedSize} (every request when it is 0) returns the meeting before its offset in place
+   * of the one at its offset, as the source does with meetings tied on its sort key.
+   */
+  private static Map<String, AbstractCongressDocumentProvider.Item> listFrom(final int total,
+      final int tiedSize) throws Exception {
+    final HttpServer server =
+        HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+    final String base = "http://127.0.0.1:" + server.getAddress().getPort() + "/list";
+    server.createContext("/list", exchange -> {
+      Map<String, String> query = new HashMap<String, String>();
+      for (String pair : exchange.getRequestURI().getQuery().split("&")) {
+        String[] kv = pair.split("=");
+        query.put(kv[0], kv[1]);
+      }
+      int limit = Integer.parseInt(query.get("limit"));
+      int offset = query.containsKey("offset") ? Integer.parseInt(query.get("offset")) : 0;
+      StringBuilder json = new StringBuilder("{\"committeeMeetings\":[");
+      for (int i = offset; i < Math.min(offset + limit, total); i++) {
+        boolean tied = i == offset && offset > 0 && (tiedSize == 0 || tiedSize == limit);
+        json.append(i == offset ? "" : ",").append("{\"eventId\":\"").append(tied ? i - 1 : i)
+            .append("\",\"chamber\":\"Senate\",\"updateDate\":\"2026-06-02T22:38:24Z\",")
+            .append("\"url\":\"u\"}");
+      }
+      json.append("],\"pagination\":{\"count\":").append(total);
+      if (offset + limit < total) {
+        json.append(",\"next\":\"").append(base).append("?offset=").append(offset + limit)
+            .append("&limit=").append(limit).append("&format=json\"");
+      }
+      byte[] body = json.append("}}").toString().getBytes(StandardCharsets.UTF_8);
+      exchange.sendResponseHeaders(200, body.length);
+      try (OutputStream out = exchange.getResponseBody()) {
+        out.write(body);
+      }
+    });
+    server.start();
+    try {
+      return new CongressCommitteeMeetingProvider()
+          .list(base, "119", new HashMap<String, String>(), null);
+    } finally {
+      server.stop(0);
+    }
+  }
 }
+

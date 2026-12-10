@@ -16,6 +16,9 @@ import org.apache.calcite.adapter.govdata.GovDataException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.IOException;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -41,13 +44,21 @@ public class CongressCommitteeMeetingProvider extends AbstractCongressDocumentPr
   static final String COMMITTEES = "committee_meeting_committees";
   static final String WITNESSES = "committee_meeting_witnesses";
 
-  /** Page size of the listing; 250 is the API maximum. */
-  static final int PAGE_SIZE = 250;
+  /**
+   * Page sizes of the listing passes; 250 is the API maximum. The listing is ordered by
+   * {@code updateDate} alone, so meetings that share a stamp and straddle a page boundary can be
+   * returned on both pages while others are returned on neither, the same way on every request.
+   * Another page size puts the boundaries elsewhere.
+   */
+  private static final int[] PAGE_SIZES = {250, 240, 230, 220};
 
   /** Committee schedules are set in Washington; the API states them in UTC. */
   private static final ZoneId WASHINGTON = ZoneId.of("America/New_York");
 
   private static final ObjectMapper MAPPER = new ObjectMapper();
+
+  private static final Logger LOGGER =
+      LoggerFactory.getLogger(CongressCommitteeMeetingProvider.class);
 
   @Override String cacheName() {
     return "congress_committee_meetings";
@@ -61,12 +72,29 @@ public class CongressCommitteeMeetingProvider extends AbstractCongressDocumentPr
     return sourceHeaders;
   }
 
+  /** The union, by meeting, of as many listing passes as it takes to reach the source's count. */
   @Override Map<String, Item> list(String baseUrl, String congress, Map<String, String> headers,
       HttpSourceConfig.RateLimitConfig rateLimit) throws IOException {
-    String first = baseUrl + "?format=json&limit=" + PAGE_SIZE;
     Map<String, Item> items = new LinkedHashMap<String, Item>();
+    int total = 0;
+    for (int pageSize : PAGE_SIZES) {
+      total = Math.max(total, listPass(baseUrl, pageSize, congress, headers, rateLimit, items));
+      if (items.size() >= total) {
+        break;
+      }
+      LOGGER.info("Listing {} has {} distinct meetings of {} after the pass of page size {}",
+          baseUrl, items.size(), total, pageSize);
+    }
+    requireComplete(baseUrl, items.size(), total);
+    return items;
+  }
+
+  /** Adds every meeting one pass returns to {@code items}; returns the count the pass reports. */
+  private static int listPass(String baseUrl, int pageSize, String congress,
+      Map<String, String> headers, HttpSourceConfig.RateLimitConfig rateLimit,
+      Map<String, Item> items) throws IOException {
     int total = -1;
-    String next = first;
+    String next = baseUrl + "?format=json&limit=" + pageSize;
     while (next != null) {
       JsonNode page = MAPPER.readTree(get(next, headers, rateLimit));
       JsonNode list = page.get("committeeMeetings");
@@ -85,8 +113,7 @@ public class CongressCommitteeMeetingProvider extends AbstractCongressDocumentPr
       JsonNode link = page.path("pagination").get("next");
       next = link == null || link.isNull() ? null : link.asText();
     }
-    requireComplete(first, items.size(), total);
-    return items;
+    return total;
   }
 
   static Item itemOf(String congress, JsonNode node) {
