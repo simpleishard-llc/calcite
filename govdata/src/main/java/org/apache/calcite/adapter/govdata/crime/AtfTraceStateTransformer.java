@@ -31,6 +31,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * ATF firearms trace data by recovery state and calendar year, read from the per-jurisdiction
@@ -73,7 +74,10 @@ public class AtfTraceStateTransformer implements StreamingResponseTransformer {
       {"west-virginia", "West Virginia"}, {"wisconsin", "Wisconsin"}, {"wyoming", "Wyoming"},
   };
 
-  /** Section name by the page's anchor id that precedes each table. */
+  /**
+   * Section name by the page's anchor id that precedes each table. Some 2020 pages use
+   * {@code source}, {@code caliber} or {@code recovery-cities} for a section's id.
+   */
   static final Map<String, String> SECTIONS = new LinkedHashMap<String, String>();
   static {
     SECTIONS.put("types", "firearm_type");
@@ -83,7 +87,11 @@ public class AtfTraceStateTransformer implements StreamingResponseTransformer {
     SECTIONS.put("time-to-crime", "time_to_crime");
     SECTIONS.put("age", "possessor_age");
     SECTIONS.put("cities", "recovery_city");
+    SECTIONS.put("caliber", "caliber");
+    SECTIONS.put("source", "source_state");
+    SECTIONS.put("recovery-cities", "recovery_city");
   }
+  private static final int SECTION_COUNT = new HashSet<String>(SECTIONS.values()).size();
 
   @Override public String transform(String response, RequestContext context) {
     throw new UnsupportedOperationException(
@@ -121,7 +129,8 @@ public class AtfTraceStateTransformer implements StreamingResponseTransformer {
       List<Map<String, Object>> out) {
     Document doc = Jsoup.parse(html);
     String title = doc.title();
-    if (!title.contains(" - " + year)) {
+    // "Firearms Trace Data: Alabama - 2022"; some pages print no space before the hyphen
+    if (!Pattern.compile("-\\s*" + year + "\\b").matcher(title).find()) {
       throw new IllegalStateException(TABLE + ": " + url + " title '" + title
           + "' is not for year " + year);
     }
@@ -138,6 +147,7 @@ public class AtfTraceStateTransformer implements StreamingResponseTransformer {
     add(out, keys, year, state, "total", "Firearms recovered and traced",
         count(total.nextElementSibling().text(), url), url);
     int tables = 0;
+    Set<String> sections = new HashSet<String>();
     for (Element table : doc.select("table")) {
       Element anchor = null;
       for (Element p = table.previousElementSibling(); p != null; p = p.previousElementSibling()) {
@@ -153,6 +163,7 @@ public class AtfTraceStateTransformer implements StreamingResponseTransformer {
             + "anchor '" + (anchor == null ? "" : anchor.id()) + "'");
       }
       tables++;
+      sections.add(section);
       for (Element tr : table.select("tr")) {
         Element th = tr.selectFirst("th");
         Element td = tr.selectFirst("td");
@@ -164,9 +175,9 @@ public class AtfTraceStateTransformer implements StreamingResponseTransformer {
             count(td.text(), url), url);
       }
     }
-    if (tables != SECTIONS.size()) {
-      throw new IllegalStateException(TABLE + ": " + url + " has " + tables
-          + " tables, expected " + SECTIONS.size());
+    if (tables != SECTION_COUNT || sections.size() != SECTION_COUNT) {
+      throw new IllegalStateException(TABLE + ": " + url + " has " + tables + " tables covering "
+          + sections + ", expected one for each of " + SECTION_COUNT + " sections");
     }
   }
 

@@ -21,7 +21,10 @@ import org.jsoup.nodes.Element;
 import java.io.IOException;
 import java.time.Year;
 import java.time.ZoneOffset;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -36,7 +39,10 @@ import java.util.regex.Pattern;
  * by calendar year: Mexico and Canada (one multi-year page each, {@code ...-mexico-2020-2025}) and
  * the Caribbean and Central America (one page per year, countries as columns). Each page has three
  * tables: U.S.-sourced versus undetermined source country, purchaser status of the U.S.-sourced
- * traces, and firearm types. atf.gov answers HTTP 403 to non-browser clients, so every page is
+ * traces, and firearm types. A table's category rows either head their own rows or are all
+ * printed above them, each group then closing with a Subtotal row. The 2020 source-country table
+ * adds a "% by Category" column, spanning a group's rows, that holds the Subtotal's percent.
+ * atf.gov answers HTTP 403 to non-browser clients, so every page is
  * fetched through the headed browser session. An unrecognised table or header, a non-numeric
  * cell or a repeated key fails the run. The only row-free outcome is the newest year before ATF
  * has published it.
@@ -46,6 +52,7 @@ public class AtfTraceInternationalTransformer implements StreamingResponseTransf
   private static final String TABLE = "atf_trace_international";
   private static final Pattern CY = Pattern.compile("^CY (\\d{4})$");
   private static final String CATEGORY_PREFIX = "Category – ";
+  private static final String CATEGORY_PCT = "% by Category";
 
   @Override public String transform(String response, RequestContext context) {
     throw new UnsupportedOperationException(
@@ -100,13 +107,13 @@ public class AtfTraceInternationalTransformer implements StreamingResponseTransf
     Document doc = Jsoup.parse(html);
     int tables = 0;
     for (Element table : doc.select("table")) {
-      List<Element> rows = table.select("tr");
+      List<List<String>> rows = grid(table);
       if (rows.size() < 4) {
         throw new IllegalStateException(TABLE + ": " + url + " has a table with "
             + rows.size() + " rows");
       }
-      List<String> head = cells(rows.get(0));
-      List<String> sub = cells(rows.get(1));
+      List<String> head = rows.get(0);
+      List<String> sub = rows.get(1);
       String basis = null;
       for (String s : sub) {
         if (s.startsWith("% of ")) {
@@ -123,23 +130,27 @@ public class AtfTraceInternationalTransformer implements StreamingResponseTransf
       }
       List<String> cols = head.subList(1, head.size());
       String section = null;
-      String group = null;
+      // category groups announced and not yet closed by their Subtotal row, oldest first
+      Deque<String> groups = new ArrayDeque<String>();
+      int per = sub.contains(CATEGORY_PCT) ? 3 : 2;
       for (int i = 2; i < rows.size(); i++) {
-        List<String> c = cells(rows.get(i));
+        List<String> c = rows.get(i);
         String label = c.get(0);
         if (label.startsWith(CATEGORY_PREFIX)) {
-          group = label.substring(CATEGORY_PREFIX.length()).trim();
+          String name = label.substring(CATEGORY_PREFIX.length()).trim();
+          groups.add(name);
           if (section == null) {
-            section = sectionFor(group, basis, url);
+            section = sectionFor(name, basis, url);
           }
           continue;
         }
-        if (group == null || section == null) {
-          throw new IllegalStateException(TABLE + ": " + url + " row '" + label
-              + "' precedes any category row");
-        }
         boolean isTotal = label.equals("Total");
-        int per = 2;
+        boolean isSubtotal = label.equals("Subtotal");
+        if (section == null || !isTotal && groups.isEmpty()) {
+          throw new IllegalStateException(TABLE + ": " + url + " row '" + label
+              + "' has no category row above it");
+        }
+        String group = isTotal ? "Total" : isSubtotal ? groups.poll() : groups.peek();
         if (c.size() != 1 + cols.size() * per) {
           throw new IllegalStateException(TABLE + ": " + url + " row '" + label + "' has "
               + (c.size() - 1) + " cells for " + cols.size() + " columns");
@@ -161,13 +172,20 @@ public class AtfTraceInternationalTransformer implements StreamingResponseTransf
           }
           long traces = num(c.get(1 + k * per), url);
           String pctCell = c.get(2 + k * per);
+          if (isSubtotal && per == 3) {
+            if (!pctCell.isEmpty()) {
+              throw new IllegalStateException(TABLE + ": " + url + " Subtotal row has both a "
+                  + "percent of traces and a '" + CATEGORY_PCT + "' value");
+            }
+            pctCell = c.get(3 + k * per);
+          }
           if (isTotal && !pctCell.isEmpty()) {
             throw new IllegalStateException(TABLE + ": " + url + " Total row has a percent '"
                 + pctCell + "'");
           }
           Double pct = isTotal ? null : Double.valueOf(pct(pctCell, url));
           String key = year + "|" + region + "|" + country + "|" + section + "|"
-              + (isTotal ? "Total" : group) + "|" + label;
+              + group + "|" + label;
           if (!keys.add(key)) {
             throw new IllegalStateException(TABLE + ": " + url + " repeats key " + key);
           }
@@ -176,7 +194,7 @@ public class AtfTraceInternationalTransformer implements StreamingResponseTransf
           r.put("recovery_region", region);
           r.put("recovery_country", country);
           r.put("section", section);
-          r.put("category_group", isTotal ? "Total" : group);
+          r.put("category_group", group);
           r.put("category", label);
           r.put("traces", Long.valueOf(traces));
           r.put("pct_of_traces", pct);
@@ -208,12 +226,37 @@ public class AtfTraceInternationalTransformer implements StreamingResponseTransf
         + "' with percentage basis '" + basis + "'");
   }
 
-  private static List<String> cells(Element tr) {
-    List<String> out = new ArrayList<String>();
-    for (Element e : tr.select("th, td")) {
-      out.add(e.text().replace('​', ' ').trim());
+  /** Cell texts by row, a cell with a rowspan repeated in every row it covers. */
+  private static List<List<String>> grid(Element table) {
+    List<List<String>> out = new ArrayList<List<String>>();
+    Map<Integer, String> spanText = new HashMap<Integer, String>();
+    Map<Integer, Integer> spanLeft = new HashMap<Integer, Integer>();
+    for (Element tr : table.select("tr")) {
+      List<String> row = new ArrayList<String>();
+      for (Element e : tr.select("th, td")) {
+        fillSpanned(row, spanText, spanLeft);
+        String text = e.text().replace('​', ' ').trim();
+        int span = e.hasAttr("rowspan") ? Integer.parseInt(e.attr("rowspan")) : 1;
+        if (span > 1) {
+          spanText.put(row.size(), text);
+          spanLeft.put(row.size(), span - 1);
+        }
+        row.add(text);
+      }
+      fillSpanned(row, spanText, spanLeft);
+      out.add(row);
     }
     return out;
+  }
+
+  private static void fillSpanned(List<String> row, Map<Integer, String> spanText,
+      Map<Integer, Integer> spanLeft) {
+    Integer left = spanLeft.get(row.size());
+    while (left != null && left.intValue() > 0) {
+      spanLeft.put(row.size(), left - 1);
+      row.add(spanText.get(row.size()));
+      left = spanLeft.get(row.size());
+    }
   }
 
   private static long num(String v, String url) {
