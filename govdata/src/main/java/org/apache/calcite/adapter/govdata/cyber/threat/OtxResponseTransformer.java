@@ -189,7 +189,7 @@ public class OtxResponseTransformer implements ResponseTransformer {
     int maxRetries = rateLimit != null && rateLimit.getMaxRetries() > 0
         ? rateLimit.getMaxRetries() : DEFAULT_MAX_RETRIES;
     long rateDelayMs = rateLimit != null && rateLimit.getRequestsPerSecond() > 0
-        ? 1000L / rateLimit.getRequestsPerSecond() : DEFAULT_RATE_DELAY_MS;
+        ? rateLimit.getMinIntervalMs() : DEFAULT_RATE_DELAY_MS;
 
     try {
       // Cursor start, keyed on cyber_threat.otxWriteMode (set by the launch script; mirrors the

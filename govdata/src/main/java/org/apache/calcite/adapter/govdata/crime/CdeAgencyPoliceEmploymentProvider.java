@@ -211,8 +211,7 @@ public class CdeAgencyPoliceEmploymentProvider implements CachingDataProvider {
    * configured budget onto them.
    */
   private static long requestIntervalMs(EtlPipelineConfig config) {
-    int rps = config.getSource().getRateLimit().getRequestsPerSecond();
-    return rps > 0 ? 1000L / rps : 0L;
+    return config.getSource().getRateLimit().getMinIntervalMs();
   }
 
   /**

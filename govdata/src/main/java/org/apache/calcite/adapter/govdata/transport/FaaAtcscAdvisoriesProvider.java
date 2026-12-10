@@ -124,7 +124,7 @@ public class FaaAtcscAdvisoriesProvider implements CachingDataProvider {
       throw new IllegalStateException(
           "faa_atcscc_advisories: url lacks " + DATE_PARAMETER + ": " + template);
     }
-    long pause = pauseMs >= 0 ? pauseMs : 1000L / source.getRateLimit().getRequestsPerSecond();
+    long pause = pauseMs >= 0 ? pauseMs : source.getRateLimit().getMinIntervalMs();
 
     List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
     List<LocalDate> unconfirmed = new ArrayList<LocalDate>();
