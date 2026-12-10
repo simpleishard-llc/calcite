@@ -2109,10 +2109,17 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "AskAmerica's copy of the FEC committee file shows Stop Newsom PAC and Stop AOC PAC, both super PACs, with the same treasurer (Thomas Datwyler) and the same Hudson, Wis., address; a second pair, No to Newsom, Inc. and No to AOC, Inc., shares treasurer Jason Young. The file carries no registration dates, so when the anti-Ocasio-Cortez committees were set up was not checked.",
+   "evidence": [
+    {
+     "label": "fec.committees (committees naming Newsom or Ocasio-Cortez, 2025 to 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fec/#committees-table",
+     "askamerica": true,
+     "sql": "SELECT committee_id, committee_name, treasurer_name, committee_type, city, state, year FROM fec.committees WHERE year>=2025 AND (committee_name ILIKE '%newsom%' OR committee_name ILIKE '%ocasio%' OR committee_name ILIKE '%AOC%') ORDER BY year, committee_name;\nSELECT committee_id, committee_name, street1, city, state, zip, designation, connected_org_name, year FROM fec.committees WHERE committee_id IN ('C00920983','C00918201','C00800113','C00960179') ORDER BY committee_id, year"
+    }
+   ],
+   "check_run": "q212/askamerica/2026-12-10"
   },
   {
    "id": 60,
