@@ -64,9 +64,6 @@ public class FaraBulkDataProvider implements StorageAwareDataProvider {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(FaraBulkDataProvider.class);
 
-  private static final String ZIP_URL_TEMPLATE =
-      "https://efile.fara.gov/bulk/zip/FARA_All_%s.xml.zip";
-
   /** The document file's URL value for a filing that has no online copy. */
   static final String OFFLINE_DOCUMENT = "Available-FARA-Public-Office";
 
@@ -178,7 +175,7 @@ public class FaraBulkDataProvider implements StorageAwareDataProvider {
     if (source == null) {
       throw new GovDataException("FaraBulkDataProvider does not serve table '" + table + "'");
     }
-    String url = String.format(Locale.US, ZIP_URL_TEMPLATE, source.fileKey);
+    String url = "https://efile.fara.gov/bulk/zip/FARA_All_" + source.fileKey + ".xml.zip";
     StorageProvider sp = storageProvider();
     String cachePath = sp.resolvePath(cacheBaseDir, "law/fara/" + source.fileKey);
     File tempDir =
