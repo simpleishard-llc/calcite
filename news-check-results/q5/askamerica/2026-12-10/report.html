@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Inside Higher Ed article's claims about the fall 2020 college completion rate, sector gains and completion gaps are accurate.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s2-t1-s1:checked ~ table tbody.s0{display:none}
+#s2-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"]{color:var(--link)}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"] .srtcue{opacity:1}
+#s2-t1-s1:checked ~ .srtreset{display:inline-block}
+#s2-t1-s2:checked ~ table tbody.s0{display:none}
+#s2-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"]{color:var(--link)}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"] .srtcue{opacity:1}
+#s2-t1-s2:checked ~ .srtreset{display:inline-block}
+#s2-t1-s3:checked ~ table tbody.s0{display:none}
+#s2-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"]{color:var(--link)}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"] .srtcue{opacity:1}
+#s2-t1-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s1:checked ~ table tbody.s0{display:none}
+#s2-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"]{color:var(--link)}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"] .srtcue{opacity:1}
+#s2-t2-s1:checked ~ .srtreset{display:inline-block}
+#s2-t2-s2:checked ~ table tbody.s0{display:none}
+#s2-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"]{color:var(--link)}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"] .srtcue{opacity:1}
+#s2-t2-s2:checked ~ .srtreset{display:inline-block}
+#s2-t2-s3:checked ~ table tbody.s0{display:none}
+#s2-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"]{color:var(--link)}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"] .srtcue{opacity:1}
+#s2-t2-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s4:checked ~ table tbody.s0{display:none}
+#s2-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"]{color:var(--link)}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"] .srtcue{opacity:1}
+#s2-t2-s4:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Inside Higher Ed article's claims about the fall 2020 college completion rate, sector gains and completion gaps are accurate.</h1>
+<p class="subtitle">Checked against NSC Research Center Yearly Progress and Completion 2026 (report page, Methodological Notes, Data Appendix NT1/NT2/NT4/NT13) and IPEDS fall enrollment in the warehouse.</p>
+<p class="under-review"><span>Article under review</span><a href="https://www.insidehighered.com/news/student-success/academic-life/2026/12/09/college-completion-rate-increases-pandemic-era">https://www.insidehighered.com/news/student-success/academic-life/2026/12/09/college-completion-rate-increases-pandemic-era</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 570" width="880" height="570" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="570" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Fall 2020 six-year completion: NSC figures behind the article</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:12px">NSC Data Appendix NT4/NT13 (six-year rate = graduated same + different school); IPEDS first-time entrants from warehouse</text>
+  <g id="p1-stat">
+  <rect class="panel-edge" x="20" y="82" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="36" y="118" fill="#6b7280">Six-year completion, fall 2020 cohort</text>
+  <text class="stat-value" x="36" y="148" fill="#1f2328">64.3%</text>
+  <text class="stat-delta" x="36" y="168" fill="#059669">+2.8 pts vs 2019 (61.4%)</text>
+  </g>
+  <g id="p2-stat">
+  <rect class="panel-edge" x="448" y="82" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="464" y="118" fill="#6b7280">IPEDS first-time degree-seeking entrants, fall 2020</text>
+  <text class="stat-value" x="464" y="148" fill="#1f2328">2.75M</text>
+  <text class="stat-delta" x="464" y="168" fill="#dc2626">-8.7% vs 2019 (NSC cohort: -10.2%)</text>
+  </g>
+  <rect class="panel-edge" x="20" y="206" width="412" height="312" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="206" width="412" height="312" viewBox="0 0 412 312" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="312" class="chart-bg" fill="#ffffff"/>
+    <text id="p3-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="10" style="font-size:10px" font-weight="600" text-anchor="middle">Six-year completion by starting sector, 2019 vs 2020 cohort (%)</text>
+    <g id="p3-gridlines">
+      <line class="grid" x1="133" y1="56" x2="133" y2="220" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-value-tick-0" class="tick" x="133" y="236" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">0.0</text>
+      <line class="grid" x1="197.25" y1="56" x2="197.25" y2="220" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-value-tick-1" class="tick" x="197.25" y="236" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">20.0</text>
+      <line class="grid" x1="261.50" y1="56" x2="261.50" y2="220" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-value-tick-2" class="tick" x="261.50" y="236" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">40.0</text>
+      <line class="grid" x1="325.75" y1="56" x2="325.75" y2="220" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-value-tick-3" class="tick" x="325.75" y="236" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">60.0</text>
+      <line class="grid" x1="390" y1="56" x2="390" y2="220" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-value-tick-4" class="tick" x="390" y="236" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">80.0</text>
+    </g>
+    <g id="p3-axes">
+      <line class="axis" x1="133" y1="56" x2="133" y2="220" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="133" y1="220" x2="390" y2="220" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p3-value-axis-title" class="axis-title" x="261.50" y="264" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle">Percent completing</text>
+    <g id="p3-category-axis-labels">
+      <text id="p3-xtick-public-2-year" class="tick" x="125" y="80.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Public 2-year</text>
+      <text id="p3-xtick-public-pab" class="tick" x="125" y="121.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Public PAB</text>
+      <text id="p3-xtick-public-4-year" class="tick" x="125" y="162.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Public 4-year</text>
+      <text id="p3-xtick-private-nonprofit-4-yr" class="tick" x="125" y="203.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Private nonprofit 4-yr</text>
+    </g>
+    <g id="p3-series-fall-2019" class="series">
+      <g class="hover">
+        <title>Public 2-year — Fall 2019: 44.3</title>
+        <rect id="p3-mark-fall-2019-public-2-year" class="bar" x="133" y="63.38" width="142.31" height="12.12" fill="#2563eb"/>
+        <rect class="hit" x="133" y="61.44" width="257" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Public PAB — Fall 2019: 45.7</title>
+        <rect id="p3-mark-fall-2019-public-pab" class="bar" x="133" y="104.38" width="146.81" height="12.12" fill="#2563eb"/>
+        <rect class="hit" x="133" y="102.44" width="257" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Public 4-year — Fall 2019: 71.2</title>
+        <rect id="p3-mark-fall-2019-public-4-year" class="bar" x="133" y="145.38" width="228.73" height="12.12" fill="#2563eb"/>
+        <rect class="hit" x="133" y="143.44" width="257" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Private nonprofit 4-yr — Fall 2019: 75.0</title>
+        <rect id="p3-mark-fall-2019-private-nonprofit-4-yr" class="bar" x="133" y="186.38" width="240.94" height="12.12" fill="#2563eb"/>
+        <rect class="hit" x="133" y="184.44" width="257" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p3-series-fall-2020" class="series">
+      <g class="hover">
+        <title>Public 2-year — Fall 2020: 49.3</title>
+        <rect id="p3-mark-fall-2020-public-2-year" class="bar" x="133" y="76.50" width="158.38" height="12.12" fill="#ea580c"/>
+        <rect class="hit" x="133" y="74.56" width="257" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Public PAB — Fall 2020: 50.6</title>
+        <rect id="p3-mark-fall-2020-public-pab" class="bar" x="133" y="117.50" width="162.55" height="12.12" fill="#ea580c"/>
+        <rect class="hit" x="133" y="115.56" width="257" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Public 4-year — Fall 2020: 72.2</title>
+        <rect id="p3-mark-fall-2020-public-4-year" class="bar" x="133" y="158.50" width="231.94" height="12.12" fill="#ea580c"/>
+        <rect class="hit" x="133" y="156.56" width="257" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Private nonprofit 4-yr — Fall 2020: 74.8</title>
+        <rect id="p3-mark-fall-2020-private-nonprofit-4-yr" class="bar" x="133" y="199.50" width="240.29" height="12.12" fill="#ea580c"/>
+        <rect class="hit" x="133" y="197.56" width="257" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p3-legend">
+      <rect id="p3-legend-swatch-fall-2019" x="133" y="278" width="11" height="11" fill="#2563eb"/>
+      <text id="p3-legend-label-fall-2019" class="legend-label" x="149" y="287" fill="#1f2328" font-size="11" style="font-size:11px">Fall 2019</text>
+      <rect id="p3-legend-swatch-fall-2020" x="214" y="278" width="11" height="11" fill="#ea580c"/>
+      <text id="p3-legend-label-fall-2020" class="legend-label" x="230" y="287" fill="#1f2328" font-size="11" style="font-size:11px">Fall 2020</text>
+    </g>
+    <g id="p3-annotations"><!-- panel annotations --></g>
+  </svg>
+  <rect class="panel-edge" x="448" y="206" width="412" height="312" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="206" width="412" height="312" viewBox="0 0 412 312" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="312" class="chart-bg" fill="#ffffff"/>
+    <text id="p4-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="10" style="font-size:10px" font-weight="600" text-anchor="middle">Fall 2020 six-year completion by neighborhood income quintile (%)</text>
+    <g id="p4-gridlines">
+      <line class="grid" x1="70" y1="258" x2="390" y2="258" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-0" class="tick" x="62" y="262" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0.0</text>
+      <line class="grid" x1="70" y1="207.50" x2="390" y2="207.50" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-1" class="tick" x="62" y="211.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">20.0</text>
+      <line class="grid" x1="70" y1="157" x2="390" y2="157" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-2" class="tick" x="62" y="161" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">40.0</text>
+      <line class="grid" x1="70" y1="106.50" x2="390" y2="106.50" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-3" class="tick" x="62" y="110.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">60.0</text>
+      <line class="grid" x1="70" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-4" class="tick" x="62" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">80.0</text>
+    </g>
+    <g id="p4-axes">
+      <line class="axis" x1="70" y1="56" x2="70" y2="258" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="70" y1="258" x2="390" y2="258" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p4-y-axis-title" class="axis-title" x="14" y="157" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 157)">Percent completing</text>
+    <g id="p4-x-axis-labels">
+      <text id="p4-xtick-bottom" class="tick" x="102" y="276" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Bottom</text>
+      <text id="p4-xtick-lower-mid" class="tick" x="166" y="276" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Lower mid</text>
+      <text id="p4-xtick-middle" class="tick" x="230" y="276" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Middle</text>
+      <text id="p4-xtick-upper-mid" class="tick" x="294" y="276" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Upper mid</text>
+      <text id="p4-xtick-top" class="tick" x="358" y="276" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Top</text>
+    </g>
+    <g id="p4-series-fall-2020" class="series">
+      <g class="hover">
+        <title>Bottom — Fall 2020: 52.9</title>
+        <rect id="p4-mark-fall-2020-bottom" class="bar" x="81.52" y="124.43" width="39.96" height="133.57" fill="#2563eb"/>
+        <rect class="hit" x="81.52" y="56" width="39.96" height="202" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Lower mid — Fall 2020: 58.0</title>
+        <rect id="p4-mark-fall-2020-lower-mid" class="bar" x="145.52" y="111.55" width="39.96" height="146.45" fill="#2563eb"/>
+        <rect class="hit" x="145.52" y="56" width="39.96" height="202" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Middle — Fall 2020: 62.6</title>
+        <rect id="p4-mark-fall-2020-middle" class="bar" x="209.52" y="99.94" width="39.96" height="158.07" fill="#2563eb"/>
+        <rect class="hit" x="209.52" y="56" width="39.96" height="202" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Upper mid — Fall 2020: 67.8</title>
+        <rect id="p4-mark-fall-2020-upper-mid" class="bar" x="273.52" y="86.81" width="39.96" height="171.20" fill="#2563eb"/>
+        <rect class="hit" x="273.52" y="56" width="39.96" height="202" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Top — Fall 2020: 77.8</title>
+        <rect id="p4-mark-fall-2020-top" class="bar" x="337.52" y="61.56" width="39.96" height="196.45" fill="#2563eb"/>
+        <rect class="hit" x="337.52" y="56" width="39.96" height="202" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p4-annotations"><!-- panel annotations --></g>
+  </svg>
+  <g id="brand">
+  <svg x="20" y="529" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="544" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:57581/a/65acd35b5e7bdb6b0428510b6e3e33b1.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p>Rating: <strong>0 Pinocchios</strong> (accurate). Every figure in the article matches the National Student Clearinghouse Research Center report, and each recomputes from the Data Appendix counts. Two quotes from NSC's Matthew Holsapple are slightly loose: 'nearly 30 points' for the income gap 12 years ago is 28.1 in the earliest year with data, and community colleges 'driving all of the improvement' overstates their share (roughly 60 percent of the gain). The article itself carries the main caveat, that the smaller fall 2020 cohort may have been more likely to finish anyway.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s0" checked><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s1"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s2"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s2-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s2-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 97/100 — honest</strong> &middot; <strong>Bias 0/100 — too few errors to characterize</strong></p><p>9 claims graded, 0 not gradable, 1 fell short. In this article only.</p></div>
+<p><strong>8</strong> true &middot; <strong>1</strong> mostly true &middot; <strong>9</strong> assertions checked</p>
+<input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s0" checked><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s1"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s2"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s3"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s4"><table><thead><tr><th><label class="srth" for="s2-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>2</td><td>the national six-year college completion rate climbed to 64.3 percent among students who entered college in fall 2020, the highest among the 12 entering cohorts examined.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a>; <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a></td></tr><tr class="verdict-mostly-true"><td>3</td><td>The fall 2020 cohort comprised more than 2.1 million students and was the first to begin college during the COVID-19 pandemic, when enrollment declined roughly 10 percent compared with the previous fall.</td><td><strong>mostly true</strong></td><td>Checked against: <code>edu.ipeds_fall_enrollment</code>; <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a>; <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr><tr class="verdict-true"><td>4</td><td>The share of those students who earned a bachelor's or associate degree or undergraduate certificate within six years jumped roughly three percentage points compared to those entering college between 2016 and 2019, whose completion rates ranged from 61.2 percent to 61.5 percent.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a>; <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr><tr class="verdict-true"><td>5</td><td>Eight-year completion rates also reached their highest level among the cohorts tracked, with 65.3 percent of the fall 2018 cohort earning an undergraduate credential within eight years, a 6.3-percentage-point increase compared with students who entered college in 2009, the earliest cohort tracked in the report.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr><tr class="verdict-true"><td>6</td><td>Six-year completion rates rose five percentage points at public two-year institutions and 4.8 percentage points at public institutions that primarily award associate degrees but also offer bachelor's degrees, compared with the fall 2019 cohort.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a>; <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr><tr class="verdict-true"><td>7</td><td>Among students who entered college in fall 2020, 73.2 percent of those with prior dual enrollment earned a credential within six years, compared with 60.2 percent of those without. Students with prior dual enrollment were also less likely to have stopped out without earning a credential after six years (19.3 percent versus 30.3 percent).</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a></td></tr><tr class="verdict-true"><td>8</td><td>Among students who entered college full-time in fall 2020, 70.2 percent earned a credential within six years, while 22.4 percent stopped out and 7.4 percent currently remained enrolled. By comparison, 38.4 percent of part-time starters earned a credential, while 47.1 percent stopped out.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr><tr class="verdict-true"><td>9</td><td>Just over half (52.8 percent) of students in the fall 2020 cohort from neighborhoods in the lowest income quintile earned a credential within six years, compared with 77.7 percent of those from the highest income quintile.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr><tr class="verdict-true"><td>10</td><td>Among fall 2020 entrants, 66.7 percent of students age 20 and younger earned a credential within six years, compared with 40.1 percent of those age 21 to 24 and 38.7 percent of those age 25 and older. However, completion rates increased across all three age groups for the fall 2020 cohort.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>10</td><td>Among fall 2020 entrants, 66.7 percent of students age 20 and younger earned a credential within six years, compared with 40.1 percent of those age 21 to 24 and 38.7 percent of those age 25 and older. However, completion rates increased across all three age groups for the fall 2020 cohort.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a></td></tr><tr class="verdict-true"><td>9</td><td>Just over half (52.8 percent) of students in the fall 2020 cohort from neighborhoods in the lowest income quintile earned a credential within six years, compared with 77.7 percent of those from the highest income quintile.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr><tr class="verdict-true"><td>8</td><td>Among students who entered college full-time in fall 2020, 70.2 percent earned a credential within six years, while 22.4 percent stopped out and 7.4 percent currently remained enrolled. By comparison, 38.4 percent of part-time starters earned a credential, while 47.1 percent stopped out.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr><tr class="verdict-true"><td>7</td><td>Among students who entered college in fall 2020, 73.2 percent of those with prior dual enrollment earned a credential within six years, compared with 60.2 percent of those without. Students with prior dual enrollment were also less likely to have stopped out without earning a credential after six years (19.3 percent versus 30.3 percent).</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a></td></tr><tr class="verdict-true"><td>6</td><td>Six-year completion rates rose five percentage points at public two-year institutions and 4.8 percentage points at public institutions that primarily award associate degrees but also offer bachelor's degrees, compared with the fall 2019 cohort.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a>; <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr><tr class="verdict-true"><td>5</td><td>Eight-year completion rates also reached their highest level among the cohorts tracked, with 65.3 percent of the fall 2018 cohort earning an undergraduate credential within eight years, a 6.3-percentage-point increase compared with students who entered college in 2009, the earliest cohort tracked in the report.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr><tr class="verdict-true"><td>4</td><td>The share of those students who earned a bachelor's or associate degree or undergraduate certificate within six years jumped roughly three percentage points compared to those entering college between 2016 and 2019, whose completion rates ranged from 61.2 percent to 61.5 percent.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a>; <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr><tr class="verdict-mostly-true"><td>3</td><td>The fall 2020 cohort comprised more than 2.1 million students and was the first to begin college during the COVID-19 pandemic, when enrollment declined roughly 10 percent compared with the previous fall.</td><td><strong>mostly true</strong></td><td>Checked against: <code>edu.ipeds_fall_enrollment</code>; <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a>; <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr><tr class="verdict-true"><td>2</td><td>the national six-year college completion rate climbed to 64.3 percent among students who entered college in fall 2020, the highest among the 12 entering cohorts examined.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a>; <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>10</td><td>Among fall 2020 entrants, 66.7 percent of students age 20 and younger earned a credential within six years, compared with 40.1 percent of those age 21 to 24 and 38.7 percent of those age 25 and older. However, completion rates increased across all three age groups for the fall 2020 cohort.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a></td></tr><tr class="verdict-true"><td>8</td><td>Among students who entered college full-time in fall 2020, 70.2 percent earned a credential within six years, while 22.4 percent stopped out and 7.4 percent currently remained enrolled. By comparison, 38.4 percent of part-time starters earned a credential, while 47.1 percent stopped out.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr><tr class="verdict-true"><td>7</td><td>Among students who entered college in fall 2020, 73.2 percent of those with prior dual enrollment earned a credential within six years, compared with 60.2 percent of those without. Students with prior dual enrollment were also less likely to have stopped out without earning a credential after six years (19.3 percent versus 30.3 percent).</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a></td></tr><tr class="verdict-true"><td>5</td><td>Eight-year completion rates also reached their highest level among the cohorts tracked, with 65.3 percent of the fall 2018 cohort earning an undergraduate credential within eight years, a 6.3-percentage-point increase compared with students who entered college in 2009, the earliest cohort tracked in the report.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr><tr class="verdict-true"><td>9</td><td>Just over half (52.8 percent) of students in the fall 2020 cohort from neighborhoods in the lowest income quintile earned a credential within six years, compared with 77.7 percent of those from the highest income quintile.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr><tr class="verdict-true"><td>6</td><td>Six-year completion rates rose five percentage points at public two-year institutions and 4.8 percentage points at public institutions that primarily award associate degrees but also offer bachelor's degrees, compared with the fall 2019 cohort.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a>; <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr><tr class="verdict-mostly-true"><td>3</td><td>The fall 2020 cohort comprised more than 2.1 million students and was the first to begin college during the COVID-19 pandemic, when enrollment declined roughly 10 percent compared with the previous fall.</td><td><strong>mostly true</strong></td><td>Checked against: <code>edu.ipeds_fall_enrollment</code>; <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a>; <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr><tr class="verdict-true"><td>2</td><td>the national six-year college completion rate climbed to 64.3 percent among students who entered college in fall 2020, the highest among the 12 entering cohorts examined.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a>; <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a></td></tr><tr class="verdict-true"><td>4</td><td>The share of those students who earned a bachelor's or associate degree or undergraduate certificate within six years jumped roughly three percentage points compared to those entering college between 2016 and 2019, whose completion rates ranged from 61.2 percent to 61.5 percent.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a>; <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>3</td><td>The fall 2020 cohort comprised more than 2.1 million students and was the first to begin college during the COVID-19 pandemic, when enrollment declined roughly 10 percent compared with the previous fall.</td><td><strong>mostly true</strong></td><td>Checked against: <code>edu.ipeds_fall_enrollment</code>; <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a>; <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr><tr class="verdict-true"><td>4</td><td>The share of those students who earned a bachelor's or associate degree or undergraduate certificate within six years jumped roughly three percentage points compared to those entering college between 2016 and 2019, whose completion rates ranged from 61.2 percent to 61.5 percent.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a>; <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr><tr class="verdict-true"><td>5</td><td>Eight-year completion rates also reached their highest level among the cohorts tracked, with 65.3 percent of the fall 2018 cohort earning an undergraduate credential within eight years, a 6.3-percentage-point increase compared with students who entered college in 2009, the earliest cohort tracked in the report.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr><tr class="verdict-true"><td>6</td><td>Six-year completion rates rose five percentage points at public two-year institutions and 4.8 percentage points at public institutions that primarily award associate degrees but also offer bachelor's degrees, compared with the fall 2019 cohort.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a>; <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr><tr class="verdict-true"><td>7</td><td>Among students who entered college in fall 2020, 73.2 percent of those with prior dual enrollment earned a credential within six years, compared with 60.2 percent of those without. Students with prior dual enrollment were also less likely to have stopped out without earning a credential after six years (19.3 percent versus 30.3 percent).</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a></td></tr><tr class="verdict-true"><td>8</td><td>Among students who entered college full-time in fall 2020, 70.2 percent earned a credential within six years, while 22.4 percent stopped out and 7.4 percent currently remained enrolled. By comparison, 38.4 percent of part-time starters earned a credential, while 47.1 percent stopped out.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr><tr class="verdict-true"><td>9</td><td>Just over half (52.8 percent) of students in the fall 2020 cohort from neighborhoods in the lowest income quintile earned a credential within six years, compared with 77.7 percent of those from the highest income quintile.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr><tr class="verdict-true"><td>10</td><td>Among fall 2020 entrants, 66.7 percent of students age 20 and younger earned a credential within six years, compared with 40.1 percent of those age 21 to 24 and 38.7 percent of those age 25 and older. However, completion rates increased across all three age groups for the fall 2020 cohort.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a></td></tr><tr class="verdict-true"><td>2</td><td>the national six-year college completion rate climbed to 64.3 percent among students who entered college in fall 2020, the highest among the 12 entering cohorts examined.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a>; <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-true"><td>2</td><td>the national six-year college completion rate climbed to 64.3 percent among students who entered college in fall 2020, the highest among the 12 entering cohorts examined.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a>; <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a></td></tr><tr class="verdict-true"><td>4</td><td>The share of those students who earned a bachelor's or associate degree or undergraduate certificate within six years jumped roughly three percentage points compared to those entering college between 2016 and 2019, whose completion rates ranged from 61.2 percent to 61.5 percent.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a>; <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr><tr class="verdict-true"><td>6</td><td>Six-year completion rates rose five percentage points at public two-year institutions and 4.8 percentage points at public institutions that primarily award associate degrees but also offer bachelor's degrees, compared with the fall 2019 cohort.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a>; <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr><tr class="verdict-true"><td>5</td><td>Eight-year completion rates also reached their highest level among the cohorts tracked, with 65.3 percent of the fall 2018 cohort earning an undergraduate credential within eight years, a 6.3-percentage-point increase compared with students who entered college in 2009, the earliest cohort tracked in the report.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr><tr class="verdict-true"><td>7</td><td>Among students who entered college in fall 2020, 73.2 percent of those with prior dual enrollment earned a credential within six years, compared with 60.2 percent of those without. Students with prior dual enrollment were also less likely to have stopped out without earning a credential after six years (19.3 percent versus 30.3 percent).</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a></td></tr><tr class="verdict-true"><td>8</td><td>Among students who entered college full-time in fall 2020, 70.2 percent earned a credential within six years, while 22.4 percent stopped out and 7.4 percent currently remained enrolled. By comparison, 38.4 percent of part-time starters earned a credential, while 47.1 percent stopped out.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr><tr class="verdict-true"><td>9</td><td>Just over half (52.8 percent) of students in the fall 2020 cohort from neighborhoods in the lowest income quintile earned a credential within six years, compared with 77.7 percent of those from the highest income quintile.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr><tr class="verdict-true"><td>10</td><td>Among fall 2020 entrants, 66.7 percent of students age 20 and younger earned a credential within six years, compared with 40.1 percent of those age 21 to 24 and 38.7 percent of those age 25 and older. However, completion rates increased across all three age groups for the fall 2020 cohort.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a></td></tr><tr class="verdict-mostly-true"><td>3</td><td>The fall 2020 cohort comprised more than 2.1 million students and was the first to begin college during the COVID-19 pandemic, when enrollment declined roughly 10 percent compared with the previous fall.</td><td><strong>mostly true</strong></td><td>Checked against: <code>edu.ipeds_fall_enrollment</code>; <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a>; <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr></tbody></table><label class="srtreset" for="s2-t2-s0">reset order</label>
+<h3>Claims by Matthew Holsapple — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 75/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias +50/100 — too few errors to characterize</strong></p><p>2 claims graded, 1 not gradable, 2 fell short. In this article only.</p></div>
+<p><strong>2</strong> mostly true &middot; <strong>1</strong> not checkable here &middot; <strong>3</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-mostly-true"><td>12</td><td>It's really the community college sector that's driving all of the improvement we're seeing across higher education.</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a>; <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></td></tr>
+<tr class="verdict-mostly-true"><td>11</td><td>The roughly 25-percentage-point completion gap between students from the lowest- and highest-income neighborhoods has narrowed from nearly 30 percentage points 12 years ago.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a>; <a href="https://nscresearchcenter.org/wp-content/uploads/YPC-MethodologicalNotes2026.pdf">NSC Methodological Notes</a></td></tr>
+<tr class="verdict-not-checkable-here"><td>13</td><td>students with stronger academic backgrounds may have been more inclined to pursue higher education that fall, and those from higher-income neighborhoods might have been better positioned to enroll</td><td><strong>not checkable here</strong></td><td>Checked against: <a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a></td></tr>
+</tbody></table>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>1</strong> true &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th></tr></thead><tbody>
+<tr class="verdict-true"><td>1</td><td>A new report from the National Student Clearinghouse Research Center finds that the national six-year college completion rate climbed to 64.3 percent among students who entered college in fall 2020, the highest among the 12 entering cohorts examined.</td><td><strong>true</strong></td></tr>
+</tbody></table>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; A new report from the National Student Clearinghouse Research Center finds that the national six-year college completion rate climbed to 64.3 percent among students who entered college in fall 2020, the highest among the 12 entering cohorts examined.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>NSC report: 64.3%, highest of twelve cohorts (2009-2020)<ul class="claim-sources"><li><a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a></li><li><a href="https://nscresearchcenter.org/">NSC Research Center home</a></li></ul></dd>
+<dt>Why</dt><dd>Relayed accurately.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; the national six-year college completion rate climbed to 64.3 percent among students who entered college in fall 2020, the highest among the 12 entering cohorts examined.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>NT1: 53.4+10.8=64.2 by summed rounded shares (64.3 reported); every earlier cohort lower (2019 = 61.4)<ul class="claim-sources"><li><a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></li><li><a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>No NSC table in warehouse; verified on NSC appendix counts.</dd>
+<dt>Warehouse searched for</dt><dd>six-year college completion rate National Student Clearinghouse cohort</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#3 &middot; <strong>mostly true</strong> &mdash; The fall 2020 cohort comprised more than 2.1 million students and was the first to begin college during the COVID-19 pandemic, when enrollment declined roughly 10 percent compared with the previous fall.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>IPEDS first-time degree/certificate-seeking undergraduates: 3,015,364 (2019) to 2,753,192 (2020), -8.7% <code>edu.ipeds_fall_enrollment</code></dd>
+<dt>Independent evidence</dt><dd>NSC NT1 cohort counts: 2.342M to 2.102M, -10.2%<ul class="claim-sources"><li><a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a></li><li><a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></li><li><a href="https://nscresearchcenter.org/wp-content/uploads/YPC-MethodologicalNotes2026.pdf">NSC Methodological Notes</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>IPEDS shows first-time degree-seeking entrants down 8.7% (3.015M to 2.753M); NSC's own cohort fell 10.2% (2.342M to 2.102M). 'Enrollment' means first-time entrants, not total enrollment.</dd>
+<dt>Why</dt><dd>NSC figure matches; IPEDS universe is broader and shows a smaller drop.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, efalevel, SUM(eftotlt) FROM edu.ipeds_fall_enrollment WHERE &quot;year&quot; IN (2019,2020) AND efalevel=4 GROUP BY &quot;year&quot;, efalevel</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#4 &middot; <strong>true</strong> &mdash; The share of those students who earned a bachelor's or associate degree or undergraduate certificate within six years jumped roughly three percentage points compared to those entering college between 2016 and 2019, whose completion rates ranged from 61.2 percent to 61.5 percent.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>NSC states 61.2-61.5; NT1 2019 = 61.4%, rise 2.8-3.1 points<ul class="claim-sources"><li><a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a></li><li><a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; Eight-year completion rates also reached their highest level among the cohorts tracked, with 65.3 percent of the fall 2018 cohort earning an undergraduate credential within eight years, a 6.3-percentage-point increase compared with students who entered college in 2009, the earliest cohort tracked in the report.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>NT1: 2018 eight-year 53.6+11.7=65.3; 2009 45.3+13.7=59.0; difference 6.3<ul class="claim-sources"><li><a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Recomputed from counts.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; Six-year completion rates rose five percentage points at public two-year institutions and 4.8 percentage points at public institutions that primarily award associate degrees but also offer bachelor's degrees, compared with the fall 2019 cohort.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>NSC: +5.0 and +4.8; NT4: public 2-year 44.3% to 49.3%, PAB 45.7% to 50.6%<ul class="claim-sources"><li><a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a></li><li><a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#7 &middot; <strong>true</strong> &mdash; Among students who entered college in fall 2020, 73.2 percent of those with prior dual enrollment earned a credential within six years, compared with 60.2 percent of those without. Students with prior dual enrollment were also less likely to have stopped out without earning a credential after six years (19.3 percent versus 30.3 percent).</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>NSC report text: 73.2/60.2 and 19.3/30.3<ul class="claim-sources"><li><a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Matches. Descriptive gap; prior dual enrollees differ in background.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#8 &middot; <strong>true</strong> &mdash; Among students who entered college full-time in fall 2020, 70.2 percent earned a credential within six years, while 22.4 percent stopped out and 7.4 percent currently remained enrolled. By comparison, 38.4 percent of part-time starters earned a credential, while 47.1 percent stopped out.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>NT2: full-time 59.5+10.7=70.2, stopped out 4.7+17.7=22.4, enrolled 2.8+4.6=7.4; part-time 27.8+10.7=38.5, stopped out 7.7+39.4=47.1<ul class="claim-sources"><li><a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Recomputed.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; Just over half (52.8 percent) of students in the fall 2020 cohort from neighborhoods in the lowest income quintile earned a credential within six years, compared with 77.7 percent of those from the highest income quintile.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>NT13: bottom 43.5+9.4=52.9; top 65.1+12.7=77.8<ul class="claim-sources"><li><a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Within rounding.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; Among fall 2020 entrants, 66.7 percent of students age 20 and younger earned a credential within six years, compared with 40.1 percent of those age 21 to 24 and 38.7 percent of those age 25 and older. However, completion rates increased across all three age groups for the fall 2020 cohort.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>NSC report text states the three rates and that rates rose across age categories<ul class="claim-sources"><li><a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the report; per-age 2019 values not recomputed.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#11 &middot; <strong>mostly true</strong> &mdash; The roughly 25-percentage-point completion gap between students from the lowest- and highest-income neighborhoods has narrowed from nearly 30 percentage points 12 years ago.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Matthew Holsapple — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>NT13: 2020 gap 24.9; 2010 gap 28.1; 2019 gap 25.8<ul class="claim-sources"><li><a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></li><li><a href="https://nscresearchcenter.org/wp-content/uploads/YPC-MethodologicalNotes2026.pdf">NSC Methodological Notes</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>2020 gap is 24.9 (accurate); earliest year with quintile data (2010 cohort) is 28.1 points, so 'nearly 30' rounds up; 2011 cohort is 26.9.</dd>
+<dt>Why</dt><dd>Direction right; earlier gap loosely rounded in an interview.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#12 &middot; <strong>mostly true</strong> &mdash; It's really the community college sector that's driving all of the improvement we're seeing across higher education.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Matthew Holsapple — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>NSC: public 2-year +5.0, PAB +4.8, for-profit +1.6, public 4-year +1.0, private nonprofit flat. Warehouse (College Scorecard) has no cohort time series by sector for this.<ul class="claim-sources"><li><a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a></li><li><a href="https://nscresearchcenter.org/wp-content/uploads/YPC-DataAppendix2026.xlsx">NSC Data Appendix 2026</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>From NT4 weights, public 2-year and PAB within-sector gains account for about 1.7 of the 2.8-point rise; public 4-year +1.0 adds about 0.4; the rest is a shift in entrant mix. 'All' overstates.</dd>
+<dt>Why</dt><dd>Largest source of gains, but not all.</dd>
+<dt>Warehouse searched for</dt><dd>community college completion rate gains by sector</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-not-checkable-here"><summary>#13 &middot; <strong>not checkable here</strong> &mdash; students with stronger academic backgrounds may have been more inclined to pursue higher education that fall, and those from higher-income neighborhoods might have been better positioned to enroll</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Matthew Holsapple — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://nscresearchcenter.org/yearly-progress-and-completion/">NSC Yearly Progress and Completion 2026</a></li></ul></dd>
+<dt>Asserts</dt><dd>an opinion — not checkable: Explicitly speculative hypothesis in an interview; no published data on the academic background of entrants. NSC itself says future cohorts will show whether the rise is sustained.</dd>
+<dt>Why</dt><dd>Explicitly speculative hypothesis in an interview; no published data on the academic background of entrants. NSC itself says future cohorts will show whether the rise is sustained.</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Figures in the article not graded as claims</h2>
+<ul><li><strong>960,000 students lost federal financial aid (2025)</strong> &mdash; Sidebar teaser for a different IHE article</li><li><strong>$119/year; Jan 14, 2027; 2:00 PM EST</strong> &mdash; Subscription and webcast advertising</li><li><strong>4 min read</strong> &mdash; Page metadata</li></ul>
+</section>
+<section>
+<h2>Method and sourcing</h2>
+<p>The warehouse has no table of NSC cohort completion (edu holds IPEDS and College Scorecard). It does carry IPEDS fall enrollment: first-time degree/certificate-seeking undergraduates fell from 3,015,364 (2019) to 2,753,192 (2020), -8.7%, consistent with NSC's cohort drop of about 10 percent (NT1 counts: 2.342M to 2.102M, -10.2%; NSC's cohort excludes some two-year non-degree-seeking entrants, 189,954 in 2020). Data-quality note: edu.ipeds_fall_enrollment.efalevel_label mixes rollup rows with their parts (rollup contamination). The reported figures use only efalevel 4, the all-students first-time rollup row, and were not summed with its full-time (24) and part-time (44) components, so they are not double counted. The table's loaded window ends 2023, and the 2019 and 2020 values are the ones the claim names. The remaining claims were graded from the NSC report page, Methodological Notes and Data Appendix, recomputing shares from counts. Part-time and full-time splits sum correctly. Quintile gap: 24.9 points in 2020, 28.1 in 2010, the first cohort with quintile data. Sector change (NT4): public 2-year 44.3% to 49.3%, public 4-year 71.2% to 72.2%, private nonprofit 75.0% to 74.8%. All links in the article were fetched; the advertising link returned 404 and the others were unrelated IHE stories. The Holsapple quotes come from an interview and are graded on content.</p>
+</section>
+<section>
+<h2>Misleading-framing check</h2>
+<p>Nothing material. The piece reports that the rise is real and then states the selection caveat. NSC says future cohorts will show whether the rise is sustained. A small omission: the article does not say private nonprofit four-year completion was flat (75.0% to 74.8%), though it says gains were 'across most types of institutions'. A rough decomposition of NT4 attributes about 1.7 of the 2.8-point national rise to within-sector gains at public 2-year and PAB colleges, 0.4 to public 4-years and about 0.7 to a shift in entrant mix, so 'all of the improvement' is overstated.</p>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>1 warehouse call ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 6 rows — 3108 ms</summary><pre><code>SELECT &quot;year&quot;, efalevel, efalevel_label, SUM(eftotlt) AS total FROM edu.ipeds_fall_enrollment WHERE &quot;year&quot; IN (2019, 2020) AND efalevel_label ILIKE '%first-time%' AND efalevel_label ILIKE '%degree/certificate-seeking%' AND efalevel_label NOT ILIKE '%transfer%' GROUP BY &quot;year&quot;, efalevel, efalevel_label ORDER BY efalevel, &quot;year&quot;</code></pre></details>
+
+</section>
+<footer>
+<p class="footnote">No warehouse table covers NSC cohort completion; grades rest on the NSC report, Methodological Notes and Data Appendix, fetched and parsed this session. Holsapple quotes are interview remarks graded on content.</p>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>
