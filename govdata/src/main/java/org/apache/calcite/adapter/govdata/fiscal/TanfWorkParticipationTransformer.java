@@ -45,6 +45,8 @@ public class TanfWorkParticipationTransformer implements StreamingResponseTransf
   };
   /** The newest fiscal years are not published yet; a gap older than this is an error. */
   private static final int PUBLICATION_LAG_YEARS = 3;
+  /** The national row, 50 states, DC, Puerto Rico, Guam and the Virgin Islands. */
+  private static final int JURISDICTIONS = 55;
 
   @Override public String transform(String response, RequestContext context) {
     throw new UnsupportedOperationException(
@@ -129,8 +131,11 @@ public class TanfWorkParticipationTransformer implements StreamingResponseTransf
         out.put("two_parent_adjusted_standard", rate(v.get(5), where));
         out.put("two_parent_met_target", yesNo(v.get(6), where));
       }
+      requireAllJurisdictions(byState.size(), "1A", source);
       Sheet t3a = sheet(wb, "3A", source);
-      for (List<Cell> v : stateRows(t3a, source)) {
+      List<List<Cell>> familyRows = stateRows(t3a, source);
+      requireAllJurisdictions(familyRows.size(), "3A", source);
+      for (List<Cell> v : familyRows) {
         String label = AcfWorkbooks.text(v.get(0));
         Map<String, Object> out = byState.get(AcfWorkbooks.stateCode(label));
         if (out == null) {
@@ -140,13 +145,13 @@ public class TanfWorkParticipationTransformer implements StreamingResponseTransf
         String where = source + " 3A " + label;
         requireCells(v, 8, 9, where);
         int n = v.size();
-        out.put("avg_families", AcfWorkbooks.number(v.get(1), where));
-        out.put("avg_families_no_work_eligible", AcfWorkbooks.number(v.get(2), where));
-        out.put("avg_families_in_rate", AcfWorkbooks.number(v.get(3), where));
-        out.put("avg_participating_families", AcfWorkbooks.number(v.get(4), where));
-        out.put("avg_disregarded_single_parent_under_1", AcfWorkbooks.number(v.get(n - 3), where));
-        out.put("avg_disregarded_sanction", AcfWorkbooks.number(v.get(n - 2), where));
-        out.put("avg_disregarded_tribal_work_program", AcfWorkbooks.number(v.get(n - 1), where));
+        out.put("avg_families", count(v.get(1), where));
+        out.put("avg_families_no_work_eligible", count(v.get(2), where));
+        out.put("avg_families_in_rate", count(v.get(3), where));
+        out.put("avg_participating_families", count(v.get(4), where));
+        out.put("avg_disregarded_single_parent_under_1", count(v.get(n - 3), where));
+        out.put("avg_disregarded_sanction", count(v.get(n - 2), where));
+        out.put("avg_disregarded_tribal_work_program", count(v.get(n - 1), where));
       }
       return new ArrayList<Map<String, Object>>(byState.values());
     } finally {
@@ -164,11 +169,13 @@ public class TanfWorkParticipationTransformer implements StreamingResponseTransf
 
   /**
    * The state, DC, territory and national rows of a table sheet. Each list starts with the label
-   * cell followed by the row's other cells, with the repeated state-label column and the blank
-   * cells that merged headers leave removed; callers check the count that remains.
+   * cell followed by the row's value cells. The value columns are those the national row (always
+   * first) fills with something other than its own label, so the blank spacer and repeated
+   * state-label columns are skipped in every row; callers check the count.
    */
   private static List<List<Cell>> stateRows(Sheet sheet, String source) {
     List<List<Cell>> out = new ArrayList<List<Cell>>();
+    List<Integer> columns = new ArrayList<Integer>();
     for (int r = 0; r <= sheet.getLastRowNum(); r++) {
       Row row = sheet.getRow(r);
       String label = AcfWorkbooks.label(row);
@@ -178,14 +185,22 @@ public class TanfWorkParticipationTransformer implements StreamingResponseTransf
         }
         continue;
       }
+      if (out.isEmpty()) {
+        if (!"US".equals(AcfWorkbooks.stateCode(label))) {
+          throw new IllegalStateException(TABLE + ": " + source + " sheet "
+              + sheet.getSheetName() + " starts with '" + label + "', not the national row");
+        }
+        for (int c = 1; c < row.getLastCellNum(); c++) {
+          String text = AcfWorkbooks.text(row.getCell(c));
+          if (!text.isEmpty() && !label.equalsIgnoreCase(text)) {
+            columns.add(c);
+          }
+        }
+      }
       List<Cell> cells = new ArrayList<Cell>();
       cells.add(row.getCell(0));
-      for (int c = 1; c < row.getLastCellNum(); c++) {
-        Cell cell = row.getCell(c);
-        if (AcfWorkbooks.text(cell).isEmpty() || label.equalsIgnoreCase(AcfWorkbooks.text(cell))) {
-          continue;
-        }
-        cells.add(cell);
+      for (int c : columns) {
+        cells.add(row.getCell(c));
       }
       out.add(cells);
     }
@@ -194,6 +209,13 @@ public class TanfWorkParticipationTransformer implements StreamingResponseTransf
           + " has no state rows");
     }
     return out;
+  }
+
+  private static void requireAllJurisdictions(int found, String sheetName, String source) {
+    if (found != JURISDICTIONS) {
+      throw new IllegalStateException(TABLE + ": " + source + " sheet " + sheetName + " has "
+          + found + " state rows, expected " + JURISDICTIONS);
+    }
   }
 
   private static void requireCells(List<Cell> v, int min, int max, String where) {
@@ -213,6 +235,11 @@ public class TanfWorkParticipationTransformer implements StreamingResponseTransf
     out.put("source_workbook", AcfWorkbooks.fileName(source));
     byState.put(code, out);
     return out;
+  }
+
+  /** A family count; "no data" (a pilot state's work-participation counts) is null. */
+  private static Double count(Cell c, String where) {
+    return "no data".equalsIgnoreCase(AcfWorkbooks.text(c)) ? null : AcfWorkbooks.number(c, where);
   }
 
   /**

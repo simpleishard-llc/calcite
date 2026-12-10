@@ -151,9 +151,12 @@ final class AcfWorkbooks {
     return abbr;
   }
 
-  /** A row label with whitespace collapsed and the workbooks' "District of Col." spelled out. */
+  /**
+   * A row label with whitespace collapsed, a trailing footnote asterisk ("California*") removed
+   * and the workbooks' "District of Col." spelled out.
+   */
   private static String canonical(String label) {
-    String n = label.replaceAll("\\s+", " ").trim();
+    String n = label.replaceAll("\\s+", " ").replaceAll("\\*+$", "").trim();
     return n.equalsIgnoreCase("District of Col.") ? "District of Columbia" : n;
   }
 

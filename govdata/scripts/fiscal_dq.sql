@@ -2934,9 +2934,18 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/t
 
 INSERT INTO dq_results
 SELECT 'fiscal', 'tanf_work_participation', 'T6_pk_nulls',
-  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Null fiscal_year/state_abbr/all_families_rate'
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Null fiscal_year/state_abbr, or a null all_families_rate for a state that reports families in the rate'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/tanf_work_participation', allow_moved_paths := true)
-  WHERE fiscal_year IS NULL OR state_abbr IS NULL OR all_families_rate IS NULL);
+  WHERE fiscal_year IS NULL OR state_abbr IS NULL
+     OR (all_families_rate IS NULL AND avg_families_in_rate IS NOT NULL));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'tanf_work_participation', 'T1_jurisdictions_per_year',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Fiscal years without all 55 rows (50 states, DC, PR, GU, VI, US)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT fiscal_year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/tanf_work_participation', allow_moved_paths := true)
+  GROUP BY fiscal_year HAVING COUNT(*) <> 55));
 
 INSERT INTO dq_results
 SELECT 'fiscal', 'tanf_work_participation', 'T8_pk_duplication',
