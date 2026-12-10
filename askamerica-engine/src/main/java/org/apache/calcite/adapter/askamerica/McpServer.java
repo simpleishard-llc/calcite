@@ -999,7 +999,11 @@ public class McpServer {
             + "The engine computes an honesty score and a bias score for the "
             + "author and for each speaker from these fields and returns each with its "
             + "characterization, and a 0-4 Pinocchio rating from the same scores. You MUST "
-            + "NOT assign a rating of your own, Pinocchios included. You MUST report "
+            + "NOT assign a rating of your own, Pinocchios included. A verdict cannot record "
+            + "misleading framing, so the report call MUST also carry `misleading_framing` "
+            + "({\"applies\": true, \"central_claim\": true|false, \"reason\": \"...\"} or "
+            + "{\"applies\": false}); whatever your report calls misleading goes there, where "
+            + "it counts in the rating and the headline. You MUST report "
             + "the engine's scores and characterizations as returned, for this article only, "
             + "and MUST NOT present them as a judgment of the person in general.\n"
             + "9. CITEJACKING: borrowing a source's credibility for an assertion the source "
@@ -3057,6 +3061,21 @@ public class McpServer {
             + "rest on your own warehouse analysis (any warehouse_value or sql) MUST also carry a "
             + "`dashboard` or follow a render_chart/compose_dashboard call; it is refused "
             + "otherwise. Claims graded purely from publications need no chart."));
+        pubProps.set(ClaimScoring.FRAMING_FIELD, prop("object",
+            "REQUIRED for a validation of two or more claims: whether the piece misleads by how "
+            + "it presents what it reports, even where each figure holds up — a headline that "
+            + "goes further than the body or the source, a contested estimate presented as "
+            + "settled, an omitted official figure or dissent that changes the conclusion. Shape: "
+            + "{\"applies\": true, \"central_claim\": true|false, \"reason\": \"what the piece "
+            + "presents and what the evidence shows instead\"}, or {\"applies\": false}. If your "
+            + "summary or any section calls the piece or its headline misleading, `applies` MUST "
+            + "be true. `central_claim` is true when the framing concerns the central claim or "
+            + "the headline that states it. The engine then rates the piece at least "
+            + ClaimScoring.FRAMING_FLOOR + " Pinocchio ("
+            + ClaimScoring.FRAMING_CENTRAL_FLOOR + " for the central claim), says so in the "
+            + "headline and prints `reason` on the report. It does not replace grading: a claim "
+            + "its cited evidence does not carry still gets `support`: overreach or "
+            + "contradicted."));
         pubProps.set("unclaimed", prop("array",
             "For a validation: article figures that are not factual claims, as [{figure, why}] "
             + "(a date, an address, a page count). Every distinctive figure in the article "
@@ -4907,6 +4926,7 @@ public class McpServer {
                     }
                     java.util.List<String> gateProblems = new java.util.ArrayList<>();
                     JsonNode claims = args.path("claims");
+                    JsonNode framing = args.path(ClaimScoring.FRAMING_FIELD);
                     ReportPage.Section renderedClaims = null;
                     if (claims.isArray() && claims.size() > 0) {
                         addIfPresent(gateProblems, enforceSourceUrlPresent(args));
@@ -4943,8 +4963,11 @@ public class McpServer {
                         addIfPresent(gateProblems, enforceValidationChart(boardSvg, claims));
                         String claimsProblem = ClaimScoring.enforce(claims);
                         addIfPresent(gateProblems, claimsProblem);
+                        addIfPresent(gateProblems,
+                            ClaimScoring.framingProblem(framing, claims.size()));
                         addIfPresent(gateProblems, ClaimScoring.headlineProblem(rTitle,
-                            claimsProblem == null ? ClaimScoring.headlineClause(claims) : null));
+                            claimsProblem == null
+                                ? ClaimScoring.headlineClause(claims, framing) : null));
                         if (gateProblems.isEmpty()) {
                             // The page is what gets published, so a rating it states is held
                             // to the claim scores here, not only in deliver_report. Checked
@@ -4960,13 +4983,14 @@ public class McpServer {
                                     .append(pageSec.html == null ? "" : pageSec.html)
                                     .append('\n');
                             }
-                            int enginePinocchios = ClaimScoring.pinocchios(claims);
+                            pageText.append(framing.path("reason").asText(""));
+                            int enginePinocchios = ClaimScoring.pinocchios(claims, framing);
                             addIfPresent(gateProblems, ClaimScoring.statedRatingProblem(
                                 pageText.toString(), enginePinocchios));
                         }
                         if (gateProblems.isEmpty()) {
-                            rTitle = ClaimScoring.headline(rTitle, claims);
-                            LAST_PINOCCHIOS = ClaimScoring.pinocchios(claims);
+                            rTitle = ClaimScoring.headline(rTitle, claims, framing);
+                            LAST_PINOCCHIOS = ClaimScoring.pinocchios(claims, framing);
                         }
                         ReportPage.Section claimsSec = claimsSection(claims);
                         if (claimsSec != null) {
@@ -4993,6 +5017,10 @@ public class McpServer {
                             ul.append("</ul>");
                             secs.add(Math.min(2, secs.size()), new ReportPage.Section(
                                 "Figures in the article not graded as claims", ul.toString()));
+                        }
+                        if (ClaimScoring.framingFloor(framing) > 0) {
+                            // Above the claims table: it is part of why the rating is what it is.
+                            secs.add(Math.min(1, secs.size()), framingSection(framing));
                         }
                     } else {
                         addIfPresent(gateProblems, enforceValidationHasClaims(args));
@@ -5082,8 +5110,8 @@ public class McpServer {
                             + "your answer with it, unchanged." : "")
                         + (hasClaims && LAST_PINOCCHIOS >= 0 ? " The rating is "
                             + LAST_PINOCCHIOS + (LAST_PINOCCHIOS == 1 ? " Pinocchio" : " Pinocchios")
-                            + ", from the claim scores; your answer MUST state that rating and "
-                            + "no other." : "");
+                            + ", from the claim scores and `misleading_framing`; your answer MUST "
+                            + "state that rating and no other." : "");
                     if (asArtifact) {
                         // The artifact is drawn from the report description, never from the
                         // rendered page: the claims travel as data, so the page's claims
@@ -10503,6 +10531,14 @@ public class McpServer {
      *  the order the tally tiles render in. */
     static final String[] VERDICTS = {"true", "mostly true", "partially false",
         "mostly false", "false", "unsupported", "not checkable here", "stale vintage"};
+
+    /** The report section stating the misleading-framing finding that the rating counts. */
+    static ReportPage.Section framingSection(JsonNode framing) {
+        String heading = framing.path("central_claim").asBoolean(false)
+            ? "Misleading framing of the central claim" : "Misleading framing";
+        return new ReportPage.Section(heading, "<p>"
+            + ReportPage.esc(framing.path("reason").asText("").trim()) + "</p>");
+    }
 
     /**
      * The claim-by-claim section an article validation publishes. A verdict without the

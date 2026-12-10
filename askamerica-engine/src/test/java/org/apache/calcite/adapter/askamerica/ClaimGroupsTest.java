@@ -41,6 +41,23 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Tag("unit")
 class ClaimGroupsTest {
   private static final ObjectMapper MAPPER = new ObjectMapper();
+  private static final JsonNode NO_FRAMING = MAPPER.missingNode();
+
+  private static int pinocchios(JsonNode claims) {
+    return ClaimScoring.pinocchios(claims, NO_FRAMING);
+  }
+
+  private static String headline(String subject, JsonNode claims) {
+    return ClaimScoring.headline(subject, claims, NO_FRAMING);
+  }
+
+  private static String headlineClause(JsonNode claims) {
+    return ClaimScoring.headlineClause(claims, NO_FRAMING);
+  }
+
+  private static String verdictClause(JsonNode score) {
+    return ClaimScoring.verdictClause(score, NO_FRAMING);
+  }
 
   private static ObjectNode claim(String assertion, String group, String verdict) {
     ObjectNode c = MAPPER.createObjectNode();
@@ -78,7 +95,7 @@ class ClaimGroupsTest {
     assertEquals(50 + ClaimScoring.CENTRAL_CAP_MARGIN,
         ClaimScoring.score(claims, ClaimScoring.headlineBlock(claims))
             .path("accuracy_score").asInt());
-    assertEquals(1, ClaimScoring.pinocchios(claims));
+    assertEquals(1, pinocchios(claims));
   }
 
   /** A central claim graded mostly false whose cited source contradicts it earns no credit,
@@ -94,7 +111,7 @@ class ClaimGroupsTest {
         author("Gasoline prices eased in October", "true", null));
     assertEquals(25, ClaimScoring.score(claims, ClaimScoring.headlineBlock(claims))
         .path("accuracy_score").asInt());
-    assertEquals(3, ClaimScoring.pinocchios(claims));
+    assertEquals(3, pinocchios(claims));
   }
 
   @Test void theEvidenceCellNamesWhatTheClaimWasCheckedAgainst() {
@@ -433,24 +450,24 @@ class ClaimGroupsTest {
         author("Rents doubled", "mostly false", "toward_thesis"),
         author("Rents rose 4 percent", "true", null));
     assertEquals(subject + " are very biased and mostly false; 1 claim could not be confirmed.",
-        ClaimScoring.headline(subject + ".", bad));
+        headline(subject + ".", bad));
 
     ArrayNode good = claims(author("Rents rose 4 percent", "true", null).put("central", true),
         author("Wages rose 3 percent", "true", null),
         author("Vacancy fell", "true", null));
-    String headline = ClaimScoring.headline(subject, good);
+    String headline = headline(subject, good);
     assertEquals(subject + " are balanced and accurate.", headline);
-    assertEquals(headline, ClaimScoring.headline(headline, good));
+    assertEquals(headline, headline(headline, good));
 
     ArrayNode few = claims(author("Rents rose 4 percent", "true", null).put("central", true));
-    assertEquals(subject + " are too few to rate.", ClaimScoring.headline(subject, few));
+    assertEquals(subject + " are too few to rate.", headline(subject, few));
 
-    assertNull(ClaimScoring.headlineProblem(subject, ClaimScoring.headlineClause(good)));
+    assertNull(ClaimScoring.headlineProblem(subject, headlineClause(good)));
     String problem = ClaimScoring.headlineProblem("Rents are up because of immigration", null);
     assertNotNull(problem);
     assertTrue(problem.contains("subject of the headline"), problem);
     // The engine's own headline passed back as the title is still just the subject.
-    assertNull(ClaimScoring.headlineProblem(headline, ClaimScoring.headlineClause(good)));
+    assertNull(ClaimScoring.headlineProblem(headline, headlineClause(good)));
   }
 
   /** News checks q8 and q10, 2026-11-17: titles that carried their own verdict were published
@@ -656,7 +673,7 @@ class ClaimGroupsTest {
     assertEquals(100, score.path("accuracy_score").asInt());
     assertEquals(100, score.path("honesty_score").asInt());
     assertEquals("are accurate; 2 claims could not be confirmed",
-        ClaimScoring.verdictClause(score));
+        verdictClause(score));
   }
 
   @Test void fewerThanThreeCheckedClaimsAreTooFewToRate() {
@@ -666,7 +683,7 @@ class ClaimGroupsTest {
         author("Bicyclist deaths rose 4 percent", "unsupported", "neutral"),
         author("Pedestrian deaths fell", "unsupported", "neutral"));
     assertEquals("are too few to rate; 2 claims could not be confirmed",
-        ClaimScoring.verdictClause(ClaimScoring.score(claims, ClaimScoring.GROUP_AUTHOR)));
+        verdictClause(ClaimScoring.score(claims, ClaimScoring.GROUP_AUTHOR)));
   }
 
   /** Daily eval q14, run r3 (2026-11-11): nine of ten claims, all figures the article reported
@@ -756,7 +773,7 @@ class ClaimGroupsTest {
         author("Deaths fell 2.5 percent", "true", null),
         author("Q1 deaths fell 5 percent", "true", null),
         author("Bicyclist deaths rose 4 percent", "unsupported", "neutral"));
-    assertEquals(0, ClaimScoring.pinocchios(claims));
+    assertEquals(0, pinocchios(claims));
     assertNull(ClaimScoring.pinocchioProblem("**Rating: 0 Pinocchios** on the 0-4 Pinocchio "
         + "scale.", 0));
     String wrong = ClaimScoring.pinocchioProblem("Rating: 1 Pinocchio (mostly accurate).", 0);
@@ -799,8 +816,8 @@ class ClaimGroupsTest {
     ObjectNode record = author("Despite a record price", "partially false", "toward_thesis");
     record.put("inaccuracy", "the claim says record; the price is below the prior two auctions");
     claims.add(record);
-    assertEquals(1, ClaimScoring.pinocchios(claims));
-    String clause = ClaimScoring.verdictClause(
+    assertEquals(1, pinocchios(claims));
+    String clause = verdictClause(
         ClaimScoring.score(claims, ClaimScoring.headlineBlock(claims)));
     assertTrue(clause.contains("mostly accurate"), clause);
   }
@@ -823,7 +840,7 @@ class ClaimGroupsTest {
     assertEquals(ClaimScoring.BLOCK_AUTHOR_WITH_FIDELITY, ClaimScoring.headlineBlock(claims));
     JsonNode score = ClaimScoring.score(claims, ClaimScoring.headlineBlock(claims));
     assertEquals(5, score.path("checked").asInt());
-    assertEquals(0, ClaimScoring.pinocchios(claims));
+    assertEquals(0, pinocchios(claims));
   }
 
   @Test void enoughAuthorClaimsAreRatedWithoutTheFidelityClaims() {
@@ -834,7 +851,7 @@ class ClaimGroupsTest {
         author("Q1 deaths fell 5 percent", "true", null),
         claim("NHTSA says the rate is lowest since 2014", "fidelity", "false"));
     assertEquals("author_claims", ClaimScoring.headlineBlock(claims));
-    assertEquals(0, ClaimScoring.pinocchios(claims));
+    assertEquals(0, pinocchios(claims));
   }
 
   @Test void aMostlyTrueClaimAloneStillAllowsZeroPinocchios() {
@@ -845,20 +862,20 @@ class ClaimGroupsTest {
       claims.add(author("Fact " + i, "true", null));
     }
     claims.add(author("Deaths fell 2.5 percent", "mostly true", "neutral"));
-    assertEquals(0, ClaimScoring.pinocchios(claims));
+    assertEquals(0, pinocchios(claims));
   }
 
   @Test void tooFewCheckedClaimsEarnNoPinocchioRating() {
     ObjectNode central = author("Deaths fell", "true", null);
     central.put("central", true);
-    assertEquals(-1, ClaimScoring.pinocchios(claims(central,
+    assertEquals(-1, pinocchios(claims(central,
         author("Bicyclist deaths rose 4 percent", "unsupported", "neutral"))));
   }
 
   @Test void aMostlyFalseRecordEarnsThreePinocchios() {
     ObjectNode central = author("Wages were suppressed", "mostly false", "toward_thesis");
     central.put("central", true);
-    assertEquals(3, ClaimScoring.pinocchios(claims(central,
+    assertEquals(3, pinocchios(claims(central,
         author("Rents rose 9 percent", "mostly false", "toward_thesis"),
         author("Rents rose in 40 cities", "mostly false", "toward_thesis"))));
   }
@@ -880,5 +897,76 @@ class ClaimGroupsTest {
     cause.put("inaccuracy", "No evidence establishes the link; it is not measured here.");
     String falseCause = ClaimScoring.enforce(claims(fact, cause));
     assertTrue(falseCause == null || !falseCause.contains("claim 2 is graded"), falseCause);
+  }
+
+  private static ObjectNode framing(boolean central) {
+    ObjectNode f = MAPPER.createObjectNode();
+    f.put("applies", true);
+    f.put("central_claim", central);
+    f.put("reason", "The 94% is pass-through into import prices, not what consumers paid");
+    return f;
+  }
+
+  private static ArrayNode allTrueAuthorClaims() {
+    ObjectNode central = author("Americans paid 94 percent of the tariffs", "true", null);
+    central.put("central", true);
+    return claims(central,
+        author("The tariff rate rose in 2025", "true", null),
+        author("Import prices excluding tariffs held steady", "true", null));
+  }
+
+  /** A piece whose figures each hold up can still mislead by how it presents them: no
+   *  verdict records that, so the framing finding sets a floor under the rating and the
+   *  headline stops calling the piece balanced. */
+  @Test void misleadingFramingFloorsTheRatingAndIsSaidInTheHeadline() {
+    ArrayNode claims = allTrueAuthorClaims();
+    assertEquals(0, pinocchios(claims));
+    assertEquals("are balanced and accurate", headlineClause(claims));
+    assertEquals(1, ClaimScoring.pinocchios(claims, framing(false)));
+    assertEquals(2, ClaimScoring.pinocchios(claims, framing(true)));
+    assertEquals("are accurate, with misleading framing",
+        ClaimScoring.headlineClause(claims, framing(true)));
+    ObjectNode none = MAPPER.createObjectNode().put("applies", false);
+    assertEquals(0, ClaimScoring.pinocchios(claims, none));
+    assertEquals("are balanced and accurate", ClaimScoring.headlineClause(claims, none));
+  }
+
+  @Test void misleadingFramingNeverImprovesTheRating() {
+    ObjectNode central = author("Output hit a record", "false", "toward_thesis");
+    central.put("central", true);
+    ArrayNode claims = claims(central,
+        author("Stocks fell", "false", "toward_thesis"),
+        author("Exports rose", "false", "toward_thesis"));
+    assertEquals(4, ClaimScoring.pinocchios(claims, framing(false)));
+  }
+
+  @Test void framingGivesNoRatingToClaimsTooFewToRate() {
+    ObjectNode central = author("Output hit a record", "true", null);
+    central.put("central", true);
+    assertEquals(-1, ClaimScoring.pinocchios(claims(central), framing(true)));
+  }
+
+  @Test void theEnginesFramedHeadlinePassedBackAsTitleIsAccepted() {
+    ArrayNode claims = allTrueAuthorClaims();
+    String subject = "The Journal article's claims about tariffs";
+    String framed = ClaimScoring.headline(subject, claims, framing(true));
+    assertEquals(subject + " are accurate, with misleading framing.", framed);
+    assertNull(ClaimScoring.headlineProblem(framed,
+        ClaimScoring.headlineClause(claims, framing(true))));
+  }
+
+  @Test void validationMustStateWhetherTheFramingMisleads() {
+    assertNotNull(ClaimScoring.framingProblem(NO_FRAMING, 2));
+    assertNull(ClaimScoring.framingProblem(NO_FRAMING, 1));
+    assertNull(ClaimScoring.framingProblem(
+        MAPPER.createObjectNode().put("applies", false), 3));
+    assertNull(ClaimScoring.framingProblem(framing(true), 3));
+    assertNotNull(ClaimScoring.framingProblem(
+        MAPPER.createObjectNode().put("applies", "true"), 3));
+    assertNotNull(ClaimScoring.framingProblem(
+        framing(true).put("reason", " "), 3));
+    ObjectNode noCentral = framing(false);
+    noCentral.remove("central_claim");
+    assertNotNull(ClaimScoring.framingProblem(noCentral, 3));
   }
 }

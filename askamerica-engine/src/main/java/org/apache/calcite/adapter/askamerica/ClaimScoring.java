@@ -35,6 +35,10 @@ import java.util.regex.Pattern;
  * <p>Both scores are computed here from the graded claims, never chosen by the caller, so a
  * score cannot disagree with the verdicts under it. Honesty is how much of what a party
  * asserted held up; bias is which way that party's errors lean.
+ *
+ * <p>The Pinocchio rating and the headline also take the caller's {@link #FRAMING_FIELD}
+ * finding: a piece can mislead with figures that each hold up, which no claim's verdict
+ * records. The finding can only make the rating worse than the verdicts give.
  */
 final class ClaimScoring {
     static final String GROUP_FIDELITY = "fidelity";
@@ -78,6 +82,14 @@ final class ClaimScoring {
         "\\b(because|due to|caused by|as a result of|thanks to|owing to|driven by|led to|"
         + "leads to|resulted in|results in|is why|responsible for|blamed? (?:on|for))\\b",
         Pattern.CASE_INSENSITIVE);
+
+    /** The report argument stating whether the piece's framing misleads:
+     *  {@code {applies, central_claim, reason}}. */
+    static final String FRAMING_FIELD = "misleading_framing";
+    /** The least a piece with misleading framing is rated. */
+    static final int FRAMING_FLOOR = 1;
+    /** The least a piece is rated when the misleading framing is of its central claim. */
+    static final int FRAMING_CENTRAL_FLOOR = 2;
 
     private static final String SUBJECT_PREFIX = GROUP_SUBJECT + ":";
     private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -393,9 +405,11 @@ final class ClaimScoring {
      * too few to show a lean. Accuracy is judged on the claims checked against evidence; an
      * 'unsupported' claim was never shown false, so it is counted beside the verdict instead.
      */
-    static String verdictClause(JsonNode score) {
+    static String verdictClause(JsonNode score, JsonNode framing) {
+        boolean framed = framingFloor(framing) > 0;
+        String framingNote = framed ? ", with misleading framing" : "";
         if (score.path("checked").asInt() < MIN_FOR_LABEL) {
-            return "are too few to rate" + unsupportedNote(score);
+            return "are too few to rate" + framingNote + unsupportedNote(score);
         }
         int checked = score.path("accuracy_score").asInt();
         boolean inaccurate = score.path("inaccurate").asInt() > 0;
@@ -406,26 +420,28 @@ final class ClaimScoring {
         int errors = score.path("errors").asInt();
         String clause;
         if (errors == 0) {
-            clause = "are balanced and " + accuracy;
+            clause = framed ? "are " + accuracy : "are balanced and " + accuracy;
         } else if (errors < MIN_FOR_LABEL) {
             clause = "are " + accuracy;
         } else {
             int bias = score.path("bias_score").asInt();
             clause = bias <= -25 ? "are " + accuracy + " and cut against its own case"
+                : bias < 25 && framed ? "are " + accuracy
                 : "are " + (bias >= 75 ? "very biased" : bias >= 50 ? "biased"
                     : bias >= 25 ? "somewhat biased" : "balanced") + " and " + accuracy;
         }
-        return clause + unsupportedNote(score);
+        return clause + framingNote + unsupportedNote(score);
     }
 
     /**
      * The Washington Post Fact Checker rating the headline's block earns, 0-4, from the same
      * accuracy score as the headline's verdict: accurate 0, mostly accurate 1, partly false 2,
      * mostly false 3, false 4. A block with any checked claim graded partially false or worse
-     * is never rated 0: 0 means no inaccuracy at all. -1 when no single party speaks for the piece or its checked
-     * claims are too few to rate.
+     * is never rated 0: 0 means no inaccuracy at all. A {@code framing} finding that applies
+     * sets a floor under the rating. -1 when no single party speaks for the piece or its
+     * checked claims are too few to rate.
      */
-    static int pinocchios(JsonNode claims) {
+    static int pinocchios(JsonNode claims, JsonNode framing) {
         String block = headlineBlock(claims);
         if (block == null) {
             return -1;
@@ -436,7 +452,48 @@ final class ClaimScoring {
         }
         int a = score.path("accuracy_score").asInt();
         boolean inaccurate = score.path("inaccurate").asInt() > 0;
-        return a >= 90 && !inaccurate ? 0 : a >= 75 ? 1 : a >= 50 ? 2 : a >= 25 ? 3 : 4;
+        int fromClaims = a >= 90 && !inaccurate ? 0 : a >= 75 ? 1 : a >= 50 ? 2 : a >= 25 ? 3 : 4;
+        return Math.max(fromClaims, framingFloor(framing));
+    }
+
+    /** The least rating the framing finding allows; 0 when it does not apply or is absent. */
+    static int framingFloor(JsonNode framing) {
+        if (!framing.path("applies").asBoolean(false)) {
+            return 0;
+        }
+        return framing.path("central_claim").asBoolean(false)
+            ? FRAMING_CENTRAL_FLOOR : FRAMING_FLOOR;
+    }
+
+    /**
+     * A validation of two or more claims MUST say whether the piece's framing misleads, and a
+     * finding that applies MUST say whether it concerns the central claim and why; null when
+     * it does.
+     */
+    static String framingProblem(JsonNode framing, int claimCount) {
+        if (framing.isMissingNode() || framing.isNull()) {
+            return claimCount < 2 ? null
+                : "validation refused: a validation of two or more claims MUST carry `"
+                    + FRAMING_FIELD + "`. Pass {\"applies\": true, \"central_claim\": "
+                    + "true|false, \"reason\": \"...\"} when the piece misleads by how it "
+                    + "presents what it reports (a headline that goes further than the body or "
+                    + "the source, a contested estimate presented as settled, an omitted "
+                    + "official figure or dissent that changes the conclusion), and "
+                    + "{\"applies\": false} only when your report says nothing of that kind.";
+        }
+        if (!framing.path("applies").isBoolean()) {
+            return "validation refused: `" + FRAMING_FIELD + "` MUST be an object whose "
+                + "`applies` is true or false.";
+        }
+        if (framing.path("applies").asBoolean()
+                && (!framing.path("central_claim").isBoolean()
+                    || framing.path("reason").asText("").trim().isEmpty())) {
+            return "validation refused: `" + FRAMING_FIELD + "` with `applies`: true MUST "
+                + "carry `central_claim` (true when the framing concerns the central claim or "
+                + "the headline that states it, else false) and `reason` (what the piece "
+                + "presents and what the evidence shows instead).";
+        }
+        return null;
     }
 
     private static final java.util.regex.Pattern PINOCCHIO_RATING =
@@ -542,8 +599,8 @@ final class ClaimScoring {
      * mostly false." The subject is returned as given when no single party speaks for the
      * piece.
      */
-    static String headline(String subject, JsonNode claims) {
-        String clause = headlineClause(claims);
+    static String headline(String subject, JsonNode claims, JsonNode framing) {
+        String clause = headlineClause(claims, framing);
         String s = subject.trim().replaceAll("[.!?\\s]+$", "");
         if (clause == null) {
             return s;
@@ -553,9 +610,9 @@ final class ClaimScoring {
 
     /** The verdict clause {@link #headline} appends; null when no single party speaks for the
      *  piece. Call only on claims {@link #enforce} accepted. */
-    static String headlineClause(JsonNode claims) {
+    static String headlineClause(JsonNode claims, JsonNode framing) {
         String block = headlineBlock(claims);
-        return block == null ? null : verdictClause(score(claims, block));
+        return block == null ? null : verdictClause(score(claims, block), framing);
     }
 
     /**
