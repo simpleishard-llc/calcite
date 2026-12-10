@@ -2184,10 +2184,17 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "AskAmerica's Senate roll-call records show Fetterman voting with the majority of Democratic-caucus senators on 587 of 736 yea-or-nay votes from January 2025 through May 2026, or 79.8 percent. \"Overwhelmingly\" has no fixed threshold.",
+   "evidence": [
+    {
+     "label": "law.member_roll_call_votes (Senate roll calls, Jan. 2025 to May 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "WITH f AS (SELECT congress, session_number, roll_number, vote_cast AS fv FROM law.member_roll_call_votes WHERE chamber='Senate' AND member_last_name='Fetterman' AND vote_date >= '2025-01-01' AND vote_date <= '2026-05-31' AND vote_cast IN ('Yea','Nay')), d AS (SELECT congress, session_number, roll_number, SUM(CASE WHEN vote_cast='Yea' THEN 1 ELSE 0 END) y, SUM(CASE WHEN vote_cast='Nay' THEN 1 ELSE 0 END) n FROM law.member_roll_call_votes WHERE chamber='Senate' AND party IN ('D','ID') AND member_last_name<>'Fetterman' AND vote_date >= '2025-01-01' AND vote_date <= '2026-05-31' GROUP BY congress, session_number, roll_number) SELECT COUNT(*) votes, SUM(CASE WHEN d.y<>d.n AND ((fv='Yea' AND d.y>d.n) OR (fv='Nay' AND d.n>d.y)) THEN 1 ELSE 0 END) with_maj, SUM(CASE WHEN d.y=d.n THEN 1 ELSE 0 END) ties, MIN(d.congress) c FROM f JOIN d USING (congress, session_number, roll_number)"
+    }
+   ],
+   "check_run": "q213/askamerica/2026-12-10"
   },
   {
    "id": 62,
