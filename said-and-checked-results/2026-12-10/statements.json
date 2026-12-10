@@ -1448,10 +1448,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "USDA payment error rate tables show West Virginia's SNAP error rate falling from 10.98 percent in fiscal 2023 to 9.43 percent in 2024 and 6.69 percent in 2025, toward but still above 6 percent. Whether the state's effort is \"diligent\" was not tested.",
+   "evidence": [
+    {
+     "label": "USDA FNS, SNAP payment error rates, fiscal 2025",
+     "url": "https://www.fns.usda.gov/sites/default/files/resource-files/snap-qcfy25-per.pdf"
+    },
+    {
+     "label": "USDA FNS, SNAP payment error rates, fiscal 2024",
+     "url": "https://www.fns.usda.gov/sites/default/files/resource-files/snap-fy24QC-PER.pdf"
+    },
+    {
+     "label": "USDA FNS, SNAP payment error rates, fiscal 2023",
+     "url": "https://www.fns.usda.gov/sites/default/files/resource-files/snap-fy23-qc-payment-error-rate.pdf"
+    }
+   ],
+   "check_run": "q209/askamerica/2026-12-10"
   },
   {
    "id": 41,
@@ -1512,10 +1525,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The American Council on Renewable Energy puts capital waiting on federal permits at about $1 trillion or more, and the $1.7 trillion to $2.4 trillion range it cites measures unrealized GDP, a different quantity; McKinsey's $1.1 trillion to $1.5 trillion figure could not be read directly. Estimates exist near the claimed scale, but none found measures held-back investment at about $2 trillion.",
+   "evidence": [
+    {
+     "label": "ACORE issue brief, Scaling Energy Infrastructure (Dec. 2025)",
+     "url": "https://acore.org/wp-content/uploads/2025/12/ACORE-Issue-Brief_Scaling-Energy-Infrastructure.pdf"
+    }
+   ],
+   "check_run": "q210/askamerica/2026-12-10"
   },
   {
    "id": 43,
@@ -1550,10 +1568,25 @@
      "url": "https://www.pbs.org/newshour/show/gop-sen-capito-on-shutdown-talks-and-benefits-of-permitting-reform"
     }
    ],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "contradicted",
+   "finding": "The enacted law (H.R. 2347, Public Law 119-155) limits EPA's Clean Water Act 404(c) authority to the period between a complete permit application and the permit's issuance, and narrows National Historic Preservation Act Section 106 from \"direct or indirect\" effects to direct ones, excluding visual, atmospheric and audible elements from \"adverse effect\". What remains open: whether narrowing these review authorities counts as loosening a \"standard\"; the law sets no new pollution limits.",
+   "evidence": [
+    {
+     "label": "law.bills and law.bill_text_versions (H.R. 2347, 119th Congress)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_text, latest_action_date, law_type, law_number FROM law.bills WHERE congress=119 AND ((bill_type='s' AND bill_number=5653) OR (bill_type='hr' AND bill_number=2347));\nSELECT version_type, version_date, url FROM law.bill_text_versions WHERE congress=119 AND bill_type='hr' AND bill_number=2347"
+    },
+    {
+     "label": "H.R. 2347, enrolled bill text (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr2347enr/html/BILLS-119hr2347enr.htm"
+    },
+    {
+     "label": "Congressional Research Service, R49506 (Dec. 1, 2026)",
+     "url": "https://www.everycrsreport.com/files/2026-12-01_R49506_12a99a7b50b1118ba6502848e24e2734cade57bd.pdf"
+    }
+   ],
+   "check_run": "q210/askamerica/2026-12-10"
   },
   {
    "id": 44,
@@ -1582,10 +1615,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "NPR reported on June 2, 2021 that Capito led the Senate Republican negotiators in infrastructure talks with President Biden that spring. She is not listed as a cosponsor of the Infrastructure Investment and Jobs Act; the statement claims work on the bill, not sponsorship.",
+   "evidence": [
+    {
+     "label": "NPR, President Biden and GOP Sen. Capito meet to discuss infrastructure deal (June 2, 2021)",
+     "url": "https://www.npr.org/2021/06/02/1002604377/president-biden-and-gop-sen-capito-meet-to-discuss-infrastructure-deal"
+    }
+   ],
+   "check_run": "q210/askamerica/2026-12-10"
   },
   {
    "id": 45,
