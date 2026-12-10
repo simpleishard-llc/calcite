@@ -106,7 +106,11 @@ comment: >
   `lobbying_registrants` and `lobbying_clients`; and the code lists `lobbying_issue_codes`,
   `lobbying_government_entity_codes`, `lobbying_filing_types` and
   `lobbying_contribution_item_types`. The Senate Office of Public Records cannot vouch for
-  the lobbying data or analyses derived from it after retrieval from LDA.gov.
+  the lobbying data or analyses derived from it after retrieval from LDA.gov. Foreign Agents Registration Act
+  (FARA) data from the Department of Justice is in `fara_registrants` (US agents of foreign
+  principals), `fara_foreign_principals` (the foreign governments and other principals they
+  represent, by country), `fara_short_form_registrants` (the individuals working on those
+  accounts) and `fara_registrant_documents` (filed statements and exhibits, with PDF links).
 
 # ============================================================================
 # COLUMN TEMPLATES
@@ -7437,6 +7441,381 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  # ---------------------------------------------------------------------------
+  # FARA — Foreign Agents Registration Act registrants, foreign principals, short forms, documents
+  # ---------------------------------------------------------------------------
+  # DOJ FARA eFile bulk data (keyless; verified live 2026-12-10, regenerated daily). The XML zips
+  # are read, not the CSV ones, which leave quotes inside fields unescaped. Financial detail is
+  # published only inside the filed PDFs.
+  - name: fara_registrants
+    timeColumn: registration_date  # observation time; this table has no column named 'year'
+    dataset_type: snapshot
+    pattern: "type=fara_registrants/*.parquet"
+    partitions: *lobbying_type_partitions
+    comment: >
+      Registrants under the Foreign Agents Registration Act (FARA): the US firms and people that have
+      registered with the Department of Justice as agents of foreign principals, from 1942 to the
+      present, active and terminated. termination_date is null for a registration still active. Who
+      each one represents is in fara_foreign_principals, its individual staff in
+      fara_short_form_registrants and its filed documents in fara_registrant_documents, all joined on
+      registration_number. A few registration numbers appear on more than one row, so count
+      COUNT(DISTINCT registration_number). FARA is separate from the Lobbying Disclosure Act: agents
+      of foreign governments and political parties register here, not in the lobbying_* tables.
+      Snapshot of the FARA eFile bulk data, replaced whole on each run.
+
+    dimensions:
+      type:
+        - fara_registrants
+
+    columns:
+      - name: registration_number
+        type: integer
+        nullable: false
+        comment: "FARA registration number of the registrant; joins the four fara_* tables"
+      - name: registrant_name
+        type: string
+        nullable: true
+        comment: "Registrant name (firm, or person as 'Last, First')"
+      - name: business_name
+        type: string
+        nullable: true
+        comment: "Other business name the registrant reported"
+      - name: registration_date
+        type: date
+        nullable: true
+        comment: "Date the registrant registered"
+      - name: termination_date
+        type: date
+        nullable: true
+        comment: "Date the registration ended; null while active"
+      - name: address_1
+        type: string
+        nullable: true
+        comment: "Street address of the registrant, first line"
+      - name: address_2
+        type: string
+        nullable: true
+        comment: "Street address of the registrant, second line"
+      - name: city
+        type: string
+        nullable: true
+        comment: "City of the registrant"
+      - name: state
+        type: string
+        nullable: true
+        comment: "Two-letter US state of the registrant; null when the source gives none, as for most addresses abroad"
+      - name: zip
+        type: string
+        nullable: true
+        comment: "ZIP or postal code of the registrant, as text"
+      - name: record_seq
+        type: integer
+        nullable: false
+        comment: "Position of this record among the file's records for the same registration_number; with registration_number it identifies the row within one load. Not a source identifier and not stable between loads"
+
+    # FaraBulkDataProvider downloads the table's bulk XML zip; the url below is only the anchor.
+    source:
+      type: http
+      url: "https://efile.fara.gov/ords/fara/f?p=API:BULKDATA"
+      method: GET
+      response:
+        format: json
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.law.FaraBulkDataProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=fara_registrants/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/law"
+        overwritePartitions: true   # snapshot: replace the whole table each run
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  - name: fara_foreign_principals
+    timeColumn: principal_registration_date  # observation time; this table has no column named 'year'
+    dataset_type: snapshot
+    pattern: "type=fara_foreign_principals/*.parquet"
+    partitions: *lobbying_type_partitions
+    comment: >
+      The foreign governments, political parties, officials, companies and other foreign principals
+      that FARA registrants represent, one row per registrant and principal engagement, from 1942 to
+      the present, with the country represented. principal_termination_date is null for an engagement
+      still active. country is upper case as the Department of Justice writes it (for example QATAR,
+      SAUDI ARABIA, CHINA), so filter country = 'QATAR' to list who works for Qatar. The same
+      principal can be spelled differently across registrants and a principal is often an embassy,
+      ministry or third-party firm acting for a government, so filter on country rather than the name.
+      The amounts a principal paid are not in this table; they are inside the supplemental statements
+      listed in fara_registrant_documents. Snapshot of the FARA eFile bulk data.
+
+    dimensions:
+      type:
+        - fara_foreign_principals
+
+    columns:
+      - name: registration_number
+        type: integer
+        nullable: false
+        comment: "FARA registration number of the registrant; joins the four fara_* tables"
+      - name: registrant_name
+        type: string
+        nullable: true
+        comment: "Registrant (the US agent: a firm or a person) as the file spells it"
+      - name: registrant_registration_date
+        type: date
+        nullable: true
+        comment: "Date the registrant registered under FARA"
+      - name: foreign_principal
+        type: string
+        nullable: true
+        comment: "Name of the foreign principal as filed"
+      - name: country
+        type: string
+        nullable: true
+        comment: "Country or location represented, upper case"
+      - name: principal_registration_date
+        type: date
+        nullable: true
+        comment: "Date the registrant registered this foreign principal"
+      - name: principal_termination_date
+        type: date
+        nullable: true
+        comment: "Date the engagement ended; null while active"
+      - name: address_1
+        type: string
+        nullable: true
+        comment: "Street address of the foreign principal, first line"
+      - name: address_2
+        type: string
+        nullable: true
+        comment: "Street address of the foreign principal, second line"
+      - name: city
+        type: string
+        nullable: true
+        comment: "City of the foreign principal"
+      - name: state
+        type: string
+        nullable: true
+        comment: "Two-letter US state of the foreign principal; null when the source gives none, as for most addresses abroad"
+      - name: zip
+        type: string
+        nullable: true
+        comment: "ZIP or postal code of the foreign principal, as text"
+      - name: record_seq
+        type: integer
+        nullable: false
+        comment: "Position of this record among the file's records for the same registration_number; with registration_number it identifies the row within one load. Not a source identifier and not stable between loads"
+
+    # FaraBulkDataProvider downloads the table's bulk XML zip; the url below is only the anchor.
+    source:
+      type: http
+      url: "https://efile.fara.gov/ords/fara/f?p=API:BULKDATA"
+      method: GET
+      response:
+        format: json
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.law.FaraBulkDataProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=fara_foreign_principals/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/law"
+        overwritePartitions: true   # snapshot: replace the whole table each run
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  - name: fara_short_form_registrants
+    timeColumn: short_form_date  # observation time; this table has no column named 'year'
+    dataset_type: snapshot
+    pattern: "type=fara_short_form_registrants/*.parquet"
+    partitions: *lobbying_type_partitions
+    comment: >
+      The individuals who filed a FARA short-form registration under a registrant: the partners,
+      employees and subcontracted persons who work on the foreign account, one row per short form,
+      from 1942 to the present. short_form_termination_date is null while the person remains
+      registered. Join to fara_foreign_principals on registration_number for the countries that
+      person's firm represents; the source does not say which of the firm's principals each person
+      works for. A few dates are keying errors in the source (a year of 1900). Address columns are the
+      registrant's business address. Snapshot of the FARA eFile bulk data.
+
+    dimensions:
+      type:
+        - fara_short_form_registrants
+
+    columns:
+      - name: registration_number
+        type: integer
+        nullable: false
+        comment: "FARA registration number of the registrant; joins the four fara_* tables"
+      - name: registrant_name
+        type: string
+        nullable: true
+        comment: "Registrant (the US agent: a firm or a person) as the file spells it"
+      - name: registrant_registration_date
+        type: date
+        nullable: true
+        comment: "Date the registrant registered under FARA"
+      - name: last_name
+        type: string
+        nullable: true
+        comment: "Last name of the individual"
+      - name: first_name
+        type: string
+        nullable: true
+        comment: "First name (and middle name or initial) of the individual"
+      - name: short_form_date
+        type: date
+        nullable: true
+        comment: "Date of the short-form registration"
+      - name: short_form_termination_date
+        type: date
+        nullable: true
+        comment: "Date the person's short-form registration ended; null while active"
+      - name: address_1
+        type: string
+        nullable: true
+        comment: "Street address of the registrant, first line"
+      - name: address_2
+        type: string
+        nullable: true
+        comment: "Street address of the registrant, second line"
+      - name: city
+        type: string
+        nullable: true
+        comment: "City of the registrant"
+      - name: state
+        type: string
+        nullable: true
+        comment: "Two-letter US state of the registrant; null when the source gives none, as for most addresses abroad"
+      - name: zip
+        type: string
+        nullable: true
+        comment: "ZIP or postal code of the registrant, as text"
+      - name: record_seq
+        type: integer
+        nullable: false
+        comment: "Position of this record among the file's records for the same registration_number; with registration_number it identifies the row within one load. Not a source identifier and not stable between loads"
+
+    # FaraBulkDataProvider downloads the table's bulk XML zip; the url below is only the anchor.
+    source:
+      type: http
+      url: "https://efile.fara.gov/ords/fara/f?p=API:BULKDATA"
+      method: GET
+      response:
+        format: json
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.law.FaraBulkDataProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=fara_short_form_registrants/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/law"
+        overwritePartitions: true   # snapshot: replace the whole table each run
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  - name: fara_registrant_documents
+    timeColumn: date_stamped  # observation time; this table has no column named 'year'
+    dataset_type: snapshot
+    pattern: "type=fara_registrant_documents/*.parquet"
+    partitions: *lobbying_type_partitions
+    comment: >
+      Index of the documents FARA registrants have filed, one row per filing entry: document_type is
+      Registration Statement, Supplemental Statement (the six-monthly report), Amendment, Short-Form,
+      Exhibit AB, Exhibit C, Exhibit D, Informational Materials, Dissemination Report or Conflict
+      Provision. document_url links to the PDF. The money received from foreign principals, spending,
+      political contributions and contacts with US officials are reported inside those PDFs and are
+      not extracted into any column, so use this table to find the filing and read it. The file
+      repeats some entries, so count COUNT(DISTINCT document_url) for documents available online.
+      Snapshot of the FARA eFile bulk data.
+
+    dimensions:
+      type:
+        - fara_registrant_documents
+
+    columns:
+      - name: registration_number
+        type: integer
+        nullable: false
+        comment: "FARA registration number of the registrant; joins the four fara_* tables"
+      - name: registrant_name
+        type: string
+        nullable: true
+        comment: "Registrant (the US agent: a firm or a person) as the file spells it"
+      - name: date_stamped
+        type: date
+        nullable: true
+        comment: "Date the Department of Justice stamped the filing; a very few are keying errors in the source"
+      - name: document_type
+        type: string
+        nullable: true
+        comment: "Kind of filing"
+      - name: short_form_name
+        type: string
+        nullable: true
+        comment: "Individual a Short-Form filing is for, as 'Last, First'; null on other documents"
+      - name: foreign_principal
+        type: string
+        nullable: true
+        comment: "Foreign principal the document concerns, when the source names one"
+      - name: country
+        type: string
+        nullable: true
+        comment: "Country of that foreign principal, upper case"
+      - name: document_url
+        type: string
+        nullable: true
+        comment: "URL of the PDF on efile.fara.gov; null when the filing is available only at the FARA Public Office"
+      - name: record_seq
+        type: integer
+        nullable: false
+        comment: "Position of this record among the file's records for the same registration_number; with registration_number it identifies the row within one load. Not a source identifier and not stable between loads"
+
+    # FaraBulkDataProvider downloads the table's bulk XML zip; the url below is only the anchor.
+    source:
+      type: http
+      url: "https://efile.fara.gov/ords/fara/f?p=API:BULKDATA"
+      method: GET
+      response:
+        format: json
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.law.FaraBulkDataProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=fara_registrant_documents/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/law"
+        overwritePartitions: true   # snapshot: replace the whole table each run
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
 # ============================================================================
 # VIEWS
 # ============================================================================
@@ -8060,6 +8439,18 @@ constraints:
       - columns: [filing_id]
         targetTable: fd_filings
         targetColumns: [filing_id]
+
+  fara_registrants:
+    primaryKey: [registration_number, record_seq]
+
+  fara_foreign_principals:
+    primaryKey: [registration_number, record_seq]
+
+  fara_short_form_registrants:
+    primaryKey: [registration_number, record_seq]
+
+  fara_registrant_documents:
+    primaryKey: [registration_number, record_seq]
 
   committee_meetings:
     primaryKey: [congress, chamber, event_id]

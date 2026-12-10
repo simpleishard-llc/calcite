@@ -12,6 +12,7 @@
 --         committee_meeting_witnesses, committee_hearings, committee_hearing_witnesses,
 --         fd_filings, fd_assets, fd_income, fd_transactions, fd_liabilities, fd_gifts, fd_travel,
 --         fd_positions, fd_agreements, fd_compensation (Senate eFD financial disclosures)
+--         fara_registrants, fara_foreign_principals, fara_short_form_registrants, fara_registrant_documents
 -- All tables are Iceberg; reads via iceberg_scan.
 -- T4/T5 exclude partition column 'title'; T5 also excludes 'release_point' (one value per run
 -- by design: the whole table is replaced from a single OLRC release point).
@@ -5655,6 +5656,285 @@ FROM (SELECT COUNT(DISTINCT state_abbr) AS n FROM iceberg_scan('s3://${GOVDATA_D
       WHERE source_type = 'regulations'
         AND snapshot_year = (SELECT MAX(snapshot_year) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_regdata', allow_moved_paths := true)
                              WHERE source_type = 'regulations'));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: fara_registrants (FARA eFile bulk data; snapshot, replaced whole each run)
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_registrants', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_registrants', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_registrants', 'T2_row_count',
+  CASE WHEN n >= 7000 THEN 'pass' ELSE 'fail' END,
+  n, 7000, 'Expected at least 7000 rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_registrants', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_registrants', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_registrants', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_registrants', allow_moved_paths := true))
+  WHERE null_percentage = 100.0 AND column_name NOT IN ('type')
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_registrants', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_registrants', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type')
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_registrants', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL registration_number, record_seq, registrant_name, registration_date rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_registrants', allow_moved_paths := true)
+      WHERE registration_number IS NULL OR record_seq IS NULL OR registrant_name IS NULL OR registration_date IS NULL);
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_registrants', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (registration_number, record_seq) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT registration_number, record_seq FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_registrants', allow_moved_paths := true)
+      GROUP BY 1, 2 HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_registrants', 'T7_active_registrations',
+  CASE WHEN n BETWEEN 300 AND 2000 THEN 'pass' ELSE 'fail' END,
+  n, 300, 'Active registrations (termination_date null); 539 on 2026-12-10'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_registrants', allow_moved_paths := true) WHERE termination_date IS NULL);
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_registrants', 'T7_date_range',
+  CASE WHEN lo = 1942 AND hi >= YEAR(CURRENT_DATE) - 1 THEN 'pass' ELSE 'fail' END,
+  lo, 1942, 'registration_date spans 1942 to the present'
+FROM (SELECT YEAR(MIN(registration_date)) AS lo, YEAR(MAX(registration_date)) AS hi FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_registrants', allow_moved_paths := true));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: fara_foreign_principals (FARA eFile bulk data; snapshot, replaced whole each run)
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_foreign_principals', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_foreign_principals', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_foreign_principals', 'T2_row_count',
+  CASE WHEN n >= 17500 THEN 'pass' ELSE 'fail' END,
+  n, 17500, 'Expected at least 17500 rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_foreign_principals', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_foreign_principals', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_foreign_principals', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_foreign_principals', allow_moved_paths := true))
+  WHERE null_percentage = 100.0 AND column_name NOT IN ('type')
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_foreign_principals', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_foreign_principals', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type')
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_foreign_principals', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL registration_number, record_seq, foreign_principal, country, principal_registration_date rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_foreign_principals', allow_moved_paths := true)
+      WHERE registration_number IS NULL OR record_seq IS NULL OR foreign_principal IS NULL OR country IS NULL OR principal_registration_date IS NULL);
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_foreign_principals', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (registration_number, record_seq) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT registration_number, record_seq FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_foreign_principals', allow_moved_paths := true)
+      GROUP BY 1, 2 HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_foreign_principals', 'T7_country_coverage',
+  CASE WHEN n >= 200 THEN 'pass' ELSE 'fail' END,
+  n, 200, 'Distinct countries represented'
+FROM (SELECT COUNT(DISTINCT country) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_foreign_principals', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_foreign_principals', 'T7_active_qatar',
+  CASE WHEN n >= 5 THEN 'pass' ELSE 'fail' END,
+  n, 5, 'Active principals for QATAR'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_foreign_principals', allow_moved_paths := true) WHERE country = 'QATAR' AND principal_termination_date IS NULL);
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_foreign_principals', 'T7_orphan_rows',
+  CASE WHEN n <= 25 THEN 'pass' ELSE 'fail' END,
+  n, 25, 'Rows whose registration_number is not in fara_registrants (the files are generated separately)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_foreign_principals', allow_moved_paths := true) c
+      WHERE NOT EXISTS (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_registrants', allow_moved_paths := true) r WHERE r.registration_number = c.registration_number));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: fara_short_form_registrants (FARA eFile bulk data; snapshot, replaced whole each run)
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_short_form_registrants', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_short_form_registrants', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_short_form_registrants', 'T2_row_count',
+  CASE WHEN n >= 44000 THEN 'pass' ELSE 'fail' END,
+  n, 44000, 'Expected at least 44000 rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_short_form_registrants', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_short_form_registrants', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_short_form_registrants', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_short_form_registrants', allow_moved_paths := true))
+  WHERE null_percentage = 100.0 AND column_name NOT IN ('type')
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_short_form_registrants', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_short_form_registrants', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type')
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_short_form_registrants', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL registration_number, record_seq rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_short_form_registrants', allow_moved_paths := true)
+      WHERE registration_number IS NULL OR record_seq IS NULL);
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_short_form_registrants', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (registration_number, record_seq) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT registration_number, record_seq FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_short_form_registrants', allow_moved_paths := true)
+      GROUP BY 1, 2 HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_short_form_registrants', 'T7_orphan_rows',
+  CASE WHEN n <= 25 THEN 'pass' ELSE 'fail' END,
+  n, 25, 'Rows whose registration_number is not in fara_registrants (the files are generated separately)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_short_form_registrants', allow_moved_paths := true) c
+      WHERE NOT EXISTS (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_registrants', allow_moved_paths := true) r WHERE r.registration_number = c.registration_number));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: fara_registrant_documents (FARA eFile bulk data; snapshot, replaced whole each run)
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_registrant_documents', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_registrant_documents', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_registrant_documents', 'T2_row_count',
+  CASE WHEN n >= 150000 THEN 'pass' ELSE 'fail' END,
+  n, 150000, 'Expected at least 150000 rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_registrant_documents', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_registrant_documents', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_registrant_documents', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_registrant_documents', allow_moved_paths := true))
+  WHERE null_percentage = 100.0 AND column_name NOT IN ('type')
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_registrant_documents', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_registrant_documents', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type')
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_registrant_documents', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL registration_number, record_seq, date_stamped, document_type rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_registrant_documents', allow_moved_paths := true)
+      WHERE registration_number IS NULL OR record_seq IS NULL OR date_stamped IS NULL OR document_type IS NULL);
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_registrant_documents', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (registration_number, record_seq) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT registration_number, record_seq FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_registrant_documents', allow_moved_paths := true)
+      GROUP BY 1, 2 HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_registrant_documents', 'T7_document_types',
+  CASE WHEN n >= 3000 THEN 'pass' ELSE 'fail' END,
+  n, 3000, 'Registration Statement entries'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_registrant_documents', allow_moved_paths := true) WHERE document_type = 'Registration Statement');
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_registrant_documents', 'T7_url_share',
+  CASE WHEN share >= 0.7 AND share < 1 THEN 'pass' ELSE 'fail' END,
+  share, 0.7, 'Share of entries with an online PDF (offline paper filings have a null document_url)'
+FROM (SELECT COUNT(document_url)::DOUBLE / COUNT(*) AS share FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_registrant_documents', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_registrant_documents', 'T7_recent_filings',
+  CASE WHEN age <= 14 THEN 'pass' ELSE 'fail' END,
+  age, 14, 'Days since the newest date_stamped'
+FROM (SELECT DATE_DIFF('day', MAX(date_stamped), CURRENT_DATE) AS age FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_registrant_documents', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'fara_registrant_documents', 'T7_orphan_rows',
+  CASE WHEN n <= 25 THEN 'pass' ELSE 'fail' END,
+  n, 25, 'Rows whose registration_number is not in fara_registrants (the files are generated separately)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_registrant_documents', allow_moved_paths := true) c
+      WHERE NOT EXISTS (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_registrants', allow_moved_paths := true) r WHERE r.registration_number = c.registration_number));
 
 -- ─────────────────────────────────────────────────────────────
 -- Final results
