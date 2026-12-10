@@ -2328,10 +2328,25 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Rep. Steil's H.R. 11142, which the House passed, bars members from buying covered investments but lets them sell after a 7- to 14-day public notice, so it does not ban trading. Rep. Luna's H.R. 11236 bars trading and allows sales only with a waiver for listed life events, which comes close to a ban; NPR's account does not tie \"this bill\" to either.",
+   "evidence": [
+    {
+     "label": "law.bills (House stock-trading bills, Dec. 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND bill_type='hr' AND latest_action_date >= '2026-12-01' AND (LOWER(title) LIKE '%stock%' OR LOWER(title) LIKE '%trading%' OR LOWER(title) LIKE '%congress%trust%') FETCH FIRST 20 ROWS ONLY;\nSELECT b.bill_number, b.title, b.latest_action_text, v.version_type, v.url FROM law.bills b LEFT JOIN law.bill_text_versions v ON v.congress=b.congress AND v.bill_type=b.bill_type AND v.bill_number=b.bill_number WHERE b.congress=119 AND b.bill_type='hr' AND b.bill_number IN (3495,5267,11142);\nSELECT bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND bill_type IN ('hr','hres') AND latest_action_date >= '2026-12-01' AND (LOWER(latest_action_text) LIKE '%luna%' OR LOWER(latest_action_text) LIKE '%stock%' OR LOWER(title) LIKE '%luna%' OR LOWER(latest_action_text) LIKE '%h.r. 11142%') FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "H.R. 11142 (Steil), introduced text (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11142ih/html/BILLS-119hr11142ih.htm"
+    },
+    {
+     "label": "H.R. 11236 (Luna), introduced text (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11236ih/html/BILLS-119hr11236ih.htm"
+    }
+   ],
+   "check_run": "q215/askamerica/2026-12-10"
   }
  ]
 }
