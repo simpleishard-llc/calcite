@@ -247,10 +247,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The only account of the Dec. 3, 2026 call and its praise of the economy is the president's own, given in a speech that day; AP reported that a Federal Reserve spokesperson declined to comment. No Fed or Warsh statement confirms the call, and no official record shows it did not happen.",
+   "evidence": [
+    {
+     "label": "AP via WSB-TV, Trump says Fed chair Warsh reached out to praise economic growth (Dec. 3, 2026)",
+     "url": "https://www.wsbtv.com/news/business/trump-says-federal/V7FQAAQJCU355KM6LDZ27VZZAI/?outputType=amp"
+    }
+   ],
+   "check_run": "q202/askamerica/2026-12-10"
   },
   {
    "id": 6,
@@ -415,10 +420,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Official assessments, as reported by NBC News, AP and The National, conflict: the CIA director said key sites were destroyed, an early DIA assessment put the program back by months, and the IAEA said the three enrichment plants were destroyed or badly damaged while much of Iran's 60 percent enriched uranium is probably intact at Isfahan. The IAEA and U.S. intelligence documents could not be read directly.",
+   "evidence": [
+    {
+     "label": "The National, IAEA's Grossi on Iran's uranium stockpile at Isfahan (Mar. 10, 2026)",
+     "url": "https://www.thenationalnews.com/news/europe/2026/03/10/irans-uranium-stockpile-likely-intact-in-isfahan-iaeas-grossi-says"
+    },
+    {
+     "label": "PBS NewsHour/AP, IAEA unable to verify Iran's uranium stockpile (Nov. 12, 2025)",
+     "url": "https://www.pbs.org/newshour/world/un-watchdog-hasnt-been-able-to-verify-irans-stockpile-of-near-weapons-grade-uranium-in-months"
+    },
+    {
+     "label": "NBC News, CIA and DIA assessments of the strikes (June 25, 2025)",
+     "url": "https://www.nbcnews.com/politics/national-security/cia-says-irans-nuclear-program-severely-damaged-us-strikes-rcna215121"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-10"
   },
   {
    "id": 12,
@@ -447,10 +465,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "As reported by AP and The National, the IAEA says the enrichment plants at Natanz and Fordow were destroyed or badly damaged, while the Isfahan tunnel complex appears not to have been badly damaged, and inspectors have had no access to verify the sites. No record found says the struck sites are still operating; the IAEA reports themselves could not be read directly.",
+   "evidence": [
+    {
+     "label": "The National, IAEA's Grossi on Iran's uranium stockpile at Isfahan (Mar. 10, 2026)",
+     "url": "https://www.thenationalnews.com/news/europe/2026/03/10/irans-uranium-stockpile-likely-intact-in-isfahan-iaeas-grossi-says"
+    },
+    {
+     "label": "PBS NewsHour/AP, IAEA unable to verify Iran's uranium stockpile (Nov. 12, 2025)",
+     "url": "https://www.pbs.org/newshour/world/un-watchdog-hasnt-been-able-to-verify-irans-stockpile-of-near-weapons-grade-uranium-in-months"
+    },
+    {
+     "label": "NBC News, CIA and DIA assessments of the strikes (June 25, 2025)",
+     "url": "https://www.nbcnews.com/politics/national-security/cia-says-irans-nuclear-program-severely-damaged-us-strikes-rcna215121"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-10"
   },
   {
    "id": 13,
@@ -545,10 +576,17 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "AskAmerica's daily prices show Nvidia's stock up 20.9 percent and the SPY S&P 500 fund up 7.1 percent from Nov. 20, 2026 (the last close before the board reinstated Jensen Huang on Nov. 23) to Dec. 2, but measured from the Nov. 23 close Nvidia fell 8.1 percent and SPY rose 2.3 percent. Whether \"the market\" gained trillions turns on which market and which starting day are meant; the reinstatement date is as reported by Axios and Fortune.",
+   "evidence": [
+    {
+     "label": "sec.stock_prices (NVDA and SPY daily closes, Oct. 15 to Dec. 2, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/sec/#stock_prices-table",
+     "askamerica": true,
+     "sql": "SELECT ticker, \"date\", close, adjusted_close FROM sec.stock_prices WHERE ticker IN ('NVDA.US','SPY.US') AND \"date\" >= '2026-10-15' ORDER BY ticker, \"date\""
+    }
+   ],
+   "check_run": "q204/askamerica/2026-12-10"
   },
   {
    "id": 16,
@@ -609,10 +647,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "contradicted",
+   "finding": "FRED's daily closes show none of the three major indexes at a record on any trading day from Nov. 20 to Dec. 9, 2026: the S&P 500 peaked at 7,818.93 on Oct. 6 and closed at 7,257.08 on Dec. 8; the Nasdaq Composite peaked on Oct. 6 and the Dow on Aug. 5. AskAmerica's SPY, DIA and QQQ prices agree through Dec. 2. What remains open: the date the remark was recorded is not given, and the indexes were at records in early October.",
+   "evidence": [
+    {
+     "label": "sec.stock_prices (SPY, DIA and QQQ daily closes through Dec. 2, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/sec/#stock_prices-table",
+     "askamerica": true,
+     "sql": "SELECT \"date\", close, adjusted_close, (SELECT MAX(close) FROM sec.stock_prices s2 WHERE s2.ticker='SPY.US' AND s2.\"date\" <= s.\"date\") AS runmax FROM sec.stock_prices s WHERE ticker='SPY.US' AND \"date\" >= '2026-11-15' ORDER BY \"date\";\nSELECT MAX(close) AS mx, MAX(\"date\") AS d FROM sec.stock_prices WHERE ticker='SPY.US' AND close >= (SELECT MAX(close) FROM sec.stock_prices WHERE ticker='SPY.US');\nSELECT ticker, MAX(close) AS mx, MAX(\"date\") AS lastd, (SELECT close FROM sec.stock_prices b WHERE b.ticker=a.ticker AND b.\"date\"='2026-12-02') AS dec2 FROM sec.stock_prices a WHERE ticker IN ('QQQ.US','DIA.US') GROUP BY ticker"
+    },
+    {
+     "label": "FRED, S&P 500, Dow Jones Industrial Average and Nasdaq Composite daily closes",
+     "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=SP500,DJIA,NASDAQCOM&cosd=2026-09-01"
+    }
+   ],
+   "check_run": "q205/askamerica/2026-12-10"
   },
   {
    "id": 18,
