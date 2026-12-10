@@ -54,6 +54,18 @@ class AcfTanfLinksTest {
     assertEquals(DOCS + "wpr2018_web.xlsx", TanfWorkParticipationTransformer.workbook(links, "p"));
   }
 
+  @Test void picksAWorkParticipationWorkbookNamedByFiscalYearFirst() {
+    List<String> links = Arrays.asList(DOCS + "fy2025-tanssp-wpr-tables.xlsx");
+    assertEquals(DOCS + "fy2025-tanssp-wpr-tables.xlsx",
+        TanfWorkParticipationTransformer.workbook(links, "p"));
+  }
+
+  @Test void workParticipationPageWithoutAWorkbookThrows() {
+    List<String> links = Arrays.asList(DOCS + "fy2025-tanf-caseload.xlsx");
+    assertThrows(IllegalStateException.class,
+        () -> TanfWorkParticipationTransformer.workbook(links, "p"));
+  }
+
   @Test void resolvesNationalStateAndTerritoryLabels() {
     assertEquals("US", AcfWorkbooks.stateCode("U.S. Totals"));
     assertEquals("US", AcfWorkbooks.stateCode("United States"));

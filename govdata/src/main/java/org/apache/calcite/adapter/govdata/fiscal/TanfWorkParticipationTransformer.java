@@ -94,7 +94,8 @@ public class TanfWorkParticipationTransformer implements StreamingResponseTransf
   static String workbook(List<String> links, String pageUrl) {
     String found = null;
     for (String url : links) {
-      if (AcfWorkbooks.fileName(url).startsWith("wpr")) {
+      // ACF puts "wpr" at either end of the name: wpr2018_web.xlsx, fy2025-tanssp-wpr-tables.xlsx
+      if (AcfWorkbooks.fileName(url).contains("wpr")) {
         if (found != null) {
           throw new IllegalStateException(TABLE + ": " + pageUrl + " lists two workbooks: "
               + found + " and " + url);
