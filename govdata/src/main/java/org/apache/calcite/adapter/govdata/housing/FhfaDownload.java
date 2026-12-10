@@ -21,8 +21,8 @@ import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 
 /**
- * Downloads one of FHFA's large annual HPI files to a scratch file. The ZIP5 workbook is 40 MB
- * (240 MB of sheet XML) and the tract file 90 MB, so they are spooled to disk and parsed from
+ * Downloads a large housing source file to a scratch file. FHFA's ZIP5 workbook is 40 MB
+ * (240 MB of sheet XML) and the tract file 90 MB, so files are spooled to disk and parsed from
  * there instead of being held in memory.
  */
 final class FhfaDownload {
@@ -38,16 +38,21 @@ final class FhfaDownload {
   private FhfaDownload() {
   }
 
-  /** Downloads {@code url} to a new temp file; the caller deletes it. */
+  /** Downloads an FHFA {@code url} to a new temp file; the caller deletes it. */
   static File toTempFile(String url, String suffix) throws IOException {
+    return toTempFile(url, suffix, REFERER);
+  }
+
+  /** Downloads {@code url}, sending {@code referer}, to a new temp file the caller deletes. */
+  static File toTempFile(String url, String suffix, String referer) throws IOException {
     IOException last = null;
     for (int attempt = 1; attempt <= MAX_RETRIES; attempt++) {
-      File tmp = File.createTempFile("fhfa-hpi-", suffix);
+      File tmp = File.createTempFile("housing-dl-", suffix);
       HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
       conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
       conn.setReadTimeout(READ_TIMEOUT_MS);
       conn.setRequestProperty("User-Agent", USER_AGENT);
-      conn.setRequestProperty("Referer", REFERER);
+      conn.setRequestProperty("Referer", referer);
       conn.setRequestProperty("Accept", "*/*");
       boolean ok = false;
       try {

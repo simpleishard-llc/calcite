@@ -191,6 +191,18 @@ dimension_values:
     type: list
     values: ["k46n-sa2m", "dwrg-kzni"]
 
+  # Census Survey of Construction microdata for data year Y is released around June of Y+1
+  # (the 2025 file is dated 1 July 2026), so the label is the publish year and effective_year
+  # is the data year. minYear 2000 = data year 1999, the first file. The default start keeps
+  # scheduled runs at data year 2009 onward; 1999-2008 load only when GOVDATA_START_YEAR asks.
+  soc_year_range: &soc_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    minYear: 2000
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 1
+    releaseMonth: 7
+
 # ============================================================================
 # PARTITIONED TABLES
 # ============================================================================
@@ -2499,6 +2511,307 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # CENSUS SURVEY OF CONSTRUCTION — characteristics of new single-family houses (microdata)
+  # ---------------------------------------------------------------------------
+  - name: soc_new_single_family_houses
+    # Freshness gate: one static file per data year on census.gov, with Last-Modified.
+    freshness:
+      type: last_modified
+    pattern: "type=soc_new_single_family_houses/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Census Survey of Construction (SOC) public use microdata, "Characteristics of New
+      Housing": one row per sampled new single-family house (detached or attached), with
+      heating system (heat pump, forced-air furnace), heating fuel (electricity, natural gas,
+      propane, oil), central air conditioning, square footage, bedrooms, bathrooms, stories,
+      foundation, exterior wall material, garage, lot size, financing, sales price, and the
+      month started, completed and sold, by Census division. Annual files, data years 1999
+      onward, released around June of the following year. Multifamily buildings are not in
+      this file. Every row is a sample case: counts and shares must be SUM(weight).
+      year is the file (survey) year, and a file also holds houses started, sold or still
+      under construction around that year, so pick one basis and match it to year: houses
+      started in Y = year = Y AND start_year = Y; completed = year = Y AND completion_year
+      = Y; sold = year = Y AND sale_year = Y. Never sum across years without that filter,
+      which would count one house twice. Census publishes characteristics tables on the
+      completed and sold bases; trade groups such as NAHB use the started basis. Shares
+      match published ones when the not-reported (null) rows are left out of the
+      denominator, e.g. 2025 starts: heat pump 49%, forced-air furnace 47%, electric
+      heating 57%. File totals differ slightly from published estimates, and sampling error
+      is material for a single division. Source:
+      census.gov/construction/chars/microdata.html.
+
+    dimensions:
+      type:
+        - soc_new_single_family_houses
+      year: *soc_year_range
+      soc_file:
+        type: custom
+
+    columns:
+      - name: record_number
+        type: integer
+        nullable: false
+        comment: "Row position of the house in that year's file; with year, the primary key. Not a house identifier across years"
+      - name: census_division_code
+        type: integer
+        nullable: false
+        comment: "Census division code 1-9 (1 New England ... 9 Pacific)"
+      - name: census_division
+        type: string
+        nullable: false
+        comment: "Census division: New England, Middle Atlantic, East North Central, West North Central, South Atlantic, East South Central, West South Central, Mountain, Pacific"
+      - name: house_category
+        type: string
+        nullable: false
+        comment: "built_for_sale, contractor_built, owner_built or built_for_rent. The 2017 and 2018 files fold built-for-rent into built_for_sale"
+      - name: weight
+        type: integer
+        nullable: false
+        comment: "Number of houses this sampled house represents; every count or share must be SUM(weight), never COUNT(*)"
+      - name: permit_yyyymm
+        type: integer
+        nullable: true
+        comment: "Building permit authorization month (YYYYMM)"
+      - name: start_yyyymm
+        type: integer
+        nullable: true
+        comment: "Construction start month (YYYYMM); null if not started"
+      - name: start_year
+        type: integer
+        nullable: true
+        comment: "Calendar year construction started; null if not started"
+      - name: completion_yyyymm
+        type: integer
+        nullable: true
+        comment: "Completion month (YYYYMM); null if not completed when the file was produced"
+      - name: completion_year
+        type: integer
+        nullable: true
+        comment: "Calendar year completed; null if not completed"
+      - name: sale_yyyymm
+        type: integer
+        nullable: true
+        comment: "Month the sales contract was signed or deposit taken (YYYYMM); null if not sold"
+      - name: sale_year
+        type: integer
+        nullable: true
+        comment: "Calendar year sold; null if not sold"
+      - name: heating_system
+        type: string
+        nullable: true
+        comment: "Primary space heating system: heat_pump (air or ground source), forced_air_furnace (without heat pump), hot_water_or_steam, other_or_none (includes electric baseboard and no heat); null = not reported"
+      - name: secondary_heating_system
+        type: string
+        nullable: true
+        comment: "Second heating system: heat_pump, forced_air_furnace, hot_water_or_steam, other; null = none or not reported (2009 onward)"
+      - name: heating_fuel
+        type: string
+        nullable: true
+        comment: "Primary heating fuel: electricity, natural_gas, propane, oil, other_or_none; null = not reported. In the 2008 and 2009 files propane is counted inside natural_gas"
+      - name: secondary_heating_fuel
+        type: string
+        nullable: true
+        comment: "Second heating fuel: electricity, natural_gas, propane, oil, other; null = none or not reported (2009 onward; propane inside natural_gas in 2009)"
+      - name: central_air_conditioning
+        type: boolean
+        nullable: true
+        comment: "Has central air conditioning; null = not reported"
+      - name: design
+        type: string
+        nullable: true
+        comment: "detached or attached (townhouse)"
+      - name: construction_method
+        type: string
+        nullable: true
+        comment: "modular, panelized_or_precut or site_built"
+      - name: framing_material
+        type: string
+        nullable: true
+        comment: "wood, steel, concrete_or_masonry, insulated_concrete_forms_or_sip (2009 onward)"
+      - name: exterior_wall_material
+        type: string
+        nullable: true
+        comment: "Primary exterior wall: wood, brick, aluminum_siding (through 2007), stucco, vinyl_siding, concrete_block, stone, fiber_cement, other"
+      - name: secondary_exterior_wall_material
+        type: string
+        nullable: true
+        comment: "Second exterior wall material, same values; null = none or not reported"
+      - name: has_secondary_exterior_wall
+        type: boolean
+        nullable: true
+        comment: "A second exterior wall material is used"
+      - name: floor_area_sqft
+        type: integer
+        nullable: true
+        comment: "Finished floor area in square feet; top and bottom 1% are clipped by Census"
+      - name: floor_area_sqft_at_completion
+        type: integer
+        nullable: true
+        comment: "Floor area reported at completion (2009 onward)"
+      - name: floor_area_disclosure_modified
+        type: boolean
+        nullable: false
+        comment: "True when Census clipped floor_area_sqft for disclosure avoidance"
+      - name: lot_area_sqft
+        type: integer
+        nullable: true
+        comment: "Lot size in square feet, clipped by Census at the extremes"
+      - name: bedrooms
+        type: integer
+        nullable: true
+        comment: "Bedrooms; 2 means 2 or fewer and 5 means 5 or more"
+      - name: full_bathrooms
+        type: integer
+        nullable: true
+        comment: "Full bathrooms; 1 means 1 or fewer and 4 means 4 or more"
+      - name: half_bathrooms
+        type: integer
+        nullable: true
+        comment: "Half bathrooms; 2 means 2 or more"
+      - name: fireplaces
+        type: integer
+        nullable: true
+        comment: "Fireplaces; 2 means 2 or more"
+      - name: stories
+        type: string
+        nullable: true
+        comment: "Stories above the basement. 2016 onward: '1', '2', '3_or_more'. 2014-2015: '1', '2_or_more'. Before 2014: '1', '2_or_more', 'split_level'"
+      - name: foundation
+        type: string
+        nullable: true
+        comment: "basement (full or partial), crawl_space, slab, other"
+      - name: finished_basement
+        type: boolean
+        nullable: true
+        comment: "Basement is finished in part or whole; null = no basement or not reported"
+      - name: finished_basement_sqft
+        type: integer
+        nullable: true
+        comment: "Finished basement area in square feet"
+      - name: finished_basement_sqft_at_completion
+        type: integer
+        nullable: true
+        comment: "Finished basement area reported at completion (2009 onward)"
+      - name: parking
+        type: string
+        nullable: true
+        comment: "one_car_garage, two_car_garage, three_or_more_car_garage, other (carport, driveway, none)"
+      - name: deck
+        type: boolean
+        nullable: true
+        comment: "Has a deck"
+      - name: patio
+        type: boolean
+        nullable: true
+        comment: "Has a patio"
+      - name: porch
+        type: boolean
+        nullable: true
+        comment: "Has a porch"
+      - name: two_story_foyer
+        type: boolean
+        nullable: true
+        comment: "Has a two-story foyer (2009 onward)"
+      - name: laundry_location
+        type: string
+        nullable: true
+        comment: "basement, first_floor, second_floor_or_higher, garage_or_carport, none_planned, multiple (2009 onward)"
+      - name: water_supply
+        type: string
+        nullable: true
+        comment: "public, individual_well, other (2009 onward)"
+      - name: sewage_disposal
+        type: string
+        nullable: true
+        comment: "public, septic, other (2009 onward)"
+      - name: condominium
+        type: boolean
+        nullable: true
+        comment: "Part of a condominium project (built-for-sale houses)"
+      - name: community_association
+        type: boolean
+        nullable: true
+        comment: "In a homeowners' or community association (2009 onward)"
+      - name: age_restricted
+        type: boolean
+        nullable: true
+        comment: "In an age-restricted development (2009 onward)"
+      - name: in_metro_area
+        type: boolean
+        nullable: true
+        comment: "Inside a Metropolitan Statistical Area (through 2016 only)"
+      - name: financing_type
+        type: string
+        nullable: true
+        comment: "conventional, fha, va, cash, other (sold, contractor-built and owner-built houses)"
+      - name: sales_price_usd
+        type: integer
+        nullable: true
+        comment: "Sales price at contract signing, including the lot; sold houses only; clipped by Census at the extremes"
+      - name: sales_price_usd_at_completion
+        type: integer
+        nullable: true
+        comment: "Sales price reported at completion (2009 onward)"
+      - name: sales_price_disclosure_modified
+        type: boolean
+        nullable: false
+        comment: "True when Census clipped sales_price_usd for disclosure avoidance"
+      - name: contract_price_usd
+        type: integer
+        nullable: true
+        comment: "Contract price of a contractor-built house (excludes land)"
+      - name: contract_price_usd_at_completion
+        type: integer
+        nullable: true
+        comment: "Contract price reported at completion (2009 onward)"
+      - name: lot_value_usd
+        type: integer
+        nullable: true
+        comment: "Market value of the improved lot (sold houses)"
+      - name: permit_value_usd
+        type: integer
+        nullable: true
+        comment: "Estimated value shown on the building permit (2009 onward)"
+
+    source:
+      type: http
+      url: "https://www.census.gov/construction/chars/xls/{soc_file}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      dimensionResolver: "org.apache.calcite.adapter.govdata.housing.SocMicrodataFileResolver"
+      dataProvider: "org.apache.calcite.adapter.govdata.housing.SocMicrodataDataProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=soc_new_single_family_houses/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/housing"
+        tableName: soc_new_single_family_houses
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # NYC DHS DAILY SHELTER CENSUS — Socrata k46n-sa2m + dwrg-kzni (snapshot, JSON)
   # ---------------------------------------------------------------------------
   - name: homeless_shelter_census
@@ -2856,6 +3169,9 @@ constraints:
   house_price_index:
     primaryKey: [hpi_type, hpi_flavor, frequency, level, place_id, data_year, period]
 
+  soc_new_single_family_houses:
+    primaryKey: [year, record_number]
+
   building_permits:
     primaryKey: [year, county_fips]
     foreignKeys:
@@ -3020,6 +3336,51 @@ constraints:
 # ============================================================================
 
 views:
+
+  - name: housing_new_home_heating_and_cooling
+    comment: >
+      Heating system, heating fuel and central air conditioning of new single-family houses
+      by Census division, from soc_new_single_family_houses, one row per (data_year, basis,
+      census_division). basis is started, completed or sold (filter to one; the three
+      overlap). Values are weighted house counts. Compute a share against the matching
+      reported count, e.g. heat pump share = heat_pump_houses * 100.0 /
+      heating_system_reported, electric share = electric_heat_houses * 100.0 /
+      heating_fuel_reported, AC share = central_ac_houses * 100.0 / central_ac_reported.
+      For a US figure SUM the counts over divisions before dividing. 2008 and 2009 count
+      propane inside natural gas. data_year 1999 onward.
+    sql: >
+      SELECT u.data_year, u.basis, u.census_division,
+        SUM(CASE WHEN 1 = 1 THEN u.weight ELSE 0 END) AS houses,
+        SUM(CASE WHEN u.heating_system IS NOT NULL THEN u.weight ELSE 0 END) AS heating_system_reported,
+        SUM(CASE WHEN u.heating_system = 'heat_pump' THEN u.weight ELSE 0 END) AS heat_pump_houses,
+        SUM(CASE WHEN u.heating_system = 'forced_air_furnace' THEN u.weight ELSE 0 END) AS forced_air_furnace_houses,
+        SUM(CASE WHEN u.heating_system = 'hot_water_or_steam' THEN u.weight ELSE 0 END) AS hot_water_or_steam_houses,
+        SUM(CASE WHEN u.heating_system = 'other_or_none' THEN u.weight ELSE 0 END) AS other_or_no_heating_system_houses,
+        SUM(CASE WHEN u.heating_fuel IS NOT NULL THEN u.weight ELSE 0 END) AS heating_fuel_reported,
+        SUM(CASE WHEN u.heating_fuel = 'electricity' THEN u.weight ELSE 0 END) AS electric_heat_houses,
+        SUM(CASE WHEN u.heating_fuel = 'natural_gas' THEN u.weight ELSE 0 END) AS natural_gas_heat_houses,
+        SUM(CASE WHEN u.heating_fuel = 'propane' THEN u.weight ELSE 0 END) AS propane_heat_houses,
+        SUM(CASE WHEN u.heating_fuel = 'oil' THEN u.weight ELSE 0 END) AS oil_heat_houses,
+        SUM(CASE WHEN u.heating_fuel = 'other_or_none' THEN u.weight ELSE 0 END) AS other_or_no_fuel_houses,
+        SUM(CASE WHEN u.central_air_conditioning IS NOT NULL THEN u.weight ELSE 0 END) AS central_ac_reported,
+        SUM(CASE WHEN u.central_air_conditioning THEN u.weight ELSE 0 END) AS central_ac_houses
+      FROM (
+        SELECT h."year" AS data_year, 'started' AS basis, h.census_division,
+          h.heating_system, h.heating_fuel, h.central_air_conditioning, h.weight
+        FROM soc_new_single_family_houses h
+        WHERE h.start_year = h."year"
+        UNION ALL
+        SELECT h."year" AS data_year, 'completed' AS basis, h.census_division,
+          h.heating_system, h.heating_fuel, h.central_air_conditioning, h.weight
+        FROM soc_new_single_family_houses h
+        WHERE h.completion_year = h."year"
+        UNION ALL
+        SELECT h."year" AS data_year, 'sold' AS basis, h.census_division,
+          h.heating_system, h.heating_fuel, h.central_air_conditioning, h.weight
+        FROM soc_new_single_family_houses h
+        WHERE h.sale_year = h."year"
+      ) u
+      GROUP BY u.data_year, u.basis, u.census_division
 
   - name: housing_hpi_state_annual
     comment: >

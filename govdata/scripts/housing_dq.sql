@@ -935,3 +935,86 @@ SELECT 'housing', 'homeowners_insurance_zip', 'T8_pk_duplication',
 FROM (SELECT COUNT(*) AS n FROM (
   SELECT zip, data_year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_zip', allow_moved_paths := true)
   GROUP BY zip, data_year HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: soc_new_single_family_houses (Census Survey of Construction microdata)
+-- One row per sampled house; ~25,000 rows per data year (up to ~37,000 before 2008).
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'housing', 'soc_new_single_family_houses', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_new_single_family_houses', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'housing', 'soc_new_single_family_houses', 'T2_row_count',
+  CASE WHEN n >= 45000 THEN 'pass' ELSE 'fail' END, n, 45000, 'Expected >=45000 rows (two or more annual files)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_new_single_family_houses', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_new_single_family_houses', allow_moved_paths := true) ORDER BY year DESC, record_number LIMIT 5;
+
+-- in_metro_area was dropped from the files after 2016, so a recent-year window is all null.
+INSERT INTO dq_results
+SELECT 'housing', 'soc_new_single_family_houses', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_new_single_family_houses', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year', 'in_metro_area')));
+
+-- in_metro_area was dropped from the files after 2016, so a recent-year window is all null.
+INSERT INTO dq_results
+SELECT 'housing', 'soc_new_single_family_houses', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_new_single_family_houses', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'in_metro_area')));
+
+INSERT INTO dq_results
+SELECT 'housing', 'soc_new_single_family_houses', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL year, record_number, census_division or weight'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_new_single_family_houses', allow_moved_paths := true)
+  WHERE year IS NULL OR record_number IS NULL OR census_division IS NULL OR weight IS NULL);
+
+INSERT INTO dq_results
+SELECT 'housing', 'soc_new_single_family_houses', 'T7_value_ranges',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows outside the documented ranges'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_new_single_family_houses', allow_moved_paths := true)
+  WHERE census_division_code NOT BETWEEN 1 AND 9 OR weight NOT BETWEEN 1 AND 5000
+    OR year < 1999 OR year > 2100 OR floor_area_sqft NOT BETWEEN 200 AND 20000
+    OR bedrooms NOT BETWEEN 2 AND 5);
+
+-- Weighted single-family completions run 0.4-1.7 million a year; a dropped weight or a
+-- mis-parsed date column moves a year far outside that.
+INSERT INTO dq_results
+SELECT 'housing', 'soc_new_single_family_houses', 'T7_weighted_completions',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Years whose weighted completions fall outside 350k-1.8M'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_new_single_family_houses', allow_moved_paths := true) GROUP BY year
+  HAVING COALESCE(SUM(CASE WHEN completion_year = year THEN weight END), 0) NOT BETWEEN 350000 AND 1800000));
+
+-- Heat pump, forced-air furnace and electric fuel each hold a large share of every year's
+-- starts; a swapped code table shows up here.
+INSERT INTO dq_results
+SELECT 'housing', 'soc_new_single_family_houses', 'T7_heating_shares',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Years whose heating shares of starts are implausible'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT year,
+    SUM(CASE WHEN heating_system = 'heat_pump' THEN weight ELSE 0 END) * 100.0
+      / SUM(CASE WHEN heating_system IS NOT NULL THEN weight END) AS heat_pump_pct,
+    SUM(CASE WHEN heating_system = 'forced_air_furnace' THEN weight ELSE 0 END) * 100.0
+      / SUM(CASE WHEN heating_system IS NOT NULL THEN weight END) AS forced_air_pct,
+    SUM(CASE WHEN heating_fuel = 'electricity' THEN weight ELSE 0 END) * 100.0
+      / SUM(CASE WHEN heating_fuel IS NOT NULL THEN weight END) AS electric_pct
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_new_single_family_houses', allow_moved_paths := true) WHERE start_year = year GROUP BY year)
+  WHERE heat_pump_pct NOT BETWEEN 15 AND 70 OR forced_air_pct NOT BETWEEN 30 AND 80
+    OR electric_pct NOT BETWEEN 18 AND 75);
+
+INSERT INTO dq_results
+SELECT 'housing', 'soc_new_single_family_houses', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (year, record_number) keys'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT year, record_number FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_new_single_family_houses', allow_moved_paths := true)
+  GROUP BY year, record_number HAVING COUNT(*) > 1));
