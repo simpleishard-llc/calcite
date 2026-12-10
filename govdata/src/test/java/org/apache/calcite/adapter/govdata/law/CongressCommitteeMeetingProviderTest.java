@@ -106,7 +106,7 @@ class CongressCommitteeMeetingProviderTest {
   }
 
   @Test void meetingSkippedAtOnePageSizeIsReadAtAnother() throws Exception {
-    // At 250 a page the second page repeats the first page's last meeting instead of the 251st.
+    // At 250 a page the second page repeats the first page's last meeting instead of meeting 250.
     assertEquals(251, listFrom(251, 250).size());
   }
 
@@ -116,8 +116,8 @@ class CongressCommitteeMeetingProviderTest {
 
   /**
    * Lists {@code total} meetings from a local server. A request whose page size is
-   * {@code tiedSize} (every request when it is 0) returns the meeting before its offset in place
-   * of the one at its offset, as the source does with meetings tied on its sort key.
+   * {@code tiedSize} (every request when it is 0) returns meeting 249 in place of meeting 250,
+   * as the source does with meetings tied on its sort key.
    */
   private static Map<String, AbstractCongressDocumentProvider.Item> listFrom(final int total,
       final int tiedSize) throws Exception {
@@ -134,7 +134,7 @@ class CongressCommitteeMeetingProviderTest {
       int offset = query.containsKey("offset") ? Integer.parseInt(query.get("offset")) : 0;
       StringBuilder json = new StringBuilder("{\"committeeMeetings\":[");
       for (int i = offset; i < Math.min(offset + limit, total); i++) {
-        boolean tied = i == offset && offset > 0 && (tiedSize == 0 || tiedSize == limit);
+        boolean tied = i == 250 && (tiedSize == 0 || tiedSize == limit);
         json.append(i == offset ? "" : ",").append("{\"eventId\":\"").append(tied ? i - 1 : i)
             .append("\",\"chamber\":\"Senate\",\"updateDate\":\"2026-06-02T22:38:24Z\",")
             .append("\"url\":\"u\"}");
