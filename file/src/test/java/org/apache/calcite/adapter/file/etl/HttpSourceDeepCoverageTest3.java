@@ -765,6 +765,8 @@ class HttpSourceDeepCoverageTest3 {
   @Test void testHasValidRawCacheS3Exists() throws Exception {
     StorageProvider sp = mock(StorageProvider.class);
     when(sp.exists("s3://bucket/test.json")).thenReturn(true);
+    when(sp.getMetadata("s3://bucket/test.json")).thenReturn(
+        new StorageProvider.FileMetadata("s3://bucket/test.json", 2L, 0L, "application/json", null));
     HttpSource source = createSourceWithRawCache(sp, "s3://bucket/.raw", null);
     try {
       Field f = HttpSource.class.getDeclaredField("storageProvider");

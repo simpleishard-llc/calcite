@@ -784,8 +784,88 @@ INSERT INTO dq_results
 SELECT 'econ', 'ita_data', 'all_null_cols', 'fail',
   column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
 FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ita_data', allow_moved_paths := true))
-WHERE null_percentage = 100.0
-  AND column_name NOT IN ('metric_name', 'series_code');
+WHERE null_percentage = 100.0;
+
+-- ita_data: annual and both quarterly frequencies are loaded
+INSERT INTO dq_results
+SELECT 'econ', 'ita_data', 'frequencies_present', 'fail',
+  CAST(COUNT(DISTINCT frequency) AS VARCHAR), '3', 'expected frequencies A, QSA and QNSA'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ita_data', allow_moved_paths := true)
+WHERE frequency IN ('A', 'QSA', 'QNSA')
+HAVING COUNT(DISTINCT frequency) < 3;
+
+INSERT INTO dq_results
+SELECT 'econ', 'ita_data', 'series_code_matches_series', 'fail',
+  CAST(COUNT(*) AS VARCHAR), '0', 'series_code is not the BEA id of the row''s indicator and frequency'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ita_data', allow_moved_paths := true)
+WHERE series_code IS DISTINCT FROM ('TSI_Ita' || indicator || '_' || frequency)
+HAVING COUNT(*) > 0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'ita_data', 'series_per_period_unique', 'fail',
+  CAST(COUNT(*) AS VARCHAR), '0', 'duplicate (indicator, area_or_country, frequency, time_period)'
+FROM (
+  SELECT indicator, area_or_country, frequency, time_period
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ita_data', allow_moved_paths := true)
+  GROUP BY ALL
+  HAVING COUNT(*) > 1
+) d
+HAVING COUNT(*) > 0;
+
+-- ita_data: an annual flow is the sum of its four unadjusted quarters (values are rounded to millions)
+INSERT INTO dq_results
+SELECT 'econ', 'ita_data', 'annual_equals_qnsa_sum', 'fail',
+  CAST(COUNT(*) AS VARCHAR), '0', 'annual value differs from the sum of its four QNSA quarters by more than rounding'
+FROM (
+  SELECT indicator, area_or_country, year,
+         MAX(data_value) FILTER (WHERE frequency = 'A') AS annual,
+         SUM(data_value) FILTER (WHERE frequency = 'QNSA') AS quarters,
+         COUNT(data_value) FILTER (WHERE frequency = 'QNSA') AS n
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ita_data', allow_moved_paths := true)
+  GROUP BY ALL
+)
+WHERE n = 4 AND ABS(annual - quarters) > 4
+HAVING COUNT(*) > 0;
+
+-- ita_data: each indicator has every period of every loaded year; the latest year of a
+-- frequency is complete when its indicators agree on the number of published periods
+INSERT INTO dq_results
+WITH ita AS (
+  SELECT frequency, indicator, CAST(year AS INTEGER) AS yr, time_period
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ita_data', allow_moved_paths := true)
+),
+spans AS (
+  SELECT frequency, MIN(yr) AS first_year, MAX(yr) AS last_year FROM ita GROUP BY frequency
+),
+grid AS (
+  SELECT s.frequency, i.indicator, y.yr, s.last_year
+  FROM spans s
+  CROSS JOIN (SELECT DISTINCT indicator FROM ita) i
+  CROSS JOIN (SELECT DISTINCT yr FROM ita) y
+  WHERE y.yr BETWEEN s.first_year AND s.last_year
+),
+loaded AS (
+  SELECT frequency, indicator, yr, COUNT(DISTINCT time_period) AS periods
+  FROM ita GROUP BY ALL
+),
+published AS (
+  SELECT frequency, yr, MAX(periods) AS periods FROM loaded GROUP BY ALL
+),
+short AS (
+  SELECT g.frequency, g.indicator, g.yr
+  FROM grid g
+  LEFT JOIN loaded l USING (frequency, indicator, yr)
+  LEFT JOIN published p USING (frequency, yr)
+  WHERE COALESCE(l.periods, 0) < CASE
+    WHEN g.yr = g.last_year THEN p.periods
+    WHEN g.frequency = 'A' THEN 1
+    ELSE 4 END
+)
+SELECT 'econ', 'ita_data', 'periods_complete', 'fail',
+  CAST(COUNT(*) AS VARCHAR), '0',
+  'missing periods, e.g. ' || MIN(frequency || ' ' || indicator || ' ' || CAST(yr AS VARCHAR))
+FROM short
+HAVING COUNT(*) > 0;
 
 -- gdp_statistics
 INSERT INTO dq_results
