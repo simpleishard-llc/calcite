@@ -39,6 +39,7 @@ CREATE TEMP TABLE dq_results (
 
 CREATE TEMP TABLE dq_existence_counts (tbl VARCHAR, n BIGINT);
 INSERT INTO dq_existence_counts SELECT 'employment_statistics' AS tbl, (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/employment_statistics', allow_moved_paths := true) LIMIT 1) t) AS n;
+INSERT INTO dq_existence_counts SELECT 'labor_force_nativity', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/labor_force_nativity', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'inflation_metrics',    (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/inflation_metrics',    allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'regional_cpi',         (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/regional_cpi',         allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'metro_cpi',            (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/metro_cpi',            allow_moved_paths := true) LIMIT 1) t);
@@ -113,6 +114,7 @@ WHERE tbl NOT IN ('jolts_regional', 'jolts_state') OR n > 0;
 
 CREATE TEMP TABLE dq_row_count_counts (tbl VARCHAR, n BIGINT, threshold BIGINT);
 INSERT INTO dq_row_count_counts SELECT 'employment_statistics'  AS tbl, (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/employment_statistics',  allow_moved_paths := true)) AS n, 50     AS threshold;
+INSERT INTO dq_row_count_counts SELECT 'labor_force_nativity', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/labor_force_nativity', allow_moved_paths := true)), 400;
 INSERT INTO dq_row_count_counts SELECT 'inflation_metrics',     (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/inflation_metrics',     allow_moved_paths := true)), 50;
 INSERT INTO dq_row_count_counts SELECT 'regional_cpi',          (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/regional_cpi',          allow_moved_paths := true)), 80;
 INSERT INTO dq_row_count_counts SELECT 'metro_cpi',             (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/metro_cpi',             allow_moved_paths := true)), 200;
@@ -197,6 +199,7 @@ FROM dq_row_count_counts;
 -- ============================================================================
 
 SELECT 'employment_statistics'  AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/employment_statistics',  allow_moved_paths := true) LIMIT 1;
+SELECT 'labor_force_nativity'   AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/labor_force_nativity',   allow_moved_paths := true) LIMIT 1;
 SELECT 'inflation_metrics'      AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/inflation_metrics',      allow_moved_paths := true) LIMIT 1;
 SELECT 'regional_cpi'           AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/regional_cpi',           allow_moved_paths := true) LIMIT 1;
 SELECT 'metro_cpi'              AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/metro_cpi',              allow_moved_paths := true) LIMIT 1;
@@ -268,6 +271,13 @@ SELECT 'econ', 'employment_statistics', 'all_null_cols', 'fail',
   column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
 FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/employment_statistics', allow_moved_paths := true))
 WHERE null_percentage = 100.0;
+
+-- labor_force_nativity (footnotes is empty for months BLS publishes without a note)
+INSERT INTO dq_results
+SELECT 'econ', 'labor_force_nativity', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/labor_force_nativity', allow_moved_paths := true))
+WHERE null_percentage = 100.0 AND column_name <> 'footnotes';
 
 -- inflation_metrics
 INSERT INTO dq_results
@@ -887,6 +897,14 @@ WHERE null_percentage = 100.0;
 -- T5: ALL-SAME-VALUE — no non-null column should have only one distinct value
 -- ============================================================================
 
+-- labor_force_nativity
+INSERT INTO dq_results
+SELECT 'econ', 'labor_force_nativity', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has only 1 distinct value across all rows — may be a constant or ingestion issue'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/labor_force_nativity', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('type', 'frequency', 'year', 'latest', 'footnotes');
+
 -- employment_statistics
 INSERT INTO dq_results
 SELECT 'econ', 'employment_statistics', 'all_same_value', 'warn',
@@ -1407,6 +1425,65 @@ FROM (
       'LNU01066408', 'LNU02066408', 'LNU03066408')
     AND value < 0
 );
+
+-- labor_force_nativity: every month carries all 48 series
+INSERT INTO dq_results
+SELECT 'econ', 'labor_force_nativity', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0', 'months that do not carry all 48 series'
+FROM (
+  SELECT COUNT(*) AS bad FROM (
+    SELECT year, period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/labor_force_nativity', allow_moved_paths := true)
+    GROUP BY year, period
+    HAVING COUNT(DISTINCT series) <> 48
+  )
+);
+
+-- labor_force_nativity: decoded columns, value ranges. BLS published no October 2025 estimate
+-- (lapse in appropriations), so that month alone carries NULL values.
+INSERT INTO dq_results
+SELECT 'econ', 'labor_force_nativity', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'rows with an undecoded series, a NULL value or date, or a value outside its unit range'
+FROM (
+  SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/labor_force_nativity', allow_moved_paths := true)
+  WHERE nativity IS NULL OR sex IS NULL OR measure IS NULL OR unit IS NULL
+     OR date IS NULL OR (value IS NULL AND NOT (year = 2025 AND period = 'M10')) OR value < 0
+     OR (unit = 'percent' AND value > 100)
+);
+
+-- labor_force_nativity: CPS accounting identities within rounding (thousands), which tie each
+-- series id to the measure it is labelled with
+INSERT INTO dq_results
+SELECT 'econ', 'labor_force_nativity', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'months where employed+unemployed <> labor force or labor force+not in labor force <> population'
+FROM (
+  SELECT COUNT(*) AS bad FROM (
+    SELECT year, period, nativity, sex,
+      MAX(value) FILTER (WHERE measure = 'population') AS pop,
+      MAX(value) FILTER (WHERE measure = 'labor_force') AS lf,
+      MAX(value) FILTER (WHERE measure = 'employed') AS emp,
+      MAX(value) FILTER (WHERE measure = 'unemployed') AS unemp,
+      MAX(value) FILTER (WHERE measure = 'not_in_labor_force') AS nilf
+    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/labor_force_nativity', allow_moved_paths := true)
+    GROUP BY year, period, nativity, sex
+  )
+  WHERE (pop IS NULL OR lf IS NULL OR emp IS NULL OR unemp IS NULL OR nilf IS NULL
+     OR ABS(emp + unemp - lf) > 2 OR ABS(lf + nilf - pop) > 2)
+    AND NOT (year = 2025 AND period = 'M10')
+);
+
+INSERT INTO dq_results
+SELECT 'econ', 'labor_force_nativity', 'pk_duplicates', 'fail', 'series, year, period', '0 duplicates',
+  CAST(COUNT(*) AS VARCHAR) || ' duplicated keys'
+FROM (
+  SELECT series, year, period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/labor_force_nativity', allow_moved_paths := true)
+  GROUP BY series, year, period HAVING COUNT(*) > 1
+)
+HAVING COUNT(*) > 0;
 
 -- inflation_metrics: CPI All Urban (CUUR0000SA0) index value should be > 0
 INSERT INTO dq_results

@@ -93,6 +93,9 @@ public class NchsLifeTableTransformer extends EiaBulkXlsxTransformer {
    */
   private static final Map<String, Pattern> REPORT_FILES = buildReportFiles();
 
+  /** Title wording of a population group (lower case, hyphenated) to the loaded label. */
+  private static final Map<String, String> GROUP_LABELS = buildGroupLabels();
+
   /** Misspellings of the geography in 1999-2001 state sheet titles. */
   private static final Map<String, String> GEOGRAPHY_TYPOS = buildGeographyTypos();
 
@@ -204,12 +207,7 @@ public class NchsLifeTableTransformer extends EiaBulkXlsxTransformer {
       sex = "total";
       group = bare;
     }
-    if (group.isEmpty() || group.equals("total")) {
-      group = "Total population";
-    } else if (group.equals("Black")) {
-      // The 2001-2004 titles mix "Black population" with "black males" for the same group.
-      group = "black";
-    }
+    group = canonicalGroup(group, title, fileUrl);
 
     boolean national = NATIONAL.equals(geography);
     String stateFips = null;
@@ -294,6 +292,21 @@ public class NchsLifeTableTransformer extends EiaBulkXlsxTransformer {
     return 1;
   }
 
+  /**
+   * NCHS words the same group differently by report ("non-Hispanic white",
+   * "non\u2013Hispanic white", "white, non-Hispanic"), so each wording maps to one label and an
+   * unlisted one fails the report.
+   */
+  private static String canonicalGroup(String titled, String title, String fileUrl) {
+    String key = titled.replaceAll("[\\u2010-\\u2015]", "-").toLowerCase(Locale.ROOT);
+    String group = GROUP_LABELS.get(key);
+    if (group == null) {
+      throw new IllegalStateException(
+          "unknown population group '" + titled + "' in '" + title + "' " + fileUrl);
+    }
+    return group;
+  }
+
   private void putNum(ObjectNode o, String field, Cell cell) {
     Double v = cellDouble(cell);
     if (v == null) {
@@ -319,6 +332,26 @@ public class NchsLifeTableTransformer extends EiaBulkXlsxTransformer {
         Pattern.CASE_INSENSITIVE));
     m.put("57_01", Pattern.compile("Table0[1-9]\\.xls", Pattern.CASE_INSENSITIVE));
     m.put("60_09", Pattern.compile("lewk4_.*\\.xlsx", Pattern.CASE_INSENSITIVE));
+    return m;
+  }
+
+  private static Map<String, String> buildGroupLabels() {
+    Map<String, String> m = new HashMap<String, String>();
+    m.put("", "Total population");
+    m.put("total", "Total population");
+    m.put("hispanic", "Hispanic");
+    m.put("white", "White");
+    m.put("black", "Black");
+    m.put("non-hispanic white", "White, non-Hispanic");
+    m.put("white, non-hispanic", "White, non-Hispanic");
+    m.put("non-hispanic black", "Black, non-Hispanic");
+    m.put("black, non-hispanic", "Black, non-Hispanic");
+    m.put("non-hispanic asian", "Asian, non-Hispanic");
+    m.put("asian, non-hispanic", "Asian, non-Hispanic");
+    m.put("non-hispanic american indian or alaska native",
+        "American Indian and Alaska Native, non-Hispanic");
+    m.put("american indian and alaska native, non-hispanic",
+        "American Indian and Alaska Native, non-Hispanic");
     return m;
   }
 

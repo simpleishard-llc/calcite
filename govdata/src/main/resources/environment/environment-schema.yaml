@@ -2264,6 +2264,10 @@ partitionedTables:
       violation-frequency rollups — quarters (of the last 12) in noncompliance
       overall and per statute (CAA/CWA/RCRA), plus the CWA effluent-limit
       exceedance count over the last 13 quarters (null when none).
+      Restrict facility rankings to majors with cwa_permit_types (major water
+      dischargers), caa_permit_types (major air sources) or the any-program
+      major_facility_flag; cwa_permit_ids links NPDES permits
+      (npdes_permits.permit_number), caa_permit_ids carries the air program ids.
       Keyless weekly-snapshot bulk zip. registry_id links TRI/GHGRP frs_id; the
       facility_compliance view projects the compliance subset.
     dqRowLimit: 100000
@@ -2344,6 +2348,48 @@ partitionedTables:
         nullable: true
         expression: 'src."FAC_SIC_CODES"'
         comment: SIC codes (space-separated)
+      - name: major_facility_flag
+        type: string
+        nullable: false
+        expression: 'CASE WHEN src."FAC_MAJOR_FLAG" = ''Y'' THEN ''Y'' ELSE ''N'' END'
+        comment: >
+          'Y' when ECHO flags the facility as a major under any program (the
+          source marks majors 'Y' and leaves all others blank). Not
+          program-specific: a facility can be 'Y' for air emissions alone. For
+          major water dischargers use cwa_permit_types, for major air sources
+          caa_permit_types.
+      - name: cwa_permit_ids
+        type: string
+        nullable: true
+        expression: 'src."NPDES_IDS"'
+        comment: >
+          Clean Water Act (NPDES) permit ids, space-separated; some facilities
+          hold hundreds. Each id matches npdes_permits.permit_number; join with
+          ' ' || cwa_permit_ids || ' ' LIKE '% ' || permit_number || ' %'.
+          Null when the facility has no NPDES id.
+      - name: cwa_permit_types
+        type: string
+        nullable: true
+        expression: 'src."CWA_PERMIT_TYPES"'
+        comment: >
+          Major/non-major classes of the facility's NPDES permits: 'Major',
+          'Non-M' or 'Major, Non-M'. Major water dischargers are
+          cwa_permit_types LIKE 'Major%'.
+      - name: caa_permit_ids
+        type: string
+        nullable: true
+        expression: 'src."AIR_IDS"'
+        comment: >
+          Clean Air Act (ICIS-Air) program ids, space-separated. Null when the
+          facility has no air program id.
+      - name: caa_permit_types
+        type: string
+        nullable: true
+        expression: 'src."CAA_PERMIT_TYPES"'
+        comment: >
+          Air emissions classes of the facility's CAA ids, comma-separated, e.g.
+          'Major Emissions', 'Synthetic Minor Emissions', 'Minor Emissions'.
+          Major air sources are caa_permit_types LIKE '%Major Emissions%'.
       - name: compliance_status
         type: string
         nullable: true
@@ -4394,7 +4440,8 @@ views:
   - name: facility_compliance
     comment: >
       Compliance/enforcement projection of epa_facilities — registry_id,
-      facility_name, state_abbr, plus significant-noncompliance flag,
+      facility_name, state_abbr, major-facility flag and CWA/CAA permit ids and
+      major/minor classes, plus significant-noncompliance flag,
       inspection count, formal enforcement action count, total penalties,
       violation-frequency rollups (quarters in noncompliance overall and per
       statute, CWA effluent exceedance count), and overall plus per-statute
@@ -4404,6 +4451,11 @@ views:
         registry_id,
         facility_name,
         state_abbr,
+        major_facility_flag,
+        cwa_permit_ids,
+        cwa_permit_types,
+        caa_permit_ids,
+        caa_permit_types,
         compliance_status,
         snc_flag,
         inspection_count,

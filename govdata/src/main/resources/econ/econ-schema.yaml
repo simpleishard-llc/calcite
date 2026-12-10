@@ -595,7 +595,7 @@ partitionedTables:
       checkedAt: "2026-12-10T03:18:30Z"
     partitions: *standard_partitions
     comment: >
-      U.S. employment and unemployment statistics from BLS including national unemployment rate, labor force participation, job openings, and employment by sector. Also includes CPS unemployment rate, labor force participation rate, and employment-population ratio broken out by educational attainment for ages 25 and over (seasonally adjusted), and CPS labor force/employment/unemployment level unemployment rate, and labor force participation rate broken out by veteran status (total veterans, nonveterans, Gulf War-era II veterans; not seasonally adjusted). Updated monthly with seasonal adjustments. Each row is the CURRENT (most-revised) value only; for first-print vs. revised payroll figures (size and direction of revisions, benchmark revisions) use ces_revision_vintages, which carries the as-published history of total nonfarm and total private payrolls.
+      U.S. employment and unemployment statistics from BLS including national unemployment rate, labor force participation, job openings, and employment by sector. Also includes CPS unemployment rate, labor force participation rate, and employment-population ratio broken out by educational attainment for ages 25 and over (seasonally adjusted), and CPS labor force/employment/unemployment level unemployment rate, and labor force participation rate broken out by veteran status (total veterans, nonveterans, Gulf War-era II veterans; not seasonally adjusted). Updated monthly with seasonal adjustments. Each row is the CURRENT (most-revised) value only; for first-print vs. revised payroll figures (size and direction of revisions, benchmark revisions) use ces_revision_vintages, which carries the as-published history of total nonfarm and total private payrolls. Monthly labor force status of foreign-born vs native-born people is in labor_force_nativity.
 
     # Dimension definitions for iteration
     dimensions:
@@ -855,6 +855,207 @@ partitionedTables:
         warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
         catalogType: hadoop
         targetFileSizeBytes: 134217728  # 128MB target for optimal read performance
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # --- LABOR FORCE STATUS BY NATIVITY (CPS, Employment Situation Table A-7) ---
+  - name: labor_force_nativity
+    # BLS publishes one new month per release and does not seasonally adjust these series. The
+    # lookback reopens the 2 most recently published years so the period-completion gate does
+    # not freeze them; the hash check skips the write when nothing changed.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=labor_force_nativity/frequency=*/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Monthly employment of foreign-born (immigrant) and native-born workers: U.S. labor force
+      status by nativity from the Current Population Survey (BLS Employment Situation Table A-7),
+      2007 to the latest published month. Population, civilian labor force, participation rate,
+      employed, employment-population ratio, unemployed, unemployment rate and not in labor
+      force, for foreign born and native born, both sexes, men and women, ages 16 and over. Long
+      format: one row per (series, month); filter on nativity, sex and measure. Levels are in
+      thousands of persons, rates and ratios in percent. NOT seasonally adjusted, so compare a
+      month with the same month of an earlier year, not with the month before. CPS population
+      controls are updated each January without revising earlier months, so a change in a level
+      that spans a January mixes the control revision with real change; rates are far less
+      affected. Foreign born includes noncitizens of any legal status and naturalized citizens;
+      the survey does not identify legal status. There is no October 2025 estimate (the survey
+      was not collected during the lapse in appropriations). For annual detail by state or
+      citizenship use the census ACS nativity tables.
+
+    dimensions:
+      type:
+        - labor_force_nativity
+      frequency: *monthly_frequency
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2007}"
+        minYear: 2007  # BLS publishes the nativity series from January 2007
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        dataLag: 0
+        releaseMonth: 2
+
+    columns:
+      - name: date
+        type: date
+        nullable: true
+        comment: Observation month (first day of the month)
+        expression: "year || '-' || LPAD(CAST(CAST(SUBSTRING(period, 2, 2) AS INTEGER) AS VARCHAR), 2, '0') || '-01'"
+      - name: series
+        type: string
+        nullable: true
+        comment: >
+          BLS series identifier (LNU = CPS, not seasonally adjusted), for example LNU02073395
+          employed foreign born, LNU02073413 employed native born, LNU04073395 and LNU04073413
+          the unemployment rates.
+      - name: nativity
+        type: string
+        nullable: true
+        comment: "'Foreign born' or 'Native born'"
+        expression: "CASE WHEN SUBSTRING(series, 7, 5) IN ('73395', '73396', '73397') THEN 'Foreign born' WHEN SUBSTRING(series, 7, 5) IN ('73413', '73414', '73415') THEN 'Native born' ELSE NULL END"
+      - name: sex
+        type: string
+        nullable: true
+        comment: "'Both sexes', 'Men' or 'Women'. Filter to 'Both sexes' for totals; do not sum across sex."
+        expression: "CASE WHEN SUBSTRING(series, 7, 5) IN ('73395', '73413') THEN 'Both sexes' WHEN SUBSTRING(series, 7, 5) IN ('73396', '73414') THEN 'Men' WHEN SUBSTRING(series, 7, 5) IN ('73397', '73415') THEN 'Women' ELSE NULL END"
+      - name: measure
+        type: string
+        nullable: true
+        comment: >
+          One of population, labor_force, participation_rate, employed,
+          employment_population_ratio, unemployed, unemployment_rate, not_in_labor_force
+        expression: "CASE SUBSTRING(series, 4, 3) WHEN '000' THEN 'population' WHEN '010' THEN 'labor_force' WHEN '013' THEN 'participation_rate' WHEN '020' THEN 'employed' WHEN '023' THEN 'employment_population_ratio' WHEN '030' THEN 'unemployed' WHEN '040' THEN 'unemployment_rate' WHEN '050' THEN 'not_in_labor_force' ELSE NULL END"
+      - name: unit
+        type: string
+        nullable: true
+        comment: "'thousands' (persons) or 'percent', according to measure"
+        expression: "CASE SUBSTRING(series, 4, 3) WHEN '000' THEN 'thousands' WHEN '010' THEN 'thousands' WHEN '013' THEN 'percent' WHEN '020' THEN 'thousands' WHEN '023' THEN 'percent' WHEN '030' THEN 'thousands' WHEN '040' THEN 'percent' WHEN '050' THEN 'thousands' ELSE NULL END"
+      - name: year
+        type: integer
+        nullable: true
+        comment: Data year from BLS API
+      - name: period
+        type: string
+        nullable: true
+        comment: BLS period identifier (M01-M12)
+      - name: period_name
+        type: string
+        source: periodName
+        nullable: true
+        comment: Month name
+      - name: value
+        type: double
+        nullable: true
+        comment: Value in the unit given by the unit column
+      - name: latest
+        type: boolean
+        nullable: true
+        comment: Whether this is the latest data point in the series
+      - name: footnotes
+        type: string
+        nullable: true
+        comment: Any footnotes or qualifiers for the data point
+
+    source:
+      type: http
+      url: "https://api.bls.gov/publicAPI/v2/timeseries/data/"
+      method: POST
+      headers:
+        Content-Type: "application/json"
+      body:
+        seriesid:  # 48 series: 8 measures x foreign/native born x both sexes/men/women
+          # Foreign born, both sexes
+          - "LNU00073395"   # Civilian noninstitutional population (thousands)
+          - "LNU01073395"   # Civilian labor force (thousands)
+          - "LNU01373395"   # Labor force participation rate (percent)
+          - "LNU02073395"   # Employed (thousands)
+          - "LNU02373395"   # Employment-population ratio (percent)
+          - "LNU03073395"   # Unemployed (thousands)
+          - "LNU04073395"   # Unemployment rate (percent)
+          - "LNU05073395"   # Not in labor force (thousands)
+          # Native born, both sexes
+          - "LNU00073413"   # Civilian noninstitutional population (thousands)
+          - "LNU01073413"   # Civilian labor force (thousands)
+          - "LNU01373413"   # Labor force participation rate (percent)
+          - "LNU02073413"   # Employed (thousands)
+          - "LNU02373413"   # Employment-population ratio (percent)
+          - "LNU03073413"   # Unemployed (thousands)
+          - "LNU04073413"   # Unemployment rate (percent)
+          - "LNU05073413"   # Not in labor force (thousands)
+          # Foreign born, men
+          - "LNU00073396"   # Civilian noninstitutional population (thousands)
+          - "LNU01073396"   # Civilian labor force (thousands)
+          - "LNU01373396"   # Labor force participation rate (percent)
+          - "LNU02073396"   # Employed (thousands)
+          - "LNU02373396"   # Employment-population ratio (percent)
+          - "LNU03073396"   # Unemployed (thousands)
+          - "LNU04073396"   # Unemployment rate (percent)
+          - "LNU05073396"   # Not in labor force (thousands)
+          # Native born, men
+          - "LNU00073414"   # Civilian noninstitutional population (thousands)
+          - "LNU01073414"   # Civilian labor force (thousands)
+          - "LNU01373414"   # Labor force participation rate (percent)
+          - "LNU02073414"   # Employed (thousands)
+          - "LNU02373414"   # Employment-population ratio (percent)
+          - "LNU03073414"   # Unemployed (thousands)
+          - "LNU04073414"   # Unemployment rate (percent)
+          - "LNU05073414"   # Not in labor force (thousands)
+          # Foreign born, women
+          - "LNU00073397"   # Civilian noninstitutional population (thousands)
+          - "LNU01073397"   # Civilian labor force (thousands)
+          - "LNU01373397"   # Labor force participation rate (percent)
+          - "LNU02073397"   # Employed (thousands)
+          - "LNU02373397"   # Employment-population ratio (percent)
+          - "LNU03073397"   # Unemployed (thousands)
+          - "LNU04073397"   # Unemployment rate (percent)
+          - "LNU05073397"   # Not in labor force (thousands)
+          # Native born, women
+          - "LNU00073415"   # Civilian noninstitutional population (thousands)
+          - "LNU01073415"   # Civilian labor force (thousands)
+          - "LNU01373415"   # Labor force participation rate (percent)
+          - "LNU02073415"   # Employed (thousands)
+          - "LNU02373415"   # Employment-population ratio (percent)
+          - "LNU03073415"   # Unemployed (thousands)
+          - "LNU04073415"   # Unemployment rate (percent)
+          - "LNU05073415"   # Not in labor force (thousands)
+        startyear: "{year}"
+        endyear: "{year}"
+        registrationkey: "{env:BLS_API_KEY}"
+      response:
+        format: json
+        errorPath: "message"
+      rateLimit:
+        requestsPerSecond: 0.9
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.econ.BlsResponseTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=labor_force_nativity/frequency=*/year=*/"
+      partition:
+        columns: [type, frequency, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+        emptyResultTtlMillis: 86400000  # Retry after 24 hours if no data
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
         batchPartitionColumns: [year]
         incrementalKeys: [year]
         runMaintenance: true
@@ -14440,6 +14641,12 @@ constraints:
         targetTable: fred_indicators
         targetColumns:
           - series
+
+  labor_force_nativity:
+    primaryKey:
+      - series
+      - year
+      - period
 
   # BLS CES revision-vintage history. No cross-schema FK: series_id is reconstructed
   # from the source ZIP's own industry_code, not looked up against another table.
