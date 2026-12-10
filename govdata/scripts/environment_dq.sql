@@ -581,6 +581,28 @@ SELECT 'environment', 'epa_facilities', 'T7_exceedance_coverage',
   CASE WHEN n >= 500 THEN 'pass' ELSE 'fail' END, n, 500, 'Facilities with a CWA effluent exceedance count (DQ-sampled)'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_facilities', allow_moved_paths := true)
   WHERE cwa_effluent_exceedance_count IS NOT NULL);
+-- T7: major flag is Y/N and majors are a small real slice (~25k of 3.2M in the full snapshot)
+INSERT INTO dq_results
+SELECT 'environment', 'epa_facilities', 'T7_major_flag',
+  CASE WHEN bad = 0 AND majors >= 100 AND majors < total / 10 THEN 'pass' ELSE 'fail' END,
+  majors, 100, 'Facilities with major_facility_flag = Y (DQ-sampled); values must be Y/N'
+FROM (SELECT COUNT(*) AS total,
+  COUNT(*) FILTER (WHERE major_facility_flag = 'Y') AS majors,
+  COUNT(*) FILTER (WHERE major_facility_flag IS NULL OR major_facility_flag NOT IN ('Y', 'N')) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_facilities', allow_moved_paths := true));
+-- T7: permit ids and major classes populate for both programs, and a CWA/CAA major is
+-- always flagged as a major facility
+INSERT INTO dq_results
+SELECT 'environment', 'epa_facilities', 'T7_permit_columns',
+  CASE WHEN cwa_major >= 20 AND caa_major >= 50 AND unflagged = 0 THEN 'pass' ELSE 'fail' END,
+  unflagged, 0, 'CWA majors=' || cwa_major || ', CAA majors=' || caa_major
+    || ', program majors not flagged major_facility_flag'
+FROM (SELECT
+  COUNT(*) FILTER (WHERE cwa_permit_types LIKE 'Major%' AND cwa_permit_ids IS NOT NULL) AS cwa_major,
+  COUNT(*) FILTER (WHERE caa_permit_types LIKE '%Major Emissions%' AND caa_permit_ids IS NOT NULL) AS caa_major,
+  COUNT(*) FILTER (WHERE (cwa_permit_types LIKE 'Major%' OR caa_permit_types LIKE '%Major Emissions%')
+    AND major_facility_flag <> 'Y') AS unflagged
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_facilities', allow_moved_paths := true));
 
 -- ------------------------------------------------------------
 -- TABLE: drinking_water_violations (partition cols: type, state)
