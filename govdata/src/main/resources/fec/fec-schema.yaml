@@ -832,9 +832,13 @@ partitionedTables:
   # COMMITTEE REGISTRATIONS — First and latest filing dates per committee
   # ==========================================================================
   - name: committee_registrations
-    # One current row per committee, replaced on every run. The API updates these dates as
-    # committees file and publishes no change signal that covers every row, so there is no
-    # freshness probe.
+    # One current row per committee, replaced whole. A load is about 900 requests against an
+    # hourly limit of 1000, so it runs only when the newest filing date has moved: the first
+    # run of a day with new filings loads, later runs that day skip.
+    freshness:
+      type: version
+      probe_url: "https://api.open.fec.gov/v1/committees/?sort=-last_file_date&sort_nulls_last=true&per_page=1&api_key=${API_DATA_GOV}"
+      version_field: "results[0].last_file_date"
     pattern: "type=committee_registrations/*.parquet"
     partitions:
       style: hive
@@ -855,7 +859,11 @@ partitionedTables:
         - committee_registrations
 
     columns:
-      - *committee_id_column
+      - name: committee_id
+        type: string
+        nullable: false
+        comment: FEC committee ID (e.g., C00000042)
+        source: committee_id
       - name: committee_name
         type: string
         nullable: true
