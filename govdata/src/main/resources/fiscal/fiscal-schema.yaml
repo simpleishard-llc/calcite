@@ -9867,6 +9867,399 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  - name: earmark_projects_enacted
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=earmark_projects_enacted/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      Enacted congressional earmarks: every Community Project Funding (House) / Congressionally
+      Directed Spending (Senate) provision in the fiscal year 2022, 2023 and 2024 appropriations
+      acts and joint explanatory statements, one row per provision, with the designated dollar
+      amount, administering agency and account, recipient or project, location and the requesting
+      members of both chambers (GAO "Tracking the Funds", GAO-26-107944; 20,294 provisions,
+      about $39 billion). Covers FY2022-FY2024 only. There were no earmarks before FY2022 in
+      this program, and FY2026 and later enacted lists are not in this table; for House requests
+      see house_earmark_requests and for projects in House-reported FY2027 bills see
+      house_earmark_bill_projects. amount_usd is what Congress designated, not obligations or
+      outlays. requesting_members is one comma-separated string, so find a member's projects with
+      LIKE and do not add up per-member totals across members (jointly requested provisions
+      would be counted once for each). Source: https://files.gao.gov/multimedia/gao-26-107944/interactive/GAO_Tracking_the_Funds_data_2022-2024_GAO-26-107944.zip
+      (U.S. Government Accountability Office, public domain). GAO issues a new report number and
+      file when it adds years.
+
+    dimensions:
+      type:
+        - earmark_projects_enacted
+
+    columns:
+      - name: gao_project_id
+        type: string
+        nullable: false
+        comment: >
+          GAO unique provision id, e.g. 2022_0; primary key
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: >
+          Fiscal year of the appropriation (2022-2024)
+      - name: period_of_availability
+        type: string
+        nullable: false
+        comment: >
+          Period the funds may be obligated, e.g. no-year, one-year (23), four-year (24-27)
+      - name: subcommittee
+        type: string
+        nullable: false
+        comment: >
+          Appropriations subcommittee of jurisdiction
+      - name: agency
+        type: string
+        nullable: false
+        comment: >
+          Federal agency designated to administer the provision
+      - name: subunit
+        type: string
+        nullable: true
+        comment: >
+          Bureau or office within the agency, where applicable
+      - name: amount_usd
+        type: double
+        nullable: false
+        comment: >
+          Dollars designated for the provision in the joint explanatory statement
+      - name: project_recipient
+        type: string
+        nullable: false
+        comment: >
+          Project description and/or recipient as printed (GAO publishes the two in one field)
+      - name: location
+        type: string
+        nullable: false
+        comment: >
+          Location of recipient or project as printed; usually a postal code, a list of codes for multi-state projects
+      - name: state_abbr
+        type: string
+        nullable: true
+        comment: >
+          Postal code when location is a single two-letter code; null for multi-state and other forms
+      - name: budget_account_name
+        type: string
+        nullable: false
+        comment: >
+          Budget account the funds are provided through
+      - name: budget_account_number
+        type: string
+        nullable: false
+        comment: >
+          OMB budget account code, e.g. 012-1401-0-1-352
+      - name: budget_function
+        type: string
+        nullable: false
+        comment: >
+          Budget function of the account
+      - name: requesting_members
+        type: string
+        nullable: false
+        comment: >
+          Requesting Representatives and Senators with state, comma separated
+
+    source:
+      type: http
+      url: "https://files.gao.gov/multimedia/gao-26-107944/interactive/GAO_Tracking_the_Funds_data_2022-2024_GAO-26-107944.zip"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 0.5
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.fiscal.GaoEarmarkProvider"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=earmark_projects_enacted/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
+        tableName: earmark_projects_enacted
+        catalogType: hadoop
+        overwritePartitions: true
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  - name: house_earmark_requests
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=house_earmark_requests/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      House members' Community Project Funding (earmark) REQUESTS to the Appropriations
+      Committee for fiscal years 2026 and 2027, one row per request, with member, district,
+      party, subcommittee, recipient, project, recipient address and amount requested. These are
+      requests, not awards or enacted funding: most requested dollars are not funded. House only
+      (no Senate Congressionally Directed Spending requests). Enacted FY2022-FY2024 provisions are
+      in earmark_projects_enacted; projects included in the FY2027 House bills are in
+      house_earmark_bill_projects. Source: House Committee on Appropriations consolidated request
+      tables, https://appropriations.house.gov/sites/evo-subsites/republicans-appropriations.house.gov/files/evo-media-document/fy26-house-cpf-consolidated.xlsx and
+      https://appropriations.house.gov/sites/evo-subsites/republicans-appropriations.house.gov/files/evo-media-document/consolidated-table-of-fy27-cpf-requests.xlsx
+      (public domain).
+
+    dimensions:
+      type:
+        - house_earmark_requests
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: >
+          Fiscal year the request is for (2026 or 2027)
+      - name: source_row_number
+        type: integer
+        nullable: false
+        comment: >
+          Row number in that year's workbook; with fiscal_year the primary key
+      - name: member_last_name
+        type: string
+        nullable: false
+        comment: >
+          Requesting Representative, last name
+      - name: member_first_name
+        type: string
+        nullable: false
+        comment: >
+          Requesting Representative, first name
+      - name: district
+        type: string
+        nullable: false
+        comment: >
+          Congressional district as printed, e.g. NC12; 00 is an at-large seat
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: >
+          State or territory postal code of the district
+      - name: district_number
+        type: integer
+        nullable: false
+        comment: >
+          District number; 0 for at-large and delegate seats
+      - name: party
+        type: string
+        nullable: false
+        comment: >
+          Party of the member: D, R or I
+      - name: subcommittee
+        type: string
+        nullable: false
+        comment: >
+          Appropriations subcommittee the request went to
+      - name: recipient
+        type: string
+        nullable: true
+        comment: >
+          Intended recipient; blank for some requests
+      - name: project_description
+        type: string
+        nullable: false
+        comment: >
+          Project title or description
+      - name: recipient_address
+        type: string
+        nullable: true
+        comment: >
+          Recipient street address as printed
+      - name: amount_requested_usd
+        type: double
+        nullable: false
+        comment: >
+          Dollars requested
+      - name: member_url
+        type: string
+        nullable: true
+        comment: >
+          Member's public request disclosure page
+
+    source:
+      type: http
+      url: "https://appropriations.house.gov/sites/evo-subsites/republicans-appropriations.house.gov/files/evo-media-document/consolidated-table-of-fy27-cpf-requests.xlsx"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 0.5
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.fiscal.HouseEarmarkRequestsProvider"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=house_earmark_requests/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
+        tableName: house_earmark_requests
+        catalogType: hadoop
+        overwritePartitions: true
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  - name: house_earmark_bill_projects
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=house_earmark_bill_projects/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      Community Project Funding (earmark) projects included in the fiscal year 2027
+      appropriations bills of the HOUSE, one row per project line, with bill, agency, account,
+      location, project, recipient, House amount, requesting Representatives and party. This is
+      the House bill stage, not enacted law, and has no Senate Congressionally Directed
+      Spending. FY2027 only. All requests (funded or not) are in house_earmark_requests; enacted
+      FY2022-FY2024 provisions are in earmark_projects_enacted. The source columns are used
+      differently by bill: some bills print only a state code in location_or_recipient, and the
+      Labor-HHS-Education rows leave state_or_location blank and put the place in project.
+      Source: https://appropriations.house.gov/sites/evo-subsites/republicans-appropriations.house.gov/files/evo-media-document/consolidated-table-of-fy27-cpf-awards.xlsx
+      (House Committee on Appropriations, public domain).
+
+    dimensions:
+      type:
+        - house_earmark_bill_projects
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: >
+          Fiscal year of the bill (2027)
+      - name: source_row_number
+        type: integer
+        nullable: false
+        comment: >
+          Row number in the workbook; primary key within a fiscal year. The workbook repeats a few identical project lines
+      - name: appropriations_bill
+        type: string
+        nullable: false
+        comment: >
+          Appropriations subcommittee bill
+      - name: agency
+        type: string
+        nullable: true
+        comment: >
+          Agency as printed; blank for Military Construction rows
+      - name: account
+        type: string
+        nullable: false
+        comment: >
+          Appropriation account
+      - name: state_or_location
+        type: string
+        nullable: true
+        comment: >
+          State code or City, ST as printed; blank for Labor-HHS-Education rows
+      - name: state_abbr
+        type: string
+        nullable: true
+        comment: >
+          Postal code read from state_or_location; null when it is blank or not in that form
+      - name: project
+        type: string
+        nullable: false
+        comment: >
+          Project title or description
+      - name: location_or_recipient
+        type: string
+        nullable: true
+        comment: >
+          Recipient, or for some bills a location
+      - name: house_amount_usd
+        type: double
+        nullable: false
+        comment: >
+          Dollars included in the House bill
+      - name: house_requestors
+        type: string
+        nullable: false
+        comment: >
+          Requesting Representatives, last names, comma separated
+      - name: party
+        type: string
+        nullable: true
+        comment: >
+          D, R, I, or B when requestors span both parties
+
+    source:
+      type: http
+      url: "https://appropriations.house.gov/sites/evo-subsites/republicans-appropriations.house.gov/files/evo-media-document/consolidated-table-of-fy27-cpf-awards.xlsx"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 0.5
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.fiscal.HouseEarmarkBillProjectsProvider"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=house_earmark_bill_projects/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
+        tableName: house_earmark_bill_projects
+        catalogType: hadoop
+        overwritePartitions: true
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
   # ---------------------------------------------------------------------------
   # CBO BUDGET PROJECTIONS — US-CBO/cbo-data (CBO's own open data repository)
   # ---------------------------------------------------------------------------
@@ -10434,6 +10827,20 @@ constraints:
       # state_fips is null for jurisdiction_type FEDERAL/TERRITORY (Guam/Puerto
       # Rico/U.S. Virgin Islands are not in geo.state_ref); the FK only applies
       # to the STATE/DISTRICT rows where it is populated.
+
+  earmark_projects_enacted:
+    primaryKey: [gao_project_id]
+
+  house_earmark_requests:
+    primaryKey: [fiscal_year, source_row_number]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_abbr]
+
+  house_earmark_bill_projects:
+    primaryKey: [fiscal_year, source_row_number]
 
   federal_funding_gaps:
     primaryKey: [fiscal_year, gap_seq_in_fiscal_year]
