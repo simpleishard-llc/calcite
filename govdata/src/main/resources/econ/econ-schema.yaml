@@ -479,6 +479,12 @@ dimension_values:
     - "FYFSD"         # Federal surplus or deficit, annual by fiscal year, millions of dollars (negative = deficit), from 1901
     - "FYFRGDA188S"   # Federal receipts as percent of GDP, annual by fiscal year, from 1929
     - "FYONGDA188S"   # Federal outlays as percent of GDP, annual by fiscal year, from 1929
+    # U.S. stock market
+    - "SP500"             # S&P 500 daily close (FRED carries a rolling 10 years)
+    - "DJIA"              # Dow Jones Industrial Average daily close (rolling 10 years)
+    - "NASDAQCOM"         # NASDAQ Composite daily close, from 1971
+    - "BOGZ1LM883164115Q" # Z.1 market value of U.S. public corporate equities, quarterly, $M
+    - "BOGZ1LM883164105Q" # Z.1 market value of all U.S. corporate equities, quarterly, $M
 
 # ============================================================================
 # BULK DOWNLOADS
@@ -9251,6 +9257,8 @@ partitionedTables:
           type: VARCHAR
     comment: >
       Federal Reserve Economic Data (FRED) time series raw observations. For metadata (series name, units, frequency, etc.), JOIN with reference_fred_curated_series or use fred_indicators_enriched view.
+      U.S. stock market: index levels at daily close (SP500 S&P 500, DJIA Dow Jones Industrial Average,
+      NASDAQCOM NASDAQ Composite) and total stock market value (BOGZ1LM883164115Q, quarterly Fed Z.1).
       Credit card interest rates (Fed G.19, quarterly) come as two different series: TERMCBCCALLNS is
       the stated APR averaged across all accounts, TERMCBCCINTNS is the rate actually charged on
       accounts assessed interest (finance charges over the balances charged), which runs higher.
@@ -9367,7 +9375,18 @@ partitionedTables:
           year, one observation per fiscal year dated Jan 1 of the fiscal year, from 1929 (OMB
           Historical Table 1.2 via FRED, compare to the historical average); FYONGDA188S = federal
           outlays (spending) as a percent of GDP, annual by federal fiscal year, dated Jan 1 of the
-          fiscal year, from 1929 (outlays minus receipts equals the deficit share).
+          fiscal year, from 1929 (outlays minus receipts equals the deficit share); SP500 = S&P 500
+          stock market index level at daily close (price index, no dividends), daily, trading days
+          only, from December 2016 (FRED licenses a rolling 10 years); DJIA = Dow Jones Industrial
+          Average (the Dow) at daily close, price index, daily, from December 2016 (same 10-year
+          license); NASDAQCOM = NASDAQ Composite stock index at daily close, index Feb 5 1971=100,
+          daily, from 1971; BOGZ1LM883164115Q = total market value of publicly traded corporate
+          equities issued by U.S. companies (total U.S. stock market capitalization), quarterly,
+          millions of dollars, level at the END of the quarter that `date` begins (Fed Z.1
+          Financial Accounts, all domestic sectors), published about 10 weeks after the quarter
+          ends, and before 1996 Q4 it also includes closely held shares; BOGZ1LM883164105Q = market
+          value of ALL corporate equities issued by U.S. companies, publicly traded plus closely
+          held, quarterly, millions of dollars, end of quarter (Fed Z.1).
       - *date_column
       - name: value
         type: double
@@ -9490,6 +9509,12 @@ partitionedTables:
         - "FYFSD"        # Federal surplus or deficit, fiscal year, millions of dollars
         - "FYFRGDA188S"  # Federal receipts as percent of GDP, fiscal year
         - "FYONGDA188S"  # Federal outlays as percent of GDP, fiscal year
+        # U.S. stock market
+        - "SP500"        # S&P 500
+        - "DJIA"         # Dow Jones Industrial Average
+        - "NASDAQCOM"    # NASDAQ Composite
+        - "BOGZ1LM883164115Q" # Market value, U.S. public corporate equities
+        - "BOGZ1LM883164105Q" # Market value, all U.S. corporate equities
       rateLimit:  # API rate limiting
         minIntervalMs: 500  # Milliseconds between requests
         maxRetries: 5

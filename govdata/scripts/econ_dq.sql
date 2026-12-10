@@ -1384,6 +1384,55 @@ FROM (
   WHERE series IN ('TERMCBCCINTNS', 'TERMCBCCALLNS')
 );
 
+-- U.S. stock market series. SP500, DJIA and NASDAQCOM are daily closes: each must have a near-complete
+-- trading year (>= 200 values) for every completed year the run loaded back to 2018 (FRED licenses only
+-- 10 years of SP500/DJIA), with levels in a plausible band. The two Z.1 equity market values are
+-- quarterly millions of dollars: public equities never exceed all equities, and both are trillions.
+INSERT INTO dq_results
+SELECT
+  'econ', 'fred_indicators', 'expected_values',
+  CASE WHEN n_series = 3 AND short_years = 0 AND bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n_series AS VARCHAR) || ' series, ' || CAST(short_years AS VARCHAR) || ' short series-years, '
+    || CAST(bad AS VARCHAR) || ' out of range',
+  '3 series, 0 short series-years, 0 out of range',
+  'SP500, DJIA, NASDAQCOM daily closes present and in range'
+FROM (
+  SELECT COUNT(DISTINCT series) AS n_series,
+         COUNT(*) FILTER (WHERE y >= 2018 AND y < year(current_date) AND n < 200) AS short_years,
+         SUM(bad) AS bad
+  FROM (
+    SELECT series, year(date) AS y, COUNT(value) AS n,
+           COUNT(*) FILTER (WHERE (series = 'SP500' AND value NOT BETWEEN 500 AND 30000)
+                               OR (series = 'DJIA' AND value NOT BETWEEN 5000 AND 200000)
+                               OR (series = 'NASDAQCOM' AND value NOT BETWEEN 50 AND 100000)) AS bad
+    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fred_indicators', allow_moved_paths := true)
+    WHERE series IN ('SP500', 'DJIA', 'NASDAQCOM')
+    GROUP BY series, year(date)
+  )
+);
+
+INSERT INTO dq_results
+SELECT
+  'econ', 'fred_indicators', 'expected_values',
+  CASE WHEN n >= 3 AND bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR) || ' paired quarters, ' || CAST(bad AS VARCHAR) || ' out of range',
+  '>=3 paired quarters, 0 out of range',
+  'BOGZ1LM883164115Q public <= BOGZ1LM883164105Q all equities, millions of dollars'
+FROM (
+  SELECT COUNT(*) AS n,
+         COUNT(*) FILTER (WHERE public_mv > all_mv OR all_mv > 1000000000
+                             OR (year(date) >= 2010 AND public_mv < 10000000)) AS bad
+  FROM (
+    SELECT date,
+           MAX(value) FILTER (WHERE series = 'BOGZ1LM883164115Q') AS public_mv,
+           MAX(value) FILTER (WHERE series = 'BOGZ1LM883164105Q') AS all_mv
+    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fred_indicators', allow_moved_paths := true)
+    WHERE series IN ('BOGZ1LM883164115Q', 'BOGZ1LM883164105Q')
+    GROUP BY date
+  )
+  WHERE public_mv IS NOT NULL AND all_mv IS NOT NULL
+);
+
 -- employment_statistics: CPS rate/ratio series values in [0, 100]
 -- Headline unemployment rate and LFPR plus the by-educational-attainment breakouts
 -- (unemployment rate LNS140276xx, LFPR LNS113276xx, emp-pop ratio LNS123276xx).
