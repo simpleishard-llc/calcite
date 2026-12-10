@@ -765,6 +765,7 @@ class ClaimGroupsTest {
     assertNotNull(ClaimScoring.pinocchioProblem("Rating: mostly accurate.", 0));
     assertNull(ClaimScoring.pinocchioProblem("Rating: one Pinocchio.", 1));
     assertNull(ClaimScoring.pinocchioProblem("No rating.", -1));
+    assertNotNull(ClaimScoring.pinocchioProblem("1 Pinocchio, provisional.", -1));
   }
 
   /** Daily eval 2026-11-16: four of ten published pages stated a rating the claim scores did

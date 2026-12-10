@@ -444,12 +444,17 @@ final class ClaimScoring {
             "(?i)(?<![-\u2013\\d])\\b([0-4]|zero|one|two|three|four)\\s+pinocchios?\\b");
 
     /**
-     * A delivered verdict MUST state the engine's rating and no other; null when it does or
-     * the engine gave none.
+     * A delivered verdict MUST state the engine's rating and no other, and no rating when the
+     * claim scores give none; null when it complies.
      */
     static String pinocchioProblem(String markdown, int engine) {
         if (engine < 0) {
-            return null;
+            java.util.regex.Matcher unrated =
+                PINOCCHIO_RATING.matcher(markdown == null ? "" : markdown);
+            return unrated.find()
+                ? "deliver_report refused: the verdict states \"" + unrated.group()
+                    + "\", and the claim scores give no rating. The verdict MUST NOT state one."
+                : null;
         }
         String want = engine + (engine == 1 ? " Pinocchio" : " Pinocchios");
         java.util.regex.Matcher m = PINOCCHIO_RATING.matcher(markdown == null ? "" : markdown);

@@ -439,10 +439,10 @@ class ExternalCheckGateTest {
 
     private static String coverageGate(String claimsJson, String unclaimedJson) throws Exception {
         Method m = McpServer.class.getDeclaredMethod("enforceArticleFiguresClaimed",
-            JsonNode.class, String.class, JsonNode.class);
+            JsonNode.class, String.class, JsonNode.class, String.class);
         m.setAccessible(true);
         return (String) m.invoke(null, MAPPER.readTree(claimsJson), ARTICLE,
-            MAPPER.readTree(unclaimedJson));
+            MAPPER.readTree(unclaimedJson), null);
     }
 
     @Test void everyArticleFigureMustBeClaimedOrExcused() throws Exception {
@@ -620,13 +620,13 @@ class ExternalCheckGateTest {
 
     private static String coverageGate(String unclaimedJson) throws Exception {
         Method m = McpServer.class.getDeclaredMethod("enforceArticleFiguresClaimed",
-            JsonNode.class, String.class, JsonNode.class);
+            JsonNode.class, String.class, JsonNode.class, String.class);
         m.setAccessible(true);
         String key = McpServer.normalizeUrlForMatch(ARTICLE);
         McpServer.STORY_TEXT.put(key, "Premiums reached $2,700 a month for some families.");
         try {
             return (String) m.invoke(null, MAPPER.readTree("[]"), ARTICLE,
-                MAPPER.readTree(unclaimedJson));
+                MAPPER.readTree(unclaimedJson), null);
         } finally {
             McpServer.STORY_TEXT.remove(key);
         }
@@ -820,9 +820,10 @@ class ExternalCheckGateTest {
 
     private static String unavailableGate(String claimsJson, String title) throws Exception {
         Method m = McpServer.class.getDeclaredMethod("enforceArticleTextRead",
-            JsonNode.class, String.class, String.class, boolean.class, String.class);
+            JsonNode.class, String.class, String.class, boolean.class, String.class,
+            String.class);
         m.setAccessible(true);
-        return (String) m.invoke(null, MAPPER.readTree(claimsJson), ARTICLE, null, true, title);
+        return (String) m.invoke(null, MAPPER.readTree(claimsJson), ARTICLE, null, true, title, null);
     }
 
     private static final String UNAVAILABLE_CLAIMS =
@@ -913,9 +914,10 @@ class ExternalCheckGateTest {
 
     private static String articleTextGate(String claimsJson, String copyUrl) throws Exception {
         Method m = McpServer.class.getDeclaredMethod("enforceArticleTextRead",
-            JsonNode.class, String.class, String.class, boolean.class, String.class);
+            JsonNode.class, String.class, String.class, boolean.class, String.class,
+            String.class);
         m.setAccessible(true);
-        return (String) m.invoke(null, MAPPER.readTree(claimsJson), ARTICLE, copyUrl, false, null);
+        return (String) m.invoke(null, MAPPER.readTree(claimsJson), ARTICLE, copyUrl, false, null, null);
     }
 
     private static String page(String body) {
@@ -981,7 +983,8 @@ class ExternalCheckGateTest {
         String article = "https://www.msn.com/en-us/news/politics/dan-patrick-tells-texas-gop"
             + "-convention-twelve-million-moved/ar-AA1abc";
         Method m = McpServer.class.getDeclaredMethod("enforceArticleTextRead",
-            JsonNode.class, String.class, String.class, boolean.class, String.class);
+            JsonNode.class, String.class, String.class, boolean.class, String.class,
+            String.class);
         m.setAccessible(true);
         String copy = "https://www.fox7austin.com/news/patrick-convention";
         String headlineOnly = "[{\"assertion\":\"Dan Patrick tells Texas GOP convention twelve "
@@ -991,15 +994,15 @@ class ExternalCheckGateTest {
         McpServer.FETCHED_TEXT.put(McpServer.normalizeUrlForMatch(copy),
             java.util.Collections.singletonList(page("Dan Patrick tells Texas GOP convention "
                 + "twelve million moved to Texas.")));
-        String refused = (String) m.invoke(null, MAPPER.readTree(headlineOnly), article, copy, false, null);
+        String refused = (String) m.invoke(null, MAPPER.readTree(headlineOnly), article, copy, false, null, null);
         assertNotNull(refused);
         assertTrue(refused.contains("restates its headline"), refused);
 
-        assertNull(m.invoke(null, MAPPER.readTree(body), article, copy, false, null));
+        assertNull(m.invoke(null, MAPPER.readTree(body), article, copy, false, null, null));
 
         McpServer.FETCHED_TEXT.put(McpServer.normalizeUrlForMatch(copy),
             java.util.Collections.singletonList(page("Texas rents rose last year.")));
-        String other = (String) m.invoke(null, MAPPER.readTree(body), article, copy, false, null);
+        String other = (String) m.invoke(null, MAPPER.readTree(body), article, copy, false, null, null);
         assertNotNull(other);
         assertTrue(other.contains("different story"), other);
     }
@@ -1011,7 +1014,8 @@ class ExternalCheckGateTest {
             + "6264088-dow-chemical-mississippi-river-pollution/";
         String amp = article + "amp/";
         Method m = McpServer.class.getDeclaredMethod("enforceArticleTextRead",
-            JsonNode.class, String.class, String.class, boolean.class, String.class);
+            JsonNode.class, String.class, String.class, boolean.class, String.class,
+            String.class);
         m.setAccessible(true);
         String figureless = "[{\"assertion\":\"The plant is the largest emitter in the state\","
             + "\"verdict\":\"unsupported\"}]";
@@ -1020,20 +1024,79 @@ class ExternalCheckGateTest {
         McpServer.FETCHED_TEXT.put(McpServer.normalizeUrlForMatch(amp),
             java.util.Collections.singletonList(page("The plant is the largest emitter in the "
                 + "state. Releases rose 2.5% to 16,750 pounds.")));
-        assertNull(m.invoke(null, MAPPER.readTree(figureless), article, amp, false, null));
-        assertNull(m.invoke(null, MAPPER.readTree(figures), article, amp, false, null));
+        assertNull(m.invoke(null, MAPPER.readTree(figureless), article, amp, false, null, null));
+        assertNull(m.invoke(null, MAPPER.readTree(figures), article, amp, false, null, null));
 
         String otherHost = "https://www.example.com/policy/energy-environment/"
             + "6264088-dow-chemical-mississippi-river-pollution/amp/";
         McpServer.FETCHED_TEXT.put(McpServer.normalizeUrlForMatch(otherHost),
             McpServer.FETCHED_TEXT.get(McpServer.normalizeUrlForMatch(amp)));
-        assertNotNull(m.invoke(null, MAPPER.readTree(figureless), article, otherHost, false, null));
-        assertNotNull(m.invoke(null, MAPPER.readTree(figures), article, otherHost, false, null));
+        assertNotNull(m.invoke(null, MAPPER.readTree(figureless), article, otherHost, false, null, null));
+        assertNotNull(m.invoke(null, MAPPER.readTree(figures), article, otherHost, false, null, null));
 
         McpServer.FETCHED_TEXT.put(McpServer.normalizeUrlForMatch(otherHost),
             java.util.Collections.singletonList(page("Chemical pollution in the Mississippi "
                 + "River. Releases rose 2.5% to 16,750 pounds.")));
-        assertNull(m.invoke(null, MAPPER.readTree(figures), article, otherHost, false, null));
+        assertNull(m.invoke(null, MAPPER.readTree(figures), article, otherHost, false, null, null));
+    }
+
+    private static String clientGate(String claimsJson, String copyUrl, boolean unavailable,
+            String clientText) throws Exception {
+        Method m = McpServer.class.getDeclaredMethod("enforceArticleTextRead",
+            JsonNode.class, String.class, String.class, boolean.class, String.class,
+            String.class);
+        m.setAccessible(true);
+        return (String) m.invoke(null, MAPPER.readTree(claimsJson), ARTICLE, copyUrl, unavailable,
+            null, clientText);
+    }
+
+    private static final String CLIENT_TEXT = "DC record evictions deepen the housing crisis. "
+        + "Deaths fell 2.5% to 16,750 in the first half.";
+
+    /** govdata-ops#2066: a 403 article with no loadable copy ended as a headline-only report
+     *  though the client's own fetch tool had read it. */
+    @Test void textReadByTheClientsFetchToolIsAcceptedAndDisclosed() throws Exception {
+        McpServer.COPY_SEARCHED.add(McpServer.normalizeUrlForMatch(ARTICLE));
+        assertNull(clientGate(CLAIMS, null, false, CLIENT_TEXT));
+        ReportPage.Section section = McpServer.clientReadSection(ARTICLE, CLIENT_TEXT);
+        assertNotNull(section);
+        assertTrue(section.html.contains("did not load or verify"), section.html);
+        assertNull(McpServer.clientReadSection(ARTICLE, null));
+    }
+
+    @Test void clientTextIsRefusedUntilWebFetchOfTheArticleFailed() throws Exception {
+        String r = clientGate(CLAIMS, null, false, CLIENT_TEXT);
+        assertNotNull(r);
+        assertTrue(r.contains("web_fetch it first"), r);
+    }
+
+    @Test void clientTextMustCarryTheHeadlineAndTheClaimsFigures() throws Exception {
+        McpServer.COPY_SEARCHED.add(McpServer.normalizeUrlForMatch(ARTICLE));
+        String noHeadline = clientGate(CLAIMS, null, false, "Deaths fell 2.5% to 16,750.");
+        assertNotNull(noHeadline);
+        assertTrue(noHeadline.contains("headline"), noHeadline);
+        String noFigure = clientGate(CLAIMS, null, false,
+            "DC record evictions deepen the housing crisis. Deaths fell 2.5%.");
+        assertNotNull(noFigure);
+        assertTrue(noFigure.contains("16,750"), noFigure);
+        String headlineOnly = clientGate("[{\"assertion\":\"Record evictions and the "
+            + "housing crisis\",\"verdict\":\"true\"}]", null, false, CLIENT_TEXT);
+        assertNotNull(headlineOnly);
+        assertTrue(headlineOnly.contains("restates the headline"), headlineOnly);
+    }
+
+    @Test void clientTextExcludesTheOtherTwoExits() throws Exception {
+        McpServer.COPY_SEARCHED.add(McpServer.normalizeUrlForMatch(ARTICLE));
+        assertNotNull(clientGate(CLAIMS, null, true, CLIENT_TEXT));
+        assertNotNull(clientGate(CLAIMS, "https://x.example/a", false, CLIENT_TEXT));
+    }
+
+    @Test void copyRefusalsPointToTheClientsOwnFetchTool() throws Exception {
+        assertTrue(articleTextGate(CLAIMS, null).contains("article_client_text"));
+        String copy = "https://x.example/other";
+        McpServer.FETCHED_TEXT.put(McpServer.normalizeUrlForMatch(copy),
+            java.util.Collections.singletonList(page("Texas rents rose last year.")));
+        assertTrue(articleTextGate(CLAIMS, copy).contains("article_client_text"));
     }
 
     @Test void ampVariantsOfOneArticleAreRecognised() {

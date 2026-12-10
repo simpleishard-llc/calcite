@@ -3075,9 +3075,19 @@ public class McpServer {
             + "syndication partner's or wire service's page. The claims MUST be extracted from "
             + "that text. The publish is refused when the article did not load and no copy "
             + "that loaded is named here."));
+        pubProps.set("article_client_text", prop("string",
+            "For a validation whose `source_url` would not load in web_fetch, with no copy that "
+            + "does, but which your own fetch tool read: the article's headline followed by "
+            + "every sentence a claim is taken from, verbatim as your tool returned them. Never "
+            + "a summary, a paraphrase or another outlet's write-up. The claims MUST be extracted "
+            + "from that text. Accepted only after web_fetch of `source_url` failed. The report "
+            + "states that AskAmerica did not load or verify this text. Not combined with "
+            + "`article_copy_url` or `article_unavailable`."));
         pubProps.set("article_unavailable", prop("boolean",
             "For a validation whose `source_url` would not load and for which the engine's copy "
-            + "search found no copy that loads: set true to publish without the article's text. "
+            + "search found no copy that loads, and which your own fetch tool cannot read either "
+            + "(when it can, use `article_client_text`): set true to publish without the "
+            + "article's text. "
             + "Accepted only after web_fetch of `source_url` failed and the engine searched for "
             + "copies and none loaded. Then every claim that rests on the article's body only "
             + "MUST carry `kind`: \"article_text\" and the verdict 'not checkable here'; the "
@@ -4915,7 +4925,8 @@ public class McpServer {
                         addIfPresent(gateProblems, enforceArticleTextRead(claims,
                             args.path("source_url").asText(null),
                             args.path("article_copy_url").asText(null),
-                            args.path("article_unavailable").asBoolean(false), rTitle));
+                            args.path("article_unavailable").asBoolean(false), rTitle,
+                            args.path("article_client_text").asText(null)));
                         addIfPresent(gateProblems, enforceFiguresAccountedFor(claims,
                             args.path("source_url").asText(null)));
                         addIfPresent(gateProblems, enforceMeasureSearched(claims));
@@ -4926,7 +4937,8 @@ public class McpServer {
                             args.path("article_unavailable").asBoolean(false)));
                         addIfPresent(gateProblems, enforceFactCheckProcedureServed());
                         addIfPresent(gateProblems, enforceArticleFiguresClaimed(claims,
-                            args.path("source_url").asText(null), args.path("unclaimed")));
+                            args.path("source_url").asText(null), args.path("unclaimed"),
+                            args.path("article_client_text").asText(null)));
                         addIfPresent(gateProblems, enforceScoreClaimAgreement(claims));
                         addIfPresent(gateProblems, enforceValidationChart(boardSvg, claims));
                         String claimsProblem = ClaimScoring.enforce(claims);
@@ -4961,6 +4973,12 @@ public class McpServer {
                             // Directly under the summary, where a reader looks first.
                             secs.add(Math.min(1, secs.size()), claimsSec);
                             renderedClaims = claimsSec;
+                        }
+                        ReportPage.Section readSec = clientReadSection(
+                            args.path("source_url").asText(null),
+                            args.path("article_client_text").asText(null));
+                        if (readSec != null) {
+                            secs.add(Math.min(2, secs.size()), readSec);
                         }
                         JsonNode unclaimedFigs = args.path("unclaimed");
                         if (unclaimedFigs.isArray() && unclaimedFigs.size() > 0) {
@@ -8473,17 +8491,21 @@ public class McpServer {
     /**
      * The claims of a validation must come from the article's text: the page at
      * {@code source_url}, or, when that did not load, a copy of the same story named in
-     * {@code article_copy_url} that did load and carries at least one of the claims' figures.
+     * {@code article_copy_url} that did load and carries at least one of the claims' figures,
+     * or the text the client's own fetch tool read, passed in {@code article_client_text}.
      *
      * <p>Measured live 2026-11-10 (daily eval q14, run r2): investing.com returned 403, no copy
      * was read, and the report graded only the two claims in the headline. Runs that read the
      * Reuters copy on another site graded six to ten.
      */
     private static String enforceArticleTextRead(JsonNode claims, String articleUrl,
-            String copyUrl, boolean unavailable, String title) {
+            String copyUrl, boolean unavailable, String title, String clientText) {
         if (articleUrl == null || articleUrl.trim().isEmpty()
                 || pageLoaded(normalizeUrlForMatch(articleUrl))) {
             return null;
+        }
+        if (clientText != null && !clientText.trim().isEmpty()) {
+            return enforceClientRead(claims, articleUrl, copyUrl, unavailable, clientText);
         }
         if (unavailable && (copyUrl == null || copyUrl.trim().isEmpty())) {
             return enforceArticleUnavailable(claims, articleUrl, title);
@@ -8493,14 +8515,30 @@ public class McpServer {
                 + "claims were not read from its text. web_search the headline or a distinctive "
                 + "sentence for a copy of the same story (a syndication partner, the wire "
                 + "service, an archive), web_fetch it, extract the claims from that text, and "
-                + "name it in `article_copy_url`.";
+                + "name it in `article_copy_url`." + clientReadExit(articleUrl);
         }
         String copy = normalizeUrlForMatch(copyUrl);
         if (!pageLoaded(copy)) {
             return "validation refused: `article_copy_url` " + copyUrl + " was not read in this "
                 + "session or did not load. web_fetch a copy of the story that loads and name "
-                + "that one.";
+                + "that one." + clientReadExit(articleUrl);
         }
+        String problem = copyTextProblem(claims, articleUrl, copyUrl,
+            String.join("\n", FETCHED_TEXT.get(copy)));
+        return problem == null ? null : problem + clientReadExit(articleUrl);
+    }
+
+    /** What to do when no copy the engine can load carries the article. */
+    private static String clientReadExit(String articleUrl) {
+        return " Before that, when no copy loads: read " + articleUrl + " with your own fetch "
+            + "tool and pass its headline and every sentence a claim is taken from, verbatim, in "
+            + "`article_client_text`. Set `article_unavailable` only when your own tool cannot "
+            + "read it either.";
+    }
+
+    /** Why the loaded copy's text is not the story the claims came from, or null. */
+    private static String copyTextProblem(JsonNode claims, String articleUrl, String copyUrl,
+            String text) {
         java.util.Set<String> figures = new java.util.LinkedHashSet<>();
         java.util.Set<String> centralFigures = new java.util.LinkedHashSet<>();
         for (JsonNode c : claims) {
@@ -8510,7 +8548,6 @@ public class McpServer {
                 centralFigures.addAll(f);
             }
         }
-        String text = String.join("\n", FETCHED_TEXT.get(copy));
         if (figures.isEmpty()) {
             return enforceFigurelessCopy(claims, articleUrl, copyUrl, text);
         }
@@ -8529,7 +8566,7 @@ public class McpServer {
                 return "validation refused: `article_copy_url` " + copyUrl + " does not carry the "
                     + "article headline's words (" + urlHeadline + ") together in one passage, so it "
                     + "is a different story on the same topic, not a copy. Find a page that "
-                    + "carries the headline, web_fetch it and name it, or set `article_unavailable`.";
+                    + "carries the headline, web_fetch it and name it.";
             }
             return null;
         }
@@ -8541,6 +8578,66 @@ public class McpServer {
             + ", so it is not a copy of the story the claims came from. A copy carries the "
             + "central claim's figures and most of the others. Find one that does, web_fetch it, "
             + "extract the claims from its text and name it.";
+    }
+
+    /**
+     * The exit for an article the engine cannot load but the client's own fetch tool read. The
+     * engine cannot verify that text, so it is accepted only after web_fetch of the article
+     * failed, it must carry the headline and the claims' figures as a copy must, and the
+     * published page says it was not verified ({@link #clientReadSection}).
+     */
+    private static String enforceClientRead(JsonNode claims, String articleUrl, String copyUrl,
+            boolean unavailable, String clientText) {
+        if (unavailable || (copyUrl != null && !copyUrl.trim().isEmpty())) {
+            return "validation refused: `article_client_text` says your own fetch tool read the "
+                + "article, so `article_unavailable` and `article_copy_url` MUST NOT be set with "
+                + "it. Keep the one that describes where the claims came from.";
+        }
+        if (!COPY_SEARCHED.contains(normalizeUrlForMatch(articleUrl))) {
+            return "validation refused: `article_client_text` is accepted only when web_fetch "
+                + "of " + articleUrl + " fails. web_fetch it first, then publish.";
+        }
+        java.util.Set<String> headline = headlineWords(articleUrl);
+        if (headline.size() >= MIN_HEADLINE_WORDS && !carriesHeadline(headline, clientText)) {
+            return "validation refused: `article_client_text` does not carry the article "
+                + "headline's words (" + headline + ") together in one passage. Begin it with "
+                + "the headline your own fetch tool returned for " + articleUrl + "; another "
+                + "outlet's write-up is not the article.";
+        }
+        java.util.Set<String> missing = new java.util.LinkedHashSet<>();
+        java.util.Set<String> claimWords = new java.util.LinkedHashSet<>();
+        for (JsonNode c : claims) {
+            String assertion = c.path("assertion").asText("");
+            claimWords.addAll(claimWords(assertion));
+            for (String f : distinctiveFigures(assertion)) {
+                if (!clientText.contains(f)) {
+                    missing.add(f);
+                }
+            }
+        }
+        if (!missing.isEmpty()) {
+            return "validation refused: `article_client_text` is missing the claims' figure(s) "
+                + String.join(", ", missing) + ". Include every sentence a claim is taken from, "
+                + "verbatim, and drop any claim the article does not make.";
+        }
+        if (headline.containsAll(claimWords)) {
+            return "validation refused: every claim only restates the headline, so nothing was "
+                + "read from the article's body. Extract the claims in its body from your own "
+                + "fetch tool's text.";
+        }
+        return null;
+    }
+
+    /** The page's statement that the article's text came from the client, or null when the
+     *  engine's own read or a copy supplied it. */
+    static ReportPage.Section clientReadSection(String articleUrl, String clientText) {
+        if (articleUrl == null || articleUrl.trim().isEmpty() || clientText == null
+                || clientText.trim().isEmpty() || pageLoaded(normalizeUrlForMatch(articleUrl))) {
+            return null;
+        }
+        return new ReportPage.Section("How the article was read", "<p>AskAmerica could not load "
+            + ReportPage.esc(articleUrl) + ". The claims were taken from text the assistant read "
+            + "with its own fetch tool; AskAmerica did not load or verify that text.</p>");
     }
 
     /** Claim kind for a claim that rests on the body of an article that could not be read. */
@@ -9072,7 +9169,7 @@ public class McpServer {
         if (loaded.isEmpty()) {
             sb.append(" None loaded. web_search the headline for another copy of the same story, "
                 + "web_fetch one that loads, extract the claims from its text and name it in "
-                + "`article_copy_url`.");
+                + "`article_copy_url`.").append(clientReadExit(articleUrl));
         } else {
             sb.append(" These loaded; one may be the same story under the same headline. "
                 + "web_fetch it, confirm it is the same story, extract the claims from its text "
@@ -9255,11 +9352,14 @@ public class McpServer {
      * as "could not be retrieved", though the run had fetched the report holding them.
      */
     private static String enforceArticleFiguresClaimed(JsonNode claims, String articleUrl,
-            JsonNode unclaimed) {
+            JsonNode unclaimed, String clientText) {
         if (articleUrl == null || articleUrl.trim().isEmpty()) {
             return null;
         }
         String story = STORY_TEXT.get(normalizeUrlForMatch(articleUrl));
+        if (story == null && !pageLoaded(normalizeUrlForMatch(articleUrl))) {
+            story = clientText;
+        }
         if (story == null) {
             return null;
         }
