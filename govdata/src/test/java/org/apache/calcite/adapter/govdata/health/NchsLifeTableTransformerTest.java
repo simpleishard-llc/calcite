@@ -63,10 +63,38 @@ class NchsLifeTableTransformerTest {
     ArrayNode out = parse(wb, "52_14");
     assertEquals(101, out.size());
     assertEquals("male", out.get(0).get("sex").asText());
-    assertEquals("white", out.get(0).get("population_group").asText());
+    assertEquals("White", out.get(0).get("population_group").asText());
     assertEquals(2001, out.get(0).get("data_year").asInt());
     assertFalse(out.get(0).has("geo_level"));
     wb.close();
+  }
+
+  private String groupOf(String subject) throws Exception {
+    Workbook wb = new HSSFWorkbook();
+    Sheet s = sheet(wb, "Table 1. Life table for " + subject + ": United States, 2015");
+    for (int a = 0; a < 100; a++) {
+      row(s, a + "-" + (a + 1));
+    }
+    row(s, "100 and over");
+    String group = parse(wb, "67_07").get(0).get("population_group").asText();
+    wb.close();
+    return group;
+  }
+
+  @Test void everyWordingOfAGroupLoadsAsOneLabel() throws Exception {
+    for (String subject : new String[] {"non-Hispanic white males",
+        "non\u2013Hispanic white males", "non-Hispanic White males", "White, non-Hispanic males",
+        "white, non-Hispanic males"}) {
+      assertEquals("White, non-Hispanic", groupOf(subject), subject);
+    }
+    assertEquals("American Indian and Alaska Native, non-Hispanic",
+        groupOf("the non-Hispanic American Indian or Alaska Native population"));
+    assertEquals("Black", groupOf("the black population"));
+    assertEquals("Total population", groupOf("the total population"));
+  }
+
+  @Test void unknownGroupWordingFails() {
+    assertThrows(IllegalStateException.class, () -> groupOf("multiracial males"));
   }
 
   @Test void decennialStateSheetsAreAllReadDespiteSourceTypos() throws Exception {
