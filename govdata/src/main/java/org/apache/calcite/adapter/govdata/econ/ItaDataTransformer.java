@@ -46,12 +46,12 @@ import java.util.Map;
  * - data_value: DOUBLE - Transaction value (normalized from string)
  * - area_or_country: STRING - Standardized geographic area/country name
  * - time_series_description: STRING - Description of the time series
- * - series_code: STRING - Unique series identifier
+ * - series_code: STRING - BEA TimeSeriesId
  * - time_period: STRING - Normalized time period (YYYY or YYYYQ#)
  * - cl_unit: STRING - Classification unit (e.g., 'USD')
  * - unit_mult: STRING - Unit multiplier
  * - metric_name: STRING - Type of metric
- * - frequency: STRING - Data frequency (A=Annual, Q=Quarterly)
+ * - frequency: STRING - Data frequency (A, QSA or QNSA)
  * - note_ref: STRING - Reference to explanatory notes
  * </pre>
  *
@@ -179,7 +179,7 @@ public class ItaDataTransformer implements ResponseTransformer {
 
     // Direct field mappings (no transformation needed)
     result.put("time_series_description", getTextValue(record, "TimeSeriesDescription"));
-    result.put("series_code", getTextValue(record, "SeriesCode"));
+    result.put("series_code", getTextValue(record, "TimeSeriesId"));
     result.put("cl_unit", getTextValue(record, "CL_UNIT"));
     result.put("unit_mult", getTextValue(record, "UNIT_MULT"));
     result.put("metric_name", getTextValue(record, "METRIC_NAME"));
