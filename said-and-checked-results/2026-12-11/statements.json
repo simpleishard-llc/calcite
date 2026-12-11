@@ -1102,10 +1102,29 @@
       "kind": "factual",
       "premise": null,
       "test": "True if lobbying disclosure filings show Nvidia spent about $5 million on federal lobbying in the relevant period, used dozens of lobbyists and listed the GAIN AI Act among issues lobbied. False if filings show far lower spending or lobbyist counts, or no lobbying on the bill. Cannot be determined if the filings cannot be read. Nvidia's aim of pressuring Banks is not tested.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "AskAmerica's copy of the federal lobbying disclosure filings shows Nvidia's own reports for 2025 total $4.97 million (latest amended figure for each quarter), with 34 distinct lobbyists listed across its 2025 filings. One outside firm's fourth-quarter 2025 report for Nvidia lists \"H.R. 5885 - GAIN AI Act of 2025\"; filings record issues lobbied, not the position taken.",
+      "evidence": [
+        {
+          "label": "law.lobbying_filings (Nvidia filings, 2024 to 2026)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#lobbying_filings-table",
+          "askamerica": true,
+          "sql": "SELECT filing_year, filing_period, filing_type, client_name, registrant_name, income, expenses, dt_posted, filing_uuid FROM law.lobbying_filings WHERE client_name ILIKE 'NVIDIA%' AND filing_year >= 2024 ORDER BY filing_year, filing_period, dt_posted"
+        },
+        {
+          "label": "law.lobbying_activities (Nvidia 2025 to 2026 activities naming the GAIN AI Act)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#lobbying_activities-table",
+          "askamerica": true,
+          "sql": "SELECT f.filing_year, f.filing_period, f.registrant_name, f.filing_type, a.general_issue_code, a.lobbyist_count, a.description FROM law.lobbying_filings f JOIN law.lobbying_activities a ON a.filing_uuid=f.filing_uuid WHERE f.client_name ILIKE 'NVIDIA%' AND f.filing_year IN (2025,2026) AND (a.description ILIKE '%GAIN%' OR a.description ILIKE '%Guaranteeing Access%') ORDER BY f.filing_year, f.filing_period"
+        },
+        {
+          "label": "law.lobbying_activity_lobbyists (distinct lobbyists on Nvidia's 2025 filings)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#lobbying_activity_lobbyists-table",
+          "askamerica": true,
+          "sql": "SELECT count(DISTINCT l.lobbyist_id) n, count(DISTINCT l.lobbyist_id) FILTER (WHERE f.filing_period='fourth_quarter') q4 FROM law.lobbying_filings f JOIN law.lobbying_activity_lobbyists l ON l.filing_uuid=f.filing_uuid WHERE f.client_name ILIKE 'NVIDIA%' AND f.filing_year=2025"
+        }
+      ],
+      "check_run": "q209/askamerica/2026-12-11",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -1134,10 +1153,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if public records show Huang met privately with most members of the committee and publicly criticized members for proposing chip export restrictions. False if records show he did neither. Cannot be determined if private meetings are not on the record.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The record shows one closed-door meeting between Huang and Senate Banking Committee Republicans on Dec. 3, 2025, but no attendance list, and no public statement by Huang criticizing members for proposing chip export restrictions was found. Whether \"many, most\" members were met cannot be decided from it.",
+      "evidence": [
+        {
+          "label": "Senate Banking Committee minority, statement on Huang's closed-door meeting, Dec. 3, 2025",
+          "url": "https://www.banking.senate.gov/newsroom/minority/warren-criticizes-nvidia-ceos-closed-door-meeting-on-capitol-hill-presses-administration-not-to-greenlight-sale-of-h200-ai-chips-to-china/"
+        },
+        {
+          "label": "Roll Call, Senate Banking hearing with Huang, Dec. 3, 2026",
+          "url": "https://rollcall.com/2026/12/03/lawmakers-incensed-with-huangs-testimony-at-senate-banking"
+        }
+      ],
+      "check_run": "q209/askamerica/2026-12-11",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
