@@ -20,7 +20,8 @@ The schema is served by `CrimeSchemaFactory` via `GovDataSchemaFactory` and is d
 | `cde_agencies` | Law enforcement agency roster: ORI, name, type, county, NIBRS status and start date, lat/lon | FBI CDE `/cde/agency/byStateAbbr/{state}` | Annual |
 | `cde_offenses` | Monthly state-level offense and clearance rates per 100k population for ten UCR offense categories (violent and property crime) | FBI CDE `/LATEST/summarized/state/{state}/{offense}` | Monthly |
 | `cde_police_employment` | Annual sworn officer and civilian employee counts by state with officers-per-1,000 ratio | FBI CDE `/LATEST/pe` | Annual |
-| `cde_hate_crimes` | Annual hate crime counts by state, bias motivation, and offense type | FBI CDE `/LATEST/hate-crime/state/{state}` | Annual |
+| `cde_hate_crimes` | Annual hate crime counts by state, bias motivation, offense type, location and offender race/ethnicity | FBI CDE `/LATEST/hate-crime/state/{state}` | Monthly refresh |
+| `cde_hate_crime_incidents` | Incident-level hate crimes, 1991 onward: date, agency, offenses, bias, victim types, location, victim and offender counts | FBI hate crime bulk file (signed-URL download, CSV) | Annual (one file, all years) |
 | `cde_use_of_force` | Use-of-force incidents reported to FBI by agency, year, and outcome type | FBI CDE use-of-force endpoint | Annual |
 | `cde_reta` | Agency-level monthly Part I offense + clearance counts (reported/unfounded/actual/cleared/juvenile-cleared) plus officers killed/assaulted; one row per master-file record per month (no unique key; agencies can share an ORI7, so filter on `ori` and `agency_name`) | FBI Return A bulk master file (signed-URL download, fixed-width) | Annual (one national file/year) |
 | `cde_arrests` | Annual arrest counts by state, offense, and age/sex/race demographics | FBI CDE arrests endpoint | Annual |

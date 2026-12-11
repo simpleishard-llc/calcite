@@ -303,6 +303,72 @@ FROM (
 );
 
 -- ============================================================================
+-- cde_hate_crime_incidents (FBI hate crime bulk file, one row per incident; all years)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'crime', 'cde_hate_crime_incidents', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_hate_crime_incidents', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'crime', 'cde_hate_crime_incidents', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 270000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 270000, 'the file holds the whole history since 1991'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_hate_crime_incidents', allow_moved_paths := true);
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_hate_crime_incidents', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'crime', 'cde_hate_crime_incidents', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_hate_crime_incidents', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name <> 'type'
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'cde_hate_crime_incidents', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_hate_crime_incidents', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name <> 'type'
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'cde_hate_crime_incidents', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'NULL incident_id, year, state_abbr, ori or victim_types'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_hate_crime_incidents', allow_moved_paths := true)
+WHERE incident_id IS NULL OR year IS NULL OR state_abbr IS NULL OR ori IS NULL OR victim_types IS NULL;
+
+INSERT INTO dq_results
+SELECT 'crime', 'cde_hate_crime_incidents', 'T7_expected_values',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'year differs from incident_date, or an unmapped FBI state code'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_hate_crime_incidents', allow_moved_paths := true)
+WHERE year IS DISTINCT FROM EXTRACT(YEAR FROM incident_date) OR state_abbr IN ('NB', 'GM');
+
+INSERT INTO dq_results
+SELECT 'crime', 'cde_hate_crime_incidents', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = COUNT(DISTINCT incident_id) THEN 'pass' ELSE 'fail' END,
+  COUNT(*) - COUNT(DISTINCT incident_id), 0, 'duplicate incident_id'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_hate_crime_incidents', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'crime', 'cde_hate_crime_incidents', 'T9_year_coverage',
+  CASE WHEN MIN(year) = 1991 AND MAX(year) >= 2025 AND COUNT(DISTINCT year) = MAX(year) - 1990 THEN 'pass' ELSE 'fail' END,
+  COUNT(DISTINCT year), 35, 'MIN=' || MIN(year) || ' MAX=' || MAX(year)
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_hate_crime_incidents', allow_moved_paths := true);
+
+-- ============================================================================
 -- cde_hate_crimes (bias/incident stats by state/year; partitioned by type/year)
 -- ============================================================================
 
@@ -370,6 +436,14 @@ SELECT 'crime', 'cde_hate_crimes', 'T8_worker_coverage',
   MAX(CAST(year AS INT)), 2026,
   'MIN=' || MIN(year) || ' MAX=' || MAX(year) || ' | historical: MIN<=2025, daily: MAX>=2026'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_hate_crimes', allow_moved_paths := true);
+
+-- T9: the API serves no victim type; a victim_type row is a response stored before that
+INSERT INTO dq_results
+SELECT 'crime', 'cde_hate_crimes', 'T9_no_victim_type',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'category = victim_type (see cde_hate_crime_incidents)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_hate_crimes', allow_moved_paths := true)
+WHERE category = 'victim_type';
 
 -- ============================================================================
 -- cde_use_of_force (use-of-force metrics by state/year; partitioned by type/year)

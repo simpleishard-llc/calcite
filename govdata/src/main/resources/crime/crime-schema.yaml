@@ -698,6 +698,195 @@ partitionedTables:
         incrementalKeys: [year]
 
   # ---------------------------------------------------------------------------
+  # CDE HATE CRIME INCIDENTS - FBI hate crime bulk file, incident level
+  # ---------------------------------------------------------------------------
+  - name: cde_hate_crime_incidents
+    # Snapshot table: the bulk file holds every year from 1991, so every fetch returns the whole
+    # history and overwritePartitions replaces the single partition. The hash freshness gate
+    # skips the Iceberg write when the file is unchanged.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=hate_crime_incidents/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      FBI hate crime statistics, incident level, 1991 onward: one row per bias-motivated
+      incident reported to the FBI, with the date, reporting agency and state, offenses, bias
+      motivations, victim types (individual, business, government, religious organization,
+      society/public and others), location, victim and offender counts, and offender race and
+      ethnicity. Use it for victim type, agency-level and long-history questions; the state and
+      year counts by section are in cde_hate_crimes, which does not carry victim type and whose
+      totals are not comparable with counts of these rows. offense_name, bias_desc,
+      victim_types and location_name hold several values separated by ';' when an incident has
+      more than one, so match them with LIKE rather than equality, and a count by one value can
+      count an incident under several. The FBI publishes the file for complete years, so the
+      current year is absent. Reporting is voluntary and participation varies by year, with no
+      estimation for agencies that do not report. Federal agencies carry state_abbr 'FS'.
+
+    dimensions:
+      type:
+        - hate_crime_incidents
+
+    columns:
+      - name: incident_id
+        type: long
+        nullable: false
+        comment: FBI incident identifier; unique across the file
+      - name: year
+        type: integer
+        nullable: false
+        comment: Calendar year of the incident
+      - name: incident_date
+        type: date
+        nullable: true
+        comment: Date of the incident
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: 2-letter state or territory abbreviation of the reporting agency; 'FS' for federal agencies
+      - name: state_name
+        type: string
+        nullable: true
+        comment: State or territory name, 'Federal' for federal agencies
+      - name: division_name
+        type: string
+        nullable: true
+        comment: Census division of the agency as the FBI lists it
+      - name: region_name
+        type: string
+        nullable: true
+        comment: Census region of the agency as the FBI lists it
+      - name: ori
+        type: string
+        nullable: false
+        comment: 9-character originating agency identifier (ORI9); matches cde_agencies.ori for most agencies
+      - name: agency_name
+        type: string
+        nullable: true
+        comment: Reporting agency name
+      - name: agency_unit
+        type: string
+        nullable: true
+        comment: Unit within the agency (campus, district or troop), where reported
+      - name: agency_type
+        type: string
+        nullable: true
+        comment: City, County, University or College, State Police, Federal, Tribal, Other State Agency or Other
+      - name: population_group_code
+        type: string
+        nullable: true
+        comment: FBI population group code of the agency
+      - name: population_group
+        type: string
+        nullable: true
+        comment: FBI population group description
+      - name: offense_name
+        type: string
+        nullable: false
+        comment: "Offense or offenses of the incident, ';'-separated"
+      - name: bias_desc
+        type: string
+        nullable: false
+        comment: "Bias motivation or motivations, ';'-separated (e.g. 'Anti-Jewish', 'Anti-Black or African American')"
+      - name: victim_types
+        type: string
+        nullable: false
+        comment: "Victim type or types, ';'-separated: Individual, Business, Financial Institution, Government, Religious Organization, Law Enforcement Officer, Society/Public, Other, Unknown"
+      - name: location_name
+        type: string
+        nullable: true
+        comment: "Location type or types, ';'-separated"
+      - name: victim_count
+        type: integer
+        nullable: true
+        comment: The source victim_count column, which is not a count of people (it follows the number of listed offenses and is 0 when total_individual_victims is not given). Use total_individual_victims for people.
+      - name: total_individual_victims
+        type: integer
+        nullable: true
+        comment: Number of individual (person) victims; NULL when not given
+      - name: adult_victim_count
+        type: integer
+        nullable: true
+        comment: Victims aged 18 or older; NULL when not reported
+      - name: juvenile_victim_count
+        type: integer
+        nullable: true
+        comment: Victims under 18; NULL when not reported
+      - name: total_offender_count
+        type: integer
+        nullable: true
+        comment: Number of offenders as the source states it; 0 when the offender is unknown
+      - name: adult_offender_count
+        type: integer
+        nullable: true
+        comment: Offenders aged 18 or older; NULL when not reported
+      - name: juvenile_offender_count
+        type: integer
+        nullable: true
+        comment: Offenders under 18; NULL when not reported
+      - name: offender_race
+        type: string
+        nullable: true
+        comment: Race of the offender or offenders as a group, including Multiple, Unknown and Not Specified
+      - name: offender_ethnicity
+        type: string
+        nullable: true
+        comment: Ethnicity of the offender or offenders as a group, including Multiple, Unknown and Not Specified
+      - name: multiple_offense
+        type: string
+        nullable: true
+        comment: "M when the incident has more than one offense, S for a single offense"
+      - name: multiple_bias
+        type: string
+        nullable: true
+        comment: "M when the incident has more than one bias motivation, S for a single bias"
+
+    source:
+      type: http
+      url: "https://cde.ucr.cjis.gov/LATEST/s3/signedurl?key=additional-datasets/hate-crime/hate_crime.zip"
+      method: GET
+      urlResolver: {}
+      extractPattern: "hate_crime.csv"
+      response:
+        format: csv
+        # A truncated file fails the load instead of replacing the table with part of it.
+        strictRecords: true
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      rowTransformers:
+        - type: class
+          class: "org.apache.calcite.adapter.govdata.crime.HateCrimeIncidentTransformer"
+      # A record the transformer cannot read fails the load; the default would drop it.
+      errorHandling:
+        rowTransformer: FAIL
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=hate_crime_incidents/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: cde_hate_crime_incidents
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
   # CDE HATE CRIMES - Hate crime statistics by state
   # ---------------------------------------------------------------------------
   - name: cde_hate_crimes
@@ -710,19 +899,23 @@ partitionedTables:
       rowCount: 251379
       checkedAt: "2026-12-11T04:03:27Z"
     partitions: *standard_partitions
+    # Re-read up to the seven newest published years inside the run's year range, so revisions
+    # reach them.
+    lookbackPeriods: 7
     comment: >
-      FBI CDE hate crime statistics by state and year. Flattened from nested sections
-      (bias_section, incident_section) with categories (victim_type, offense_type,
-      offender_race, bias, etc.) and labels with counts. offense_type labels include
-      'Human Trafficking, Commercial Sex Acts' and 'Human Trafficking, Involuntary
-      Servitude'; those rows count hate-crime reporting only, not all human trafficking
-      offenses.
+      FBI CDE hate crime statistics by state and year, the current year holding the months
+      reported so far. Flattened from nested sections (bias_section, incident_section) with
+      categories (offense_type, location_type, offender_race, bias, etc.) and labels with
+      counts. offense_type labels include 'Human Trafficking, Commercial Sex Acts' and 'Human
+      Trafficking, Involuntary Servitude'; those rows count hate-crime reporting only, not all
+      human trafficking offenses. Victim type is not part of this source: use
+      cde_hate_crime_incidents.victim_types.
 
     dimensions:
       type:
         - hate_crime
       year: *crime_year_range
-      month: ["12"]
+      refresh_period: *cde_refresh_period
       state_abbr: *all_state_abbrs
 
     columns:
@@ -738,7 +931,7 @@ partitionedTables:
 
     source:
       type: http
-      url: "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/{state_abbr}?from=01-{year}&to={month}-{year}"
+      url: "https://cde.ucr.cjis.gov/LATEST/hate-crime/state/{state_abbr}?from=01-{year}&to=12-{year}"
       method: GET
       response:
         format: json
@@ -3734,6 +3927,9 @@ constraints:
         targetSchema: geo
         targetTable: state_ref
         targetColumns: [state_abbr]
+
+  cde_hate_crime_incidents:
+    primaryKey: [incident_id]
 
   cde_hate_crimes:
     primaryKey: [state_abbr, year, section, category, label]
