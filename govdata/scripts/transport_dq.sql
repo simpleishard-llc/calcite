@@ -407,6 +407,73 @@ FROM (SELECT
   + (SELECT CASE WHEN COUNT(*) > 0 THEN 0 ELSE 1 END FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/bridge_hazard_exposure', allow_moved_paths := true) WHERE surge_cat1_inundated = 'Yes') AS n);
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: bridge_flood_zones (FEMA NFHL point lookup per NHS bridge; partition cols: type, state_code)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'transport', 'bridge_flood_zones', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/bridge_flood_zones', allow_moved_paths := true));
+
+-- A scoped DQ run loads a few states; the full table is ~147.6k bridges.
+INSERT INTO dq_results
+SELECT 'transport', 'bridge_flood_zones', 'T2_row_count',
+  CASE WHEN n >= 100 THEN 'pass' ELSE 'fail' END, n, 100, 'Expected >=100 bridges (full load ~147.6k)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/bridge_flood_zones', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/bridge_flood_zones', allow_moved_paths := true) LIMIT 3;
+
+-- Unmapped bridges carry null zone columns by design; only a fully-null column warns.
+INSERT INTO dq_results
+SELECT 'transport', 'bridge_flood_zones', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/bridge_flood_zones', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'state_code')));
+
+-- state_code is constant when the run is scoped to one state.
+INSERT INTO dq_results
+SELECT 'transport', 'bridge_flood_zones', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/bridge_flood_zones', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'state_code')));
+
+INSERT INTO dq_results
+SELECT 'transport', 'bridge_flood_zones', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL state_code/structure_number rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/bridge_flood_zones', allow_moved_paths := true)
+  WHERE state_code IS NULL OR structure_number IS NULL);
+
+-- in_sfha must agree with the zone: SFHA zones start with A or V; X, D and open water are outside.
+INSERT INTO dq_results
+SELECT 'transport', 'bridge_flood_zones', 'T7_expected_values',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'in_sfha disagreeing with flood_zone, or null/non-null mismatch between in_sfha and flood_zone'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/bridge_flood_zones', allow_moved_paths := true)
+  WHERE (in_sfha IS NULL) <> (flood_zone IS NULL)
+     OR (in_sfha AND NOT (flood_zone LIKE 'A%' OR flood_zone LIKE 'V%'))
+     OR (NOT in_sfha AND (flood_zone LIKE 'AE' OR flood_zone LIKE 'VE')));
+
+INSERT INTO dq_results
+SELECT 'transport', 'bridge_flood_zones', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (state_code, structure_number) rows'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT state_code, structure_number, COUNT(*) AS c
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/bridge_flood_zones', allow_moved_paths := true)
+  GROUP BY state_code, structure_number HAVING COUNT(*) > 1));
+
+-- Known fact: bridges in Louisiana (state_code 22) include some inside the SFHA.
+INSERT INTO dq_results
+SELECT 'transport', 'bridge_flood_zones', 'T9_known_value',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'At least one in_sfha bridge when Louisiana is loaded'
+FROM (SELECT CASE WHEN (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/bridge_flood_zones', allow_moved_paths := true) WHERE state_code = '22') = 0 THEN 1
+  ELSE (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/bridge_flood_zones', allow_moved_paths := true) WHERE state_code = '22' AND in_sfha) END AS n);
+
+-- ─────────────────────────────────────────────────────────────
 -- TABLE: transit_ridership (FTA Socrata; partition cols: type, year, month)
 -- ─────────────────────────────────────────────────────────────
 INSERT INTO dq_results
