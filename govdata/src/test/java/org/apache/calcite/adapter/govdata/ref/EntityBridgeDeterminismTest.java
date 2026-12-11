@@ -183,6 +183,23 @@ class EntityBridgeDeterminismTest {
     assertEquals(Arrays.asList("P1|SMYTHE, BOB J|SMYTHE|BOB|J"), first);
   }
 
+  @Test void theLatestPersonSpellingIsChosenNumerically() throws Exception {
+    // Congress 100 is later than congress 99; as text it would sort before it. The latest
+    // spelling has no middle name, so the middle name comes from the next best one.
+    List<String> rows = Arrays.asList(
+        "('M1','DOE, JOHN Q',99)", "('M1','DOE, JOHNNY',100)");
+    try (Connection conn = DriverManager.getConnection("jdbc:duckdb:")) {
+      table(conn, "src", "bioguide_id VARCHAR, name_last_first VARCHAR, congress INTEGER", rows);
+      EntityBridgeListener.stagePersonMentions(conn, "src", 0,
+          (EntityBridgeListener.PersonSource)
+              source("PERSON_SOURCES", "officials_member_bioguide_id"));
+
+      assertEquals(Arrays.asList("M1|DOE, JOHNNY|DOE|JOHNNY|Q"),
+          query(conn, "SELECT source_key, name_raw, last_name, first_name, middle_name "
+              + "FROM person_stage_0"));
+    }
+  }
+
   private static List<Map<String, Object>> personPair(List<String> bRows) throws Exception {
     try (Connection conn = DriverManager.getConnection("jdbc:duckdb:")) {
       String columns = "source_key VARCHAR, name_raw VARCHAR, last_name VARCHAR, "

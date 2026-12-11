@@ -842,18 +842,6 @@ public class EntityBridgeListener implements TableLifecycleListener {
             + orderExpr + ", " + valueExpr + ") END)";
   }
 
-  /**
-   * As {@link #representative}, for the columns of one person mention: every column is picked by
-   * the same {@code (name_raw, last_name, first_name)} ranking, so a source key carrying several
-   * spellings takes its name parts from one of them, not a mix.
-   */
-  private static String representativeNamePart(String column, boolean hasOrder) {
-    String rank = (hasOrder ? "order_key, " : "") + "name_raw, last_name, first_name, " + column;
-    return hasOrder
-        ? "arg_max(" + column + ", CASE WHEN order_key IS NOT NULL THEN row(" + rank + ") END)"
-        : "arg_min(" + column + ", row(" + rank + "))";
-  }
-
   private CloseableRowIterator pivotOrg(Connection conn) throws SQLException {
     // See PivotOrgIterator's javadoc: a wide SQL GROUP BY (COALESCE/MAX(CASE...) over
     // 4 + 2*ORG_SOURCES.size() columns) hard-OOM'd DuckDB's own query execution once the
@@ -886,17 +874,29 @@ public class EntityBridgeListener implements TableLifecycleListener {
     // filtering, which hard-OOM'd on a 76M-row source in the org track).
     boolean hasOrder = src.orderByExpr != null;
     String orderCol = hasOrder ? ", " + src.orderByExpr + " AS order_key" : "";
-    String nameRawAgg = representativeNamePart("name_raw", hasOrder);
-    String lastAgg = representativeNamePart("last_name", hasOrder);
-    String firstAgg = representativeNamePart("first_name", hasOrder);
-    String middleAgg = representativeNamePart("middle_name", hasOrder);
+    // One spelling per source key, the same one for the same rows in any read order: its name
+    // parts are packed into one string that sorts as (order_key, name_raw, last, first), and the
+    // key keeps the largest (latest) or, with no order column, the smallest. Order columns are
+    // non-negative whole numbers (year, congress), so padding makes them sort numerically. A
+    // single string aggregate, because per-column or struct-ranked aggregates exceed the memory
+    // limit on health.cms_open_payments. The middle name is the best-ranked one that is present.
+    String pick = hasOrder ? "max(" : "min(";
+    String packed = (hasOrder ? "lpad(CAST(order_key AS VARCHAR), 10, '0') || chr(1) || " : "")
+        + "name_raw || chr(1) || last_name || chr(1) || first_name";
+    int skip = hasOrder ? 1 : 0;
     StringBuilder sql = new StringBuilder();
     sql.append("CREATE OR REPLACE TEMP TABLE person_stage_").append(idx).append(" AS SELECT ")
         .append("source_key, ")
-        .append(nameRawAgg).append(" AS name_raw, ")
-        .append("upper(trim(").append(lastAgg).append(")) AS last_name, ")
-        .append("upper(trim(").append(firstAgg).append(")) AS first_name, ")
-        .append("upper(trim(COALESCE(").append(middleAgg).append(", ''))) AS middle_name ")
+        .append("split_part(name_pick, chr(1), ").append(skip + 1).append(") AS name_raw, ")
+        .append("upper(trim(split_part(name_pick, chr(1), ").append(skip + 2)
+        .append("))) AS last_name, ")
+        .append("upper(trim(split_part(name_pick, chr(1), ").append(skip + 3)
+        .append("))) AS first_name, ")
+        .append("upper(trim(COALESCE(split_part(middle_pick, chr(1), ").append(skip + 4)
+        .append("), ''))) AS middle_name ")
+        .append("FROM (SELECT source_key, ")
+        .append(pick).append(packed).append(") AS name_pick, ")
+        .append(pick).append(packed).append(" || chr(1) || middle_name) AS middle_pick ")
         .append("FROM (SELECT ")
         .append("COALESCE(").append(src.keyExpr != null ? src.keyExpr : "NULL")
         .append(", upper(trim(").append(src.lastNameExpr).append(")) || '|' || upper(trim(")
@@ -912,7 +912,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
         .append(") <> '' AND ").append(src.firstNameExpr).append(" IS NOT NULL AND trim(")
         .append(src.firstNameExpr).append(") <> '' ")
         .append(src.extraWhere != null ? "AND (" + src.extraWhere + ") " : "")
-        .append(") t GROUP BY source_key");
+        .append(") t GROUP BY source_key) g");
     execute(conn, sql.toString());
   }
 
