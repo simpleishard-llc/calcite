@@ -2114,10 +2114,27 @@
       "kind": "premised_prediction",
       "premise": "The level of cyberattacks on the United States is increasing.",
       "test": "Premise only: the level of cyberattacks on the United States is increasing. True if official data or government reports show the number or severity of cyberattacks on U.S. targets rose in the latest reported period. False if they show a decline. Cannot be determined if no comparable official series exists. Whether cybersecurity resources should be cut is not assessed.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "AskAmerica's copy of the FBI Internet Crime Complaint Center data shows complaints rose from 2024 to 2025: ransomware from 3,156 to 3,611, data breaches from 3,204 to 3,963, and ransomware against critical infrastructure from 1,403 to 2,118. The series counts reported complaints, not attacks, and some reported losses fell.",
+      "evidence": [
+        {
+          "label": "cyber_threat.ic3_crime_type_complaints (ransomware, data breach, extortion, 2018 to 2025)",
+          "url": "https://askamerica.ai/catalog/schemas/cyber_threat/#ic3_crime_type_complaints-table",
+          "askamerica": true,
+          "sql": "SELECT \"year\", crime_type, complaint_count, loss_usd FROM cyber_threat.ic3_crime_type_complaints WHERE crime_type IN ('Ransomware','Data Breach','Extortion') ORDER BY crime_type, \"year\""
+        },
+        {
+          "label": "cyber_threat.ic3_critical_infrastructure_complaints (by threat type and year)",
+          "url": "https://askamerica.ai/catalog/schemas/cyber_threat/#ic3_critical_infrastructure_complaints-table",
+          "askamerica": true,
+          "sql": "SELECT \"year\", threat_type, SUM(complaint_count) AS n FROM cyber_threat.ic3_critical_infrastructure_complaints GROUP BY \"year\", threat_type ORDER BY threat_type, \"year\""
+        },
+        {
+          "label": "FBI IC3 2025 Internet Crime Report",
+          "url": "https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf"
+        }
+      ],
+      "check_run": "q215/askamerica/2026-12-11",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
