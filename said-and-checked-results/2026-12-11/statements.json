@@ -2414,10 +2414,35 @@
       "kind": "factual",
       "premise": null,
       "test": "True if public statements show members of both parties have said they want to pass the defense authorization bill, the farm bill and the surveillance law extension left out of the short-term funding bill. False if one party broadly opposes them. Cannot be determined if the parties' positions cannot be established.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "No statements by members of both parties on all three measures were found. House roll calls show most Democrats voted against the House versions of the fiscal 2027 defense authorization (205 of 211), the farm bill (197 of 211) and the surveillance extension (199 of 206), with a few voting yes on each, and NPR reports a bipartisan House vote advancing a farm bill on Dec. 10. Votes against particular versions do not settle whether either party wants such bills passed.",
+      "evidence": [
+        {
+          "label": "law.bill_recorded_votes (roll calls on the 2026 defense, farm and surveillance bills)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+          "askamerica": true,
+          "sql": "SELECT bill_type, bill_number, action_date, action_text, vote_chamber, roll_number, url FROM law.bill_recorded_votes WHERE congress=119 AND amendment_type IS NULL AND ((bill_type='hr' AND bill_number IN (8800,7567,9238)) OR (bill_type='s' AND bill_number IN (4784,4465))) ORDER BY action_date"
+        },
+        {
+          "label": "law.bills (119th Congress defense authorization, farm and surveillance bills)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+          "askamerica": true,
+          "sql": "SELECT congress, bill_type, bill_number, title, sponsor_party, cosponsor_count, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND (title ILIKE '%National Defense Authorization Act for Fiscal Year 2027%' OR title ILIKE '%Farm, Food, and National Security%' OR title ILIKE '%Section 702%' OR title ILIKE '%Foreign Intelligence Surveillance%') ORDER BY latest_action_date DESC FETCH FIRST 30 ROWS ONLY"
+        },
+        {
+          "label": "House roll call 278, H.R. 8800 (FY2027 defense authorization)",
+          "url": "https://clerk.house.gov/evs/2026/roll278.xml"
+        },
+        {
+          "label": "House roll call 154, H.R. 7567 (farm bill)",
+          "url": "https://clerk.house.gov/evs/2026/roll154.xml"
+        },
+        {
+          "label": "House roll call 221, H.R. 9238 (surveillance extension)",
+          "url": "https://clerk.house.gov/evs/2026/roll221.xml"
+        }
+      ],
+      "check_run": "q217/askamerica/2026-12-11",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
