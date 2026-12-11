@@ -94,8 +94,10 @@ public class RegulationsCommentHeadersProvider implements DataProvider {
         System.getenv("GOVDATA_DQ")))) {
       dayLimit = Integer.parseInt(limit.trim());
     }
+    long intervalMs = RegulationsGovThrottle.intervalMs(source.getParameters(),
+        "RegulationsCommentHeadersProvider");
     return new RowIterator(baseUrl, YearMonth.of(year, month), headers, source.getRateLimit(),
-        dayLimit);
+        dayLimit, intervalMs);
   }
 
   /** The row of one {@code /comments} list item; for tests. */
@@ -153,6 +155,7 @@ public class RegulationsCommentHeadersProvider implements DataProvider {
     private final Set<String> seen = new HashSet<String>();
     private final LocalDate last;
     private final int dayLimit;
+    private final long intervalMs;
     private LocalDate day;
     private int daysRead;
     private String cursor;
@@ -160,7 +163,8 @@ public class RegulationsCommentHeadersProvider implements DataProvider {
     private boolean dayDone = true;
 
     RowIterator(String baseUrl, YearMonth month, Map<String, String> headers,
-        HttpSourceConfig.RateLimitConfig rateLimit, int dayLimit) {
+        HttpSourceConfig.RateLimitConfig rateLimit, int dayLimit, long intervalMs) {
+      this.intervalMs = intervalMs;
       this.baseUrl = baseUrl;
       this.headers = headers;
       this.rateLimit = rateLimit;
@@ -239,6 +243,7 @@ public class RegulationsCommentHeadersProvider implements DataProvider {
     }
 
     private JsonNode get(String url) throws IOException {
+      RegulationsGovThrottle.await(intervalMs);
       SharedHttpClient.Response conn =
           RetryableHttp.openWithRetry(url, headers, rateLimit, true);
       try (InputStream in = conn.getInputStream()) {
