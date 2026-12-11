@@ -133,7 +133,7 @@ class EntityBridgeDeterminismTest {
     assertTrue(first.get(0).startsWith("7|Beta Capital LLC|"), first.toString());
   }
 
-  @Test void spellingsDisagreeingOnPersonShapeAreRoutedAsAPerson() throws Exception {
+  @Test void eachSpellingIsRoutedByItsOwnShape() throws Exception {
     // "A FAMILY TREE" is person-shaped and "FAMILY TREE LLC" is not; both normalize alike.
     List<String> rows = Arrays.asList("('1','A FAMILY TREE')", "('2','FAMILY TREE LLC')");
     List<String> gleif = Arrays.asList(
@@ -143,10 +143,20 @@ class EntityBridgeDeterminismTest {
     List<String> first = orgBridge("fmcsa_dot_number", columns, rows, gleif);
 
     assertEquals(first, orgBridge("fmcsa_dot_number", columns, reversed(rows), reversed(gleif)));
-    assertEquals(2, first.size());
-    for (String row : first) {
-      assertTrue(row.contains("|LEI-PERSON|fuzzy|"), first.toString());
-    }
+    assertEquals(Arrays.asList(
+        "1|A FAMILY TREE|LEI-PERSON|fuzzy|high",
+        "2|FAMILY TREE LLC|LEI-BUSINESS|fuzzy|high"), first);
+  }
+
+  @Test void anExactMatchHoldsForEverySpellingAndStaysUnambiguous() throws Exception {
+    List<String> rows = Arrays.asList("('1','A FAMILY TREE')", "('2','FAMILY TREE LLC')");
+    List<String> gleif = Arrays.asList("('LEI-ONE','Family Tree','2020')");
+    String columns = "dot_number VARCHAR, carrier_name VARCHAR";
+
+    assertEquals(Arrays.asList(
+        "1|A FAMILY TREE|LEI-ONE|exact_normalized|high",
+        "2|FAMILY TREE LLC|LEI-ONE|exact_normalized|high"),
+        orgBridge("fmcsa_dot_number", columns, rows, gleif));
   }
 
   @Test void tiedFuzzyCandidatesResolveToTheSmallestLei() throws Exception {

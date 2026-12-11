@@ -684,15 +684,16 @@ public class EntityBridgeListener implements TableLifecycleListener {
     // on all four -- collapsing to one row per distinct name_norm before the expensive exact/
     // fuzzy matching is exact, not approximate, for those columns, and any_value returns the one
     // value they share. is_person is computed from the raw, un-normalized text, so spellings of
-    // one name_norm can disagree: bool_or holds the name to the stricter person path when any of
-    // them is person-shaped (see is_person_shaped's comment in createMacros). For most sources
-    // the collapse is a no-op: keyExpr is usually null, so source_key already equals
+    // one name_norm can disagree: each row is routed by its own spelling, so a name_norm records
+    // which routes its rows need and the fuzzy pass runs once for each. For most sources the
+    // collapse is a no-op: keyExpr is usually null, so source_key already equals
     // norm_org_name(name) and stage_norm is already ~1 row per name_norm.
     execute(conn,
         "CREATE OR REPLACE TEMP TABLE stage_norm_distinct AS "
         + "SELECT name_norm, any_value(block_key) AS block_key, "
         + "any_value(remainder) AS remainder, any_value(last_token) AS last_token, "
-        + "any_value(given_part) AS given_part, bool_or(is_person) AS is_person "
+        + "any_value(given_part) AS given_part, bool_or(is_person) AS has_person, "
+        + "bool_or(NOT is_person) AS has_business "
         + "FROM stage_norm GROUP BY name_norm");
 
     // The distinct-name collapse above isn't enough on its own for every source: confirmed live,
@@ -755,7 +756,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
           + "  JOIN gleif_block_sizes bs ON d.block_key = bs.block_key "
           + "    AND bs.block_size <= " + MAX_FUZZY_BLOCK_SIZE + " "
           + "  JOIN current_gleif g ON d.block_key = g.block_key "
-          + "  WHERE NOT d.is_person "
+          + "  WHERE d.has_business "
           + "    AND d.name_norm NOT IN (SELECT name_norm FROM exact_matched) "
           + "  QUALIFY row_number() OVER (PARTITION BY d.name_norm ORDER BY score DESC, g.lei) = 1"
           + "), fuzzy_best_person AS ("
@@ -769,20 +770,24 @@ public class EntityBridgeListener implements TableLifecycleListener {
           + "  JOIN gleif_last_token_sizes ts ON d.last_token = ts.last_token "
           + "    AND ts.block_size <= " + MAX_FUZZY_BLOCK_SIZE + " "
           + "  JOIN current_gleif g ON d.last_token = g.last_token "
-          + "  WHERE d.is_person "
+          + "  WHERE d.has_person "
           + "    AND d.name_norm NOT IN (SELECT name_norm FROM exact_matched) "
           + "  QUALIFY row_number() OVER (PARTITION BY d.name_norm ORDER BY score DESC, g.lei) = 1"
           + "), fuzzy_best AS ("
-          + "  SELECT * FROM fuzzy_best_business UNION ALL SELECT * FROM fuzzy_best_person"
+          + "  SELECT *, FALSE AS is_person FROM fuzzy_best_business "
+          + "  UNION ALL SELECT *, TRUE AS is_person FROM fuzzy_best_person"
           + "), fuzzy_matched AS ("
           + "  SELECT fb.name_norm, gc.cik AS sec_cik, fb.lei, fb.gleif_legal_name, "
           + "         'fuzzy' AS match_method, "
           + "         CASE WHEN fb.score >= " + FUZZY_HIGH_THRESHOLD + " THEN 'high' ELSE 'low' END AS match_confidence, "
-          + "         fb.score AS match_score "
+          + "         fb.score AS match_score, fb.is_person "
           + "  FROM fuzzy_best fb LEFT JOIN gleif_cik gc ON fb.lei = gc.lei "
           + "  WHERE fb.score >= " + FUZZY_LOW_THRESHOLD
           + "), name_matched AS ("
-          + "  SELECT * FROM exact_matched UNION ALL SELECT * FROM fuzzy_matched"
+          // An exact match holds for either route; a fuzzy one only for the route that found it.
+          + "  SELECT e.*, r.is_person FROM exact_matched e "
+          + "  CROSS JOIN (VALUES (FALSE), (TRUE)) r(is_person) "
+          + "  UNION ALL SELECT * FROM fuzzy_matched"
           + ") "
           + "INSERT INTO all_org_mentions "
           + "SELECT '" + esc(src.schema) + "', '" + esc(src.sourceTableLabel()) + "', '"
@@ -801,7 +806,8 @@ public class EntityBridgeListener implements TableLifecycleListener {
           + "FROM stage_norm n "
           + "JOIN stage_norm_batch b ON n.name_norm = b.name_norm "
           + "LEFT JOIN ein_matched e ON n.source_key = e.source_key "
-          + "LEFT JOIN name_matched nm ON n.name_norm = nm.name_norm";
+          + "LEFT JOIN name_matched nm ON n.name_norm = nm.name_norm "
+          + "AND n.is_person = nm.is_person";
       execute(conn, matchSql);
 
       cursor = scalarString(conn, "SELECT max(name_norm) FROM stage_norm_batch");
