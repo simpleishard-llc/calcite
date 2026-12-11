@@ -4255,3 +4255,94 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/imf_weo_indicators', allow_mov
 HAVING COUNT(*) FILTER (WHERE country_code = 'WEOWORLD') = 0
     OR COUNT(*) FILTER (WHERE country_code = 'WEOWORLD' AND NOT is_aggregate) > 0
     OR COUNT(*) FILTER (WHERE country_code = 'USA' AND is_aggregate) > 0;
+
+-- ============================================================================
+-- fomc_sep_projections (FOMC Summary of Economic Projections, FRED/ALFRED real-time vintages)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'econ', 'fomc_sep_projections', 'existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '1',
+  CASE WHEN n > 0 THEN 'table is readable' ELSE 'table returned 0 rows — may not yet be ingested' END
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fomc_sep_projections', allow_moved_paths := true) LIMIT 1));
+
+-- 54 series; ALFRED returned 5,379 rows on 2026-12-11 and gains a few dozen per SEP release.
+INSERT INTO dq_results
+SELECT 'econ', 'fomc_sep_projections', 'row_count',
+  CASE WHEN n >= 5000 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '5000',
+  CASE WHEN n >= 5000 THEN 'row count meets minimum' ELSE 'row count below minimum — ingestion may be incomplete or failed' END
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fomc_sep_projections', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'econ', 'fomc_sep_projections', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fomc_sep_projections', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'fomc_sep_projections', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has only 1 distinct value across all rows — may be a constant or ingestion issue'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fomc_sep_projections', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('type');  -- single-table-type partition: type is expected constant
+
+INSERT INTO dq_results
+SELECT 'econ', 'fomc_sep_projections', 'expected_values',
+  CASE WHEN n = 54 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '54',
+  'distinct series loaded (4 variables x 6 statistics x horizon/longer-run + 6 core PCE horizon series)'
+FROM (SELECT COUNT(DISTINCT series) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fomc_sep_projections', allow_moved_paths := true));
+
+-- NULL values are source placeholders ('.'): never-projected target years (140 rows, realtime_start
+-- 2015-01-01) and years that dropped out of later vintages (350 rows on 2026-12-11). A jump means a parse defect.
+INSERT INTO dq_results
+SELECT 'econ', 'fomc_sep_projections', 'expected_values',
+  CASE WHEN n <= 700 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '<= 700',
+  'rows with NULL value (source-published missing values only)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fomc_sep_projections', allow_moved_paths := true)
+      WHERE value IS NULL);
+
+-- Projections are percentages between -10 and 20 (fed funds, unemployment, inflation, growth).
+INSERT INTO dq_results
+SELECT 'econ', 'fomc_sep_projections', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'rows with a projection outside -10..20 percent'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fomc_sep_projections', allow_moved_paths := true)
+      WHERE value < -10 OR value > 20);
+
+-- SEP meets four times a year (March, June, September, December): latest vintage within 130 days.
+INSERT INTO dq_results
+SELECT 'econ', 'fomc_sep_projections', 'expected_values',
+  CASE WHEN mx >= CURRENT_DATE - INTERVAL 130 DAY THEN 'pass' ELSE 'fail' END,
+  CAST(mx AS VARCHAR), '>= today - 130 days',
+  'latest FEDTARMD realtime_start must be a recent SEP release'
+FROM (SELECT MAX(realtime_start) AS mx FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fomc_sep_projections', allow_moved_paths := true) WHERE series = 'FEDTARMD' AND value IS NOT NULL);
+
+-- First SEP vintage in ALFRED is the 2015-12-16 release; ordering sanity: low <= median <= high for the latest vintage.
+INSERT INTO dq_results
+SELECT 'econ', 'fomc_sep_projections', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'latest-vintage fed funds rows where range low <= median <= range high is violated'
+FROM (SELECT COUNT(*) AS bad
+      FROM (SELECT date, MAX(CASE WHEN series='FEDTARRL' THEN value END) AS lo,
+                         MAX(CASE WHEN series='FEDTARMD' THEN value END) AS md,
+                         MAX(CASE WHEN series='FEDTARRH' THEN value END) AS hi
+            FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fomc_sep_projections', allow_moved_paths := true)
+            WHERE series IN ('FEDTARRL','FEDTARMD','FEDTARRH') AND realtime_end = DATE '9999-12-31' AND value IS NOT NULL
+            GROUP BY date)
+      WHERE lo > md OR md > hi);
+
+-- Primary key (series, date, realtime_start) has no duplicates.
+INSERT INTO dq_results
+SELECT 'econ', 'fomc_sep_projections', 'pk_duplicates',
+  CASE WHEN dup = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(dup AS VARCHAR), '0',
+  'duplicate (series, date, realtime_start) keys'
+FROM (SELECT COUNT(*) AS dup FROM (
+        SELECT series, date, realtime_start FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fomc_sep_projections', allow_moved_paths := true)
+        GROUP BY 1,2,3 HAVING COUNT(*) > 1));
