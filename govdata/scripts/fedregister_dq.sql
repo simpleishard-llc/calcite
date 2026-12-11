@@ -543,7 +543,7 @@ INSERT INTO dq_results
 SELECT 'fedregister', 'regulations_comment_headers', 'T7_posted_in_partition_month',
   CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
   bad, 0, 'Rows whose posted_date is not in their year/month partition'
-FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/regulations_comment_headers', allow_moved_paths := true) WHERE substr(posted_date, 1, 7) <> year || '-' || month);
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/regulations_comment_headers', allow_moved_paths := true) WHERE substr(posted_date, 1, 7) <> year || '-' || lpad(CAST(month AS VARCHAR), 2, '0'));
 
 -- T7_not_before_2025
 INSERT INTO dq_results
