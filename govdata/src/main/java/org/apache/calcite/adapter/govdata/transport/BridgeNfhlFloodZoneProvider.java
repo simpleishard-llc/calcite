@@ -187,6 +187,8 @@ public class BridgeNfhlFloodZoneProvider implements CachingDataProvider {
       try (InputStream in = rawCache.openStream(url, () -> {
         t.await();
         String b = request(url);
+        // An error body must never reach the raw cache: it would be replayed on every rerun.
+        parse(b, url);
         return new ByteArrayInputStream(b.getBytes(StandardCharsets.UTF_8));
       })) {
         body = new String(readAll(in), StandardCharsets.UTF_8);
