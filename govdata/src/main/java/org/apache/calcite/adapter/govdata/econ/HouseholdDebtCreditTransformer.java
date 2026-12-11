@@ -198,7 +198,7 @@ public class HouseholdDebtCreditTransformer implements StreamingResponseTransfor
   }
 
   /** Returns true on HTTP 200 (body written), false on 404 or a redirect, throws on anything else. */
-  private static boolean download(String url, Map<String, String> headers, Path target)
+  static boolean download(String url, Map<String, String> headers, Path target)
       throws IOException {
     CrossProcessRateLimiter.acquire(RATE_LIMIT_KEY, MIN_REQUEST_INTERVAL_MS);
     HttpRequest.Builder builder = HttpRequest.newBuilder()
@@ -335,6 +335,12 @@ public class HouseholdDebtCreditTransformer implements StreamingResponseTransfor
 
   static void readSheet(File file, String sheetName, final SheetCollector collector)
       throws IOException {
+    readRows(file, sheetName, collector::accept);
+  }
+
+  /** Streams every row of the named sheet to {@code rows} as a list of cell texts by column. */
+  static void readRows(File file, String sheetName,
+      final java.util.function.Consumer<List<String>> rows) throws IOException {
     ZipSecureFile.setMinInflateRatio(0.0);
     try (OPCPackage pkg = OPCPackage.open(file, PackageAccess.READ)) {
       XSSFReader reader = new XSSFReader(pkg);
@@ -352,7 +358,7 @@ public class HouseholdDebtCreditTransformer implements StreamingResponseTransfor
           // The workbook displays values rounded (for example one decimal on page 11), so the
           // formatter returns the stored full-precision number, not the display text.
           parser.setContentHandler(new XSSFSheetXMLHandler(styles, null, strings,
-              new RowHandler(collector), new RawNumberFormatter(), false));
+              new RowHandler(rows), new RawNumberFormatter(), false));
           parser.parse(new InputSource(sheet));
         }
         break;
@@ -377,11 +383,11 @@ public class HouseholdDebtCreditTransformer implements StreamingResponseTransfor
   }
 
   private static final class RowHandler implements XSSFSheetXMLHandler.SheetContentsHandler {
-    private final SheetCollector collector;
+    private final java.util.function.Consumer<List<String>> rows;
     private List<String> current;
 
-    RowHandler(SheetCollector collector) {
-      this.collector = collector;
+    RowHandler(java.util.function.Consumer<List<String>> rows) {
+      this.rows = rows;
     }
 
     @Override public void startRow(int rowNum) {
@@ -389,7 +395,7 @@ public class HouseholdDebtCreditTransformer implements StreamingResponseTransfor
     }
 
     @Override public void endRow(int rowNum) {
-      collector.accept(current);
+      rows.accept(current);
     }
 
     @Override public void cell(String cellReference, String formattedValue,

@@ -3136,6 +3136,108 @@ partitionedTables:
         compactionMinFiles: 5
         overwritePartitions: true
 
+  - name: household_debt_credit_state
+    # The New York Fed publishes the state-level companion of the Household Debt and Credit report
+    # as one keyless workbook, "State Level Household Debt Statistics" (annual, February release
+    # for the prior year, confirmed live 11 Dec 2026: 2003-2025):
+    # www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/area_report_by_year.xlsx
+    # The report's own state sheets (pages 32-40 of hhd_c_report_<YYYY>q<Q>.xlsx) cover only 11
+    # states, so this workbook is the source. It holds the Q4 snapshot of each year; the workbook
+    # restates the whole history, so HouseholdDebtCreditStateTransformer downloads it once per run
+    # and emits the year dimension's column. A year the workbook has no column for yet is a skipped
+    # batch. The source url is the directory only; the transformer appends the file name.
+    pattern: "type=household_debt_credit_state/year=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      New York Fed Consumer Credit Panel / Equifax state-level household debt, annual (the fourth
+      quarter of each year), 2003 to 2025, for the 50 states and DC (state is the two-letter
+      postal code; PR appears only in the early years, the source leaves it blank after about 2016). Long format, one row per (state, metric, loan_type, year). metric =
+      balance_per_capita: debt balance per consumer with a credit file in whole US dollars (unit
+      usd) for loan_type auto, credit_card, mortgage (excluding home equity revolving),
+      student_loan and total (all debt). metric = pct_balance_90plus_delinquent: percent of that
+      loan type's balance 90 or more days delinquent (unit percent; student_loan includes
+      default) for auto, credit_card, mortgage and student_loan, which is the state-level
+      delinquency measure (the 30+ day flows exist only in the national table
+      household_debt_credit). metric = panel_consumers: number of consumers in the New York Fed
+      panel for that state (a 5% sample of consumers aged 18 and over with an Equifax file, loan_type
+      total, unit consumers), usable as a sampling-size weight. Values are sample estimates, so
+      small states vary from year to year, and national totals built from this table will not
+      match household_debt_credit. Not included: the United States total row (use
+      household_debt_credit), quarterly values (the report workbook has quarterly series for only
+      AZ, CA, FL, IL, MI, NJ, NV, NY, OH, PA and TX), and county data.
+
+    dimensions:
+      type:
+        - household_debt_credit_state
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2003}"
+        minYear: 2003
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+
+    columns:
+      - name: state
+        type: string
+        nullable: false
+        comment: Two-letter postal code of the state, DC or PR (PK part)
+      - name: metric
+        type: string
+        nullable: false
+        comment: balance_per_capita, pct_balance_90plus_delinquent or panel_consumers (PK part)
+      - name: loan_type
+        type: string
+        nullable: false
+        comment: >
+          auto, credit_card, mortgage, student_loan or total (all debt; also the value for
+          panel_consumers) (PK part)
+      - name: year
+        type: integer
+        nullable: false
+        comment: Calendar year; the value is the fourth-quarter (year-end) snapshot (PK part)
+      - name: value
+        type: double
+        nullable: false
+        comment: Value in the unit column
+      - name: unit
+        type: string
+        nullable: false
+        comment: usd for balance_per_capita, percent for pct_balance_90plus_delinquent, consumers for panel_consumers
+
+    source:
+      type: http
+      url: "https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/"
+      method: GET
+      headers:
+        User-Agent: "calcite-govdata"
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.econ.HouseholdDebtCreditStateTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=household_debt_credit_state/year=*/"
+      partition:
+        columns: [type, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+        overwritePartitions: true
+
   # --- FEDERAL RESERVE DISTRIBUTIONAL FINANCIAL ACCOUNTS ---
   - name: household_wealth_distribution
     # One keyless zip (about 0.9 MB, confirmed live 7 Dec 2026) holding every quarter since 1989Q3.

@@ -254,6 +254,7 @@ SELECT 'regional_price_parities' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_
 SELECT 'state_occupation_employment' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_occupation_employment', allow_moved_paths := true) LIMIT 1;
 SELECT 'industry_occupation_employment_history' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/industry_occupation_employment_history', allow_moved_paths := true) LIMIT 1;
 SELECT 'household_debt_credit' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_debt_credit', allow_moved_paths := true) LIMIT 1;
+SELECT 'household_debt_credit_state' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_debt_credit_state', allow_moved_paths := true) LIMIT 1;
 SELECT 'card_delinquency_by_score' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/card_delinquency_by_score', allow_moved_paths := true) LIMIT 1;
 SELECT 'business_formation_statistics' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/business_formation_statistics', allow_moved_paths := true) LIMIT 1;
 SELECT 'industry_occupation_employment' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/industry_occupation_employment', allow_moved_paths := true) LIMIT 1;
@@ -2256,6 +2257,95 @@ SELECT 'econ', 'household_debt_credit', 'per_quarter_row_count',
 FROM (SELECT COUNT(*) AS bad FROM (
         SELECT year, quarter, COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_debt_credit', allow_moved_paths := true)
         GROUP BY year, quarter HAVING COUNT(*) < 28));
+
+
+-- ============================================================================
+-- household_debt_credit_state (NY Fed state-level household debt statistics, annual Q4 snapshot)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'econ', 'household_debt_credit_state', 'existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '1',
+  CASE WHEN n > 0 THEN 'table is readable' ELSE 'table returned 0 rows — may not yet be ingested' END
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_debt_credit_state', allow_moved_paths := true) LIMIT 1));
+
+-- 10 measures x 51 jurisdictions (50 states and DC; PR only in early years) per year is 510 rows,
+-- a few fewer where a cell is blank; one DQ year must carry at least 450
+INSERT INTO dq_results
+SELECT 'econ', 'household_debt_credit_state', 'row_count',
+  CASE WHEN n >= 450 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '450',
+  CASE WHEN n >= 450 THEN 'row count meets minimum' ELSE 'row count below minimum — ingestion may be incomplete or failed' END
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_debt_credit_state', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'econ', 'household_debt_credit_state', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_debt_credit_state', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'household_debt_credit_state', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has only 1 distinct value across all rows — may be a constant or ingestion issue'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_debt_credit_state', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('type', 'year');  -- a DQ run over one year has a constant year
+
+-- PK (state, metric, loan_type, year) must be unique
+INSERT INTO dq_results
+SELECT 'econ', 'household_debt_credit_state', 'pk_duplicates',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'duplicate (state, metric, loan_type, year) keys'
+FROM (SELECT COUNT(*) AS bad FROM (
+        SELECT state, metric, loan_type, year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_debt_credit_state', allow_moved_paths := true)
+        GROUP BY state, metric, loan_type, year HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'econ', 'household_debt_credit_state', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'rows with an unknown metric or unit, a state code that is not two capital letters, or a non-positive value (a delinquency percent of 0 is allowed)'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_debt_credit_state', allow_moved_paths := true)
+      WHERE metric NOT IN ('balance_per_capita', 'pct_balance_90plus_delinquent', 'panel_consumers')
+         OR unit NOT IN ('usd', 'percent', 'consumers')
+         OR NOT regexp_matches(state, '^[A-Z][A-Z]$')
+         OR value < 0
+         OR (value = 0 AND metric <> 'pct_balance_90plus_delinquent'));
+
+-- a delinquency percent is a share of balance: 0 to 100
+INSERT INTO dq_results
+SELECT 'econ', 'household_debt_credit_state', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'delinquency-percent rows above 100'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_debt_credit_state', allow_moved_paths := true)
+      WHERE metric = 'pct_balance_90plus_delinquent' AND value > 100);
+
+-- all-debt balance per capita is at least each component's, per state and year
+INSERT INTO dq_results
+SELECT 'econ', 'household_debt_credit_state', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'state-years where a loan type balance per capita exceeds the all-debt balance per capita'
+FROM (SELECT COUNT(*) AS bad FROM (
+        SELECT state, year,
+               MAX(CASE WHEN loan_type = 'total' THEN value END) AS total,
+               MAX(CASE WHEN loan_type <> 'total' THEN value END) AS biggest_part
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_debt_credit_state', allow_moved_paths := true) WHERE metric = 'balance_per_capita'
+        GROUP BY state, year)
+      WHERE biggest_part > total);
+
+-- every ingested year covers every jurisdiction on every measure (50 states and DC; at least 51)
+INSERT INTO dq_results
+SELECT 'econ', 'household_debt_credit_state', 'per_year_state_count',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'year-metric-loan_type groups with fewer than 51 jurisdictions'
+FROM (SELECT COUNT(*) AS bad FROM (
+        SELECT year, metric, loan_type, COUNT(DISTINCT state) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_debt_credit_state', allow_moved_paths := true)
+        GROUP BY year, metric, loan_type HAVING COUNT(DISTINCT state) < 51));
 
 -- ============================================================================
 -- business_formation_statistics (Census Business Formation Statistics, monthly; new 21 Nov 2026)
