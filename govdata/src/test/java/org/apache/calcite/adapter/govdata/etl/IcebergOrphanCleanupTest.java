@@ -389,6 +389,31 @@ public class IcebergOrphanCleanupTest {
     assertTrue(Files.exists(metadataDir(table).resolve("version-hint.text")));
   }
 
+  private Path publishStatistics(Table t, String name, long ageDays) throws IOException {
+    Path file = orphanManifest(t, name, ageDays);
+    t.updateStatistics()
+        .setStatistics(t.currentSnapshot().snapshotId(),
+            new org.apache.iceberg.GenericStatisticsFile(t.currentSnapshot().snapshotId(),
+                file.toString(), 3L, 1L,
+                java.util.Collections.<org.apache.iceberg.BlobMetadata>emptyList()))
+        .commit();
+    t.refresh();
+    return file;
+  }
+
+  @Test void supersededStatisticsFileIsDeletedAndTheCurrentOneSurvives() throws Exception {
+    Path superseded = publishStatistics(table, "stats-1-a.puffin", 30);
+    Path current = publishStatistics(table, "stats-1-b.puffin", 30);
+
+    IcebergOrphanCleanup.MetadataOutcome out = IcebergOrphanCleanup.cleanMetadata("trade", table,
+        storage, 14, true, System.currentTimeMillis());
+
+    assertEquals(1, out.orphans);
+    assertEquals(1, out.deletedCount);
+    assertFalse(Files.exists(superseded));
+    assertTrue(Files.exists(current), "the statistics file the table names is never deleted");
+  }
+
   @Test void metadataWindowBelowOneDayIsRejected() {
     assertThrows(IllegalArgumentException.class, () -> IcebergOrphanCleanup.cleanMetadata("trade",
         table, storage, 0, true, System.currentTimeMillis()));

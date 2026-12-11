@@ -18,6 +18,7 @@ import org.apache.iceberg.DeleteFile;
 import org.apache.iceberg.FileScanTask;
 import org.apache.iceberg.ManifestFile;
 import org.apache.iceberg.Snapshot;
+import org.apache.iceberg.StatisticsFile;
 import org.apache.iceberg.Table;
 import org.apache.iceberg.io.CloseableIterable;
 
@@ -48,6 +49,7 @@ import java.util.Map;
  * metadata/vN.metadata.json
  * metadata/&lt;manifest-list&gt;.avro
  * metadata/&lt;manifest&gt;.avro
+ * metadata/&lt;statistics file&gt;.puffin
  * data/year=.../&lt;data file&gt;.parquet
  * ...
  * </pre>
@@ -124,6 +126,10 @@ public final class ClosureResolver {
           }
         }
       }
+    }
+
+    for (StatisticsFile statistics : table.statisticsFiles()) {
+      relativePaths.put(relativize(tableName, statistics.path()), statistics.fileSizeInBytes());
     }
 
     System.out.println("VERSION " + version);

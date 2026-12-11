@@ -5,8 +5,8 @@
 # deleted only when it is also older than --min-age-days (default 3, never below 1). Schemas with a live
 # ETL writer (run-pool pid markers) are skipped, and so is any table whose commit lock is held.
 #
-# --metadata also reports/removes orphan manifests, manifest lists and metadata.json versions under each
-# table's metadata/ (own window --metadata-min-age-days, default 14).
+# --metadata also reports/removes orphan manifests, manifest lists, metadata.json versions and statistics
+# files under each table's metadata/ (own window --metadata-min-age-days, default 14).
 #
 # --tables schema/table[,schema/table] limits the run to those tables (only their schemas are loaded);
 # --metadata-only runs the metadata/ pass alone, without the recursive data-file listing.

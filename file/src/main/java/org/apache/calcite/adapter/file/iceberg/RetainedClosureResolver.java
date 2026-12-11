@@ -19,6 +19,7 @@ import org.apache.iceberg.FileScanTask;
 import org.apache.iceberg.HasTableOperations;
 import org.apache.iceberg.ManifestFile;
 import org.apache.iceberg.Snapshot;
+import org.apache.iceberg.StatisticsFile;
 import org.apache.iceberg.Table;
 import org.apache.iceberg.TableMetadata;
 import org.apache.iceberg.TableMetadata.MetadataLogEntry;
@@ -31,7 +32,8 @@ import java.util.Set;
  * Resolves the union of files needed by EVERY snapshot a reader could still use, for the R2
  * cleanup dry run ({@code r2-closure-report.sh}). Unlike {@link ClosureResolver}, which pins the
  * current snapshot only, this keeps every retained snapshot's manifest list, manifests, data and
- * delete files, plus every metadata json named in the metadata log and the current one.
+ * delete files, plus every metadata json named in the metadata log, the current one and the
+ * statistics files the current metadata names.
  *
  * <p>Output matches {@link ClosureResolver}: {@code VERSION <N>} then table-relative paths, one
  * per line. Read-only; it never writes or deletes anything.
@@ -91,6 +93,10 @@ public final class RetainedClosureResolver {
           }
         }
       }
+    }
+
+    for (StatisticsFile statistics : metadata.statisticsFiles()) {
+      paths.add(relativize(tableName, statistics.path()));
     }
 
     System.out.println("VERSION " + version);

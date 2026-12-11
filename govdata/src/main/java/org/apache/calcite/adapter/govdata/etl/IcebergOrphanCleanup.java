@@ -246,9 +246,10 @@ public final class IcebergOrphanCleanup {
    *
    * <p>Reachability is Iceberg's own: {@link ReachableFileUtil} supplies the version hint, every
    * snapshot's manifest list and the statistics files, each retained snapshot supplies its
-   * manifests, and the table-metadata chain follows the metadata logs (see {@link #metadataChain}). Only names Iceberg writes ({@code .avro},
-   * {@code .metadata.json}, {@code .stats}) are candidates; nothing else under {@code metadata/} is
-   * touched. Expiry cannot reclaim manifests that a failed or retried commit wrote without
+   * manifests, and the table-metadata chain follows the metadata logs (see {@link #metadataChain}).
+   * Only names Iceberg writes ({@code .avro}, {@code .metadata.json}, {@code .stats},
+   * {@code .puffin}) are candidates; nothing else under {@code metadata/} is touched. Expiry cannot
+   * reclaim manifests that a failed or retried commit wrote without
    * reaching any snapshot, so they stay until this pass removes them once past the safety window.
    *
    * @param minAgeDays safety window; files modified more recently than this are never deleted
@@ -413,10 +414,10 @@ public final class IcebergOrphanCleanup {
   }
 
   /**
-   * True when a listed entry is a file Iceberg writes under {@code metadata/}: a manifest or
-   * manifest list ({@code .avro}), a table-metadata version ({@code .metadata.json}, optionally
-   * gzipped) or a statistics file ({@code .stats}). The version hint and anything else are not
-   * candidates.
+   * True when a listed entry is a file an Iceberg writer produces under {@code metadata/}: a
+   * manifest or manifest list ({@code .avro}), a table-metadata version ({@code .metadata.json},
+   * optionally gzipped) or a statistics file ({@code .stats}, or the {@code .puffin} that column
+   * statistics are published as). The version hint and anything else are not candidates.
    */
   static boolean isIcebergMetadataFile(StorageProvider.FileEntry entry) {
     String path = normalize(entry.getPath());
@@ -425,7 +426,8 @@ public final class IcebergOrphanCleanup {
     }
     String file = entry.getName();
     return file.endsWith(".avro") || file.endsWith(".metadata.json")
-        || file.endsWith(".metadata.json.gz") || file.endsWith(".stats");
+        || file.endsWith(".metadata.json.gz") || file.endsWith(".stats")
+        || file.endsWith(".puffin");
   }
 
   /** The {@code --tables} key of a table: its schema resource's directory and its name. */
