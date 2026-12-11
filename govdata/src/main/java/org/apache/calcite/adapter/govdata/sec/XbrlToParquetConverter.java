@@ -560,6 +560,8 @@ public class XbrlToParquetConverter implements FileConverter {
       String contextsPath = storageProvider.resolvePath(targetDirectoryPath, relativePartitionPath + "/" + String.format("%s_%s_contexts.parquet", cik, uniqueId));
       String mdaPath = storageProvider.resolvePath(targetDirectoryPath, relativePartitionPath + "/" + String.format("%s_%s_mda.parquet", cik, uniqueId));
       String riskFactorsPath = storageProvider.resolvePath(targetDirectoryPath, relativePartitionPath + "/" + String.format("%s_%s_risk_factors.parquet", cik, uniqueId));
+      String controlsPath = storageProvider.resolvePath(targetDirectoryPath, relativePartitionPath + "/" + String.format("%s_%s_controls.parquet", cik, uniqueId));
+      String fsNotesPath = storageProvider.resolvePath(targetDirectoryPath, relativePartitionPath + "/" + String.format("%s_%s_fs_notes.parquet", cik, uniqueId));
       String relationshipsPath = storageProvider.resolvePath(targetDirectoryPath, relativePartitionPath + "/" + String.format("%s_%s_relationships.parquet", cik, uniqueId));
 
       // Convert financial facts to Parquet (returns extracted data for reuse by vectorization).
@@ -620,6 +622,31 @@ public class XbrlToParquetConverter implements FileConverter {
         // that produced no risk factors.
         if (!riskFactorData.isEmpty()) {
           outputFiles.add(riskFactorsPath);
+        }
+      }
+
+      // Controls and Procedures (10-K Item 9A, 10-Q Item 4) and the notes to the financial
+      // statements. Both are HTML-only, like risk factors, and are written only when the
+      // filing's document yields text; the filing's document is parsed once for both.
+      if (isTableEnabled("controls_sections") || isTableEnabled("financial_statement_notes")) {
+        org.jsoup.nodes.Document htmlDoc = parseHtmlSource(sourceFilePath);
+        if (htmlDoc != null && isTableEnabled("controls_sections")) {
+          List<Map<String, Object>> controlsData =
+              extractControlsData(htmlDoc, cik, filingType, actualFilingDate, accession);
+          writeSectionRowsToParquet(controlsData, controlsPath, "controls_sections",
+              "ControlsSection");
+          if (!controlsData.isEmpty()) {
+            outputFiles.add(controlsPath);
+          }
+        }
+        if (htmlDoc != null && isTableEnabled("financial_statement_notes")) {
+          List<Map<String, Object>> notesData =
+              extractFsNotesData(htmlDoc, cik, filingType, actualFilingDate, accession);
+          writeSectionRowsToParquet(notesData, fsNotesPath, "financial_statement_notes",
+              "FinancialStatementNote");
+          if (!notesData.isEmpty()) {
+            outputFiles.add(fsNotesPath);
+          }
         }
       }
 
@@ -3113,14 +3140,15 @@ public class XbrlToParquetConverter implements FileConverter {
   /**
    * Extract Item 1A (Risk Factors) data from a 10-K HTML document. Mirrors {@link
    * #extractMDAData} but for the Risk Factors section: HTML-only (Risk Factors is narrative
-   * text, not an XBRL-tagged concept the way some MD&A content is), 10-K only (10-Q's Part II
-   * Item 1A covers only material changes to previously-disclosed risk factors and is often
-   * omitted entirely, so it is out of scope here rather than risking false-positive matches).
+   * text, not an XBRL-tagged concept the way some MD&A content is). Covers 10-K Item 1A and 10-Q
+   * Part II Item 1A (material changes to previously-disclosed risk factors); a 10-Q that omits
+   * the item yields no rows.
    */
   private List<Map<String, Object>> extractRiskFactorData(String cik, String filingType,
       String filingDate, String accession, String sourceFilePath) {
     List<Map<String, Object>> dataList = new ArrayList<>();
-    if (filingType == null || !(filingType.startsWith("10-K") || filingType.startsWith("10K"))) {
+    if (filingType == null || !(filingType.startsWith("10-K") || filingType.startsWith("10K")
+        || filingType.startsWith("10-Q") || filingType.startsWith("10Q"))) {
       return dataList;
     }
     String filename = sourceFilePath.substring(sourceFilePath.lastIndexOf('/') + 1);
@@ -3131,7 +3159,7 @@ public class XbrlToParquetConverter implements FileConverter {
         "accession missing for CIK " + cik + " — refusing to synthesize a fabricated accession");
     SemanticTextChunker chunker = SemanticTextChunker.forRiskFactors();
     extractRiskFactorsWithChunker(sourceFilePath, dataList, cik, accessionNumber, filingDate,
-        chunker);
+        filingType, chunker);
 
     if (dataList.isEmpty()) {
       LOGGER.debug("Extracted 0 Risk Factors paragraphs from {}", sourceFilePath);
@@ -3147,14 +3175,15 @@ public class XbrlToParquetConverter implements FileConverter {
    * {@link #extractMDAWithChunker}.
    */
   private void extractRiskFactorsWithChunker(String htmlPath, List<Map<String, Object>> dataList,
-      String cik, String accessionNumber, String filingDate, SemanticTextChunker chunker) {
+      String cik, String accessionNumber, String filingDate, String filingType,
+      SemanticTextChunker chunker) {
     try {
       org.jsoup.nodes.Document doc;
       try (InputStream is = storageProvider.openInputStream(htmlPath)) {
         doc = Jsoup.parse(is, "UTF-8", "");
       }
 
-      List<MDASection> sections = findRiskFactorSections(doc);
+      List<MDASection> sections = findRiskFactorSections(doc, isForm10Q(filingType));
       // Stop at Item 1B (Unresolved Staff Comments), Item 1C (Cybersecurity, newer filings),
       // or Item 2 (Properties) when a filer omits 1B/1C entirely.
       String stopPattern = "(?i)item\\s*(1b|1c|2)\\b";
@@ -3202,19 +3231,24 @@ public class XbrlToParquetConverter implements FileConverter {
    * "Item 7. Management's Discussion and Analysis" applies identically to "Item 1A. Risk
    * Factors" (confirmed against a live EDGAR 10-K).
    */
-  private List<MDASection> findRiskFactorSections(org.jsoup.nodes.Document doc) {
+  List<MDASection> findRiskFactorSections(org.jsoup.nodes.Document doc, boolean is10Q) {
     List<MDASection> sections = new ArrayList<>();
 
     org.jsoup.select.Elements elements = doc.select("*:matchesOwn((?i)item\\s*1a\\b)");
-    if (elements.isEmpty()) {
+    // A 10-Q mentions Item 1A in running text (\"see Part II, Item 1A\"), so only a short heading
+    // counts and the looser fallbacks below are not used.
+    if (!is10Q && elements.isEmpty()) {
       elements = doc.select("*:matchesOwn((?i)risk\\s+factors)");
     }
-    if (elements.isEmpty()) {
+    if (!is10Q && elements.isEmpty()) {
       elements = doc.select("td:matchesOwn((?i)item\\s*1a), div:matchesOwn((?i)item\\s*1a)");
     }
     for (org.jsoup.nodes.Element element : elements) {
       String text = element.text();
       if (!text.matches("(?i).*item\\s*1a\\b.*") && !text.matches("(?i).*risk\\s+factors.*")) {
+        continue;
+      }
+      if (is10Q && (text.length() >= 150 || !text.matches("(?i)^\\W*(part\\s+ii\\W+)?item\\s*1a\\b.*"))) {
         continue;
       }
       // Skip table of contents entries
@@ -3232,9 +3266,217 @@ public class XbrlToParquetConverter implements FileConverter {
   }
 
   /**
+   * Parses the filing's HTML source once. Returns null for a non-HTML source, which owes none of
+   * the HTML-derived section tables.
+   */
+  private org.jsoup.nodes.Document parseHtmlSource(String sourceFilePath) throws IOException {
+    String filename = sourceFilePath.substring(sourceFilePath.lastIndexOf('/') + 1);
+    if (!(filename.endsWith(".htm") || filename.endsWith(".html"))) {
+      return null;
+    }
+    try (InputStream is = storageProvider.openInputStream(sourceFilePath)) {
+      return Jsoup.parse(is, "UTF-8", "");
+    }
+  }
+
+  private static boolean isForm10Q(String filingType) {
+    return filingType != null && (filingType.startsWith("10-Q") || filingType.startsWith("10Q"));
+  }
+
+  private static boolean isForm10K(String filingType) {
+    return filingType != null && (filingType.startsWith("10-K") || filingType.startsWith("10K"));
+  }
+
+  /**
+   * Extracts Controls and Procedures text: Item 9A of a 10-K, Item 4 of a 10-Q. Other form types
+   * return no rows.
+   */
+  List<Map<String, Object>> extractControlsData(org.jsoup.nodes.Document doc, String cik,
+      String filingType, String filingDate, String accession) {
+    List<Map<String, Object>> dataList = new ArrayList<>();
+    boolean is10Q = isForm10Q(filingType);
+    if (!is10Q && !isForm10K(filingType)) {
+      return dataList;
+    }
+    String accessionNumber = Objects.requireNonNull(accession,
+        "accession missing for CIK " + cik + " — refusing to synthesize a fabricated accession");
+    String itemRegex = is10Q ? "4" : "9a";
+    String sectionName = is10Q ? "Item 4" : "Item 9A";
+    List<MDASection> sections = new ArrayList<>();
+    for (org.jsoup.nodes.Element element
+        : doc.select("*:matchesOwn((?i)controls\\s+and\\s+procedures)")) {
+      String heading = element.text();
+      if (!heading.matches("(?i).*item\\s*" + itemRegex + "\\b.*")) {
+        org.jsoup.nodes.Element parent = element.parent();
+        heading = parent == null ? heading : parent.text();
+      }
+      // A heading is short and names the item; table of contents rows end in a page number.
+      if (heading.length() >= 200
+          || !heading.matches("(?i).*item\\s*" + itemRegex + "\\b.*controls\\s+and\\s+procedures.*")
+          || heading.matches(".*\\d+\\s*$")) {
+        continue;
+      }
+      org.jsoup.nodes.Element contentStart = findContentStart(element);
+      if (contentStart != null) {
+        sections.add(new MDASection(sectionName, contentStart));
+      }
+    }
+    // 10-K Item 9A ends at Item 9B; 10-Q Item 4 is the last Part I item, ending at Part II.
+    String stopPattern = is10Q ? "(?i)^\\s*part\\s+ii\\b|item\\s*(1|1a|2)\\b" : "(?i)item\\s*(9b|10)\\b";
+    addSectionRows(sections, stopPattern, SemanticTextChunker.forMDA(), dataList, cik,
+        accessionNumber, filingDate);
+    return dataList;
+  }
+
+  private static final java.util.regex.Pattern NOTES_HEADING = java.util.regex.Pattern.compile(
+      "(?i)^\\s*notes\\s+to\\s+(the\\s+)?(unaudited\\s+)?(condensed\\s+)?(consolidated\\s+)?"
+          + "(combined\\s+)?financial\\s+statements\\s*$");
+  private static final java.util.regex.Pattern PAGE_MARKER =
+      java.util.regex.Pattern.compile("(?i)^\\s*(page\\s+)?([A-Z]-)?\\d{1,3}\\s*$");
+
+  /**
+   * Extracts the notes to the financial statements: Item 8 of a 10-K, Part I Item 1 of a 10-Q.
+   * Starts at the first body heading "Notes to (Condensed) (Consolidated) Financial Statements"
+   * that is not a row of an index table, and reads the filing in document order up to the Item 9
+   * (10-K) or Item 2 (10-Q) heading. Filers lay a page out as its own container and repeat that
+   * heading as a page header, so the section cannot be read as the heading's following siblings.
+   * Page headers and page numbers are dropped. A filing with no such body heading yields no rows.
+   */
+  List<Map<String, Object>> extractFsNotesData(org.jsoup.nodes.Document doc, String cik,
+      String filingType, String filingDate, String accession) {
+    List<Map<String, Object>> dataList = new ArrayList<>();
+    boolean is10Q = isForm10Q(filingType);
+    if (!is10Q && !isForm10K(filingType)) {
+      return dataList;
+    }
+    String accessionNumber = Objects.requireNonNull(accession,
+        "accession missing for CIK " + cik + " — refusing to synthesize a fabricated accession");
+    java.util.regex.Pattern stop = java.util.regex.Pattern.compile(is10Q
+        ? "(?i)^\\s*(part\\s+i[.,:\\s-]*)?item\\s*2\\b|^\\s*part\\s+ii\\b"
+        : "(?i)^\\s*(part\\s+ii[.,:\\s-]*)?item\\s*9");
+    // Leaf blocks in document order: [text, "table" or "text"].
+    List<String[]> leaves = new ArrayList<>();
+    for (org.jsoup.nodes.Element element : doc.body().getAllElements()) {
+      String tag = element.tagName().toLowerCase(java.util.Locale.ROOT);
+      boolean inTable = !"table".equals(tag) && element.closest("table") != null;
+      if (!inTable && isLeafBlock(element, tag)) {
+        leaves.add(new String[] {element.text().trim(), "table".equals(tag) ? "table" : "text"});
+      }
+    }
+    // Start at the first body heading (not a row of an index table) that is followed by text
+    // before the stop heading; an index entry is followed straight by the next Item heading.
+    List<String> blocks = new ArrayList<>();
+    for (int i = 0; i < leaves.size() && blocks.isEmpty(); i++) {
+      if ("table".equals(leaves.get(i)[1]) || !NOTES_HEADING.matcher(leaves.get(i)[0]).matches()) {
+        continue;
+      }
+      for (int j = i + 1; j < leaves.size(); j++) {
+        String text = leaves.get(j)[0];
+        if (text.length() < 200 && stop.matcher(text).find()) {
+          break;
+        }
+        if (text.isEmpty() || PAGE_MARKER.matcher(text).matches()
+            || NOTES_HEADING.matcher(text).matches()) {
+          continue;
+        }
+        blocks.add(text);
+      }
+    }
+    if (blocks.isEmpty()) {
+      return dataList;
+    }
+    int year = 0;
+    if (filingDate != null && filingDate.length() >= 4) {
+      year = Integer.parseInt(filingDate.substring(0, 4));
+    }
+    for (SemanticTextChunker.Chunk chunk
+        : SemanticTextChunker.forFootnotes().chunkPlainText(String.join("\n\n", blocks))) {
+      if (chunk.getText() == null || chunk.getText().trim().length() < 20) {
+        continue;
+      }
+      Map<String, Object> data = new HashMap<>();
+      data.put("cik", cik);
+      data.put("accession_number", accessionNumber);
+      data.put("filing_date", filingDate);
+      data.put("year", year);
+      data.put("section", "Notes");
+      List<String> sectionPath = chunk.getSectionPath();
+      data.put("subsection", sectionPath.isEmpty() ? null : sectionPath.get(sectionPath.size() - 1));
+      data.put("section_path", sectionPath.isEmpty() ? null : String.join(" > ", sectionPath));
+      data.put("paragraph_continuation", chunk.isParagraphContinuation());
+      data.put("paragraph_number", dataList.size() + 1);
+      data.put("paragraph_text", chunk.getText());
+      data.put("footnote_refs", formatFootnoteRefs(chunk.getFootnoteRefs()));
+      dataList.add(data);
+    }
+    return dataList;
+  }
+
+  /** A block element that holds text directly: a table, or a block with no block children. */
+  private static boolean isLeafBlock(org.jsoup.nodes.Element element, String tag) {
+    if ("table".equals(tag)) {
+      return true;
+    }
+    if (!"p".equals(tag) && !"div".equals(tag) && !"li".equals(tag) && !tag.matches("h[1-6]")) {
+      return false;
+    }
+    return element.select("p, div, li, table, h1, h2, h3, h4, h5, h6").size() <= 1;
+  }
+
+  /**
+   * Chunks the first of the located sections that yields text into rows of the shared section
+   * layout (mda_sections / risk_factor_sections columns).
+   */
+  private void addSectionRows(List<MDASection> sections, String stopPattern,
+      SemanticTextChunker chunker, List<Map<String, Object>> dataList, String cik,
+      String accessionNumber, String filingDate) {
+    int year = 0;
+    if (filingDate != null && filingDate.length() >= 4) {
+      year = Integer.parseInt(filingDate.substring(0, 4));
+    }
+    for (MDASection section : sections) {
+      for (SemanticTextChunker.Chunk chunk
+          : chunker.chunkFromElement(section.startElement, stopPattern)) {
+        if (chunk.getText() == null || chunk.getText().trim().length() < 20) {
+          continue;
+        }
+        Map<String, Object> data = new HashMap<>();
+        data.put("cik", cik);
+        data.put("accession_number", accessionNumber);
+        data.put("filing_date", filingDate);
+        data.put("year", year);
+        data.put("section", section.sectionName);
+        List<String> sectionPath = chunk.getSectionPath();
+        data.put("subsection", sectionPath.isEmpty() ? null : sectionPath.get(sectionPath.size() - 1));
+        data.put("section_path", sectionPath.isEmpty() ? null : String.join(" > ", sectionPath));
+        data.put("paragraph_continuation", chunk.isParagraphContinuation());
+        data.put("paragraph_number", dataList.size() + 1);
+        data.put("paragraph_text", chunk.getText());
+        data.put("footnote_refs", formatFootnoteRefs(chunk.getFootnoteRefs()));
+        dataList.add(data);
+      }
+      if (!dataList.isEmpty()) {
+        return;
+      }
+    }
+  }
+
+  private void writeSectionRowsToParquet(List<Map<String, Object>> rows, String outputPath,
+      String tableName, String avroName) throws IOException {
+    if (rows.isEmpty()) {
+      LOGGER.debug("No {} rows for {}", tableName, outputPath);
+      return;
+    }
+    java.util.List<org.apache.calcite.adapter.file.partition.PartitionedTableConfig.TableColumn> columns =
+        AbstractSecDataDownloader.loadTableColumns(tableName);
+    storageProvider.writeAvroParquet(outputPath, columns, rows, avroName, avroName);
+    LOGGER.info("Wrote {} {} rows to {}", rows.size(), tableName, outputPath);
+  }
+
+  /**
    * Helper class to hold MD&A section info.
    */
-  private static class MDASection {
+  static class MDASection {
     final String sectionName;
     final org.jsoup.nodes.Element startElement;
 

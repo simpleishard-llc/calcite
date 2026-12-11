@@ -684,6 +684,13 @@ public class SecFilingCache implements AutoCloseable {
     if (inventory.hasRiskFactors()) {
       tracker.markComplete(key, "risk_factors", PHASE_STAGING, 1);
     }
+    // Same rule as risk_factors: the marker name equals the infix of the table's source pattern.
+    if (inventory.hasControls()) {
+      tracker.markComplete(key, "controls", PHASE_STAGING, 1);
+    }
+    if (inventory.hasFsNotes()) {
+      tracker.markComplete(key, "fs_notes", PHASE_STAGING, 1);
+    }
     if (inventory.hasInsider()) {
       tracker.markComplete(key, "insider", PHASE_STAGING, 1);
     }
@@ -726,6 +733,8 @@ public class SecFilingCache implements AutoCloseable {
         .hasRelationships(tables.contains("relationships"))
         .hasMda(tables.contains("mda"))
         .hasRiskFactors(tables.contains("risk_factors"))
+        .hasControls(tables.contains("controls"))
+        .hasFsNotes(tables.contains("fs_notes"))
         .hasInsider(tables.contains("insider"))
         .hasEarnings(tables.contains("earnings"))
         .hasCyberIncident(tables.contains("cyber"))

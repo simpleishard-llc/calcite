@@ -897,9 +897,10 @@ partitionedTables:
       enabled: true
 
     comment: >
-      Item 1A (Risk Factors) text from 10-K filings. Risk Factors is a required narrative
-      section where management discloses material risks to the business, operations, and
-      financial condition. Use for: risk-disclosure trend analysis, climate/ESG-risk
+      Item 1A (Risk Factors) text from 10-K filings and from 10-Q Part II Item 1A (material
+      changes to the risk factors in the last 10-K; a 10-Q that omits the item has no rows).
+      Risk Factors is a required narrative section where management discloses material risks
+      to the business, operations, and financial condition. Use for: risk-disclosure trend analysis, climate/ESG-risk
       screening, cross-company risk-language comparison, and NLP-based topic clustering.
 
     columns:
@@ -913,7 +914,7 @@ partitionedTables:
       - name: section
         type: string
         nullable: false
-        comment: Item section identifier (always 'Item 1A' today)
+        comment: Item section identifier (always 'Item 1A'; filing type tells 10-K from 10-Q via sec.filing_metadata)
       - name: subsection
         type: string
         nullable: true
@@ -950,6 +951,8 @@ partitionedTables:
       filing_type:
         - "10-K"
         - "10-K/A"
+        - "10-Q"
+        - "10-Q/A"
       year: *year_range
 
     materialize:
@@ -962,6 +965,178 @@ partitionedTables:
       iceberg:
         <<: *iceberg_defaults
         tableName: risk_factor_sections
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        sortOrder: [cik, accession_number, section, paragraph_number]
+        batchPartitionColumns: [year]
+
+  # ==========================================================================
+  # CONTROLS AND PROCEDURES
+  # ==========================================================================
+
+  - name: controls_sections
+    pattern: "year=*/*controls*.parquet"
+    partitions: *sec_partitions
+    hooks:
+      enabled: true
+
+    comment: >
+      Controls and Procedures text from 10-K Item 9A and 10-Q Part I Item 4: management's
+      evaluation and conclusion on the effectiveness of disclosure controls and procedures,
+      its report on internal control over financial reporting, any material weaknesses
+      identified, remediation steps, and changes in internal control during the period.
+      Use for: material-weakness screening, comparing control conclusions across quarters,
+      and checking what a filing says about internal controls. One row per paragraph;
+      section is 'Item 9A' for a 10-K and 'Item 4' for a 10-Q.
+
+    columns:
+      - *cik_column
+      - *accession_number
+      - *filing_date
+      - name: year
+        type: int
+        nullable: false
+        comment: Filing year for Iceberg partitioning
+      - name: section
+        type: string
+        nullable: false
+        comment: Item section identifier ('Item 9A' for a 10-K, 'Item 4' for a 10-Q)
+      - name: subsection
+        type: string
+        nullable: true
+        comment: Immediate heading enclosing this chunk (null when no heading context)
+      - name: section_path
+        type: string
+        nullable: true
+        comment: Full heading breadcrumb as ' > '-delimited string for cluster analysis
+      - name: paragraph_continuation
+        type: boolean
+        nullable: true
+        comment: True when this chunk is a continuation of an oversized split element
+      - name: paragraph_number
+        type: int
+        nullable: false
+        comment: Sequential paragraph number within the filing's section
+      - *paragraph_text
+      - *footnote_refs
+
+    source:
+      <<: *document_source_defaults
+      extractionType: controls_text
+      documentTypes:
+        - "*.htm"
+        - "*.html"
+      extractionStrategies:
+        - regex_item9a
+        - direct_search
+        - html_element_specific
+
+    dimensions:
+      cik:
+        type: inherited
+      filing_type:
+        - "10-K"
+        - "10-K/A"
+        - "10-Q"
+        - "10-Q/A"
+      year: *year_range
+
+    materialize:
+      <<: *materialize_defaults
+      rowBatchSize: 10000
+      output:
+        pattern: "year=*/"
+      partition:
+        columns: [year]
+      iceberg:
+        <<: *iceberg_defaults
+        tableName: controls_sections
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        sortOrder: [cik, accession_number, section, paragraph_number]
+        batchPartitionColumns: [year]
+
+  # ==========================================================================
+  # FINANCIAL STATEMENT NOTES
+  # ==========================================================================
+
+  - name: financial_statement_notes
+    pattern: "year=*/*fs_notes*.parquet"
+    partitions: *sec_partitions
+    hooks:
+      enabled: true
+
+    comment: >
+      Notes to the financial statements from 10-K Item 8 and 10-Q Part I Item 1: accounting
+      policies, revenue recognition, commitments and contingencies (including loss-contingency
+      and litigation language), debt, leases, income taxes, segment and subsequent-event
+      notes. Use for: reading the company's own wording on contingencies and accounting
+      policy, and screening for specific disclosures. One row per paragraph or table chunk;
+      subsection and section_path carry the note heading. Text only; the numeric statements
+      are in financial_line_items.
+
+    columns:
+      - *cik_column
+      - *accession_number
+      - *filing_date
+      - name: year
+        type: int
+        nullable: false
+        comment: Filing year for Iceberg partitioning
+      - name: section
+        type: string
+        nullable: false
+        comment: Always 'Notes'
+      - name: subsection
+        type: string
+        nullable: true
+        comment: Immediate heading enclosing this chunk (null when no heading context)
+      - name: section_path
+        type: string
+        nullable: true
+        comment: Full heading breadcrumb as ' > '-delimited string for cluster analysis
+      - name: paragraph_continuation
+        type: boolean
+        nullable: true
+        comment: True when this chunk is a continuation of an oversized split element
+      - name: paragraph_number
+        type: int
+        nullable: false
+        comment: Sequential paragraph number within the filing's section
+      - *paragraph_text
+      - *footnote_refs
+
+    source:
+      <<: *document_source_defaults
+      extractionType: financial_statement_notes_text
+      documentTypes:
+        - "*.htm"
+        - "*.html"
+      extractionStrategies:
+        - regex_notes_heading
+        - direct_search
+        - html_element_specific
+
+    dimensions:
+      cik:
+        type: inherited
+      filing_type:
+        - "10-K"
+        - "10-K/A"
+        - "10-Q"
+        - "10-Q/A"
+      year: *year_range
+
+    materialize:
+      <<: *materialize_defaults
+      rowBatchSize: 10000
+      output:
+        pattern: "year=*/"
+      partition:
+        columns: [year]
+      iceberg:
+        <<: *iceberg_defaults
+        tableName: financial_statement_notes
         runMaintenance: true
         snapshotRetentionDays: 7
         sortOrder: [cik, accession_number, section, paragraph_number]
@@ -2113,6 +2288,20 @@ constraints:
         targetColumns: [cik, accession_number]
 
   risk_factor_sections:
+    primaryKey: [cik, accession_number, section, paragraph_number]
+    foreignKeys:
+      - columns: [cik, accession_number]
+        targetTable: filing_metadata
+        targetColumns: [cik, accession_number]
+
+  controls_sections:
+    primaryKey: [cik, accession_number, section, paragraph_number]
+    foreignKeys:
+      - columns: [cik, accession_number]
+        targetTable: filing_metadata
+        targetColumns: [cik, accession_number]
+
+  financial_statement_notes:
     primaryKey: [cik, accession_number, section, paragraph_number]
     foreignKeys:
       - columns: [cik, accession_number]

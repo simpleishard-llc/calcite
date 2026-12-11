@@ -26,6 +26,8 @@ public class FileInventory {
   private final boolean hasRelationships;
   private final boolean hasMda;
   private final boolean hasRiskFactors;
+  private final boolean hasControls;
+  private final boolean hasFsNotes;
   private final boolean hasInsider;
   private final boolean hasEarnings;
   private final boolean hasCyberIncident;
@@ -42,6 +44,8 @@ public class FileInventory {
     this.hasRelationships = builder.hasRelationships;
     this.hasMda = builder.hasMda;
     this.hasRiskFactors = builder.hasRiskFactors;
+    this.hasControls = builder.hasControls;
+    this.hasFsNotes = builder.hasFsNotes;
     this.hasInsider = builder.hasInsider;
     this.hasEarnings = builder.hasEarnings;
     this.hasCyberIncident = builder.hasCyberIncident;
@@ -98,6 +102,24 @@ public class FileInventory {
    */
   public boolean hasRiskFactors() {
     return hasRiskFactors;
+  }
+
+  /**
+   * Whether the Controls and Procedures text (10-K Item 9A, 10-Q Part I Item 4) was written.
+   * Like {@link #hasRiskFactors()}, deliberately absent from the expected outputs: it only
+   * supplies the {@code controls} staging marker the materializer reads.
+   */
+  public boolean hasControls() {
+    return hasControls;
+  }
+
+  /**
+   * Whether the notes to the financial statements text was written. Deliberately absent from the
+   * expected outputs for the same reason as {@link #hasRiskFactors()}; supplies the
+   * {@code fs_notes} staging marker.
+   */
+  public boolean hasFsNotes() {
+    return hasFsNotes;
   }
 
   public boolean hasInsider() {
@@ -183,7 +205,7 @@ public class FileInventory {
    */
   public boolean hasAnyFiles() {
     return hasMetadata || hasFacts || hasContexts || hasRelationships
-        || hasMda || hasRiskFactors || hasInsider || hasEarnings || hasCyberIncident || hasChunks
+        || hasMda || hasRiskFactors || hasControls || hasFsNotes || hasInsider || hasEarnings || hasCyberIncident || hasChunks
         || hasInstitutionalHoldings || hasBeneficialOwnership;
   }
 
@@ -241,6 +263,12 @@ public class FileInventory {
     if (hasRiskFactors) {
       present.add("risk_factors");
     }
+    if (hasControls) {
+      present.add("controls");
+    }
+    if (hasFsNotes) {
+      present.add("fs_notes");
+    }
     if (hasInsider) {
       present.add("insider");
     }
@@ -278,6 +306,8 @@ public class FileInventory {
     private boolean hasRelationships;
     private boolean hasMda;
     private boolean hasRiskFactors;
+    private boolean hasControls;
+    private boolean hasFsNotes;
     private boolean hasInsider;
     private boolean hasEarnings;
     private boolean hasCyberIncident;
@@ -324,6 +354,16 @@ public class FileInventory {
 
     public Builder hasRiskFactors(boolean hasRiskFactors) {
       this.hasRiskFactors = hasRiskFactors;
+      return this;
+    }
+
+    public Builder hasControls(boolean hasControls) {
+      this.hasControls = hasControls;
+      return this;
+    }
+
+    public Builder hasFsNotes(boolean hasFsNotes) {
+      this.hasFsNotes = hasFsNotes;
       return this;
     }
 

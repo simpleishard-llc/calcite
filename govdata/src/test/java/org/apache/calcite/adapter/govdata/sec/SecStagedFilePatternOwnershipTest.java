@@ -46,6 +46,8 @@ class SecStagedFilePatternOwnershipTest {
     types.put("filing_contexts", "contexts");
     types.put("mda_sections", "mda");
     types.put("risk_factor_sections", "risk_factors");
+    types.put("controls_sections", "controls");
+    types.put("financial_statement_notes", "fs_notes");
     types.put("xbrl_relationships", "relationships");
     types.put("insider_transactions", "insider");
     types.put("institutional_holdings", "13f");

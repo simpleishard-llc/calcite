@@ -679,6 +679,10 @@ public class SecSchemaFactory implements GovDataSubSchemaFactory {
           builder.hasMda(true);
         } else if (fileName.endsWith("_risk_factors.parquet")) {
           builder.hasRiskFactors(true);
+        } else if (fileName.endsWith("_controls.parquet")) {
+          builder.hasControls(true);
+        } else if (fileName.endsWith("_fs_notes.parquet")) {
+          builder.hasFsNotes(true);
         } else if (fileName.endsWith("_insider.parquet")) {
           builder.hasInsider(true);
         } else if (fileName.endsWith("_earnings.parquet")) {

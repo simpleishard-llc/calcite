@@ -108,6 +108,56 @@ INSERT INTO dq_results SELECT 'sec','stock_prices','row_count', CASE WHEN n>=100
 -- row_count only — deliberately minimal, to be deepened per table.
 -- ============================================================================
 
+-- controls_sections (10-K Item 9A, 10-Q Part I Item 4) and financial_statement_notes (10-K Item 8,
+-- 10-Q Part I Item 1 notes): every 10-K/10-Q carries both, so zero rows is a real gap.
+INSERT INTO dq_results
+SELECT 'sec', 'controls_sections', 'existence',
+       CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1,
+       CASE WHEN n > 0 THEN 'readable' ELSE 'NO ROWS — table unreadable or never written' END
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/sec/controls_sections', allow_moved_paths := true) LIMIT 1)) t;
+
+INSERT INTO dq_results
+SELECT 'sec', 'financial_statement_notes', 'existence',
+       CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1,
+       CASE WHEN n > 0 THEN 'readable' ELSE 'NO ROWS — table unreadable or never written' END
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/sec/financial_statement_notes', allow_moved_paths := true) LIMIT 1)) t;
+
+-- A notes extraction that stopped at the heading or a single page leaves a filing with a handful
+-- of rows. Real notes run to dozens of paragraphs, so flag filings with fewer than 10.
+INSERT INTO dq_results
+SELECT 'sec', 'financial_statement_notes', 'thin_filings',
+       CASE WHEN total = 0 THEN 'fail' WHEN thin <= 0.1 * total THEN 'pass' ELSE 'warn' END,
+       thin || '/' || total, '<=10% of filings under 10 paragraphs',
+       'filings whose notes text is under 10 paragraphs vs all filings with notes'
+FROM (SELECT count(*) AS total, count(*) FILTER (WHERE p < 10) AS thin
+      FROM (SELECT accession_number, count(*) AS p
+            FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/sec/financial_statement_notes', allow_moved_paths := true)
+            GROUP BY accession_number)) t;
+
+-- Item 9A / Item 4 text is short, but a controls section is never a single sentence.
+INSERT INTO dq_results
+SELECT 'sec', 'controls_sections', 'thin_filings',
+       CASE WHEN total = 0 THEN 'fail' WHEN thin <= 0.1 * total THEN 'pass' ELSE 'warn' END,
+       thin || '/' || total, '<=10% of filings under 300 characters',
+       'filings whose controls text is under 300 characters vs all filings with controls'
+FROM (SELECT count(*) AS total, count(*) FILTER (WHERE chars < 300) AS thin
+      FROM (SELECT accession_number, sum(length(paragraph_text)) AS chars
+            FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/sec/controls_sections', allow_moved_paths := true)
+            GROUP BY accession_number)) t;
+
+-- risk_factor_sections now also holds 10-Q Part II Item 1A. A 10-Q is identified by its Item 4
+-- controls rows (10-K filings carry Item 9A); a 10-Q with no Item 1A has no rows, so require only
+-- that some 10-Q filings have them.
+INSERT INTO dq_results
+SELECT 'sec', 'risk_factor_sections', '10q_rows',
+       CASE WHEN n > 0 THEN 'pass' ELSE 'warn' END, n, 1,
+       CASE WHEN n > 0 THEN '10-Q risk factor rows present' ELSE 'no 10-Q rows in risk_factor_sections' END
+FROM (SELECT COUNT(DISTINCT accession_number) AS n
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/sec/risk_factor_sections', allow_moved_paths := true)
+      WHERE accession_number IN (SELECT accession_number
+                                 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/sec/controls_sections', allow_moved_paths := true)
+                                 WHERE section = 'Item 4')) t;
+
 -- institutional_holdings (13F-HR) is a periodic quarterly filing for any active manager in
 -- the sample, so zero rows is always a real gap: fail.
 INSERT INTO dq_results
