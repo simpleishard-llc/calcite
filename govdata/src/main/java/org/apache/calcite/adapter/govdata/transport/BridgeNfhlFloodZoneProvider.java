@@ -27,6 +27,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InterruptedIOException;
 import java.net.HttpURLConnection;
+import java.net.SocketException;
+import java.net.SocketTimeoutException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -76,8 +78,8 @@ public class BridgeNfhlFloodZoneProvider implements CachingDataProvider {
       + "DFIRM_ID&returnGeometry=false&f=json";
 
   private static final int PAGE_SIZE = 2000;
-  private static final int THREADS = 4;
-  private static final int MAX_ATTEMPTS = 6;
+  private static final int THREADS = 2;
+  private static final int MAX_ATTEMPTS = 8;
   /** FEMA's marker for "no base flood elevation" in STATIC_BFE. */
   private static final double NO_BFE = -9999.0;
 
@@ -261,8 +263,16 @@ public class BridgeNfhlFloodZoneProvider implements CachingDataProvider {
     conn.setConnectTimeout(30000);
     conn.setReadTimeout(120000);
     conn.setRequestProperty("User-Agent", "GovData/1.0");
-    NetworkOutageWait.connect(conn);
-    int status = conn.getResponseCode();
+    int status;
+    try {
+      NetworkOutageWait.connect(conn);
+      status = conn.getResponseCode();
+    } catch (SocketException | SocketTimeoutException e) {
+      // hazards.fema.gov resets connections when it is busy; request() repeats and, once its
+      // attempts are used up, fails the batch.
+      LOGGER.warn("bridge_flood_zones: {} from {}", e.toString(), url);
+      return null;
+    }
     if (status == 429 || status == 503 || status == 504) {
       LOGGER.warn("bridge_flood_zones: HTTP {} from {}", Integer.valueOf(status), url);
       return null;
@@ -272,6 +282,9 @@ public class BridgeNfhlFloodZoneProvider implements CachingDataProvider {
     }
     try (InputStream is = conn.getInputStream()) {
       return new String(readAll(is), StandardCharsets.UTF_8);
+    } catch (SocketException | SocketTimeoutException e) {
+      LOGGER.warn("bridge_flood_zones: {} reading {}", e.toString(), url);
+      return null;
     }
   }
 
