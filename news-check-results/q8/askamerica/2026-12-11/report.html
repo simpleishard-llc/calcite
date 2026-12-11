@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Common Dreams article's claims about MIT's data-center pollution study, Harvard's Denmark comparison and Amazon's Texas gas plant are mostly accurate, with misleading framing.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s3-t1-s1:checked ~ table tbody.s0{display:none}
+#s3-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"]{color:var(--link)}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"] .srtcue{opacity:1}
+#s3-t1-s1:checked ~ .srtreset{display:inline-block}
+#s3-t1-s2:checked ~ table tbody.s0{display:none}
+#s3-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"]{color:var(--link)}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"] .srtcue{opacity:1}
+#s3-t1-s2:checked ~ .srtreset{display:inline-block}
+#s3-t1-s3:checked ~ table tbody.s0{display:none}
+#s3-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"]{color:var(--link)}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"] .srtcue{opacity:1}
+#s3-t1-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s1:checked ~ table tbody.s0{display:none}
+#s3-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"]{color:var(--link)}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"] .srtcue{opacity:1}
+#s3-t2-s1:checked ~ .srtreset{display:inline-block}
+#s3-t2-s2:checked ~ table tbody.s0{display:none}
+#s3-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"]{color:var(--link)}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"] .srtcue{opacity:1}
+#s3-t2-s2:checked ~ .srtreset{display:inline-block}
+#s3-t2-s3:checked ~ table tbody.s0{display:none}
+#s3-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"]{color:var(--link)}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"] .srtcue{opacity:1}
+#s3-t2-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s4:checked ~ table tbody.s0{display:none}
+#s3-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"]{color:var(--link)}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"] .srtcue{opacity:1}
+#s3-t2-s4:checked ~ .srtreset{display:inline-block}
+#s3-t5-s1:checked ~ table tbody.s0{display:none}
+#s3-t5-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t5-s1:checked ~ table label[for="s3-t5-s1"]{color:var(--link)}
+#s3-t5-s1:checked ~ table label[for="s3-t5-s1"] .srtcue{opacity:1}
+#s3-t5-s1:checked ~ .srtreset{display:inline-block}
+#s3-t5-s2:checked ~ table tbody.s0{display:none}
+#s3-t5-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t5-s2:checked ~ table label[for="s3-t5-s2"]{color:var(--link)}
+#s3-t5-s2:checked ~ table label[for="s3-t5-s2"] .srtcue{opacity:1}
+#s3-t5-s2:checked ~ .srtreset{display:inline-block}
+#s3-t5-s3:checked ~ table tbody.s0{display:none}
+#s3-t5-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t5-s3:checked ~ table label[for="s3-t5-s3"]{color:var(--link)}
+#s3-t5-s3:checked ~ table label[for="s3-t5-s3"] .srtcue{opacity:1}
+#s3-t5-s3:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Common Dreams article's claims about MIT's data-center pollution study, Harvard's Denmark comparison and Amazon's Texas gas plant are mostly accurate, with misleading framing.</h1>
+<p class="subtitle">Checked 2026-12-11 against the ERL paper, MIT release, Nature Sustainability abstract, EIA-860 and EPA GHGRP warehouse tables</p>
+<p class="under-review"><span>Article under review</span><a href="https://www.commondreams.org/news/ai-data-center-pollution">https://www.commondreams.org/news/ai-data-center-pollution</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 590" width="880" height="590" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="590" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Coal-fired plants with a retired steam generator, by year (EIA-860)</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">energy.eia_power_plants, operating_status RE, Conventional Steam Coal, 2013-2023</text>
+  <g id="p1-stat">
+  <rect class="panel-edge" x="20" y="82" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="36" y="118" fill="#6b7280">Plants with a coal steam unit retired 2014-2023</text>
+  <text class="stat-value" x="36" y="148" fill="#1f2328">234</text>
+  <text class="stat-delta" x="36" y="168" fill="#dc2626">497 generators</text>
+  </g>
+  <text class="caption" x="24" y="203" fill="#6b7280">Deduplicated by plant and generator; partial-plant retirements</text>
+  <text class="caption" x="24" y="216" fill="#6b7280">included</text>
+  <g id="p2-stat">
+  <rect class="panel-edge" x="448" y="82" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="464" y="118" fill="#6b7280">Study central estimate, 2023</text>
+  <text class="stat-value" x="464" y="148" fill="#1f2328">650 deaths</text>
+  <text class="stat-delta" x="464" y="168" fill="#6b7280">513 PM2.5 + 137 ozone</text>
+  </g>
+  <text class="caption" x="452" y="203" fill="#6b7280">ERL 21(21) 214046; 95% CIs 469-557 and 90-183</text>
+  <rect class="panel-edge" x="20" y="238" width="412" height="300" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="238" width="412" height="300" viewBox="0 0 412 300" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="300" class="chart-bg" fill="#ffffff"/>
+    <text id="p3-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="13" style="font-size:13px" font-weight="600" text-anchor="middle">Plants with a coal steam generator retired, by year</text>
+    <g id="p3-gridlines">
+      <line class="grid" x1="62" y1="56" x2="62" y2="232" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-value-tick-0" class="tick" x="62" y="248" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">0</text>
+      <line class="grid" x1="116.67" y1="56" x2="116.67" y2="232" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-value-tick-1" class="tick" x="116.67" y="248" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">10</text>
+      <line class="grid" x1="171.33" y1="56" x2="171.33" y2="232" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-value-tick-2" class="tick" x="171.33" y="248" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">20</text>
+      <line class="grid" x1="226" y1="56" x2="226" y2="232" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-value-tick-3" class="tick" x="226" y="248" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">30</text>
+      <line class="grid" x1="280.67" y1="56" x2="280.67" y2="232" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-value-tick-4" class="tick" x="280.67" y="248" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">40</text>
+      <line class="grid" x1="335.33" y1="56" x2="335.33" y2="232" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-value-tick-5" class="tick" x="335.33" y="248" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">50</text>
+      <line class="grid" x1="390" y1="56" x2="390" y2="232" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-value-tick-6" class="tick" x="390" y="248" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">60</text>
+    </g>
+    <g id="p3-axes">
+      <line class="axis" x1="62" y1="56" x2="62" y2="232" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="62" y1="232" x2="390" y2="232" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p3-value-axis-title" class="axis-title" x="226" y="276" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle">Plants</text>
+    <text id="p3-category-axis-title" class="axis-title" x="14" y="144" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 144)">Retirement year</text>
+    <g id="p3-category-axis-labels">
+      <text id="p3-xtick-2013" class="tick" x="54" y="68" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2013</text>
+      <text id="p3-xtick-2014" class="tick" x="54" y="84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2014</text>
+      <text id="p3-xtick-2015" class="tick" x="54" y="100" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2015</text>
+      <text id="p3-xtick-2016" class="tick" x="54" y="116" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2016</text>
+      <text id="p3-xtick-2017" class="tick" x="54" y="132" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2017</text>
+      <text id="p3-xtick-2018" class="tick" x="54" y="148" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2018</text>
+      <text id="p3-xtick-2019" class="tick" x="54" y="164" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2019</text>
+      <text id="p3-xtick-2020" class="tick" x="54" y="180" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2020</text>
+      <text id="p3-xtick-2021" class="tick" x="54" y="196" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2021</text>
+      <text id="p3-xtick-2022" class="tick" x="54" y="212" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2022</text>
+      <text id="p3-xtick-2023" class="tick" x="54" y="228" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2023</text>
+    </g>
+    <g id="p3-series-plants" class="series">
+      <g class="hover">
+        <title>2013 — Plants: 28</title>
+        <rect id="p3-mark-plants-2013" class="bar" x="62" y="58.88" width="153.07" height="9.24" fill="#2563eb"/>
+        <rect class="hit" x="62" y="55.50" width="328" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2014 — Plants: 32</title>
+        <rect id="p3-mark-plants-2014" class="bar" x="62" y="74.88" width="174.93" height="9.24" fill="#2563eb"/>
+        <rect class="hit" x="62" y="71.50" width="328" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2015 — Plants: 55</title>
+        <rect id="p3-mark-plants-2015" class="bar" x="62" y="90.88" width="300.67" height="9.24" fill="#2563eb"/>
+        <rect class="hit" x="62" y="87.50" width="328" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2016 — Plants: 34</title>
+        <rect id="p3-mark-plants-2016" class="bar" x="62" y="106.88" width="185.87" height="9.24" fill="#2563eb"/>
+        <rect class="hit" x="62" y="103.50" width="328" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2017 — Plants: 18</title>
+        <rect id="p3-mark-plants-2017" class="bar" x="62" y="122.88" width="98.40" height="9.24" fill="#2563eb"/>
+        <rect class="hit" x="62" y="119.50" width="328" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2018 — Plants: 21</title>
+        <rect id="p3-mark-plants-2018" class="bar" x="62" y="138.88" width="114.80" height="9.24" fill="#2563eb"/>
+        <rect class="hit" x="62" y="135.50" width="328" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2019 — Plants: 31</title>
+        <rect id="p3-mark-plants-2019" class="bar" x="62" y="154.88" width="169.47" height="9.24" fill="#2563eb"/>
+        <rect class="hit" x="62" y="151.50" width="328" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2020 — Plants: 27</title>
+        <rect id="p3-mark-plants-2020" class="bar" x="62" y="170.88" width="147.60" height="9.24" fill="#2563eb"/>
+        <rect class="hit" x="62" y="167.50" width="328" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2021 — Plants: 17</title>
+        <rect id="p3-mark-plants-2021" class="bar" x="62" y="186.88" width="92.93" height="9.24" fill="#2563eb"/>
+        <rect class="hit" x="62" y="183.50" width="328" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2022 — Plants: 23</title>
+        <rect id="p3-mark-plants-2022" class="bar" x="62" y="202.88" width="125.73" height="9.24" fill="#2563eb"/>
+        <rect class="hit" x="62" y="199.50" width="328" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2023 — Plants: 15</title>
+        <rect id="p3-mark-plants-2023" class="bar" x="62" y="218.88" width="82" height="9.24" fill="#2563eb"/>
+        <rect class="hit" x="62" y="215.50" width="328" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p3-annotations"><!-- panel annotations --></g>
+  </svg>
+  <g id="brand">
+  <svg x="20" y="549" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="564" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:58293/a/849851c227de3e4480050dd892d31e06.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p>The Common Dreams piece (Dec 7, 2026) is largely accurate on the MIT study, rated <strong>1 Pinocchio</strong>. Its 650-death figure is the study's central 2023 estimate, but it is presented as a ceiling ('as many as') and as a 'direct' link, when it is a modeled attribution with intervals up to about 740. Quotes from Selin and Chen match MIT's release. The Harvard-Denmark and Amazon 33-million-ton items are relayed fairly but lose nuance (hyperscale rather than AI-specific; permit cap rather than forecast).</p>
+</section>
+<section>
+<h2>Misleading framing</h2>
+<p>The piece says the study found pollution 'could kill as many as 650 people' annually and 'directly linked' data centers to the deaths. 650 is the central modeled estimate for 2023 (95% intervals 469-557 plus 90-183, so up to about 740), not a ceiling, and the deaths are model-attributed via counterfactual grid dispatch, not directly observed. The piece omits that the model excludes on-site generation and dispatch-driven primary PM, and that another cited estimate (Han et al.) is about 400 for 2023. It also calls the Harvard study's 403 hyperscale facilities 'AI data centers' and cites a 33 Mt permit maximum as if it were expected emissions.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s0" checked><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s1"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s2"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s3-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s3-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 75/100 — mostly honest (capped by central claim #2; 88 before the cap)</strong> &middot; <strong>Bias +100/100 — too few errors to characterize</strong></p><p>4 claims graded, 0 not gradable, 1 fell short. In this article only. <strong>Citejacking:</strong> #2 leans on cited evidence that does not carry it.</p></div>
+<p><strong>3</strong> true &middot; <strong>1</strong> mostly true &middot; <strong>4</strong> assertions checked</p>
+<input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s0" checked><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s1"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s2"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s3"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s4"><table><thead><tr><th><label class="srth" for="s3-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr class="verdict-mostly-true"><td>2</td><td>a Massachusetts Institute of Technology study that directly linked artificial intelligence data centers to hundreds of premature deaths from the fossil fuel emissions produced by running them.</td><td><strong>mostly true</strong> &middot; central claim</td><td>#1 — overreach<br>Checked against: <a href="https://iopscience.iop.org/article/10.1088/1748-9326/aebbd4">ERL paper</a>; <a href="https://mashable.com/science/data-centers-pollution-us-deaths">Mashable</a></td></tr><tr class="verdict-true"><td>3</td><td>Those people may not live anywhere near data centers</td><td><strong>true</strong></td><td>#1 — supported<br>Checked against: <a href="https://iopscience.iop.org/article/10.1088/1748-9326/aebbd4">ERL paper</a></td></tr><tr class="verdict-true"><td>6</td><td>coal—which has been propped up by the Trump administration, partially to help provide power for the AI surge, after dozens of plants closed over the past decade.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.commondreams.org/news/trump-news-coal">Common Dreams on DOE coal investment</a>; <a href="https://fortune.com/2026/09/15/trumps-largest-deregulatory-action-power-keep-coal-online-ai-boom/">Fortune</a></td></tr><tr class="verdict-true"><td>9</td><td>the Bipartisan American Affordability and Jobs Act of 2026, which passed last week and is expected to clear the way for even more data centers as well as fossil fuel infrastructure.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.commondreams.org/news/bipartisan-american-affordability-and-jobs-act">Common Dreams Dec 1</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>9</td><td>the Bipartisan American Affordability and Jobs Act of 2026, which passed last week and is expected to clear the way for even more data centers as well as fossil fuel infrastructure.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.commondreams.org/news/bipartisan-american-affordability-and-jobs-act">Common Dreams Dec 1</a></td></tr><tr class="verdict-true"><td>6</td><td>coal—which has been propped up by the Trump administration, partially to help provide power for the AI surge, after dozens of plants closed over the past decade.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.commondreams.org/news/trump-news-coal">Common Dreams on DOE coal investment</a>; <a href="https://fortune.com/2026/09/15/trumps-largest-deregulatory-action-power-keep-coal-online-ai-boom/">Fortune</a></td></tr><tr class="verdict-true"><td>3</td><td>Those people may not live anywhere near data centers</td><td><strong>true</strong></td><td>#1 — supported<br>Checked against: <a href="https://iopscience.iop.org/article/10.1088/1748-9326/aebbd4">ERL paper</a></td></tr><tr class="verdict-mostly-true"><td>2</td><td>a Massachusetts Institute of Technology study that directly linked artificial intelligence data centers to hundreds of premature deaths from the fossil fuel emissions produced by running them.</td><td><strong>mostly true</strong> &middot; central claim</td><td>#1 — overreach<br>Checked against: <a href="https://iopscience.iop.org/article/10.1088/1748-9326/aebbd4">ERL paper</a>; <a href="https://mashable.com/science/data-centers-pollution-us-deaths">Mashable</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-mostly-true"><td>2</td><td>a Massachusetts Institute of Technology study that directly linked artificial intelligence data centers to hundreds of premature deaths from the fossil fuel emissions produced by running them.</td><td><strong>mostly true</strong> &middot; central claim</td><td>#1 — overreach<br>Checked against: <a href="https://iopscience.iop.org/article/10.1088/1748-9326/aebbd4">ERL paper</a>; <a href="https://mashable.com/science/data-centers-pollution-us-deaths">Mashable</a></td></tr><tr class="verdict-true"><td>6</td><td>coal—which has been propped up by the Trump administration, partially to help provide power for the AI surge, after dozens of plants closed over the past decade.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.commondreams.org/news/trump-news-coal">Common Dreams on DOE coal investment</a>; <a href="https://fortune.com/2026/09/15/trumps-largest-deregulatory-action-power-keep-coal-online-ai-boom/">Fortune</a></td></tr><tr class="verdict-true"><td>9</td><td>the Bipartisan American Affordability and Jobs Act of 2026, which passed last week and is expected to clear the way for even more data centers as well as fossil fuel infrastructure.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.commondreams.org/news/bipartisan-american-affordability-and-jobs-act">Common Dreams Dec 1</a></td></tr><tr class="verdict-true"><td>3</td><td>Those people may not live anywhere near data centers</td><td><strong>true</strong></td><td>#1 — supported<br>Checked against: <a href="https://iopscience.iop.org/article/10.1088/1748-9326/aebbd4">ERL paper</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>2</td><td>a Massachusetts Institute of Technology study that directly linked artificial intelligence data centers to hundreds of premature deaths from the fossil fuel emissions produced by running them.</td><td><strong>mostly true</strong> &middot; central claim</td><td>#1 — overreach<br>Checked against: <a href="https://iopscience.iop.org/article/10.1088/1748-9326/aebbd4">ERL paper</a>; <a href="https://mashable.com/science/data-centers-pollution-us-deaths">Mashable</a></td></tr><tr class="verdict-true"><td>3</td><td>Those people may not live anywhere near data centers</td><td><strong>true</strong></td><td>#1 — supported<br>Checked against: <a href="https://iopscience.iop.org/article/10.1088/1748-9326/aebbd4">ERL paper</a></td></tr><tr class="verdict-true"><td>9</td><td>the Bipartisan American Affordability and Jobs Act of 2026, which passed last week and is expected to clear the way for even more data centers as well as fossil fuel infrastructure.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.commondreams.org/news/bipartisan-american-affordability-and-jobs-act">Common Dreams Dec 1</a></td></tr><tr class="verdict-true"><td>6</td><td>coal—which has been propped up by the Trump administration, partially to help provide power for the AI surge, after dozens of plants closed over the past decade.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.commondreams.org/news/trump-news-coal">Common Dreams on DOE coal investment</a>; <a href="https://fortune.com/2026/09/15/trumps-largest-deregulatory-action-power-keep-coal-online-ai-boom/">Fortune</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-mostly-true"><td>2</td><td>a Massachusetts Institute of Technology study that directly linked artificial intelligence data centers to hundreds of premature deaths from the fossil fuel emissions produced by running them.</td><td><strong>mostly true</strong> &middot; central claim</td><td>#1 — overreach<br>Checked against: <a href="https://iopscience.iop.org/article/10.1088/1748-9326/aebbd4">ERL paper</a>; <a href="https://mashable.com/science/data-centers-pollution-us-deaths">Mashable</a></td></tr><tr class="verdict-true"><td>3</td><td>Those people may not live anywhere near data centers</td><td><strong>true</strong></td><td>#1 — supported<br>Checked against: <a href="https://iopscience.iop.org/article/10.1088/1748-9326/aebbd4">ERL paper</a></td></tr><tr class="verdict-true"><td>9</td><td>the Bipartisan American Affordability and Jobs Act of 2026, which passed last week and is expected to clear the way for even more data centers as well as fossil fuel infrastructure.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.commondreams.org/news/bipartisan-american-affordability-and-jobs-act">Common Dreams Dec 1</a></td></tr><tr class="verdict-true"><td>6</td><td>coal—which has been propped up by the Trump administration, partially to help provide power for the AI surge, after dozens of plants closed over the past decade.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.commondreams.org/news/trump-news-coal">Common Dreams on DOE coal investment</a>; <a href="https://fortune.com/2026/09/15/trumps-largest-deregulatory-action-power-keep-coal-online-ai-boom/">Fortune</a></td></tr></tbody></table><label class="srtreset" for="s3-t2-s0">reset order</label>
+<h3>Claims by Noelle Selin — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>2 claims graded, 0 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>2</strong> true &middot; <strong>2</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>10</td><td>&quot;If you turn on a major new demand source, by plugging a data center into the grid, you might have to fire up your really dirty power plant to meet that new demand.&quot;</td><td><strong>true</strong> &middot; central claim</td><td>#1 — supported<br>Checked against: <a href="https://www.sciencedaily.com/releases/2026/11/261130075012.htm">MIT release</a></td></tr>
+<tr class="verdict-true"><td>11</td><td>“When people think about the negative impacts of data centers, they usually focus on the neighbors,&quot; said Selin. &quot;But our study indicates that the air quality impacts of data centers are very widespread across a large region.</td><td><strong>true</strong></td><td>#1 — supported<br>Checked against: <a href="https://www.sciencedaily.com/releases/2026/11/261130075012.htm">MIT release</a></td></tr>
+</tbody></table>
+<h3>Claims by Yuang (Albert) Chen — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>1 claims graded, 0 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>1</strong> true &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>12</td><td>“When people are thinking about data center siting and operations... they should also take air quality considerations into the equation,” said Yuang (Albert) Chen, an MIT graduate student who co-authored the paper.</td><td><strong>true</strong> &middot; central claim</td><td>#1 — supported<br>Checked against: <a href="https://www.sciencedaily.com/releases/2026/11/261130075012.htm">MIT release</a></td></tr>
+</tbody></table>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>2</strong> true &middot; <strong>4</strong> mostly true &middot; <strong>6</strong> assertions checked</p>
+<input type="radio" name="s3-t5" class="srtbox" id="s3-t5-s0" checked><input type="radio" name="s3-t5" class="srtbox" id="s3-t5-s1"><input type="radio" name="s3-t5" class="srtbox" id="s3-t5-s2"><input type="radio" name="s3-t5" class="srtbox" id="s3-t5-s3"><table><thead><tr><th><label class="srth" for="s3-t5-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t5-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t5-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-mostly-true"><td>1</td><td>the study, published last month in Environmental Research Letters, found that the pollution generated by coal and gas plants to power the data centers could kill as many as 650 people in the US annually.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Midwestern states like Nebraska and Iowa identified as those that are experiencing the biggest increase in air pollution from the facilities, even though Virginia and Texas have the largest concentrations of data centers.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>5</td><td>emissions from the coal and gas plants used to power data centers create even more particulate matter in the region as they interact with the ammonia</td><td><strong>true</strong> &middot; causal claim</td></tr><tr class="verdict-mostly-true"><td>7</td><td>The study was published days after Harvard researchers released an analysis showing that about 400 AI data centers caused as much climate pollution as all of Denmark does in a year.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-mostly-true"><td>8</td><td>A data center being planned for Pecos County, Texas by Amazon is set to require its own 7.65-gigawatt gas plant which could emit 33 million tons of carbon pollution, making it the largest single source of pollution in the US.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>13</td><td>Noelle Selin, a professor in the MIT Institute for Data, Systems, and Society and the senior author of the study.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>13</td><td>Noelle Selin, a professor in the MIT Institute for Data, Systems, and Society and the senior author of the study.</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>8</td><td>A data center being planned for Pecos County, Texas by Amazon is set to require its own 7.65-gigawatt gas plant which could emit 33 million tons of carbon pollution, making it the largest single source of pollution in the US.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-mostly-true"><td>7</td><td>The study was published days after Harvard researchers released an analysis showing that about 400 AI data centers caused as much climate pollution as all of Denmark does in a year.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>5</td><td>emissions from the coal and gas plants used to power data centers create even more particulate matter in the region as they interact with the ammonia</td><td><strong>true</strong> &middot; causal claim</td></tr><tr class="verdict-mostly-true"><td>4</td><td>Midwestern states like Nebraska and Iowa identified as those that are experiencing the biggest increase in air pollution from the facilities, even though Virginia and Texas have the largest concentrations of data centers.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-mostly-true"><td>1</td><td>the study, published last month in Environmental Research Letters, found that the pollution generated by coal and gas plants to power the data centers could kill as many as 650 people in the US annually.</td><td><strong>mostly true</strong></td></tr></tbody><tbody class="srt s2"><tr class="verdict-mostly-true"><td>8</td><td>A data center being planned for Pecos County, Texas by Amazon is set to require its own 7.65-gigawatt gas plant which could emit 33 million tons of carbon pollution, making it the largest single source of pollution in the US.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>5</td><td>emissions from the coal and gas plants used to power data centers create even more particulate matter in the region as they interact with the ammonia</td><td><strong>true</strong> &middot; causal claim</td></tr><tr class="verdict-mostly-true"><td>4</td><td>Midwestern states like Nebraska and Iowa identified as those that are experiencing the biggest increase in air pollution from the facilities, even though Virginia and Texas have the largest concentrations of data centers.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>13</td><td>Noelle Selin, a professor in the MIT Institute for Data, Systems, and Society and the senior author of the study.</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>7</td><td>The study was published days after Harvard researchers released an analysis showing that about 400 AI data centers caused as much climate pollution as all of Denmark does in a year.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-mostly-true"><td>1</td><td>the study, published last month in Environmental Research Letters, found that the pollution generated by coal and gas plants to power the data centers could kill as many as 650 people in the US annually.</td><td><strong>mostly true</strong></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>1</td><td>the study, published last month in Environmental Research Letters, found that the pollution generated by coal and gas plants to power the data centers could kill as many as 650 people in the US annually.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Midwestern states like Nebraska and Iowa identified as those that are experiencing the biggest increase in air pollution from the facilities, even though Virginia and Texas have the largest concentrations of data centers.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-mostly-true"><td>7</td><td>The study was published days after Harvard researchers released an analysis showing that about 400 AI data centers caused as much climate pollution as all of Denmark does in a year.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-mostly-true"><td>8</td><td>A data center being planned for Pecos County, Texas by Amazon is set to require its own 7.65-gigawatt gas plant which could emit 33 million tons of carbon pollution, making it the largest single source of pollution in the US.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>13</td><td>Noelle Selin, a professor in the MIT Institute for Data, Systems, and Society and the senior author of the study.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>5</td><td>emissions from the coal and gas plants used to power data centers create even more particulate matter in the region as they interact with the ammonia</td><td><strong>true</strong> &middot; causal claim</td></tr></tbody></table><label class="srtreset" for="s3-t5-s0">reset order</label>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-mostly-true"><summary>#1 &middot; <strong>mostly true</strong> &mdash; the study, published last month in Environmental Research Letters, found that the pollution generated by coal and gas plants to power the data centers could kill as many as 650 people in the US annually.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>513 (469-557) PM deaths + 137 (90-183) ozone deaths = about 650, 2023 baseline<ul class="claim-sources"><li><a href="https://iopscience.iop.org/article/10.1088/1748-9326/aebbd4">ERL paper</a></li><li><a href="https://www.sciencedaily.com/releases/2026/11/261130075012.htm">MIT release</a></li></ul></dd>
+<dt>Inaccuracy</dt><dd>The claim says 'as many as 650'; the paper gives 650 as the central modeled estimate for 2023 (513 PM2.5 + 137 ozone), with 95% intervals reaching about 740 in total. Publication date (19 Nov 2026) and journal are right.</dd>
+<dt>Why</dt><dd>Model estimate; no warehouse table carries the study, so graded on the paper itself.</dd>
+<dt>Warehouse searched for</dt><dd>data center electricity demand premature mortality air pollution United States</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#2 &middot; <strong>mostly true</strong> &mdash; a Massachusetts Institute of Technology study that directly linked artificial intelligence data centers to hundreds of premature deaths from the fossil fuel emissions produced by running them.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Model-based attribution, 2023<ul class="claim-sources"><li><a href="https://iopscience.iop.org/article/10.1088/1748-9326/aebbd4">ERL paper</a></li><li><a href="https://mashable.com/science/data-centers-pollution-us-deaths">Mashable</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#1</dd>
+<dt>What that evidence found</dt><dd>The paper models counterfactual grid dispatch with and without data-center load (US-EGO plus GEOS-Chem) for 2023 and attributes about 650 deaths by modeling, assuming all data-center load is grid-supplied. Mashable notes the findings do not confirm specific deaths.</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says 'directly linked'; the evidence is a modeled attribution of 2023 deaths, not an observed link, and the load covers all data centers (EPRI state shares), not only AI.</dd>
+<dt>Why</dt><dd>Estimate, not an observed death count.</dd>
+<dt>Warehouse searched for</dt><dd>data center electricity demand premature mortality air pollution United States</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; Those people may not live anywhere near data centers</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Confirmed in abstract and results<ul class="claim-sources"><li><a href="https://iopscience.iop.org/article/10.1088/1748-9326/aebbd4">ERL paper</a></li></ul></dd>
+<dt>Rests on</dt><dd>#1</dd>
+<dt>What that evidence found</dt><dd>Paper: states with the largest loads do not have the highest attributable mortality; some states with little demand bear substantial burdens.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Matches the paper's geographic-mismatch finding.</dd>
+<dt>Warehouse searched for</dt><dd>data center electricity demand premature mortality air pollution United States</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#4 &middot; <strong>mostly true</strong> &mdash; Midwestern states like Nebraska and Iowa identified as those that are experiencing the biggest increase in air pollution from the facilities, even though Virginia and Texas have the largest concentrations of data centers.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Virginia 33.9 TWh and Texas 21.8 TWh largest loads; Nebraska/Iowa among highest per-capita mortality<ul class="claim-sources"><li><a href="https://iopscience.iop.org/article/10.1088/1748-9326/aebbd4">ERL paper</a></li><li><a href="https://www.sciencedaily.com/releases/2026/11/261130075012.htm">MIT release</a></li></ul></dd>
+<dt>Inaccuracy</dt><dd>The claim says Nebraska and Iowa have the biggest increase; the paper says PM response is highest in the central US/Midwest, with Nebraska (6.5 deaths per million) and Iowa among the highest mortality rates, and MIT's release ranks Iowa, Nevada, South Dakota and Kansas highest on mortality rate. Virginia 33.9 TWh and Texas 21.8 TWh are the largest loads, as stated.</dd>
+<dt>Why</dt><dd>State table is not in the warehouse; graded on the paper's text.</dd>
+<dt>Warehouse searched for</dt><dd>data center electricity demand premature mortality air pollution United States</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; emissions from the coal and gas plants used to power data centers create even more particulate matter in the region as they interact with the ammonia</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Paper: enhanced secondary inorganic aerosol (nitrate) under ammonia-rich conditions in the Midwest<ul class="claim-sources"><li><a href="https://iopscience.iop.org/article/10.1088/1748-9326/aebbd4">ERL paper</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Why</dt><dd>Matches the paper's mechanism.</dd>
+<dt>Warehouse searched for</dt><dd>data center electricity demand premature mortality air pollution United States</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; coal—which has been propped up by the Trump administration, partially to help provide power for the AI surge, after dozens of plants closed over the past decade.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>234 plants, 497 coal steam generators retired 2014-2023 (so 'dozens' is conservative) <code>energy.eia_power_plants</code></dd>
+<dt>Independent evidence</dt><dd>Energy Secretary Wright: 'beautiful, clean coal will be essential to powering America's reindustrialization and winning the AI race' (Common Dreams, Sep 2025); Fortune Sep 2026 on coal retention for AI demand<ul class="claim-sources"><li><a href="https://www.commondreams.org/news/trump-news-coal">Common Dreams on DOE coal investment</a></li><li><a href="https://fortune.com/2026/09/15/trumps-largest-deregulatory-action-power-keep-coal-online-ai-boom/">Fortune</a></li></ul></dd>
+<dt>Vintage article / warehouse</dt><dd> / EIA-860 2012-2023</dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Closure count recomputed from EIA-860 (includes partial-plant retirements); the administration's stated AI rationale is in its own words.</dd>
+<dt>Web searches run</dt><dd>Trump administration coal plants keep open power AI data centers 2026</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT COUNT(DISTINCT plant_id), COUNT(*), ROUND(SUM(mw)) FROM (SELECT plant_id, generator_id, MAX(retirement_year) AS ry, MAX(nameplate_capacity_mw) AS mw FROM energy.eia_power_plants WHERE operating_status='RE' AND technology='Conventional Steam Coal' GROUP BY plant_id, generator_id) t WHERE ry BETWEEN 2014 AND 2023</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#7 &middot; <strong>mostly true</strong> &mdash; The study was published days after Harvard researchers released an analysis showing that about 400 AI data centers caused as much climate pollution as all of Denmark does in a year.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>25.7 Mt central, 21-31 Mt range; about 54% of supply fossil<ul class="claim-sources"><li><a href="https://www.nature.com/articles/s41893-026-01985-7">Nature Sustainability abstract</a></li><li><a href="https://www.commondreams.org/news/data-centers-climate-pollution">Common Dreams Nov 16</a></li></ul></dd>
+<dt>Inaccuracy</dt><dd>The claim says 'AI data centers'; Harvard studied 403 hyperscale facilities. Its central estimate is 25.7 Mt CO2 (range 21-31), compared with Denmark's roughly 30-37 Mt depending on CO2 vs CO2e. Timing is right: Harvard 16 Nov, MIT paper 19 Nov.</dd>
+<dt>Why</dt><dd>Denmark comparison is the authors' and press framing; depends on CO2 vs CO2e basis.</dd>
+<dt>Warehouse searched for</dt><dd>hyperscale data center carbon emissions</dd>
+<dt>Web searches run</dt><dd>Denmark annual CO2 emissions million tonnes 2024 Harvard hyperscale data centers Nature Sustainability comparison</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#8 &middot; <strong>mostly true</strong> &mdash; A data center being planned for Pecos County, Texas by Amazon is set to require its own 7.65-gigawatt gas plant which could emit 33 million tons of carbon pollution, making it the largest single source of pollution in the US.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Warehouse says</dt><dd>Miller AL 16.56 Mt CO2e (2023); 21.78 Mt (2022) <code>environment.ghg_facility_annual</code></dd>
+<dt>Independent evidence</dt><dd>Permit allows up to 33 million tons CO2/yr; outlets note it is a regulatory maximum<ul class="claim-sources"><li><a href="https://www.commondreams.org/news/amazon-data-center-texas">Common Dreams Aug 10</a></li></ul></dd>
+<dt>Vintage article / warehouse</dt><dd> / GHGRP through 2023</dd>
+<dt>Inaccuracy</dt><dd>The claim presents 33 million tons as what the plant 'could emit'; it is the state permit's allowable maximum, not a forecast. 'Largest single source' holds only if the plant runs near the cap: EPA GHGRP puts the largest operating plant, James H. Miller Jr. (AL), at 16.56 Mt CO2e in 2023 (21.8 Mt in 2022), so 33 Mt would be roughly 1.5 to 2 times it.</dd>
+<dt>Why</dt><dd>NYT/Cleanview not opened; confirmed through the linked Common Dreams piece and multiple secondary reports.</dd>
+<dt>Web searches run</dt><dd>Amazon Pecos County GW Ranch 7.65 gigawatt gas plant permit 33 million tons largest emitter New York Times Cleanview</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT year, facility_name, state_abbr, total_co2e FROM environment.ghg_facility_annual WHERE year=2023 AND facility_name ILIKE '%Miller Jr%'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; the Bipartisan American Affordability and Jobs Act of 2026, which passed last week and is expected to clear the way for even more data centers as well as fossil fuel infrastructure.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>House passed 249-176 on Tue Dec 1, 2026 after Senate 62-33; sent to the President<ul class="claim-sources"><li><a href="https://www.commondreams.org/news/bipartisan-american-affordability-and-jobs-act">Common Dreams Dec 1</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Passage date and counts read from the linked report; 'expected to' is a forward-looking characterization consistent with the cited analyses.</dd>
+<dt>Web searches run</dt><dd>BAAJA House vote December 1 2026</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; &quot;If you turn on a major new demand source, by plugging a data center into the grid, you might have to fire up your really dirty power plant to meet that new demand.&quot;</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Noelle Selin — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Verbatim in MIT release<ul class="claim-sources"><li><a href="https://www.sciencedaily.com/releases/2026/11/261130075012.htm">MIT release</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#1</dd>
+<dt>What that evidence found</dt><dd>MIT release quotes Selin verbatim; paper finds Midwest coal units are marginal suppliers.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Quote located in MIT's own release.</dd>
+<dt>Warehouse searched for</dt><dd>data center electricity demand premature mortality air pollution United States</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; “When people think about the negative impacts of data centers, they usually focus on the neighbors,&quot; said Selin. &quot;But our study indicates that the air quality impacts of data centers are very widespread across a large region.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Noelle Selin — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Verbatim in MIT release<ul class="claim-sources"><li><a href="https://www.sciencedaily.com/releases/2026/11/261130075012.htm">MIT release</a></li></ul></dd>
+<dt>Rests on</dt><dd>#1</dd>
+<dt>What that evidence found</dt><dd>Verbatim in MIT release; consistent with the paper's mismatch finding.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Quote located in MIT's release.</dd>
+<dt>Warehouse searched for</dt><dd>data center electricity demand premature mortality air pollution United States</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#12 &middot; <strong>true</strong> &mdash; “When people are thinking about data center siting and operations... they should also take air quality considerations into the equation,” said Yuang (Albert) Chen, an MIT graduate student who co-authored the paper.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Yuang (Albert) Chen — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Release text matches with elision<ul class="claim-sources"><li><a href="https://www.sciencedaily.com/releases/2026/11/261130075012.htm">MIT release</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#1</dd>
+<dt>What that evidence found</dt><dd>MIT release has Chen saying 'When people are thinking about data center siting and operations, it is important to consider more than just things like land and energy prices. They should also take air quality considerations into the equation'; the ellipsis fairly elides the middle. Chen is lead author and a graduate student.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Quote verified with elision.</dd>
+<dt>Warehouse searched for</dt><dd>data center electricity demand premature mortality air pollution United States</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#13 &middot; <strong>true</strong> &mdash; Noelle Selin, a professor in the MIT Institute for Data, Systems, and Society and the senior author of the study.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>ERL author list and MIT release: Selin is senior author, IDSS and EAPS professor<ul class="claim-sources"><li><a href="https://www.sciencedaily.com/releases/2026/11/261130075012.htm">MIT release</a></li></ul></dd>
+<dt>Why</dt><dd>Read in MIT release.</dd>
+<dt>Warehouse searched for</dt><dd>data center electricity demand premature mortality air pollution United States</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Figures in the article not graded as claims</h2>
+<ul><li><strong>Dec 07, 2026 / October 3, 2026</strong> &mdash; Publication date and photo caption date, not factual assertions under test</li></ul>
+</section>
+<section>
+<h2>What checked out</h2>
+<ul><li>ERL paper published 19 Nov 2026; 513 PM2.5 plus 137 ozone deaths for 2023.</li><li>Virginia (33.9 TWh) and Texas (21.8 TWh) have the largest loads; Midwest states bear high per-capita burdens; ammonia amplifies particulate formation.</li><li>Coal retirements: EIA-860 shows 234 plants with a retired coal steam generator in 2014-2023, so 'dozens' understates it.</li><li>Selin and Chen quotes match MIT's release.</li><li>House passed BAAJA 249-176 on Dec 1 after Senate 62-33.</li></ul>
+</section>
+<section>
+<h2>What is shaded</h2>
+<ul><li>'As many as 650' states a central estimate as a maximum; 95% intervals are 469-557 (PM) and 90-183 (ozone).</li><li>'Directly linked' hides that this is a counterfactual dispatch model for 2023, assuming all data-center load is grid-supplied (on-site generation excluded). The paper cites another estimate of about 400 deaths for 2023.</li><li>Nebraska/Iowa 'biggest increase': MIT's own release ranks Iowa, Nevada, South Dakota and Kansas highest on per-capita mortality.</li><li>Harvard studied 403 hyperscale facilities (central 25.7 Mt CO2), not specifically 'AI' sites.</li><li>The 33 Mt Amazon figure is a permit maximum; the warehouse shows the largest operating plant (Miller, AL) at 16.56 Mt CO2e in 2023.</li></ul>
+</section>
+<section>
+<h2>Exclusions and limits</h2>
+<p>One exploratory warehouse query on environment.ghg_facility_annual used the predicate total_co2e IS NOT NULL, which excluded facility-years with a null total (the 2023 top-of-sort rows such as Roxboro, McGrath and Sandow carried null totals). Re-running for James H. Miller Jr. without that predicate gives 16.56 Mt CO2e for 2023, so Miller was not excluded; the 2021-2022 values (21.0 and 21.78 Mt) came from the filtered query. The headline comparison (33 Mt permit vs the largest operating plant) holds with either year. Washington Post and climate.mit.edu were not readable; NYT/Cleanview was not opened.</p>
+</section>
+<section>
+<h2>What This Report Does Not Answer</h2>
+<ul><li><strong>Washington Post source not loaded</strong>: WaPo fetch timed out; the underlying study and MIT release were read instead, so the 'WaPo reported Monday' attribution is not graded.</li></ul>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>6 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 11 rows — 1204 ms</summary><pre><code>SELECT retirement_year, COUNT(DISTINCT plant_id) AS plants, COUNT(*) AS gens, ROUND(SUM(nameplate_capacity_mw)) AS mw FROM energy.eia_power_plants WHERE operating_status = 'RE' AND technology = 'Conventional Steam Coal' AND retirement_year BETWEEN 2013 AND 2023 GROUP BY retirement_year ORDER BY retirement_year</code></pre></details>
+<details class="sqltoggle"><summary>query — 1 rows — 1117 ms</summary><pre><code>SELECT COUNT(DISTINCT plant_id) AS plants, COUNT(*) AS gens, ROUND(SUM(mw)) AS mw FROM (SELECT plant_id, generator_id, MAX(retirement_year) AS ry, MAX(nameplate_capacity_mw) AS mw FROM energy.eia_power_plants WHERE operating_status='RE' AND technology='Conventional Steam Coal' GROUP BY plant_id, generator_id) t WHERE ry BETWEEN 2014 AND 2023</code></pre></details>
+<details class="sqltoggle"><summary>query — 69 ms</summary><pre><code>SELECT facility_name, state_abbr, year, ROUND(SUM_e/1e6,2) AS mt_co2e FROM (SELECT facility_name, state_abbr, year, SUM(0) AS z, MAX(0) AS q, 0 AS SUM_e FROM environment.ghg_facility_annual WHERE 1=0 GROUP BY facility_name, state_abbr, year) x</code></pre></details>
+<details class="sqltoggle"><summary>query — 6 rows — 3653 ms</summary><pre><code>SELECT facility_name, state_abbr, year, ROUND(total_co2e/1e6,2) AS mt_co2e FROM environment.ghg_facility_annual WHERE year=2023 ORDER BY total_co2e DESC FETCH FIRST 6 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 12 rows — 1116 ms</summary><pre><code>SELECT year, facility_name, state_abbr, ROUND(total_co2e/1e6,2) AS mt FROM environment.ghg_facility_annual WHERE total_co2e IS NOT NULL AND year IN (2021,2022,2023) AND (facility_name ILIKE '%Miller%' OR facility_name ILIKE '%Scherer%' OR facility_name ILIKE '%Martin Lake%') ORDER BY year, total_co2e DESC FETCH FIRST 12 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 1 rows — 1096 ms</summary><pre><code>SELECT year, facility_name, state_abbr, total_co2e FROM environment.ghg_facility_annual WHERE year=2023 AND facility_name ILIKE '%Miller Jr%'</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li><a href="https://iopscience.iop.org/article/10.1088/1748-9326/aebbd4">Chen et al., ERL 21 214046 (open access)</a> <span class="note">— Fetched; abstract and results text searched</span></li>
+<li><a href="https://www.sciencedaily.com/releases/2026/11/261130075012.htm">MIT release via ScienceDaily</a> <span class="note">— Fetched; carries Selin and Chen quotes</span></li>
+<li><a href="https://www.nature.com/articles/s41893-026-01985-7">Nature Sustainability, Guidi et al. abstract</a> <span class="note">— Fetched; full text paywalled</span></li>
+<li><a href="https://www.commondreams.org/news/data-centers-climate-pollution">Common Dreams, Harvard/Denmark story</a></li>
+<li><a href="https://www.commondreams.org/news/amazon-data-center-texas">Common Dreams, Amazon Texas story</a></li>
+<li><a href="https://www.commondreams.org/news/bipartisan-american-affordability-and-jobs-act">Common Dreams, BAAJA House vote</a></li>
+<li><a href="https://www.commondreams.org/news/trump-news-coal">Common Dreams, coal bailout (Wright quote on AI)</a></li>
+<li><a href="https://cleanview.co/power-projects/operating/coal-power-plants/us">Cleanview US coal plant map</a></li>
+<li><a href="https://mashable.com/science/data-centers-pollution-us-deaths">Mashable on the MIT study</a></li>
+<li><a href="https://www.eia.gov/electricity/data/eia860/">AskAmerica energy.eia_power_plants</a><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT COUNT(DISTINCT plant_id), COUNT(*), ROUND(SUM(mw)) FROM (SELECT plant_id, generator_id, MAX(retirement_year) AS ry, MAX(nameplate_capacity_mw) AS mw FROM energy.eia_power_plants WHERE operating_status='RE' AND technology='Conventional Steam Coal' GROUP BY plant_id, generator_id) t WHERE ry BETWEEN 2014 AND 2023</code></pre></details></li>
+<li><a href="https://www.epa.gov/ghgreporting">AskAmerica environment.ghg_facility_annual (EPA GHGRP)</a><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT year, facility_name, state_abbr, total_co2e FROM environment.ghg_facility_annual WHERE year=2023 AND facility_name ILIKE '%Miller Jr%'</code></pre></details></li>
+</ol>
+</section>
+<footer>
+<p class="footnote">Washington Post and MIT Climate Portal pages were refused or timed out; the MIT study was graded from the open-access ERL paper and MIT's release via ScienceDaily. NYT/Cleanview Amazon reporting was not read directly (secondary coverage only). The Harvard paper's full text is paywalled; graded from its abstract.</p>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a><span class="byline">Prepared 2026-12-11</span></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>
