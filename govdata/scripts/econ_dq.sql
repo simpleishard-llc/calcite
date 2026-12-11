@@ -3829,6 +3829,12 @@ SELECT 'econ', 'export_control_restricted_parties', 'entity_list_rows', 'fail', 
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/export_control_restricted_parties', allow_moved_paths := true) WHERE source_list = 'EL'
 HAVING COUNT(*) < 2000;
 
+-- export_control_restricted_parties: blank Entity List dates are filled from 15 CFR 744 Supplement 4, so only the few unmatched listings stay null
+INSERT INTO dq_results
+SELECT 'econ', 'export_control_restricted_parties', 'entity_list_start_date', 'fail', 'start_date', '<= 40 EL rows without start_date', COUNT(*) || ' EL rows without start_date'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/export_control_restricted_parties', allow_moved_paths := true) WHERE source_list = 'EL' AND start_date IS NULL
+HAVING COUNT(*) > 40;
+
 -- usitc_additional_duty_lists: each Section 301 list is present at its published size (List 1 ~800+, List 2 ~280+, List 3 ~5,700+, List 4A ~2,900+ HTS-8 codes) and rate (25/25/25/7.5)
 INSERT INTO dq_results
 SELECT 'econ', 'usitc_additional_duty_lists', 'list_size_and_rate', 'fail', 'chapter99_heading',
