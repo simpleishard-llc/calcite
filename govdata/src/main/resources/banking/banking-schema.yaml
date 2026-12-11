@@ -41,6 +41,16 @@ networkOutageWaitMinutes: "${NETWORK_OUTAGE_WAIT_MINUTES:25}"
 dataLagYears: 0
 materializeDirectory: "${GOVDATA_PARQUET_DIR}"
 
+# Headed browser session for fdic.gov's Failed Bank List (banking.failures): www.fdic.gov answers
+# HTTP 403 to non-browser clients. Headed Chrome needs a display (DISPLAY or WAYLAND_DISPLAY).
+# Kept out of the table's source parameters, which are sent to api.fdic.gov as query parameters.
+failedBankListBrowser:
+  browserScript: "${SSA_BROWSER_SCRIPT:}"
+  browserNodeCommand: "${SSA_NODE_COMMAND:node}"
+  browserChromeExecutable: "${SSA_CHROME_EXECUTABLE:}"
+  browserRequestDelayMs: "${SSA_REQUEST_DELAY_MS:4000}"
+  browserEntryPageUrl: "https://www.fdic.gov/bank-failures/failed-bank-list"
+
 comment: >
   U.S. banking-sector data: FDIC-insured institution and branch registries,
   branch-network change history, bank failures, branch-level deposit summaries,

@@ -10,12 +10,19 @@
  */
 package org.apache.calcite.adapter.govdata.banking;
 
+import org.apache.calcite.adapter.file.etl.ModelOperand;
+import org.apache.calcite.adapter.govdata.YamlUtils;
+
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+
+import java.io.InputStream;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -79,5 +86,22 @@ class FdicFailuresTransformerTest {
   @Test void rejectsAShortRecord() {
     assertThrows(IllegalStateException.class,
         () -> FdicFailuresTransformer.appendListRows(apiRows(), HEADER + "A,B,C\r\n", 2026));
+  }
+
+  @Test void theSchemaDeclaresTheBrowserSettings() throws Exception {
+    try (InputStream in =
+        getClass().getResourceAsStream("/banking/banking-schema.yaml")) {
+      Map<String, Object> schema = new ObjectMapper().convertValue(
+          YamlUtils.parseYamlOrJson(in, "banking-schema.yaml"),
+          new TypeReference<Map<String, Object>>() { });
+      ModelOperand.capture("banking", schema);
+    }
+    Map<String, String> settings = FdicFailuresTransformer.browserSettings();
+
+    assertEquals("https://www.fdic.gov/bank-failures/failed-bank-list",
+        settings.get("browserEntryPageUrl"));
+    assertTrue(settings.containsKey("browserScript"));
+    assertTrue(settings.containsKey("browserNodeCommand"));
+    assertTrue(settings.containsKey("browserRequestDelayMs"));
   }
 }

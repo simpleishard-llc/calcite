@@ -11,7 +11,9 @@
 package org.apache.calcite.adapter.govdata.banking;
 
 import org.apache.calcite.adapter.file.etl.CsvRecordReader;
+import org.apache.calcite.adapter.file.etl.ModelOperand;
 import org.apache.calcite.adapter.file.etl.RequestContext;
+import org.apache.calcite.adapter.govdata.HeadedPageSession;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -20,20 +22,17 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.StringReader;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.charset.Charset;
-import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -56,6 +55,10 @@ public class FdicFailuresTransformer extends AbstractFdicTransformer {
 
   /** The Failed Bank List starts on 2000-10-01. */
   private static final int LIST_FIRST_YEAR = 2000;
+
+  private static final List<String> BROWSER_SETTINGS =
+      Arrays.asList("browserNodeCommand", "browserScript", "browserEntryPageUrl",
+          "browserRequestDelayMs", "browserChromeExecutable");
 
   private static final String NO_ACQUIRER = "No Acquirer";
 
@@ -186,28 +189,27 @@ public class FdicFailuresTransformer extends AbstractFdicTransformer {
   }
 
   private static String fetchFailedBankList() {
-    HttpClient client = HttpClient.newBuilder()
-        .followRedirects(HttpClient.Redirect.NORMAL)
-        .connectTimeout(Duration.ofSeconds(30))
-        .build();
-    HttpRequest request = HttpRequest.newBuilder(URI.create(FAILED_BANK_LIST_URL))
-        .header("User-Agent", "govdata-etl/1.0")
-        .timeout(Duration.ofSeconds(60))
-        .build();
     try {
-      // The list is served as windows-1252, whatever its Content-Type declares.
-      HttpResponse<String> response =
-          client.send(request, HttpResponse.BodyHandlers.ofString(Charset.forName("windows-1252")));
-      if (response.statusCode() != 200) {
-        throw new IllegalStateException(
-            "HTTP " + response.statusCode() + " from " + FAILED_BANK_LIST_URL);
+      byte[] body = HeadedPageSession.get(browserSettings()).fetchBytes(FAILED_BANK_LIST_URL);
+      if (body == null) {
+        throw new IllegalStateException("HTTP 404 from " + FAILED_BANK_LIST_URL);
       }
-      return response.body();
+      // The list is served as windows-1252, whatever its Content-Type declares.
+      return new String(body, Charset.forName("windows-1252"));
     } catch (IOException e) {
       throw new IllegalStateException("Cannot fetch " + FAILED_BANK_LIST_URL, e);
-    } catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new IllegalStateException("Interrupted fetching " + FAILED_BANK_LIST_URL, e);
     }
+  }
+
+  /** The schema's {@code failedBankListBrowser} block, with absent entries left out. */
+  static Map<String, String> browserSettings() {
+    Map<String, String> settings = new HashMap<String, String>();
+    for (String name : BROWSER_SETTINGS) {
+      String value = ModelOperand.getString("banking.failedBankListBrowser." + name);
+      if (value != null) {
+        settings.put(name, value);
+      }
+    }
+    return settings;
   }
 }

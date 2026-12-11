@@ -23,10 +23,10 @@ import java.util.Map;
 
 /**
  * One headed-browser session for fetching pages and files from federal sites that refuse
- * non-browser clients (highways.dot.gov answers HTTP 403, acf.gov answers an AWS WAF challenge). The helper script
+ * non-browser clients (highways.dot.gov and www.fdic.gov answer HTTP 403, acf.gov answers an AWS WAF challenge). The helper script
  * {@code govdata/scripts/browser-fetch/fetch-page.js} loads an entry page once and fetches every
- * later URL from inside it. Settings come from the table's source parameters; a missing or
- * unusable one throws {@link IllegalStateException} naming the cause. There is no fallback to a
+ * later URL from inside it. Settings come from the table's source parameters or a schema block; a
+ * missing or unusable one throws {@link IllegalStateException} naming the cause. There is no fallback to a
  * plain HTTP client.
  */
 public final class HeadedPageSession {
@@ -47,8 +47,12 @@ public final class HeadedPageSession {
   }
 
   /** The shared session for the source parameters in {@code context}, started if needed. */
-  public static synchronized HeadedPageSession get(RequestContext context) {
-    Map<String, String> p = context.getParameters();
+  public static HeadedPageSession get(RequestContext context) {
+    return get(context.getParameters());
+  }
+
+  /** The shared session for the browser settings in {@code p}, started if needed. */
+  public static synchronized HeadedPageSession get(Map<String, String> p) {
     String node = require(p, "browserNodeCommand");
     String script = p.get("browserScript");
     String entry = require(p, "browserEntryPageUrl");
@@ -71,8 +75,8 @@ public final class HeadedPageSession {
   private static String require(Map<String, String> p, String name) {
     String v = p.get(name);
     if (v == null || v.trim().isEmpty()) {
-      throw new IllegalStateException(LABEL + ": source parameter " + name
-          + " is missing from the table source block");
+      throw new IllegalStateException(LABEL + ": setting " + name
+          + " is missing from the table's browser settings");
     }
     return v.trim();
   }
