@@ -57,6 +57,7 @@ import java.util.Map;
 public class OpmFederalWorkforceProvider implements CachingDataProvider {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(OpmFederalWorkforceProvider.class);
+  static final String API_ROOT = "https://data.opm.gov/api/v1/files";
   private static final String BASE = "https://data.opm.gov/api/v1/files/employment";
   private static final int MAX_ATTEMPTS = 3;
   private static final String LABEL = "OPM federal workforce";
@@ -67,7 +68,7 @@ public class OpmFederalWorkforceProvider implements CachingDataProvider {
    * OPM text cells can carry stray whitespace (a leading tab on one "UNITED STATES" cell split a
    * duty-station cell in two), so every text column is trimmed before grouping.
    */
-  private static String t(String col) {
+  static String t(String col) {
     return "regexp_replace(" + col + ", '^\\s+|\\s+$', '', 'g')";
   }
 
@@ -93,7 +94,7 @@ public class OpmFederalWorkforceProvider implements CachingDataProvider {
     if (year == null || year.isEmpty()) {
       throw new IOException("OPM federal workforce: no year in dimension variables " + variables);
     }
-    List<String[]> files = listFiles(year);
+    List<String[]> files = listFiles(BASE, year);
     List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
     for (String[] f : files) {
       String month = f[0];
@@ -123,8 +124,8 @@ public class OpmFederalWorkforceProvider implements CachingDataProvider {
   }
 
   /** Returns {month, version} for each current-version file OPM lists for the year. */
-  private static List<String[]> listFiles(String year) throws IOException {
-    String url = BASE + "?current=true&year=" + year;
+  static List<String[]> listFiles(String base, String year) throws IOException {
+    String url = base + "?current=true&year=" + year;
     byte[] body = readAll(url);
     List<String[]> out = new ArrayList<String[]>();
     if (body.length == 0) {
@@ -147,7 +148,7 @@ public class OpmFederalWorkforceProvider implements CachingDataProvider {
     return out;
   }
 
-  private static byte[] readAll(String url) throws IOException {
+  static byte[] readAll(String url) throws IOException {
     IOException last = null;
     for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
       try (InputStream in = ResumableHttpStream.open(LABEL, url, BACKOFF_MS)) {
@@ -167,7 +168,7 @@ public class OpmFederalWorkforceProvider implements CachingDataProvider {
     throw last;
   }
 
-  private void copyThroughCache(RawCache rawCache, String url, File dest) throws IOException {
+  void copyThroughCache(RawCache rawCache, String url, File dest) throws IOException {
     IOException last = null;
     for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
       try (InputStream in = rawCache.openStream(url,
