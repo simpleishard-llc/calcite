@@ -69,7 +69,7 @@ import java.util.concurrent.TimeUnit;
  * its window defaults to 14 days. {@code --metadata-only} runs that pass alone, without listing
  * data files. {@code --tables} restricts the run to the named tables, each given as the schema
  * directory of its {@code --schema-resource} and the table name; a name that matches no table is an
- * error. {@code --list-orphans FILE} writes every metadata/ candidate with its class, size and
+ * error. Result lines, the listing and the summary name each table the same way. {@code --list-orphans FILE} writes every metadata/ candidate with its class, size and
  * modification time (see {@link #cleanMetadata}) and requires {@code --metadata}; it is refused
  * together with {@code --delete}, so a listing is always read-only. {@code --rotation-state FILE}
  * takes tables in the order they were last checked, oldest first, and records each one as it is
@@ -705,7 +705,7 @@ public final class IcebergOrphanCleanup {
             java.nio.charset.StandardCharsets.UTF_8);
     final RunSummary summary = new RunSummary();
     for (IcebergIdleMaintenance.Target target : targets) {
-      summary.pending.add(target.name);
+      summary.pending.add(keys.get(target));
     }
     // A wall-clock cap (timeout, SIGTERM) must not hide the tables it cut off.
     Runtime.getRuntime().addShutdownHook(new Thread(() -> {
@@ -715,10 +715,12 @@ public final class IcebergOrphanCleanup {
     }));
     boolean first = true;
     for (IcebergIdleMaintenance.Target target : targets) {
+      // Table names repeat across schemas, so everything reported carries the schema/table key.
+      String key = keys.get(target);
       // A table cut off part way keeps its place and leads the next run; only the leading table is
       // recorded before its pass, so one that outlasts the whole cap cannot hold the head for good.
       if (rotation != null && first) {
-        rotation.record(keys.get(target), System.currentTimeMillis());
+        rotation.record(key, System.currentTimeMillis());
       }
       first = false;
       boolean busy = false;
@@ -728,18 +730,18 @@ public final class IcebergOrphanCleanup {
       catalogConfig.put("hadoopConfig", hadoopConfig);
       try {
         if (!IcebergCatalogManager.tableExists(catalogConfig, target.name)) {
-          LOGGER.info("{}: not materialized, nothing to clean", target.name);
+          LOGGER.info("{}: not materialized, nothing to clean", key);
         } else {
           Table table = IcebergCatalogManager.loadTable(catalogConfig, target.name);
-          requireUnderWarehouse(target.name, table.location(), target.warehouse);
+          requireUnderWarehouse(key, table.location(), target.warehouse);
           if (!metadataOnly) {
-            Outcome outcome = cleanTable(target.name, table, storage, minAgeDays, delete,
+            Outcome outcome = cleanTable(key, table, storage, minAgeDays, delete,
                 System.currentTimeMillis());
             busy |= outcome.skippedBusy;
             LOGGER.info("{}", outcome);
           }
           if (metadata) {
-            MetadataOutcome outcome = cleanMetadata(target.name, table, storage,
+            MetadataOutcome outcome = cleanMetadata(key, table, storage,
                 metadataMinAgeDays, delete, System.currentTimeMillis(), listing);
             busy |= outcome.skippedBusy;
             LOGGER.info("{}", outcome);
@@ -748,13 +750,13 @@ public final class IcebergOrphanCleanup {
             }
           }
         }
-        summary.completed(target.name);
+        summary.completed(key);
       } catch (Exception e) {
-        summary.failed(target.name, e);
-        LOGGER.error("{}: orphan cleanup failed", target.name, e);
+        summary.failed(key, e);
+        LOGGER.error("{}: orphan cleanup failed", key, e);
       }
       if (rotation != null && !busy) {
-        rotation.record(keys.get(target), System.currentTimeMillis());
+        rotation.record(key, System.currentTimeMillis());
       }
     }
     if (listing != null) {

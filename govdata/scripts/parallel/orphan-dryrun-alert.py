@@ -2,6 +2,9 @@
 """Reads an `orphan-file-cleanup.sh --metadata-only` dry-run log, records each table's ORPHAN_DELETABLE
 count and raises one ops issue per table per breach.
 
+Tables are keyed by schema/table, since table names repeat across schemas. Breach state and open issues
+recorded under a bare table name are carried over to the key.
+
 A breach starts when a table's would-delete count exceeds the threshold and ends when it falls back to
 or under it; the issue is filed on the transition into breach only, so a table that stays over the
 threshold is not re-reported daily. Nothing here deletes anything.
@@ -9,6 +12,7 @@ threshold is not re-reported daily. Nothing here deletes anything.
 Usage: orphan-dryrun-alert.py --log FILE --state-dir DIR [--threshold N] [--no-issue]
 """
 import argparse
+import collections
 import json
 import os
 import re
@@ -34,6 +38,20 @@ def parse(text):
         out[m.group("table")] = {k: int(m.group(k)) for k in
                                  ("on_disk", "reachable", "orphans", "young", "deletable", "bytes")}
     return out
+
+
+def bare_name(key):
+    return key.rpartition("/")[2]
+
+
+def carry_over(results, breached):
+    """Returns breached with each bare table name replaced by the schema/table keys this run reports for
+    it. A bare name with no such result is kept until a run reaches the table."""
+    out = set()
+    for entry in breached:
+        keys = [] if "/" in entry else [k for k in results if "/" in k and bare_name(k) == entry]
+        out.update(keys or [entry])
+    return sorted(out)
 
 
 def evaluate(results, breached, threshold):
@@ -67,15 +85,28 @@ def issue_body(table, r, threshold, day):
                        r["deletable"], r["bytes"], threshold))
 
 
-def file_issue(table, r, threshold, day, repo):
-    """Files one issue unless an open one with the same title exists. Returns the issue ref or None."""
-    title = issue_title(table)
+def open_issue(title, repo):
+    """Returns the number of the open issue with exactly this title, or None."""
     found = subprocess.run(
         ["gh", "issue", "list", "-R", repo, "--state", "open", "--search", '"%s" in:title' % title,
          "--json", "number,title"], capture_output=True, text=True, check=True)
     for i in json.loads(found.stdout):
         if i["title"] == title:
-            return "#%d (already open)" % i["number"]
+            return i["number"]
+    return None
+
+
+def file_issue(table, r, threshold, day, repo, sole_name):
+    """Files one issue unless an open one already covers the table. An issue titled with the bare name
+    covers it only when sole_name, i.e. no other reported table has that name. Returns the issue ref."""
+    title = issue_title(table)
+    titles = [title]
+    if sole_name and "/" in table:
+        titles.append(issue_title(bare_name(table)))
+    for t in titles:
+        number = open_issue(t, repo)
+        if number is not None:
+            return "#%d (already open)" % number
     made = subprocess.run(
         ["gh", "issue", "create", "-R", repo, "--title", title,
          "--body", issue_body(table, r, threshold, day),
@@ -113,14 +144,16 @@ def main(argv=None):
         for t, r in sorted(results.items()):
             f.write("%s\t%s\t%d\t%d\t%d\n" % (day, t, r["orphans"], r["deletable"], r["bytes"]))
 
-    new, still = evaluate(results, breached, a.threshold)
+    new, still = evaluate(results, carry_over(results, breached), a.threshold)
+    names = collections.Counter(bare_name(k) for k in results)
     failed = False
     for t in new:
         if a.no_issue:
             print("BREACH %s deletable=%d" % (t, results[t]["deletable"]))
             continue
         try:
-            print("BREACH %s -> %s" % (t, file_issue(t, results[t], a.threshold, day, a.repo)))
+            print("BREACH %s -> %s" % (t, file_issue(t, results[t], a.threshold, day, a.repo,
+                                                       names[bare_name(t)] == 1)))
         except (subprocess.CalledProcessError, OSError, ValueError) as e:
             # not recorded as breached, so the next run reports it again
             print("could not file the issue for %s: %s" % (t, e), file=sys.stderr)

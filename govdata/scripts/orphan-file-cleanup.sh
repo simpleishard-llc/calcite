@@ -12,7 +12,7 @@
 # --metadata-only runs the metadata/ pass alone, without the recursive data-file listing.
 #
 # --list-orphans FILE (needs --metadata, read-only, refused with --delete) writes every metadata/ file the pass
-# classified: table, class (ORPHAN_DELETABLE | ORPHAN_YOUNG | REACHABLE:<role>), size, mtime, path.
+# classified: table (schema/table, as in the result lines), class (ORPHAN_DELETABLE | ORPHAN_YOUNG | REACHABLE:<role>), size, mtime, path.
 #
 # --rotation-state FILE takes tables least recently checked first and records each in FILE, so repeated
 # time-bounded runs cover every table.
