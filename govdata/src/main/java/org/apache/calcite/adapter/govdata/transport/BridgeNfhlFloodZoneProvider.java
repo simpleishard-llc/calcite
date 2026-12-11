@@ -228,13 +228,22 @@ public class BridgeNfhlFloodZoneProvider implements CachingDataProvider {
   private String request(String url) throws IOException {
     for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
       String body = fetcher.fetch(url);
-      if (body != null) {
+      if (body != null && !isTransientError(body)) {
         return body;
+      }
+      if (body != null) {
+        LOGGER.warn("bridge_flood_zones: transient ArcGIS error from {}: {}", url, body);
       }
       sleep(2000L * attempt);
     }
     throw new IOException("bridge_flood_zones: " + MAX_ATTEMPTS + " throttled attempts for "
         + url);
+  }
+
+  /** ArcGIS reports a busy server as HTTP 200 with an error body whose code is 5xx. */
+  static boolean isTransientError(String body) throws IOException {
+    JsonNode err = MAPPER.readTree(body).get("error");
+    return err != null && err.path("code").asInt() >= 500;
   }
 
   private static JsonNode parse(String body, String url) throws IOException {
