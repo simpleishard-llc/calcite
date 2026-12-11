@@ -12,6 +12,7 @@
 #   - USGS Water Use       — county-level withdrawal census, 2015 (ScienceBase CSV)
 #   - EPA SDWIS            — public drinking-water systems (Envirofacts)
 #   - EPA ECHO / FRS       — facility registry + compliance (ECHO Exporter)
+#   - USBR RISE + Lower Colorado — Lake Mead/Powell daily conditions; Colorado River consumptive use (XLSX)
 #
 # Design principles (see govdata-schema-authoring):
 #   - One ETL table = one raw source. No multi-source transformers.
@@ -4137,6 +4138,198 @@ partitionedTables:
         catalogType: hadoop
         overwritePartitions: true
 
+  # ---------------------------------------------------------------------------
+  # USBR RISE — Lake Mead / Lake Powell daily reservoir conditions
+  # ---------------------------------------------------------------------------
+  - name: usbr_reservoir_conditions
+    # Reclamation revises provisional daily values for a few days after publication and the
+    # current year accrues daily, so the 2 most recent years reopen on each run.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=usbr_reservoir_conditions/item_id=*/year=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+        - name: item_id
+          type: VARCHAR
+        - *partition_year
+    comment: >
+      Daily Colorado River mainstem reservoir conditions from the Bureau of Reclamation RISE
+      API (data.usbr.gov), long format: one row per reservoir, parameter and day. Lake Mead
+      (Hoover Dam): storage (acre-feet), surface elevation (feet) and total release
+      (acre-feet), daily from 1937. Lake Powell (Glen Canyon Dam): storage, elevation, inflow
+      and total release, daily from 1963. Storage and elevation are the figures behind the
+      Lower Basin shortage tiers (Lake Mead elevation vs 1,075 / 1,050 / 1,025 ft), and Powell
+      elevation drives the 3,490 ft power-pool threshold. Values are provisional until
+      Reclamation approves them. item_id (partition) is the RISE catalog-item id of the series.
+      Defaults load 1990 onward; GOVDATA_START_YEAR can reach back to 1937.
+    dqRowLimit: 50000
+
+    dimensions:
+      type:
+        - usbr_reservoir_conditions
+      item_id:
+        type: list
+        values: ["6124", "6123", "6122", "509", "508", "4288", "4354"]
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:1990}"
+        minYear: 1937
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        dataLag: 0
+        descending: true
+
+    columns:
+      - name: reservoir
+        type: string
+        nullable: false
+        comment: "Lake Mead or Lake Powell; PK component"
+      - name: location_id
+        type: integer
+        nullable: false
+        comment: "RISE location id (3514 = Lake Mead Hoover Dam, 393 = Lake Powell Glen Canyon Dam)"
+      - name: parameter
+        type: string
+        nullable: false
+        comment: "storage, elevation, inflow or release; PK component"
+      - name: unit
+        type: string
+        nullable: false
+        comment: "af (acre-feet) or ft (feet above sea level) — fixed per parameter"
+      - name: obs_date
+        type: date
+        nullable: false
+        comment: "Observation day; PK component"
+      - name: value
+        type: double
+        nullable: false
+        comment: "Daily value in the unit column"
+      - name: result_type
+        type: string
+        nullable: true
+        comment: "RISE result type (observed)"
+
+    source:
+      type: http
+      url: "https://data.usbr.gov/rise/api/result?itemId={item_id}&dateTime%5Bafter%5D={effective_year}-01-01&dateTime%5Bbefore%5D={effective_year}-12-31&itemsPerPage=1000&order%5BdateTime%5D=asc"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.environment.UsbrRiseReservoirTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=usbr_reservoir_conditions/item_id=*/year=*/"
+      partition:
+        columns: [type, item_id, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/environment"
+        tableName: usbr_reservoir_conditions
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # USBR Lower Colorado — consumptive uses and losses by state (snapshot XLSX)
+  # ---------------------------------------------------------------------------
+  - name: colorado_river_consumptive_use
+    freshness:
+      type: last_modified
+    pattern: "type=colorado_river_consumptive_use/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      Colorado River consumptive uses and losses in the Lower Basin, annual acre-feet by state,
+      water source and use category, 1971 to the latest compiled year (the 2021-onward values
+      are provisional). One row per state (Arizona, California, Nevada, plus New Mexico and
+      Utah for tributary water; 'System Water' is the source's pseudo-state for mainstem
+      reservoir evaporation not attributed to a state), source (MAINSTREAM_SOURCE = diversions from the Colorado River
+      mainstem under the 1964 Arizona v. California Decree; TRIBUTARY_SOURCE = Gila, Little
+      Colorado, Virgin and other tributaries), use category (AGRICULTURE,
+      MUNICIPAL_AND_INDUSTRIAL, THERMAL_ELECTRIC_POWER, reservoir evaporation, exports within
+      or outside the system) and year. Source: Reclamation Lower Colorado Region, "Consumptive
+      Uses and Losses Report" data workbook (Total_Lower_System sheet) linked from
+      https://www.usbr.gov/lc/region/g4000/wtracct.html. This is state-level; the Decree
+      Accounting Report's per-entity diversions (Metropolitan Water District, Imperial
+      Irrigation District, CAP, SNWA) are published only as PDF and are not in this table.
+      Negative values are source-published net adjustments (e.g. exports within the system).
+      A full snapshot replaced on every Reclamation release.
+
+    dimensions:
+      type:
+        - colorado_river_consumptive_use
+
+    columns:
+      - <<: *year_column
+      - name: state
+        type: string
+        nullable: false
+        comment: "State name; PK component"
+      - name: source
+        type: string
+        nullable: false
+        comment: "MAINSTREAM_SOURCE or TRIBUTARY_SOURCE; PK component"
+      - name: use_category
+        type: string
+        nullable: false
+        comment: "Source subtotal category (AGRICULTURE, EXPORTS_WITHIN_SYSTEM, ...); PK component"
+      - name: consumptive_use_af
+        type: double
+        nullable: false
+        comment: "Annual consumptive use or loss, acre-feet"
+
+    source:
+      type: http
+      url: "https://www.usbr.gov/lc/region/g4000/wtracct.html"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.environment.UsbrColoradoCulTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=colorado_river_consumptive_use/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/environment"
+        tableName: colorado_river_consumptive_use
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        overwritePartitions: true
+
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -4233,6 +4426,12 @@ constraints:
 
   egrid_emission_rates:
     primaryKey: [year, subregion_acronym]
+
+  usbr_reservoir_conditions:
+    primaryKey: [reservoir, parameter, obs_date]
+
+  colorado_river_consumptive_use:
+    primaryKey: [year, state, source, use_category]
 
   epa_emissions_trends:
     primaryKey: [year, pollutant, row_kind, source_category]
