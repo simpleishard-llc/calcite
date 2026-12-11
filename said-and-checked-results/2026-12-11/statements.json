@@ -2265,10 +2265,31 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the text of the Protect College Sports Act as brought to the House floor restricts when athletes can transfer, caps what they earn and requires them to report endorsement deals. False if the text does none of these. Cannot be determined if the text cannot be read; any of the three not in the text is reported separately.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The bill text (S. 4668 as passed by the Senate, and its House companion H.R. 11170, which read the same on these points) allows one free transfer, with a second costing a year of eligibility (Sec. 112). It caps compensation with a revenue share cap (Sec. 114) and requires athletes to report endorsement income above $600 over 12 months, so \"every\" deal is broader than the text's threshold.",
+      "evidence": [
+        {
+          "label": "law.bills (119th Congress bills titled College Sports)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+          "askamerica": true,
+          "sql": "SELECT b.congress, b.bill_type, b.bill_number, b.title, b.latest_action_text, b.latest_action_date FROM law.bills b WHERE b.congress=119 AND b.title ILIKE '%College Sports%' FETCH FIRST 20 ROWS ONLY"
+        },
+        {
+          "label": "law.bill_text_versions (text versions of S. 4668 and H.R. 11170)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+          "askamerica": true,
+          "sql": "SELECT bill_type, bill_number, version_type, version_date, format_type, url FROM law.bill_text_versions WHERE congress=119 AND ((bill_type='s' AND bill_number=4668) OR (bill_type='hr' AND bill_number IN (9137,11170))) ORDER BY bill_type, bill_number, version_date"
+        },
+        {
+          "label": "S. 4668, Protect College Sports Act of 2026, engrossed in Senate (GovInfo)",
+          "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4668es/html/BILLS-119s4668es.htm"
+        },
+        {
+          "label": "H.R. 11170, introduced in House (GovInfo)",
+          "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11170ih/html/BILLS-119hr11170ih.htm"
+        }
+      ],
+      "check_run": "q216/askamerica/2026-12-11",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
