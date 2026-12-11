@@ -3470,9 +3470,8 @@ partitionedTables:
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         dataLag: 1
         # BLS releases CFOI between December and February after the reference year; December is
-        # the earliest month the newest reference year can exist. A run inside the release window
-        # before the page is served fails loudly (the page is not a data table) instead of
-        # loading nothing.
+        # the earliest month the newest reference year can exist. BLS can postpone the release,
+        # so a year in range may not be published yet (see followRedirects below).
         releaseMonth: 12
 
     columns:
@@ -3512,11 +3511,15 @@ partitionedTables:
       headers:
         # www.bls.gov 403s a fake-browser or blank User-Agent; requires a self-identifying UA
         User-Agent: "calcite-govdata (+mailto:kennethstott@gmail.com)"
+      # BLS answers a reference year it has not published with a redirect to another page, so a
+      # redirect means "no data for this year yet": the batch is skipped and retried next run.
+      followRedirects: false
       response:
         format: text
       rateLimit:
         requestsPerSecond: 0.5
         retryOn: [429, 500, 503]
+        skipOn: [301, 302]
         maxRetries: 3
       rawCache:
         enabled: true
