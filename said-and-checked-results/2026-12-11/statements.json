@@ -413,10 +413,21 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the latest official consumer price data available on Dec. 10, 2026 show prices flat or falling over the previous 12 months. False if they show prices rising over the previous 12 months. Cannot be determined if no official price data covering 2026 can be read.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "contradicted",
+      "finding": "BLS reported on Dec. 10, 2026 that the consumer price index (CPI-U) rose 3.7 percent over the 12 months ending November 2026, and AskAmerica's copy of the BLS series shows November 2026 at 336.04 against 324.122 a year earlier. What remains open: the seasonally adjusted index fell 0.1 percent in November alone, so a month-to-month reading finds one month of falling prices.",
+      "evidence": [
+        {
+          "label": "econ.fred_indicators (CPI-U all items, not seasonally adjusted, June 2025 to Nov. 2026)",
+          "url": "https://askamerica.ai/catalog/schemas/econ/#fred_indicators-table",
+          "askamerica": true,
+          "sql": "SELECT \"date\", series, \"value\" FROM econ.fred_indicators WHERE series='CPIAUCNS' AND \"date\">='2025-06-01' ORDER BY \"date\""
+        },
+        {
+          "label": "BLS, Consumer Price Index news release, November 2026",
+          "url": "https://www.bls.gov/news.release/cpi.nr0.htm"
+        }
+      ],
+      "check_run": "q203/askamerica/2026-12-11",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -613,10 +624,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the funding bill the House passed ahead of the Dec. 12 deadline is a continuing resolution that extends current funding. False if it is a full-year appropriations bill or carries substantial provisions beyond an extension. Cannot be determined if the bill text cannot be read. \"Very simple\" is an opinion and is not tested.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The committee's text of the bill the House passed on Dec. 9 extends current funding to March 19, 2027 (Division A), and most other divisions extend expiring programs. It also carries full-year fiscal 2027 appropriations for the Legislative Branch and for Military Construction and Veterans Affairs, and a new organ-transplant anti-discrimination act, so whether \"an extension\" fits depends on how loosely the word is read.",
+      "evidence": [
+        {
+          "label": "House Appropriations Committee, bill text: Further Continuing Appropriations ... and Extensions Act, 2027",
+          "url": "https://appropriations.house.gov/sites/evo-subsites/republicans-appropriations.house.gov/files/evo-media-document/bill-text-further-continuing-appropriations-legislative-branch-military-construction-and-veterans-affairs-and-extensions-act-2027.pdf"
+        },
+        {
+          "label": "House Appropriations Committee press release, Dec. 9, 2026",
+          "url": "https://appropriations.house.gov/news/press-releases/house-passes-bill-keep-government-open-enact-milcon-va-and-leg-branch"
+        }
+      ],
+      "check_run": "q204/askamerica/2026-12-11",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -647,10 +667,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if public records or Ocasio-Cortez's own published biography show she worked as a bartender before entering Congress. False if records show she never did. Cannot be determined if no record of her earlier work can be found. \"A pretty different kind of a place in life\" is not tested.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "Ocasio-Cortez's House office biography says that after her father's death she \"pulled extra shifts to work as a waitress and bartender to support her family,\" before her first campaign for Congress.",
+      "evidence": [
+        {
+          "label": "Rep. Ocasio-Cortez, House office biography",
+          "url": "https://ocasio-cortez.house.gov/about"
+        }
+      ],
+      "check_run": "q205/askamerica/2026-12-11",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -745,10 +770,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if White House, Israeli government or press records document more than one conversation between Trump and Gadi Eisenkot. False if records show they have never spoken. Cannot be determined if no record of their contacts can be found.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "CNN reported that a White House official confirmed a Trump-Eisenkot phone call on Nov. 30, 2026, and Newsweek reported a second, congratulatory call after the Knesset vote, citing a person familiar with it and Trump's own account, so press records show more than one conversation. Only the first call was confirmed by an official when Trump spoke, and the records show two calls, which does not settle whether \"numerous\" is accurate as a count.",
+      "evidence": [
+        {
+          "label": "CNN, Trump and Eisenkot phone call (Dec. 1, 2026)",
+          "url": "https://www.cnn.com/2026/12/01/middleeast/trump-eisenkot-phone-call-netanyahu-power-intl"
+        },
+        {
+          "label": "Newsweek, Trump on Eisenkot",
+          "url": "https://www.newsweek.com/donald-trump-gadi-eisenkot-benjamin-netanyahu-israel-prime-minister-12812606"
+        }
+      ],
+      "check_run": "q206/askamerica/2026-12-11",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -779,10 +813,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if a statute or the TikTok settlement's terms give the President authority to direct the settlement money to Washington improvement projects. False if a statute such as the Miscellaneous Receipts Act requires the money to go to the Treasury and no exception applies. Cannot be determined if the answer turns on a contested reading of the law.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "31 U.S.C. 3302(b) requires money received for the government to be deposited in the Treasury, with narrow exceptions. As reported by the New York Times, the settlement names the Treasurer of the United States as payee and the Justice Department says TikTok agreed to send the money to the Park Service donations account; the department's legal memo has not been released and the question turns on a contested reading of the law.",
+      "evidence": [
+        {
+          "label": "31 U.S.C. 3302 (GovInfo)",
+          "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title31/html/USCODE-2023-title31-subtitleIII-chap33-subchapI-sec3302.htm"
+        },
+        {
+          "label": "New York Times via Honolulu Star-Advertiser, $300 million TikTok settlement went to Trump's D.C. projects",
+          "url": "https://www.staradvertiser.com/2026/12/07/breaking-news/300-million-tiktok-settlement-went-to-trumps-d-c-projects/"
+        }
+      ],
+      "check_run": "q207/askamerica/2026-12-11",
       "counter_statements": [
         75
       ],
@@ -815,10 +858,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the money paying for Trump's Washington construction projects comes from private donations or settlement payments rather than appropriated federal funds. False if appropriated federal funds pay for them. Cannot be determined if the funding sources cannot be identified. Whether settlement money otherwise owed to the Treasury is a burden on taxpayers is a reading of law and is not tested.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The $300 million is settlement money, not an appropriation. As reported by the New York Times, the administration has also used taxpayer funds for some of the work, and the sources of most of the $747 million the donations account took in during fiscal 2026 are undisclosed, so the projects' full funding could not be traced.",
+      "evidence": [
+        {
+          "label": "New York Times via Honolulu Star-Advertiser, $300 million TikTok settlement went to Trump's D.C. projects",
+          "url": "https://www.staradvertiser.com/2026/12/07/breaking-news/300-million-tiktok-settlement-went-to-trumps-d-c-projects/"
+        }
+      ],
+      "check_run": "q207/askamerica/2026-12-11",
       "counter_statements": [
         74
       ],
