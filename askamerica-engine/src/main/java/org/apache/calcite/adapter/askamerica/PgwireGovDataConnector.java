@@ -289,7 +289,7 @@ final class PgwireGovDataConnector {
 
   /** What the server's own log says its stage and health are. */
   static String startState() {
-    File log = trackedLog != null ? trackedLog : new File(cacheDirLogPath());
+    File log = trackedLog != null ? trackedLog : spawnLogFile(port());
     Process p = trackedProcess;
     if (!log.isFile()) {
       return "The server's log " + log + " does not exist, so it has written nothing.";
@@ -323,7 +323,7 @@ final class PgwireGovDataConnector {
     }
     log().println("[askamerica-mcp] No pgwire-govdata server listening on " + host() + ":" + port()
         + " — attempting to spawn one.");
-    File spawnLog = new File(cacheDirLogPath());
+    File spawnLog = spawnLogFile(port());
     rotateSpawnLog(spawnLog);
     long spawnLogStart = spawnLog.length();
     Process spawned = spawnIfPossible();
@@ -951,7 +951,7 @@ final class PgwireGovDataConnector {
         if (credsExpiresAt != null && !credsExpiresAt.isEmpty()) {
           pb.environment().put("AWS_CREDENTIALS_EXPIRES_AT_MILLIS", credsExpiresAt);
           pb.environment().put("ASKAMERICA_PGWIRE_CREDS_EXPIRY_FILE",
-              credentialExpiryFile().getAbsolutePath());
+              credentialExpiryFile(port()).getAbsolutePath());
         }
       } catch (Exception e) {
         // Do not claim a working fallback (mirrors ensureFreshR2Credentials's own contract):
@@ -979,7 +979,7 @@ final class PgwireGovDataConnector {
       // — completely undiagnosable without re-running the launcher by hand. Every spawn appends
       // to the one file, which rotateSpawnLog keeps bounded.
       configureHttpfsCache(pb);
-      File logFile = new File(cacheDirLogPath());
+      File logFile = spawnLogFile(port());
       logFile.getParentFile().mkdirs();
       pb.redirectOutput(ProcessBuilder.Redirect.appendTo(logFile));
       pb.redirectError(ProcessBuilder.Redirect.appendTo(logFile));
@@ -989,8 +989,8 @@ final class PgwireGovDataConnector {
       // attempt fail, confirmed live. The spawned server never reads stdin at all, so simply
       // not touching redirectInput (default PIPE, left unread and unwritten) is correct.
       Process p = pb.start();
-      writePidFile(p.pid());
-      writeCredentialExpiryFile(credsExpiresAt);
+      writePidFile(port(), p.pid());
+      writeCredentialExpiryFile(port(), credsExpiresAt);
       writeServerBundleVersionFile(launcherBundleVersion(launcher));
       log().println("[askamerica-mcp] Spawned pgwire-govdata (pid " + p.pid() + "): "
           + launcher.getAbsolutePath() + " — log: " + logFile);
@@ -1007,9 +1007,8 @@ final class PgwireGovDataConnector {
   /** Beside pgwire.pid: the bundle release the running server was spawned from. Carried across
    *  a bundle swap (PgwireGovDataInstaller.CARRY_OVER) so a replaced bundle's still-running
    *  server can be recognised as out of date. */
-  private static File serverBundleVersionFile() {
-    String home = System.getProperty("user.home", "");
-    return new File(new File(home, ".askamerica"), "pgwire-govdata/pgwire.server-bundle-version");
+  static File serverBundleVersionFile(int port) {
+    return new File(serverRecordDir(port), "pgwire.server-bundle-version");
   }
 
   /** The release stamped in the bundle {@code launcher} belongs to ({@code <root>/bin/<launcher>}),
@@ -1054,7 +1053,7 @@ final class PgwireGovDataConnector {
    *  last server's release. */
   private static void writeServerBundleVersionFile(String version) {
     try {
-      File f = serverBundleVersionFile();
+      File f = serverBundleVersionFile(port());
       f.getParentFile().mkdirs();
       java.nio.file.Files.deleteIfExists(f.toPath());
       if (version != null) {
@@ -1069,7 +1068,7 @@ final class PgwireGovDataConnector {
   /** Reason the running server must be replaced because it runs an older bundle than both this
    *  engine and the installed bundle, or null when it need not be. */
   static String serverBundleSuperseded() {
-    File f = serverBundleVersionFile();
+    File f = serverBundleVersionFile(port());
     if (!f.isFile()) {
       return null;
     }
@@ -1246,12 +1245,25 @@ final class PgwireGovDataConnector {
     }
   }
 
-  /** Where a spawned server's stdout/stderr goes — beside the launcher itself, not under the
-   * per-process data dir, since that path may not be resolved yet if a caller reaches
-   * spawnIfPossible before McpServer's own ASKAMERICA_DATA_DIR init has run. */
-  private static String cacheDirLogPath() {
-    String home = System.getProperty("user.home", "");
-    return new File(new File(home, ".askamerica"), "pgwire-govdata/spawn.log").getAbsolutePath();
+  /**
+   * Where this connector keeps its record of the server on {@code port}: pid, credential expiry,
+   * bundle release and output log. Each port has its own directory, so a second server (a
+   * developer build on another port) cannot overwrite the first one's record. The default port's
+   * is the bundle directory, which a bundle swap carries them across
+   * ({@code PgwireGovDataInstaller.CARRY_OVER}); any other port's is under
+   * {@link #serverStateDir()}.
+   */
+  private static File serverRecordDir(int port) {
+    if (port == DEFAULT_PORT) {
+      return new File(new File(System.getProperty("user.home", ""), ".askamerica"),
+          "pgwire-govdata");
+    }
+    return new File(serverStateDir(), "port-" + port);
+  }
+
+  /** Where a spawned server's stdout/stderr goes. */
+  static File spawnLogFile(int port) {
+    return new File(serverRecordDir(port), "spawn.log");
   }
 
   /** Beside spawn.log — a well-known file, not a static field, because the process that spawned
@@ -1260,14 +1272,13 @@ final class PgwireGovDataConnector {
    *  process happened to win the race spawns it once, and every other conversation's process —
    *  including the one whose watchdog eventually detects the wedge — only ever calls
    *  getSharedConnection() and has no in-memory {@code Process} handle of its own. */
-  private static File pidFile() {
-    String home = System.getProperty("user.home", "");
-    return new File(new File(home, ".askamerica"), "pgwire-govdata/pgwire.pid");
+  static File pidFile(int port) {
+    return new File(serverRecordDir(port), "pgwire.pid");
   }
 
-  private static void writePidFile(long pid) {
+  static void writePidFile(int port, long pid) {
     try {
-      File f = pidFile();
+      File f = pidFile(port);
       f.getParentFile().mkdirs();
       java.nio.file.Files.writeString(f.toPath(), String.valueOf(pid));
     } catch (Exception e) {
@@ -1281,16 +1292,15 @@ final class PgwireGovDataConnector {
   /** Beside pgwire.pid: the {@code expiresAtMillis} of the R2 credentials the running server was
    *  spawned with. The server reads them from its environment once and never refreshes them, so
    *  every process sharing it needs this to know when the server has to be replaced. */
-  private static File credentialExpiryFile() {
-    String home = System.getProperty("user.home", "");
-    return new File(new File(home, ".askamerica"), "pgwire-govdata/pgwire.creds-expiry");
+  static File credentialExpiryFile(int port) {
+    return new File(serverRecordDir(port), "pgwire.creds-expiry");
   }
 
   /** Always clears the previous server's stamp, so a spawn whose credentials carry no expiry
    *  is not judged by the last server's. */
-  private static void writeCredentialExpiryFile(String expiresAtMillis) {
+  static void writeCredentialExpiryFile(int port, String expiresAtMillis) {
     try {
-      File f = credentialExpiryFile();
+      File f = credentialExpiryFile(port);
       f.getParentFile().mkdirs();
       java.nio.file.Files.deleteIfExists(f.toPath());
       if (expiresAtMillis != null && !expiresAtMillis.isEmpty()) {
@@ -1306,7 +1316,7 @@ final class PgwireGovDataConnector {
   /** True when the running server was spawned with credentials that have since expired. No
    *  expiry file means the credentials carried no expiry, so there is nothing to compare. */
   static boolean serverCredentialsExpired() {
-    File f = credentialExpiryFile();
+    File f = credentialExpiryFile(port());
     if (!f.isFile()) {
       return false;
     }
@@ -1357,7 +1367,7 @@ final class PgwireGovDataConnector {
         Long pid = readPidFile();
         if (pid == null) {
           log().println("[askamerica-mcp] killAndRespawn(" + reason + "): no readable pid "
-              + "file at " + pidFile() + " — cannot kill the wedged process directly. The "
+              + "file at " + pidFile(port()) + " — cannot kill the wedged process directly. The "
               + "cached connection was discarded regardless; the next caller will attempt to "
               + "reconnect, which will hang again if the old process is still holding the "
               + "port.");
@@ -1374,7 +1384,8 @@ final class PgwireGovDataConnector {
   /** Removes the files that describe a server which is no longer running, so they stop
    *  triggering a replacement on every call. */
   private static void clearServerStamps() {
-    for (File f : new File[] {pidFile(), credentialExpiryFile(), serverBundleVersionFile()}) {
+    for (File f : new File[] {
+        pidFile(port()), credentialExpiryFile(port()), serverBundleVersionFile(port())}) {
       try {
         java.nio.file.Files.deleteIfExists(f.toPath());
       } catch (java.io.IOException e) {
@@ -1383,10 +1394,10 @@ final class PgwireGovDataConnector {
     }
   }
 
-  /** {@code pidFile()}'s current contents, or {@code null} if unreadable/absent. */
+  /** {@code pidFile(port())}'s current contents, or {@code null} if unreadable/absent. */
   private static Long readPidFile() {
     try {
-      return Long.parseLong(java.nio.file.Files.readString(pidFile().toPath()).trim());
+      return Long.parseLong(java.nio.file.Files.readString(pidFile(port()).toPath()).trim());
     } catch (Exception e) {
       return null;
     }

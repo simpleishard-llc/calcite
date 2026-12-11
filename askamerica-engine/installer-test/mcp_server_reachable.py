@@ -71,7 +71,9 @@ def main() -> int:
     standin_key.with_made_up_key(env)
     env["ASKAMERICA_PGWIRE_LAUNCHER"] = server_launcher
     env["ASKAMERICA_PGWIRE_PORT"] = str(port)
-    spawn_log = os.path.join(os.path.expanduser("~"), ".askamerica", "pgwire-govdata", "spawn.log")
+    # A port other than the engine's default keeps its server log in its own directory.
+    spawn_log = os.path.join(os.path.expanduser("~"), ".askamerica", "pgwire-govdata-state",
+                             f"port-{port}", "spawn.log")
     log_start = os.path.getsize(spawn_log) if os.path.exists(spawn_log) else 0
 
     said = []

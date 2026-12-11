@@ -26,7 +26,9 @@ import org.junit.jupiter.api.parallel.Isolated;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -94,5 +96,29 @@ class PgwireGovDataConnectorCredentialExpiryTest {
     assertTrue(PgwireGovDataConnector.killTree(launcher.toHandle(), 10));
     assertFalse(launcher.isAlive());
     assertFalse(child.isAlive());
+  }
+
+  @Test void serversOnDifferentPortsKeepSeparateRecords() throws Exception {
+    PgwireGovDataConnector.writePidFile(45433, 111L);
+    PgwireGovDataConnector.writeCredentialExpiryFile(45433, "1000");
+    PgwireGovDataConnector.writePidFile(45533, 222L);
+    PgwireGovDataConnector.writeCredentialExpiryFile(45533, "2000");
+
+    assertEquals("111", Files.readString(serverDir.resolve("pgwire.pid")));
+    assertEquals("1000", Files.readString(serverDir.resolve("pgwire.creds-expiry")));
+    assertEquals("222", Files.readString(PgwireGovDataConnector.pidFile(45533).toPath()));
+    assertEquals("2000",
+        Files.readString(PgwireGovDataConnector.credentialExpiryFile(45533).toPath()));
+  }
+
+  @Test void noRecordIsSharedBetweenPorts() {
+    assertNotEquals(PgwireGovDataConnector.pidFile(45433),
+        PgwireGovDataConnector.pidFile(45533));
+    assertNotEquals(PgwireGovDataConnector.credentialExpiryFile(45433),
+        PgwireGovDataConnector.credentialExpiryFile(45533));
+    assertNotEquals(PgwireGovDataConnector.serverBundleVersionFile(45433),
+        PgwireGovDataConnector.serverBundleVersionFile(45533));
+    assertNotEquals(PgwireGovDataConnector.spawnLogFile(45433),
+        PgwireGovDataConnector.spawnLogFile(45533));
   }
 }
