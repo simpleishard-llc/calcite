@@ -18,8 +18,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -29,10 +34,30 @@ import java.util.regex.Pattern;
  * ({@code https://data.trade.gov/downloadable_consolidated_screening_list/v1/consolidated.json})
  * into one row per listing. Nested address, alias and program arrays become delimited strings.
  * A response without a non-empty {@code results} array fails the run.
+ *
+ * <p>Entity List rows whose {@code start_date} or {@code federal_register_notice} the file leaves
+ * blank are filled from {@link EntityListSupplement}; a published value is never replaced.
  */
 public class ConsolidatedScreeningListTransformer implements ResponseTransformer {
 
+  private static final Logger LOGGER =
+      LoggerFactory.getLogger(ConsolidatedScreeningListTransformer.class);
+
   private static final ObjectMapper MAPPER = new ObjectMapper();
+
+  private final EntityListSupplement.Fetcher fetcher;
+  private final int minSupplementEntries;
+
+  public ConsolidatedScreeningListTransformer() {
+    this.fetcher = EntityListSupplement::download;
+    this.minSupplementEntries = -1;
+  }
+
+  ConsolidatedScreeningListTransformer(EntityListSupplement.Fetcher fetcher,
+      int minSupplementEntries) {
+    this.fetcher = fetcher;
+    this.minSupplementEntries = minSupplementEntries;
+  }
 
   @Override public String transform(String response, RequestContext context) {
     JsonNode root;
@@ -47,6 +72,8 @@ public class ConsolidatedScreeningListTransformer implements ResponseTransformer
           "consolidated_screening_list: response has no results array; the file layout changed");
     }
     ArrayNode out = MAPPER.createArrayNode();
+    List<ObjectNode> incomplete = new ArrayList<ObjectNode>();
+    List<JsonNode> incompleteSources = new ArrayList<JsonNode>();
     for (JsonNode r : results) {
       ObjectNode row = out.addObject();
       String source = r.path("source").asText();
@@ -93,8 +120,49 @@ public class ConsolidatedScreeningListTransformer implements ResponseTransformer
         programs.add(n.asText());
       }
       putText(row, "programs", join(programs, ";"));
+      if ("EL".equals(row.get("source_list").asText())
+          && (row.get("start_date").isNull() || row.get("federal_register_notice").isNull())) {
+        incomplete.add(row);
+        incompleteSources.add(r);
+      }
+    }
+    if (!incomplete.isEmpty()) {
+      fillFromSupplement(incomplete, incompleteSources);
     }
     return out.toString();
+  }
+
+  private void fillFromSupplement(List<ObjectNode> rows, List<JsonNode> sources) {
+    int dates = 0;
+    int notices = 0;
+    try {
+      EntityListSupplement supplement = minSupplementEntries < 0
+          ? EntityListSupplement.load(fetcher)
+          : EntityListSupplement.load(fetcher, minSupplementEntries);
+      for (int i = 0; i < rows.size(); i++) {
+        ObjectNode row = rows.get(i);
+        List<String> streets = new ArrayList<String>();
+        for (JsonNode a : sources.get(i).path("addresses")) {
+          streets.add(a.path("address").asText(""));
+        }
+        EntityListSupplement.Derived derived =
+            supplement.derive(row.get("name").asText(), streets);
+        if (row.get("start_date").isNull() && derived.startDate != null) {
+          row.put("start_date", derived.startDate);
+          dates++;
+        }
+        if (row.get("federal_register_notice").isNull() && derived.notice != null) {
+          row.put("federal_register_notice", derived.notice);
+          notices++;
+        }
+      }
+    } catch (IOException e) {
+      throw new IllegalStateException(
+          "consolidated_screening_list: cannot read the Entity List supplement or its Federal "
+              + "Register documents", e);
+    }
+    LOGGER.info("consolidated_screening_list: {} Entity List rows had a blank start_date or "
+        + "citation; filled {} dates and {} citations", rows.size(), dates, notices);
   }
 
   /** Short code in parentheses at the end of the list name, e.g. "EL" for the Entity List. */

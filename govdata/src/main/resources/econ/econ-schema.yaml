@@ -6331,11 +6331,13 @@ partitionedTables:
       Department ITAR debarred parties, SDN the Treasury OFAC Specially Designated Nationals (about
       19,500 rows), plus SSI, CMIC, NS-MBS List, PLC, ACN and CAP. It answers "is this company on the
       Entity List". federal_register_notice and start_date carry the Federal Register citation and
-      effective date where the source list publishes them; the source leaves one or both blank on
-      some Entity List rows, including newly added ones, so a start_date or citation filter does not
-      return every addition. For when a party was added and under which rule when they are null, read
-      the Bureau of Industry and Security Entity List rules in fedregister.fr_documents (effective_on,
-      publication_date). Entities amended several times list every citation in one string. country
+      effective date as the source list publishes them. Where it leaves either blank on an Entity
+      List row, the value is derived: the entry with the same name and street address in 15 CFR 744
+      Supplement 4 (eCFR) gives the cited pages, and the Federal Register gives the document
+      citations and the earliest effective date. Published values are never replaced; a row with
+      no single matching entry stays blank, so a date or citation filter can still miss a listing
+      (the Bureau of Industry and Security rules are in fedregister.fr_documents). Derived values
+      are not flagged per row. Entities amended several times list every citation in one string. country
       is the first address country; use countries for multi-country listings. Not a historical
       record of additions and removals: removals and past states are in the Federal Register rules
       (fedregister.fr_documents). Source: https://data.trade.gov/downloadable_consolidated_screening_list/v1/consolidated.json
@@ -6375,12 +6377,12 @@ partitionedTables:
         type: string
         nullable: true
         comment: >
-          Federal Register citation(s) that added or amended the listing, for example 84 FR 22961 (Huawei Entity List additions), comma separated when several; BIS and State lists only, null for most Treasury rows and where the source publishes none, including some recent Entity List additions.
+          Federal Register citation(s) that added or amended the listing, for example 84 FR 22961 (Huawei Entity List additions), comma separated when several; BIS and State lists only, null for most Treasury rows. As published by the list; blank Entity List values are derived from 15 CFR 744 Supplement 4 (matched on name and street address) and the Federal Register, and stay null when no single entry matches.
       - name: start_date
         type: date
         nullable: true
         comment: >
-          Date the listing took effect (the Federal Register effective date for BIS Entity List rows); populated for about a fifth of rows, mostly BIS lists. Null where the source publishes none, including some recent Entity List additions, so filtering on it can miss them.
+          Date the listing took effect (the Federal Register effective date for BIS Entity List rows); populated for about a fifth of rows, mostly BIS lists. As published by the list; a blank Entity List value is the effective date of the earliest Federal Register rule cited for the matching entry in 15 CFR 744 Supplement 4, and stays null when no single entry matches.
       - name: end_date
         type: date
         nullable: true
