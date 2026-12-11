@@ -49,7 +49,8 @@ public class ClosureResolverStatisticsTest {
   }
 
   private String warehouseWithStatistics() throws Exception {
-    String warehouse = tempDir.resolve("warehouse").toString();
+    // the resolvers take a URI, which a bare Windows path is not
+    String warehouse = tempDir.toUri() + "warehouse";
     Map<String, Object> catalogConfig = new HashMap<>();
     catalogConfig.put("catalogType", "hadoop");
     catalogConfig.put("warehousePath", warehouse);
@@ -58,12 +59,12 @@ public class ClosureResolverStatisticsTest {
         PartitionSpec.unpartitioned());
     table.newAppend().commit();
     table.refresh();
-    Path file = Path.of(table.location().replaceFirst("^file:", ""), "metadata",
-        "stats-1-a.puffin");
+    Path file = tempDir.resolve("warehouse").resolve("trade").resolve("metadata")
+        .resolve("stats-1-a.puffin");
     Files.write(file, new byte[] {1, 2, 3});
     long snapshotId = table.currentSnapshot().snapshotId();
     table.updateStatistics()
-        .setStatistics(snapshotId, new GenericStatisticsFile(snapshotId, file.toString(), 3L, 1L,
+        .setStatistics(snapshotId, new GenericStatisticsFile(snapshotId, file.toUri().toString(), 3L, 1L,
             Collections.<BlobMetadata>emptyList()))
         .commit();
     return warehouse;
