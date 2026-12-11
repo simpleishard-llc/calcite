@@ -30,6 +30,12 @@ export CALLS="$tmp/calls" GOVDATA_ORPHAN_DRYRUN_DIR="$tmp/run" GOVDATA_ORPHAN_TH
 rm "$tmp/run/.last-run"; printf '#!/usr/bin/env bash\nexit 3\n' > "$tmp/orphan-file-cleanup.sh"
 "$tmp/parallel/orphan-dryrun-check.sh" "$tmp/log"; rc=$?
 [ "$rc" -eq 0 ] && grep -q 'alert step failed' "$tmp/log" && ok "failing scan: logged, still exit 0" || bad "failure case rc=$rc"
+rm "$tmp/run/.last-run"
+for d in 01 02 03 04 05; do : > "$tmp/run/dryrun-2000-01-$d.log"; done
+GOVDATA_ORPHAN_DRYRUN_KEEP_LOGS=3 "$tmp/parallel/orphan-dryrun-check.sh" "$tmp/log"
+kept="$(cd "$tmp/run" && ls dryrun-*.log | tr '\n' ' ')"
+[ "$kept" = "dryrun-2000-01-04.log dryrun-2000-01-05.log dryrun-$(date +%Y-%m-%d).log " ] \
+  && [ -f "$tmp/run/latest.json" ] && ok "only the newest logs are kept" || bad "kept: $kept"
 fn="$(sed -n '/^run_orphan_dryrun_check() {/,/^}/p' "$HERE/run-scheduled.sh")"
 grep -q 'run_orphan_dryrun_check "\$window_log"' "$HERE/run-scheduled.sh" && grep -q ') &$' <<< "$fn" && ok "scheduler launches it detached" || bad "not wired"
 exit $fail

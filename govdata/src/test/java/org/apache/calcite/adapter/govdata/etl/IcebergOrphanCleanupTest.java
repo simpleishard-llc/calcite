@@ -16,12 +16,20 @@ import org.apache.calcite.adapter.file.iceberg.IcebergTableWriter;
 import org.apache.calcite.adapter.file.storage.LocalFileStorageProvider;
 import org.apache.calcite.adapter.file.storage.StorageProvider;
 
+import org.apache.iceberg.BaseTable;
 import org.apache.iceberg.DataFile;
 import org.apache.iceberg.FileScanTask;
+import org.apache.iceberg.HasTableOperations;
 import org.apache.iceberg.PartitionSpec;
 import org.apache.iceberg.Schema;
 import org.apache.iceberg.Table;
+import org.apache.iceberg.TableMetadata;
+import org.apache.iceberg.TableOperations;
 import org.apache.iceberg.io.CloseableIterable;
+import org.apache.iceberg.io.FileIO;
+import org.apache.iceberg.io.InputFile;
+import org.apache.iceberg.io.LocationProvider;
+import org.apache.iceberg.io.OutputFile;
 import org.apache.iceberg.types.Types;
 
 import org.junit.jupiter.api.AfterEach;
@@ -471,6 +479,126 @@ public class IcebergOrphanCleanupTest {
     for (String[] row : listingRows(listing)) {
       assertFalse(row[1].startsWith("ORPHAN"), "no orphan expected, got " + row[1] + " " + row[4]);
     }
+  }
+
+  /** Commits until the metadata log has rolled over several times. */
+  private void rollMetadataLog() throws IOException {
+    table.updateProperties().set("write.metadata.previous-versions-max", "3").commit();
+    for (int i = 0; i < 8; i++) {
+      append(table);
+    }
+  }
+
+  private int currentVersion() {
+    String name = ((HasTableOperations) table).operations().current().metadataFileLocation();
+    return Integer.parseInt(name.substring(name.lastIndexOf("/v") + 2,
+        name.indexOf(".metadata.json")));
+  }
+
+  /** The same table, recording every file its FileIO is asked to open. */
+  private Table recording(List<String> opened) {
+    TableOperations ops = ((HasTableOperations) table).operations();
+    FileIO io = new FileIO() {
+      @Override public InputFile newInputFile(String path) {
+        opened.add(IcebergOrphanCleanup.normalize(path));
+        return ops.io().newInputFile(path);
+      }
+
+      @Override public OutputFile newOutputFile(String path) {
+        return ops.io().newOutputFile(path);
+      }
+
+      @Override public void deleteFile(String path) {
+        throw new AssertionError("a dry run deletes nothing: " + path);
+      }
+    };
+    return new BaseTable(new TableOperations() {
+      @Override public TableMetadata current() {
+        return ops.current();
+      }
+
+      @Override public TableMetadata refresh() {
+        return ops.refresh();
+      }
+
+      @Override public void commit(TableMetadata base, TableMetadata metadata) {
+        ops.commit(base, metadata);
+      }
+
+      @Override public FileIO io() {
+        return io;
+      }
+
+      @Override public String metadataFileLocation(String fileName) {
+        return ops.metadataFileLocation(fileName);
+      }
+
+      @Override public LocationProvider locationProvider() {
+        return ops.locationProvider();
+      }
+    }, "trade");
+  }
+
+  @Test void deletedMetadataVersionsAreNeverRequestedAndTheChainIsUnchanged() throws Exception {
+    rollMetadataLog();
+    // The two oldest entries of the current log, so the walk has to step past both.
+    int first = currentVersion() - 3;
+    Files.delete(metadataDir(table).resolve("v" + first + ".metadata.json"));
+    Files.delete(metadataDir(table).resolve("v" + (first + 1) + ".metadata.json"));
+
+    java.util.Set<String> expected = new java.util.HashSet<>();
+    for (String p : org.apache.iceberg.ReachableFileUtil.metadataFileLocations(table, true)) {
+      if (Files.exists(java.nio.file.Paths.get(IcebergOrphanCleanup.normalize(p)))) {
+        expected.add(IcebergOrphanCleanup.normalize(p));
+      }
+    }
+    List<String> opened = new ArrayList<>();
+    StringBuilder listing = new StringBuilder();
+    IcebergOrphanCleanup.cleanMetadata("trade", recording(opened), storage, 14, false,
+        System.currentTimeMillis(), listing);
+
+    java.util.Set<String> reachable = new java.util.HashSet<>();
+    for (String[] row : listingRows(listing)) {
+      if (row[1].equals("REACHABLE:METADATA_JSON")) {
+        reachable.add(IcebergOrphanCleanup.normalize(row[4]));
+      }
+    }
+    assertEquals(expected, reachable);
+    assertTrue(reachable.size() > 4, "the walk reaches past the current metadata log: " + reachable);
+    for (String path : opened) {
+      assertTrue(Files.exists(java.nio.file.Paths.get(path)), "requested a deleted file: " + path);
+    }
+  }
+
+  @Test void unreadableMetadataVersionFailsTheTableInsteadOfShorteningTheChain() throws Exception {
+    rollMetadataLog();
+    Files.write(metadataDir(table).resolve("v" + (currentVersion() - 3) + ".metadata.json"),
+        "not json".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    Path old = orphanManifest(table, "orphan-m0.avro", 30);
+
+    assertThrows(RuntimeException.class,
+        () -> IcebergOrphanCleanup.cleanMetadata("trade", table, storage, 14, true,
+            System.currentTimeMillis()));
+    assertTrue(Files.exists(old), "nothing is deleted against an incomplete chain");
+  }
+
+  @Test void listingWithoutTheCurrentMetadataFileIsRefused() throws Exception {
+    append(table);
+    Path old = orphanManifest(table, "orphan-m0.avro", 30);
+    StorageProvider incomplete = new LocalFileStorageProvider() {
+      @Override public List<StorageProvider.FileEntry> listFiles(String path, boolean recursive)
+          throws IOException {
+        List<StorageProvider.FileEntry> entries =
+            new ArrayList<>(super.listFiles(path, recursive));
+        entries.removeIf(e -> e.getName().endsWith(".metadata.json"));
+        return entries;
+      }
+    };
+
+    assertThrows(IllegalStateException.class,
+        () -> IcebergOrphanCleanup.cleanMetadata("trade", table, incomplete, 14, true,
+            System.currentTimeMillis()));
+    assertTrue(Files.exists(old), "nothing is deleted");
   }
 
   @Test void listOrphansRefusedWithDeleteAndWithoutMetadata() {

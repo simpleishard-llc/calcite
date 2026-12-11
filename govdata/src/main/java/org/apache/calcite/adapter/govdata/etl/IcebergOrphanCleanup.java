@@ -20,12 +20,16 @@ import com.fasterxml.jackson.databind.JsonNode;
 
 import org.apache.iceberg.ContentFile;
 import org.apache.iceberg.DeleteFile;
+import org.apache.iceberg.HasTableOperations;
 import org.apache.iceberg.ManifestFile;
 import org.apache.iceberg.ManifestFiles;
 import org.apache.iceberg.ManifestReader;
 import org.apache.iceberg.ReachableFileUtil;
 import org.apache.iceberg.Snapshot;
 import org.apache.iceberg.Table;
+import org.apache.iceberg.TableMetadata;
+import org.apache.iceberg.TableMetadataParser;
+import org.apache.iceberg.TableOperations;
 import org.apache.iceberg.io.CloseableIterable;
 import org.apache.iceberg.io.FileIO;
 
@@ -240,9 +244,9 @@ public final class IcebergOrphanCleanup {
    * {@code metadata/} directory: manifests, manifest lists, table-metadata versions and statistics
    * files that the current table state does not reach.
    *
-   * <p>Reachability is Iceberg's own: {@link ReachableFileUtil} supplies the table-metadata chain,
-   * the version hint, every snapshot's manifest list and the statistics files, and each retained
-   * snapshot supplies its manifests. Only names Iceberg writes ({@code .avro},
+   * <p>Reachability is Iceberg's own: {@link ReachableFileUtil} supplies the version hint, every
+   * snapshot's manifest list and the statistics files, each retained snapshot supplies its
+   * manifests, and the table-metadata chain follows the metadata logs (see {@link #metadataChain}). Only names Iceberg writes ({@code .avro},
    * {@code .metadata.json}, {@code .stats}) are candidates; nothing else under {@code metadata/} is
    * touched. Expiry cannot reclaim manifests that a failed or retried commit wrote without
    * reaching any snapshot, so they stay until this pass removes them once past the safety window.
@@ -280,18 +284,19 @@ public final class IcebergOrphanCleanup {
     probe.close();
 
     table.refresh();
-    Map<String, String> reachable = reachableMetadataFiles(table);
-
-    long cutoff = nowMillis - TimeUnit.DAYS.toMillis(minAgeDays);
     String location = table.location();
     String directory = (location.endsWith("/") ? location : location + "/") + "metadata/";
+    List<StorageProvider.FileEntry> entries = storage.listFiles(directory, false);
+    Map<String, String> reachable = reachableMetadataFiles(table, directory, entries);
+
+    long cutoff = nowMillis - TimeUnit.DAYS.toMillis(minAgeDays);
     int onDisk = 0;
     int held = 0;
     int orphans = 0;
     int young = 0;
     long bytes = 0L;
     List<String> deletable = new ArrayList<>();
-    for (StorageProvider.FileEntry entry : storage.listFiles(directory, false)) {
+    for (StorageProvider.FileEntry entry : entries) {
       if (!isIcebergMetadataFile(entry)) {
         continue;
       }
@@ -324,10 +329,18 @@ public final class IcebergOrphanCleanup {
    * Every file under {@code metadata/} that the table's current state reaches. Fails closed: when
    * the current metadata file or the current snapshot's manifest list is not in the set, the set is
    * not trusted and nothing may be deleted against it.
+   *
+   * @param directory the table's {@code metadata/} directory, with a trailing slash
+   * @param entries the listing of {@code directory}
    */
-  static Map<String, String> reachableMetadataFiles(Table table) throws IOException {
+  static Map<String, String> reachableMetadataFiles(Table table, String directory,
+      List<StorageProvider.FileEntry> entries) throws IOException {
+    Set<String> listed = new HashSet<>();
+    for (StorageProvider.FileEntry entry : entries) {
+      listed.add(normalize(entry.getPath()));
+    }
     Map<String, String> paths = new HashMap<>();
-    for (String path : ReachableFileUtil.metadataFileLocations(table, true)) {
+    for (String path : metadataChain(table, normalize(directory), listed)) {
       paths.putIfAbsent(normalize(path), "METADATA_JSON");
     }
     String hint = ReachableFileUtil.versionHintLocation(table);
@@ -352,6 +365,40 @@ public final class IcebergOrphanCleanup {
           + current.manifestListLocation() + " is not in the reachable set of " + table.name());
     }
     return paths;
+  }
+
+  /**
+   * The table-metadata files {@link ReachableFileUtil#metadataFileLocations} names recursively: the
+   * current one, every entry of its metadata log, then the same for the oldest entry of that log
+   * that can be read, and so on. An entry that lies directly in the listed directory and is not in
+   * the listing is known to be gone, so it is not requested. A file that is there but cannot be read
+   * throws, since a chain cut short would leave older files looking unreachable. The current
+   * metadata file must be in the listing, which guards against a listing that does not name files
+   * the way the table records them.
+   */
+  private static Set<String> metadataChain(Table table, String directory, Set<String> listed) {
+    TableOperations ops = ((HasTableOperations) table).operations();
+    TableMetadata metadata = ops.current();
+    if (!listed.contains(normalize(metadata.metadataFileLocation()))) {
+      throw new IllegalStateException("current metadata file " + metadata.metadataFileLocation()
+          + " is not in the listing of " + directory);
+    }
+    Set<String> chain = new HashSet<>();
+    chain.add(metadata.metadataFileLocation());
+    while (metadata != null) {
+      String next = null;
+      for (TableMetadata.MetadataLogEntry entry : metadata.previousFiles()) {
+        chain.add(entry.file());
+        String key = normalize(entry.file());
+        boolean gone = key.startsWith(directory) && key.indexOf('/', directory.length()) < 0
+            && !listed.contains(key);
+        if (next == null && !gone) {
+          next = entry.file();
+        }
+      }
+      metadata = next == null ? null : TableMetadataParser.read(ops.io(), next);
+    }
+    return chain;
   }
 
   private static void listEntry(Appendable listing, String table, String kind,
