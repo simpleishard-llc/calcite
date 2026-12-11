@@ -279,7 +279,7 @@ final class EntityListSupplement {
     }
     m.appendTail(rest);
     if (!PUNCTUATION_ONLY.matcher(rest).matches()) {
-      return Collections.emptyList();
+      return new ArrayList<Citation>();
     }
     Collections.sort(out, Comparator.comparing((Citation c) -> c.published));
     return out;
@@ -312,12 +312,12 @@ final class EntityListSupplement {
       }
     }
     if (nameWords.isEmpty() || streetWords.isEmpty()) {
-      return Collections.emptyList();
+      return new ArrayList<Citation>();
     }
     String trailing = trailingPunctuation(fold(name).trim());
     List<Entry> candidates = entriesByFirstWord.get(nameWords.get(0));
     if (candidates == null) {
-      return Collections.emptyList();
+      return new ArrayList<Citation>();
     }
     Map<String, List<Citation>> found = new HashMap<String, List<Citation>>();
     for (Entry e : candidates) {
@@ -327,7 +327,7 @@ final class EntityListSupplement {
     }
     return found.size() == 1
         ? found.values().iterator().next()
-        : Collections.<Citation>emptyList();
+        : new ArrayList<Citation>();
   }
 
   /** What a name prints after its last word, for example the parenthesis closing an acronym. */
