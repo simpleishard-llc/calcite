@@ -48,11 +48,9 @@ import java.util.regex.Pattern;
  * <h3>1. httpfs ETag drift</h3>
  * {@code version-hint.text} (Iceberg's current-snapshot pointer) is deliberately excluded from
  * {@code cache_httpfs}'s content cache and read fresh on every access &mdash; see
- * {@link DuckDBJdbcSchemaFactory#addIcebergCacheExclusions}. But {@code cache_httpfs} tracks a
- * separate metadata/file-handle layer that is NOT covered by that exclusion: it remembers the
- * ETag it last saw for a path, and when a concurrent commit legitimately advances the pointer
- * between two queries on the same connection, that layer surfaces the change as a hard failure
- * instead of transparently re-reading:
+ * {@link DuckDBJdbcSchemaFactory#addIcebergCacheExclusions}. {@code cache_httpfs}'s file handle
+ * and metadata caches are off, but a concurrent commit that advances the pointer between the
+ * requests of one read still surfaces as a hard failure instead of a transparent re-read:
  * <pre>
  *   HTTP Error: ETag on reading file ".../version-hint.text" was initially "X" and now it
  *   returned "Y", this likely means the remote file has changed.

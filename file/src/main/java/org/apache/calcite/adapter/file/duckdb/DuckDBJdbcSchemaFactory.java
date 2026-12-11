@@ -1586,6 +1586,7 @@ public class DuckDBJdbcSchemaFactory {
     String[][] extensions = extList.toArray(new String[0][]);
 
     LOGGER.info("Loading query-time DuckDB extensions for optimization...");
+    boolean cacheHttpfsLoaded = false;
     for (String[] ext : extensions) {
       try {
         String installCmd = "INSTALL " + ext[0] + (ext[1].isEmpty() ? "" : " " + ext[1]);
@@ -1596,6 +1597,7 @@ public class DuckDBJdbcSchemaFactory {
 
         LOGGER.debug("Loading extension: {}", loadCmd);
         conn.createStatement().execute(loadCmd);
+        cacheHttpfsLoaded |= "cache_httpfs".equals(ext[0]);
 
         LOGGER.info("✓ Loaded query extension: {}", ext[0]);
       } catch (Exception e) {
@@ -1606,6 +1608,9 @@ public class DuckDBJdbcSchemaFactory {
       }
     }
 
+    if (cacheHttpfsLoaded) {
+      disableCacheHttpfsOpenFileCaches(conn);
+    }
     configureCacheHttpfs(conn, aperioDir);
 
     LOGGER.info("Query extension loading complete");
@@ -1667,6 +1672,23 @@ public class DuckDBJdbcSchemaFactory {
     // without the exclusions here those mutable files get cached, which is the leak the startup
     // purge then has to clean up. The DataSource's query connections add them separately.
     addIcebergCacheExclusions(conn);
+  }
+
+  /**
+   * Turns off cache_httpfs's file handle and file metadata caches, instance-wide, leaving its
+   * data block cache on. A cached handle signs every later request with the S3 credentials it was
+   * opened with, so a replaced secret never reaches a file already read, and each use renews the
+   * entry. Cached metadata holds a file's length, so a {@code version-hint.text} rewritten in
+   * place is read truncated. Neither is governed by the exclusion regexes.
+   */
+  private static void disableCacheHttpfsOpenFileCaches(Connection conn) {
+    try (Statement stmt = conn.createStatement()) {
+      stmt.execute("SET cache_httpfs_enable_file_handle_cache = false");
+      stmt.execute("SET cache_httpfs_enable_metadata_cache = false");
+    } catch (SQLException e) {
+      throw new IllegalStateException("Could not turn off the cache_httpfs file handle and "
+          + "metadata caches; reads would keep using expired credentials", e);
+    }
   }
 
   /**
