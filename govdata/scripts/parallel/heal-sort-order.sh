@@ -111,6 +111,7 @@ TABLES=(
   "sec|filing_metadata|cik,accession_number"
   "sec|filing_contexts|cik,accession_number,context_id"
   "sec|mda_sections|cik,accession_number,section,paragraph_number"
+  "sec|risk_factor_sections|cik,accession_number,section,paragraph_number"
   "sec|xbrl_relationships|cik,accession_number,linkbase_type,from_concept"
   "sec|insider_transactions|cik,transaction_date,reporting_person_cik"
   "sec|institutional_holdings|cik,report_period,cusip"
