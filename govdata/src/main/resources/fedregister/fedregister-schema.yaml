@@ -604,12 +604,14 @@ partitionedTables:
       headers:
         X-Api-Key: "${API_DATA_GOV}"
       parameters:
-        dq_day_limit: "2"
+        min_request_interval_ms: "3700"
+        dq_day_limit: "1"
       response:
         format: json
-      # The key allows 1,000 requests an hour; 0.25 a second (900 an hour) stays under it.
+      # The key allows 1,000 requests an hour. requestsPerSecond is an integer (minimum 1, which is
+      # 3,600 an hour), so the provider spaces requests by min_request_interval_ms above.
       rateLimit:
-        requestsPerSecond: 0.25
+        requestsPerSecond: 1
         retryOn: [429, 500, 503]
         maxRetries: 6
       rawCache:
@@ -698,11 +700,12 @@ partitionedTables:
       headers:
         X-Api-Key: "${API_DATA_GOV}"
       parameters:
-        dq_document_limit: "20"
+        min_request_interval_ms: "3700"
+        dq_document_limit: "3"
       response:
         format: json
       rateLimit:
-        requestsPerSecond: 0.25
+        requestsPerSecond: 1
         retryOn: [429, 500, 503]
         maxRetries: 6
       rawCache:

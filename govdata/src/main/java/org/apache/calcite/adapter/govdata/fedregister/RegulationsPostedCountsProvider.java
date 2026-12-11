@@ -70,8 +70,10 @@ public class RegulationsPostedCountsProvider implements DataProvider {
         System.getenv("GOVDATA_DQ")))) {
       docLimit = Integer.parseInt(limit.trim());
     }
+    long intervalMs = RegulationsGovThrottle.intervalMs(source.getParameters(),
+        "RegulationsPostedCountsProvider");
     return new RowIterator(baseUrl, YearMonth.of(year, month), headers, source.getRateLimit(),
-        docLimit);
+        docLimit, intervalMs);
   }
 
   private static String required(Map<String, String> variables, String name) {
@@ -93,10 +95,13 @@ public class RegulationsPostedCountsProvider implements DataProvider {
     private final Deque<String> documentIds = new ArrayDeque<String>();
     private final Deque<Map<String, Object>> pending = new ArrayDeque<Map<String, Object>>();
     private final int docLimit;
+    private final long intervalMs;
     private int read;
 
     RowIterator(String baseUrl, YearMonth month, Map<String, String> headers,
-        HttpSourceConfig.RateLimitConfig rateLimit, int docLimit) throws IOException {
+        HttpSourceConfig.RateLimitConfig rateLimit, int docLimit, long intervalMs)
+        throws IOException {
+      this.intervalMs = intervalMs;
       this.baseUrl = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
       this.headers = headers;
       this.rateLimit = rateLimit;
@@ -182,6 +187,9 @@ public class RegulationsPostedCountsProvider implements DataProvider {
     /** Returns the parsed body; null for HTTP 404 when {@code allowMissing}. */
     private JsonNode get(String url, Map<String, String> hdrs, boolean allowMissing)
         throws IOException {
+      if (hdrs == headers) {
+        RegulationsGovThrottle.await(intervalMs);
+      }
       SharedHttpClient.Response conn;
       try {
         conn = RetryableHttp.openWithRetry(url, hdrs, rateLimit, true);
