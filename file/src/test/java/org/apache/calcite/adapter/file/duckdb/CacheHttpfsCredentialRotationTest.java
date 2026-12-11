@@ -81,7 +81,7 @@ public class CacheHttpfsCredentialRotationTest {
   @Test public void rotatedSecretAppliesToAFileAlreadyRead() throws Exception {
     try (Connection calcite = createDuckDBConnection()) {
       JdbcSchema schema = calcite.unwrap(CalciteConnection.class).getRootSchema()
-          .getSubSchema("files").unwrap(JdbcSchema.class);
+          .subSchemas().get("files").unwrap(JdbcSchema.class);
 
       createSecret(schema, "first");
       assertEquals("7", read(schema));
