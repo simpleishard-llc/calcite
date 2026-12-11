@@ -40,6 +40,7 @@ CREATE TEMP TABLE dq_results (
 CREATE TEMP TABLE dq_existence_counts (tbl VARCHAR, n BIGINT);
 INSERT INTO dq_existence_counts SELECT 'employment_statistics' AS tbl, (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/employment_statistics', allow_moved_paths := true) LIMIT 1) t) AS n;
 INSERT INTO dq_existence_counts SELECT 'labor_force_nativity', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/labor_force_nativity', allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_existence_counts SELECT 'ces_payroll_employment', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ces_payroll_employment', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'inflation_metrics',    (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/inflation_metrics',    allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'regional_cpi',         (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/regional_cpi',         allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'metro_cpi',            (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/metro_cpi',            allow_moved_paths := true) LIMIT 1) t);
@@ -115,6 +116,7 @@ WHERE tbl NOT IN ('jolts_regional', 'jolts_state') OR n > 0;
 CREATE TEMP TABLE dq_row_count_counts (tbl VARCHAR, n BIGINT, threshold BIGINT);
 INSERT INTO dq_row_count_counts SELECT 'employment_statistics'  AS tbl, (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/employment_statistics',  allow_moved_paths := true)) AS n, 50     AS threshold;
 INSERT INTO dq_row_count_counts SELECT 'labor_force_nativity', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/labor_force_nativity', allow_moved_paths := true)), 400;
+INSERT INTO dq_row_count_counts SELECT 'ces_payroll_employment', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ces_payroll_employment', allow_moved_paths := true)), 500;
 INSERT INTO dq_row_count_counts SELECT 'inflation_metrics',     (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/inflation_metrics',     allow_moved_paths := true)), 50;
 INSERT INTO dq_row_count_counts SELECT 'regional_cpi',          (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/regional_cpi',          allow_moved_paths := true)), 80;
 INSERT INTO dq_row_count_counts SELECT 'metro_cpi',             (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/metro_cpi',             allow_moved_paths := true)), 200;
@@ -200,6 +202,7 @@ FROM dq_row_count_counts;
 
 SELECT 'employment_statistics'  AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/employment_statistics',  allow_moved_paths := true) LIMIT 1;
 SELECT 'labor_force_nativity'   AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/labor_force_nativity',   allow_moved_paths := true) LIMIT 1;
+SELECT 'ces_payroll_employment' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ces_payroll_employment', allow_moved_paths := true) LIMIT 1;
 SELECT 'inflation_metrics'      AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/inflation_metrics',      allow_moved_paths := true) LIMIT 1;
 SELECT 'regional_cpi'           AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/regional_cpi',           allow_moved_paths := true) LIMIT 1;
 SELECT 'metro_cpi'              AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/metro_cpi',              allow_moved_paths := true) LIMIT 1;
@@ -278,6 +281,13 @@ INSERT INTO dq_results
 SELECT 'econ', 'labor_force_nativity', 'all_null_cols', 'fail',
   column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
 FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/labor_force_nativity', allow_moved_paths := true))
+WHERE null_percentage = 100.0 AND column_name <> 'footnotes';
+
+-- ces_payroll_employment
+INSERT INTO dq_results
+SELECT 'econ', 'ces_payroll_employment', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ces_payroll_employment', allow_moved_paths := true))
 WHERE null_percentage = 100.0 AND column_name <> 'footnotes';
 
 -- inflation_metrics
@@ -906,6 +916,14 @@ FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/labor
 WHERE approx_unique <= 1 AND null_percentage < 100.0
   AND column_name NOT IN ('type', 'frequency', 'year', 'latest', 'footnotes');
 
+-- ces_payroll_employment
+INSERT INTO dq_results
+SELECT 'econ', 'ces_payroll_employment', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has only 1 distinct value across all rows — may be a constant or ingestion issue'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ces_payroll_employment', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('type', 'frequency', 'year', 'latest', 'footnotes');
+
 -- employment_statistics
 INSERT INTO dq_results
 SELECT 'econ', 'employment_statistics', 'all_same_value', 'warn',
@@ -1531,6 +1549,62 @@ SELECT 'econ', 'labor_force_nativity', 'pk_duplicates', 'fail', 'series, year, p
   CAST(COUNT(*) AS VARCHAR) || ' duplicated keys'
 FROM (
   SELECT series, year, period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/labor_force_nativity', allow_moved_paths := true)
+  GROUP BY series, year, period HAVING COUNT(*) > 1
+)
+HAVING COUNT(*) > 0;
+
+-- ces_payroll_employment: every published month carries all 19 series from 2000 on
+INSERT INTO dq_results
+SELECT 'econ', 'ces_payroll_employment', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0', 'months that do not carry all 19 series'
+FROM (
+  SELECT COUNT(*) AS bad FROM (
+    SELECT year, period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ces_payroll_employment', allow_moved_paths := true)
+    GROUP BY year, period
+    HAVING COUNT(DISTINCT series) <> 19
+  )
+);
+
+-- ces_payroll_employment: decoded columns and ranges (thousands of jobs, all positive)
+INSERT INTO dq_results
+SELECT 'econ', 'ces_payroll_employment', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'rows with an undecoded series, a NULL value or date, or a non-positive value'
+FROM (
+  SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ces_payroll_employment', allow_moved_paths := true)
+  WHERE industry IS NULL OR level IS NULL OR date IS NULL OR value IS NULL OR value <= 0
+);
+
+-- ces_payroll_employment: government = federal + state + local within rounding, and total
+-- nonfarm = total private + government (thousands; CES components are rounded independently)
+INSERT INTO dq_results
+SELECT 'econ', 'ces_payroll_employment', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'months where federal+state+local <> government or private+government <> total nonfarm'
+FROM (
+  SELECT COUNT(*) AS bad FROM (
+    SELECT year, period,
+      MAX(value) FILTER (WHERE series = 'CES0000000001') AS tot,
+      MAX(value) FILTER (WHERE series = 'CES0500000001') AS prv,
+      MAX(value) FILTER (WHERE series = 'CES9000000001') AS gov,
+      MAX(value) FILTER (WHERE series = 'CES9091000001') AS fed,
+      MAX(value) FILTER (WHERE series = 'CES9092000001') AS sta,
+      MAX(value) FILTER (WHERE series = 'CES9093000001') AS loc
+    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ces_payroll_employment', allow_moved_paths := true)
+    GROUP BY year, period
+  )
+  WHERE tot IS NULL OR prv IS NULL OR gov IS NULL OR fed IS NULL OR sta IS NULL OR loc IS NULL
+     OR ABS(fed + sta + loc - gov) > 3 OR ABS(prv + gov - tot) > 3
+);
+
+INSERT INTO dq_results
+SELECT 'econ', 'ces_payroll_employment', 'pk_duplicates', 'fail', 'series, year, period', '0 duplicates',
+  CAST(COUNT(*) AS VARCHAR) || ' duplicated keys'
+FROM (
+  SELECT series, year, period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ces_payroll_employment', allow_moved_paths := true)
   GROUP BY series, year, period HAVING COUNT(*) > 1
 )
 HAVING COUNT(*) > 0;

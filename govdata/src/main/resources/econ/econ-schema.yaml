@@ -870,6 +870,164 @@ partitionedTables:
         compactionMinFiles: 5
 
   # --- LABOR FORCE STATUS BY NATIVITY (CPS, Employment Situation Table A-7) ---
+  # --- CES PAYROLL EMPLOYMENT BY SUPERSECTOR AND GOVERNMENT LEVEL ---
+  - name: ces_payroll_employment
+    # Separate from employment_statistics because that table's request is at BLS's
+    # 50-series-per-request cap. BLS revises the prior two months each release and restates
+    # the prior year in the February benchmark; the lookback reopens recent years and the
+    # hash check skips the write when nothing changed.
+    lookbackPeriods: 6
+    freshness:
+      type: hash
+    pattern: "type=ces_payroll_employment/frequency=*/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Monthly nonfarm payroll employment (CES, establishment survey), seasonally adjusted, in
+      thousands of jobs, from 2000: total nonfarm, total private, goods-producing,
+      service-providing, private service-providing, the ten private supersectors (mining and
+      logging, construction, manufacturing, trade/transportation/utilities, information,
+      financial activities, professional and business services, private education and health,
+      leisure and hospitality, other services) and government in total and by level (federal,
+      state, local). Use it for monthly federal workforce headcount (CES9091000001) and sector
+      job gains and losses. Long format: one row per (series, month); filter on industry or
+      series. Rows overlap by design (total nonfarm = total private + government; the
+      supersectors sum to total private), so never sum across the level column without
+      choosing one level. Each row is the current, most-revised value; for first-print versus
+      revised totals use ces_revision_vintages. Federal employment here is the establishment
+      survey count (about 2.7 million), not the OPM civilian workforce count in
+      officials.federal_workforce_by_agency, which covers a different universe.
+
+    dimensions:
+      type:
+        - ces_payroll_employment
+      frequency: *monthly_frequency
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2000}"
+        minYear: 2000
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        dataLag: 0
+        releaseMonth: 2
+
+    columns:
+      - name: date
+        type: date
+        nullable: true
+        comment: Observation month (first day of the month)
+        expression: "year || '-' || LPAD(CAST(CAST(SUBSTRING(period, 2, 2) AS INTEGER) AS VARCHAR), 2, '0') || '-01'"
+      - name: series
+        type: string
+        nullable: true
+        comment: >
+          BLS CES series identifier, seasonally adjusted all-employee employment, for example
+          CES0000000001 total nonfarm, CES9091000001 federal government, CES9092000001 state
+          government, CES9093000001 local government.
+      - name: industry
+        type: string
+        nullable: true
+        comment: Industry, supersector or government level named by the series
+        expression: "CASE SUBSTRING(series, 4, 8) WHEN '00000000' THEN 'Total nonfarm' WHEN '05000000' THEN 'Total private' WHEN '06000000' THEN 'Goods-producing' WHEN '07000000' THEN 'Service-providing' WHEN '08000000' THEN 'Private service-providing' WHEN '10000000' THEN 'Mining and logging' WHEN '20000000' THEN 'Construction' WHEN '30000000' THEN 'Manufacturing' WHEN '40000000' THEN 'Trade, transportation, and utilities' WHEN '50000000' THEN 'Information' WHEN '55000000' THEN 'Financial activities' WHEN '60000000' THEN 'Professional and business services' WHEN '65000000' THEN 'Private education and health services' WHEN '70000000' THEN 'Leisure and hospitality' WHEN '80000000' THEN 'Other services' WHEN '90000000' THEN 'Government' WHEN '90910000' THEN 'Federal government' WHEN '90920000' THEN 'State government' WHEN '90930000' THEN 'Local government' ELSE NULL END"
+      - name: level
+        type: string
+        nullable: true
+        comment: >
+          'total', 'aggregate' (private, goods-producing, service-providing), 'supersector'
+          (the ten private supersectors) or 'government' (total, federal, state, local).
+          Rows at different levels overlap.
+        expression: "CASE SUBSTRING(series, 4, 8) WHEN '00000000' THEN 'total' WHEN '05000000' THEN 'aggregate' WHEN '06000000' THEN 'aggregate' WHEN '07000000' THEN 'aggregate' WHEN '08000000' THEN 'aggregate' WHEN '10000000' THEN 'supersector' WHEN '20000000' THEN 'supersector' WHEN '30000000' THEN 'supersector' WHEN '40000000' THEN 'supersector' WHEN '50000000' THEN 'supersector' WHEN '55000000' THEN 'supersector' WHEN '60000000' THEN 'supersector' WHEN '65000000' THEN 'supersector' WHEN '70000000' THEN 'supersector' WHEN '80000000' THEN 'supersector' WHEN '90000000' THEN 'government' WHEN '90910000' THEN 'government' WHEN '90920000' THEN 'government' WHEN '90930000' THEN 'government' ELSE NULL END"
+      - name: year
+        type: integer
+        nullable: true
+        comment: Data year from BLS API
+      - name: period
+        type: string
+        nullable: true
+        comment: BLS period identifier (M01-M12)
+      - name: period_name
+        type: string
+        source: periodName
+        nullable: true
+        comment: Month name
+      - name: value
+        type: double
+        nullable: true
+        comment: Employment in thousands of jobs
+      - name: latest
+        type: boolean
+        nullable: true
+        comment: Whether this is the latest data point in the series
+      - name: footnotes
+        type: string
+        nullable: true
+        comment: Any footnotes or qualifiers for the data point
+
+    source:
+      type: http
+      url: "https://api.bls.gov/publicAPI/v2/timeseries/data/"
+      method: POST
+      headers:
+        Content-Type: "application/json"
+      body:
+        seriesid:  # 19 series, seasonally adjusted all-employee employment (data type 01)
+          - "CES0000000001"   # Total nonfarm
+          - "CES0500000001"   # Total private
+          - "CES0600000001"   # Goods-producing
+          - "CES0700000001"   # Service-providing
+          - "CES0800000001"   # Private service-providing
+          - "CES1000000001"   # Mining and logging
+          - "CES2000000001"   # Construction
+          - "CES3000000001"   # Manufacturing
+          - "CES4000000001"   # Trade, transportation, and utilities
+          - "CES5000000001"   # Information
+          - "CES5500000001"   # Financial activities
+          - "CES6000000001"   # Professional and business services
+          - "CES6500000001"   # Private education and health services
+          - "CES7000000001"   # Leisure and hospitality
+          - "CES8000000001"   # Other services
+          - "CES9000000001"   # Government
+          - "CES9091000001"   # Federal government
+          - "CES9092000001"   # State government
+          - "CES9093000001"   # Local government
+        startyear: "{year}"
+        endyear: "{year}"
+        registrationkey: "{env:BLS_API_KEY}"
+      response:
+        format: json
+        errorPath: "message"
+      rateLimit:
+        requestsPerSecond: 0.9
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.econ.BlsResponseTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=ces_payroll_employment/frequency=*/year=*/"
+      partition:
+        columns: [type, frequency, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+        emptyResultTtlMillis: 86400000  # Retry after 24 hours if no data
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
   - name: labor_force_nativity
     # BLS publishes one new month per release and does not seasonally adjust these series. The
     # lookback reopens the 2 most recently published years so the period-completion gate does
