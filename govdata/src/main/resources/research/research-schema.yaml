@@ -1160,7 +1160,7 @@ partitionedTables:
       PatentsView plus a government-interest-clause parse would be a genuinely separate,
       harder build.
 
-      Scoped to a recent-years trend window (FY2022+) rather than RePORTER's full FY1985+
+      History starts FY2010, matching nih_award_projects, rather than RePORTER's full FY1985+
       history — lower minYear on the year dimension to reach further back.
 
     dimensions:
@@ -1170,7 +1170,7 @@ partitionedTables:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
-        minYear: 2022
+        minYear: 2010
         dataLag: 0
       agency_ic:
         - NCI
