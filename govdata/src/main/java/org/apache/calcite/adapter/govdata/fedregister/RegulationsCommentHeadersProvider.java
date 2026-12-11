@@ -161,6 +161,7 @@ public class RegulationsCommentHeadersProvider implements DataProvider {
     private String cursor;
     private int page;
     private boolean dayDone = true;
+    private int newInQuery;
 
     RowIterator(String baseUrl, YearMonth month, Map<String, String> headers,
         HttpSourceConfig.RateLimitConfig rateLimit, int dayLimit, long intervalMs) {
@@ -205,6 +206,7 @@ public class RegulationsCommentHeadersProvider implements DataProvider {
         seen.clear();
         cursor = null;
         page = 0;
+        newInQuery = 0;
         dayDone = false;
       }
       page++;
@@ -227,17 +229,22 @@ public class RegulationsCommentHeadersProvider implements DataProvider {
         lastModified = (String) row.get("last_modified_date");
         if (seen.add((String) row.get("comment_id"))) {
           pending.add(row);
+          newInQuery++;
         }
       }
-      if (!root.path("meta").path("hasNextPage").asBoolean(false)) {
-        dayDone = true;
-      } else if (page >= MAX_PAGES) {
-        if (lastModified == null) {
-          throw new GovDataException("Regulations.gov page " + page + " of " + day
-              + " is empty but reports a next page");
+      // The API reports hasNextPage = false on its last servable page (page 40) even when more
+      // comments match, so a full page 40 is the signal to restart from the last lastModifiedDate.
+      boolean full = data.size() == PAGE_SIZE;
+      if (page >= MAX_PAGES && full) {
+        if (newInQuery == 0) {
+          dayDone = true;
+        } else {
+          cursor = API_TIME.format(Instant.parse(lastModified));
+          page = 0;
+          newInQuery = 0;
         }
-        cursor = API_TIME.format(Instant.parse(lastModified));
-        page = 0;
+      } else if (!root.path("meta").path("hasNextPage").asBoolean(false)) {
+        dayDone = true;
       }
       return true;
     }
