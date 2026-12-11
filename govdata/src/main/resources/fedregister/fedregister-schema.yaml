@@ -86,6 +86,15 @@ dimension_values:
   # stays well under that ceiling. A separate anchor from fr_months (used by fr_documents, whose
   # custom dataProviderClass parses "month" as an int and ignores this string formatting) so this
   # change carries zero risk to that already-populated production table.
+  # Regulations.gov comment tables start at 2025 by maintainer decision (govdata-ops#2084): one
+  # year costs about 10,000 api.data.gov requests (about 10 hours at 1,000 per hour), so earlier
+  # years are not backfilled.
+  rg_year_range: &rg_year_range
+    type: yearRange
+    start: "2025"
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
   fr_months_padded: &fr_months_padded
     type: list
     values: ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"]
@@ -503,6 +512,204 @@ partitionedTables:
 
     hooks:
       responseTransformer: "org.apache.calcite.adapter.govdata.fedregister.FedRegisterCommentCountsTransformer"
+
+    materialize:
+      format: iceberg
+      partition:
+        columns: [year, month]
+      output:
+        pattern: "year={year}/month={month}/"
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fedregister"
+        batchPartitionColumns: [year, month]
+        incrementalKeys: [year, month]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+
+  # ---------------------------------------------------------------------------
+  # REGULATIONS_COMMENT_HEADERS — one row per comment posted on Regulations.gov, from 2025
+  # ---------------------------------------------------------------------------
+  - name: regulations_comment_headers
+    pattern: "year=*/month=*/*.parquet"
+    lookbackPeriods: 1
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_year
+        - *partition_month_padded
+    comment: >
+      Headers of the public comments posted on Regulations.gov since 1 January 2025, one row per
+      comment: comment_id, docket_id, agency_id, posted_date, last_modified_date and the title the
+      agency gave it (e.g. "Comment submitted by West Virginia Attorney General et al."), from the
+      Regulations.gov API v4 comment list. About 2.5 million comments were posted in 2025. Count
+      comments per docket with GROUP BY docket_id; the docket is the comment id without its final
+      sequence number. Comment text, submitter and organization names and the submitter type are
+      not here (they exist only on the one-request-per-comment endpoint, which this table does
+      not read), and the list does not say which document a comment answers, so a comment cannot
+      be tied to a Federal Register document_number; use regulations_document_posted_counts for a
+      per-document count. Only comments an agency has posted appear; a title of "Comment from
+      Anonymous" is the agency's own label. Partitioned by the month a comment was posted in
+      (Eastern time); the current month is re-read on each run. No year before 2025 is loaded.
+
+    dimensions:
+      year: *rg_year_range
+      month: *fr_months_padded
+
+    columns:
+      - name: comment_id
+        type: string
+        nullable: false
+        comment: Regulations.gov comment id (e.g., EPA-HQ-OAR-2025-0124-2999); unique
+      - name: docket_id
+        type: string
+        nullable: false
+        comment: Docket id, the comment id without its final sequence number (e.g., EPA-HQ-OAR-2025-0124); joins to fr_comment_counts.docket_id
+      - name: agency_id
+        type: string
+        nullable: true
+        comment: Regulations.gov agency code (e.g., EPA, FDA, WHD)
+      - name: object_id
+        type: string
+        nullable: true
+        comment: Regulations.gov internal object id of the comment
+      - name: document_type
+        type: string
+        nullable: true
+        comment: Regulations.gov document type of the comment, normally Public Submission
+      - name: withdrawn
+        type: boolean
+        nullable: true
+        comment: True when the comment was withdrawn
+      - name: posted_date
+        type: string
+        nullable: true
+        comment: Time the comment was posted (ISO 8601, UTC; midnight Eastern, so the date part can lag by a day in UTC)
+      - name: last_modified_date
+        type: string
+        nullable: true
+        comment: Time the comment record last changed (ISO 8601, UTC)
+      - name: title
+        type: string
+        nullable: true
+        comment: Title the agency gave the comment
+
+    source:
+      type: http
+      url: "https://api.regulations.gov/v4/comments"
+      method: GET
+      headers:
+        X-Api-Key: "${API_DATA_GOV}"
+      parameters:
+        dq_day_limit: "2"
+      response:
+        format: json
+      # The key allows 1,000 requests an hour; 0.25 a second (900 an hour) stays under it.
+      rateLimit:
+        requestsPerSecond: 0.25
+        retryOn: [429, 500, 503]
+        maxRetries: 6
+      rawCache:
+        enabled: false
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.fedregister.RegulationsCommentHeadersProvider"
+
+    materialize:
+      format: iceberg
+      partition:
+        columns: [year, month]
+      output:
+        pattern: "year={year}/month={month}/"
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fedregister"
+        batchPartitionColumns: [year, month]
+        incrementalKeys: [year, month]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  # ---------------------------------------------------------------------------
+  # REGULATIONS_DOCUMENT_POSTED_COUNTS — comments actually posted per Regulations.gov document
+  # ---------------------------------------------------------------------------
+  - name: regulations_document_posted_counts
+    pattern: "year=*/month=*/*.parquet"
+    lookbackPeriods: 1
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_year
+        - *partition_month_padded
+    comment: >
+      The number of comments posted on Regulations.gov for each document that a Federal Register
+      document published since January 2025 points to, one row per Regulations.gov document.
+      posted_comments_count is the total the Regulations.gov comment list reports for the document
+      at posted_counted_at; it is the cross-check for fr_comment_counts.comments_count, which is
+      what FederalRegister.gov reports and can be far larger (mass mail copies counted one by one)
+      or, rarely, smaller. Join on regulations_gov_document_id. Partitioned by the Federal
+      Register publication month of the document that points to it; a document cited by documents
+      of two months appears in both, with the same id. A Regulations.gov document that no longer
+      exists has no row. Counts keep rising while a comment period is open: the current month is
+      re-read on each run, earlier months are not.
+
+    dimensions:
+      year: *rg_year_range
+      month: *fr_months_padded
+
+    columns:
+      - name: regulations_gov_document_id
+        type: string
+        nullable: false
+        comment: Regulations.gov document id (e.g., EPA-HQ-OAR-2025-0124-2920); joins to fr_comment_counts.regulations_gov_document_id
+      - name: docket_id
+        type: string
+        nullable: false
+        comment: Docket id, the document id without its final sequence number
+      - name: document_type
+        type: string
+        nullable: true
+        comment: Regulations.gov document type (Proposed Rule, Rule, Notice, Other)
+      - name: comment_start_date
+        type: string
+        nullable: true
+        comment: First day Regulations.gov accepts comments on the document (ISO 8601, UTC); NULL when none
+      - name: comment_end_date
+        type: string
+        nullable: true
+        comment: Last day Regulations.gov accepts comments on the document (ISO 8601, UTC); NULL when none
+      - name: posted_comments_count
+        type: long
+        nullable: false
+        comment: Comments posted on Regulations.gov for this document at posted_counted_at
+      - name: posted_counted_at
+        type: string
+        nullable: false
+        comment: When the count was read (ISO 8601, UTC)
+
+    source:
+      type: http
+      url: "https://api.regulations.gov/v4"
+      method: GET
+      headers:
+        X-Api-Key: "${API_DATA_GOV}"
+      parameters:
+        dq_document_limit: "20"
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 0.25
+        retryOn: [429, 500, 503]
+        maxRetries: 6
+      rawCache:
+        enabled: false
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.fedregister.RegulationsPostedCountsProvider"
 
     materialize:
       format: iceberg

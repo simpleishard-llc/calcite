@@ -1,7 +1,8 @@
 -- dq-lookback: 1
 -- Federal Register Data Quality Checks
 -- Schema: fedregister
--- Tables: fr_documents, fr_document_text, fr_significance, fr_comment_counts, presidential_documents
+-- Tables: fr_documents, fr_document_text, fr_significance, fr_comment_counts, regulations_comment_headers,
+-- regulations_document_posted_counts, presidential_documents
 -- All tables are Iceberg; reads via iceberg_scan.
 -- T4/T5 for fr_documents exclude partition columns 'year' and 'month'.
 -- T4/T5 for fr_significance exclude partition column 'year' and nullable 'significant'
@@ -470,6 +471,166 @@ SELECT 'fedregister', 'fr_comment_counts', 'T8_pk_unique',
   CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
   bad, 0, 'Duplicated document_number'
 FROM (SELECT COUNT(*) - COUNT(DISTINCT document_number) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_comment_counts', allow_moved_paths := true));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: regulations_comment_headers
+-- ─────────────────────────────────────────────────────────────
+
+-- T1_existence
+INSERT INTO dq_results
+SELECT 'fedregister', 'regulations_comment_headers', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/regulations_comment_headers', allow_moved_paths := true));
+
+-- T2_row_count (a DQ run reads a few days / documents only: dq_day_limit, dq_document_limit)
+INSERT INTO dq_results
+SELECT 'fedregister', 'regulations_comment_headers', 'T2_row_count',
+  CASE WHEN n >= 100 THEN 'pass' ELSE 'fail' END,
+  n, 100, 'Expected at least 100 rows from a DQ sample'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/regulations_comment_headers', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/regulations_comment_headers', allow_moved_paths := true) LIMIT 3;
+
+-- T4_all_null_cols
+INSERT INTO dq_results
+SELECT 'fedregister', 'regulations_comment_headers', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'fail' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/regulations_comment_headers', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+);
+
+-- T5_all_same_value (withdrawn is false for every posted comment in a short sample)
+INSERT INTO dq_results
+SELECT 'fedregister', 'regulations_comment_headers', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * EXCLUDE (year, month, withdrawn, document_type) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/regulations_comment_headers', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+);
+
+-- T6_pk_nulls
+INSERT INTO dq_results
+SELECT 'fedregister', 'regulations_comment_headers', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL comment_id'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/regulations_comment_headers', allow_moved_paths := true) WHERE comment_id IS NULL OR docket_id IS NULL);
+
+-- T8_pk_unique
+INSERT INTO dq_results
+SELECT 'fedregister', 'regulations_comment_headers', 'T8_pk_unique',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Duplicated comment_id'
+FROM (SELECT COUNT(*) - COUNT(DISTINCT comment_id) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/regulations_comment_headers', allow_moved_paths := true));
+
+-- T7_docket_prefix
+INSERT INTO dq_results
+SELECT 'fedregister', 'regulations_comment_headers', 'T7_docket_prefix',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'comment_id that does not start with its docket_id'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/regulations_comment_headers', allow_moved_paths := true) WHERE NOT starts_with(comment_id, docket_id || '-'));
+
+-- T7_posted_in_partition_month (posted_date is midnight Eastern, so UTC date is the same day)
+INSERT INTO dq_results
+SELECT 'fedregister', 'regulations_comment_headers', 'T7_posted_in_partition_month',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Rows whose posted_date is not in their year/month partition'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/regulations_comment_headers', allow_moved_paths := true) WHERE substr(posted_date, 1, 7) <> year || '-' || month);
+
+-- T7_not_before_2025
+INSERT INTO dq_results
+SELECT 'fedregister', 'regulations_comment_headers', 'T7_not_before_2025',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Rows posted before 2025 (no earlier backfill)'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/regulations_comment_headers', allow_moved_paths := true) WHERE posted_date < '2025-01-01');
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: regulations_document_posted_counts
+-- ─────────────────────────────────────────────────────────────
+
+-- T1_existence
+INSERT INTO dq_results
+SELECT 'fedregister', 'regulations_document_posted_counts', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/regulations_document_posted_counts', allow_moved_paths := true));
+
+-- T2_row_count (a DQ run reads a few days / documents only: dq_day_limit, dq_document_limit)
+INSERT INTO dq_results
+SELECT 'fedregister', 'regulations_document_posted_counts', 'T2_row_count',
+  CASE WHEN n >= 5 THEN 'pass' ELSE 'fail' END,
+  n, 5, 'Expected at least 5 rows from a DQ sample'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/regulations_document_posted_counts', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/regulations_document_posted_counts', allow_moved_paths := true) LIMIT 3;
+
+-- T4_all_null_cols
+INSERT INTO dq_results
+SELECT 'fedregister', 'regulations_document_posted_counts', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'fail' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/regulations_document_posted_counts', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+);
+
+-- T5_all_same_value ()
+INSERT INTO dq_results
+SELECT 'fedregister', 'regulations_document_posted_counts', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * EXCLUDE (year, month) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/regulations_document_posted_counts', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+);
+
+-- T6_pk_nulls
+INSERT INTO dq_results
+SELECT 'fedregister', 'regulations_document_posted_counts', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL regulations_gov_document_id'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/regulations_document_posted_counts', allow_moved_paths := true) WHERE regulations_gov_document_id IS NULL OR docket_id IS NULL OR posted_comments_count IS NULL);
+
+-- T8_pk_unique
+INSERT INTO dq_results
+SELECT 'fedregister', 'regulations_document_posted_counts', 'T8_pk_unique',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Duplicated regulations_gov_document_id'
+FROM (SELECT COUNT(*) - COUNT(DISTINCT regulations_gov_document_id) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/regulations_document_posted_counts', allow_moved_paths := true));
+
+-- T7_counts_non_negative
+INSERT INTO dq_results
+SELECT 'fedregister', 'regulations_document_posted_counts', 'T7_counts_non_negative',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows with a negative count'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/regulations_document_posted_counts', allow_moved_paths := true) WHERE posted_comments_count < 0);
+
+-- T7_docket_prefix
+INSERT INTO dq_results
+SELECT 'fedregister', 'regulations_document_posted_counts', 'T7_docket_prefix',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'docket_id that is not the prefix of regulations_gov_document_id'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/regulations_document_posted_counts', allow_moved_paths := true) WHERE NOT starts_with(regulations_gov_document_id, docket_id || '-'));
+
+-- T7_fk_fr_comment_counts
+INSERT INTO dq_results
+SELECT 'fedregister', 'regulations_document_posted_counts', 'T7_fk_fr_comment_counts',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'warn' END,
+  bad, 0, 'documents not found in fr_comment_counts'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/regulations_document_posted_counts', allow_moved_paths := true) p LEFT JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_comment_counts', allow_moved_paths := true) f ON p.regulations_gov_document_id = f.regulations_gov_document_id WHERE f.regulations_gov_document_id IS NULL);
 
 -- ─────────────────────────────────────────────────────────────
 -- Final results
