@@ -22,7 +22,7 @@ export CALLS="$tmp/calls" GOVDATA_ORPHAN_DRYRUN_DIR="$tmp/run" GOVDATA_ORPHAN_TH
 
 "$tmp/parallel/orphan-dryrun-check.sh" "$tmp/log"; rc=$?
 [ "$rc" -eq 0 ] && ok "exits 0" || bad "rc $rc"
-[ "$(cat "$tmp/calls")" = "--metadata-only" ] && ok "metadata-only, no other flag" || bad "args: $(cat "$tmp/calls")"
+[ "$(cat "$tmp/calls")" = "--metadata-only --rotation-state $tmp/run/rotation.tsv" ] && ok "metadata-only with rotation, no other flag" || bad "args: $(cat "$tmp/calls")"
 [ -f "$tmp/run/latest.json" ] && ok "result recorded" || bad "no latest.json"
 "$tmp/parallel/orphan-dryrun-check.sh" "$tmp/log"
 [ "$(wc -l < "$tmp/calls")" -eq 1 ] && grep -q 'already ran today' "$tmp/log" && ok "second call same day is a no-op" || bad "ran twice"

@@ -65,13 +65,15 @@ import java.util.concurrent.TimeUnit;
  * <p>Usage: {@code IcebergOrphanCleanup --schema-resource econ/econ-schema.yaml [...]
  * [--s3-credentials-from-env --s3-endpoint URL] [--min-age-days N] [--metadata
  * [--metadata-min-age-days N]] [--metadata-only] [--tables schema/table[,schema/table]]
- * [--delete]}. {@code --metadata} adds the {@code metadata/} pass (see {@link #cleanMetadata});
+ * [--rotation-state FILE] [--delete]}. {@code --metadata} adds the {@code metadata/} pass (see {@link #cleanMetadata});
  * its window defaults to 14 days. {@code --metadata-only} runs that pass alone, without listing
  * data files. {@code --tables} restricts the run to the named tables, each given as the schema
  * directory of its {@code --schema-resource} and the table name; a name that matches no table is an
  * error. {@code --list-orphans FILE} writes every metadata/ candidate with its class, size and
  * modification time (see {@link #cleanMetadata}) and requires {@code --metadata}; it is refused
- * together with {@code --delete}, so a listing is always read-only. Exit code
+ * together with {@code --delete}, so a listing is always read-only. {@code --rotation-state FILE}
+ * takes tables in the order they were last checked, oldest first, and records each one as it is
+ * handled (see {@link OrphanCheckRotation}); without it tables run in declaration order. Exit code
  * 0 when every table was handled, 1 when any table failed. A final summary names the failed
  * tables and, when the run is stopped early, the tables not reached.
  */
@@ -578,6 +580,7 @@ public final class IcebergOrphanCleanup {
     boolean metadata = false;
     boolean metadataOnly = false;
     String listOrphans = null;
+    String rotationState = null;
     Set<String> scope = new java.util.LinkedHashSet<>();
     int metadataMinAgeDays = DEFAULT_METADATA_MIN_AGE_DAYS;
     for (int i = 0; i < args.length; i++) {
@@ -616,6 +619,9 @@ public final class IcebergOrphanCleanup {
         break;
       case "--list-orphans":
         listOrphans = args[++i];
+        break;
+      case "--rotation-state":
+        rotationState = args[++i];
         break;
       case "--metadata-min-age-days":
         metadataMinAgeDays = Integer.parseInt(args[++i]);
@@ -667,6 +673,7 @@ public final class IcebergOrphanCleanup {
     LOGGER.info("orphan cleanup mode: {}, safety window {} days",
         delete ? "DELETE" : "dry run (no files deleted)", minAgeDays);
     List<IcebergIdleMaintenance.Target> targets = new ArrayList<>();
+    Map<IcebergIdleMaintenance.Target, String> keys = new HashMap<>();
     Set<String> matched = new java.util.HashSet<>();
     for (String resource : resources) {
       JsonNode root;
@@ -676,14 +683,22 @@ public final class IcebergOrphanCleanup {
         }
         root = YamlUtils.parseYamlOrJson(in, resource);
       }
-      targets.addAll(scopeTargets(resource, IcebergIdleMaintenance.targetsOf(root, resource),
-          scope, matched));
+      for (IcebergIdleMaintenance.Target target : scopeTargets(resource,
+          IcebergIdleMaintenance.targetsOf(root, resource), scope, matched)) {
+        targets.add(target);
+        keys.put(target, scopeKey(resource, target.name));
+      }
     }
     if (!matched.containsAll(scope)) {
       Set<String> missing = new java.util.LinkedHashSet<>(scope);
       missing.removeAll(matched);
       throw new IllegalArgumentException("--tables names no maintained table in the given "
           + "--schema-resource files: " + missing);
+    }
+    OrphanCheckRotation rotation = null;
+    if (rotationState != null) {
+      rotation = OrphanCheckRotation.load(java.nio.file.Paths.get(rotationState));
+      targets = rotation.order(targets, keys::get);
     }
     java.io.Writer listing = listOrphans == null ? null
         : java.nio.file.Files.newBufferedWriter(java.nio.file.Paths.get(listOrphans),
@@ -698,7 +713,15 @@ public final class IcebergOrphanCleanup {
         System.err.println("orphan cleanup interrupted\n" + summary.render());
       }
     }));
+    boolean first = true;
     for (IcebergIdleMaintenance.Target target : targets) {
+      // A table cut off part way keeps its place and leads the next run; only the leading table is
+      // recorded before its pass, so one that outlasts the whole cap cannot hold the head for good.
+      if (rotation != null && first) {
+        rotation.record(keys.get(target), System.currentTimeMillis());
+      }
+      first = false;
+      boolean busy = false;
       Map<String, Object> catalogConfig = new HashMap<>();
       catalogConfig.put("catalog", "hadoop");
       catalogConfig.put("warehouse", target.warehouse);
@@ -706,26 +729,32 @@ public final class IcebergOrphanCleanup {
       try {
         if (!IcebergCatalogManager.tableExists(catalogConfig, target.name)) {
           LOGGER.info("{}: not materialized, nothing to clean", target.name);
-          summary.completed(target.name);
-          continue;
-        }
-        Table table = IcebergCatalogManager.loadTable(catalogConfig, target.name);
-        requireUnderWarehouse(target.name, table.location(), target.warehouse);
-        if (!metadataOnly) {
-          LOGGER.info("{}", cleanTable(target.name, table, storage, minAgeDays, delete,
-              System.currentTimeMillis()));
-        }
-        if (metadata) {
-          LOGGER.info("{}", cleanMetadata(target.name, table, storage, metadataMinAgeDays, delete,
-              System.currentTimeMillis(), listing));
-          if (listing != null) {
-            listing.flush();
+        } else {
+          Table table = IcebergCatalogManager.loadTable(catalogConfig, target.name);
+          requireUnderWarehouse(target.name, table.location(), target.warehouse);
+          if (!metadataOnly) {
+            Outcome outcome = cleanTable(target.name, table, storage, minAgeDays, delete,
+                System.currentTimeMillis());
+            busy |= outcome.skippedBusy;
+            LOGGER.info("{}", outcome);
+          }
+          if (metadata) {
+            MetadataOutcome outcome = cleanMetadata(target.name, table, storage,
+                metadataMinAgeDays, delete, System.currentTimeMillis(), listing);
+            busy |= outcome.skippedBusy;
+            LOGGER.info("{}", outcome);
+            if (listing != null) {
+              listing.flush();
+            }
           }
         }
         summary.completed(target.name);
       } catch (Exception e) {
         summary.failed(target.name, e);
         LOGGER.error("{}: orphan cleanup failed", target.name, e);
+      }
+      if (rotation != null && !busy) {
+        rotation.record(keys.get(target), System.currentTimeMillis());
       }
     }
     if (listing != null) {

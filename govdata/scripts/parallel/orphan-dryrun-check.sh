@@ -2,9 +2,10 @@
 #
 # Daily dry run of the Iceberg metadata/ orphan pass for every maintained table, with an alert when a
 # table's would-delete count exceeds the threshold (orphan-dryrun-alert.py). Read-only: never passes
-# --delete. Bounded by a timeout, once per day (stamp), and every failure is logged and swallowed so
-# the caller's ETL is never failed or delayed by it. Only the newest KEEP_LOGS daily scan logs are
-# kept; the counts live in history.tsv and latest.json.
+# --delete. The bound is shorter than a full pass, so the table order rotates (rotation.tsv: least
+# recently checked first) and successive days cover every table. Bounded by a timeout, once per day
+# (stamp), and every failure is logged and swallowed so the caller's ETL is never failed or delayed by
+# it. Only the newest KEEP_LOGS daily scan logs are kept; the counts live in history.tsv and latest.json.
 #
 # Usage: orphan-dryrun-check.sh [LOG]      GOVDATA_ORPHAN_THRESHOLD overrides the default threshold,
 #                                          GOVDATA_ORPHAN_DRYRUN_KEEP_LOGS the number of logs kept.
@@ -34,7 +35,8 @@ echo "[$(ts)] orphan dry run: starting (bound ${BOUND_SECS}s, log $out)" >> "$LO
 (
   # shellcheck source=common.sh
   source "$SCRIPT_DIR/common.sh" && load_env
-  timeout "$BOUND_SECS" "$SCRIPT_DIR/../orphan-file-cleanup.sh" --metadata-only > "$out" 2>&1
+  timeout "$BOUND_SECS" "$SCRIPT_DIR/../orphan-file-cleanup.sh" --metadata-only \
+    --rotation-state "$RUN_DIR/rotation.tsv" > "$out" 2>&1
 ) || echo "[$(ts)] orphan dry run: scan ended non-zero (partial results are still evaluated)" >> "$LOG"
 
 alert_args=(--log "$out" --state-dir "$RUN_DIR")

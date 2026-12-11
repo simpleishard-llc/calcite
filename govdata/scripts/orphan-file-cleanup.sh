@@ -14,8 +14,12 @@
 # --list-orphans FILE (needs --metadata, read-only, refused with --delete) writes every metadata/ file the pass
 # classified: table, class (ORPHAN_DELETABLE | ORPHAN_YOUNG | REACHABLE:<role>), size, mtime, path.
 #
+# --rotation-state FILE takes tables least recently checked first and records each in FILE, so repeated
+# time-bounded runs cover every table.
+#
 # Usage: orphan-file-cleanup.sh [--min-age-days N] [--metadata [--metadata-min-age-days N]]
-#                               [--metadata-only] [--tables schema/table,...] [--list-orphans FILE] [--delete]
+#                               [--metadata-only] [--tables schema/table,...] [--list-orphans FILE]
+#                               [--rotation-state FILE] [--delete]
 # Requires AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_ENDPOINT_OVERRIDE and GOVDATA_PARQUET_DIR
 # (source govdata/.env.prod first); GOVDATA_JAR overrides the jar.
 set -euo pipefail
