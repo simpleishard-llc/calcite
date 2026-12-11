@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tests pre-daily-release.sh's rerun-once-on-setup-failure CI gate in a scratch repository with a
-# stubbed gh. A run whose failed jobs died resolving a plugin is rerun exactly once and waited for;
-# any other failure, a second red, a failing rerun or log read, and --dry-run refuse without a rerun
+# stubbed gh. A run whose failed jobs died resolving a plugin, or never got a runner, is rerun
+# exactly once and waited for; any other failure, a second red, a failing rerun or log read, and --dry-run refuse without a rerun
 # (or without a second one). A rerun that GitHub still reports as the old failed attempt is waited
 # for, within a bound.
 set -uo pipefail
@@ -16,6 +16,13 @@ FAILED='{"status":"completed","conclusion":"failure","url":"http://ci/runs/101",
 GREEN='{"status":"completed","conclusion":"success","url":"http://ci/runs/101","createdAt":"2026-11-18T00:00:00Z"}'
 RUNNING='{"status":"in_progress","conclusion":"","url":"http://ci/runs/101","createdAt":"2026-11-18T00:00:00Z"}'
 SETUP_LOG="Plugin [id: 'com.github.autostyle', version: '3.0'] was not found: could not resolve plugin artifact 'com.github.autostyle:com.github.autostyle.gradle.plugin:3.0'"
+
+OK_JOB='{"name":"linux","conclusion":"success","steps":[{"name":"s"}]}'
+SKIP_JOB='{"name":"skip","conclusion":"skipped","steps":[]}'
+FAILED_JOB='{"name":"win","conclusion":"failure","steps":[{"name":"s"}]}'
+NEVER_JOB='{"name":"mac","conclusion":"cancelled","steps":[]}'
+STARTED_JOB='{"name":"mac","conclusion":"cancelled","steps":[{"name":"s"}]}'
+jobs() { local IFS=,; echo "{\"jobs\":[$*]}" > "$tmp/jobs.json"; }
 
 setup() { # fresh scratch repo + bare origin; gh answers run list from a queue of JSON files
   rm -rf "$tmp/w" "$tmp/origin.git" "$tmp/bin" "$tmp/q"
@@ -35,6 +42,7 @@ G
   git tag engine-v0.1.0; git push -q origin --tags
   : > "$tmp/gh.log"; rm -f "$tmp/rerun-fail" "$tmp/log-fail" "$tmp/net-fail" "$tmp/dns-fail" "$tmp/hard-fail" "$tmp/rate-fail" "$tmp/core-limit" "$tmp/stale-fail" "$tmp/miss-fail"
   echo "$SETUP_LOG" > "$tmp/failed.log"
+  jobs "$FAILED_JOB"
   # run list pops the first queued file while more than one remains, then keeps returning the last
   cat > "$tmp/bin/gh" <<G
 #!/usr/bin/env bash
@@ -50,14 +58,16 @@ case "\${1:-} \${2:-}" in
     f=\$(ls "$tmp/q" | head -1); n=\$(ls "$tmp/q" | wc -l)
     cat "$tmp/q/\$f"; [ "\$n" -gt 1 ] && rm "$tmp/q/\$f"; exit 0 ;;
   "api rate_limit") [ -e "$tmp/core-limit" ] || { echo "HTTP 502" >&2; exit 1; }; read -r rem in_secs < "$tmp/core-limit"; echo "\$rem \$(( \$(date +%s) + in_secs ))" ;;
-  "run view") [ -e "$tmp/log-fail" ] && { echo "HTTP 500" >&2; exit 1; }; cat "$tmp/failed.log" ;;
+  "run view")
+    case "\$*" in *"--json jobs"*) cat "$tmp/jobs.json"; exit 0 ;; esac
+    [ -e "$tmp/log-fail" ] && { echo "HTTP 404: BlobNotFound" >&2; exit 1; }; cat "$tmp/failed.log" ;;
   "run rerun") [ -e "$tmp/rerun-fail" ] && { echo "HTTP 403" >&2; exit 1; }; exit 0 ;;
 esac
 G
   chmod +x "$tmp/bin/gh"
 }
 queue() { local i=0 j; rm -f "$tmp/q"/*; for j in "$@"; do i=$((i+1)); echo "[$j]" > "$tmp/q/$(printf %02d $i)"; done; }
-run() { (cd "$tmp/w" && CI_WAIT_SECS=20 CI_NONE_GRACE_SECS=0 CI_POLL_SECS=1 CI_RERUN_SETTLE_SECS=1 CI_RERUN_START_SECS="${START:-3}" \
+run() { (cd "$tmp/w" && CI_WAIT_SECS="${WAIT:-20}" CI_NONE_GRACE_SECS=0 CI_POLL_SECS=1 CI_RERUN_SETTLE_SECS=1 CI_RERUN_START_SECS="${START:-3}" \
   PATH="$tmp/bin:$PATH" bash govdata/scripts/parallel/pre-daily-release.sh "$@") > "$tmp/out.log" 2>&1; echo $? > "$tmp/rc"; }
 reruns() { grep -c "^run rerun" "$tmp/gh.log"; }
 staged() { [ -e "$tmp/w/govdata/build/libs/sih-govdata.jar" ]; }
@@ -153,5 +163,26 @@ setup; echo 2 > "$tmp/stale-fail"; queue "$GREEN"; run --build-only
 setup; echo 2 > "$tmp/miss-fail"; queue "$GREEN"; run --build-only
 [ "$(cat "$tmp/rc")" -eq 0 ] && staged && [ "$(grep -c 'transport error reading CI' "$tmp/out.log")" -eq 2 ] \
   && ok "undelivered cache item retried, then green" || bad "undelivered item: rc=$(cat "$tmp/rc") $(tail -5 "$tmp/out.log")"
+
+# 19. jobs that never got a runner (no log to read): rerun once, green, staged
+setup; touch "$tmp/log-fail"; jobs "$OK_JOB" "$SKIP_JOB" "$NEVER_JOB"; queue "$FAILED" "$RUNNING" "$GREEN"; run --build-only
+[ "$(cat "$tmp/rc")" -eq 0 ] && [ "$(reruns)" -eq 1 ] && staged && grep -q "no runner); reran the failed jobs once" "$tmp/out.log" \
+  && ok "never-acquired job: rerun once, green, staged" || bad "never-acquired job: rc=$(cat "$tmp/rc") reruns=$(reruns) $(tail -4 "$tmp/out.log")"
+
+# 20. a job cancelled after it started is not rerun
+setup; touch "$tmp/log-fail"; jobs "$OK_JOB" "$STARTED_JOB"; queue "$FAILED"; run --build-only
+[ "$(cat "$tmp/rc")" -eq 3 ] && [ "$(reruns)" -eq 0 ] && ! staged \
+  && ok "job cancelled mid-run: no rerun, refused" || bad "job cancelled mid-run: rc=$(cat "$tmp/rc") reruns=$(reruns)"
+
+# 21. a real failure beside a never-acquired job is not rerun
+setup; echo "error: cannot find symbol" > "$tmp/failed.log"; jobs "$FAILED_JOB" "$NEVER_JOB"; queue "$FAILED"; run --build-only
+[ "$(cat "$tmp/rc")" -eq 3 ] && [ "$(reruns)" -eq 0 ] && ! staged \
+  && ok "real failure with never-acquired job: no rerun, refused" || bad "mixed failure: rc=$(cat "$tmp/rc") reruns=$(reruns)"
+
+# 22. the rerun gets a fresh wait budget: both attempts together outlast one budget
+setup; touch "$tmp/log-fail"; jobs "$NEVER_JOB"
+queue "$RUNNING" "$RUNNING" "$RUNNING" "$RUNNING" "$FAILED" "$RUNNING" "$RUNNING" "$RUNNING" "$RUNNING" "$GREEN"; WAIT=7 run --build-only
+[ "$(cat "$tmp/rc")" -eq 0 ] && [ "$(reruns)" -eq 1 ] && staged \
+  && ok "rerun has its own wait budget" || bad "rerun wait budget: rc=$(cat "$tmp/rc") reruns=$(reruns) $(tail -4 "$tmp/out.log")"
 
 exit $fail

@@ -32,7 +32,9 @@
 #               with conclusion success. A run
 #               still queued or in progress is waited for (CI_WAIT_SECS, default 90 min; a head with
 #               no run yet gets CI_NONE_GRACE_SECS, default 5 min). A run that failed only while
-#               resolving a dependency or plugin is rerun once (failed jobs) and waited for again. A poll that hits a
+#               resolving a dependency or plugin, or only because jobs never got a runner (cancelled
+#               with no steps), is rerun once (failed jobs) and waited for again, with a fresh
+#               CI_WAIT_SECS. A poll that hits a
 #               transport error or a GitHub rate limit is retried within the same wait budget (an exhausted
 #               hourly limit is waited out to its reset time). A cancelled, failed or missing
 #               run, a timeout, or a run that cannot be read, is not green: nothing is released or
@@ -359,6 +361,23 @@ ci_setup_failure() {
   grep -qE "could not resolve plugin artifact|Could not resolve [a-zA-Z0-9_.:-]+:[a-zA-Z0-9_.:-]+" <<<"$log"
 }
 
+# ci_never_ran <run-url>: 0 when every job of the run that did not succeed or get skipped was
+# cancelled before its first step (GitHub could not hand it to a runner), so no code under test
+# failed. A job cancelled after it started, or any failed job, makes this non-zero.
+ci_never_ran() {
+  local id="${1##*/}" jobs
+  [[ "$id" =~ ^[0-9]+$ ]] || return 1
+  if ! jobs="$(gh run view "$id" --repo "$FORK" --json jobs 2>&1)"; then
+    log "ERROR: CI gate: the jobs of $1 could not be read: ${jobs//$'\n'/ }"
+    return 1
+  fi
+  python3 -I -c '
+import json, sys
+bad = [j for j in json.loads(sys.stdin.read())["jobs"] if j["conclusion"] not in ("success", "skipped")]
+sys.exit(0 if bad and all(j["conclusion"] == "cancelled" and not j["steps"] for j in bad) else 1)
+' <<<"$jobs"
+}
+
 # ci_query_covering <head>: ci_query over the commits whose run covers <head>: those that differ
 # from it in ignored paths only, newest first, until one has a run. GitHub starts a run on the tip
 # of a push, which may be a results-only commit, and none for a push of results-only commits.
@@ -381,7 +400,7 @@ ci_query_covering() {
 # run at all). A run that is still queued or in progress is waited for, up to CI_WAIT_SECS; code
 # with no run yet gets CI_NONE_GRACE_SECS for GitHub to start one. --dry-run never waits.
 ci_gate() {
-  local code_sha subject head state qrc pause run_status run_conclusion run_url run_sha waited=0 rerun_done=false rerun_pending=false rerun_waited=0 limit="$CI_WAIT_SECS" grace="$CI_NONE_GRACE_SECS"
+  local code_sha subject head state qrc pause run_status run_conclusion run_url run_sha waited=0 rerun_done=false rerun_pending=false rerun_waited=0 rerun_why="" limit="$CI_WAIT_SECS" grace="$CI_NONE_GRACE_SECS"
   local found_sha=""
   code_sha=""
   if ! load_ignored_paths; then
@@ -445,13 +464,21 @@ ci_gate() {
           ci_reason="CI rerun for $run_sha (code commit $code_sha) did not start within ${CI_RERUN_START_SECS}s; run still completed/${run_conclusion:-none} $run_url"
           return 1
         fi
-        # A run that failed only while resolving dependencies is rerun once (failed jobs only) and
-        # waited for again; any other failure, or a second one, refuses.
-        if ! $DRY_RUN && ! $rerun_done && [ "$run_conclusion" = failure ] && ci_setup_failure "$run_url"; then
+        # A run that failed without any code under test failing (dependency resolution, or jobs
+        # that never got a runner) is rerun once (failed jobs only) and waited for again; any other
+        # failure, or a second one, refuses.
+        rerun_why=""
+        if ! $DRY_RUN && ! $rerun_done && [ "$run_conclusion" = failure ]; then
+          if ci_setup_failure "$run_url"; then rerun_why="failed resolving dependencies (no code compiled)"
+          elif ci_never_ran "$run_url"; then rerun_why="had jobs cancelled before any step ran (no runner)"
+          fi
+        fi
+        if [ -n "$rerun_why" ]; then
           if gh run rerun "${run_url##*/}" --failed --repo "$FORK" >/dev/null 2>&1; then
+            # The rerun starts its own wait: the first attempt may have spent most of the budget.
             rerun_done=true; rerun_pending=true
-            log "CI gate: $run_sha failed resolving dependencies (no code compiled); reran the failed jobs once $run_url"
-            sleep "$CI_RERUN_SETTLE_SECS"; waited=$((waited + CI_RERUN_SETTLE_SECS)); rerun_waited=$CI_RERUN_SETTLE_SECS; continue
+            log "CI gate: $run_sha $rerun_why; reran the failed jobs once $run_url"
+            sleep "$CI_RERUN_SETTLE_SECS"; waited=$CI_RERUN_SETTLE_SECS; rerun_waited=$CI_RERUN_SETTLE_SECS; continue
           fi
           log "ERROR: CI gate: gh run rerun failed for $run_url; not waiting for a rerun"
         fi
