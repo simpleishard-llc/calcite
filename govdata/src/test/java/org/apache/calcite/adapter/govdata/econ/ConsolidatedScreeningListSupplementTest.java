@@ -37,6 +37,7 @@ class ConsolidatedScreeningListSupplementTest {
       + row("Abris, 6 Aptekarskiy Prospeckt, St. Petersburg, Russia.", "77 FR 61256, 10/9/12.")
       + row("Abris-Technology, 6 Aptekarskiy Prospeckt, St. Petersburg, Russia.",
           "80 FR 100, 1/2/15.")
+      + row("Builders Company (BC), Kolola Pushta, Kabul.", "77 FR 61256, 10/9/12.")
       + row("Twice Co., 1 Main Street, Hong Kong.", "80 FR 100, 1/2/15.")
       + row("Twice Co., 1 Main Street, Russia.", "77 FR 61256, 10/9/12.")
       + "</TBODY></TABLE></DIV9>";
@@ -100,6 +101,11 @@ class ConsolidatedScreeningListSupplementTest {
         transform(listing(EL, "Abris", "6 Aptekarskiy Prospeckt", null, "77 FR 1 No. 1")).get(0);
     assertEquals("2012-10-09", row.get("start_date").asText());
     assertEquals("77 FR 1 No. 1", row.get("federal_register_notice").asText());
+  }
+
+  @Test void aNameEndingInAParenthesisMatches() throws IOException {
+    JsonNode row = transform(listing(EL, "Builders Company (BC)", "Kolola Pushta", null, "")).get(0);
+    assertEquals("2012-10-09", row.get("start_date").asText());
   }
 
   @Test void noMatchAmbiguityAndAWrongAddressStayBlank() throws IOException {

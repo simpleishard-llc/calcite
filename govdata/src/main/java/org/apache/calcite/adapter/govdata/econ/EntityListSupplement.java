@@ -314,13 +314,14 @@ final class EntityListSupplement {
     if (nameWords.isEmpty() || streetWords.isEmpty()) {
       return Collections.emptyList();
     }
+    String trailing = trailingPunctuation(fold(name).trim());
     List<Entry> candidates = entriesByFirstWord.get(nameWords.get(0));
     if (candidates == null) {
       return Collections.emptyList();
     }
     Map<String, List<Citation>> found = new HashMap<String, List<Citation>>();
     for (Entry e : candidates) {
-      if (beginsWithName(e, nameWords, streetWords) && containsAny(e.words, streetWords)) {
+      if (beginsWithName(e, nameWords, trailing, streetWords) && containsAny(e.words, streetWords)) {
         found.put(e.citations.toString(), e.citations);
       }
     }
@@ -329,18 +330,31 @@ final class EntityListSupplement {
         : Collections.<Citation>emptyList();
   }
 
-  private static boolean beginsWithName(Entry e, List<String> name, List<List<String>> streets) {
+  /** What a name prints after its last word, for example the parenthesis closing an acronym. */
+  private static String trailingPunctuation(String name) {
+    int end = name.length();
+    while (end > 0 && !Character.isLetterOrDigit(name.charAt(end - 1))) {
+      end--;
+    }
+    return name.substring(end);
+  }
+
+  private static boolean beginsWithName(Entry e, List<String> name, String trailing,
+      List<List<String>> streets) {
     int n = name.size();
     if (e.words.size() < n || !e.words.subList(0, n).equals(name)) {
       return false;
     }
-    if (AFTER_NAME.matcher(e.text.substring(e.ends.get(n - 1))).matches()) {
+    String rest = e.text.substring(e.ends.get(n - 1));
+    if (rest.startsWith(trailing)) {
+      rest = rest.substring(trailing.length());
+    }
+    if (AFTER_NAME.matcher(rest).matches()) {
       return true;
     }
     // Some entries run the address on from the name with no punctuation. A longer name sharing
     // the address ("Abris-Technology" for "Abris") must not match.
-    char next = e.text.charAt(e.ends.get(n - 1));
-    if (next != ' ') {
+    if (!rest.startsWith(" ")) {
       return false;
     }
     for (List<String> street : streets) {
