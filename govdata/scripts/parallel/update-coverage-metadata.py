@@ -19,8 +19,9 @@
 # schema YAML. Deliberately does NOT parse+re-dump the file with a YAML library — these
 # files are hand-authored with heavy prose comments and folded scalars; a round-trip
 # through PyYAML's dumper reformats the whole file and destroys that. Instead this finds
-# the target table's `pattern:` line by exact text match and inserts/replaces a single,
-# clearly-marked block immediately after it, leaving every other byte in the file alone.
+# the target table's entry by exact text match and keeps a single, clearly-marked block in it:
+# an existing block is replaced where it stands, otherwise one is inserted after the table's
+# `pattern:` line. Every other byte in the file is left alone.
 #
 # Two modes.
 #
@@ -125,7 +126,9 @@ class NoAnchor(Exception):
 def edit_yaml(path, table, new_block, dry_run, allow_time_column_anchor=False):
     """Insert or replace the table's observedCoverage block; returns 'UPDATED', 'UNCHANGED' or 'DRY-RUN'.
 
-    The block goes immediately after the table's `pattern:` line. A table with no `pattern:`
+    A block already in the table's entry is replaced where it stands (other keys may sit between
+    it and the anchor), and any further one is removed: a repeated key makes the YAML loader keep
+    the last. A new block goes immediately after the table's `pattern:` line. A table with no `pattern:`
     (an unpartitioned table) is anchored on its `timeColumn:` line when allow_time_column_anchor
     is set, otherwise NoAnchor is raised.
     """
@@ -165,24 +168,24 @@ def edit_yaml(path, table, new_block, dry_run, allow_time_column_anchor=False):
     if anchor_idx is None:
         raise NoAnchor(table)
 
-    # Remove an existing observedCoverage block immediately after the anchor, if present --
-    # identified by our own marker so we never touch a differently-purposed key.
-    remove_end = anchor_idx + 1
-    if remove_end < len(lines) and MARKER in lines[remove_end]:
-        j = remove_end + 1
-        while j < len(lines) and (lines[j].strip() == "" or indent_of(lines[j]) > 4):
-            # A blank line immediately inside our own block never occurs (we don't emit
-            # one), so stop at the first blank line too rather than eating unrelated
-            # trailing blank lines that separate this table from the next.
-            if lines[j].strip() == "":
-                break
-            j += 1
-        old_block = lines[remove_end:j]
-        if old_block == new_block:
-            return "UNCHANGED"
-        lines[remove_end:j] = []
+    # Our blocks are identified by the marker at the table's own key indent, so a differently
+    # purposed key or a commented-out entry below this one is never touched.
+    blocks = []
+    for i in range(start + 1, end):
+        if lines[i].startswith("    observedCoverage:") and MARKER in lines[i]:
+            j = i + 1
+            while j < len(lines) and lines[j].strip() != "" and indent_of(lines[j]) > 4:
+                j += 1
+            blocks.append((i, j))
 
-    lines[anchor_idx + 1:anchor_idx + 1] = new_block
+    if len(blocks) == 1 and lines[blocks[0][0]:blocks[0][1]] == new_block:
+        return "UNCHANGED"
+
+    insert_at = blocks[0][0] if blocks else anchor_idx + 1
+    # Delete from the bottom up so the earlier indexes stay valid.
+    for i, j in reversed(blocks):
+        del lines[i:j]
+    lines[insert_at:insert_at] = new_block
 
     if dry_run:
         print(f"DRY RUN — would update {table} in {path}:")

@@ -17,8 +17,8 @@
 #
 # update-coverage-metadata.sh — queries real production data (MinIO, never R2/-dq) for
 # each target table's actual year coverage and writes a machine-generated
-# `observedCoverage:` block into that table's entry in its schema YAML, immediately after
-# its `pattern:` line. This is metadata ONLY: it never touches raw data, Iceberg tables,
+# `observedCoverage:` block into that table's entry in its schema YAML (replacing the one
+# already there, else after its `pattern:` line). This is metadata ONLY: it never touches raw data, Iceberg tables,
 # or the tracker — it reads production and writes source YAML.
 #
 # Deliberately does NOT rewrite a table's hand-authored `comment:` prose — that requires

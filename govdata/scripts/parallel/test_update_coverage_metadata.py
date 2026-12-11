@@ -262,6 +262,44 @@ class EditYamlTest(unittest.TestCase):
         self.assertIn("years: [2020, 2022]", text)
         self.assertIn("    comment: x", text)
 
+    def write(self, text):
+        with open(self.path, "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def separate_block_from_anchor(self):
+        """A key added between `pattern:` and an already written block."""
+        pattern = '    pattern: "type=a/*.parquet"\n'
+        self.write(self.read().replace(pattern, pattern + "    lookbackPeriods: 2\n"))
+
+    def test_block_separated_from_the_anchor_is_replaced_in_place(self):
+        ucm.edit_yaml(self.path, "has_pattern", self.block(), False)
+        self.separate_block_from_anchor()
+        self.assertEqual("UNCHANGED", ucm.edit_yaml(self.path, "has_pattern", self.block(), False))
+        self.assertEqual("UPDATED", ucm.edit_yaml(self.path, "has_pattern", self.block((2020, 2022)), False))
+        text = self.read()
+        self.assertEqual(1, text.count("observedCoverage:"))
+        self.assertIn("years: [2020, 2022]", text)
+        self.assertLess(text.index("lookbackPeriods: 2"), text.index("observedCoverage:"))
+
+    def test_repeated_blocks_collapse_to_one(self):
+        ucm.edit_yaml(self.path, "has_pattern", self.block(), False)
+        self.separate_block_from_anchor()
+        pattern = '    pattern: "type=a/*.parquet"\n'
+        newer = "\n".join(self.block((2020, 2022))) + "\n"
+        self.write(self.read().replace(pattern, pattern + newer))
+        self.assertEqual("UPDATED", ucm.edit_yaml(self.path, "has_pattern", self.block((2020, 2022)), False))
+        text = self.read()
+        self.assertEqual(1, text.count("observedCoverage:"))
+        self.assertIn("years: [2020, 2022]", text)
+        self.assertIn("    lookbackPeriods: 2\n    comment: x", text)
+
+    def test_commented_out_entry_below_is_untouched(self):
+        commented = "#   - name: off\n#     observedCoverage:  " + ucm.MARKER + "\n#       rowCount: 9\n"
+        self.write(self.read().replace("  - name: no_pattern", commented + "  - name: no_pattern"))
+        ucm.edit_yaml(self.path, "has_pattern", self.block(), False)
+        ucm.edit_yaml(self.path, "has_pattern", self.block((2020, 2022)), False)
+        self.assertIn(commented, self.read())
+
     def test_other_table_is_untouched(self):
         ucm.edit_yaml(self.path, "has_pattern", self.block(), False)
         self.assertIn("  - name: no_pattern\n    timeColumn: school_year  # note\n    comment: y\n", self.read())
