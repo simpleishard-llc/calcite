@@ -1410,6 +1410,74 @@ SELECT 'health', 'cdc_teen_birth_rates_county', 'T7_county_coverage',
 FROM (SELECT COUNT(DISTINCT combined_fips_code) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_teen_birth_rates_county', allow_moved_paths := true));
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: cdc_yrbss_mental_health (data.cdc.gov Socrata nu3s-3dwd; question x area x subgroup x year)
+-- ─────────────────────────────────────────────────────────────
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'health', 'cdc_yrbss_mental_health', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_yrbss_mental_health', allow_moved_paths := true));
+
+-- T2: row_count (7,160 upstream at 2026-12-12: 2019, 2021, 2023)
+INSERT INTO dq_results
+SELECT 'health', 'cdc_yrbss_mental_health', 'T2_row_count',
+  CASE WHEN n >= 7000 THEN 'pass' ELSE 'fail' END,
+  n, 7000, 'Expected ~7,160 rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_yrbss_mental_health', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_yrbss_mental_health', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT 'health', 'cdc_yrbss_mental_health', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'fail' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_yrbss_mental_health', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+      AND column_name NOT IN ('type')
+  )
+);
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT 'health', 'cdc_yrbss_mental_health', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows with NULL year, question, area, demographics_type or demographics_value'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_yrbss_mental_health', allow_moved_paths := true)
+      WHERE year IS NULL OR question IS NULL OR area IS NULL
+         OR demographics_type IS NULL OR demographics_value IS NULL);
+
+-- T7: expected years and national persistent-sadness anchor (2021 national overall was ~42%)
+INSERT INTO dq_results
+SELECT 'health', 'cdc_yrbss_mental_health', 'T7_years_and_anchor',
+  CASE WHEN yrs >= 3 AND anchor BETWEEN 38 AND 46 THEN 'pass' ELSE 'fail' END,
+  yrs, 3, 'Distinct years; 2021 national overall persistent sadness percent = ' || COALESCE(CAST(anchor AS VARCHAR), 'NULL')
+FROM (
+  SELECT (SELECT COUNT(DISTINCT year) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_yrbss_mental_health', allow_moved_paths := true)) AS yrs,
+         (SELECT MAX(TRY_CAST(percent AS DOUBLE)) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_yrbss_mental_health', allow_moved_paths := true)
+           WHERE year = '2021' AND area_abbr = 'XX' AND demographics_type = 'Total'
+             AND question LIKE '%sad or hopeless%') AS anchor
+);
+
+-- T8: PK duplication guard
+INSERT INTO dq_results
+SELECT 'health', 'cdc_yrbss_mental_health', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (year, question, area, demographics_type, demographics_value) groups'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_yrbss_mental_health', allow_moved_paths := true)
+  GROUP BY year, question, area, demographics_type, demographics_value
+  HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
 -- TABLE: nchs_state_preterm_births (NCHS Stats of the States map JSON; state x year)
 -- ─────────────────────────────────────────────────────────────
 
