@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The ByteWire News article's claims about IMPD's crime decline and Indianapolis Proposal 395 are accurate, with misleading framing.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s3-t1-s1:checked ~ table tbody.s0{display:none}
+#s3-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"]{color:var(--link)}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"] .srtcue{opacity:1}
+#s3-t1-s1:checked ~ .srtreset{display:inline-block}
+#s3-t1-s2:checked ~ table tbody.s0{display:none}
+#s3-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"]{color:var(--link)}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"] .srtcue{opacity:1}
+#s3-t1-s2:checked ~ .srtreset{display:inline-block}
+#s3-t1-s3:checked ~ table tbody.s0{display:none}
+#s3-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"]{color:var(--link)}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"] .srtcue{opacity:1}
+#s3-t1-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s1:checked ~ table tbody.s0{display:none}
+#s3-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"]{color:var(--link)}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"] .srtcue{opacity:1}
+#s3-t2-s1:checked ~ .srtreset{display:inline-block}
+#s3-t2-s2:checked ~ table tbody.s0{display:none}
+#s3-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"]{color:var(--link)}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"] .srtcue{opacity:1}
+#s3-t2-s2:checked ~ .srtreset{display:inline-block}
+#s3-t2-s3:checked ~ table tbody.s0{display:none}
+#s3-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"]{color:var(--link)}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"] .srtcue{opacity:1}
+#s3-t2-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s4:checked ~ table tbody.s0{display:none}
+#s3-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"]{color:var(--link)}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"] .srtcue{opacity:1}
+#s3-t2-s4:checked ~ .srtreset{display:inline-block}
+#s3-t3-s1:checked ~ table tbody.s0{display:none}
+#s3-t3-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t3-s1:checked ~ table label[for="s3-t3-s1"]{color:var(--link)}
+#s3-t3-s1:checked ~ table label[for="s3-t3-s1"] .srtcue{opacity:1}
+#s3-t3-s1:checked ~ .srtreset{display:inline-block}
+#s3-t3-s2:checked ~ table tbody.s0{display:none}
+#s3-t3-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t3-s2:checked ~ table label[for="s3-t3-s2"]{color:var(--link)}
+#s3-t3-s2:checked ~ table label[for="s3-t3-s2"] .srtcue{opacity:1}
+#s3-t3-s2:checked ~ .srtreset{display:inline-block}
+#s3-t3-s3:checked ~ table tbody.s0{display:none}
+#s3-t3-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t3-s3:checked ~ table label[for="s3-t3-s3"]{color:var(--link)}
+#s3-t3-s3:checked ~ table label[for="s3-t3-s3"] .srtcue{opacity:1}
+#s3-t3-s3:checked ~ .srtreset{display:inline-block}
+#s3-t3-s4:checked ~ table tbody.s0{display:none}
+#s3-t3-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t3-s4:checked ~ table label[for="s3-t3-s4"]{color:var(--link)}
+#s3-t3-s4:checked ~ table label[for="s3-t3-s4"] .srtcue{opacity:1}
+#s3-t3-s4:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The ByteWire News article's claims about IMPD's crime decline and Indianapolis Proposal 395 are accurate, with misleading framing.</h1>
+<p class="subtitle">Warehouse: FBI Return A (crime.cde_reta, ORI INIPD0000), Jan-Nov 2021 vs 2025; IMPD 2026 figures read from WRTV/Yahoo; Proposal 395 PDF read directly</p>
+<p class="under-review"><span>Article under review</span><a href="https://bytewire.news/impd-chief-tanya-terry-cites-22-2-crime-drop-since-2021-as-council-weighs-alpr-rules/">https://bytewire.news/impd-chief-tanya-terry-cites-22-2-crime-drop-since-2021-as-council-weighs-alpr-rules/</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 570" width="880" height="570" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="570" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Indianapolis PD, FBI Return A, Jan-Nov 2021 vs 2025</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">crime.cde_reta, ORI INIPD0000, percent change</text>
+  <g id="p1-stat">
+  <rect class="panel-edge" x="20" y="216.50" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="36" y="252.50" fill="#6b7280">IMPD claim: total crime since 2021</text>
+  <text class="stat-value" x="36" y="282.50" fill="#1f2328">-22.2%</text>
+  </g>
+  <text class="caption" x="24" y="472" fill="#6b7280">Warehouse Part I 2021 to 2025: -35.0%</text>
+  <rect class="panel-edge" x="448" y="82" width="412" height="409" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="82" width="412" height="409" viewBox="0 0 412 409" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="409" class="chart-bg" fill="#ffffff"/>
+    <text id="p2-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Percent change 2021 to 2025 (Return A)</text>
+    <g id="p2-gridlines">
+      <line class="grid" x1="130" y1="56" x2="130" y2="355" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-0" class="tick" x="130" y="371" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">-60</text>
+      <line class="grid" x1="173.33" y1="56" x2="173.33" y2="355" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-1" class="tick" x="173.33" y="371" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">-50</text>
+      <line class="grid" x1="216.67" y1="56" x2="216.67" y2="355" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-2" class="tick" x="216.67" y="371" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">-40</text>
+      <line class="grid" x1="260" y1="56" x2="260" y2="355" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-3" class="tick" x="260" y="371" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">-30</text>
+      <line class="grid" x1="303.33" y1="56" x2="303.33" y2="355" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-4" class="tick" x="303.33" y="371" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">-20</text>
+      <line class="grid" x1="346.67" y1="56" x2="346.67" y2="355" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-5" class="tick" x="346.67" y="371" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">-10</text>
+      <line class="grid" x1="390" y1="56" x2="390" y2="355" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-6" class="tick" x="390" y="371" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">0</text>
+    </g>
+    <g id="p2-axes">
+      <line class="axis" x1="390" y1="56" x2="390" y2="355" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="130" y1="355" x2="390" y2="355" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p2-category-axis-labels">
+      <text id="p2-xtick-murder" class="tick" x="81" y="84.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Murder</text>
+      <text id="p2-xtick-robbery" class="tick" x="81" y="134.75" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Robbery</text>
+      <text id="p2-xtick-agg-assault" class="tick" x="81" y="184.58" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Agg. assault</text>
+      <text id="p2-xtick-violent-total" class="tick" x="81" y="234.42" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Violent total</text>
+      <text id="p2-xtick-property-total" class="tick" x="81" y="284.25" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Property total</text>
+      <text id="p2-xtick-all-part-i" class="tick" x="81" y="334.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">All Part I</text>
+    </g>
+    <g id="p2-series-change" class="series">
+      <g class="hover">
+        <title>Murder — % change: -56.8</title>
+        <rect id="p2-mark-change-murder" class="bar" x="143.87" y="64.97" width="246.13" height="30.89" fill="#2563eb"/>
+        <rect class="hit" x="130" y="64.97" width="260" height="30.89" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-change-murder" class="value-label" x="139.87" y="84.92" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="end">-56.8</text>
+      <g class="hover">
+        <title>Robbery — % change: -53.9</title>
+        <rect id="p2-mark-change-robbery" class="bar" x="156.43" y="114.80" width="233.57" height="30.89" fill="#2563eb"/>
+        <rect class="hit" x="130" y="114.80" width="260" height="30.89" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-change-robbery" class="value-label" x="152.43" y="134.75" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="end">-53.9</text>
+      <g class="hover">
+        <title>Agg. assault — % change: -36.1</title>
+        <rect id="p2-mark-change-agg-assault" class="bar" x="233.57" y="164.64" width="156.43" height="30.89" fill="#2563eb"/>
+        <rect class="hit" x="130" y="164.64" width="260" height="30.89" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-change-agg-assault" class="value-label" x="229.57" y="184.58" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="end">-36.1</text>
+      <g class="hover">
+        <title>Violent total — % change: -40.1</title>
+        <rect id="p2-mark-change-violent-total" class="bar" x="216.23" y="214.47" width="173.77" height="30.89" fill="#2563eb"/>
+        <rect class="hit" x="130" y="214.47" width="260" height="30.89" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-change-violent-total" class="value-label" x="212.23" y="234.42" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="end">-40.1</text>
+      <g class="hover">
+        <title>Property total — % change: -33.5</title>
+        <rect id="p2-mark-change-property-total" class="bar" x="244.83" y="264.30" width="145.17" height="30.89" fill="#2563eb"/>
+        <rect class="hit" x="130" y="264.30" width="260" height="30.89" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-change-property-total" class="value-label" x="240.83" y="284.25" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="end">-33.5</text>
+      <g class="hover">
+        <title>All Part I — % change: -35</title>
+        <rect id="p2-mark-change-all-part-i" class="bar" x="238.33" y="314.14" width="151.67" height="30.89" fill="#2563eb"/>
+        <rect class="hit" x="130" y="314.14" width="260" height="30.89" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-change-all-part-i" class="value-label" x="234.33" y="334.08" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="end">-35</text>
+    </g>
+    <g id="p2-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="footnote" x="20" y="517" fill="#6b7280">2026 not testable: only 2 months loaded for IMPD.</text>
+  <g id="brand">
+  <svg x="20" y="529" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="544" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:55893/a/7434e13cecb99524c3885028ff5928fa.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p><strong>Rating: 2 Pinocchios.</strong> The ByteWire piece is a close rewrite of WRTV's Dec. 9, 2026 report. Every quote and IMPD statistic matches WRTV, the Proposal 395 dates match the ordinance PDF, Terry's biography matches The Indiana Lawyer, and the officer-misuse facts match WFYI/WVXU. The rating is 2 rather than lower because the central, headline 22.2% total-crime figure is IMPD's own, cannot be independently verified, and sits oddly beside IMPD's category figures; the piece also says the proposal requires 'annual audits', which it does not, and never tells readers that every statistic is the department's self-report.</p>
+</section>
+<section>
+<h2>Misleading framing of the central claim</h2>
+<p>The headline presents IMPD's self-reported 22.2% total-crime drop as settled fact with no independent check; it falls outside the range of IMPD's own violent (-36.2%) and property (-25.7%) declines and mixes since-2021 and 2026 comparisons without stating bases.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s0" checked><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s1"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s2"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s3-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s3-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 95/100 — honest</strong> &middot; <strong>Bias +100/100 — too few errors to characterize</strong></p><p>5 claims graded, 0 not gradable, 1 fell short. In this article only.</p></div>
+<p><strong>4</strong> true &middot; <strong>1</strong> mostly true &middot; <strong>5</strong> assertions checked</p>
+<input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s0" checked><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s1"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s2"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s3"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s4"><table><thead><tr><th><label class="srth" for="s3-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-mostly-true"><td>7</td><td>The City-County Council took up Proposal No. 395 on Monday, Dec. 7, 2026, a measure that would mandate public reporting on how agencies deploy automated license-plate readers, including annual audits, impact assessments, and data-sharing disclosures.</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.wishtv.com/wp-content/uploads/2026/12/10/PROP26-395.pdf">Proposal 395 PDF</a>; <a href="https://wishtv.com/">WISH-TV home page (publisher of PDF)</a></td></tr><tr class="verdict-true"><td>8</td><td>Proposal No. 395 would require annual ALPR reports starting March 15, 2028; an impact report within 120 days of the mayor's signature.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.wishtv.com/wp-content/uploads/2026/12/10/PROP26-395.pdf">Proposal 395 PDF</a>; <a href="https://wishtv.com/">WISH-TV</a></td></tr><tr class="verdict-true"><td>9</td><td>Five officers face discipline or charges for license-plate reader misuse.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.wvxu.org/2026-09-24/five-indianapolis-police-officers-charged-for-misusing-flock-cameras">WVXU/WFYI</a></td></tr><tr class="verdict-true"><td>11</td><td>Indianapolis police chief Tanya Terry's crime-reduction strategy draws on a 27-year IMPD career that includes investigative and command experience, including Violent Crimes Unit work.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.theindianalawyer.com/articles/incoming-police-chief-tanya-terry-enjoyed-years-of-street-cop-work">The Indiana Lawyer interview</a></td></tr><tr class="verdict-true"><td>12</td><td>As Southwest District commander, she spearheaded a juvenile diversion program in 2021 that steered low-risk, nonviolent youth to community resources instead of detention.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.theindianalawyer.com/articles/incoming-police-chief-tanya-terry-enjoyed-years-of-street-cop-work">The Indiana Lawyer interview</a>; <a href="https://www.theindianalawyer.com/articles/mayor-joe-hogsett-appoints-27-year-veteran-as-indys-first-female-police-chief">The Indiana Lawyer on appointment</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>12</td><td>As Southwest District commander, she spearheaded a juvenile diversion program in 2021 that steered low-risk, nonviolent youth to community resources instead of detention.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.theindianalawyer.com/articles/incoming-police-chief-tanya-terry-enjoyed-years-of-street-cop-work">The Indiana Lawyer interview</a>; <a href="https://www.theindianalawyer.com/articles/mayor-joe-hogsett-appoints-27-year-veteran-as-indys-first-female-police-chief">The Indiana Lawyer on appointment</a></td></tr><tr class="verdict-true"><td>11</td><td>Indianapolis police chief Tanya Terry's crime-reduction strategy draws on a 27-year IMPD career that includes investigative and command experience, including Violent Crimes Unit work.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.theindianalawyer.com/articles/incoming-police-chief-tanya-terry-enjoyed-years-of-street-cop-work">The Indiana Lawyer interview</a></td></tr><tr class="verdict-true"><td>9</td><td>Five officers face discipline or charges for license-plate reader misuse.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.wvxu.org/2026-09-24/five-indianapolis-police-officers-charged-for-misusing-flock-cameras">WVXU/WFYI</a></td></tr><tr class="verdict-true"><td>8</td><td>Proposal No. 395 would require annual ALPR reports starting March 15, 2028; an impact report within 120 days of the mayor's signature.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.wishtv.com/wp-content/uploads/2026/12/10/PROP26-395.pdf">Proposal 395 PDF</a>; <a href="https://wishtv.com/">WISH-TV</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>The City-County Council took up Proposal No. 395 on Monday, Dec. 7, 2026, a measure that would mandate public reporting on how agencies deploy automated license-plate readers, including annual audits, impact assessments, and data-sharing disclosures.</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.wishtv.com/wp-content/uploads/2026/12/10/PROP26-395.pdf">Proposal 395 PDF</a>; <a href="https://wishtv.com/">WISH-TV home page (publisher of PDF)</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>12</td><td>As Southwest District commander, she spearheaded a juvenile diversion program in 2021 that steered low-risk, nonviolent youth to community resources instead of detention.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.theindianalawyer.com/articles/incoming-police-chief-tanya-terry-enjoyed-years-of-street-cop-work">The Indiana Lawyer interview</a>; <a href="https://www.theindianalawyer.com/articles/mayor-joe-hogsett-appoints-27-year-veteran-as-indys-first-female-police-chief">The Indiana Lawyer on appointment</a></td></tr><tr class="verdict-true"><td>9</td><td>Five officers face discipline or charges for license-plate reader misuse.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.wvxu.org/2026-09-24/five-indianapolis-police-officers-charged-for-misusing-flock-cameras">WVXU/WFYI</a></td></tr><tr class="verdict-true"><td>11</td><td>Indianapolis police chief Tanya Terry's crime-reduction strategy draws on a 27-year IMPD career that includes investigative and command experience, including Violent Crimes Unit work.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.theindianalawyer.com/articles/incoming-police-chief-tanya-terry-enjoyed-years-of-street-cop-work">The Indiana Lawyer interview</a></td></tr><tr class="verdict-true"><td>8</td><td>Proposal No. 395 would require annual ALPR reports starting March 15, 2028; an impact report within 120 days of the mayor's signature.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.wishtv.com/wp-content/uploads/2026/12/10/PROP26-395.pdf">Proposal 395 PDF</a>; <a href="https://wishtv.com/">WISH-TV</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>The City-County Council took up Proposal No. 395 on Monday, Dec. 7, 2026, a measure that would mandate public reporting on how agencies deploy automated license-plate readers, including annual audits, impact assessments, and data-sharing disclosures.</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.wishtv.com/wp-content/uploads/2026/12/10/PROP26-395.pdf">Proposal 395 PDF</a>; <a href="https://wishtv.com/">WISH-TV home page (publisher of PDF)</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>7</td><td>The City-County Council took up Proposal No. 395 on Monday, Dec. 7, 2026, a measure that would mandate public reporting on how agencies deploy automated license-plate readers, including annual audits, impact assessments, and data-sharing disclosures.</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.wishtv.com/wp-content/uploads/2026/12/10/PROP26-395.pdf">Proposal 395 PDF</a>; <a href="https://wishtv.com/">WISH-TV home page (publisher of PDF)</a></td></tr><tr class="verdict-true"><td>8</td><td>Proposal No. 395 would require annual ALPR reports starting March 15, 2028; an impact report within 120 days of the mayor's signature.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.wishtv.com/wp-content/uploads/2026/12/10/PROP26-395.pdf">Proposal 395 PDF</a>; <a href="https://wishtv.com/">WISH-TV</a></td></tr><tr class="verdict-true"><td>9</td><td>Five officers face discipline or charges for license-plate reader misuse.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.wvxu.org/2026-09-24/five-indianapolis-police-officers-charged-for-misusing-flock-cameras">WVXU/WFYI</a></td></tr><tr class="verdict-true"><td>11</td><td>Indianapolis police chief Tanya Terry's crime-reduction strategy draws on a 27-year IMPD career that includes investigative and command experience, including Violent Crimes Unit work.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.theindianalawyer.com/articles/incoming-police-chief-tanya-terry-enjoyed-years-of-street-cop-work">The Indiana Lawyer interview</a></td></tr><tr class="verdict-true"><td>12</td><td>As Southwest District commander, she spearheaded a juvenile diversion program in 2021 that steered low-risk, nonviolent youth to community resources instead of detention.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.theindianalawyer.com/articles/incoming-police-chief-tanya-terry-enjoyed-years-of-street-cop-work">The Indiana Lawyer interview</a>; <a href="https://www.theindianalawyer.com/articles/mayor-joe-hogsett-appoints-27-year-veteran-as-indys-first-female-police-chief">The Indiana Lawyer on appointment</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-true"><td>8</td><td>Proposal No. 395 would require annual ALPR reports starting March 15, 2028; an impact report within 120 days of the mayor's signature.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.wishtv.com/wp-content/uploads/2026/12/10/PROP26-395.pdf">Proposal 395 PDF</a>; <a href="https://wishtv.com/">WISH-TV</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>The City-County Council took up Proposal No. 395 on Monday, Dec. 7, 2026, a measure that would mandate public reporting on how agencies deploy automated license-plate readers, including annual audits, impact assessments, and data-sharing disclosures.</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.wishtv.com/wp-content/uploads/2026/12/10/PROP26-395.pdf">Proposal 395 PDF</a>; <a href="https://wishtv.com/">WISH-TV home page (publisher of PDF)</a></td></tr><tr class="verdict-true"><td>11</td><td>Indianapolis police chief Tanya Terry's crime-reduction strategy draws on a 27-year IMPD career that includes investigative and command experience, including Violent Crimes Unit work.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.theindianalawyer.com/articles/incoming-police-chief-tanya-terry-enjoyed-years-of-street-cop-work">The Indiana Lawyer interview</a></td></tr><tr class="verdict-true"><td>12</td><td>As Southwest District commander, she spearheaded a juvenile diversion program in 2021 that steered low-risk, nonviolent youth to community resources instead of detention.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.theindianalawyer.com/articles/incoming-police-chief-tanya-terry-enjoyed-years-of-street-cop-work">The Indiana Lawyer interview</a>; <a href="https://www.theindianalawyer.com/articles/mayor-joe-hogsett-appoints-27-year-veteran-as-indys-first-female-police-chief">The Indiana Lawyer on appointment</a></td></tr><tr class="verdict-true"><td>9</td><td>Five officers face discipline or charges for license-plate reader misuse.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.wvxu.org/2026-09-24/five-indianapolis-police-officers-charged-for-misusing-flock-cameras">WVXU/WFYI</a></td></tr></tbody></table><label class="srtreset" for="s3-t2-s0">reset order</label>
+<h3>Claims by IMPD — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 81/100 — mostly honest</strong> &middot; <strong>Bias +33/100 — somewhat biased</strong></p><p>6 claims graded, 0 not gradable, 5 fell short. In this article only.</p></div>
+<p><strong>1</strong> true &middot; <strong>3</strong> mostly true &middot; <strong>2</strong> unsupported &middot; <strong>6</strong> assertions checked</p>
+<input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s0" checked><input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s1"><input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s2"><input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s3"><input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s4"><table><thead><tr><th><label class="srth" for="s3-t3-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t3-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t3-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t3-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-unsupported"><td>1</td><td>Total crime fell 22.2% since 2021 and 7.6% between Jan. 1 and Nov. 30, 2026.</td><td><strong>unsupported</strong> &middot; central claim</td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a></td></tr><tr class="verdict-unsupported"><td>4</td><td>Nonfatal shootings are down 48.1% since 2021 and 11.4% in 2026.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a>; <a href="https://www.theindianalawyer.com/articles/mayor-joe-hogsett-appoints-27-year-veteran-as-indys-first-female-police-chief">The Indiana Lawyer on mayor's release</a></td></tr><tr class="verdict-mostly-true"><td>2</td><td>Criminal homicide dropped 54.2% since 2021 and 20.7% in the past year.</td><td><strong>mostly true</strong></td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a></td></tr><tr class="verdict-mostly-true"><td>3</td><td>Violent crime has fallen 36.2% since 2021 and 20.4% in the last year; property crime decreased 25.7% since 2021 and 11.7% in 2026.</td><td><strong>mostly true</strong></td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>The department's five-year gun violence reduction strategy, unveiled in February, will shift from development to execution next year.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a>; <a href="https://www.theindianalawyer.com/articles/mayor-joe-hogsett-appoints-27-year-veteran-as-indys-first-female-police-chief">The Indiana Lawyer</a></td></tr><tr class="verdict-true"><td>10</td><td>IMPD has already implemented safeguards, including mandatory case or CAD numbers, prerequisite training, and access controls.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.wvxu.org/2026-09-24/five-indianapolis-police-officers-charged-for-misusing-flock-cameras">WVXU/WFYI</a>; <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-mostly-true"><td>13</td><td>The department's five-year gun violence reduction strategy, unveiled in February, will shift from development to execution next year.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a>; <a href="https://www.theindianalawyer.com/articles/mayor-joe-hogsett-appoints-27-year-veteran-as-indys-first-female-police-chief">The Indiana Lawyer</a></td></tr><tr class="verdict-true"><td>10</td><td>IMPD has already implemented safeguards, including mandatory case or CAD numbers, prerequisite training, and access controls.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.wvxu.org/2026-09-24/five-indianapolis-police-officers-charged-for-misusing-flock-cameras">WVXU/WFYI</a>; <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a></td></tr><tr class="verdict-unsupported"><td>4</td><td>Nonfatal shootings are down 48.1% since 2021 and 11.4% in 2026.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a>; <a href="https://www.theindianalawyer.com/articles/mayor-joe-hogsett-appoints-27-year-veteran-as-indys-first-female-police-chief">The Indiana Lawyer on mayor's release</a></td></tr><tr class="verdict-mostly-true"><td>3</td><td>Violent crime has fallen 36.2% since 2021 and 20.4% in the last year; property crime decreased 25.7% since 2021 and 11.7% in 2026.</td><td><strong>mostly true</strong></td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a></td></tr><tr class="verdict-mostly-true"><td>2</td><td>Criminal homicide dropped 54.2% since 2021 and 20.7% in the past year.</td><td><strong>mostly true</strong></td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a></td></tr><tr class="verdict-unsupported"><td>1</td><td>Total crime fell 22.2% since 2021 and 7.6% between Jan. 1 and Nov. 30, 2026.</td><td><strong>unsupported</strong> &middot; central claim</td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-mostly-true"><td>2</td><td>Criminal homicide dropped 54.2% since 2021 and 20.7% in the past year.</td><td><strong>mostly true</strong></td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a></td></tr><tr class="verdict-true"><td>10</td><td>IMPD has already implemented safeguards, including mandatory case or CAD numbers, prerequisite training, and access controls.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.wvxu.org/2026-09-24/five-indianapolis-police-officers-charged-for-misusing-flock-cameras">WVXU/WFYI</a>; <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a></td></tr><tr class="verdict-unsupported"><td>4</td><td>Nonfatal shootings are down 48.1% since 2021 and 11.4% in 2026.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a>; <a href="https://www.theindianalawyer.com/articles/mayor-joe-hogsett-appoints-27-year-veteran-as-indys-first-female-police-chief">The Indiana Lawyer on mayor's release</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>The department's five-year gun violence reduction strategy, unveiled in February, will shift from development to execution next year.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a>; <a href="https://www.theindianalawyer.com/articles/mayor-joe-hogsett-appoints-27-year-veteran-as-indys-first-female-police-chief">The Indiana Lawyer</a></td></tr><tr class="verdict-unsupported"><td>1</td><td>Total crime fell 22.2% since 2021 and 7.6% between Jan. 1 and Nov. 30, 2026.</td><td><strong>unsupported</strong> &middot; central claim</td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a></td></tr><tr class="verdict-mostly-true"><td>3</td><td>Violent crime has fallen 36.2% since 2021 and 20.4% in the last year; property crime decreased 25.7% since 2021 and 11.7% in 2026.</td><td><strong>mostly true</strong></td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>2</td><td>Criminal homicide dropped 54.2% since 2021 and 20.7% in the past year.</td><td><strong>mostly true</strong></td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a></td></tr><tr class="verdict-mostly-true"><td>3</td><td>Violent crime has fallen 36.2% since 2021 and 20.4% in the last year; property crime decreased 25.7% since 2021 and 11.7% in 2026.</td><td><strong>mostly true</strong></td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>The department's five-year gun violence reduction strategy, unveiled in February, will shift from development to execution next year.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a>; <a href="https://www.theindianalawyer.com/articles/mayor-joe-hogsett-appoints-27-year-veteran-as-indys-first-female-police-chief">The Indiana Lawyer</a></td></tr><tr class="verdict-true"><td>10</td><td>IMPD has already implemented safeguards, including mandatory case or CAD numbers, prerequisite training, and access controls.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.wvxu.org/2026-09-24/five-indianapolis-police-officers-charged-for-misusing-flock-cameras">WVXU/WFYI</a>; <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a></td></tr><tr class="verdict-unsupported"><td>4</td><td>Nonfatal shootings are down 48.1% since 2021 and 11.4% in 2026.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a>; <a href="https://www.theindianalawyer.com/articles/mayor-joe-hogsett-appoints-27-year-veteran-as-indys-first-female-police-chief">The Indiana Lawyer on mayor's release</a></td></tr><tr class="verdict-unsupported"><td>1</td><td>Total crime fell 22.2% since 2021 and 7.6% between Jan. 1 and Nov. 30, 2026.</td><td><strong>unsupported</strong> &middot; central claim</td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-unsupported"><td>1</td><td>Total crime fell 22.2% since 2021 and 7.6% between Jan. 1 and Nov. 30, 2026.</td><td><strong>unsupported</strong> &middot; central claim</td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a></td></tr><tr class="verdict-mostly-true"><td>2</td><td>Criminal homicide dropped 54.2% since 2021 and 20.7% in the past year.</td><td><strong>mostly true</strong></td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a></td></tr><tr class="verdict-mostly-true"><td>3</td><td>Violent crime has fallen 36.2% since 2021 and 20.4% in the last year; property crime decreased 25.7% since 2021 and 11.7% in 2026.</td><td><strong>mostly true</strong></td><td>Checked against: <code>crime.cde_reta</code>; <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>The department's five-year gun violence reduction strategy, unveiled in February, will shift from development to execution next year.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a>; <a href="https://www.theindianalawyer.com/articles/mayor-joe-hogsett-appoints-27-year-veteran-as-indys-first-female-police-chief">The Indiana Lawyer</a></td></tr><tr class="verdict-unsupported"><td>4</td><td>Nonfatal shootings are down 48.1% since 2021 and 11.4% in 2026.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a>; <a href="https://www.theindianalawyer.com/articles/mayor-joe-hogsett-appoints-27-year-veteran-as-indys-first-female-police-chief">The Indiana Lawyer on mayor's release</a></td></tr><tr class="verdict-true"><td>10</td><td>IMPD has already implemented safeguards, including mandatory case or CAD numbers, prerequisite training, and access controls.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.wvxu.org/2026-09-24/five-indianapolis-police-officers-charged-for-misusing-flock-cameras">WVXU/WFYI</a>; <a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a></td></tr></tbody></table><label class="srtreset" for="s3-t3-s0">reset order</label>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>2</strong> true &middot; <strong>2</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th></tr></thead><tbody>
+<tr class="verdict-true"><td>5</td><td>&quot;It tells me that we're doing something right. It tells me that our efforts are focused on the right people; our strategy is working,&quot; Terry said.</td><td><strong>true</strong></td></tr>
+<tr class="verdict-true"><td>6</td><td>A departmental shift moved vehicle identification number inspections off traffic officers and onto a dedicated unit, which Terry described as an &quot;administrative task&quot;.</td><td><strong>true</strong></td></tr>
+</tbody></table>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-unsupported"><summary>#1 &middot; <strong>unsupported</strong> &mdash; Total crime fell 22.2% since 2021 and 7.6% between Jan. 1 and Nov. 30, 2026.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by IMPD — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>Part I Jan-Nov 2021 36,262 vs 2025 23,553 (-35.0%); 2026 not loaded <code>crime.cde_reta</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Why</dt><dd>Relay matches WRTV (fidelity true), but the figure is IMPD's own with no independent series. Warehouse Part I shows -35.0% for 2021 to 2025 and holds only 2 months of 2026. The total also falls outside the range of IMPD's violent (-36.2%) and property (-25.7%) changes.</dd>
+<dt>Evidence found and set aside because</dt><dd>The 22.2% passage in WRTV only shows the article reproduced IMPD's number; it is the party's own figure, so it stays unsupported.</dd>
+<dt>Warehouse searched for</dt><dd>nonfatal shootings Indianapolis</dd>
+<dt>Web searches run</dt><dd>IMPD Chief Tanya Terry 22.2% crime decrease since 2021 homicide 54.2%</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, SUM(actual_murder), SUM(actual_rape_total), SUM(actual_robbery_total), SUM(actual_assault_total-actual_assault_simple), SUM(actual_burglary_total), SUM(actual_theft_total), SUM(actual_motor_vehicle_theft_total) FROM crime.cde_reta WHERE &quot;year&quot; IN (2021,2025,2026) AND ori LIKE 'INIPD00%' AND month&lt;=11 GROUP BY &quot;year&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#2 &middot; <strong>mostly true</strong> &mdash; Criminal homicide dropped 54.2% since 2021 and 20.7% in the past year.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by IMPD — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>murder 227 (2021) to 98 (2025), -56.8% <code>crime.cde_reta</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The article says -54.2% since 2021; FBI Return A shows -56.8% already by 2025 with a different definition, so the exact figure and 2026 base cannot be reconciled.</dd>
+<dt>Why</dt><dd>Matches WRTV. Warehouse murders fell 56.8% 2021 to 2025, same direction and scale; 2026 and IMPD's criminal-homicide definition not testable.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, SUM(actual_murder) FROM crime.cde_reta WHERE &quot;year&quot; IN (2021,2025) AND ori LIKE 'INIPD00%' AND month&lt;=11 GROUP BY &quot;year&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#3 &middot; <strong>mostly true</strong> &mdash; Violent crime has fallen 36.2% since 2021 and 20.4% in the last year; property crime decreased 25.7% since 2021 and 11.7% in 2026.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by IMPD — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>violent 8,605 to 5,151; property 27,657 to 18,402 <code>crime.cde_reta</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The article says violent -36.2% and property -25.7% since 2021; Return A gives -40.1% and -33.5% through 2025, so magnitudes differ and 2026 cannot be tested.</dd>
+<dt>Why</dt><dd>Matches WRTV. Return A 2021 to 2025: violent -40.1%, property -33.5%, same direction.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, SUM(actual_murder)+SUM(actual_rape_total)+SUM(actual_robbery_total)+SUM(actual_assault_total-actual_assault_simple) AS violent, SUM(actual_burglary_total)+SUM(actual_theft_total)+SUM(actual_motor_vehicle_theft_total) AS property FROM crime.cde_reta WHERE &quot;year&quot; IN (2021,2025) AND ori LIKE 'INIPD00%' AND month&lt;=11 GROUP BY &quot;year&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#4 &middot; <strong>unsupported</strong> &mdash; Nonfatal shootings are down 48.1% since 2021 and 11.4% in 2026.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by IMPD — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a></li><li><a href="https://www.theindianalawyer.com/articles/mayor-joe-hogsett-appoints-27-year-veteran-as-indys-first-female-police-chief">The Indiana Lawyer on mayor's release</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Catalog search for nonfatal shootings in Indianapolis returned no matching table; Return A has no such category. The only sources are IMPD and the mayor's office (44% over four years, as of Jan 2026), both the same party.</dd>
+<dt>Evidence found and set aside because</dt><dd>WRTV carries 48.1% only as IMPD's own statistic, not independent confirmation.</dd>
+<dt>Warehouse searched for</dt><dd>nonfatal shootings Indianapolis</dd>
+<dt>Web searches run</dt><dd>IMPD Chief Tanya Terry 22.2% crime decrease since 2021 homicide 54.2%</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; &quot;It tells me that we're doing something right. It tells me that our efforts are focused on the right people; our strategy is working,&quot; Terry said.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Quoted verbatim in WRTV and Yahoo<ul class="claim-sources"><li><a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a></li><li><a href="https://www.yahoo.com/news/us/articles/indianapolis-police-chief-addresses-falling-022018893.html">Yahoo copy</a></li></ul></dd>
+<dt>Why</dt><dd>Exact wording appears in WRTV and Yahoo's copy; IMPD recording not read.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; A departmental shift moved vehicle identification number inspections off traffic officers and onto a dedicated unit, which Terry described as an &quot;administrative task&quot;.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>WRTV: 'handled by a different section of the department'<ul class="claim-sources"><li><a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a></li></ul></dd>
+<dt>Why</dt><dd>WRTV: VIN duties now handled by a different section; 'administrative task' quote matches.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#7 &middot; <strong>mostly true</strong> &mdash; The City-County Council took up Proposal No. 395 on Monday, Dec. 7, 2026, a measure that would mandate public reporting on how agencies deploy automated license-plate readers, including annual audits, impact assessments, and data-sharing disclosures.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Proposal 395 sections 273-103 to 273-105<ul class="claim-sources"><li><a href="https://www.wishtv.com/wp-content/uploads/2026/12/10/PROP26-395.pdf">Proposal 395 PDF</a></li><li><a href="https://wishtv.com/">WISH-TV home page (publisher of PDF)</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The article says the measure includes annual audits; the ordinance requires an annual report that includes results of internal audits, not audits themselves. It was introduced and referred, not debated.</dd>
+<dt>Why</dt><dd>PDF: introduced 12/7/2026 and referred to committee; requires annual report, impact report, use policy and data-sharing disclosure.</dd>
+<dt>Warehouse searched for</dt><dd>Indianapolis city council ordinance license plate reader proposal</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#8 &middot; <strong>true</strong> &mdash; Proposal No. 395 would require annual ALPR reports starting March 15, 2028; an impact report within 120 days of the mayor's signature.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>March 15, 2028 (calendar 2027); 120 days<ul class="claim-sources"><li><a href="https://www.wishtv.com/wp-content/uploads/2026/12/10/PROP26-395.pdf">Proposal 395 PDF</a></li><li><a href="https://wishtv.com/">WISH-TV</a></li></ul></dd>
+<dt>Why</dt><dd>Sections 273-103(b) and 273-104(b) of the PDF.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; Five officers face discipline or charges for license-plate reader misuse.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>5 officers charged<ul class="claim-sources"><li><a href="https://www.wvxu.org/2026-09-24/five-indianapolis-police-officers-charged-for-misusing-flock-cameras">WVXU/WFYI</a></li></ul></dd>
+<dt>Why</dt><dd>WVXU/WFYI: five officers charged Sept. 23; one resigned, four suspended with termination recommended.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; IMPD has already implemented safeguards, including mandatory case or CAD numbers, prerequisite training, and access controls.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by IMPD — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>case-number requirement and access controls confirmed by WVXU<ul class="claim-sources"><li><a href="https://www.wvxu.org/2026-09-24/five-indianapolis-police-officers-charged-for-misusing-flock-cameras">WVXU/WFYI</a></li><li><a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a></li></ul></dd>
+<dt>Why</dt><dd>WVXU: officers must enter a dispatcher-assigned case or incident number, access was tightened and credential sharing restricted; WRTV: IMPD said it has taken those steps including training.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; Indianapolis police chief Tanya Terry's crime-reduction strategy draws on a 27-year IMPD career that includes investigative and command experience, including Violent Crimes Unit work.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>27 years; investigations and violent crimes; district commander<ul class="claim-sources"><li><a href="https://www.theindianalawyer.com/articles/incoming-police-chief-tanya-terry-enjoyed-years-of-street-cop-work">The Indiana Lawyer interview</a></li></ul></dd>
+<dt>Why</dt><dd>The Indiana Lawyer: 27-year IMPD officer; investigations in aggravated assault and homicide, violent crimes, Southwest District commander, deputy chief of operations.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#12 &middot; <strong>true</strong> &mdash; As Southwest District commander, she spearheaded a juvenile diversion program in 2021 that steered low-risk, nonviolent youth to community resources instead of detention.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>2021 Southwest District commander; pre-arrest juvenile diversion program<ul class="claim-sources"><li><a href="https://www.theindianalawyer.com/articles/incoming-police-chief-tanya-terry-enjoyed-years-of-street-cop-work">The Indiana Lawyer interview</a></li><li><a href="https://www.theindianalawyer.com/articles/mayor-joe-hogsett-appoints-27-year-veteran-as-indys-first-female-police-chief">The Indiana Lawyer on appointment</a></li></ul></dd>
+<dt>Why</dt><dd>The Indiana Lawyer: promoted to Southwest District commander in 2021, established a pre-arrest juvenile diversion program connecting youth to Boys and Girls Club and other resources, expanded citywide. 'Low-risk, nonviolent' is the article's gloss.</dd>
+<dt>Warehouse searched for</dt><dd>Indianapolis police chief career juvenile diversion program</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#13 &middot; <strong>mostly true</strong> &mdash; The department's five-year gun violence reduction strategy, unveiled in February, will shift from development to execution next year.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by IMPD — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>WRTV: 'strategic plan, unveiled in February'<ul class="claim-sources"><li><a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV</a></li><li><a href="https://www.theindianalawyer.com/articles/mayor-joe-hogsett-appoints-27-year-veteran-as-indys-first-female-police-chief">The Indiana Lawyer</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The article calls it a 'five-year gun violence reduction strategy'; WRTV says only 'strategic plan' and The Indiana Lawyer calls it a five-year strategic plan, so the gun-violence label is the article's own.</dd>
+<dt>Why</dt><dd>WRTV: strategic plan unveiled in February, focus for 2027 on putting it into action; The Indiana Lawyer: city's first-ever five-year strategic plan.</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Figures in the article not graded as claims</h2>
+<ul><li><strong>$4,720</strong> &mdash; Appears only in a sidebar headline linking to an unrelated Daybreak Wire inflation story, not in the article's own claims; the linked story was fetched and concerns CPI, not IMPD.</li></ul>
+</section>
+<section>
+<h2>What the warehouse shows</h2>
+<p>FBI Return A for Indianapolis PD (ORI INIPD0000), same 11 months in both years: murder 227 to 98 (-56.8%), robbery 1,665 to 768 (-53.9%), aggravated assault 6,133 to 3,920 (-36.1%), violent total -40.1%, property total -33.5%, all Part I -35.0%. That corroborates direction and rough size of IMPD's 2021-based declines but measures 2021 to 2025. The warehouse holds only two months of 2026 for IMPD, so IMPD's 2026 year-to-date claims cannot be tested here. The warehouse has no nonfatal-shooting measure; the mayor's office said in January 2026 that homicides and nonfatal shootings were down 44% over four years, consistent with but not independent of IMPD's 48.1%.</p><p>Consistency flag: IMPD says violent crime is down 36.2% and property 25.7% since 2021, yet total crime only 22.2%; in 2026, violent -20.4%, property -11.7% but total -7.6%. A total of violent plus property must fall between its parts, so IMPD's total must include other categories or a different base. Neither the article nor WRTV explains this.</p>
+</section>
+<section>
+<h2>Other findings</h2>
+<ul><li>Quotes appear in WRTV and Yahoo's copy of the same report.</li><li>Proposal 395 (PDF read): introduced 12/7/2026 and referred to committee; first annual report due March 15, 2028 for 2027; impact report within 120 days of signing; Use Policy within 90 days (omitted by the article). 'Annual audits' are not mandated; the annual report must include results of internal audits.</li><li>Five officers: WVXU/WFYI report all five charged Sept. 23; one resigned, four suspended with termination recommended.</li><li>The sidebar links (Oregon trial, Tennessee-Purdue, Usyk, Illinois veto session, DeFoor, Daybreak CPI) were all fetched; they are unrelated stories.</li></ul>
+</section>
+<section>
+<h2>Framing</h2>
+<p>The headline and lede present IMPD's self-reported total as settled fact, mix 'since 2021' and 2026 year-to-date comparisons without stating bases (full-year 2021 against 11-month 2026 would flatter the decline), and attribute no outside check. The body is near-verbatim from WRTV.</p>
+</section>
+<section>
+<h2>What This Report Does Not Answer</h2>
+<ul><li><strong>Read IMPD's own release or Axios/IndyStar coverage of the briefing</strong>: Axios returned HTTP 403, IndyStar/MSN/WTHR did not load, and no IMPD release was found; IMPD's 2026 percentages are graded against WRTV/Yahoo's report of the same briefing only.</li></ul>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>5 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 4 rows — 7996 ms</summary><pre><code>SELECT agency_name, &quot;year&quot;, SUM(actual_murder) AS murder, SUM(actual_assault_total - actual_assault_simple) AS agg, SUM(actual_robbery_total) AS rob, SUM(actual_rape_total) AS rape, SUM(actual_burglary_total) AS burg, SUM(actual_theft_total) AS theft, SUM(actual_motor_vehicle_theft_total) AS mvt, COUNT(*) AS n FROM crime.cde_reta WHERE &quot;year&quot; IN (2021,2024,2025,2026) AND ori LIKE 'IN0490%' AND agency_name ILIKE 'INDIANAPOLIS%' GROUP BY agency_name, &quot;year&quot; ORDER BY agency_name, &quot;year&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 1152 ms</summary><pre><code>SELECT ori, agency_name, &quot;year&quot;, SUM(actual_murder) AS murder, SUM(actual_assault_total - actual_assault_simple) AS agg, SUM(actual_robbery_total) AS rob, SUM(actual_rape_total) AS rape, SUM(actual_burglary_total) AS burg, SUM(actual_theft_total) AS theft, SUM(actual_motor_vehicle_theft_total) AS mvt, COUNT(*) AS n FROM crime.cde_reta WHERE &quot;year&quot; IN (2021,2025,2026) AND ori LIKE 'IN049%' AND agency_name NOT ILIKE '%APT%' GROUP BY ori, agency_name, &quot;year&quot; HAVING SUM(actual_theft_total) &gt; 1000 ORDER BY ori, &quot;year&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 1036 ms</summary><pre><code>SELECT DISTINCT ori, agency_name FROM crime.cde_reta WHERE &quot;year&quot;=2025 AND month=1 AND agency_state_name ILIKE 'INDIANA%' AND (agency_name ILIKE '%INDIANAPOLIS%' OR agency_name ILIKE '%MARION%' OR agency_name ILIKE '%IMPD%' OR agency_name ILIKE '%METRO%')</code></pre></details>
+<details class="sqltoggle"><summary>query — 5 rows — 1735 ms</summary><pre><code>SELECT ori, agency_name, county_name FROM crime.cde_agencies WHERE state_abbr='IN' AND agency_name ILIKE '%Indianapolis%'</code></pre></details>
+<details class="sqltoggle"><summary>query — 4 rows — 937 ms</summary><pre><code>SELECT &quot;year&quot;, SUM(actual_murder) AS murder, SUM(actual_rape_total) AS rape, SUM(actual_robbery_total) AS rob, SUM(actual_assault_total - actual_assault_simple) AS agg, SUM(actual_burglary_total) AS burg, SUM(actual_theft_total) AS theft, SUM(actual_motor_vehicle_theft_total) AS mvt, MAX(number_of_months_reported) AS mths, COUNT(*) AS n FROM crime.cde_reta WHERE &quot;year&quot; IN (2021,2024,2025,2026) AND ori LIKE 'INIPD00%' AND month &lt;= 11 GROUP BY &quot;year&quot; ORDER BY &quot;year&quot;</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li><a href="https://cde.ucr.cjis.gov/">crime.cde_reta (FBI Return A)</a><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, SUM(actual_murder), SUM(actual_rape_total), SUM(actual_robbery_total), SUM(actual_assault_total-actual_assault_simple), SUM(actual_burglary_total), SUM(actual_theft_total), SUM(actual_motor_vehicle_theft_total) FROM crime.cde_reta WHERE &quot;year&quot; IN (2021,2025,2026) AND ori LIKE 'INIPD00%' AND month&lt;=11 GROUP BY &quot;year&quot;</code></pre></details></li>
+<li><a href="https://wrtv.com/news/crime/indianapolis-police-chief-addresses-falling-crime-and-proposed-rules-for-license-plate-readers/">WRTV briefing report</a></li>
+<li><a href="https://www.yahoo.com/news/us/articles/indianapolis-police-chief-addresses-falling-022018893.html">Yahoo copy of WRTV</a></li>
+<li><a href="https://www.wishtv.com/wp-content/uploads/2026/12/10/PROP26-395.pdf">Proposal 395 PDF</a></li>
+<li><a href="https://www.wvxu.org/2026-09-24/five-indianapolis-police-officers-charged-for-misusing-flock-cameras">WVXU/WFYI on five charged officers</a></li>
+<li><a href="https://www.theindianalawyer.com/articles/incoming-police-chief-tanya-terry-enjoyed-years-of-street-cop-work">The Indiana Lawyer on Terry</a></li>
+<li><a href="https://daybreakwire.com/business/october-cpi-prices-up-two-years-household-cost/">Daybreak Wire (sidebar link)</a></li>
+</ol>
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a><span class="byline">Prepared 2026-12-12</span></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>

@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Common Dreams article's claims about Oracle's VA health-records contract, Larry Ellison's House testimony and the cost increase are very biased and mostly accurate, with misleading framing.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s3-t1-s1:checked ~ table tbody.s0{display:none}
+#s3-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"]{color:var(--link)}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"] .srtcue{opacity:1}
+#s3-t1-s1:checked ~ .srtreset{display:inline-block}
+#s3-t1-s2:checked ~ table tbody.s0{display:none}
+#s3-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"]{color:var(--link)}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"] .srtcue{opacity:1}
+#s3-t1-s2:checked ~ .srtreset{display:inline-block}
+#s3-t1-s3:checked ~ table tbody.s0{display:none}
+#s3-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"]{color:var(--link)}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"] .srtcue{opacity:1}
+#s3-t1-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s1:checked ~ table tbody.s0{display:none}
+#s3-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"]{color:var(--link)}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"] .srtcue{opacity:1}
+#s3-t2-s1:checked ~ .srtreset{display:inline-block}
+#s3-t2-s2:checked ~ table tbody.s0{display:none}
+#s3-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"]{color:var(--link)}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"] .srtcue{opacity:1}
+#s3-t2-s2:checked ~ .srtreset{display:inline-block}
+#s3-t2-s3:checked ~ table tbody.s0{display:none}
+#s3-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"]{color:var(--link)}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"] .srtcue{opacity:1}
+#s3-t2-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s4:checked ~ table tbody.s0{display:none}
+#s3-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"]{color:var(--link)}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"] .srtcue{opacity:1}
+#s3-t2-s4:checked ~ .srtreset{display:inline-block}
+#s3-t8-s1:checked ~ table tbody.s0{display:none}
+#s3-t8-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t8-s1:checked ~ table label[for="s3-t8-s1"]{color:var(--link)}
+#s3-t8-s1:checked ~ table label[for="s3-t8-s1"] .srtcue{opacity:1}
+#s3-t8-s1:checked ~ .srtreset{display:inline-block}
+#s3-t8-s2:checked ~ table tbody.s0{display:none}
+#s3-t8-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t8-s2:checked ~ table label[for="s3-t8-s2"]{color:var(--link)}
+#s3-t8-s2:checked ~ table label[for="s3-t8-s2"] .srtcue{opacity:1}
+#s3-t8-s2:checked ~ .srtreset{display:inline-block}
+#s3-t8-s3:checked ~ table tbody.s0{display:none}
+#s3-t8-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t8-s3:checked ~ table label[for="s3-t8-s3"]{color:var(--link)}
+#s3-t8-s3:checked ~ table label[for="s3-t8-s3"] .srtcue{opacity:1}
+#s3-t8-s3:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Common Dreams article's claims about Oracle's VA health-records contract, Larry Ellison's House testimony and the cost increase are very biased and mostly accurate, with misleading framing.</h1>
+<p class="subtitle">Checked against NPR, FedScoop, Politico (Yahoo copy), CREW and Oracle's Dec. 2 letter. The warehouse has no Oracle/Cerner measure. Rating: 1 Pinocchio.</p>
+<p class="under-review"><span>Article under review</span><a href="https://www.commondreams.org/news/oracle-va-contract">https://www.commondreams.org/news/oracle-va-contract</a></p>
+</header>
+<section>
+<h2>Summary</h2>
+<p>Rating: <strong>1 Pinocchio</strong>. The core reporting holds up. The $10B no-bid contract, the $17B ceiling increase to about $27B, the September subpoena, Ellison's testimony, the Sicilia contrast, and the Takano, Mace, Van Orden and Goodlander remarks match NPR, FedScoop and Politico. The problems: 'at least six patient deaths' is an unconfirmed More Perfect Union figure (NPR says at least four); one Van Orden sentence is unconfirmed; a $17B ceiling raise is framed as a cost overrun; and Ellison's denials are mostly left out.</p>
+</section>
+<section>
+<h2>Misleading framing</h2>
+<p>The piece treats the $17B ceiling increase as a realized 'cost overrun'. FedScoop says it is a ceiling raise. It omits Ellison's denial that he discussed the ceiling with Trump, the White House or VA, and his explanation that the VA never adopted a single national standard. It gives MPU's 'at least six' deaths where NPR says at least four. It embeds a tweet saying '$28 BILLION from taxpayers', the Cerner purchase price rather than the contract ceiling. It presents a Van Orden 'lied under oath' line that no outlet I could read confirms.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s0" checked><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s1"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s2"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s3-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s3-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 86/100 — mostly honest</strong> &middot; <strong>Bias +100/100 — very biased</strong></p><p>7 claims graded, 0 not gradable, 3 fell short. In this article only. <strong>Citejacking:</strong> #4 leans on cited evidence that does not carry it.</p></div>
+<p><strong>4</strong> true &middot; <strong>3</strong> mostly true &middot; <strong>7</strong> assertions checked</p>
+<input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s0" checked><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s1"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s2"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s3"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s4"><table><thead><tr><th><label class="srth" for="s3-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-mostly-true"><td>1</td><td>Oracle's no-bid $10 billion contract to modernize the VA's electronic health records management system (EHRM) ballooned by $17 billion earlier this year.</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <a href="https://fedscoop.com/va-oracle-ehrm-contract-ceiling-raises/">FedScoop ceiling raise</a>; <a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>The system it developed was rife with errors in medical records that contributed to at least six patient deaths.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#3 — overreach<br>Checked against: <a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>The company and VA leaders now believe the modernization of the VA's records will cost at least $27 billion and take until at least 2031.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://fedscoop.com/va-oracle-ehrm-contract-ceiling-raises/">FedScoop ceiling raise</a>; <a href="https://fedscoop.com/larry-ellison-defends-oracle-va-ehrm-house-hearing/">FedScoop hearing</a></td></tr><tr class="verdict-true"><td>2</td><td>Ellison was subpoenaed by the committee in September to testify.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fedscoop.com/larry-ellison-defends-oracle-va-ehrm-house-hearing/">FedScoop hearing</a></td></tr><tr class="verdict-true"><td>5</td><td>In 2022 Oracle purchased Cerner to create Oracle Health, and the Biden administration paused the new EHRM.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a>; <a href="https://fedscoop.com/wp-content/uploads/sites/5/2026/12/Oracle-letter-on-veteran-data-1.pdf">Oracle letter to Takano, Dec. 2 2026</a></td></tr><tr class="verdict-true"><td>6</td><td>The new EHRM was paused by the Biden administration due to the harm it caused.</td><td><strong>true</strong> &middot; causal claim</td><td>#5 — supported<br>Checked against: <a href="https://www.yahoo.com/news/politics/articles/trump-ally-larry-ellison-battered-233335645.html">Politico via Yahoo</a>; <a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a></td></tr><tr class="verdict-true"><td>18</td><td>The health information technology company Cerner began the modernization project during Trump's first term.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a>; <a href="https://fedscoop.com/wp-content/uploads/sites/5/2026/12/Oracle-letter-on-veteran-data-1.pdf">Oracle letter to Takano</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>18</td><td>The health information technology company Cerner began the modernization project during Trump's first term.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a>; <a href="https://fedscoop.com/wp-content/uploads/sites/5/2026/12/Oracle-letter-on-veteran-data-1.pdf">Oracle letter to Takano</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>The company and VA leaders now believe the modernization of the VA's records will cost at least $27 billion and take until at least 2031.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://fedscoop.com/va-oracle-ehrm-contract-ceiling-raises/">FedScoop ceiling raise</a>; <a href="https://fedscoop.com/larry-ellison-defends-oracle-va-ehrm-house-hearing/">FedScoop hearing</a></td></tr><tr class="verdict-true"><td>6</td><td>The new EHRM was paused by the Biden administration due to the harm it caused.</td><td><strong>true</strong> &middot; causal claim</td><td>#5 — supported<br>Checked against: <a href="https://www.yahoo.com/news/politics/articles/trump-ally-larry-ellison-battered-233335645.html">Politico via Yahoo</a>; <a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a></td></tr><tr class="verdict-true"><td>5</td><td>In 2022 Oracle purchased Cerner to create Oracle Health, and the Biden administration paused the new EHRM.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a>; <a href="https://fedscoop.com/wp-content/uploads/sites/5/2026/12/Oracle-letter-on-veteran-data-1.pdf">Oracle letter to Takano, Dec. 2 2026</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>The system it developed was rife with errors in medical records that contributed to at least six patient deaths.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#3 — overreach<br>Checked against: <a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a></td></tr><tr class="verdict-true"><td>2</td><td>Ellison was subpoenaed by the committee in September to testify.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fedscoop.com/larry-ellison-defends-oracle-va-ehrm-house-hearing/">FedScoop hearing</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>Oracle's no-bid $10 billion contract to modernize the VA's electronic health records management system (EHRM) ballooned by $17 billion earlier this year.</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <a href="https://fedscoop.com/va-oracle-ehrm-contract-ceiling-raises/">FedScoop ceiling raise</a>; <a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>2</td><td>Ellison was subpoenaed by the committee in September to testify.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fedscoop.com/larry-ellison-defends-oracle-va-ehrm-house-hearing/">FedScoop hearing</a></td></tr><tr class="verdict-true"><td>5</td><td>In 2022 Oracle purchased Cerner to create Oracle Health, and the Biden administration paused the new EHRM.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a>; <a href="https://fedscoop.com/wp-content/uploads/sites/5/2026/12/Oracle-letter-on-veteran-data-1.pdf">Oracle letter to Takano, Dec. 2 2026</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>Oracle's no-bid $10 billion contract to modernize the VA's electronic health records management system (EHRM) ballooned by $17 billion earlier this year.</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <a href="https://fedscoop.com/va-oracle-ehrm-contract-ceiling-raises/">FedScoop ceiling raise</a>; <a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>The company and VA leaders now believe the modernization of the VA's records will cost at least $27 billion and take until at least 2031.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://fedscoop.com/va-oracle-ehrm-contract-ceiling-raises/">FedScoop ceiling raise</a>; <a href="https://fedscoop.com/larry-ellison-defends-oracle-va-ehrm-house-hearing/">FedScoop hearing</a></td></tr><tr class="verdict-true"><td>18</td><td>The health information technology company Cerner began the modernization project during Trump's first term.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a>; <a href="https://fedscoop.com/wp-content/uploads/sites/5/2026/12/Oracle-letter-on-veteran-data-1.pdf">Oracle letter to Takano</a></td></tr><tr class="verdict-true"><td>6</td><td>The new EHRM was paused by the Biden administration due to the harm it caused.</td><td><strong>true</strong> &middot; causal claim</td><td>#5 — supported<br>Checked against: <a href="https://www.yahoo.com/news/politics/articles/trump-ally-larry-ellison-battered-233335645.html">Politico via Yahoo</a>; <a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>The system it developed was rife with errors in medical records that contributed to at least six patient deaths.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#3 — overreach<br>Checked against: <a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>7</td><td>The company and VA leaders now believe the modernization of the VA's records will cost at least $27 billion and take until at least 2031.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://fedscoop.com/va-oracle-ehrm-contract-ceiling-raises/">FedScoop ceiling raise</a>; <a href="https://fedscoop.com/larry-ellison-defends-oracle-va-ehrm-house-hearing/">FedScoop hearing</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>The system it developed was rife with errors in medical records that contributed to at least six patient deaths.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#3 — overreach<br>Checked against: <a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>Oracle's no-bid $10 billion contract to modernize the VA's electronic health records management system (EHRM) ballooned by $17 billion earlier this year.</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <a href="https://fedscoop.com/va-oracle-ehrm-contract-ceiling-raises/">FedScoop ceiling raise</a>; <a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a></td></tr><tr class="verdict-true"><td>2</td><td>Ellison was subpoenaed by the committee in September to testify.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fedscoop.com/larry-ellison-defends-oracle-va-ehrm-house-hearing/">FedScoop hearing</a></td></tr><tr class="verdict-true"><td>5</td><td>In 2022 Oracle purchased Cerner to create Oracle Health, and the Biden administration paused the new EHRM.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a>; <a href="https://fedscoop.com/wp-content/uploads/sites/5/2026/12/Oracle-letter-on-veteran-data-1.pdf">Oracle letter to Takano, Dec. 2 2026</a></td></tr><tr class="verdict-true"><td>18</td><td>The health information technology company Cerner began the modernization project during Trump's first term.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a>; <a href="https://fedscoop.com/wp-content/uploads/sites/5/2026/12/Oracle-letter-on-veteran-data-1.pdf">Oracle letter to Takano</a></td></tr><tr class="verdict-true"><td>6</td><td>The new EHRM was paused by the Biden administration due to the harm it caused.</td><td><strong>true</strong> &middot; causal claim</td><td>#5 — supported<br>Checked against: <a href="https://www.yahoo.com/news/politics/articles/trump-ally-larry-ellison-battered-233335645.html">Politico via Yahoo</a>; <a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-mostly-true"><td>4</td><td>The system it developed was rife with errors in medical records that contributed to at least six patient deaths.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#3 — overreach<br>Checked against: <a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a></td></tr><tr class="verdict-true"><td>6</td><td>The new EHRM was paused by the Biden administration due to the harm it caused.</td><td><strong>true</strong> &middot; causal claim</td><td>#5 — supported<br>Checked against: <a href="https://www.yahoo.com/news/politics/articles/trump-ally-larry-ellison-battered-233335645.html">Politico via Yahoo</a>; <a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>The company and VA leaders now believe the modernization of the VA's records will cost at least $27 billion and take until at least 2031.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://fedscoop.com/va-oracle-ehrm-contract-ceiling-raises/">FedScoop ceiling raise</a>; <a href="https://fedscoop.com/larry-ellison-defends-oracle-va-ehrm-house-hearing/">FedScoop hearing</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>Oracle's no-bid $10 billion contract to modernize the VA's electronic health records management system (EHRM) ballooned by $17 billion earlier this year.</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <a href="https://fedscoop.com/va-oracle-ehrm-contract-ceiling-raises/">FedScoop ceiling raise</a>; <a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a></td></tr><tr class="verdict-true"><td>2</td><td>Ellison was subpoenaed by the committee in September to testify.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fedscoop.com/larry-ellison-defends-oracle-va-ehrm-house-hearing/">FedScoop hearing</a></td></tr><tr class="verdict-true"><td>18</td><td>The health information technology company Cerner began the modernization project during Trump's first term.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a>; <a href="https://fedscoop.com/wp-content/uploads/sites/5/2026/12/Oracle-letter-on-veteran-data-1.pdf">Oracle letter to Takano</a></td></tr><tr class="verdict-true"><td>5</td><td>In 2022 Oracle purchased Cerner to create Oracle Health, and the Biden administration paused the new EHRM.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a>; <a href="https://fedscoop.com/wp-content/uploads/sites/5/2026/12/Oracle-letter-on-veteran-data-1.pdf">Oracle letter to Takano, Dec. 2 2026</a></td></tr></tbody></table><label class="srtreset" for="s3-t2-s0">reset order</label>
+<h3>Claims by Nancy Mace — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>1 claims graded, 0 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>1</strong> true &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>9</td><td>Rep. Nancy Mace (R-SC) referred to Oracle's overseeing of the project as 'another massive billion-dollar boondoggle.'</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.yahoo.com/news/politics/articles/trump-ally-larry-ellison-battered-233335645.html">Politico via Yahoo</a></td></tr>
+</tbody></table>
+<h3>Claims by Derrick Van Orden — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 75/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias 0/100 — too few errors to characterize</strong></p><p>1 claims graded, 0 not gradable, 1 fell short. In this article only.</p></div>
+<p><strong>1</strong> mostly true &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-mostly-true"><td>10</td><td>Van Orden replied: 'That is not our intent, and your CEO apparently lied under oath. So, we have a problem here... I consider this fraud.'</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.yahoo.com/news/politics/articles/trump-ally-larry-ellison-battered-233335645.html">Politico via Yahoo</a>; <a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a></td></tr>
+</tbody></table>
+<h3>Claims by Larry Ellison — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>1 claims graded, 0 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>1</strong> true &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>11</td><td>Ellison replied that he believed that was what the federal government wanted, 'The bulk of the money we receive from all of our customers... go into building products that we sell to everybody.'</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://fedscoop.com/larry-ellison-defends-oracle-va-ehrm-house-hearing/">FedScoop hearing</a></td></tr>
+</tbody></table>
+<h3>Claims by Mark Takano — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 75/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias 0/100 — too few errors to characterize</strong></p><p>1 claims graded, 0 not gradable, 1 fell short. In this article only.</p></div>
+<p><strong>1</strong> mostly true &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-mostly-true"><td>14</td><td>Takano told Ellison he believed that it was Ellison's 'influence and access to the Trump administration' that bought him a contract that ballooned to $27 billion.</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.yahoo.com/news/politics/articles/trump-ally-larry-ellison-battered-233335645.html">Politico via Yahoo</a></td></tr>
+</tbody></table>
+<h3>Claims by The Tennessee Holler — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 25/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias +100/100 — too few errors to characterize</strong></p><p>1 claims graded, 0 not gradable, 1 fell short. In this article only.</p></div>
+<p><strong>1</strong> mostly false &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-mostly-false"><td>17</td><td>Republican Rep. Van Orden grills Trump's billionaire Buddy Larry Ellison over Oracle fleecing $28 BILLION from taxpayers to modernize VA records as his CEO lied about their plans.</td><td><strong>mostly false</strong> &middot; central claim</td><td>Checked against: <a href="https://fedscoop.com/larry-ellison-defends-oracle-va-ehrm-house-hearing/">FedScoop hearing</a></td></tr>
+</tbody></table>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>2</strong> true &middot; <strong>2</strong> mostly true &middot; <strong>2</strong> unsupported &middot; <strong>6</strong> assertions checked</p>
+<input type="radio" name="s3-t8" class="srtbox" id="s3-t8-s0" checked><input type="radio" name="s3-t8" class="srtbox" id="s3-t8-s1"><input type="radio" name="s3-t8" class="srtbox" id="s3-t8-s2"><input type="radio" name="s3-t8" class="srtbox" id="s3-t8-s3"><table><thead><tr><th><label class="srth" for="s3-t8-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t8-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t8-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-unsupported"><td>3</td><td>More Perfect Union reported at least six patient deaths from the system's errors.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-mostly-true"><td>8</td><td>Ellison's donations to President Donald Trump total as much as $100 million.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>12</td><td>Sicilia was asked whether Oracle plans to use taxpayer dollars 'to develop this EHR, and then use that and sell it to other commercial entities,' and answered, 'No.'</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>13</td><td>Goodlander asked whether he will 'seek contract terms to use the data of American veterans to train AI in your commercial products,' to which Ellison replied, haltingly, 'Patients are always given a form.'</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>15</td><td>Takano pointed to emails from Dr. Bruce Moskowitz, a member of Mar-a-Lago, and a consultant, saying patient data can 'be leveraged into hundreds of millions in revenue,' and Glueck denied Oracle purchased Cerner 'due to the value of veterans' health data.'</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>16</td><td>Whistleblowers expose Oracle's $27 billion contract that has killed veterans. The VA pays Larry Ellison $100 million a month for failing software that hurts vets. We spoke to 28 insiders at Oracle + the VA and found a billion-dollar Jared Kushner deal at the center of it.</td><td><strong>unsupported</strong></td></tr></tbody><tbody class="srt s1"><tr class="verdict-unsupported"><td>16</td><td>Whistleblowers expose Oracle's $27 billion contract that has killed veterans. The VA pays Larry Ellison $100 million a month for failing software that hurts vets. We spoke to 28 insiders at Oracle + the VA and found a billion-dollar Jared Kushner deal at the center of it.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-true"><td>15</td><td>Takano pointed to emails from Dr. Bruce Moskowitz, a member of Mar-a-Lago, and a consultant, saying patient data can 'be leveraged into hundreds of millions in revenue,' and Glueck denied Oracle purchased Cerner 'due to the value of veterans' health data.'</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>13</td><td>Goodlander asked whether he will 'seek contract terms to use the data of American veterans to train AI in your commercial products,' to which Ellison replied, haltingly, 'Patients are always given a form.'</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>12</td><td>Sicilia was asked whether Oracle plans to use taxpayer dollars 'to develop this EHR, and then use that and sell it to other commercial entities,' and answered, 'No.'</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>8</td><td>Ellison's donations to President Donald Trump total as much as $100 million.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-unsupported"><td>3</td><td>More Perfect Union reported at least six patient deaths from the system's errors.</td><td><strong>unsupported</strong></td></tr></tbody><tbody class="srt s2"><tr class="verdict-mostly-true"><td>8</td><td>Ellison's donations to President Donald Trump total as much as $100 million.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-mostly-true"><td>13</td><td>Goodlander asked whether he will 'seek contract terms to use the data of American veterans to train AI in your commercial products,' to which Ellison replied, haltingly, 'Patients are always given a form.'</td><td><strong>mostly true</strong></td></tr><tr class="verdict-unsupported"><td>3</td><td>More Perfect Union reported at least six patient deaths from the system's errors.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-true"><td>12</td><td>Sicilia was asked whether Oracle plans to use taxpayer dollars 'to develop this EHR, and then use that and sell it to other commercial entities,' and answered, 'No.'</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>15</td><td>Takano pointed to emails from Dr. Bruce Moskowitz, a member of Mar-a-Lago, and a consultant, saying patient data can 'be leveraged into hundreds of millions in revenue,' and Glueck denied Oracle purchased Cerner 'due to the value of veterans' health data.'</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>16</td><td>Whistleblowers expose Oracle's $27 billion contract that has killed veterans. The VA pays Larry Ellison $100 million a month for failing software that hurts vets. We spoke to 28 insiders at Oracle + the VA and found a billion-dollar Jared Kushner deal at the center of it.</td><td><strong>unsupported</strong></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>8</td><td>Ellison's donations to President Donald Trump total as much as $100 million.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-mostly-true"><td>13</td><td>Goodlander asked whether he will 'seek contract terms to use the data of American veterans to train AI in your commercial products,' to which Ellison replied, haltingly, 'Patients are always given a form.'</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>12</td><td>Sicilia was asked whether Oracle plans to use taxpayer dollars 'to develop this EHR, and then use that and sell it to other commercial entities,' and answered, 'No.'</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>15</td><td>Takano pointed to emails from Dr. Bruce Moskowitz, a member of Mar-a-Lago, and a consultant, saying patient data can 'be leveraged into hundreds of millions in revenue,' and Glueck denied Oracle purchased Cerner 'due to the value of veterans' health data.'</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>3</td><td>More Perfect Union reported at least six patient deaths from the system's errors.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-unsupported"><td>16</td><td>Whistleblowers expose Oracle's $27 billion contract that has killed veterans. The VA pays Larry Ellison $100 million a month for failing software that hurts vets. We spoke to 28 insiders at Oracle + the VA and found a billion-dollar Jared Kushner deal at the center of it.</td><td><strong>unsupported</strong></td></tr></tbody></table><label class="srtreset" for="s3-t8-s0">reset order</label>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-mostly-true"><summary>#1 &middot; <strong>mostly true</strong> &mdash; Oracle's no-bid $10 billion contract to modernize the VA's electronic health records management system (EHRM) ballooned by $17 billion earlier this year.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Ceiling raised by nearly $17B to nearly $27B, through May 16, 2031<ul class="claim-sources"><li><a href="https://fedscoop.com/va-oracle-ehrm-contract-ceiling-raises/">FedScoop ceiling raise</a></li><li><a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says the contract 'ballooned' by $17B as a cost overrun; FedScoop says the ceiling was raised from about $10B to about $27B, and VA says it expects to use the old ceiling by Q1 FY2027. It was also originally Cerner's contract.</dd>
+<dt>Why</dt><dd>Warehouse has no Oracle/Cerner measure (usaspending query timed out); graded on FedScoop and NPR.</dd>
+<dt>Warehouse searched for</dt><dd>VA electronic health record Oracle Cerner contract obligations</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; Ellison was subpoenaed by the committee in September to testify.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>FedScoop: in September the panel subpoenaed Ellison and Sicilia<ul class="claim-sources"><li><a href="https://fedscoop.com/larry-ellison-defends-oracle-va-ehrm-house-hearing/">FedScoop hearing</a></li></ul></dd>
+<dt>Why</dt><dd>Matches. FedScoop adds that Oracle says Ellison was never invited first, which the piece omits.</dd>
+<dt>Warehouse searched for</dt><dd>VA electronic health record Oracle Cerner contract obligations</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#3 &middot; <strong>unsupported</strong> &mdash; More Perfect Union reported at least six patient deaths from the system's errors.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>NPR: 'at least four patient deaths were linked to medical errors'<ul class="claim-sources"><li><a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a></li><li><a href="https://x.com/MorePerfectUS/status/2130367608541098047">MPU post on X</a></li></ul></dd>
+<dt>Why</dt><dd>The MPU report was not read.</dd>
+<dt>No page loaded because</dt><dd>MPU's report did not load and the X post carries no death count; NPR's lower count of four conflicts.</dd>
+<dt>Warehouse searched for</dt><dd>VA electronic health record Oracle Cerner contract obligations</dd>
+<dt>Web searches run</dt><dd>More Perfect Union Oracle VA contract whistleblowers 28 insiders patient deaths Kushner</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#4 &middot; <strong>mostly true</strong> &mdash; The system it developed was rife with errors in medical records that contributed to at least six patient deaths.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>NPR: at least four deaths<ul class="claim-sources"><li><a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Rests on</dt><dd>#3</dd>
+<dt>What that evidence found</dt><dd>NPR: at least four patient deaths were linked to medical errors, and thousands of other cases of harm.</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says at least six deaths; NPR says at least four were linked to medical errors.</dd>
+<dt>Why</dt><dd>The link between system errors and deaths is reported by NPR, but with a lower count.</dd>
+<dt>Warehouse searched for</dt><dd>VA electronic health record Oracle Cerner contract obligations</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; In 2022 Oracle purchased Cerner to create Oracle Health, and the Biden administration paused the new EHRM.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>NPR: Biden froze rollout for two years, Oracle bought Cerner in 2022; Oracle letter: acquisition June 2022<ul class="claim-sources"><li><a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a></li><li><a href="https://fedscoop.com/wp-content/uploads/sites/5/2026/12/Oracle-letter-on-veteran-data-1.pdf">Oracle letter to Takano, Dec. 2 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Matches.</dd>
+<dt>Warehouse searched for</dt><dd>VA electronic health record Oracle Cerner contract obligations</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; The new EHRM was paused by the Biden administration due to the harm it caused.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Politico and NPR give patient safety as the reason for the pause<ul class="claim-sources"><li><a href="https://www.yahoo.com/news/politics/articles/trump-ally-larry-ellison-battered-233335645.html">Politico via Yahoo</a></li><li><a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Rests on</dt><dd>#5</dd>
+<dt>What that evidence found</dt><dd>Politico: the project was paused in 2022 because of patient safety concerns; NPR: Biden froze the rollout after patient deaths and harm.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Cause matches the reporting.</dd>
+<dt>Warehouse searched for</dt><dd>VA electronic health record Oracle Cerner contract obligations</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#7 &middot; <strong>mostly true</strong> &mdash; The company and VA leaders now believe the modernization of the VA's records will cost at least $27 billion and take until at least 2031.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>FedScoop: ceiling to May 16, 2031; Politico: completion pushed to 2031<ul class="claim-sources"><li><a href="https://fedscoop.com/va-oracle-ehrm-contract-ceiling-raises/">FedScoop ceiling raise</a></li><li><a href="https://fedscoop.com/larry-ellison-defends-oracle-va-ehrm-house-hearing/">FedScoop hearing</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says the cost will be at least $27B; FedScoop says $27B is the new ceiling, and Ellison said the price should come down if installations speed up.</dd>
+<dt>Why</dt><dd>Timeline and $27B ceiling are right.</dd>
+<dt>Warehouse searched for</dt><dd>VA electronic health record Oracle Cerner contract obligations</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#8 &middot; <strong>mostly true</strong> &mdash; Ellison's donations to President Donald Trump total as much as $100 million.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>NPR: contributions 'could total as much as a hundred million dollars'<ul class="claim-sources"><li><a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a></li></ul></dd>
+<dt>Inaccuracy</dt><dd>NPR says the contributions 'could total' as much as $100 million; the piece states it without the hedge.</dd>
+<dt>Why</dt><dd>The figure is an upper-bound estimate relayed from NPR.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; Rep. Nancy Mace (R-SC) referred to Oracle's overseeing of the project as 'another massive billion-dollar boondoggle.'</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Nancy Mace — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Politico (Yahoo copy) carries the same quote<ul class="claim-sources"><li><a href="https://www.yahoo.com/news/politics/articles/trump-ally-larry-ellison-battered-233335645.html">Politico via Yahoo</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>Quote matches.</dd>
+<dt>Warehouse searched for</dt><dd>VA electronic health record Oracle Cerner contract obligations</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#10 &middot; <strong>mostly true</strong> &mdash; Van Orden replied: 'That is not our intent, and your CEO apparently lied under oath. So, we have a problem here... I consider this fraud.'</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Derrick Van Orden — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Politico: 'There's a tremendous amount of fraud... And I consider this fraud.'<ul class="claim-sources"><li><a href="https://www.yahoo.com/news/politics/articles/trump-ally-larry-ellison-battered-233335645.html">Politico via Yahoo</a></li><li><a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim attributes 'your CEO apparently lied under oath' to Van Orden; Politico and NPR carry only his fraud lines and no source I read carries the 'lied under oath' sentence.</dd>
+<dt>Why</dt><dd>Fraud line confirmed; the rest unconfirmed.</dd>
+<dt>Warehouse searched for</dt><dd>VA electronic health record Oracle Cerner contract obligations</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; Ellison replied that he believed that was what the federal government wanted, 'The bulk of the money we receive from all of our customers... go into building products that we sell to everybody.'</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Larry Ellison — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>FedScoop carries the same quote<ul class="claim-sources"><li><a href="https://fedscoop.com/larry-ellison-defends-oracle-va-ehrm-house-hearing/">FedScoop hearing</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>Matches. His statement covers all customers.</dd>
+<dt>Warehouse searched for</dt><dd>VA electronic health record Oracle Cerner contract obligations</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#12 &middot; <strong>true</strong> &mdash; Sicilia was asked whether Oracle plans to use taxpayer dollars 'to develop this EHR, and then use that and sell it to other commercial entities,' and answered, 'No.'</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>FedScoop carries the same exchange<ul class="claim-sources"><li><a href="https://fedscoop.com/larry-ellison-defends-oracle-va-ehrm-house-hearing/">FedScoop hearing</a></li></ul></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#13 &middot; <strong>mostly true</strong> &mdash; Goodlander asked whether he will 'seek contract terms to use the data of American veterans to train AI in your commercial products,' to which Ellison replied, haltingly, 'Patients are always given a form.'</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>NPR transcript: 'Will we seek the terms? If we are - patients are always given a form.'<ul class="claim-sources"><li><a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a></li><li><a href="https://fedscoop.com/larry-ellison-defends-oracle-va-ehrm-house-hearing/">FedScoop hearing</a></li></ul></dd>
+<dt>Inaccuracy</dt><dd>The trimmed quote drops 'Will we seek the terms? If we are'; the piece also omits that Ellison said Oracle uses no veteran data for AI 'whatsoever'.</dd>
+<dt>Why</dt><dd>Substantially accurate, with context left out.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#14 &middot; <strong>mostly true</strong> &mdash; Takano told Ellison he believed that it was Ellison's 'influence and access to the Trump administration' that bought him a contract that ballooned to $27 billion.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Mark Takano — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Politico: 'It was influence and access to the Trump administration that bought you $17 billion more'<ul class="claim-sources"><li><a href="https://www.yahoo.com/news/politics/articles/trump-ally-larry-ellison-battered-233335645.html">Politico via Yahoo</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim says it bought a contract that ballooned to $27 billion; Takano's words were 'bought you $17 billion more in taxpayer dollars'.</dd>
+<dt>Why</dt><dd>Quote fragment is exact. Ellison denied discussing the ceiling with Trump, the White House or VA, which the piece omits.</dd>
+<dt>Warehouse searched for</dt><dd>VA electronic health record Oracle Cerner contract obligations</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#15 &middot; <strong>true</strong> &mdash; Takano pointed to emails from Dr. Bruce Moskowitz, a member of Mar-a-Lago, and a consultant, saying patient data can 'be leveraged into hundreds of millions in revenue,' and Glueck denied Oracle purchased Cerner 'due to the value of veterans' health data.'</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Oracle letter quotes the June 2017 Fadem-Moskowitz email and Glueck's denial<ul class="claim-sources"><li><a href="https://fedscoop.com/wp-content/uploads/sites/5/2026/12/Oracle-letter-on-veteran-data-1.pdf">Oracle letter to Takano</a></li><li><a href="https://fedscoop.com/oracle-rejects-claims-it-monetizes-uses-veteran-ehr-data-for-ai/">FedScoop Oracle letter</a></li><li><a href="https://www.citizensforethics.org/reports-investigations/crew-investigations/mar-a-lago-member-bruce-moskowitz-had-contacts-with-the-white-house-and-cms/">CREW Moskowitz</a></li></ul></dd>
+<dt>Why</dt><dd>Matches. The letter's email text reads 'hundred million'; FedScoop and the piece say 'hundreds of millions'.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#16 &middot; <strong>unsupported</strong> &mdash; Whistleblowers expose Oracle's $27 billion contract that has killed veterans. The VA pays Larry Ellison $100 million a month for failing software that hurts vets. We spoke to 28 insiders at Oracle + the VA and found a billion-dollar Jared Kushner deal at the center of it.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>The X post exists with this text (Dec. 8, 2026); no corroboration of the claims found<ul class="claim-sources"><li><a href="https://x.com/MorePerfectUS/status/2130367608541098047">MPU post on X</a></li><li><a href="https://fedscoop.com/va-oracle-ehrm-contract-ceiling-raises/">FedScoop ceiling raise</a></li></ul></dd>
+<dt>Why</dt><dd>The tweet was reported accurately, but the underlying claims are MPU's own and could not be verified.</dd>
+<dt>Evidence found and set aside because</dt><dd>The $27 billion in FedScoop is the contract ceiling; it does not support the claims about deaths, $100 million a month or the Kushner deal.</dd>
+<dt>No page loaded because</dt><dd>MPU's report did not load and search found no coverage.</dd>
+<dt>Warehouse searched for</dt><dd>VA electronic health record Oracle Cerner contract obligations</dd>
+<dt>Web searches run</dt><dd>More Perfect Union Oracle VA contract whistleblowers 28 insiders patient deaths Kushner</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-false"><summary>#17 &middot; <strong>mostly false</strong> &mdash; Republican Rep. Van Orden grills Trump's billionaire Buddy Larry Ellison over Oracle fleecing $28 BILLION from taxpayers to modernize VA records as his CEO lied about their plans.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by The Tennessee Holler — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>FedScoop: ceiling about $27B; Cerner purchase $28B<ul class="claim-sources"><li><a href="https://fedscoop.com/larry-ellison-defends-oracle-va-ehrm-house-hearing/">FedScoop hearing</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The tweet says $28 billion was taken from taxpayers; the contract ceiling is about $27B and $28B was Oracle's price to buy Cerner. 'CEO lied' is Van Orden's allegation, not established.</dd>
+<dt>Why</dt><dd>The embedded tweet's figure is wrong.</dd>
+<dt>Evidence found and set aside because</dt><dd>The FedScoop passage with $28 billion is the Cerner purchase price paid by Oracle in 2022, not money taken from taxpayers, so it supports the downgrade rather than the tweet.</dd>
+<dt>Warehouse searched for</dt><dd>VA electronic health record Oracle Cerner contract obligations</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#18 &middot; <strong>true</strong> &mdash; The health information technology company Cerner began the modernization project during Trump's first term.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>NPR: Trump first term went to Cerner; Oracle letter: Cerner selected in 2017<ul class="claim-sources"><li><a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR</a></li><li><a href="https://fedscoop.com/wp-content/uploads/sites/5/2026/12/Oracle-letter-on-veteran-data-1.pdf">Oracle letter to Takano</a></li></ul></dd>
+<dt>Why</dt><dd>Matches.</dd>
+<dt>Warehouse searched for</dt><dd>VA electronic health record Oracle Cerner contract obligations</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Method and limits</h2>
+<p>search_catalog found no Oracle or Cerner table. A USAspending contract query timed out and was not retried. Grading rests on web_fetch of NPR, FedScoop (three pieces and Oracle's Dec. 2 letter), the Yahoo copy of Politico (Politico returned 403), CREW, and MPU's X post. The MPU report itself was not read.</p>
+</section>
+<section>
+<h2>Findings</h2>
+<ul><li><strong>Confirmed:</strong> $10B no-bid contract (NPR); ceiling to nearly $27B through May 16, 2031 (FedScoop); Oracle bought Cerner in June 2022; Sept. subpoena; Nov. 19 Sicilia hearing; Takano chair in January.</li><li><strong>Quotes confirmed:</strong> Mace, Takano, Ellison, Sicilia, Goodlander exchange, Van Orden's 'I consider this fraud', the email quote, Glueck's denial.</li><li><strong>Not confirmed:</strong> Van Orden's 'lied under oath' wording; 'at least six' deaths; '28 insiders', '$100 million a month', the Kushner deal; 'at least $27 billion' cost.</li></ul>
+</section>
+<section>
+<h2>What This Report Does Not Answer</h2>
+<ul><li><strong>Verify the More Perfect Union claims (6 deaths, 28 insiders, $100M a month, Kushner deal)</strong>: The tweet text was read but the MPU report did not load and search found no corroboration. Those claims are unsupported, not false.</li></ul>
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li><a href="https://www.npr.org/2026/12/10/nx-s1-6071876/the-rising-cost-to-fix-va-electronic-records-puts-oracles-larry-ellison-in-the-hotseat">NPR, Dec 10 2026 (transcript)</a></li>
+<li><a href="https://fedscoop.com/larry-ellison-defends-oracle-va-ehrm-house-hearing/">FedScoop hearing story</a></li>
+<li><a href="https://fedscoop.com/oracle-rejects-claims-it-monetizes-uses-veteran-ehr-data-for-ai/">FedScoop Oracle letter story</a></li>
+<li><a href="https://fedscoop.com/wp-content/uploads/sites/5/2026/12/Oracle-letter-on-veteran-data-1.pdf">Oracle letter to Takano, Dec 2 2026 (PDF)</a></li>
+<li><a href="https://fedscoop.com/va-oracle-ehrm-contract-ceiling-raises/">FedScoop ceiling raise</a></li>
+<li><a href="https://www.yahoo.com/news/politics/articles/trump-ally-larry-ellison-battered-233335645.html">Politico story (Yahoo copy)</a></li>
+<li><a href="https://www.citizensforethics.org/reports-investigations/crew-investigations/mar-a-lago-member-bruce-moskowitz-had-contacts-with-the-white-house-and-cms/">CREW on Moskowitz</a></li>
+<li><a href="https://x.com/MorePerfectUS/status/2130367608541098047">MPU post on X</a></li>
+</ol>
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a><span class="byline">Prepared 2026-12-12</span></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>
