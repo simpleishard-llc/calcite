@@ -57,6 +57,7 @@ public class EnvironmentSchemaFactory implements GovDataSubSchemaFactory {
   static {
     Map<String, String> m = new HashMap<String, String>();
     m.put("air_quality_annual", "aqs");
+    m.put("air_toxics_annual", "aqs");
     m.put("air_quality_daily", "aqs");
     m.put("aqs_monitors", "aqs");
     m.put("tri_releases", "tri");
