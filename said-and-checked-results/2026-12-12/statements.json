@@ -476,10 +476,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if AI products in the U.S. are subject to less specific federal safety regulation than toasters (which face CPSC rules and safety standards). False if a federal regime regulates AI at least as specifically. Cannot be determined if it turns on how 'carefully regulated' is read.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "No comprehensive federal AI safety statute was found; AI falls under general consumer-protection and product-liability law. Toasters are also covered mainly by a voluntary UL standard rather than a specific mandatory federal rule, so the comparison turns on how \"carefully regulated\" is read.",
+      "evidence": [
+        {
+          "label": "The Guardian, Warren op-ed",
+          "url": "https://www.theguardian.com/technology/2026/dec/10/elizabeth-warren-oped-tech-jensen-huang"
+        }
+      ],
+      "check_run": "q201/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -508,10 +513,21 @@
       "kind": "factual",
       "premise": null,
       "test": "True if an official source (FBI IC3, FTC) reports AI-enabled scam losses near $1 billion for 2025. False if official figures put them well below or above that. Cannot be determined if no official figure separates AI-enabled scams.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The FBI's 2025 Internet Crime Report lists 22,364 \"AI Related\" complaints with $893.3 million in losses. AskAmerica's state-level IC3 data sum to $798.6 million for 2025, covering states and territories only.",
+      "evidence": [
+        {
+          "label": "cyber_threat.ic3_state_crime_type_complaints (AI-related losses, 2025)",
+          "url": "https://askamerica.ai/catalog/schemas/cyber_threat/#ic3_state_crime_type_complaints-table",
+          "askamerica": true,
+          "sql": "SELECT SUM(victim_count) AS n, SUM(victim_loss_usd) AS loss FROM cyber_threat.ic3_state_crime_type_complaints WHERE crime_type = 'AI Related' AND \"year\" = 2025"
+        },
+        {
+          "label": "FBI IC3 2025 Internet Crime Report",
+          "url": "https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf"
+        }
+      ],
+      "check_run": "q201/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -540,10 +556,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if a published poll found more than 70% of Americans distrust tech companies to regulate AI themselves. False if polls show a figure well under 70%. Cannot be determined if no poll asked the question.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The USC Schaeffer survey of October 2026 found 71% do not trust big tech companies at all to act in society's interest on data centers, and 76% say government does too little to regulate AI. It did not ask whether big tech can regulate AI itself.",
+      "evidence": [
+        {
+          "label": "USC Schaeffer Center survey release",
+          "url": "https://schaeffer.usc.edu/research/midterm-election-ai-data-center-regulation-big-tech/"
+        }
+      ],
+      "check_run": "q201/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -604,10 +625,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if a record of Jensen Huang's congressional testimony shows he did not explain how U.S. AI chips reached China. False if he gave an explanation. Cannot be determined if no record of the testimony is available.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "As reported by CNBC from the hearing transcript, Huang called chip smuggling \"a very complex problem\" and said he did not know details such as how many GPUs Megaspeed bought, giving no account of how the chips reached China. The transcript itself could not be read directly.",
+      "evidence": [
+        {
+          "label": "CNBC, Huang testimony transcript live updates",
+          "url": "https://www.cnbc.com/2026/12/04/jensen-huang-testimony-transcript-live-updates.html"
+        },
+        {
+          "label": "Time, Senate Banking hearing highlights",
+          "url": "https://time.com/article/2026/12/03/jensen-huang-hearing-highlights-takeaways/"
+        }
+      ],
+      "check_run": "q201/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -636,10 +666,21 @@
       "kind": "factual",
       "premise": null,
       "test": "True if Lutnick is scheduled to testify under oath before the Senate Banking Committee next week and Commerce approved billions of dollars of chip sales. False if no such hearing is scheduled or no such sales were approved. Cannot be determined if 'refused to enforce' turns on interpretation.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "AskAmerica's committee calendar lists a Senate Banking hearing on U.S. export controls on Dec. 17, and New York Times reporting says Lutnick is set to testify and that Commerce approved sales of more than 800,000 AI chips to Chinese companies. The dollar figure, the \"under oath\" detail and \"refused to enforce\" were not established and turn on characterization.",
+      "evidence": [
+        {
+          "label": "law.committee_meetings (Senate Banking meetings from Dec. 1, 2026)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#committee_meetings-table",
+          "askamerica": true,
+          "sql": "SELECT m.event_id, m.meeting_type, m.meeting_status, m.title, m.meeting_date, m.witness_count, c.committee_name FROM law.committee_meetings m JOIN law.committee_meeting_committees c ON c.congress=m.congress AND c.chamber=m.chamber AND c.event_id=m.event_id WHERE m.meeting_date >= '2026-12-01' AND c.committee_system_code='ssbk00' ORDER BY m.meeting_date"
+        },
+        {
+          "label": "Philadelphia Inquirer/New York Times on Lutnick",
+          "url": "https://www.inquirer.com/news/nation-world/howard-lutnick-commerce-secretary-repubican-critics-huang-nvidia-trump-tillis-kennedy-subpoena-20261206.html"
+        }
+      ],
+      "check_run": "q202/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -700,10 +741,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if Warren has publicly called for a pause on frontier AI development. False if no such call by her is on record. Cannot be determined if records are unavailable.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "Warren's Senate press release of Sept. 16, 2026 says \"We should immediately press pause on the development of advanced AI while lawmakers and regulators put systems in place to keep people safe.\"",
+      "evidence": [
+        {
+          "label": "Sen. Warren press release, Sept. 16, 2026",
+          "url": "https://www.warren.senate.gov/newsroom/press-releases/senator-warren-calls-for-pause-in-advanced-ai-development"
+        },
+        {
+          "label": "The Next Web on Warren's CFR speech",
+          "url": "https://thenextweb.com/news/warren-jail-time-ai-executives-cfr-speech"
+        }
+      ],
+      "check_run": "q202/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -732,10 +782,27 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the official readouts of the November Trump-Xi summit record only an agreement that humans should stay involved in military (nuclear) decisions on AI. False if they record further AI agreements. Cannot be determined if no readout is available.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The White House's Nov. 19 summit declaration has no AI language; human-control language on military AI comes from China's Foreign Ministry readout and Treasury Secretary Bessent's remarks, while Trump also announced unspecified \"joint guardrails\" on AI. No U.S. readout of the bilateral meeting was found, so whether anything more was agreed is not decided.",
+      "evidence": [
+        {
+          "label": "White House, U.S.-Russia-China heads of state declaration",
+          "url": "https://www.whitehouse.gov/briefings-statements/2026/11/u-s-russia-china-heads-of-state-declaration-toward-peace/"
+        },
+        {
+          "label": "China Daily on the Chinese readout",
+          "url": "https://www.chinadaily.com.cn/a/202611/21/WS6b0138dbe4b03ebf8519ddd9.html"
+        },
+        {
+          "label": "AsiaOne/Reuters on Bessent",
+          "url": "https://www.asiaone.com/world/trump-xi-agreed-military-ai-decisions-should-involve-humans-bessent-says"
+        },
+        {
+          "label": "KPBS/NPR on the summit",
+          "url": "https://www.kpbs.org/news/international/2026/11/20/trump-touts-meeting-with-xi-and-putin-but-offers-few-results"
+        }
+      ],
+      "check_run": "q202/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -764,10 +831,23 @@
       "kind": "factual",
       "premise": null,
       "test": "True if government or credible security reporting documents AI-assisted cyberattacks on hospitals, utilities and municipal governments. False if no such attacks are documented. Cannot be determined if attribution to AI is not established.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "Reporting documents suspected AI-assisted intrusions into municipal and state government systems, including 45 municipal bodies in one campaign (as reported by CNN) and state unemployment portals. No confirmed AI-assisted breach of a U.S. utility was found, and hospital cases rest on trade-press reports; AI attribution is described as suspected.",
+      "evidence": [
+        {
+          "label": "CNN on the Infrawatch findings",
+          "url": "https://www.cnn.com/2026/12/11/politics/chinese-speaking-hackers-ai-breach-80-us-government-websites"
+        },
+        {
+          "label": "CNN on unemployment system attacks",
+          "url": "https://www.cnn.com/2026/12/09/us/ai-attacks-us-unemployment-intl-hnk"
+        },
+        {
+          "label": "Philadelphia Inquirer/AP on state unemployment systems",
+          "url": "https://www.inquirer.com/news/nation-world/unemployment-systems-offline-cyberattacks-ai-states-20261211.html"
+        }
+      ],
+      "check_run": "q202/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -796,10 +876,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if regulators or courts have documented corporations using AI or algorithms to set prices and wages (e.g., FTC/DOJ algorithmic pricing cases). False if none are documented. Cannot be determined if 'manipulate' turns on interpretation.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "A Justice Department release of Nov. 24, 2025 describes allegations that RealPage's pricing software used competitors' nonpublic data to align rents, settled by a proposed consent judgment with no admission of wrongdoing. No regulator or court record on AI-set wages was found, and \"manipulate\" is not a finding any record makes.",
+      "evidence": [
+        {
+          "label": "Justice Department, RealPage proposed settlement",
+          "url": "https://www.justice.gov/opa/pr/justice-department-requires-realpage-end-sharing-competitively-sensitive-information-and"
+        },
+        {
+          "label": "NPR/AP on the RealPage settlement",
+          "url": "https://www.npr.org/2025/11/25/g-s1-99331/realpage-rent-algorithm-limits-settlement"
+        }
+      ],
+      "check_run": "q203/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -898,10 +987,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if USDA/U.S. Courts farm (Chapter 12) bankruptcy filings are at their highest level since the 1980s. False if filings were higher in some year since the 1980s than now. Cannot be determined if current-year data are not yet published.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "As reported by the American Farm Bureau Federation from U.S. Courts data, there were 315 Chapter 12 farm bankruptcies in 2025; a 2002 academic study of court data counts 6,064 in 1987 and 382 in 2001, its lowest year, both above the 2025 level. The U.S. Courts tables could not be read directly, so the comparison rests on those compilations.",
+      "evidence": [
+        {
+          "label": "American Farm Bureau Federation, 2025 Chapter 12 filings",
+          "url": "https://www.fb.org/market-intel/farm-bankruptcies-continued-to-climb-in-2025"
+        },
+        {
+          "label": "Dixon et al. (2002), Chapter 12 filings in the United States",
+          "url": "https://ageconsearch.umn.edu/record/132366/files/Dixon2002.pdf"
+        }
+      ],
+      "check_run": "q204/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -962,10 +1060,31 @@
       "kind": "factual",
       "premise": null,
       "test": "True if official data show state SNAP payment error rates fell after the 2025 tax law's cost-sharing mandate and federal savings resulted. False if error rates did not fall. Cannot be determined if post-mandate error-rate data are not yet published.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "AskAmerica's USDA data show the national SNAP payment error rate at 10.93% in fiscal 2024 and 10.62% in fiscal 2025, lower in 25 of 53 states and territories, but fiscal 2025 mostly predates the July 4, 2025 law. Fiscal 2026 rates are not yet published and no figure for federal savings was found.",
+      "evidence": [
+        {
+          "label": "fiscal.snap_payment_error_rates (national rates, fiscal 2023 to 2025)",
+          "url": "https://askamerica.ai/catalog/schemas/fiscal/#snap_payment_error_rates-table",
+          "askamerica": true,
+          "sql": "SELECT * FROM fiscal.snap_payment_error_rates WHERE fiscal_year >= 2023 AND geo_level='national'"
+        },
+        {
+          "label": "fiscal.snap_payment_error_rates (states with lower rates, fiscal 2024 to 2025)",
+          "url": "https://askamerica.ai/catalog/schemas/fiscal/#snap_payment_error_rates-table",
+          "askamerica": true,
+          "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN b.payment_error_rate < a.payment_error_rate THEN 1 ELSE 0 END) AS fell FROM fiscal.snap_payment_error_rates a JOIN fiscal.snap_payment_error_rates b ON a.state_name=b.state_name AND b.fiscal_year=2025 WHERE a.fiscal_year=2024 AND a.geo_level='state'"
+        },
+        {
+          "label": "USDA FNS, SNAP payment error rates fiscal 2025",
+          "url": "https://www.fns.usda.gov/sites/default/files/resource-files/snap-qcfy25-per.pdf"
+        },
+        {
+          "label": "H.R. 1 (2025) enrolled text",
+          "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1enr/html/BILLS-119hr1enr.htm"
+        }
+      ],
+      "check_run": "q205/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -1058,10 +1177,25 @@
       "kind": "premised_prediction",
       "premise": "The farm bill passed by the House delays the SNAP cost-sharing cuts for two years.",
       "test": "True if the House-passed farm bill delays the SNAP cost-sharing cuts for two years. False if the delay is a different length or absent.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "Section 4102 of H.R. 11270 as introduced moves the start of the SNAP state cost share from fiscal 2028 to fiscal 2030, a two-year delay; AskAmerica's bill data list H.R. 11270 as the farm bill, and Roll Call reports the House passed it 376-43 on Dec. 11 with the delay to fiscal 2030. The engrossed text was not read.",
+      "evidence": [
+        {
+          "label": "law.bills (119th Congress farm bill, H.R. 11270)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+          "askamerica": true,
+          "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND (title ILIKE '%farm bill%' OR title ILIKE '%agriculture reconciliation%' OR title ILIKE '%farm, food%') ORDER BY latest_action_date DESC FETCH FIRST 15 ROWS ONLY"
+        },
+        {
+          "label": "H.R. 11270 as introduced, Sec. 4102",
+          "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270ih/html/BILLS-119hr11270ih.htm"
+        },
+        {
+          "label": "Roll Call on House passage",
+          "url": "https://rollcall.com/2026/12/11/overwhelming-bipartisan-support-powers-farm-bill-through-house"
+        }
+      ],
+      "check_run": "q206/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -1192,10 +1326,23 @@
       "kind": "factual",
       "premise": null,
       "test": "True if USDA data show record-high farm input and fuel costs and low crop prices in recent years, with trade disputes disrupting exports. False if input costs or fuel costs were not at record levels. Cannot be determined if it turns on how 'record-high' and 'low' are read.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "AskAmerica's USDA farm income data show fertilizer and fuel expenses at nominal highs in 2022 ($36.6 billion and $18.5 billion), with 2026 forecasts higher still, and USDA corn cost data put the 2025 corn price at $3.93 a bushel against $6.48 in 2022. Whether that is \"record-high\" and \"low\" depends on nominal versus inflation-adjusted dollars and the baseline year; trade disruption was not checked against data.",
+      "evidence": [
+        {
+          "label": "ag.ers_farm_income (U.S. farm expenses by category, 2014 to 2026)",
+          "url": "https://askamerica.ai/catalog/schemas/ag/#ers_farm_income-table",
+          "askamerica": true,
+          "sql": "select \"year\", category, subcategory, amount from ag.ers_farm_income where state='US' and \"year\">=2014 and unit_desc='$1,000' and (category ilike '%expenses%' ) and (subcategory ilike '%fuel%' or subcategory ilike '%total%' or subcategory ilike '%feed%' or subcategory ilike '%seed%' or subcategory ilike '%pesticide%' or subcategory ilike '%interest%') order by subcategory, \"year\""
+        },
+        {
+          "label": "ag.ers_commodity_costs_returns (U.S. corn price and costs, 2014 to 2025)",
+          "url": "https://askamerica.ai/catalog/schemas/ag/#ers_commodity_costs_returns-table",
+          "askamerica": true,
+          "sql": "select \"year\", item, value from ag.ers_commodity_costs_returns where commodity ilike 'corn' and region ilike 'U.S.%' and (item ilike '%price%' or item ilike '%total operating%' or item ilike '%fuel%' or item ilike '%fertilizer%') and \"year\">=2014 order by item, \"year\""
+        }
+      ],
+      "check_run": "q207/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -1288,10 +1435,21 @@
       "kind": "factual",
       "premise": null,
       "test": "True if Moran announced a negotiated agreement on a veterans benefits bill. False if no agreement was reached. Cannot be determined if records are unavailable.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "Roll Call reports a deal between Moran and ranking member Richard Blumenthal on the Take Care of America's Veterans Act, a package built around the Major Richard Star Act, which Blumenthal and the VFW welcomed. AskAmerica's bill data list the underlying bills, H.R. 9237 and S. 4744; enactment remains open.",
+      "evidence": [
+        {
+          "label": "law.bills (Take Care of America's Veterans Act, 119th Congress)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+          "askamerica": true,
+          "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND title ILIKE '%Take Care of America%' FETCH FIRST 10 ROWS ONLY"
+        },
+        {
+          "label": "Roll Call on the Senate veterans benefits deal",
+          "url": "https://rollcall.com/2026/12/11/veterans-affairs-leaders-in-senate-reach-deal-on-benefits-bill"
+        }
+      ],
+      "check_run": "q208/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -1352,10 +1510,21 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the text of the Major Richard Star Act runs to about four pages. False if it is substantially longer. Cannot be determined if the text cannot be read.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The Major Richard Star Act (H.R. 2102) has a short title and one operative section, and the House-passed GPO print runs on pages 1 to 4 of a six-page file; AskAmerica's bill text index lists its versions. The introduced print is five pages, the cosponsor list filling much of the cover.",
+      "evidence": [
+        {
+          "label": "law.bill_text_versions (H.R. 2102 and S. 1032 text versions)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+          "askamerica": true,
+          "sql": "select bill_type, bill_number, version_type, format_type, url from law.bill_text_versions where congress=119 and ((bill_type='hr' and bill_number=2102) or (bill_type='s' and bill_number=1032))"
+        },
+        {
+          "label": "H.R. 2102 as passed by the House (PDF)",
+          "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr2102eh/pdf/BILLS-119hr2102eh.pdf"
+        }
+      ],
+      "check_run": "q209/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -1384,10 +1553,21 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the Major Richard Star Act would let combat-injured veterans receive retirement pay and disability compensation concurrently, increasing monthly payments for life. False if it would not increase their monthly payments. Cannot be determined if the text cannot be read.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "Section 2(a) of H.R. 2102 exempts chapter 61 combat-related retirees with fewer than 20 years of service from the offset of retired pay against VA disability compensation, and the CRS summary in AskAmerica's bill data says they would receive retirement pay \"without reduction, concurrently with their disability compensation.\" The text sets no end date.",
+      "evidence": [
+        {
+          "label": "law.bill_summaries (CRS summary of H.R. 2102 and S. 1032)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bill_summaries-table",
+          "askamerica": true,
+          "sql": "select bill_type, bill_number, action_description, summary_text from law.bill_summaries where congress=119 and ((bill_type='hr' and bill_number=2102) or (bill_type='s' and bill_number=1032))"
+        },
+        {
+          "label": "H.R. 2102 as passed by the House",
+          "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr2102eh/html/BILLS-119hr2102eh.htm"
+        }
+      ],
+      "check_run": "q209/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -1689,10 +1869,27 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the House passed Rick Scott's daylight saving time bill (the Sunshine Protection Act) by a 308-117 vote. False if the House vote count differs or it did not pass. Cannot be determined if the vote record is unavailable.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The House passed the Sunshine Protection Act (H.R. 139, the House companion to Scott's S. 29) on July 14, 2026 by 308 to 117 on roll call 238, the count shown in AskAmerica's member vote data and the House Clerk's record. Scott's S. 29 itself remains in Senate committee.",
+      "evidence": [
+        {
+          "label": "law.member_roll_call_votes (House roll call 238, 2026)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+          "askamerica": true,
+          "sql": "SELECT vote_cast, COUNT(*) n FROM law.member_roll_call_votes WHERE chamber='House' AND congress=119 AND roll_number=238 AND \"year\"=2026 GROUP BY vote_cast"
+        },
+        {
+          "label": "law.bill_recorded_votes (H.R. 139 and S. 29 recorded votes)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+          "askamerica": true,
+          "sql": "SELECT congress, bill_type, bill_number, action_date, action_text, url, roll_number FROM law.bill_recorded_votes WHERE congress=119 AND bill_type IN ('hr','s') AND bill_number IN (139,29) ORDER BY action_date"
+        },
+        {
+          "label": "House Clerk, roll call 238 (2026)",
+          "url": "https://clerk.house.gov/evs/2026/roll238.xml"
+        }
+      ],
+      "check_run": "q210/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -1753,10 +1950,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the House was scheduled to remain in session the following week. False if the House was scheduled to adjourn. Cannot be determined if the schedule was not published.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "A Dec. 1 WJLA report says Speaker Johnson was asked whether the House would \"stay in session through Dec. 17 as scheduled\" and said the House would work through Christmas if the Senate passed bills. The official House calendar could not be read directly, and no source said the House was scheduled to adjourn.",
+      "evidence": [
+        {
+          "label": "WJLA on the House schedule",
+          "url": "https://wjla.com/news/nation-world/johnson-says-house-will-work-through-christmas-if-senate-passes-bills-ndaa-government-funding-shutdown-republicans-rrt"
+        }
+      ],
+      "check_run": "q211/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -1849,10 +2051,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the Constitution makes the president commander in chief and gives Congress no command role. Cannot be determined because Congress holds the war and funding powers, so whether the statement excludes congressional limits on a war turns on legal interpretation.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "Article II, Section 2 makes the president Commander in Chief, while Article I gives Congress the powers to declare war, raise and support armies, make rules for the armed forces and control appropriations. Whether that leaves room for Congress to limit funding for a war turns on legal interpretation the text alone does not settle.",
+      "evidence": [
+        {
+          "label": "National Archives, Constitution transcript",
+          "url": "https://www.archives.gov/founding-docs/constitution-transcript"
+        }
+      ],
+      "check_run": "q212/askamerica/2026-12-12",
       "counter_statements": [
         190
       ],
@@ -2177,10 +2384,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the G20 hosting arrangement at Doral involves no payment to Trump's business. False if the record shows payments to Doral for the summit. Cannot be determined if the terms are not public.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "A White House official says Doral is hosting the summit \"at cost, meaning charging a rate that would yield the club no profits,\" which implies the club is paid but does not profit. No contract, rate or payment record is public, so neither reading of \"no money in it\" can be decided.",
+      "evidence": [
+        {
+          "label": "Chicago Tribune/AP on Trump and the G20 at Doral",
+          "url": "https://www.chicagotribune.com/2026/12/11/trump-g20/"
+        }
+      ],
+      "check_run": "q213/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -2210,11 +2422,20 @@
       },
       "kind": "factual",
       "premise": null,
-      "test": "True if no 2019 record shows Simpson criticizing the plan to hold the G7 at Doral. False if a 2019 record shows him criticizing it. Cannot be determined if no 2019 record is found either way.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "test": "The statement is about Simpson's memory, which no record can show. Supported if no 2019 record shows Simpson criticizing the plan to hold the G7 at Doral. Cannot be determined (unsettled) if a 2019 record shows him criticizing it, since that bears on what he said, not what he remembers; unsupported if no record is found either way.",
+      "result": "unsettled",
+      "finding": "Republished 2019 coverage of a Washington Post report quotes Simpson calling the Doral G7 plan \"politically insensitive\" and saying the president was \"doing it for his own benefit\"; the original Post article could not be read directly. A record of what he said in 2019 cannot show what he remembers.",
+      "evidence": [
+        {
+          "label": "Hot Air, Oct. 19, 2019, quoting the Washington Post",
+          "url": "https://hotair.com/headlines/2019/10/19/growing-number-republicans-struggle-defend-trump-g-7-choice-ukraine-syria-n338079"
+        },
+        {
+          "label": "AlterNet, October 2019",
+          "url": "https://www.alternet.org/2019/10/gop-lawmakers-openly-revolting-against-trumps-indefensible-decision-to-hold-g7-at-his-golf-resort/"
+        }
+      ],
+      "check_run": "q214/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -2279,10 +2500,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the Constitution's emoluments clauses bar payments of any kind to the president from foreign states. Cannot be determined if it turns on how the clauses apply to commercial transactions, which courts have not settled.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The Foreign Emoluments Clause bars accepting \"any present, Emolument, Office, or Title, of any kind whatever\" from a foreign state, but only \"without the Consent of the Congress.\" Whether payments for hotel rooms count as emoluments is a legal question the text does not settle.",
+      "evidence": [
+        {
+          "label": "National Archives, Constitution transcript",
+          "url": "https://www.archives.gov/founding-docs/constitution-transcript"
+        }
+      ],
+      "check_run": "q215/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -2377,10 +2603,23 @@
       "kind": "factual",
       "premise": null,
       "test": "True if military records or accounts by those who served with him confirm Moore led paratroopers in combat in Afghanistan. False if records show he did not serve in combat there. Cannot be determined if the accounts conflict.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "Moore deployed to Afghanistan with the 82nd Airborne's task force from August 2005 to March 2006, but his personnel file is unreleased. Three Army officers who served with him say he did staff work and did not lead paratroopers in combat, while his office cites a Combat Action Badge and a Marine officer describes convoy fire, so the accounts conflict with no deciding record.",
+      "evidence": [
+        {
+          "label": "WJLA, what is known about Moore's military record",
+          "url": "https://wjla.com/news/local/wes-moores-military-record-whats-known-what-isnt"
+        },
+        {
+          "label": "Washington Free Beacon on a third officer's account",
+          "url": "https://freebeacon.com/democrats/that-did-not-happen-third-soldier-who-served-with-wes-moore-in-afghanistan-disputes-his-war-stories-about-fierce-firefight-leading-troops-in-combat/"
+        },
+        {
+          "label": "FOX45 Baltimore on a second officer's account",
+          "url": "https://foxbaltimore.com/news/local/second-officer-speaks-out-accusing-governor-wes-moore-embellishing-military-record-bronze-star-maryland"
+        }
+      ],
+      "check_run": "q216/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -2417,10 +2656,23 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the record shows Moore came under fire during his Afghanistan service. False if the record rules that out. Cannot be determined if the accounts conflict and no official record decides it.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "Moore's Combat Action Badge is reported to be for an on-base rocket attack in late 2005, and a Marine officer describes convoy fire, which fits being under fire. Two officers who served with him dispute the firefight described in his book, and with his personnel file unreleased no official record decides it.",
+      "evidence": [
+        {
+          "label": "Washington Free Beacon on a third officer's account",
+          "url": "https://freebeacon.com/democrats/that-did-not-happen-third-soldier-who-served-with-wes-moore-in-afghanistan-disputes-his-war-stories-about-fierce-firefight-leading-troops-in-combat/"
+        },
+        {
+          "label": "FOX45 Baltimore on a second officer's account",
+          "url": "https://foxbaltimore.com/news/local/second-officer-speaks-out-accusing-governor-wes-moore-embellishing-military-record-bronze-star-maryland"
+        },
+        {
+          "label": "WJLA, what is known about Moore's military record",
+          "url": "https://wjla.com/news/local/wes-moores-military-record-whats-known-what-isnt"
+        }
+      ],
+      "check_run": "q216/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -7269,10 +7521,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if official data show Midwest farm bankruptcies at their highest level on record. False if they were higher in an earlier year on record.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "As reported by the American Farm Bureau Federation from U.S. Courts data, the Midwest had 121 Chapter 12 filings in 2025, up 70%, while national filings were 6,064 in 1987 with the Corn Belt among the top filing regions then, per a 2002 study. No earlier Midwest count was read and the U.S. Courts tables could not be read directly.",
+      "evidence": [
+        {
+          "label": "American Farm Bureau Federation, 2025 Chapter 12 filings",
+          "url": "https://www.fb.org/market-intel/farm-bankruptcies-continued-to-climb-in-2025"
+        },
+        {
+          "label": "Dixon et al. (2002), Chapter 12 filings in the United States",
+          "url": "https://ageconsearch.umn.edu/record/132366/files/Dixon2002.pdf"
+        }
+      ],
+      "check_run": "q204/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -7301,10 +7562,17 @@
       "kind": "factual",
       "premise": null,
       "test": "True if official data show tariffs imposed by this administration raised farm input costs. False if input costs fell. Cannot be determined if attribution to tariffs is not separable.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "AskAmerica's USDA farm income data show U.S. fertilizer expenses up about 16% from 2025 to 2026 while pesticide expenses fell, so input costs did not fall overall. No source found separates the effect of tariffs from energy prices and other causes.",
+      "evidence": [
+        {
+          "label": "ag.ers_farm_income (U.S. fertilizer and pesticide expenses, 2023 to 2026)",
+          "url": "https://askamerica.ai/catalog/schemas/ag/#ers_farm_income-table",
+          "askamerica": true,
+          "sql": "select year, variable_description_total, amount from ag.ers_farm_income where state='US' and year in (2023,2024,2025,2026) and (lower(variable_description_total) like '%fertilizer%' or lower(variable_description_total) like '%total production expenses%' or lower(variable_description_total) like '%pesticide%' or lower(variable_description_total) like '%feed purchased%') order by variable_description_total, year"
+        }
+      ],
+      "check_run": "q204/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -7333,10 +7601,21 @@
       "kind": "factual",
       "premise": null,
       "test": "True if official data show about 2 million children lost food assistance because of the administration's policies. False if the figure differs substantially. Cannot be determined if attribution is not separable.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "AskAmerica's SNAP data show participants falling from 41.6 million in July 2025 to 35.9 million in August 2026 but carry no monthly child counts. PBS reported 1.2 million fewer children by September with CBPP projecting more; the 2 million figure is an extrapolated estimate and USDA disputes attributing the drop to one policy.",
+      "evidence": [
+        {
+          "label": "fiscal.snap_benefits_by_geography (monthly SNAP participants, 2025 to 2026)",
+          "url": "https://askamerica.ai/catalog/schemas/fiscal/#snap_benefits_by_geography-table",
+          "askamerica": true,
+          "sql": "select year, month, sum(persons_participating) p from fiscal.snap_benefits_by_geography where month is not null and ((year=2025 and month in (1,2,3,4,5,6,7,8,9,10)) or (year=2026)) group by year, month order by year, month"
+        },
+        {
+          "label": "PBS NewsHour on children losing SNAP",
+          "url": "https://www.pbs.org/newshour/nation/more-than-1-2-million-children-have-lost-snap-benefits-since-last-july"
+        }
+      ],
+      "check_run": "q204/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
