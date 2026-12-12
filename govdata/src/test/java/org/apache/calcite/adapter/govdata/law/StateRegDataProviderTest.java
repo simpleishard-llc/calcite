@@ -87,4 +87,26 @@ class StateRegDataProviderTest {
         HEADER + "Atlantis,2023-03-06,x,y,a,,c,1,7,70,7,0,0,0,0\n");
     assertThrows(IOException.class, () -> StateRegDataProvider.aggregateZip(z, "statute", "t"));
   }
+
+  private static final String RELEASE_HEADER = "state,corpus,observation_year,document_id,"
+      + "date_collected,restrictions,words,shall,must,may_not,prohibited,required\n";
+
+  @Test void readsReleaseFormatAndSkipsUndatedStateYears() throws IOException {
+    String csv = RELEASE_HEADER
+        + "new_york,regulation,2026,1,2026-05-07,10.5,100,6,2,1,1,0\n"
+        + "new_york,regulation,2026,2,2026-05-09,2,20,1,1,0,0,0\n"
+        + "district_of_columbia,regulation,2025,3,2025-05-07,5,50,5,0,0,0,0\n"
+        + "arkansas,regulation,2024,4,,7,70,7,0,0,0,0\n";
+    File z = zip("R/regulations.csv", csv, "R/build/documents/2026/regulation/new_york.csv.gz", "x");
+    Map<String, StateRegDataProvider.Totals> m =
+        StateRegDataProvider.aggregateZip(z, "regulation", "t");
+    assertEquals(2, m.size());
+    Map<String, Object> ny = m.get("New York|2026").toRow();
+    assertEquals("NY", ny.get("state_abbr"));
+    assertEquals("2026-05-09", ny.get("snapshot_date"));
+    assertEquals(2L, ny.get("document_count"));
+    assertEquals(13L, ny.get("restrictions"));
+    assertEquals("DC", m.get("District of Columbia|2025").toRow().get("state_abbr"));
+    assertThrows(IOException.class, () -> StateRegDataProvider.aggregateZip(z, "statute", "t"));
+  }
 }
