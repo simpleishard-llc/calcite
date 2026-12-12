@@ -50,7 +50,6 @@ public class HouseholdDebtCreditStateTransformer implements StreamingResponseTra
       LoggerFactory.getLogger(HouseholdDebtCreditStateTransformer.class);
 
   static final String WORKBOOK = "area_report_by_year.xlsx";
-  private static final String RATE_LIMIT_KEY = "www.newyorkfed.org";
 
   private static final Pattern YEAR_HEADER = Pattern.compile("^Q4_(\\d{4})$");
   private static final Pattern STATE_CODE = Pattern.compile("^[A-Z]{2}$");
