@@ -72,6 +72,7 @@ public class HousingSchemaFactory implements GovDataSubSchemaFactory {
     m.put("zip_house_price_index", "fhfa");
     m.put("tract_house_price_index", "fhfa");
     m.put("hvs_homeownership_by_age", "census");
+    m.put("hvs_homeownership_by_state", "census");
     m.put("building_permits", "census");
     m.put("soc_new_single_family_houses", "census");
     m.put("homeowners_insurance_zip", "treasury");

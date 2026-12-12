@@ -856,6 +856,89 @@ FROM (SELECT COUNT(*) AS n FROM (
   GROUP BY data_year, age_group HAVING COUNT(*) > 1));
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: hvs_homeownership_by_state (Census HVS Tables 3, 15 and B-3; partition col: type)
+-- Quarterly 2005Q1 onward x 51 (>=4,400) plus annual 1984 onward x 52 (>=2,180).
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'housing', 'hvs_homeownership_by_state', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/hvs_homeownership_by_state', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'housing', 'hvs_homeownership_by_state', 'T2_row_count',
+  CASE WHEN n >= 6600 THEN 'pass' ELSE 'fail' END, n, 6600, 'Expected >=6600 state x period rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/hvs_homeownership_by_state', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/hvs_homeownership_by_state', allow_moved_paths := true) WHERE state_fips = '11' ORDER BY data_year DESC, period LIMIT 8;
+
+INSERT INTO dq_results
+SELECT 'housing', 'hvs_homeownership_by_state', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/hvs_homeownership_by_state', allow_moved_paths := true))
+  WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year'));
+
+INSERT INTO dq_results
+SELECT 'housing', 'hvs_homeownership_by_state', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/hvs_homeownership_by_state', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'geo_level'));
+
+-- geo_level (42 national rows among 6,600) is counted exactly: approx_unique can read it as 1.
+INSERT INTO dq_results
+SELECT 'housing', 'hvs_homeownership_by_state', 'T5_geo_levels',
+  CASE WHEN n = 2 THEN 'pass' ELSE 'fail' END, n, 2, 'Distinct geo_level values (state, national)'
+FROM (SELECT COUNT(DISTINCT geo_level) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/hvs_homeownership_by_state', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'housing', 'hvs_homeownership_by_state', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL state_name, data_year or period rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/hvs_homeownership_by_state', allow_moved_paths := true)
+  WHERE state_name IS NULL OR data_year IS NULL OR period IS NULL);
+
+INSERT INTO dq_results
+SELECT 'housing', 'hvs_homeownership_by_state', 'T7_value_ranges',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows with rate outside [20,95], margin outside (0,15], bad period/quarter pairing or missing state_fips'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/hvs_homeownership_by_state', allow_moved_paths := true)
+  WHERE homeownership_rate_pct < 20 OR homeownership_rate_pct > 95
+    OR margin_of_error_pct <= 0 OR margin_of_error_pct > 15
+    OR (period = 'annual') <> (quarter IS NULL)
+    OR (period <> 'annual' AND period <> 'Q' || quarter)
+    OR (geo_level = 'state') <> (state_fips IS NOT NULL)
+    OR data_year < 1984 OR data_year > 2100);
+
+INSERT INTO dq_results
+SELECT 'housing', 'hvs_homeownership_by_state', 'T7_margin_coverage',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'State rows lacking a margin where Census publishes one (all quarterly; annual 2008+ except 2022)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/hvs_homeownership_by_state', allow_moved_paths := true)
+  WHERE geo_level = 'state' AND margin_of_error_pct IS NULL
+    AND (period <> 'annual' OR (data_year >= 2008 AND data_year <> 2022)));
+
+INSERT INTO dq_results
+SELECT 'housing', 'hvs_homeownership_by_state', 'T7_states_per_period',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Periods without exactly 51 state rows'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT data_year, period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/hvs_homeownership_by_state', allow_moved_paths := true)
+  WHERE geo_level = 'state' GROUP BY data_year, period HAVING COUNT(*) <> 51));
+
+-- Published figures: DC 1984 annual 37.3; Alabama 2025 Q1 72.6 +/- 2.8.
+INSERT INTO dq_results
+SELECT 'housing', 'hvs_homeownership_by_state', 'T7_published_values',
+  CASE WHEN n = 2 THEN 'pass' ELSE 'fail' END, n, 2, 'Known published estimates present with their values'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/hvs_homeownership_by_state', allow_moved_paths := true)
+  WHERE (state_fips = '11' AND data_year = 1984 AND period = 'annual' AND ROUND(homeownership_rate_pct, 1) = 37.3)
+    OR (state_fips = '01' AND data_year = 2025 AND period = 'Q1' AND ROUND(homeownership_rate_pct, 1) = 72.6
+      AND ROUND(margin_of_error_pct, 1) = 2.8));
+
+INSERT INTO dq_results
+SELECT 'housing', 'hvs_homeownership_by_state', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (state_name, data_year, period) keys'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT state_name, data_year, period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/hvs_homeownership_by_state', allow_moved_paths := true)
+  GROUP BY state_name, data_year, period HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
 -- TABLE: homeowners_insurance_zip (Treasury FIO 2018-2022 snapshot; partition col: type)
 -- One-time release: 25,593 ZIP Codes x 5 years = 127,965 rows.
 -- ─────────────────────────────────────────────────────────────
