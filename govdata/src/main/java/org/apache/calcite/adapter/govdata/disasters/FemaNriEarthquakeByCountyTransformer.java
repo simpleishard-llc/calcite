@@ -41,7 +41,7 @@ import java.util.NoSuchElementException;
  * Index (NRI) county-level earthquake hazard, exposure, and expected-annual-loss data.
  *
  * <p>Hosted on FEMA's own ArcGIS Online tenant ({@code services.arcgis.com/XG15cJAlne2vxtgt}) as
- * the {@code NRI_Counties_Prod_v1181_view} FeatureServer layer — the canonical {@code
+ * the {@code National_Risk_Index_Counties} FeatureServer layer — the canonical {@code
  * hazards.fema.gov/nri} URLs 301-redirect to a landing page, not a data endpoint (confirmed live
  * 2026-09-11). Same "individually/agency-hosted ArcGIS mirror, not the .fema.gov domain itself"
  * pattern already accepted for {@code housing.opportunity_zones} — re-verify the item id if this
@@ -174,7 +174,6 @@ public class FemaNriEarthquakeByCountyTransformer implements StreamingResponseTr
     row.put("area_sq_mi", dbl(attrs.path("AREA")));
     row.put("risk_score", dbl(attrs.path("RISK_SCORE")));
     row.put("risk_rating", text(attrs, "RISK_RATNG"));
-    row.put("risk_national_pctl", dbl(attrs.path("RISK_NPCTL")));
     row.put("risk_state_pctl", dbl(attrs.path("RISK_SPCTL")));
     row.put("eal_score", dbl(attrs.path("EAL_SCORE")));
     row.put("eal_rating", text(attrs, "EAL_RATNG"));
