@@ -54,7 +54,6 @@ public class EpaAirToxicsAnnualTransformer implements RowTransformer {
     out.put("first_max_value", EpaAirDataSupport.parseDouble(n.get("1stmaxvalue")));
     out.put("observation_count", EpaAirDataSupport.parseInt(n.get("observationcount")));
     out.put("valid_day_count", EpaAirDataSupport.parseInt(n.get("validdaycount")));
-    out.put("num_obs_below_mdl", EpaAirDataSupport.parseInt(n.get("numobsbelowmdl")));
     out.put("latitude", EpaAirDataSupport.parseDouble(n.get("latitude")));
     out.put("longitude", EpaAirDataSupport.parseDouble(n.get("longitude")));
     return Collections.<Map<String, Object>>singletonList(out);
