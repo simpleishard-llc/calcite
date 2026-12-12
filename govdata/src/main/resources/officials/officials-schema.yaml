@@ -2147,7 +2147,7 @@ partitionedTables:
       kept as published, so a state breakdown covers only the unredacted rest. Months OPM has not
       yet received in full (a Department of War processing change affected September 2026) are
       published as received and republished as a new version when complete. Accessions and
-      separations, which OPM publishes alongside, are not in this table. Source:
+      separations by occupation are in federal_workforce_flows. Source:
       data.opm.gov/api/v1/files/employment.
 
     dimensions:
@@ -2241,6 +2241,142 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  # ---------------------------------------------------------------------------
+  # FEDERAL_WORKFORCE_FLOWS — OPM Federal Workforce Data, monthly separations and accessions
+  # ---------------------------------------------------------------------------
+  - name: federal_workforce_flows
+    # One fetch per calendar year of the OPM file month; the provider downloads that year's
+    # monthly separations and accessions files (keyless, data.opm.gov) through rawCache and
+    # aggregates them with DuckDB. OPM republishes a month as a new version, so the aggregate is
+    # hashed and a version change rewrites the year.
+    freshness:
+      type: hash
+    pattern: "type=federal_workforce_flows/year=*/*.parquet"
+    partitions: *year_partition
+    comment: >
+      Federal civilian separations (quits, retirements, terminations, transfers out) and
+      accessions (new hires, transfers in) by effective month, agency, sub-agency and
+      occupational series, from OPM's Federal Workforce Data (data.opm.gov), January 2005 to the
+      latest published month. flow_type is separation or accession; category is OPM's own
+      separation or accession category (for example QUIT, RETIREMENT - VOLUNTARY, TERMINATION
+      (EXPIRED APPT/OTHER), NEW HIRE - COMPETITIVE SERVICE APPOINTMENT); personnel_actions counts
+      actions, which is people only when a person has one action in the month. occupational_series
+      is the OPM series: 2152 is Air Traffic Control, so FAA air traffic controller quits and
+      retirements through the October to November 2025 shutdown are agency_subelement FEDERAL
+      AVIATION ADMINISTRATION with occupational_series_code 2152, by effective_month. Use it for
+      federal workforce attrition and hiring by occupation (nurses 0610, police 0083, IT 2210),
+      not for a headcount level: headcount is officials.federal_workforce_by_agency, which has
+      no occupation. Each OPM file holds the actions received in its file_month, so it can carry
+      effective months before its own month (late-processed actions); sum personnel_actions over
+      file_month for the total in an effective_month, never over effective_month for one file.
+      The year partition is the year of file_month. Department is not carried because the source
+      files do not have it; agency is OPM's agency name. State, grade, pay and demographic
+      fields are not carried. Source: data.opm.gov/api/v1/files/separations and
+      data.opm.gov/api/v1/files/accessions.
+
+    dimensions:
+      type:
+        - federal_workforce_flows
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2005}"
+        minYear: 2005
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        dataLag: 0
+
+    columns:
+      - name: flow_type
+        type: string
+        nullable: false
+        comment: "separation (left the federal civilian workforce or an agency) or accession (joined); PK component"
+      - name: file_month
+        type: string
+        nullable: false
+        comment: "YYYYMM of the OPM file the action arrived in (a later file can carry earlier effective months); PK component"
+      - name: effective_month
+        type: string
+        nullable: false
+        comment: "YYYYMM the personnel action took effect; PK component"
+      - name: agency_code
+        type: string
+        nullable: false
+        comment: OPM agency code (for example TD for Transportation); PK component
+      - name: agency
+        type: string
+        nullable: false
+        comment: Agency name as published
+      - name: agency_subelement_code
+        type: string
+        nullable: true
+        comment: OPM agency sub-element (bureau/component) code; PK component, null on some source cells
+      - name: agency_subelement
+        type: string
+        nullable: false
+        comment: Agency sub-element name as published, for example FEDERAL AVIATION ADMINISTRATION; PK component
+      - name: occupational_group_code
+        type: string
+        nullable: true
+        comment: OPM occupational group code (the first two digits of the series; 2100 is Transportation); null where OPM reports none
+      - name: occupational_group
+        type: string
+        nullable: true
+        comment: Occupational group name as published
+      - name: occupational_series_code
+        type: string
+        nullable: true
+        comment: "OPM occupational series code (2152 = Air Traffic Control); PK component, null where OPM reports none"
+      - name: occupational_series
+        type: string
+        nullable: true
+        comment: Occupational series name as published
+      - name: category_code
+        type: string
+        nullable: true
+        comment: "OPM separation or accession category code; PK component"
+      - name: category
+        type: string
+        nullable: true
+        comment: "OPM separation category (QUIT, RETIREMENT - VOLUNTARY, ...) or accession category (NEW HIRE - COMPETITIVE SERVICE APPOINTMENT, ...)"
+      - name: personnel_actions
+        type: long
+        nullable: false
+        comment: Count of personnel actions (separations or accessions) in this cell
+      - name: year
+        type: integer
+        nullable: false
+        comment: Calendar year of file_month; partition column
+
+    source:
+      type: http
+      # Placeholder URL: OpmFederalWorkforceFlowsProvider lists and downloads the monthly parquet
+      # files itself (the year comes from the dimension variable) and never uses HttpSource's fetch.
+      url: "https://data.opm.gov/api/v1/files/separations"
+      method: GET
+      response:
+        format: json  # ignored: OpmFederalWorkforceFlowsProvider returns rows directly
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.officials.OpmFederalWorkforceFlowsProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=federal_workforce_flows/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/officials"
+        tableName: federal_workforce_flows
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -2248,6 +2384,8 @@ partitionedTables:
 constraints:
   federal_workforce_by_agency:
     primaryKey: [snapshot_month, agency_code, agency_subelement_code, agency_subelement, state_abbr, country_name]
+  federal_workforce_flows:
+    primaryKey: [flow_type, file_month, effective_month, agency_code, agency_subelement_code, agency_subelement, occupational_series_code, occupational_series, category_code]
   members:
     primaryKey: [bioguide_id, congress]
     foreignKeys:
