@@ -2806,10 +2806,10 @@ partitionedTables:
     partitions: *static_partitions
     comment: >
       FEMA National Risk Index (NRI) county-level earthquake hazard, exposure, and
-      expected-annual-loss data — one row per county (3,142 rows). Verified live 2026-09-11:
+      expected-annual-loss data — one row per county (3,232 rows). Verified live 2026-09-11:
       San Francisco County CA earthquake_risk_rating "Relatively High" (San Andreas exposure);
       Story County IA "Very Low" (mid-continent). Also carries the NRI's overall
-      all-hazard composite (risk_score/risk_rating/risk_national_pctl/risk_state_pctl,
+      all-hazard composite (risk_score/risk_rating/risk_state_pctl,
       eal_score/eal_rating) for context, plus population/building_value/agriculture_value/
       area for normalizing the earthquake measures. The source layer carries 17 other
       hazard blocks (wildfire, hurricane, flood, tornado, etc.) on the same 367-field
@@ -2863,10 +2863,6 @@ partitionedTables:
         type: string
         nullable: true
         comment: NRI overall all-hazard composite risk rating (e.g. "Relatively High")
-      - name: risk_national_pctl
-        type: double
-        nullable: true
-        comment: NRI overall composite risk, national percentile (0-100)
       - name: risk_state_pctl
         type: double
         nullable: true
@@ -2948,16 +2944,18 @@ partitionedTables:
         nullable: true
         comment: >
           Earthquake-specific hazard-type risk index rating — the primary column for
-          "which counties have high earthquake risk" questions (ops#191's original ask)
+          "which counties have high earthquake risk" questions (ops#191's original ask).
+          Values: Very High, Relatively High, Relatively Moderate, Relatively Low, Very Low,
+          plus "Insufficient Data" and "No Rating" for counties FEMA does not rate
 
-    # NRI_Counties_Prod_v1181_view FeatureServer layer (FEMA's own ArcGIS Online tenant).
+    # National_Risk_Index_Counties FeatureServer layer (FEMA's own ArcGIS Online tenant).
     # outFields is scoped to the overall composite + full ERQK_* (earthquake) block — see
     # the table comment for why the other 17 hazard blocks on this layer aren't selected.
     # FemaNriEarthquakeByCountyTransformer pages with &resultOffset (ArcGIS caps a page at
     # resultRecordCount) until exceededTransferLimit is false.
     source:
       type: http
-      url: "https://services.arcgis.com/XG15cJAlne2vxtgt/ArcGIS/rest/services/NRI_Counties_Prod_v1181_view/FeatureServer/0/query?where=1%3D1&outFields=STATE,STATEABBRV,COUNTY,STCOFIPS,POPULATION,BUILDVALUE,AGRIVALUE,AREA,RISK_SCORE,RISK_RATNG,RISK_NPCTL,RISK_SPCTL,EAL_SCORE,EAL_RATNG,ERQK_EVNTS,ERQK_AFREQ,ERQK_EXPB,ERQK_EXPP,ERQK_EXPPE,ERQK_EXPT,ERQK_HLRB,ERQK_HLRP,ERQK_HLRR,ERQK_EALB,ERQK_EALP,ERQK_EALPE,ERQK_EALT,ERQK_EALS,ERQK_EALR,ERQK_RISKS,ERQK_RISKR&returnGeometry=false&f=json&resultRecordCount=2000"
+      url: "https://services.arcgis.com/XG15cJAlne2vxtgt/ArcGIS/rest/services/National_Risk_Index_Counties/FeatureServer/0/query?where=1%3D1&outFields=STATE,STATEABBRV,COUNTY,STCOFIPS,POPULATION,BUILDVALUE,AGRIVALUE,AREA,RISK_SCORE,RISK_RATNG,RISK_SPCTL,EAL_SCORE,EAL_RATNG,ERQK_EVNTS,ERQK_AFREQ,ERQK_EXPB,ERQK_EXPP,ERQK_EXPPE,ERQK_EXPT,ERQK_HLRB,ERQK_HLRP,ERQK_HLRR,ERQK_EALB,ERQK_EALP,ERQK_EALPE,ERQK_EALT,ERQK_EALS,ERQK_EALR,ERQK_RISKS,ERQK_RISKR&returnGeometry=false&f=json&resultRecordCount=2000"
       method: GET
       headers:
         User-Agent: "calcite-govdata (+mailto:kennethstott@gmail.com)"
