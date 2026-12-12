@@ -44,6 +44,20 @@ final class EpaAirDataSupport {
       "88101", "44201", "42401", "42602", "42101"));
 
   /**
+   * Ambient hazardous-air-pollutant (air toxics) parameter codes from the NATTS/UATMP/state
+   * networks that appear in the annual-summary file: the volatile organic compound and
+   * carbonyl HAPs (ethylene oxide, benzene, 1,3-butadiene, formaldehyde, chloroprene, ...).
+   * Metals and PAHs on particulate filters are not included.
+   */
+  static final Set<String> HAP_PARAMS = new HashSet<String>(Arrays.asList(
+      "43601", "45201", "43218", "43502", "43503", "43504", "43509", "43505", "43835",
+      "43804", "43803", "43817", "43824", "43860", "43815", "43843", "43802", "43704",
+      "43801", "43819", "43806", "43814", "43818", "43820", "43826", "43829", "43830",
+      "43831", "43844", "43372", "43231", "43441", "43438", "43447", "43552", "43560",
+      "45202", "45203", "45204", "45109", "45102", "45220", "45801", "45807", "45809",
+      "45810", "45850", "46201"));
+
+  /**
    * Re-keys a streamed CSV row by an alphanumeric-only, lowercased form of each header so
    * lookups are insensitive to spacing/casing/underscores (handles both {@code "State Code"}
    * and {@code "state_code"} keyings).
