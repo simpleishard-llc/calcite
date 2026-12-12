@@ -91,6 +91,9 @@ public class DimensionConfig {
   private final Integer cadenceLength;
   private final boolean cadenceYearEndsPeriod;
   private final Integer dataMonthLag;
+  private final Integer publicationLagMonths;
+  private final String validForDimension;
+  private final Map<String, List<String>> validForValues;
 
   /**
    * Returns a copy of this dimension with a different range start, leaving every other setting
@@ -110,6 +113,8 @@ public class DimensionConfig {
         .step(this.step)
         .dataLag(this.dataLag)
         .dataMonthLag(this.dataMonthLag)
+        .publicationLagMonths(this.publicationLagMonths)
+        .validFor(this.validForDimension, this.validForValues)
         .releaseMonth(this.releaseMonth)
         .periodLeadMonths(this.periodLeadMonths)
         .monthlyYtd(this.monthlyYtd)
@@ -169,6 +174,9 @@ public class DimensionConfig {
     this.cadenceLength = builder.cadenceLength;
     this.cadenceYearEndsPeriod = builder.cadenceYearEndsPeriod;
     this.dataMonthLag = builder.dataMonthLag;
+    this.publicationLagMonths = builder.publicationLagMonths;
+    this.validForDimension = builder.validForDimension;
+    this.validForValues = builder.validForValues;
   }
 
   /**
@@ -205,6 +213,34 @@ public class DimensionConfig {
    */
   public Integer getStep() {
     return step;
+  }
+
+  /**
+   * Months between the start of a data year and the first date its edition is requested, for
+   * YEAR_RANGE dimensions whose {@code year} is the edition itself. Edition {@code Y} is
+   * generated once 1 January {@code Y} plus this many months has been reached. It only caps the
+   * newest year; unlike {@link #getDataLag()} it does not shift {@code effective_year}. Null when
+   * not declared.
+   */
+  public Integer getPublicationLagMonths() {
+    return publicationLagMonths;
+  }
+
+  /**
+   * The earlier dimension whose value restricts this one, or null when this dimension combines
+   * with every value of the others.
+   */
+  public String getValidForDimension() {
+    return validForDimension;
+  }
+
+  /**
+   * For each value of {@link #getValidForDimension()}, the values of this dimension the source
+   * can answer. Empty when no restriction is declared.
+   */
+  public Map<String, List<String>> getValidForValues() {
+    return validForValues == null
+        ? Collections.<String, List<String>>emptyMap() : validForValues;
   }
 
   /**
@@ -646,6 +682,22 @@ public class DimensionConfig {
       builder.dataMonthLag(months);
     }
 
+    Object publicationLagObj = map.get("publicationLagMonths");
+    if (publicationLagObj != null) {
+      if (!(publicationLagObj instanceof Number)
+          || ((Number) publicationLagObj).intValue() < 0) {
+        throw new IllegalArgumentException("Dimension '" + name
+            + "': publicationLagMonths must be a non-negative integer, got "
+            + publicationLagObj);
+      }
+      builder.publicationLagMonths(((Number) publicationLagObj).intValue());
+    }
+
+    Object validForObj = map.get("validFor");
+    if (validForObj != null) {
+      parseValidFor(name, validForObj, builder);
+    }
+
     // Parse release month (1-12, month when data for previous year becomes available)
     Object releaseMonthObj = map.get("releaseMonth");
     if (releaseMonthObj instanceof Number) {
@@ -909,6 +961,32 @@ public class DimensionConfig {
     return sb.toString();
   }
 
+  private static void parseValidFor(String name, Object validForObj, Builder builder) {
+    String error = "Dimension '" + name + "': validFor needs 'dimension' (a name) and 'values' "
+        + "(a map of that dimension's values to lists)";
+    if (!(validForObj instanceof Map)) {
+      throw new IllegalArgumentException(error);
+    }
+    Map<?, ?> validFor = (Map<?, ?>) validForObj;
+    Object dimension = validFor.get("dimension");
+    Object values = validFor.get("values");
+    if (!(dimension instanceof String) || !(values instanceof Map)) {
+      throw new IllegalArgumentException(error);
+    }
+    Map<String, List<String>> allowed = new LinkedHashMap<String, List<String>>();
+    for (Map.Entry<?, ?> entry : ((Map<?, ?>) values).entrySet()) {
+      if (!(entry.getValue() instanceof List)) {
+        throw new IllegalArgumentException(error);
+      }
+      List<String> list = new ArrayList<String>();
+      for (Object v : (List<?>) entry.getValue()) {
+        list.add(String.valueOf(v));
+      }
+      allowed.put(String.valueOf(entry.getKey()), Collections.unmodifiableList(list));
+    }
+    builder.validFor((String) dimension, Collections.unmodifiableMap(allowed));
+  }
+
   /**
    * Builder for DimensionConfig.
    */
@@ -941,6 +1019,20 @@ public class DimensionConfig {
     private Integer cadenceLength;
     private boolean cadenceYearEndsPeriod;
     private Integer dataMonthLag;
+    private Integer publicationLagMonths;
+    private String validForDimension;
+    private Map<String, List<String>> validForValues;
+
+    public Builder publicationLagMonths(Integer publicationLagMonths) {
+      this.publicationLagMonths = publicationLagMonths;
+      return this;
+    }
+
+    public Builder validFor(String dimension, Map<String, List<String>> values) {
+      this.validForDimension = dimension;
+      this.validForValues = values;
+      return this;
+    }
 
     public Builder name(String name) {
       this.name = name;
