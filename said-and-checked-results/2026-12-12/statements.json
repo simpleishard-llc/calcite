@@ -2869,10 +2869,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if no record shows Vance discussing a 2028 endorsement with Trump before the October interview. False if a record shows such a discussion. Cannot be determined if no record exists either way.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "ABC News's report of the October interview confirms the wording. No record of an earlier conversation between Vance and Trump about an endorsement was found, but a private conversation would leave no public record either way.",
+      "evidence": [
+        {
+          "label": "ABC News, Vance on a possible Trump endorsement",
+          "url": "https://abcnews.com/Politics/jd-vance-thinks-trump-endorse-ran-president/story?id=137400567"
+        }
+      ],
+      "check_run": "q217/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -3143,10 +3148,27 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the Federal Reserve raised its key interest rate this week and the stock market fell sharply on Thursday. False if the Fed did not raise rates or the market did not fall. Whether the rate increase caused the drop cannot be determined.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The Federal Reserve raised the federal funds target range by a quarter point to 4 to 4.25 percent on Dec. 9, 2026, and on Thursday, Dec. 10, AskAmerica's market data show the Dow down 3.13% and the Nasdaq Composite down 3.03%, with the S&P 500 fund SPY down 2.93%. Whether the rate increase caused the drop cannot be determined.",
+      "evidence": [
+        {
+          "label": "econ.fred_indicators (Dow and Nasdaq daily closes, Dec. 8 to 10, 2026)",
+          "url": "https://askamerica.ai/catalog/schemas/econ/#fred_indicators-table",
+          "askamerica": true,
+          "sql": "SELECT series, \"date\", \"value\", ROUND(100.0*(\"value\"/LAG(\"value\") OVER (PARTITION BY series ORDER BY \"date\")-1),2) AS pct FROM econ.fred_indicators WHERE series IN ('DJIA','NASDAQCOM') AND \"date\" >= '2026-12-08' ORDER BY series, \"date\""
+        },
+        {
+          "label": "sec.stock_prices (SPY and VOO closes, Dec. 8 to 10, 2026)",
+          "url": "https://askamerica.ai/catalog/schemas/sec/#stock_prices-table",
+          "askamerica": true,
+          "sql": "SELECT ticker, \"date\", close FROM sec.stock_prices WHERE ticker IN ('SPY.US','VOO.US') AND \"date\" >= '2026-12-08' ORDER BY ticker, \"date\""
+        },
+        {
+          "label": "Federal Reserve FOMC statement, Dec. 9, 2026",
+          "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"
+        }
+      ],
+      "check_run": "q218/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -3305,10 +3327,25 @@
       "kind": "factual",
       "premise": null,
       "test": "True if a law or settlement term gives the president authority to direct TikTok settlement money to Washington projects. False if the law requires such money to go to the Treasury. Cannot be determined if it turns on legal interpretation.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The settlement, as reported by AP, says only that TikTok would wire the money to the U.S. treasurer, and 31 U.S.C. 3302(b), in AskAmerica's U.S. Code data, requires government receipts to be deposited in the Treasury unless another law provides otherwise. Whether any law or settlement term lets the administration direct the money to Washington projects is disputed, and the Justice Department's legal memo has not been released.",
+      "evidence": [
+        {
+          "label": "law.usc_sections (31 U.S.C. 3302)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+          "askamerica": true,
+          "sql": "SELECT * FROM law.usc_sections WHERE title_number = 31 AND section_number = '3302' FETCH FIRST 3 ROWS ONLY"
+        },
+        {
+          "label": "PBS NewsHour/AP on the Senate Democrats' inquiry",
+          "url": "https://www.pbs.org/newshour/politics/senate-democrats-are-investigating-the-use-of-tiktok-settlement-money-to-fund-trumps-dc-projects"
+        },
+        {
+          "label": "31 U.S.C. 3302 (Cornell LII)",
+          "url": "https://www.law.cornell.edu/uscode/text/31/3302"
+        }
+      ],
+      "check_run": "q219/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -3339,10 +3376,23 @@
       "kind": "factual",
       "premise": null,
       "test": "True if federal law gives the Justice Department control over settlements of litigation involving the United States. False if it does not. Whether that authority covers using the money for construction projects cannot be determined without legal interpretation.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "28 U.S.C. 516 reserves the conduct of litigation involving the United States to the Justice Department under the Attorney General, and 28 U.S.C. 519 has the Attorney General supervise all such litigation, \"except as otherwise authorized by law.\" Whether that authority covers directing settlement money to construction projects is a legal question this check did not decide.",
+      "evidence": [
+        {
+          "label": "28 U.S.C. 516 (Cornell LII)",
+          "url": "https://www.law.cornell.edu/uscode/text/28/516"
+        },
+        {
+          "label": "28 U.S.C. 519 (Cornell LII)",
+          "url": "https://www.law.cornell.edu/uscode/text/28/519"
+        },
+        {
+          "label": "31 U.S.C. 3711 (Cornell LII)",
+          "url": "https://www.law.cornell.edu/uscode/text/31/3711"
+        }
+      ],
+      "check_run": "q220/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -3371,10 +3421,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the Kremlin or another official record confirms Putin agreed to holiday ceasefires of Dec. 31-Jan. 2 and Jan. 6-8. False if the Kremlin denied agreeing. Cannot be determined if only Trump's account exists.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The Kremlin's statement of Dec. 11 by aide Yuri Ushakov says Putin proposed truces from 00:01 on Dec. 31 to 00:01 on Jan. 2 and from 00:01 on Jan. 6 to 00:01 on Jan. 8, and that Trump supported them.",
+      "evidence": [
+        {
+          "label": "Kremlin, Ushakov statement, Dec. 11, 2026",
+          "url": "http://www.kremlin.ru/events/president/news/81523"
+        },
+        {
+          "label": "Al Jazeera on the holiday ceasefire",
+          "url": "https://www.aljazeera.com/news/2026/12/12/russia-ukraine-agree-holiday-ceasefire-will-it-hold"
+        }
+      ],
+      "check_run": "q221/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -3403,10 +3462,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if an official record shows the U.S. asked for a Dec. 24-26 ceasefire and both sides are considering it. False if either side rejected it. Cannot be determined if only Trump's account exists.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "Ukraine's president, as reported by the Kyiv Post, named Dec. 24-26 as one of three periods under discussion among Kyiv, Moscow and Washington, but the Kremlin statement does not mention those dates. No Russian record of considering them, and no rejection, was found.",
+      "evidence": [
+        {
+          "label": "Kyiv Post on Zelensky's remarks",
+          "url": "https://www.kyivpost.com/post/92758"
+        },
+        {
+          "label": "Kremlin, Ushakov statement, Dec. 11, 2026",
+          "url": "http://www.kremlin.ru/events/president/news/81523"
+        }
+      ],
+      "check_run": "q221/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -3435,10 +3503,23 @@
       "kind": "factual",
       "premise": null,
       "test": "True if official Russian or Ukrainian records confirm a finalized exchange of 3,404 prisoners split evenly. False if the official figures differ. Cannot be determined if only Trump's account exists.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The 3,404 figure, 1,702 from each side, appears only in Trump's post; the Kremlin statement confirms a large exchange tentatively set for Dec. 15-16 without a number, and Ukraine's president described the \"largest exchange\" without a figure.",
+      "evidence": [
+        {
+          "label": "Kremlin, Ushakov statement, Dec. 11, 2026",
+          "url": "http://www.kremlin.ru/events/president/news/81523"
+        },
+        {
+          "label": "Trump's Truth Social post",
+          "url": "https://truthsocial.com/@realDonaldTrump/posts/117768762071386597"
+        },
+        {
+          "label": "Kyiv Post on the exchange",
+          "url": "https://www.kyivpost.com/post/92757"
+        }
+      ],
+      "check_run": "q221/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -3563,10 +3644,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if Massie has made no statement ruling out a 2028 presidential run. False if he has ruled it out. Cannot be determined if records are unavailable.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "Newsweek independently reports Massie declined to rule out a 2028 bid on CNN, and NBC reports he said on Meet the Press in May 2026, \"I will not rule out anything.\" No statement by him ruling out a 2028 run was found; his uncertainty about running as a Republican or an independent cannot be tested.",
+      "evidence": [
+        {
+          "label": "Newsweek on Khanna and Massie and 2028",
+          "url": "https://newsweek.com/ro-khanna-and-thomas-massie-discuss-2028-thinking-what-polls-show-12813677"
+        },
+        {
+          "label": "NBC Washington on Massie's 2028 paperwork",
+          "url": "https://www.nbcwashington.com/news/national-international/thomas-massie-paperwork-run-2028/4108621/"
+        }
+      ],
+      "check_run": "q222/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -3627,10 +3717,23 @@
       "kind": "factual",
       "premise": null,
       "test": "True if Khanna's and Massie's records show both opposing foreign wars and weapons to Israel and pushing Epstein file disclosure. False if either's record shows support for these. Cannot be determined if it turns on how 'ending foreign wars' is read.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "AskAmerica's House vote data show both members voting for Epstein file disclosure (H.R. 4405, 427-1), for repeated war powers resolutions, and against the 2023-24 Israel supplementals. Khanna voted for 2021 Iron Dome funding, which Massie opposed, so whether they agree on aid to Israel turns on how the statement is read.",
+      "evidence": [
+        {
+          "label": "law.member_roll_call_votes (Khanna and Massie on Israel, war powers and Epstein bills, 2021 to 2026)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+          "askamerica": true,
+          "sql": "SELECT b.congress, b.bill_type, b.bill_number, substr(b.title,1,90) AS t, v.action_date, max(CASE WHEN m.bioguide_id='K000389' THEN m.vote_cast END) AS khanna, max(CASE WHEN m.bioguide_id='M001184' THEN m.vote_cast END) AS massie FROM law.bill_recorded_votes v JOIN law.bills b ON b.congress=v.congress AND b.bill_type=v.bill_type AND b.bill_number=v.bill_number JOIN law.member_roll_call_votes m ON m.chamber=v.vote_chamber AND m.congress=v.vote_congress AND m.session_number=v.session_number AND m.roll_number=v.roll_number WHERE v.vote_chamber='House' AND m.bioguide_id IN ('K000389','M001184') AND (b.title ILIKE '%Israel%' OR b.title ILIKE '%Iron Dome%' OR b.title ILIKE '%war powers%' OR b.title ILIKE '%Iran%' OR b.title ILIKE '%Epstein%') AND b.congress>=117 GROUP BY b.congress,b.bill_type,b.bill_number,substr(b.title,1,90),v.action_date ORDER BY v.action_date"
+        },
+        {
+          "label": "law.member_roll_call_votes (Khanna and Massie on selected bills)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+          "askamerica": true,
+          "sql": "SELECT DISTINCT b.bill_number, v.roll_number, v.session_number, v.action_text, m.member_last_name, m.vote_cast FROM law.bill_recorded_votes v JOIN law.bills b ON b.congress=v.congress AND b.bill_type=v.bill_type AND b.bill_number=v.bill_number JOIN law.member_roll_call_votes m ON m.chamber=v.vote_chamber AND m.congress=v.vote_congress AND m.session_number=v.session_number AND m.roll_number=v.roll_number WHERE v.vote_chamber='House' AND m.bioguide_id IN ('K000389','M001184') AND b.bill_type='hr' AND ((b.congress=117 AND b.bill_number IN (3755,8297,5323)) OR (b.congress=118 AND b.bill_number IN (8034,7217,6126)) OR (b.congress=119 AND b.bill_number=4405)) ORDER BY b.bill_number, v.roll_number"
+        }
+      ],
+      "check_run": "q223/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -3659,10 +3762,29 @@
       "kind": "factual",
       "premise": null,
       "test": "True if Khanna's and Massie's records differ on taxing billionaires, Medicare for All, abortion rights and a living wage. False if they hold the same position on these. Cannot be determined if a position is not on record.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "AskAmerica's House vote data show Khanna and Massie voting opposite ways on abortion rights bills (H.R. 3755, H.R. 8297) and on the Raise the Wage Act (H.R. 582, 2019). Khanna sponsors a billionaire tax bill and cosponsors Medicare for All, but no vote, cosponsorship or statement by Massie on either was found.",
+      "evidence": [
+        {
+          "label": "law.member_roll_call_votes (Khanna and Massie on selected bills)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+          "askamerica": true,
+          "sql": "SELECT DISTINCT b.bill_number, v.roll_number, v.session_number, v.action_text, m.member_last_name, m.vote_cast FROM law.bill_recorded_votes v JOIN law.bills b ON b.congress=v.congress AND b.bill_type=v.bill_type AND b.bill_number=v.bill_number JOIN law.member_roll_call_votes m ON m.chamber=v.vote_chamber AND m.congress=v.vote_congress AND m.session_number=v.session_number AND m.roll_number=v.roll_number WHERE v.vote_chamber='House' AND m.bioguide_id IN ('K000389','M001184') AND b.bill_type='hr' AND ((b.congress=117 AND b.bill_number IN (3755,8297,5323)) OR (b.congress=118 AND b.bill_number IN (8034,7217,6126)) OR (b.congress=119 AND b.bill_number=4405)) ORDER BY b.bill_number, v.roll_number"
+        },
+        {
+          "label": "law.member_roll_call_votes (Raise the Wage Act passage vote, 2019)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+          "askamerica": true,
+          "sql": "SELECT DISTINCT b.congress, b.bill_number, substr(b.title,1,60) AS t, v.roll_number, v.action_text, m.member_last_name, m.vote_cast FROM law.bill_recorded_votes v JOIN law.bills b ON b.congress=v.congress AND b.bill_type=v.bill_type AND b.bill_number=v.bill_number JOIN law.member_roll_call_votes m ON m.chamber=v.vote_chamber AND m.congress=v.vote_congress AND m.session_number=v.session_number AND m.roll_number=v.roll_number WHERE v.vote_chamber='House' AND m.bioguide_id IN ('K000389','M001184') AND b.bill_type='hr' AND b.congress=116 AND b.bill_number=582 AND v.action_text LIKE '%passage%'"
+        },
+        {
+          "label": "law.bill_cosponsors (Medicare for All, Raise the Wage and billionaire tax bills, 2023 to 2026)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
+          "askamerica": true,
+          "sql": "SELECT b.congress, b.bill_type, b.bill_number, substr(b.title,1,80) AS t, b.sponsor_full_name, sum(CASE WHEN c.bioguide_id='K000389' THEN 1 ELSE 0 END) AS khanna_cosp, sum(CASE WHEN c.bioguide_id='M001184' THEN 1 ELSE 0 END) AS massie_cosp FROM law.bills b LEFT JOIN law.bill_cosponsors c ON c.congress=b.congress AND c.bill_type=b.bill_type AND c.bill_number=b.bill_number AND c.withdrawn_date IS NULL WHERE b.congress IN (118,119) AND b.bill_type='hr' AND (b.title ILIKE 'Medicare for All%' OR b.title ILIKE 'Expanded and Improved Medicare for All%' OR b.title ILIKE 'Raise the Wage Act%' OR b.title ILIKE 'Women''s Health Protection Act%' OR b.title ILIKE '%billionaire%' OR b.title ILIKE 'Fair Share Tax%') GROUP BY b.congress,b.bill_type,b.bill_number,substr(b.title,1,80),b.sponsor_full_name"
+        }
+      ],
+      "check_run": "q223/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -3827,10 +3949,25 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the record shows the Chinese car ban's language targets one company and the targeting is tied to that company's opposition to a union campaign. False if the bill does not single out a company. Whether opposition to unionizing is 'the only reason' cannot be determined from the record.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The House-passed text of H.R. 8730, identified in AskAmerica's bill data, sets general foreign-ownership thresholds and names no company, union or labor matter. Roll Call reports the thresholds fall in effect on Mercedes-Benz and relays the union link only as Paul's own assertion, so the reason remains undetermined.",
+      "evidence": [
+        {
+          "label": "law.bills (Connected Vehicle Security Act, 119th Congress)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+          "askamerica": true,
+          "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND (title ILIKE '%connected vehicle%' OR title ILIKE '%Chinese%' OR title ILIKE '%foreign adversar%vehicle%' OR title ILIKE '%foreign entit%concern%vehicle%') ORDER BY latest_action_date DESC"
+        },
+        {
+          "label": "H.R. 8730 as passed by the House",
+          "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr8730eh/html/BILLS-119hr8730eh.htm"
+        },
+        {
+          "label": "Roll Call on the Senate floor exchange",
+          "url": "https://rollcall.com/2026/12/11/sharp-words-on-senate-floor-as-chinese-car-ban-is-again-blocked"
+        }
+      ],
+      "check_run": "q224/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -3859,10 +3996,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if Mercedes-Benz's CEO or the company publicly supported the bill. False if the company opposed it. Cannot be determined if no record of the meeting or the company's position exists.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "Mercedes-Benz said publicly on Dec. 3-4 that it \"fully supports\" the revised bill, as reported by Roll Call and Reuters. No record of a meeting between Slotkin and the company's chief executive was found beyond her own remark.",
+      "evidence": [
+        {
+          "label": "Roll Call, Dec. 3, 2026, on the revised Chinese car bill",
+          "url": "https://www.rollcall.com/2026/12/03/more-tweaks-to-chinese-car-ban-bill-boost-prospects-for-passage"
+        },
+        {
+          "label": "Reuters via Devdiscourse, Mercedes-Benz backs revised bill",
+          "url": "https://www.devdiscourse.com/article/international/4016239-mercedes-benz-uaw-back-revised-legislation-to-ban-chinese-vehicles-in-us"
+        }
+      ],
+      "check_run": "q225/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -3959,10 +4105,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if Maryland officials reported that about 90% of unemployment beneficiaries had completed weekly certifications before the portal went down. False if official figures differ. Cannot be determined if no official figure is published.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "A Maryland labor department spokesperson, as quoted by the Baltimore Banner, said roughly 90% of claimants submitted their paperwork before the system went offline and would receive benefits that week. No official release was read, and whether payments went out on time cannot yet be known.",
+      "evidence": [
+        {
+          "label": "Baltimore Banner on Maryland's unemployment system",
+          "url": "https://www.thebanner.com/politics-power/state-government/maryland-unemployment-ai-hack-investigation-C3M7RA7DGNG2PN6GQ5RERS4PJU/"
+        }
+      ],
+      "check_run": "q226/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -4057,10 +4208,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if surveys (e.g., Pew/ANES) show more than three in four Americans trusted the federal government most of the time at some point in the past and fewer than one in five do today. False if current trust is above 20% or the past peak was below 75%. Cannot be determined if no comparable series exists.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "Pew's trend table, built from the National Election Studies and its own surveys, shows 77% trusting the federal government \"just about always\" or \"most of the time\" in October 1964 and 17% in September 2025, its latest reading.",
+      "evidence": [
+        {
+          "label": "Pew Research Center, Public Trust in Government 1958-2025",
+          "url": "https://www.pewresearch.org/politics/2025/12/04/public-trust-in-government-1958-2025/"
+        }
+      ],
+      "check_run": "q227/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -4255,10 +4411,15 @@
       "kind": "premised_prediction",
       "premise": "Under Senate rules, most legislation effectively needs a 60-vote supermajority to pass because of the filibuster.",
       "test": "True if Senate rules require 60 votes to end debate on most legislation. False if a simple majority suffices.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "Senate Rule XXII ends debate on a measure only with three-fifths of senators duly chosen and sworn, 60 of 100, so a simple majority cannot end debate on most legislation; budget reconciliation bills are among the exceptions.",
+      "evidence": [
+        {
+          "label": "Standing Rules of the Senate, Rule XXII (Senate Document 113-18)",
+          "url": "https://www.govinfo.gov/content/pkg/CDOC-113sdoc18/html/CDOC-113sdoc18.htm"
+        }
+      ],
+      "check_run": "q228/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -4351,10 +4512,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if Commerce/BIS records show nearly 100 added enforcement staff this year and 40% more data center inspections. False if official figures differ. Cannot be determined if no official figures are published.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsupported",
+      "finding": "No Commerce Department or BIS record giving the staffing or data center inspection figures was found. The search covered the BIS fiscal 2025 annual report (1,840 end-use checks, no data center breakdown), a transcript of the briefing and AskAmerica's catalog; Commerce testimony pages that refused automated reading were not checked.",
+      "evidence": [
+        {
+          "label": "BIS fiscal 2025 annual report",
+          "url": "https://www.bis.gov/media/documents/fy2025-bis-annual-report.pdf"
+        },
+        {
+          "label": "Roll Call Factba.se transcript of the Dec. 10 briefing",
+          "url": "https://rollcall.com/factbase/trump/transcript/donald-trump-press-briefing-todd-blanche-howard-lutnick-the-sticks-december-10-2026/"
+        }
+      ],
+      "check_run": "q229/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -4383,10 +4553,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if BIS records show $324 million in export enforcement penalties in 2025 versus $16 million in the Biden administration's final year. False if official figures differ. Cannot be determined if no official figures are published.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The BIS fiscal 2025 annual report says BIS imposed about $324 million in civil and criminal penalties in calendar 2025, up from about $16 million in 2024, and Under Secretary Kessler's July 2026 House testimony gives the same figures. CBS notes a $300 million penalty issued in 2023.",
+      "evidence": [
+        {
+          "label": "BIS fiscal 2025 annual report",
+          "url": "https://www.bis.gov/media/documents/fy2025-bis-annual-report.pdf"
+        },
+        {
+          "label": "Under Secretary Kessler, House Foreign Affairs testimony, July 14, 2026",
+          "url": "https://docs.house.gov/meetings/FA/FA00/20260714/119444/HHRG-119-FA00-Wstate-KesslerJ-20260714.pdf"
+        }
+      ],
+      "check_run": "q229/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -4415,10 +4594,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the Justice Department's charging documents allege the defendants went to great lengths to get Nvidia chips into China. False if the charges do not allege that. Cannot be determined if the documents are unavailable.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "Justice Department releases on the March 2026 indictment and the Dec. 8 superseding indictment allege false records, a pass-through company, repackaging and thousands of staged dummy servers used to pass inspections after real servers were shipped to China, plus front companies used to place orders. The indictment itself is an image file that could not be read directly.",
+      "evidence": [
+        {
+          "label": "Justice Department, superseding indictment release, Dec. 8, 2026",
+          "url": "https://www.justice.gov/opa/pr/three-defendants-charged-superseding-indictment-conspiring-divert-us-technology-china"
+        },
+        {
+          "label": "Justice Department, indictment release, March 19, 2026",
+          "url": "https://www.justice.gov/opa/pr/three-charged-conspiring-unlawfully-divert-cutting-edge-us-artificial-intelligence"
+        }
+      ],
+      "check_run": "q230/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -4447,10 +4635,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the Justice Department's charging documents allege downstream companies made a coordinated effort to deceive Commerce and BIS about diverting servers to China. False if they do not. Cannot be determined if the documents are unavailable.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The Justice Department's March 2026 release alleges dummy servers were staged at a warehouse rented by a Southeast Asian purchaser to try to pass a Commerce Department inspection, with concealment from U.S. authorities, and the superseding indictment adds a Japanese company, brokers and front companies. The releases do not name BIS and do not count the companies involved.",
+      "evidence": [
+        {
+          "label": "Justice Department, indictment release, March 19, 2026",
+          "url": "https://www.justice.gov/opa/pr/three-charged-conspiring-unlawfully-divert-cutting-edge-us-artificial-intelligence"
+        },
+        {
+          "label": "Justice Department, superseding indictment release, Dec. 8, 2026",
+          "url": "https://www.justice.gov/opa/pr/three-defendants-charged-superseding-indictment-conspiring-divert-us-technology-china"
+        }
+      ],
+      "check_run": "q230/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
