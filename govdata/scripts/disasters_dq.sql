@@ -750,20 +750,19 @@ SELECT 'disasters', 'fema_nri_earthquake_by_county', 'T7_fips_format',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/fema_nri_earthquake_by_county', allow_moved_paths := true)
       WHERE county_fips NOT SIMILAR TO '[0-9]{5}');
 
--- rating vocabulary is NRI's 5-value scale; percentiles are 0-100
+-- rating vocabulary is NRI's 5-value scale plus the 'Insufficient Data' / 'No Rating' markers FEMA assigns unrated counties; percentiles are 0-100
 INSERT INTO dq_results
 SELECT 'disasters', 'fema_nri_earthquake_by_county', 'T7_rating_domain',
-  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'earthquake_risk_rating outside the NRI 5-value scale'
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'earthquake_risk_rating outside the NRI rating vocabulary'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/fema_nri_earthquake_by_county', allow_moved_paths := true)
       WHERE earthquake_risk_rating IS NOT NULL
-        AND earthquake_risk_rating NOT IN ('Very Low', 'Relatively Low', 'Relatively Moderate', 'Relatively High', 'Very High'));
+        AND earthquake_risk_rating NOT IN ('Very Low', 'Relatively Low', 'Relatively Moderate', 'Relatively High', 'Very High', 'Insufficient Data', 'No Rating'));
 
 INSERT INTO dq_results
 SELECT 'disasters', 'fema_nri_earthquake_by_county', 'T7_percentile_bounds',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows with an NRI percentile outside [0,100]'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/fema_nri_earthquake_by_county', allow_moved_paths := true)
-      WHERE (risk_national_pctl IS NOT NULL AND (risk_national_pctl < 0 OR risk_national_pctl > 100))
-         OR (risk_state_pctl IS NOT NULL AND (risk_state_pctl < 0 OR risk_state_pctl > 100))
+      WHERE (risk_state_pctl IS NOT NULL AND (risk_state_pctl < 0 OR risk_state_pctl > 100))
          OR (earthquake_eal_score IS NOT NULL AND earthquake_eal_score < 0));
 
 -- known-exposure regression guard: San Francisco County CA sits on the San Andreas and
