@@ -324,7 +324,8 @@ public class SenateFinancialDisclosureProvider implements DataProvider {
     putText(row, "asset_type", r.get("Asset Type"));
     row.put("transaction_type",
         r.containsKey("Transaction Type") ? r.get("Transaction Type") : r.get("Type"));
-    row.put("transaction_date", iso(r.get("Transaction Date")));
+    row.put("transaction_date", transactionDate(r.get("Transaction Date"),
+        (Integer) row.get("calendar_year"), ((String) row.get("filing_date")).substring(0, 4)));
     amount(row, "amount", r.get("Amount"));
     putText(row, "comment", r.containsKey("Comments") ? r.get("Comments") : r.get("Comment"));
   }
@@ -459,5 +460,22 @@ public class SenateFinancialDisclosureProvider implements DataProvider {
       throw new GovDataException("eFD date '" + mdy + "' is not MM/DD/YYYY");
     }
     return m.group(3) + "-" + m.group(1) + "-" + m.group(2);
+  }
+
+  /**
+   * Transaction date as {@link #iso}. A Part 4b row covers the report's calendar year, and a
+   * report cannot disclose a transaction after the year it was filed, so a year before 1900 or
+   * after the filing year is a typing slip in the filer's text; the month and day are kept and the
+   * year is the report's calendar year.
+   */
+  static String transactionDate(String mdy, Integer calendarYear, String filingYear) {
+    String date = iso(mdy);
+    int year = Integer.parseInt(date.substring(0, 4));
+    if (calendarYear == null || (year >= 1900 && year <= Integer.parseInt(filingYear))) {
+      return date;
+    }
+    LOGGER.warn("eFD transaction date {} is outside 1900..{}; using report year {}", date,
+        filingYear, calendarYear);
+    return calendarYear + date.substring(4);
   }
 }

@@ -106,4 +106,17 @@ class SenateEfdReportParserTest {
     assertEquals("2025-08-11", SenateFinancialDisclosureProvider.iso("08/11/2025"));
     assertThrows(RuntimeException.class, () -> SenateFinancialDisclosureProvider.iso("Aug 2025"));
   }
+
+  @Test void malformedTransactionYearsTakeTheReportYear() {
+    assertEquals("2017-02-21",
+        SenateFinancialDisclosureProvider.transactionDate("02/21/0217", 2017, "2018"));
+    assertEquals("2023-09-25",
+        SenateFinancialDisclosureProvider.transactionDate("09/25/1013", 2023, "2024"));
+    assertEquals("2018-08-31",
+        SenateFinancialDisclosureProvider.transactionDate("08/31/2108", 2018, "2019"));
+    assertEquals("2021-05-21",
+        SenateFinancialDisclosureProvider.transactionDate("05/21/2121", 2021, "2022"));
+    assertEquals("2019-01-04",
+        SenateFinancialDisclosureProvider.transactionDate("01/04/2019", 2018, "2019"));
+  }
 }
