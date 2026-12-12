@@ -1219,3 +1219,109 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environm
 
 SELECT schema, tbl, test, status, value, threshold, detail
 FROM dq_results ORDER BY schema, tbl, test;
+
+-- ------------------------------------------------------------
+-- TABLE: usbr_reservoir_conditions
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'environment', 'usbr_reservoir_conditions', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/usbr_reservoir_conditions', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'environment', 'usbr_reservoir_conditions', 'T2_row_count',
+  CASE WHEN n >= 2000 THEN 'pass' ELSE 'fail' END, n, 2000, 'Expected >=2000 rows (7 series x current-year days)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/usbr_reservoir_conditions', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/usbr_reservoir_conditions', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'environment', 'usbr_reservoir_conditions', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/usbr_reservoir_conditions', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+INSERT INTO dq_results
+SELECT 'environment', 'usbr_reservoir_conditions', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/usbr_reservoir_conditions', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type','item_id','year','unit','result_type')));
+INSERT INTO dq_results
+SELECT 'environment', 'usbr_reservoir_conditions', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL PK rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/usbr_reservoir_conditions', allow_moved_paths := true) WHERE reservoir IS NULL OR parameter IS NULL OR obs_date IS NULL);
+INSERT INTO dq_results
+SELECT 'environment', 'usbr_reservoir_conditions', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (reservoir, parameter, obs_date) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT reservoir, parameter, obs_date FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/usbr_reservoir_conditions', allow_moved_paths := true) GROUP BY reservoir, parameter, obs_date HAVING COUNT(*) > 1));
+-- T7: DQ loads only the current year, so range checks are window-independent. Lake Mead has not been
+-- outside 1,000-1,230 ft since filling; Lake Powell outside 3,400-3,720 ft since 1990.
+INSERT INTO dq_results
+SELECT 'environment', 'usbr_reservoir_conditions', 'T7_mead_elevation_range',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Lake Mead elevation outside 1,000-1,230 ft'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/usbr_reservoir_conditions', allow_moved_paths := true)
+  WHERE reservoir = 'Lake Mead' AND parameter = 'elevation' AND (value < 1000 OR value > 1230));
+INSERT INTO dq_results
+SELECT 'environment', 'usbr_reservoir_conditions', 'T7_powell_elevation_range',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Lake Powell elevation outside 3,400-3,720 ft'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/usbr_reservoir_conditions', allow_moved_paths := true)
+  WHERE reservoir = 'Lake Powell' AND parameter = 'elevation' AND (value < 3400 OR value > 3720));
+INSERT INTO dq_results
+SELECT 'environment', 'usbr_reservoir_conditions', 'T7_storage_bounds',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Storage <= 0 or above 30,000,000 af'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/usbr_reservoir_conditions', allow_moved_paths := true)
+  WHERE parameter = 'storage' AND (value <= 0 OR value > 30000000));
+INSERT INTO dq_results
+SELECT 'environment', 'usbr_reservoir_conditions', 'T7_reservoir_parameter_coverage',
+  CASE WHEN n = 7 THEN 'pass' ELSE 'fail' END, n, 7, 'Distinct (reservoir, parameter) series'
+FROM (SELECT COUNT(*) AS n FROM (SELECT DISTINCT reservoir, parameter FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/usbr_reservoir_conditions', allow_moved_paths := true)));
+
+-- ------------------------------------------------------------
+-- TABLE: colorado_river_consumptive_use
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'environment', 'colorado_river_consumptive_use', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/colorado_river_consumptive_use', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'environment', 'colorado_river_consumptive_use', 'T2_row_count',
+  CASE WHEN n >= 2000 THEN 'pass' ELSE 'fail' END, n, 2000, 'Expected >=2000 rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/colorado_river_consumptive_use', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/colorado_river_consumptive_use', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'environment', 'colorado_river_consumptive_use', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/colorado_river_consumptive_use', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+INSERT INTO dq_results
+SELECT 'environment', 'colorado_river_consumptive_use', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/colorado_river_consumptive_use', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type')));
+INSERT INTO dq_results
+SELECT 'environment', 'colorado_river_consumptive_use', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL PK rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/colorado_river_consumptive_use', allow_moved_paths := true) WHERE year IS NULL OR state IS NULL OR source IS NULL OR use_category IS NULL);
+INSERT INTO dq_results
+SELECT 'environment', 'colorado_river_consumptive_use', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (year, state, source, use_category) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, state, source, use_category FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/colorado_river_consumptive_use', allow_moved_paths := true) GROUP BY year, state, source, use_category HAVING COUNT(*) > 1));
+-- T7: California mainstem use under the 1964 Decree is ~4.4 MAF/yr (apportionment 4.4 MAF;
+-- source workbook gives 4,424,247 af for 2022); Arizona ~1.0-1.2 MAF, Nevada < 0.3 MAF.
+INSERT INTO dq_results
+SELECT 'environment', 'colorado_river_consumptive_use', 'T7_california_2022_mainstream',
+  CASE WHEN v BETWEEN 4000000 AND 4800000 THEN 'pass' ELSE 'fail' END, v, 4424247, 'California 2022 mainstem consumptive use (af)'
+FROM (SELECT SUM(consumptive_use_af) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/colorado_river_consumptive_use', allow_moved_paths := true)
+  WHERE state = 'California' AND source = 'MAINSTREAM_SOURCE' AND year = 2022);
+INSERT INTO dq_results
+SELECT 'environment', 'colorado_river_consumptive_use', 'T7_year_span',
+  CASE WHEN lo = 1971 AND hi >= 2024 THEN 'pass' ELSE 'fail' END, hi, 2024, 'Year span starts 1971 and reaches >=2024'
+FROM (SELECT MIN(year) AS lo, MAX(year) AS hi FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/colorado_river_consumptive_use', allow_moved_paths := true));
