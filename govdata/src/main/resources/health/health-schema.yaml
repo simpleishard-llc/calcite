@@ -8241,6 +8241,111 @@ partitionedTables:
         snapshotRetentionDays: 7
         runCompaction: true
 
+  - name: cdc_yrbss_mental_health
+    # Socrata serves a version-based ETag on a HEAD; the dataset version is the change signal.
+    freshness:
+      type: etag
+    comment: >
+      CDC Youth Risk Behavior Surveillance System (YRBSS) mental-health indicators for US high-school
+      students, national and by participating state, for the survey years 2019, 2021 and 2023
+      (biennial; the 2025 wave is added upstream when CDC releases it). One row per question x area x
+      demographic subgroup x year, with the weighted percent and its 95% confidence interval.
+      Questions: felt sad or hopeless almost every day for two weeks (persistent sadness), seriously
+      considered attempting suicide, made a suicide plan, number of suicide attempts, poor mental health
+      in the past 30 days, and two substance-use items (illicit drugs ever, prescription pain medicine
+      misuse). demographics_type is Total, Sex or RaceEthnicity, with the subgroup in demographics_value
+      (no grade or sexual-identity breakdown in this source). area is a state name or 'United States'
+      (area_abbr XX); AZB and NYA are CDC's Arizona and New York (excluding New York City) sub-areas.
+      Values are percents of respondents, not counts. Survey years 1991-2017 are in CDC's archived DASH datasets
+      (k5bc-k3g8, svam-8dhg) and are not loaded here. Source: data.cdc.gov dataset nu3s-3dwd.
+    columns:
+      - name: year
+        comment: "YRBSS survey year (odd years: 2019, 2021, 2023)"
+        type: VARCHAR
+        nullable: true
+      - name: question
+        comment: "Survey question text, e.g. persistent sadness or hopelessness, seriously considered suicide"
+        type: VARCHAR
+        nullable: true
+      - name: area
+        comment: "State name, or the national total"
+        type: VARCHAR
+        nullable: true
+      - name: area_abbr
+        comment: "State abbreviation (CDC codes: XX = United States, AZB, NYA sub-areas)"
+        type: VARCHAR
+        nullable: true
+      - name: demographics_type
+        comment: "Subgroup dimension: Total, Sex or RaceEthnicity"
+        type: VARCHAR
+        nullable: true
+      - name: demographics_value
+        comment: "Subgroup value within demographics_type, e.g. Female, Black"
+        type: VARCHAR
+        nullable: true
+      - name: percent
+        comment: "Weighted percent of high-school students answering yes (or in the category)"
+        type: VARCHAR
+        nullable: true
+      - name: low_confidence_interval
+        comment: "95% confidence interval lower bound, percent"
+        type: VARCHAR
+        nullable: true
+      - name: high_confidence_interval
+        comment: "95% confidence interval upper bound, percent"
+        type: VARCHAR
+        nullable: true
+      - name: confidence_interval_formatted
+        comment: "Percent with its confidence interval as published, e.g. 45.9 (CI 38.8 - 53.1)"
+        type: VARCHAR
+        nullable: true
+      - name: type
+        comment: "Constant record-type discriminator cdc_yrbss_mental_health"
+        type: VARCHAR
+        nullable: false
+
+    source:
+      type: http
+      url: "https://data.cdc.gov/resource/nu3s-3dwd.json"
+      method: GET
+      parameters:
+        # Socrata pages stably only in a total order.
+        "$order": ":id"
+        "$limit": "1000"
+      response:
+        format: json
+        pagination:
+          type: OFFSET
+          pageSize: 1000
+          limitParam: "$limit"
+          offsetParam: "$offset"
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+
+    dimensions:
+      type:
+        - cdc_yrbss_mental_health
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
   - name: nchs_state_preterm_births
     freshness:
       type: etag
