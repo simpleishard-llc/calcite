@@ -665,9 +665,9 @@ public class DimensionConfig {
             + "': periodLeadMonths applies only to a yearRange with no publication lag.");
       }
       if (!(periodLeadObj instanceof Integer) || (Integer) periodLeadObj < 1
-          || (Integer) periodLeadObj > 11) {
+          || (Integer) periodLeadObj > 12) {
         throw new IllegalArgumentException("Dimension '" + builder.name
-            + "': periodLeadMonths must be an integer from 1 to 11, got '" + periodLeadObj + "'.");
+            + "': periodLeadMonths must be an integer from 1 to 12, got '" + periodLeadObj + "'.");
       }
       builder.periodLeadMonths((Integer) periodLeadObj);
     }
