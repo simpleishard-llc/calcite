@@ -14326,6 +14326,165 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  # --- BLS Union Members (CPS) -------------------------------------------------
+  # Fetched whole by org.apache.calcite.adapter.govdata.econ.UnionMembershipProvider.
+  - name: union_membership
+    dataset_type: snapshot
+    # One-request probe of the newest published year; the full pull (about 50 API requests) runs
+    # only when BLS publishes a new year (annual "Union Members" release, January).
+    freshness:
+      type: version
+      probe_url: "https://api.bls.gov/publicAPI/v2/timeseries/data/LUU0204899600?latest=true"
+      version_field: "Results.series[0].data[0].year"
+    pattern: "type=union_membership/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      Union membership of employed wage and salary workers from the BLS Current Population Survey
+      (LABSTAT survey LU, the annual "Union Members" release): number of union members and of
+      workers represented by a union (thousands of workers), and each as a percent of employed
+      wage and salary workers (the union membership rate and the union coverage rate). Annual.
+      National all-worker totals start in 1983 (members, represented, and by sex); state,
+      industry, occupation, age, race and Hispanic-origin breakdowns start in 2000. Breakdowns
+      carried: national, 50 states plus DC (grouping = state), private-sector industry (grouping =
+      industry), occupation, and age, sex, race and Hispanic origin (grouping = demographic), plus
+      government workers (federal, state, local) and private-sector workers as worker classes.
+      Excluded: self-employed workers (the survey counts wage and salary workers only; incorporated
+      self-employed are left out of the private and all-worker classes) and the BLS usual weekly
+      earnings series (union versus non-union median pay). Use for the union membership rate over
+      time ('is union membership falling'), which states and industries are most unionized, and
+      the public versus private sector gap. Long format: one row per (series, year); a count and
+      a percent are different rows, so ALWAYS filter on unit and union_status, and on grouping
+      (a national total is grouping = national with worker_class_code 16 and all other dimension
+      columns at their all-group value). The 2025 figures are 11-month averages that exclude
+      October 2025 (federal government shutdown). Source:
+      https://api.bls.gov/publicAPI/v2/timeseries/data/ (https://www.bls.gov/cps/union-membership.htm).
+      Cross-check history: unionstats.com (Hirsch and Macpherson) carries state and industry rates
+      back to 1983.
+    dimensions:
+      type:
+        - union_membership
+    columns:
+      - name: series
+        type: string
+        nullable: false
+        comment: BLS LU series identifier (LU + U unadjusted + survey codes); PK with year
+      - name: year
+        type: integer
+        nullable: false
+        comment: Calendar year of the annual average (2025 is an 11-month average, October excluded)
+      - name: grouping
+        type: string
+        nullable: false
+        comment: >
+          Which dimension the series breaks the national total down by: national, state, industry,
+          occupation or demographic (age, sex, race, Hispanic origin, alone or combined)
+      - name: state_fips
+        type: string
+        nullable: false
+        comment: Two-digit state FIPS code, with leading zero; 00 = U.S. total. Joins geo.states
+      - name: state_name
+        type: string
+        nullable: false
+        comment: State name, 'District of Columbia', or 'U.S. Total'
+      - name: worker_class_code
+        type: string
+        nullable: false
+        comment: >
+          BLS class-of-worker code: 16 = all wage and salary workers (excluding incorporated
+          self-employed), 17 = private-sector wage and salary workers, 03 = government, 04 = federal,
+          05 = state, 06 = local government
+      - name: worker_class
+        type: string
+        nullable: false
+        comment: BLS label of the class of worker
+      - name: industry_code
+        type: string
+        nullable: false
+        comment: BLS industry code; 0000 = all industries. Industry series cover private-sector workers only
+      - name: industry
+        type: string
+        nullable: false
+        comment: BLS industry label, e.g. 'Construction', 'Utilities', 'Health care and social assistance'; 'All Industries' for non-industry series
+      - name: occupation_code
+        type: string
+        nullable: false
+        comment: BLS occupation code; 0000 = all occupations
+      - name: occupation
+        type: string
+        nullable: false
+        comment: BLS occupation label; 'All Occupations' for non-occupation series
+      - name: age_group
+        type: string
+        nullable: false
+        comment: Age band, e.g. '16 to 24 years', '25 to 34 years', '65 years and over'; '16 years and over' for all ages
+      - name: race
+        type: string
+        nullable: false
+        comment: 'White, Black or African American, Asian, or All Races'
+      - name: hispanic
+        type: boolean
+        nullable: false
+        comment: TRUE for the Hispanic or Latino series; FALSE otherwise (not 'non-Hispanic')
+      - name: sex
+        type: string
+        nullable: false
+        comment: 'Men, Women or Both Sexes'
+      - name: work_schedule
+        type: string
+        nullable: false
+        comment: BLS labor-force-status code; 20 = employed (all), 25 = employed full time, 26 = employed part time
+      - name: union_status
+        type: string
+        nullable: false
+        comment: >
+          member = members of unions; represented = represented by unions (members plus nonmembers
+          covered by a union contract); all = all employed wage and salary workers in the group
+          (the denominator; counts only)
+      - name: unit
+        type: string
+        nullable: false
+        comment: thousands = thousands of workers; percent = percent of employed wage and salary workers in the group
+      - name: value
+        type: double
+        nullable: true
+        comment: Thousands of workers or percent, per unit. NULL where BLS prints "-"
+      - name: footnotes
+        type: string
+        nullable: true
+        comment: BLS footnote codes, comma separated
+    source:
+      type: http
+      url: "https://api.bls.gov/publicAPI/v2/timeseries/data/"
+      method: POST
+      parameters:
+        registrationKey: "{env:BLS_API_KEY}"
+        firstYear: "1983"
+      response:
+        format: json
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.econ.UnionMembershipProvider"
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=union_membership/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+        batchSize: 100000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        overwritePartitions: true
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
   # --- DOL NATIONAL DATABASE OF CHILDCARE PRICES ---
   - name: childcare_prices
     # DOL Women's Bureau NDCP, one keyless xlsx (92 MB, confirmed live 3 Dec 2026) holding every

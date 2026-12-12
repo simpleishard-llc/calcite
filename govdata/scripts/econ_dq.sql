@@ -3451,6 +3451,91 @@ SELECT 'econ', 'consumer_expenditures', 'pk_duplication',
   '(series, year) pairs appearing more than once'
 FROM (SELECT COUNT(*) AS bad FROM (SELECT series, year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/consumer_expenditures', allow_moved_paths := true) GROUP BY series, year HAVING COUNT(*) > 1));
 
+-- ============================================================================
+-- union_membership (BLS Union Members, CPS)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'econ', 'union_membership', 'existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '1',
+  'table is readable'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/union_membership', allow_moved_paths := true) LIMIT 1));
+
+-- 805 series; the 2000+ series carry about 25 years each, the 1983+ ones 43
+
+INSERT INTO dq_results
+SELECT 'econ', 'union_membership', 'row_count',
+  CASE WHEN n >= 15000 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '15000',
+  'row count meets minimum'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/union_membership', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'econ', 'union_membership', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/union_membership', allow_moved_paths := true))
+WHERE null_percentage = 100.0
+  AND column_name NOT IN ('footnotes');
+
+-- footnotes is NULL unless BLS flags an estimate; the rest are real constants of this release
+INSERT INTO dq_results
+SELECT 'econ', 'union_membership', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has only 1 distinct value'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/union_membership', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('type');
+
+-- Published BLS rates: national union membership rate 1983 = 20.1 and 2024 = 9.9 percent
+
+INSERT INTO dq_results
+SELECT 'econ', 'union_membership', 'expected_values',
+  CASE WHEN n = 2 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '2',
+  'national membership rate matches the published 1983 and 2024 figures'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/union_membership', allow_moved_paths := true) WHERE series = 'LUU0204899600' AND ((year = 1983 AND value = 20.1) OR (year = 2024 AND value = 9.9)));
+
+-- BLS Table 5 (2024): Alabama 6.6 and California 14.5 percent of employed are union members
+
+INSERT INTO dq_results
+SELECT 'econ', 'union_membership', 'expected_values',
+  CASE WHEN n = 2 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '2',
+  'state membership rates match the published 2024 Alabama and California figures'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/union_membership', allow_moved_paths := true) WHERE year = 2024 AND unit = 'percent' AND union_status = 'member' AND worker_class_code = '16' AND grouping = 'state' AND ((state_name = 'Alabama' AND value = 6.6) OR (state_name = 'California' AND value = 14.5)));
+
+-- every state, DC and the U.S. total has a membership rate in every year from 2000
+
+INSERT INTO dq_results
+SELECT 'econ', 'union_membership', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'years from 2000 where fewer than 51 states (incl. DC) have an all-worker membership rate'
+FROM (SELECT COUNT(*) AS bad FROM (SELECT year, COUNT(DISTINCT state_fips) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/union_membership', allow_moved_paths := true) WHERE grouping = 'state' AND unit = 'percent' AND union_status = 'member' AND value IS NOT NULL GROUP BY year HAVING COUNT(DISTINCT state_fips) <> 51));
+
+-- a rate is a percent: between 0 and 100, and members never exceed represented workers
+
+INSERT INTO dq_results
+SELECT 'econ', 'union_membership', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'percent rows outside 0-100'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/union_membership', allow_moved_paths := true) WHERE unit = 'percent' AND (value < 0 OR value > 100));
+
+INSERT INTO dq_results
+SELECT 'econ', 'union_membership', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'national all-worker years where members exceed represented workers'
+FROM (SELECT COUNT(*) AS bad FROM (SELECT year, MAX(value) FILTER (WHERE union_status = 'member') AS m, MAX(value) FILTER (WHERE union_status = 'represented') AS r FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/union_membership', allow_moved_paths := true) WHERE grouping = 'national' AND worker_class_code = '16' AND work_schedule = '20' AND unit = 'thousands' GROUP BY year) WHERE m > r);
+
+INSERT INTO dq_results
+SELECT 'econ', 'union_membership', 'pk_duplication',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  '(series, year) pairs appearing more than once'
+FROM (SELECT COUNT(*) AS bad FROM (SELECT series, year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/union_membership', allow_moved_paths := true) GROUP BY series, year HAVING COUNT(*) > 1));
+
 SELECT
   'econ'                                                          AS schema_name,
   SUM(CASE WHEN status = 'fail' THEN 1 ELSE 0 END)               AS total_fails,
