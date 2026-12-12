@@ -8978,6 +8978,175 @@ partitionedTables:
         compactionMinFiles: 3
         overwritePartitions: true
 
+  # --- FOMC SUMMARY OF ECONOMIC PROJECTIONS, ALFRED (every SEP release since Dec 2015) ---
+  - name: fomc_sep_projections
+    timeColumn: date  # projection target year (or meeting date for longer-run); this table has no column named 'year'
+    pattern: "type=fomc_sep_projections/series=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+        - name: series
+          type: VARCHAR
+    # Each series' whole real-time history is one request and changes only at the four SEP
+    # meetings a year, so the hash check skips the write on every other day.
+    freshness:
+      type: hash
+    comment: >
+      FOMC Summary of Economic Projections (SEP, the quarterly 'dot plot' and economic forecast
+      tables released with the March, June, September and December FOMC statements), from FRED /
+      ALFRED. Answers 'what does the Fed project for the federal funds rate / unemployment / PCE
+      inflation / GDP growth' and 'how many rate cuts or hikes does the median participant expect
+      next year'. One row per (series, date, realtime_start): the value is the projection
+      published at the SEP release dated realtime_start (the FOMC meeting's second day) and held
+      until realtime_end (9999-12-31 = the latest SEP). Releases that did not change a value
+      get no new row, so the projection AS OF a meeting is the row with realtime_start <= the
+      meeting date <= realtime_end; the LATEST projection path is realtime_end = 9999-12-31 and
+      `value` is not null. A NULL value row marks the vintage from which a target year is no
+      longer projected (the year has passed); NULL rows dated realtime_start 2015-01-01 are
+      source placeholders for target years that were never projected, so always filter
+      value IS NOT NULL for real projections. Vintages start with the 2015-12-16 release (FRED
+      holds no earlier SEP vintages). Series code = variable + statistic + optional LR suffix.
+      Variables: FEDTAR = federal funds rate (year-end midpoint of the target range, percent),
+      UNRATE = civilian unemployment rate (Q4 average, percent), PCECTPI = PCE inflation (Q4 to
+      Q4 percent change), JCXFE = core PCE inflation excluding food and energy (Q4 to Q4 percent
+      change), GDPC1 = real GDP growth (Q4 to Q4 percent change). Statistics: MD = median, RL /
+      RH = range low / high (all participants), CTL / CTH = central tendency low / high (drops
+      the 3 highest and 3 lowest), CTM = central tendency midpoint. For the horizon series
+      (no LR suffix) `date` is January 1 of the projection target year (2026-12-09 release:
+      date 2027-01-01 is the end-2027 projection). Longer-run series (suffix LR: FEDTARMDLR,
+      UNRATEMDLR, PCECTPIMDLR, GDPC1MDLR and their RL/RH/CTL/CTH/CTM siblings) are the rate the
+      economy is expected to converge to, and `date` is the FOMC meeting date itself; JCXFE has
+      no longer-run series. The count of rate moves implied by the median path is the difference
+      between FEDTARMD values for consecutive target years in one vintage, divided by the 0.25
+      point step; the SEP is a participant projection, not a policy commitment.
+    dimensions:
+      type:
+        - fomc_sep_projections
+      series:
+        - FEDTARMD
+        - FEDTARRL
+        - FEDTARRH
+        - FEDTARCTL
+        - FEDTARCTH
+        - FEDTARCTM
+        - FEDTARMDLR
+        - FEDTARRLLR
+        - FEDTARRHLR
+        - FEDTARCTLLR
+        - FEDTARCTHLR
+        - FEDTARCTMLR
+        - UNRATEMD
+        - UNRATERL
+        - UNRATERH
+        - UNRATECTL
+        - UNRATECTH
+        - UNRATECTM
+        - UNRATEMDLR
+        - UNRATERLLR
+        - UNRATERHLR
+        - UNRATECTLLR
+        - UNRATECTHLR
+        - UNRATECTMLR
+        - PCECTPIMD
+        - PCECTPIRL
+        - PCECTPIRH
+        - PCECTPICTL
+        - PCECTPICTH
+        - PCECTPICTM
+        - PCECTPIMDLR
+        - PCECTPIRLLR
+        - PCECTPIRHLR
+        - PCECTPICTLLR
+        - PCECTPICTHLR
+        - PCECTPICTMLR
+        - GDPC1MD
+        - GDPC1RL
+        - GDPC1RH
+        - GDPC1CTL
+        - GDPC1CTH
+        - GDPC1CTM
+        - GDPC1MDLR
+        - GDPC1RLLR
+        - GDPC1RHLR
+        - GDPC1CTLLR
+        - GDPC1CTHLR
+        - GDPC1CTMLR
+        - JCXFEMD
+        - JCXFERL
+        - JCXFERH
+        - JCXFECTL
+        - JCXFECTH
+        - JCXFECTM
+
+    columns:
+      - name: series
+        type: string
+        nullable: false
+        comment: >
+          FRED SEP series id (partition column): variable (FEDTAR fed funds rate, UNRATE
+          unemployment, PCECTPI PCE inflation, JCXFE core PCE inflation, GDPC1 real GDP growth) +
+          statistic (MD median, RL/RH range low/high, CTL/CTH central tendency low/high, CTM
+          central tendency midpoint) + optional LR for the longer-run value. Always filter on
+          series; FEDTARMD is the median fed funds rate path.
+      - name: realtime_start
+        type: date
+        nullable: false
+        comment: SEP release date (FOMC meeting end date) from which this projection was the published value
+      - name: realtime_end
+        type: date
+        nullable: false
+        comment: Last day this projection was the latest published value; 9999-12-31 means it is the latest SEP
+      - *date_column
+      - name: value
+        type: double
+        nullable: true
+        comment: Projected value in percent (see the series' variable for the unit basis); NULL when the target year is no longer projected from realtime_start
+
+    source:
+      type: http
+      url: "https://api.stlouisfed.org/fred/series/observations"
+      method: GET
+      parameters:
+        api_key: "{env:FRED_API_KEY}"
+        file_type: "json"
+        series_id: "{series}"
+        # output_type=1 = observations by real-time period: one row per (date, value interval);
+        # the whole vintage history of a series (< 200 rows here) fits one page.
+        output_type: "1"
+        realtime_start: "2015-01-01"
+        realtime_end: "9999-12-31"
+        limit: "100000"
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 502, 503, 504]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.econ.FredResponseTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=fomc_sep_projections/series=*/"
+      partition:
+        columns: [type, series]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        tableName: fomc_sep_projections
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        overwritePartitions: true
+
   # --- WORLD INDICATORS ---
   - name: world_indicators
     timeColumn: date  # observation time; this table has no column named 'year'
