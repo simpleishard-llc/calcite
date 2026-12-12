@@ -1065,13 +1065,13 @@
       "evidence": [
         {
           "label": "fiscal.snap_payment_error_rates (national rates, fiscal 2023 to 2025)",
-          "url": "https://askamerica.ai/catalog/schemas/fiscal/#snap_payment_error_rates-table",
+          "url": "https://askamerica.ai/catalog/schemas/fiscal/",
           "askamerica": true,
           "sql": "SELECT * FROM fiscal.snap_payment_error_rates WHERE fiscal_year >= 2023 AND geo_level='national'"
         },
         {
           "label": "fiscal.snap_payment_error_rates (states with lower rates, fiscal 2024 to 2025)",
-          "url": "https://askamerica.ai/catalog/schemas/fiscal/#snap_payment_error_rates-table",
+          "url": "https://askamerica.ai/catalog/schemas/fiscal/",
           "askamerica": true,
           "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN b.payment_error_rate < a.payment_error_rate THEN 1 ELSE 0 END) AS fell FROM fiscal.snap_payment_error_rates a JOIN fiscal.snap_payment_error_rates b ON a.state_name=b.state_name AND b.fiscal_year=2025 WHERE a.fiscal_year=2024 AND a.geo_level='state'"
         },
@@ -7218,10 +7218,21 @@
       "kind": "factual",
       "premise": null,
       "test": "True if 235 Article III judges were confirmed under Biden and that is the most in any four-year term since Carter. False if the count or the comparison is wrong.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "Federal Judicial Center data show 235 judicial confirmations between Jan. 20, 2021 and Jan. 20, 2025, including one Supreme Court seat and some elevations; Trump's first term had 237 on the same count. Counting each judge once, Biden has 230 against Trump's 229 (Pew: 228 against 226), so whether Biden's total is the most since Carter depends on how confirmations are counted. Carter's term had more on either count (266 confirmations, 260 judges).",
+      "evidence": [
+        {
+          "label": "Judicial confirmations and distinct judges by four-year term (officials.federal_judges)",
+          "url": "https://askamerica.ai/catalog/schemas/officials/#federal_judges-table",
+          "askamerica": true,
+          "sql": "SELECT w, COUNT(DISTINCT jid) dj, COUNT(*) conf FROM (\nSELECT jid, confirmation_date_1 c FROM officials.federal_judges UNION ALL SELECT jid, confirmation_date_2 FROM officials.federal_judges UNION ALL SELECT jid, confirmation_date_3 FROM officials.federal_judges UNION ALL SELECT jid, confirmation_date_4 FROM officials.federal_judges UNION ALL SELECT jid, confirmation_date_5 FROM officials.federal_judges UNION ALL SELECT jid, confirmation_date_6 FROM officials.federal_judges) t\nCROSS JOIN (SELECT 'Trump1' w, '2017-01-20' s, '2021-01-20' e UNION ALL SELECT 'Biden','2021-01-20','2025-01-20' UNION ALL SELECT 'Carter','1977-01-20','1981-01-20' UNION ALL SELECT 'Reagan2','1985-01-20','1989-01-20' UNION ALL SELECT 'Clinton1','1993-01-20','1997-01-20' UNION ALL SELECT 'Bush43-1','2001-01-20','2005-01-20') x\nWHERE c>=s AND c<e GROUP BY w ORDER BY dj DESC"
+        },
+        {
+          "label": "Pew Research Center, Jan. 9, 2025: How Biden compares in appointing federal judges",
+          "url": "https://www.pewresearch.org/short-reads/2025/01/09/how-biden-compares-with-other-recent-presidents-in-appointing-federal-judges/"
+        }
+      ],
+      "check_run": "q255/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -7250,10 +7261,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if official data show just under 10% of the 40,000+ people released under the First Step Act through January 2024 were rearrested. False if official figures differ.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The Bureau of Prisons' June 2024 First Step Act report says 44,673 people had been released under the Act as of Jan. 28, 2024, and 4,328 of them (9.7%) had recidivated, counted as either a rearrest or a return to BOP custody.",
+      "evidence": [
+        {
+          "label": "Bureau of Prisons, First Step Act Annual Report, June 2024 (pp. 40-41)",
+          "url": "https://www.bop.gov/inmates/fsa/docs/first-step-act-annual-report-june-2024.pdf"
+        }
+      ],
+      "check_run": "q255/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -7314,10 +7330,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the SAFEGUARDS Act text directs $400 million a year from existing fee revenue to airport security capital projects. False if the figure or source differs.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The SAFEGUARDS Act text printed in the Record amends 49 U.S.C. 44923(h) so that, for fiscal years 2026 through 2036, the first $400 million of aviation security fees each year is available to be deposited in the Aviation Security Capital Fund, which pays for airport security capital projects.",
+      "evidence": [
+        {
+          "label": "Congressional Record, Dec. 10, 2026, p. S6132: SAFEGUARDS Act text",
+          "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-10/html/CREC-2026-12-10-pt1-PgS6132.htm"
+        }
+      ],
+      "check_run": "q256/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -7348,10 +7369,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if March of Dimes or another official source classifies more than one-third of Alabama's 67 counties as maternity care deserts. False if fewer.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "March of Dimes' 2026 Alabama maternity care report, using 2024 data, classifies 37.3% of Alabama's counties as maternity care deserts. That is about 25 of 67 counties, more than one-third.",
+      "evidence": [
+        {
+          "label": "March of Dimes, Maternity Care Report: Alabama (2026)",
+          "url": "https://www.marchofdimes.org/peristats/assets/s3/reports/mcd/Maternity-Care-Report-Alabama.pdf"
+        }
+      ],
+      "check_run": "q257/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -7382,10 +7408,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if an official source reports more than 2 million women live in counties without an obstetric provider. False if the figure is substantially lower.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "March of Dimes' 2024 maternity care deserts report says more than 2.3 million women of reproductive age live in counties with no hospital offering obstetric care, no birth center and no obstetric clinician. March of Dimes is a nonprofit working from federal data; no federal agency publishes this count.",
+      "evidence": [
+        {
+          "label": "March of Dimes, 2024 maternity care deserts report release",
+          "url": "https://www.marchofdimes.org/about/news/march-dimes-2024-maternity-care-deserts-report-reveals-millions-families-unable-to"
+        }
+      ],
+      "check_run": "q258/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -7414,10 +7445,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if FAA records show 1,898 investigations, 1,369 enforcement actions and $22.9 million in fines against unruly passengers. False if FAA figures differ.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The FAA publishes its unruly-passenger totals only in an interactive graph that could not be read as text, and no AskAmerica table covers them. Year-by-year figures that USAFacts and the FAA have reported do not cover a five-year window that can be matched to the statement.",
+      "evidence": [
+        {
+          "label": "FAA, Unruly Passenger statistics",
+          "url": "https://www.faa.gov/unruly"
+        },
+        {
+          "label": "USAFacts on unruly passengers",
+          "url": "https://usafacts.org/articles/whats-behind-all-these-cases-of-unruly-aircraft-passengers/"
+        }
+      ],
+      "check_run": "q259/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -7446,10 +7486,27 @@
       "kind": "premised_prediction",
       "premise": "Congress has not authorized the use of military force in the U.S. war with Iran.",
       "test": "True if Congress has passed no authorization for the use of military force against Iran. False if such an authorization was enacted.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The only 119th Congress law with Iran in its title is a sanctions act, H.R. 5334. H.J.Res. 176, an authorization for use of military force against Iran, was referred to committee on May 7, 2026 and has not moved, and the war powers resolutions the House passed did not become law.",
+      "evidence": [
+        {
+          "label": "Iran military-force and war powers measures (law.bills)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+          "askamerica": true,
+          "sql": "SELECT * FROM law.bills WHERE (title ILIKE '%Iran%' AND (title ILIKE '%military force%' OR title ILIKE '%authoriz%')) FETCH FIRST 20 ROWS ONLY"
+        },
+        {
+          "label": "Enacted 119th Congress laws with Iran in the title (law.bills)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+          "askamerica": true,
+          "sql": "SELECT bill_type, bill_number, title, latest_action_date, law_number FROM law.bills WHERE congress=119 AND law_number IS NOT NULL AND (title ILIKE '%Iran%') FETCH FIRST 20 ROWS ONLY"
+        },
+        {
+          "label": "NPR, July 23, 2026: House approves resolution to end war in Iran",
+          "url": "https://www.npr.org/2026/07/23/nx-s1-5904515/congress-iran-war-powers-vote"
+        }
+      ],
+      "check_run": "q260/askamerica/2026-12-12",
       "counter_statements": [
         44
       ],
@@ -7480,10 +7537,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if Pentagon figures show 23 U.S. servicemembers killed in the Iran war. False if Pentagon figures show a different number.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "Stars and Stripes reported on Oct. 29, 2026 that the Pentagon's casualty database had been revised to 23 deaths, 15 under Operation Epic Fury and 8 under overseas operations. No later Pentagon figure was found, and the database itself could not be read.",
+      "evidence": [
+        {
+          "label": "Stars and Stripes, Oct. 29, 2026: Pentagon raises official death toll to 23",
+          "url": "https://www.stripes.com/theaters/middle_east/2026-10-29/pentagon-iran-war-troops-deaths-23299434.html"
+        }
+      ],
+      "check_run": "q260/askamerica/2026-12-12",
       "counter_statements": [
         160
       ],
@@ -7514,10 +7576,21 @@
       "kind": "factual",
       "premise": null,
       "test": "True if Republicans hold majorities in the House and Senate and the presidency as of December 2026. False if any of these is held by Democrats.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The current congressional roster shows 218 Republicans among 432 seated House members and 54 Republicans in the Senate, majorities in both chambers, and the White House lists Donald Trump as president. The November 2026 election results do not take effect until January 2027.",
+      "evidence": [
+        {
+          "label": "Current members of Congress by chamber and party (officials.current_members)",
+          "url": "https://askamerica.ai/catalog/schemas/officials/#current_members-view",
+          "askamerica": true,
+          "sql": "SELECT CASE WHEN district IS NULL THEN 'Senate' ELSE 'House' END AS chamber, party_name, COUNT(*) AS n FROM officials.current_members WHERE voting_member GROUP BY CASE WHEN district IS NULL THEN 'Senate' ELSE 'House' END, party_name ORDER BY 1,2"
+        },
+        {
+          "label": "White House, The Administration",
+          "url": "https://www.whitehouse.gov/administration/"
+        }
+      ],
+      "check_run": "q261/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -7642,10 +7715,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if ODNI transparency reports show U.S. person queries of Section 702 data fell from about 3 million in 2021 to about 7,400 in 2025. False if the figures differ.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The Brennan Center reports the FBI's 2021 figure as \"up to 3.4 million\" U.S. person queries and its 2025 figure as 7,413, which it attributes to a Justice Department letter rather than an ODNI report. Every ODNI report returned an access error, so the official table could not be read.",
+      "evidence": [
+        {
+          "label": "Brennan Center: The truth behind Section 702 query statistics",
+          "url": "https://www.brennancenter.org/our-work/analysis-opinion/truth-behind-section-702-query-statistics"
+        },
+        {
+          "label": "ODNI release on its calendar year 2025 transparency report (GlobalSecurity copy)",
+          "url": "https://www.globalsecurity.org/intell/library/news/2026/intell-260401-dni01.htm"
+        }
+      ],
+      "check_run": "q262/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -7674,10 +7756,25 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the defense authorization act has been enacted 65 consecutive years. False if the streak differs.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The FY2026 defense authorization act became Public Law 119-60 on Dec. 18, 2025. The Senate Republican Leader's office and With Honor Action both describe it as the 65th consecutive year of enactment; the pending FY2027 bill would be the 66th, as Schmidt said.",
+      "evidence": [
+        {
+          "label": "FY2026 NDAA enactment, P.L. 119-60 (law.bills)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+          "askamerica": true,
+          "sql": "SELECT congress, bill_type, bill_number, title, law_number, latest_action_date FROM law.bills WHERE congress=119 AND law_number IS NOT NULL AND title ILIKE '%National Defense Authorization Act for Fiscal Year%' FETCH FIRST 10 ROWS ONLY"
+        },
+        {
+          "label": "Senate Republican Leader, research page on the NDAA",
+          "url": "https://www.republicanleader.senate.gov/newsroom/research/senate-passes-the-ndaa-codifying-president-trumps-peace-through-strength-agenda"
+        },
+        {
+          "label": "With Honor Action, Dec. 18, 2025, on the FY26 NDAA",
+          "url": "https://withhonor.org/news/with-honor-action-applauds-fy26-ndaa-marking-65-consecutive-years-of-passage/"
+        }
+      ],
+      "check_run": "q263/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -7706,10 +7803,27 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the ROTOR Act provisions in the defense bill require all commercial and military aircraft to broadcast position (ADS-B Out). False if exemptions remain. Cannot be determined if the text cannot be read.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The ROTOR Act as passed by the Senate (S. 2503) narrows, but keeps, the exception that lets aircraft on sensitive government missions fly without broadcasting their position, and adds notice and reporting rules. The version carried in the defense bill could not be read: the reported text of H.R. 11244 on govinfo does not contain it.",
+      "evidence": [
+        {
+          "label": "ROTOR Act bills in the 119th Congress (law.bills)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+          "askamerica": true,
+          "sql": "SELECT congress, bill_type, bill_number, title, latest_action_text FROM law.bills WHERE congress=119 AND (title ILIKE '%ROTOR%' OR title ILIKE '%Rotorcraft%' OR title ILIKE '%Rotor%') FETCH FIRST 10 ROWS ONLY"
+        },
+        {
+          "label": "FY2027 defense authorization bills and status (law.bills)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+          "askamerica": true,
+          "sql": "SELECT bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND title ILIKE '%National Defense Authorization Act for Fiscal Year 2027%' FETCH FIRST 10 ROWS ONLY"
+        },
+        {
+          "label": "S. 2503, ROTOR Act, engrossed in the Senate",
+          "url": "https://www.govinfo.gov/content/pkg/BILLS-119s2503es/html/BILLS-119s2503es.htm"
+        }
+      ],
+      "check_run": "q264/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -7738,10 +7852,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if official estimates put U.S. spending on post-9/11 Middle East wars above $3 trillion and U.S. military deaths near 7,000. False if official figures differ substantially. Cannot be determined if it turns on what is counted.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "Brown University's Costs of War project counts 7,040 U.S. military deaths in the post-9/11 wars. On spending, Defense Department war appropriations for Iraq, Syria and Afghanistan total about $1.6 trillion through fiscal 2020, while Brown's broader estimates run from $5.8 trillion to $8 trillion, so \"over $3 trillion\" depends on which costs are counted.",
+      "evidence": [
+        {
+          "label": "Brown University Costs of War: Budgetary costs of the post-9/11 wars (2021)",
+          "url": "https://watson.brown.edu/costsofwar/figures/2021/BudgetaryCosts"
+        }
+      ],
+      "check_run": "q265/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -7770,10 +7889,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if official (EPA/USDA/EIA) or industry data show E15 typically sells 20 to 40 cents per gallon below E10. False if the typical discount is outside that range. Cannot be determined if estimates vary.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "Estimates of the E15 discount vary. Iowa's agriculture department reports an average of 15 cents a gallon below E10 in 2025, and an EIA note found 3 to 10 cents in most markets. EIA does not collect E15 sales data, so no national official measure exists.",
+      "evidence": [
+        {
+          "label": "EIA, Today in Energy: E15 prices",
+          "url": "https://www.eia.gov/todayinenergy/detail.php?id=40095"
+        },
+        {
+          "label": "Iowa Department of Agriculture, 2025 retailers' fuel gallons report",
+          "url": "https://iowaagriculture.gov/news/iowa-annual-retailers-fuel-gal-report"
+        }
+      ],
+      "check_run": "q266/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -7802,10 +7930,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if official data show nearly 200 rural hospitals closed in the past two decades. False if the count differs substantially.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The UNC Sheps Center lists 198 rural hospital closures since January 2005: 110 complete closures and 88 conversions that ended inpatient care. The claim that hundreds more are at risk was not tested.",
+      "evidence": [
+        {
+          "label": "UNC Sheps Center, Rural Hospital Closures",
+          "url": "https://www.shepscenter.unc.edu/programs-projects/rural-health/rural-hospital-closures/"
+        }
+      ],
+      "check_run": "q266/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -7868,10 +8001,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if USDA data show about 50 million people in food-insecure households. False if the figure differs substantially.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "USDA's Economic Research Service reports that 47.9 million people lived in food-insecure households in 2024 (33.8 million adults and 14.1 million children), about 14.4% of the population.",
+      "evidence": [
+        {
+          "label": "USDA ERS, Household Food Security in the United States in 2024 (ERR-358)",
+          "url": "https://ers.usda.gov/sites/default/files/_laserfiche/publications/113623/ERR-358.pdf?v=39901"
+        }
+      ],
+      "check_run": "q267/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -7900,10 +8038,21 @@
       "kind": "factual",
       "premise": null,
       "test": "True if USDA data show about 2 million children and 4 million adults lost SNAP benefits since the 2025 law. False if the figures differ substantially. Cannot be determined if attribution to the law is not separable.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "USDA monthly data show SNAP participation falling from 41.6 million in July 2025 to 35.9 million in August 2026, a drop of about 5.7 million. USDA's monthly data do not separate children from adults or show how much of the drop is due to the law; PBS, citing CBPP, puts the child loss above 1.2 million.",
+      "evidence": [
+        {
+          "label": "SNAP participants and benefits by month, 2025-2026 (fiscal.snap_benefits_by_geography)",
+          "url": "https://askamerica.ai/catalog/schemas/fiscal/#snap_benefits_by_geography-table",
+          "askamerica": true,
+          "sql": "SELECT year, month, SUM(persons_participating) p, SUM(total_benefits_usd) b FROM fiscal.snap_benefits_by_geography WHERE year IN (2025,2026) GROUP BY year, month ORDER BY year, month"
+        },
+        {
+          "label": "PBS NewsHour on the CBPP analysis of children losing SNAP",
+          "url": "https://www.pbs.org/newshour/nation/more-than-1-2-million-children-have-lost-snap-benefits-since-last-july"
+        }
+      ],
+      "check_run": "q267/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -7932,10 +8081,17 @@
       "kind": "factual",
       "premise": null,
       "test": "True if USDA data show the average SNAP benefit is a little over $2 per person per meal. False if it differs substantially.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "USDA figures give an average SNAP benefit of about $187 per person per month in August 2026, about $2.05 per meal at three meals a day.",
+      "evidence": [
+        {
+          "label": "Average SNAP benefit per person per month and per meal (fiscal.snap_benefits_by_geography)",
+          "url": "https://askamerica.ai/catalog/schemas/fiscal/#snap_benefits_by_geography-table",
+          "askamerica": true,
+          "sql": "SELECT year, month, total_benefits_usd/persons_participating AS per_person_month, total_benefits_usd/persons_participating/(365.0/12/1)/3 AS per_meal_approx FROM (SELECT year, month, SUM(total_benefits_usd) total_benefits_usd, SUM(persons_participating) persons_participating FROM fiscal.snap_benefits_by_geography WHERE (year=2026 AND month IN (7,8)) OR (year=2025 AND month IN (9,12)) GROUP BY year, month) t ORDER BY year, month"
+        }
+      ],
+      "check_run": "q267/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -8028,10 +8184,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the defense authorization bill authorizes about $1.15 trillion. False if the topline differs substantially.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The FY2027 defense authorization bill carries a topline of about $1.14 trillion ($1.141 trillion per the Armed Services Committee's ranking member), within 1% of the $1.15 trillion figure. The committee chairman describes the bill as delivering the $1.15 trillion budget request.",
+      "evidence": [
+        {
+          "label": "Breaking Defense, Dec. 2026, on the $1.1 trillion defense policy bill",
+          "url": "https://breakingdefense.com/2026/12/in-1-1t-defense-policy-bill-no-defense-department-renaming-or-iran-restrictions/"
+        },
+        {
+          "label": "CRS Insight IN12703 on the FY2027 NDAA",
+          "url": "https://www.everycrsreport.com/files/2026-07-24_IN12703_5f452c92184ad86e4a4bef8ac0971a49109efb05.html"
+        }
+      ],
+      "check_run": "q267/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -8060,10 +8225,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if a compiled analysis shows Republican-held districts contain about 93% of U.S. cropland. False if the share differs substantially. Cannot be determined if no such analysis exists.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsupported",
+      "finding": "No published analysis of U.S. cropland by the party of each district's member was found, and AskAmerica has no table of cropland by congressional district. The search covered AskAmerica's NASS crop and House election tables, a web search, and Agri-Pulse's report that Republicans hold 81 of the top 100 districts by farm sales, which measures something different.",
+      "evidence": [
+        {
+          "label": "Agri-Pulse: GOP controls more than 80 of the top 100 agricultural districts",
+          "url": "https://www.agri-pulse.com/articles/21137-rural-dominance-gop-controls-more-than-80-of-top-100-ag-districts"
+        }
+      ],
+      "check_run": "q268/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -8215,10 +8385,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if farmers have planted about eight crop years since the last farm bill (2018). False if the count differs.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The 2018 farm bill (P.L. 115-334) was signed Dec. 20, 2018, so the crops planted since then are the 2019 through 2026 seasons, eight in all. Counting from the 2025 budget law's farm program changes would give fewer.",
+      "evidence": [
+        {
+          "label": "P.L. 115-334, Agriculture Improvement Act of 2018",
+          "url": "https://www.govinfo.gov/content/pkg/PLAW-115publ334/html/PLAW-115publ334.htm"
+        }
+      ],
+      "check_run": "q269/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -8247,10 +8422,21 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the Adams memorial bill text contains no appropriations and provides for private funding. False if it appropriates money.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "H.R. 2306, as reported by the Senate committee and as passed by the Senate on Dec. 10, 2026, contains no appropriation; it extends the Adams Memorial Commission's authority to 2033 and sets the memorial's site. The bill text says nothing about private donations, and the existing law that would require them could not be read.",
+      "evidence": [
+        {
+          "label": "H.R. 2306 text versions (law.bill_text_versions)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+          "askamerica": true,
+          "sql": "SELECT version_type, version_date, url FROM law.bill_text_versions WHERE congress=119 AND bill_type='hr' AND bill_number=2306"
+        },
+        {
+          "label": "H.R. 2306, engrossed amendment of the Senate",
+          "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr2306eas/xml/BILLS-119hr2306eas.xml"
+        }
+      ],
+      "check_run": "q270/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -8279,10 +8465,23 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the bill was introduced or passed the House about a year ago and has not passed the Senate. False if it is substantially newer or older.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "H.R. 2290, the World War II Women's Memorial Location Act, passed the House by voice vote on Dec. 9, 2025 and was referred to the Senate Energy and Natural Resources Committee the next day. The Senate did not pass it until Dec. 10, 2026, after Shaheen spoke.",
+      "evidence": [
+        {
+          "label": "Actions on H.R. 2290 (law.bill_actions)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+          "askamerica": true,
+          "sql": "SELECT * FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=2290 ORDER BY action_date"
+        },
+        {
+          "label": "World War II women's memorial bills (law.bills)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+          "askamerica": true,
+          "sql": "SELECT congress, bill_type, bill_number, title, introduced_date, latest_action_date, latest_action_text FROM law.bills WHERE title ILIKE '%World War II%' AND (title ILIKE '%women%' OR title ILIKE '%homefront%' OR title ILIKE '%memorial%') AND congress >= 118 LIMIT 20"
+        }
+      ],
+      "check_run": "q271/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -8313,10 +8512,21 @@
       "kind": "factual",
       "premise": null,
       "test": "True if an NTSB record shows a March 2026 LaGuardia collision between a commercial flight and a fire truck killing both pilots and injuring dozens. False if the details differ.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The NTSB record for the March 2026 LaGuardia accident involving a Jazz Aviation CRJ-900 lists 2 fatal, 4 serious and 33 minor injuries. CBS reports that the plane hit a Port Authority fire truck on the evening of March 22 and that both pilots were killed.",
+      "evidence": [
+        {
+          "label": "NTSB accident record 20260323202674, LaGuardia (transport.ntsb_aviation_accidents)",
+          "url": "https://askamerica.ai/catalog/schemas/transport/#ntsb_aviation_accidents-table",
+          "askamerica": true,
+          "sql": "SELECT * FROM transport.ntsb_aviation_accidents WHERE event_id = '20260323202674'"
+        },
+        {
+          "label": "CBS New York on the NTSB preliminary report",
+          "url": "https://www.cbsnews.com/newyork/news/laguardia-airport-crash-ntsb-preliminary-report/"
+        }
+      ],
+      "check_run": "q256/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -8347,10 +8557,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the NTSB preliminary report found the truck had no transponder. False if it found otherwise.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "CBS quotes the NTSB preliminary report: \"Without transponder-equipped vehicles, the ASDE-X system could not uniquely identify each of the seven responding vehicles or reliably determine their positions.\" The NTSB report itself returned an access error, and the investigation remains open.",
+      "evidence": [
+        {
+          "label": "CBS New York on the NTSB preliminary report",
+          "url": "https://www.cbsnews.com/newyork/news/laguardia-airport-crash-ntsb-preliminary-report/"
+        }
+      ],
+      "check_run": "q256/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -8381,10 +8596,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if historians and official records identify the 1921 Tulsa race massacre as the worst in U.S. history. Cannot be determined if it turns on how 'worst' is measured.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The Oklahoma Historical Society says the 1921 Tulsa massacre is \"believed to be\" the single worst incident of racial violence in U.S. history, while the National Archives calls it \"one of the deadliest.\" Tulsa's death toll is uncertain, so whether it ranks first depends on how \"worst\" is measured.",
+      "evidence": [
+        {
+          "label": "Oklahoma Historical Society Encyclopedia, Tulsa Race Massacre",
+          "url": "https://www.okhistory.org/publications/enc/entry?entry=TU013"
+        },
+        {
+          "label": "National Archives, The 1921 Tulsa Race Massacre",
+          "url": "https://text-message.blogs.archives.gov/2021/05/27/the-1921-tulsa-race-massacre/"
+        }
+      ],
+      "check_run": "q272/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -8413,10 +8637,21 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the House passed the Connected Vehicle Security Act unanimously the previous day. False if the vote was not unanimous or did not occur.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The House passed H.R. 8730, carrying the Connected Vehicle Security Act, on Dec. 9, 2026 by voice vote under suspension of the rules. A voice vote records no tally, so whether it was unanimous cannot be confirmed.",
+      "evidence": [
+        {
+          "label": "Actions on H.R. 8730 (law.bill_actions)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+          "askamerica": true,
+          "sql": "SELECT action_date, action_type, text FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=8730 ORDER BY action_seq"
+        },
+        {
+          "label": "Michigan Public, Dec. 9, 2026: House passes bill to ban new vehicles made in China",
+          "url": "https://www.michiganpublic.org/politics-government/2026-12-09/us-house-passes-bill-to-ban-new-vehicles-made-in-china"
+        }
+      ],
+      "check_run": "q273/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -8445,10 +8680,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if official or industry data show China produced 32.6 million cars last year. False if the figure differs substantially.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "contradicted",
+      "finding": "The China Association of Automobile Manufacturers reports that China produced 34.53 million vehicles in 2025, 30.27 million of them passenger vehicles, and OICA gives the same 34.53 million total. The 32.6 million figure matches neither.",
+      "evidence": [
+        {
+          "label": "OICA, 2025 global vehicle production",
+          "url": "https://oica.net/?p=17386"
+        },
+        {
+          "label": "China Daily on CAAM's 2025 production and sales data",
+          "url": "https://mobile.chinadaily.com.cn/html5/2026-01/19/content_016_696d347bed50ccabe152095c.htm"
+        }
+      ],
+      "check_run": "q273/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -8477,10 +8721,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if a credible published estimate puts Chinese government subsidies for the auto industry near $5 trillion. False if estimates are far lower. Cannot be determined if no estimate exists.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "contradicted",
+      "finding": "CSIS estimates Chinese government support for the electric vehicle sector at $230.9 billion from 2009 to 2023 and calls that a conservative figure that leaves out cheap land, credit and electricity and local investment. No published estimate near $5 trillion was found.",
+      "evidence": [
+        {
+          "label": "CSIS, The Chinese EV Dilemma (June 2024)",
+          "url": "https://www.csis.org/blogs/trustee-china-hand/chinese-ev-dilemma-subsidized-yet-striking"
+        }
+      ],
+      "check_run": "q273/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -8509,10 +8758,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if data show Chinese auto production capacity exceeding domestic and export demand. Whether it is deliberate cannot be determined.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "CAAM data show China produced 34.53 million vehicles in 2025 and sold 34.4 million, 7.09 million of them abroad, so output roughly matched sales. CSIS says Chinese EV makers have built more capacity than the domestic market can absorb, but no 2025 capacity figure was found, and whether it is deliberate cannot be tested.",
+      "evidence": [
+        {
+          "label": "China Daily on CAAM's 2025 production and sales data",
+          "url": "https://mobile.chinadaily.com.cn/html5/2026-01/19/content_016_696d347bed50ccabe152095c.htm"
+        },
+        {
+          "label": "CSIS, The Chinese EV Dilemma (June 2024)",
+          "url": "https://www.csis.org/blogs/trustee-china-hand/chinese-ev-dilemma-subsidized-yet-striking"
+        }
+      ],
+      "check_run": "q273/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -8541,10 +8799,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if Democrats won majorities in both chambers for the Congress beginning Jan. 3, 2027. False if either chamber stays Republican.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "NPR's analysis of AP race calls on Nov. 4, 2026 says Democrats won control of both the Senate and the House in the midterm elections. Certified final totals were not read.",
+      "evidence": [
+        {
+          "label": "NPR via OPB, Nov. 4, 2026: Democrats win full control of Congress",
+          "url": "https://www.opb.org/article/2026/11/04/2026-midterms-democrats-win-the-senate/"
+        }
+      ],
+      "check_run": "q274/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -8573,10 +8836,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if a documented count (e.g., UDEFEGUA) shows at least 2,652 attacks on human rights defenders in Guatemala. False if the count is lower.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "As reported by EFE, the Guatemalan rights group UDEFEGUA documented 5,238 attacks on human rights defenders in 2025 and 4,133 in 2024; either year alone exceeds 2,652.",
+      "evidence": [
+        {
+          "label": "Emisoras Unidas/EFE, April 29, 2026, on UDEFEGUA's 2025 report",
+          "url": "https://emisorasunidas.com/nacional/2026/04/29/aumentan-ataques-contra-defensores-de-derechos-humanos/"
+        }
+      ],
+      "check_run": "q274/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -8605,10 +8873,23 @@
       "kind": "factual",
       "premise": null,
       "test": "True if credible official or documented reports show U.S. Embassy officials aligned with forces subverting rule of law in Guatemala. Cannot be determined if only unverified reports exist.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "Welch's own July 2026 statement says embassy appointees \"reportedly\" pressed Guatemalan legislators to back a Constitutional Court candidate. In March 2026 the embassy's chargé d'affaires said the U.S. would respect the selection process. No primary document or independent report showing embassy officials aligning with such forces was found.",
+      "evidence": [
+        {
+          "label": "Sen. Welch statement, July 15, 2026",
+          "url": "https://www.welch.senate.gov/?p=13202"
+        },
+        {
+          "label": "Prensa Libre, March 3, 2026, on the U.S. embassy statement",
+          "url": "https://www.prensalibre.com/?p=25059502"
+        },
+        {
+          "label": "Kaine-Lee letter to Secretary Rubio, April 8, 2026",
+          "url": "https://www.kaine.senate.gov/download/letter-to-secretary-rubio"
+        }
+      ],
+      "check_run": "q274/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -8669,10 +8950,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if UN or official figures show more than 1 million displaced and thousands killed, including hundreds of children and women, from Israeli operations in Lebanon. False if the figures are substantially lower.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "UN OCHA's Lebanon update of May 25, 2026 reports more than 1 million people displaced and, citing Lebanon's health ministry, 3,185 killed since March 2, including 276 women and 217 children. The ministry's figures do not separate combatants from civilians.",
+      "evidence": [
+        {
+          "label": "UN OCHA, Lebanon Flash Update No. 29, as of May 25, 2026",
+          "url": "https://unsco.unmissions.org/sites/default/files/2026-06/OCHA_Lebanon_Flash_Update%20No%2029%20-Final.pdf"
+        }
+      ],
+      "check_run": "q275/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -8733,10 +9019,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if no Iranian missile has the range to reach the continental United States. False if an Iranian missile with that range is deployed.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The U.S. intelligence community's 2026 Annual Threat Assessment says Iran could begin developing a militarily viable ICBM before 2035 if it chose to pursue one, meaning none is fielded now. The longest range claimed for a missile Iran has fired is about 4,000 km, far short of the continental United States.",
+      "evidence": [
+        {
+          "label": "DNI Gabbard, 2026 Annual Threat Assessment opening statement",
+          "url": "https://www.intelligence.senate.gov/wp-content/uploads/2026/03/os-gabbard-031826.pdf"
+        },
+        {
+          "label": "Janes on the 4,000 km range claim",
+          "url": "https://www.janes.com/defence-intelligence-insights/defence-news/weapons/iran-conflict-2026-us-defence-secretary-adds-to-reports-of-2000-km-range-iranian-missiles"
+        }
+      ],
+      "check_run": "q276/askamerica/2026-12-12",
       "counter_statements": [
         235
       ],
@@ -8767,10 +9062,15 @@
       "kind": "premised_prediction",
       "premise": "Republicans suffered heavy losses in the 2026 midterm elections.",
       "test": "True if Republicans lost seats and control of a chamber in the 2026 midterms. False if they gained.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "NPR's analysis of AP race calls on Nov. 4, 2026 says Democrats won control of both the House and the Senate, flipping seven Republican-held Senate seats. Final certified seat counts were not checked.",
+      "evidence": [
+        {
+          "label": "NPR via OPB, Nov. 4, 2026: Democrats win full control of Congress",
+          "url": "https://www.opb.org/article/2026/11/04/2026-midterms-democrats-win-the-senate/"
+        }
+      ],
+      "check_run": "q276/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -8799,10 +9099,27 @@
       "kind": "factual",
       "premise": null,
       "test": "True if price data show fertilizer, grocery and fuel prices rising after the war began, with the war as a documented cause. False if prices did not rise. Cannot be determined if causation cannot be separated.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "After the war began on Feb. 28, 2026, regular gasoline rose from $2.94 a gallon (Feb. 23) to $3.99 (March 30), diesel from $3.81 to $5.40, and food-at-home prices were up 3.1% from a year earlier by November. Gasoline and food prices were already rising before the war, and no fertilizer price series was read, so the war's share of the increase cannot be separated.",
+      "evidence": [
+        {
+          "label": "Weekly U.S. retail gasoline and diesel prices, 2026 (energy.eia_retail_gasoline_prices)",
+          "url": "https://askamerica.ai/catalog/schemas/energy/#eia_retail_gasoline_prices-table",
+          "askamerica": true,
+          "sql": "SELECT report_date, series_id, price_dollars_per_gallon FROM energy.eia_retail_gasoline_prices WHERE series_id IN ('EMM_EPMR_PTE_NUS_DPG','EMD_EPD2D_PTE_NUS_DPG') AND report_date >= '2026-01-05' AND report_date <= '2026-12-10' AND report_date IN ('2026-01-05','2026-02-02','2026-02-23','2026-03-02','2026-03-30','2026-04-27','2026-05-25','2026-06-29','2026-07-27','2026-08-31','2026-09-28','2026-10-26','2026-11-02','2026-11-30','2026-12-07') ORDER BY series_id, report_date"
+        },
+        {
+          "label": "Food-at-home consumer price index, 2025-2026 (econ.food_cpi)",
+          "url": "https://askamerica.ai/catalog/schemas/econ/#food_cpi-table",
+          "askamerica": true,
+          "sql": "SELECT series, \"year\", period, value FROM econ.food_cpi WHERE series='CUUR0000SAF11' AND \"year\">=2025 ORDER BY \"year\", period"
+        },
+        {
+          "label": "AP via Yahoo Finance on the war and fertilizer supplies",
+          "url": "https://finance.yahoo.com/markets/commodities/articles/war-iran-sparks-global-fertilizer-022616465.html"
+        }
+      ],
+      "check_run": "q276/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -8831,10 +9148,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if Russia has hundreds of nuclear warheads deployed on systems that can reach the U.S. False if not.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The Congressional Research Service, citing the Federation of American Scientists' 2026 estimate, puts Russia's deployed nuclear warheads at about 1,796, carried on ICBMs, submarine-launched missiles and bombers that can reach the United States.",
+      "evidence": [
+        {
+          "label": "CRS In Focus IF12672, Russia's Nuclear Weapons",
+          "url": "https://www.everycrsreport.com/reports/IF12672.html"
+        }
+      ],
+      "check_run": "q276/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -8863,10 +9185,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if official records show more than 300 attacks on U.S. and allied commercial ships in the Strait of Hormuz in the 30 months before the operation. False if the count is substantially lower.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "No count of attacks on shipping in or near the Strait of Hormuz for the 30 months before Feb. 28, 2026 was found. The IMO and UKMTO counts that were read cover only the war period: 151 confirmed vessel incidents and 184 security events from Feb. 28 to late November 2026.",
+      "evidence": [
+        {
+          "label": "gCaptain on IMO and UKMTO incident counts",
+          "url": "https://gcaptain.com/imo-confirms-more-than-150-ship-incidents-as-attacks-surge-around-strait-of-hormuz"
+        }
+      ],
+      "check_run": "q277/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -8993,10 +9320,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if no enlisted member who served longer than Van Orden has been elected to Congress. False if one has. Cannot be determined beyond records.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "A Wisconsin Watch fact brief reports that Van Orden's 26 years of active-duty enlisted service is the longest of any member of Congress, but it lists at least six enlisted members with longer total service once reserve or Guard time is counted. Which reading applies is not settled.",
+      "evidence": [
+        {
+          "label": "Gigafact/Wisconsin Watch fact brief on Van Orden's service",
+          "url": "https://gigafact.org/fact-briefs/did-wisconsin-us-rep-derrick-van-orden-serve-active-duty-in-the-military-longer-than-any-member-of-congress-in-who-enlisted"
+        }
+      ],
+      "check_run": "q278/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -9025,10 +9357,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the 1979 Iran hostage crisis held 66 Americans and lasted 444 days. False if the numbers differ.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "Sixty-six Americans were taken hostage at the U.S. Embassy in Tehran on Nov. 4, 1979, and the crisis lasted 444 days, until Jan. 20, 1981. Fourteen were released early, so 52 were held for the full 444 days.",
+      "evidence": [
+        {
+          "label": "Iran hostage crisis, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Iran_hostage_crisis"
+        }
+      ],
+      "check_run": "q278/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -9153,10 +9490,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the record shows the U.S. took control of Venezuelan oil after the operation. False if not. Cannot be determined if it turns on what 'took their oil' means.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "Al Jazeera reported on Jan. 7, 2026 that the Energy Department said Venezuelan oil sales would begin immediately, with proceeds settling in U.S.-controlled accounts, and would continue indefinitely. The U.S. controls the sales and proceeds; the sources do not show it taking ownership of the oil.",
+      "evidence": [
+        {
+          "label": "Al Jazeera, Jan. 7, 2026: US says it will control Venezuela's oil sales indefinitely",
+          "url": "https://www.aljazeera.com/news/2026/1/7/us-says-it-will-control-venezuelan-oil-sales-indefinitely"
+        }
+      ],
+      "check_run": "q279/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -9217,10 +9559,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if a record shows the official Meeks refers to said there was no viable plan. False if not. Cannot be determined if the remark is unrecorded.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The Irish Times quotes an email from CENTCOM commander Adm. Brad Cooper sent before the war: \"Right now (to my knowledge), there is NO plan that has viability to shape our desired outcomes or way ahead beyond just supporting a group of proxies.\"",
+      "evidence": [
+        {
+          "label": "Irish Times, Dec. 10, 2026: 'Right now there is NO plan'",
+          "url": "https://www.irishtimes.com/world/middle-east/2026/12/10/right-now-there-is-no-plan-top-us-commanders-warning-before-iran-war/"
+        }
+      ],
+      "check_run": "q279/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -9249,10 +9596,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if Pentagon figures show more than 870 servicemembers injured in the Iran war. False if the figure is lower.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "Stars and Stripes reported the Pentagon's casualty database at 865 wounded on Oct. 10, 2026, up from 757 in August. No later Pentagon figure was read, so whether the count passed 870 by December is not confirmed.",
+      "evidence": [
+        {
+          "label": "Stars and Stripes, Oct. 10, 2026, on the Pentagon casualty count",
+          "url": "https://www.stripes.com/theaters/middle_east/2026-10-10/pentagon-death-toll-iran-war-23114546.html"
+        },
+        {
+          "label": "Task & Purpose on U.S. casualty numbers",
+          "url": "https://taskandpurpose.com/news/iran-war-us-troops-casualty-numbers/"
+        }
+      ],
+      "check_run": "q280/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -9281,10 +9637,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if credible records show thousands of Iranian civilians killed, including over 150 at a school in Minab. False if records show far fewer. Cannot be determined if only one side's figures exist.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The Minab prosecutor's final count of 156 dead at the school, including 120 students, matches \"over 150\" and \"most of whom were children.\" Through April 8, Iran's health ministry reported 2,362 civilian deaths, while independent monitors counted fewer (HRANA 1,701; Hengaw 1,030), so whether civilian deaths reach thousands depends on whose count is used.",
+      "evidence": [
+        {
+          "label": "NIAC, Civilian Casualties and Housing Damage in Iran, July 2026",
+          "url": "https://niacouncil.org/wp-content/uploads/2026/07/Civiliancasualties_Niacreport.pdf"
+        }
+      ],
+      "check_run": "q280/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
