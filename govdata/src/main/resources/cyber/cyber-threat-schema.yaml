@@ -1294,8 +1294,12 @@ partitionedTables:
       disruption. The category list changes between years: 'Phishing' (through 2021 figures)
       and 'Phishing/Spoofing' (from the 2023 report) are different definitions. Data years
       2018 and 2019 are the prior-year columns of the 2020 report; later years are as first
-      published in their own report. Descriptors such as cryptocurrency are not crime types and
-      are in ic3_state_crime_type_complaints only. Source: ic3.gov annual Internet Crime Report PDF.
+      published in their own report. Rows with is_descriptor = true (Cryptocurrency, AI Related
+      and, from the 2025 report, Crimes Against Children) tag a medium or tool used in complaints
+      already counted under a crime type: filter them out before summing. The report prints
+      descriptor figures only for its own year and earlier reports lay them out in a form not
+      read, so descriptor rows exist for data years 2024 onward only. Source: ic3.gov annual
+      Internet Crime Report PDF.
 
     columns:
       - name: crime_type
@@ -1306,6 +1310,10 @@ partitionedTables:
         type: string
         nullable: false
         comment: "Crime type exactly as the source report spells it"
+      - name: is_descriptor
+        type: boolean
+        nullable: false
+        comment: "True for descriptor tags that overlap crime types (e.g. Cryptocurrency, AI Related); exclude from sums"
       - name: complaint_count
         type: bigint
         nullable: true
@@ -1640,7 +1648,7 @@ constraints:
     primaryKey: [type, pulse_id, first_seen]
 
   ic3_crime_type_complaints:
-    primaryKey: [type, year, crime_type]
+    primaryKey: [type, year, crime_type, is_descriptor]
 
   ic3_state_crime_type_complaints:
     primaryKey: [type, year, state_abbr, crime_type, is_descriptor]

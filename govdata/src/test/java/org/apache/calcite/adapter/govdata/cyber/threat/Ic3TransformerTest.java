@@ -74,6 +74,33 @@ class Ic3TransformerTest {
         Ic3CrimeTypeTransformer.parse(pages, 2025, 2025, "u")).size());
   }
 
+  @Test void readsTheReportYearDescriptorsWithWrappedNames() throws Exception {
+    List<String> pages = new ArrayList<String>(Arrays.asList(
+        page("Count", "BEC 24,768 21,442 21,489 "),
+        page("Loss", "BEC $3,046,598,558  $2,770,151,146  $2,946,830,270  "),
+        "2025 Crime Types \n By Complaint Count  \n Crime Type Complaints \n"
+            + "Phishing/Spoofing 191,561  Credit Card/Check Fraud 18,774 \n"
+            + "Descriptors     \nCryptocurrency 181,565   \nAI Related 22,364  \n"
+            + "Crimes Against \nChildren 7,239  \nPlease see Appendix B and C \n",
+        "2025 Crime Types, continued \n By Complaint Loss  \n Crime Type Loss \n"
+            + "Investment $8,648,617,756 \nDescriptors \nCryptocurrency $11,366,669,732  \n"
+            + "AI Related $893,346,472 \nCrimes Against \nChildren $6,694,350 \n"
+            + "Please see Appendix B and C \n"));
+    JsonNode rows = MAPPER.readTree(Ic3CrimeTypeTransformer.parse(pages, 2025, 2025, "u"));
+    assertEquals(24, rows.size());
+    assertEquals(false, rows.get(20).get("is_descriptor").asBoolean());
+    JsonNode ai = rows.get(22);
+    assertEquals("AI Related", ai.get("crime_type").asText());
+    assertTrue(ai.get("is_descriptor").asBoolean());
+    assertEquals(22364L, ai.get("complaint_count").asLong());
+    assertEquals(893346472L, ai.get("loss_usd").asLong());
+    assertEquals("Crimes Against Children", rows.get(23).get("crime_type").asText());
+    assertEquals(6694350L, rows.get(23).get("loss_usd").asLong());
+    // A prior-year column of the same report carries no descriptor figures.
+    assertEquals(21, MAPPER.readTree(
+        Ic3CrimeTypeTransformer.parse(pages, 2025, 2024, "u")).size());
+  }
+
   @Test void rejectsAFigureThePdfSpacedOutDigitByDigit() {
     List<String> pages = Arrays.asList(
         page("Count", "Advanced Fee 7,097  1 1 , 2 6 4 5,000"),

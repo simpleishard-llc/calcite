@@ -30,13 +30,17 @@ import java.util.regex.Pattern;
  *
  * <p>A data year from {@value #FIRST_CLEAN_REPORT} on is read from its own report. Earlier
  * years are read from the prior-year columns of the {@value #FIRST_CLEAN_REPORT} report, whose
- * own two-column layouts the same parser cannot read.
+ * own two-column layouts the same parser cannot read. From {@value #FIRST_DESCRIPTOR_REPORT} on,
+ * the report's own "Descriptors" list (Cryptocurrency, AI Related, ...) is added with
+ * {@code is_descriptor = true}.
  */
 public class Ic3CrimeTypeTransformer implements ResponseTransformer {
 
   private static final ObjectMapper MAPPER = new ObjectMapper();
 
   static final int FIRST_CLEAN_REPORT = 2020;
+  // Reports before 2024 print descriptors several to a line beside footnote text.
+  static final int FIRST_DESCRIPTOR_REPORT = 2024;
   private static final int FIRST_YEAR = FIRST_CLEAN_REPORT - 2;
   private static final int MIN_CRIME_TYPES = 20;
 
@@ -44,6 +48,13 @@ public class Ic3CrimeTypeTransformer implements ResponseTransformer {
       Pattern.compile("^Crime Type\\s+(\\d{4})\\s+(\\d{4})\\s+(\\d{4})$");
   private static final Pattern MEASURE_LINE =
       Pattern.compile("(?i)^By (?:Victim|Complaint) (Count|Loss)\\b.*");
+  private static final Pattern CRIME_TYPES_HEADING =
+      Pattern.compile("(?i)^(\\d{4}) Crime Types\\b.*");
+  // "Descriptors", "Descriptor**" or "Descriptor***" opens the medium/tool tags after the types.
+  private static final Pattern DESCRIPTORS_LINE = Pattern.compile("^Descriptors?\\*{0,3}$");
+  // A descriptor name (its first words may sit on the line above) and one figure.
+  private static final Pattern DESCRIPTOR_ROW =
+      Pattern.compile("^([A-Za-z][A-Za-z /]*?)\\s+(\\$?\\d{1,3}(?:,\\d{3})*)$");
   // Name, then the three year columns. A leading '*' marks a category new that year.
   private static final Pattern ROW =
       Pattern.compile("^\\*?\\s*([A-Za-z][^$*0-9]*?)\\s*((?:\\$|\\*|N/A|\\d).*)$");
@@ -99,7 +110,27 @@ public class Ic3CrimeTypeTransformer implements ResponseTransformer {
           + ": counts=" + counts.keySet() + " losses=" + losses.keySet());
     }
 
+    Map<String, Long> descriptorCounts = new LinkedHashMap<String, Long>();
+    Map<String, Long> descriptorLosses = new LinkedHashMap<String, Long>();
+    if (year == reportYear && year >= FIRST_DESCRIPTOR_REPORT) {
+      for (String page : pages) {
+        readDescriptors(page, reportYear, descriptorCounts, descriptorLosses, url);
+      }
+      if (!descriptorCounts.keySet().equals(descriptorLosses.keySet())) {
+        throw new IllegalStateException("Descriptor count and loss lists do not line up in "
+            + url + ": counts=" + descriptorCounts.keySet() + " losses="
+            + descriptorLosses.keySet());
+      }
+    }
+
     ArrayNode rows = MAPPER.createArrayNode();
+    addRows(rows, counts, losses, false, url);
+    addRows(rows, descriptorCounts, descriptorLosses, true, url);
+    return MAPPER.writeValueAsString(rows);
+  }
+
+  private static void addRows(ArrayNode rows, Map<String, Long> counts,
+      Map<String, Long> losses, boolean descriptor, String url) {
     for (Map.Entry<String, Long> entry : counts.entrySet()) {
       Long count = entry.getValue();
       Long loss = losses.get(entry.getKey());
@@ -109,11 +140,69 @@ public class Ic3CrimeTypeTransformer implements ResponseTransformer {
       ObjectNode row = rows.addObject();
       row.put("crime_type", Ic3Reports.crimeType(entry.getKey()));
       row.put("crime_type_published", entry.getKey());
+      row.put("is_descriptor", descriptor);
       row.put("complaint_count", count);
       row.put("loss_usd", loss);
       row.put("source_url", url);
     }
-    return MAPPER.writeValueAsString(rows);
+  }
+
+  /**
+   * Reads the "Descriptors" block that closes the report year's own crime-type list (the page
+   * headed "{year} Crime Types", count and loss on separate pages). Earlier years have no
+   * descriptor figures in a later report, so only the report year is read.
+   */
+  private static void readDescriptors(String page, int reportYear, Map<String, Long> counts,
+      Map<String, Long> losses, String url) {
+    String[] lines = page.split("\n");
+    boolean crimeTypePage = false;
+    boolean loss = false;
+    boolean measured = false;
+    int start = -1;
+    for (int i = 0; i < lines.length; i++) {
+      String line = lines[i].trim();
+      Matcher heading = CRIME_TYPES_HEADING.matcher(line);
+      if (heading.matches() && Integer.parseInt(heading.group(1)) == reportYear) {
+        crimeTypePage = true;
+      }
+      Matcher measure = MEASURE_LINE.matcher(line);
+      if (measure.matches()) {
+        measured = true;
+        loss = "loss".equalsIgnoreCase(measure.group(1));
+      }
+      if (start < 0 && DESCRIPTORS_LINE.matcher(line).matches()) {
+        start = i + 1;
+      }
+    }
+    if (!crimeTypePage || !measured || start < 0) {
+      return;
+    }
+    Map<String, Long> target = loss ? losses : counts;
+    if (!target.isEmpty()) {
+      throw new IllegalStateException("Second descriptor " + (loss ? "loss" : "count")
+          + " list in " + url);
+    }
+    String pending = "";
+    for (int i = start; i < lines.length; i++) {
+      String line = lines[i].trim();
+      if (line.isEmpty()) {
+        continue;
+      }
+      if (line.startsWith("*") || line.startsWith("Please see")) {
+        break;
+      }
+      Matcher entry = DESCRIPTOR_ROW.matcher(line);
+      if (entry.matches()) {
+        String name = (pending + " " + entry.group(1)).trim();
+        target.put(name, amount(entry.group(2), loss, line));
+        pending = "";
+      } else {
+        pending = (pending + " " + line).trim();
+      }
+    }
+    if (!pending.isEmpty()) {
+      throw new IllegalStateException("Descriptor without a figure: " + pending + " in " + url);
+    }
   }
 
   private static void readTable(String[] lines, int from, int column, boolean loss,
