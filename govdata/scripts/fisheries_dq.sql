@@ -1,7 +1,7 @@
 -- dq-lookback: 1
 -- Fisheries Data Quality Checks
 -- Schema: fisheries
--- Tables: noaa_feus_economic_impacts, noaa_commercial_landings, mrip_recreational_catch, mrip_recreational_effort, dart_adult_counts, adfg_fish_counts, cdfw_grandtab_escapement, esa_salmonid_listings, wdfw_salmonid_escapement, stock_smart_assessments, rmis_releases, rmis_locations
+-- Tables: noaa_port_landings, noaa_feus_economic_impacts, noaa_commercial_landings, mrip_recreational_catch, mrip_recreational_effort, dart_adult_counts, adfg_fish_counts, cdfw_grandtab_escapement, esa_salmonid_listings, wdfw_salmonid_escapement, stock_smart_assessments, rmis_releases, rmis_locations
 -- All tables are Iceberg; reads via iceberg_scan.
 -- T4/T5 exclude partition column 'year' and the constant partition column 'type'.
 -- No PK check: NOAA publishes several source rows per state + species + source + collection
@@ -951,6 +951,59 @@ INSERT INTO dq_results
 SELECT 'fisheries', 'rmis_releases', 'T7_release_location_resolves',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Release rows whose release_location_code has no rmis_locations row'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fisheries/rmis_releases', allow_moved_paths := true) x WHERE release_location_code IS NOT NULL AND NOT EXISTS (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fisheries/rmis_locations', allow_moved_paths := true) y WHERE y.location_code = x.release_location_code));
+
+-- noaa_port_landings: major-port landings and value by year
+INSERT INTO dq_results
+SELECT 'fisheries', 'noaa_port_landings', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fisheries/noaa_port_landings', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fisheries', 'noaa_port_landings', 'T2_row_count',
+  CASE WHEN n >= 20 THEN 'pass' ELSE 'fail' END, n, 20, 'Every year lists at least 20 ports'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fisheries/noaa_port_landings', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fisheries/noaa_port_landings', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'fisheries', 'noaa_port_landings', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, 'Fully-null columns (source_note is null except for withheld values)'
+FROM (SELECT COUNT(*) AS cnt FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fisheries/noaa_port_landings', allow_moved_paths := true)) WHERE null_percentage = 100.0 AND column_name NOT IN ('year', 'type', 'source_note'));
+
+INSERT INTO dq_results
+SELECT 'fisheries', 'noaa_port_landings', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, 'Single-value columns'
+FROM (SELECT COUNT(*) AS cnt FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fisheries/noaa_port_landings', allow_moved_paths := true)) WHERE approx_unique <= 1 AND column_name NOT IN ('year', 'type', 'source_note', 'landing_year', 'pounds_report_year', 'dollars_report_year'));
+
+INSERT INTO dq_results
+SELECT 'fisheries', 'noaa_port_landings', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows with null landing_year, port_name or state_abbr, or with neither measure and no note'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fisheries/noaa_port_landings', allow_moved_paths := true) WHERE landing_year IS NULL OR port_name IS NULL OR state_abbr IS NULL OR (pounds IS NULL AND dollars IS NULL AND source_note IS NULL));
+
+INSERT INTO dq_results
+SELECT 'fisheries', 'noaa_port_landings', 'T7_value_range',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'pounds outside 1e5..2e9 or dollars outside 1e5..1e9'
+FROM (SELECT COUNT(*) FILTER (WHERE pounds NOT BETWEEN 1e5 AND 2e9 OR dollars NOT BETWEEN 1e5 AND 1e9) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fisheries/noaa_port_landings', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fisheries', 'noaa_port_landings', 'T7_ports_per_year',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Years with fewer than 20 ports by pounds or by dollars'
+FROM (SELECT COUNT(*) AS bad FROM (SELECT landing_year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fisheries/noaa_port_landings', allow_moved_paths := true) GROUP BY landing_year HAVING COUNT(pounds) < 20 OR COUNT(dollars) < 20));
+
+INSERT INTO dq_results
+SELECT 'fisheries', 'noaa_port_landings', 'T7_new_bedford',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Years without New Bedford, MA value of at least $50M'
+FROM (SELECT COUNT(*) AS bad FROM (SELECT landing_year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fisheries/noaa_port_landings', allow_moved_paths := true) GROUP BY landing_year HAVING COUNT(*) FILTER (WHERE port_name = 'New Bedford' AND state_abbr = 'MA' AND dollars >= 5e7) <> 1));
+
+INSERT INTO dq_results
+SELECT 'fisheries', 'noaa_port_landings', 'T7_port_within_state_value',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'warn' END, bad, 0, 'Port dollars above 1.1 x the state commercial total of the same year'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fisheries/noaa_port_landings', allow_moved_paths := true) p JOIN (SELECT landing_year, state_abbr, SUM(dollars) AS total FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fisheries/noaa_commercial_landings', allow_moved_paths := true) WHERE collection = 'Commercial' GROUP BY 1, 2) s USING (landing_year, state_abbr) WHERE p.state_abbr <> 'FL' AND p.dollars > 1.1 * s.total);
+
+INSERT INTO dq_results
+SELECT 'fisheries', 'noaa_port_landings', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate landing_year x port_name x state_abbr keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fisheries/noaa_port_landings', allow_moved_paths := true) GROUP BY landing_year, port_name, state_abbr HAVING COUNT(*) > 1));
 
 -- ─────────────────────────────────────────────────────────────
 -- Final results
