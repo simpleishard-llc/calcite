@@ -75,7 +75,9 @@ SELECT 'environment', 'air_toxics_annual', 'T5_all_same_value',
 FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
   FROM (SELECT column_name, approx_unique
     FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/air_toxics_annual', allow_moved_paths := true))
-    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')));
+    -- units is a real constant (every HAP row is 'Parts per billion Carbon'); event_type is 'No Events' for
+    -- all rows in a year with no exceptional-event flags (2024, 2025), so a single-year sample is constant.
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'units', 'event_type')));
 INSERT INTO dq_results
 SELECT 'environment', 'air_toxics_annual', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL county_fips rows'

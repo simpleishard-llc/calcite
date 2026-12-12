@@ -393,9 +393,8 @@ partitionedTables:
       arithmetic_mean and first_max_value in the units column (the 2023 file reports
       these toxics, including ethylene oxide, benzene and formaldehyde, as parts per
       billion Carbon, i.e. ppbC, a per-carbon-atom basis: divide by the compound's carbon
-      count to get ppb), plus observation_count, valid_day_count and num_obs_below_mdl
-      (samples below the method detection limit; a high share means the mean is dominated
-      by detection-limit handling). Only monitored locations are present, so a county with
+      count to get ppb), plus observation_count and valid_day_count. The
+      source's below-detection-limit count is 0 on every HAP row and is not carried. Only monitored locations are present, so a county with
       no row has no monitor, not zero. Ethylene oxide: AQS results before about 2019 used
       older sampling methods with a known high bias and should not be trended against
       later years. Keyless national bulk file
@@ -460,10 +459,6 @@ partitionedTables:
         type: integer
         nullable: true
         comment: "Days with valid data"
-      - name: num_obs_below_mdl
-        type: integer
-        nullable: true
-        comment: "Samples reported below the method detection limit"
       - name: latitude
         type: double
         nullable: true
