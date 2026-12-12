@@ -960,6 +960,60 @@ FROM (SELECT COUNT(*) AS n FROM (SELECT year, country, state_abbr, incident_type
   GROUP BY 1, 2, 3, 4 HAVING COUNT(*) > 1));
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: wildfire_occurrence_by_owner_year (WFIGS incident locations by point-of-origin owner, ops#2092)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'disasters', 'wildfire_occurrence_by_owner_year', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildfire_occurrence_by_owner_year', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'disasters', 'wildfire_occurrence_by_owner_year', 'T2_row_count',
+  CASE WHEN n >= 100 THEN 'pass' ELSE 'fail' END, n, 100, 'Every loaded year must have at least 100 US WF owner/agency rows (min across years)'
+FROM (SELECT MIN(c) AS n FROM (SELECT year, COUNT(*) AS c FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildfire_occurrence_by_owner_year', allow_moved_paths := true)
+  WHERE country = 'US' AND incident_type_category = 'WF' GROUP BY year));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildfire_occurrence_by_owner_year', allow_moved_paths := true) LIMIT 3;
+
+-- owner/agency fields and final_acres are optional in WFIGS reporting (null = not reported); real source properties
+INSERT INTO dq_results
+SELECT 'disasters', 'wildfire_occurrence_by_owner_year', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildfire_occurrence_by_owner_year', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year', 'final_acres')));
+
+INSERT INTO dq_results
+SELECT 'disasters', 'wildfire_occurrence_by_owner_year', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'No null year, country, state_abbr or incident_type_category (owner/agency are legitimately null)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildfire_occurrence_by_owner_year', allow_moved_paths := true)
+  WHERE year IS NULL OR country IS NULL OR state_abbr IS NULL OR incident_type_category IS NULL);
+
+-- sanity: national WF count per year is in the tens of thousands from 2015 on
+INSERT INTO dq_results
+SELECT 'disasters', 'wildfire_occurrence_by_owner_year', 'T7_expected_range',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Years with national WF count outside 10k-80k'
+FROM (SELECT COUNT(*) AS bad FROM (SELECT year, SUM(fire_count) AS f FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildfire_occurrence_by_owner_year', allow_moved_paths := true)
+  WHERE incident_type_category = 'WF' GROUP BY year) WHERE f < 10000 OR f > 80000);
+
+-- the owner split must reconcile with the state-year table (same source, coarser grain). WFIGS records are
+-- edited live, so two fetches at different times differ by a few incidents; compare yearly WF totals within 1%.
+INSERT INTO dq_results
+SELECT 'disasters', 'wildfire_occurrence_by_owner_year', 'T7_reconciles_state_year',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Years whose national WF fire_count differs from wildfire_occurrence_by_state_year by more than 1%'
+FROM (SELECT COUNT(*) AS bad FROM (SELECT year, SUM(fire_count) AS f FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildfire_occurrence_by_owner_year', allow_moved_paths := true) WHERE incident_type_category = 'WF' GROUP BY year) o
+  JOIN (SELECT year, SUM(fire_count) AS f FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildfire_occurrence_by_state_year', allow_moved_paths := true) WHERE incident_type_category = 'WF' GROUP BY year) s USING (year)
+  WHERE ABS(o.f - s.f) > 0.01 * s.f);
+
+INSERT INTO dq_results
+SELECT 'disasters', 'wildfire_occurrence_by_owner_year', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'No duplicate (year, country, state_abbr, category, owner kind, owner category, protecting agency)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildfire_occurrence_by_owner_year', allow_moved_paths := true)
+  GROUP BY year, country, state_abbr, incident_type_category, poo_landowner_kind, poo_landowner_category, poo_protecting_agency HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
 -- TABLE: fema_nfhl_lomrs (static snapshot, FEMA NFHL, sourcing #1431)
 -- ─────────────────────────────────────────────────────────────
 INSERT INTO dq_results
