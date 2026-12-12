@@ -261,6 +261,8 @@ SELECT 'industry_occupation_employment' AS tbl, * FROM iceberg_scan('s3://${GOVD
 SELECT 'apparel_cpi'             AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/apparel_cpi',             allow_moved_paths := true) LIMIT 1;
 SELECT 'household_furnishings_cpi' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_furnishings_cpi', allow_moved_paths := true) LIMIT 1;
 SELECT 'new_vehicles_cpi'        AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/new_vehicles_cpi',        allow_moved_paths := true) LIMIT 1;
+SELECT 'recreation_cpi' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/recreation_cpi', allow_moved_paths := true) LIMIT 1;
+SELECT 'education_communication_cpi' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/education_communication_cpi', allow_moved_paths := true) LIMIT 1;
 
 -- ============================================================================
 -- T4: ALL-NULL COLUMNS — no column should be 100% NULL
@@ -4351,3 +4353,113 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/imf_weo_indicators', allow_mov
 HAVING COUNT(*) FILTER (WHERE country_code = 'WEOWORLD') = 0
     OR COUNT(*) FILTER (WHERE country_code = 'WEOWORLD' AND NOT is_aggregate) > 0
     OR COUNT(*) FILTER (WHERE country_code = 'USA' AND is_aggregate) > 0;
+
+-- recreation_cpi: Toys / Video and audio (govdata-ops#2117)
+INSERT INTO dq_results
+SELECT 'econ', 'recreation_cpi', 'existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '1',
+  CASE WHEN n > 0 THEN 'table is readable' ELSE 'table returned 0 rows — may not yet be ingested' END
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/recreation_cpi', allow_moved_paths := true) LIMIT 1));
+
+INSERT INTO dq_results
+SELECT 'econ', 'recreation_cpi', 'row_count',
+  CASE WHEN n >= 1000 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '1000',
+  CASE WHEN n >= 1000 THEN 'row count meets minimum' ELSE 'row count below minimum — ingestion may be incomplete or failed' END
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/recreation_cpi', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'econ', 'recreation_cpi', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/recreation_cpi', allow_moved_paths := true))
+WHERE null_percentage = 100.0
+  AND column_name NOT IN ('footnotes');  -- footnotes is legitimately empty on nearly every row
+
+INSERT INTO dq_results
+SELECT 'econ', 'recreation_cpi', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has only 1 distinct value across all rows — may be a constant or ingestion issue'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/recreation_cpi', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('type', 'frequency', 'footnotes');  -- footnotes is legitimately empty on nearly every row
+
+INSERT INTO dq_results
+SELECT 'econ', 'recreation_cpi', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'rows where CUUR0000SERE01 value is <= 0'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/recreation_cpi', allow_moved_paths := true)
+  WHERE series = 'CUUR0000SERE01' AND value IS NOT NULL AND value <= 0);
+
+INSERT INTO dq_results
+SELECT 'econ', 'recreation_cpi', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'rows with series outside the loaded recreation_cpi series'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/recreation_cpi', allow_moved_paths := true)
+      WHERE series NOT IN ('CUUR0000SERE', 'CUUR0000SERE01', 'CUUR0000SERA', 'CUUR0000SERA01', 'CUSR0000SERE', 'CUSR0000SERE01', 'CUSR0000SERA', 'CUSR0000SERA01'));
+
+INSERT INTO dq_results
+SELECT 'econ', 'recreation_cpi', 'pk_duplication',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  '(series, year, period) triples appearing more than once'
+FROM (SELECT COUNT(*) AS bad FROM (
+        SELECT series, year, period, COUNT(*) AS c
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/recreation_cpi', allow_moved_paths := true)
+        GROUP BY series, year, period HAVING COUNT(*) > 1));
+
+-- education_communication_cpi: Information technology commodities (govdata-ops#2117)
+INSERT INTO dq_results
+SELECT 'econ', 'education_communication_cpi', 'existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '1',
+  CASE WHEN n > 0 THEN 'table is readable' ELSE 'table returned 0 rows — may not yet be ingested' END
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/education_communication_cpi', allow_moved_paths := true) LIMIT 1));
+
+INSERT INTO dq_results
+SELECT 'econ', 'education_communication_cpi', 'row_count',
+  CASE WHEN n >= 500 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '500',
+  CASE WHEN n >= 500 THEN 'row count meets minimum' ELSE 'row count below minimum — ingestion may be incomplete or failed' END
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/education_communication_cpi', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'econ', 'education_communication_cpi', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/education_communication_cpi', allow_moved_paths := true))
+WHERE null_percentage = 100.0
+  AND column_name NOT IN ('footnotes');  -- footnotes is legitimately empty on nearly every row
+
+INSERT INTO dq_results
+SELECT 'econ', 'education_communication_cpi', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has only 1 distinct value across all rows — may be a constant or ingestion issue'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/education_communication_cpi', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('type', 'frequency', 'footnotes');  -- footnotes is legitimately empty on nearly every row
+
+INSERT INTO dq_results
+SELECT 'econ', 'education_communication_cpi', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'rows where CUUR0000SEEE value is <= 0'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/education_communication_cpi', allow_moved_paths := true)
+  WHERE series = 'CUUR0000SEEE' AND value IS NOT NULL AND value <= 0);
+
+INSERT INTO dq_results
+SELECT 'econ', 'education_communication_cpi', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'rows with series outside the loaded education_communication_cpi series'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/education_communication_cpi', allow_moved_paths := true)
+      WHERE series NOT IN ('CUUR0000SEEE', 'CUSR0000SEEE'));
+
+INSERT INTO dq_results
+SELECT 'econ', 'education_communication_cpi', 'pk_duplication',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  '(series, year, period) triples appearing more than once'
+FROM (SELECT COUNT(*) AS bad FROM (
+        SELECT series, year, period, COUNT(*) AS c
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/education_communication_cpi', allow_moved_paths := true)
+        GROUP BY series, year, period HAVING COUNT(*) > 1));

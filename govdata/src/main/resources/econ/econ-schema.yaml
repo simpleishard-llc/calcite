@@ -2618,6 +2618,228 @@ partitionedTables:
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 5
 
+  # --- RECREATION CPI (toys, video and audio) ---
+  - name: recreation_cpi
+    # BLS republishes cu.data.16.USRecreation on every monthly CPI release, same bulk-file
+    # cadence as apparel_cpi — a HEAD probe of Last-Modified re-triggers ingest when the file
+    # changes.
+    freshness:
+      type: last_modified
+    pattern: "type=recreation_cpi/frequency=*/year=*/recreation_cpi.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Monthly CPI-U Recreation item indexes, U.S. city average only (area 0000), not
+      seasonally adjusted (CUUR) and seasonally adjusted (CUSR) where BLS publishes it:
+      Toys, games, hobbies and playground equipment (SERE), with Toys (SERE01), and Video
+      and audio (SERA), with Televisions (SERA01) — the national price series for
+      toy-price and consumer-electronics questions (holiday gift prices, tariff pass-through
+      on toys and TVs). Base periods differ by series (Toys SERE01 sits near 30 in 2026, not
+      near 100); compare changes within one series,
+      not levels across series. Information technology (computers, smartphones) is in
+      education_communication_cpi. NATIONAL ONLY — BLS does not publish these item codes at
+      the region or metro level (only the all-items aggregate SA0 is, in
+      regional_cpi/metro_cpi). Values are index levels, not rates — compute inflation as a
+      period-over-period change; the annual average is AVG(value) over a year's twelve
+      months. Filter on series: the table is long-format.
+
+    dimensions:
+      type:
+        - recreation_cpi
+      frequency: *monthly_frequency
+
+    # BLS CU-program bulk flat-file columns (TSV): series_id, year, period, value, footnote_codes.
+    columns:
+      - name: series
+        type: string
+        nullable: true
+        comment: >
+          BLS CPI series identifier. This table is long-format: one row per (series, period), so
+          ALWAYS filter on series. Series, each in NSA (CUUR0000) and SA (CUSR0000) form: SERE
+          (Toys, games, hobbies and playground equipment), SERE01 (Toys), SERA (Video and audio),
+          SERA01 (Televisions). All are index levels, not rates — compute inflation as a
+          period-over-period change.
+        source: series_id
+      - name: year
+        type: integer
+        nullable: true
+        comment: Data year
+        source: year
+      - name: period
+        type: string
+        nullable: true
+        comment: BLS period identifier (M01-M12 for monthly)
+        source: period
+      - name: period_name
+        type: string
+        source: periodName
+        nullable: true
+        comment: Human-readable period name derived from period
+        expression: "CASE period WHEN 'M01' THEN 'January' WHEN 'M02' THEN 'February' WHEN 'M03' THEN 'March' WHEN 'M04' THEN 'April' WHEN 'M05' THEN 'May' WHEN 'M06' THEN 'June' WHEN 'M07' THEN 'July' WHEN 'M08' THEN 'August' WHEN 'M09' THEN 'September' WHEN 'M10' THEN 'October' WHEN 'M11' THEN 'November' WHEN 'M12' THEN 'December' ELSE period END"
+      - name: value
+        type: double
+        nullable: true
+        comment: Price index value (base period = 100)
+        source: value
+      - name: footnotes
+        type: string
+        nullable: true
+        comment: BLS footnote codes for the data point
+        source: footnote_codes
+
+    # Bulk flat-file source — one file covers the full history for all US Recreation item
+    # series in a single small download, versus per-series/per-year API calls.
+    source:
+      type: http
+      url: "https://download.bls.gov/pub/time.series/cu/cu.data.16.USRecreation"
+      method: GET
+      headers:
+        # download.bls.gov 403s fake-browser User-Agents; requires a self-identifying UA
+        User-Agent: "calcite-govdata (+mailto:kennethstott@gmail.com)"
+      response:
+        format: tsv
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+      rawCache:
+        enabled: true
+      # National U.S. city average (area 0000) only, NSA (CUUR) and SA (CUSR): Toys, games,
+      # hobbies and playground equipment (SERE, SERE01) and Video and audio (SERA, SERA01).
+      # Other Recreation item series in the file are not loaded.
+      rowFilter:
+        column: series_id
+        pattern: '^CU[US]R0000(SERE|SERE01|SERA|SERA01)$'
+
+    # Materialization configuration
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=recreation_cpi/frequency=*/year=*/"
+      partition:
+        columns: [type, frequency, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # --- EDUCATION AND COMMUNICATION CPI (information technology commodities) ---
+  - name: education_communication_cpi
+    # BLS republishes cu.data.17.USEducationAndCommunication on every monthly CPI release, same bulk-file
+    # cadence as apparel_cpi — a HEAD probe of Last-Modified re-triggers ingest when the file
+    # changes.
+    freshness:
+      type: last_modified
+    pattern: "type=education_communication_cpi/frequency=*/year=*/education_communication_cpi.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Monthly CPI-U Information technology commodities (SEEE: computers, peripherals,
+      smartphones and software), U.S. city average only (area 0000), not seasonally adjusted
+      (CUUR) and seasonally adjusted (CUSR) — the national price
+      series for consumer-electronics and computer-price questions. For toys, games and
+      televisions see recreation_cpi. NATIONAL ONLY — BLS does not publish this item code at
+      the region or metro level. Values are index levels, not rates — compute inflation as a
+      period-over-period change. Filter on series: the table is long-format.
+
+    dimensions:
+      type:
+        - education_communication_cpi
+      frequency: *monthly_frequency
+
+    # BLS CU-program bulk flat-file columns (TSV): series_id, year, period, value, footnote_codes.
+    columns:
+      - name: series
+        type: string
+        nullable: true
+        comment: >
+          BLS CPI series identifier. This table is long-format: one row per (series, period), so
+          ALWAYS filter on series. Series: CUUR0000SEEE and CUSR0000SEEE (Information technology
+          commodities, NSA and SA). Index levels, not rates — compute inflation as a
+          period-over-period change.
+        source: series_id
+      - name: year
+        type: integer
+        nullable: true
+        comment: Data year
+        source: year
+      - name: period
+        type: string
+        nullable: true
+        comment: BLS period identifier (M01-M12 for monthly)
+        source: period
+      - name: period_name
+        type: string
+        source: periodName
+        nullable: true
+        comment: Human-readable period name derived from period
+        expression: "CASE period WHEN 'M01' THEN 'January' WHEN 'M02' THEN 'February' WHEN 'M03' THEN 'March' WHEN 'M04' THEN 'April' WHEN 'M05' THEN 'May' WHEN 'M06' THEN 'June' WHEN 'M07' THEN 'July' WHEN 'M08' THEN 'August' WHEN 'M09' THEN 'September' WHEN 'M10' THEN 'October' WHEN 'M11' THEN 'November' WHEN 'M12' THEN 'December' ELSE period END"
+      - name: value
+        type: double
+        nullable: true
+        comment: Price index value (base period = 100)
+        source: value
+      - name: footnotes
+        type: string
+        nullable: true
+        comment: BLS footnote codes for the data point
+        source: footnote_codes
+
+    # Bulk flat-file source — one file covers the full history for all US Education and Communication item
+    # series in a single small download, versus per-series/per-year API calls.
+    source:
+      type: http
+      url: "https://download.bls.gov/pub/time.series/cu/cu.data.17.USEducationAndCommunication"
+      method: GET
+      headers:
+        # download.bls.gov 403s fake-browser User-Agents; requires a self-identifying UA
+        User-Agent: "calcite-govdata (+mailto:kennethstott@gmail.com)"
+      response:
+        format: tsv
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+      rawCache:
+        enabled: true
+      # National U.S. city average (area 0000) only, NSA (CUUR) and SA (CUSR): Information
+      # technology commodities (SEEE). Other Education and Communication series are not loaded.
+      rowFilter:
+        column: series_id
+        pattern: '^CU[US]R0000SEEE$'
+
+    # Materialization configuration
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=education_communication_cpi/frequency=*/year=*/"
+      partition:
+        columns: [type, frequency, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
   # --- STATE INDUSTRY ---
   - name: state_industry
     # BLS republishes the bulk flat file, with revisions to prior periods, on each monthly
@@ -14841,6 +15063,18 @@ constraints:
       - period
 
   household_furnishings_cpi:
+    primaryKey:
+      - series
+      - year
+      - period
+
+  recreation_cpi:
+    primaryKey:
+      - series
+      - year
+      - period
+
+  education_communication_cpi:
     primaryKey:
       - series
       - year
