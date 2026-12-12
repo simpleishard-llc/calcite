@@ -372,6 +372,145 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # EPA AQS AIR TOXICS ANNUAL — same annual_conc_by_monitor zip, HAP parameters only
+  # ---------------------------------------------------------------------------
+  - name: air_toxics_annual
+    freshness:
+      type: last_modified
+    pattern: "type=air_toxics_annual/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      EPA AirData annual-summary ambient hazardous air pollutants (air toxics) at
+      monitor grain: one row per monitor, POC, parameter, sample duration and method
+      per year, from the NATTS, UATMP and state toxics networks. Parameters are the
+      volatile organic and carbonyl HAPs: ethylene oxide (43601), benzene (45201),
+      1,3-butadiene (43218), formaldehyde (43502), acetaldehyde (43503), acrolein
+      (43505 unverified, 43509 verified), chloroprene (43835), carbon tetrachloride,
+      chloroform, tetrachloroethylene, trichloroethylene, vinyl chloride, ethylene
+      dichloride/dibromide, dichloromethane, acrylonitrile, toluene, ethylbenzene,
+      xylenes, styrene, naphthalene, 1,4-dioxane and others (see parameter_code /
+      parameter_name). Particulate metals and PAHs are not included. Measures are
+      arithmetic_mean and first_max_value in the units column (the 2023 file reports
+      these toxics, including ethylene oxide, benzene and formaldehyde, as parts per
+      billion Carbon, i.e. ppbC, a per-carbon-atom basis: divide by the compound's carbon
+      count to get ppb), plus observation_count and valid_day_count. The
+      source's below-detection-limit count is 0 on every HAP row and is not carried. Only monitored locations are present, so a county with
+      no row has no monitor, not zero. Ethylene oxide: AQS results before about 2019 used
+      older sampling methods with a known high bias and should not be trended against
+      later years. Keyless national bulk file
+      annual_conc_by_monitor_<year>.zip (the file air_quality_annual reads for criteria
+      pollutants). Joins geo.state_ref via state_fips and geo.counties via county_fips.
+    dqRowLimit: 25000
+
+    dimensions:
+      type:
+        - air_toxics_annual
+      year: *aqs_year_range
+
+    columns:
+      - <<: *state_fips_column
+      - <<: *county_fips_column
+      - name: site_number
+        type: string
+        nullable: true
+        comment: "Monitoring site number within the county (4 digits)"
+      - name: poc
+        type: integer
+        nullable: true
+        comment: "Parameter occurrence code: distinguishes co-located monitors at one site"
+      - name: parameter_code
+        type: string
+        nullable: true
+        comment: "AQS parameter code (43601 ethylene oxide, 45201 benzene, ...)"
+      - name: parameter_name
+        type: string
+        nullable: true
+        comment: "AQS parameter name (e.g. 'Ethylene oxide')"
+      - <<: *year_column
+      - name: sample_duration
+        type: string
+        nullable: true
+        comment: "Sampling duration (e.g. '24 HOUR')"
+      - name: event_type
+        type: string
+        nullable: true
+        comment: "Exceptional-event handling (No Events, Events Included, Events Excluded)"
+      - name: method_name
+        type: string
+        nullable: true
+        comment: "Sampling and analysis method description"
+      - name: units
+        type: string
+        nullable: true
+        comment: "Unit of measure for the concentration columns (e.g. Parts per billion Carbon)"
+      - name: arithmetic_mean
+        type: double
+        nullable: true
+        comment: "Annual arithmetic mean concentration in the units column"
+      - name: first_max_value
+        type: double
+        nullable: true
+        comment: "Highest single sample value in the year, in the units column"
+      - name: observation_count
+        type: integer
+        nullable: true
+        comment: "Number of valid samples in the year"
+      - name: valid_day_count
+        type: integer
+        nullable: true
+        comment: "Days with valid data"
+      - name: latitude
+        type: double
+        nullable: true
+        comment: "Monitor latitude"
+      - name: longitude
+        type: double
+        nullable: true
+        comment: "Monitor longitude"
+
+    source:
+      type: http
+      url: "https://aqs.epa.gov/aqsweb/airdata/annual_conc_by_monitor_{effective_year}.zip"
+      method: GET
+      extractPattern: "*.csv"
+      response:
+        format: csv
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      rowTransformers:
+        - type: class
+          class: "org.apache.calcite.adapter.govdata.environment.EpaAirToxicsAnnualTransformer"
+
+    materialize:
+      format: iceberg
+      options:
+        stagingMode: local
+      output:
+        pattern: "type=air_toxics_annual/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/environment"
+        tableName: air_toxics_annual
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # EPA AQS DAILY — daily_<param>_<year> zip (delta by year × pollutant)
   # ---------------------------------------------------------------------------
   - name: air_quality_daily
@@ -4148,6 +4287,18 @@ constraints:
 
   air_quality_annual:
     primaryKey: [county_fips, parameter_code, year]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+      - columns: [county_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: counties
+        targetColumns: [county_fips]
+
+  air_toxics_annual:
+    primaryKey: [state_fips, county_fips, site_number, parameter_code, poc, sample_duration, event_type, method_name, year]
     foreignKeys:
       - columns: [state_fips]
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
