@@ -79,6 +79,16 @@ column_templates:
     columnDefinitions:
       - *partition_type
 
+  partition_state_code: &partition_state_code
+    name: state_code
+    type: VARCHAR
+
+  state_partitions: &state_partitions
+    style: hive
+    columnDefinitions:
+      - *partition_type
+      - *partition_state_code
+
   standard_partitions: &standard_partitions
     style: hive
     columnDefinitions:
@@ -235,6 +245,11 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataMonthLag: 1
     descending: true
+
+  # FHWA state codes present in the BTS NHS bridge layer (52 values, verified live 2026-12-11).
+  bridge_state_codes: &bridge_state_codes
+    type: list
+    values: ['01', '02', '04', '05', '06', '08', '09', '10', '11', '12', '13', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '35', '36', '37', '38', '39', '40', '41', '42', '44', '45', '46', '47', '48', '49', '50', '51', '53', '54', '55', '56', '72']
 
   # Full 12-month cadence: one fetch per (year, month) = one overwrite partition.
   all_months: &all_months
@@ -1492,6 +1507,106 @@ partitionedTables:
         snapshotRetentionDays: 7
         catalogType: hadoop
         runCompaction: true
+        overwritePartitions: true
+
+  - name: bridge_flood_zones
+    partitions: *state_partitions
+    pattern: "type=bridge_flood_zones/state_code=*/*.parquet"
+    comment: >
+      FEMA flood zone at each National Highway System bridge (~147.6k bridges, one row per bridge
+      keyed by state_code, the FHWA state FIPS, plus structure_number; joins
+      bridge_hazard_exposure and bridges on the same pair). Each bridge's coordinate is looked up
+      as a point in FEMA's National Flood Hazard Layer (Flood Hazard Zones polygons), giving the
+      flood_zone (A, AE, AH, AO, VE, X, ...), its zone_subtype, whether the point lies in the
+      Special Flood Hazard Area (in_sfha: the 1%-annual-chance floodplain; zones A*, V*, and
+      coastal/shaded variants) and the base flood elevation where FEMA publishes one. in_sfha is
+      false for a mapped point outside the SFHA (zone X, including 0.2% annual chance, and D
+      areas only where mapped) and NULL, with every zone column NULL, where no NFHL polygon
+      covers the point: FEMA has not published a digital flood map there (unmapped, not
+      "no flood risk") or the NBI coordinate is missing or off the map. Always count NULL
+      separately from false. The coordinate is the NBI latitude/longitude (the bridge midpoint),
+      so a bridge spanning a floodway edge is classified by that one point. Snapshot of the
+      current NFHL at load time; the layer is republished in place as map revisions take effect
+      and carries no history, so this table does not show how exposure changed over map updates
+      (see fema_nfhl_lomrs and fema_firm_panels for revision dates). Source: FEMA NFHL MapServer
+      layer 28 at hazards.fema.gov, keyless; bridge coordinates from the BTS NTAD layer behind
+      bridge_hazard_exposure.
+
+    dimensions:
+      type:
+        - bridge_flood_zones
+      state_code: *bridge_state_codes
+
+    columns:
+      - name: structure_number
+        type: string
+        nullable: false
+        comment: NBI structure number (item 8); with state_code the bridge's key
+      - name: latitude
+        type: double
+        nullable: true
+        comment: NBI decimal-degree latitude used for the lookup; NULL when the NBI record has none
+      - name: longitude
+        type: double
+        nullable: true
+        comment: NBI decimal-degree longitude used for the lookup; NULL when the NBI record has none
+      - name: flood_zone
+        type: string
+        nullable: true
+        comment: >
+          FEMA flood zone code (A, AE, AH, AO, AR, A99, V, VE, X, D, OPEN WATER ...) of the NFHL
+          polygon containing the point; NULL when no NFHL polygon covers it
+      - name: zone_subtype
+        type: string
+        nullable: true
+        comment: >
+          FEMA zone subtype text, e.g. 0.2 PCT ANNUAL CHANCE FLOOD HAZARD, FLOODWAY, AREA OF MINIMAL
+          FLOOD HAZARD; NULL when the polygon carries none or no polygon covers the point
+      - name: in_sfha
+        type: boolean
+        nullable: true
+        comment: >
+          True when the polygon is in the Special Flood Hazard Area (FEMA SFHA_TF = T), the
+          1%-annual-chance floodplain; false for a mapped point outside it; NULL when unmapped
+      - name: static_bfe_ft
+        type: double
+        nullable: true
+        comment: Base flood elevation in feet (vertical datum per FEMA); NULL where FEMA publishes none
+      - name: dfirm_id
+        type: string
+        nullable: true
+        comment: FEMA digital FIRM database id (county or community), joins fema_nfhl_lomrs and fema_firm_panels on dfirm_id
+
+    source:
+      type: http
+      url: "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query"
+      method: GET
+      parallel: 1
+      response:
+        format: json
+      # One call per bridge; the provider reads the state's bridges from the BTS layer first.
+      rateLimit:
+        requestsPerSecond: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.transport.BridgeNfhlFloodZoneProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=bridge_flood_zones/state_code=*/"
+      partition:
+        columns: [type, state_code]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/transport"
+        tableName: bridge_flood_zones
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        batchPartitionColumns: [state_code]
+        incrementalKeys: [state_code]
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
