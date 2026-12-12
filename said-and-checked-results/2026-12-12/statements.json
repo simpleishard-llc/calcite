@@ -4678,10 +4678,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if Ocasio-Cortez had publicly signaled an intent to run for the Senate before Schumer's announcement. False if she had denied interest. Cannot be determined if no record exists.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "No public declaration of a Senate run by Ocasio-Cortez before Schumer's retirement announcement was found, and she had publicly kept a presidential run open; no denial of interest in the Senate was found either. Whether she had been signaling privately or indirectly cannot be determined from the record.",
+      "evidence": [
+        {
+          "label": "Fox News on her Senate campaign announcement",
+          "url": "https://www.foxnews.com/politics/alexandria-ocasio-cortez-announces-senate-campaign"
+        },
+        {
+          "label": "Al Jazeera on her 2028 Senate bid",
+          "url": "https://aljazeera.com/news/2026/12/8/aoc-announces-2028-senate-bid-following-schumer-retirement-news"
+        }
+      ],
+      "check_run": "q231/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -4936,10 +4945,21 @@
       "kind": "factual",
       "premise": null,
       "test": "True if U.S. immigration law historically made an alien likely to become a public charge inadmissible. False if no such ground existed. Cannot be determined if it turns on how 'any foreigner' is read.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The Immigration Act of 1882 barred landing any person unable to care for himself or herself without becoming a public charge, and the same ground remains in current law: 8 U.S.C. 1182(a)(4)(A), in AskAmerica's U.S. Code data, makes an alien \"likely at any time to become a public charge\" inadmissible. That cuts against \"used to be,\" and \"any foreigner\" turns on how the statutory standard and its exemptions are read.",
+      "evidence": [
+        {
+          "label": "law.usc_sections (8 U.S.C. 1182, public charge)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+          "askamerica": true,
+          "sql": "SELECT section_number, heading, substr(section_text, strpos(section_text,'Public charge'), 400) AS txt FROM law.usc_sections WHERE title_number='8' AND section_number='1182'"
+        },
+        {
+          "label": "Immigration Act of 1882, 22 Stat. 214",
+          "url": "https://www.govinfo.gov/content/pkg/STATUTE-22/pdf/STATUTE-22-Pg214.pdf"
+        }
+      ],
+      "check_run": "q232/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -4968,10 +4988,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if official records show Iran, not the U.S., attacking commercial ships and oil and gas vessels in the region. False if official records show U.S. forces striking ships. Cannot be determined if the record is mixed.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "contradicted",
+      "finding": "A U.S. Central Command release of July 15, 2026 says a U.S. aircraft disabled the oil tanker M/T Belma by firing Hellfire missiles into its smokestack, and CENTCOM said in December that U.S. forces have disabled seven commercial vessels since July, as reported by Stars and Stripes. What remains open is whether strikes enforcing the blockade count as \"bombing ships\"; Iranian attacks on shipping were not confirmed from a primary record.",
+      "evidence": [
+        {
+          "label": "U.S. Central Command release on M/T Belma, July 15, 2026 (DVIDS)",
+          "url": "https://www.dvidshub.net/news/570021"
+        },
+        {
+          "label": "Stars and Stripes on CENTCOM's Dec. 6 tanker strike",
+          "url": "https://stripes.com/theaters/middle_east/2026-12-06/us-military-disables-commercial-tanker-23681995.html"
+        }
+      ],
+      "check_run": "q233/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -5066,10 +5095,27 @@
       "kind": "factual",
       "premise": null,
       "test": "True if no official action or record shows Trump moving to replace Hegseth. False if Trump replaced Hegseth or an official record shows him seeking to. Cannot be determined while only press reports exist.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "AskAmerica's Senate nominations data show no Secretary of Defense or War nomination since January 2025, and Hegseth remains in office. The Washington Post report rests on four unnamed sources who said Trump asked advisers about possible successors; whether he was considering a replacement is a matter of intent no official record can show.",
+      "evidence": [
+        {
+          "label": "officials.nominations (Defense Department nominations since Dec. 2025)",
+          "url": "https://askamerica.ai/catalog/schemas/officials/#nominations-table",
+          "askamerica": true,
+          "sql": "SELECT citation, description, organization, received_date, latest_action_text FROM officials.nominations WHERE (description ILIKE '%Secretary of Defense%' OR description ILIKE '%Secretary of War%' OR organization ILIKE '%Defense%') AND received_date >= '2025-12-01' ORDER BY received_date DESC FETCH FIRST 15 ROWS ONLY"
+        },
+        {
+          "label": "officials.nominations (Secretary of Defense or War nominations)",
+          "url": "https://askamerica.ai/catalog/schemas/officials/#nominations-table",
+          "askamerica": true,
+          "sql": "SELECT MAX(received_date) AS latest_received, COUNT(*) AS n_secdef FROM officials.nominations WHERE description ILIKE '%to be Secretary of Defense%' OR description ILIKE '%to be Secretary of War%'"
+        },
+        {
+          "label": "Yahoo/dpa on Trump's denial",
+          "url": "https://www.yahoo.com/news/politics/articles/trump-denies-report-discussed-hegseth-204924415.html"
+        }
+      ],
+      "check_run": "q234/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -5162,10 +5208,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the House Oversight Committee record shows Lutnick testified to three meetings with Epstein. False if the record shows a different count. Whether they were 'inconsequential' cannot be determined.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The House Oversight Committee transcript of Lutnick's May 6, 2026 interview has him testify that he interacted with Epstein in person on only three occasions, in 2005, 2011 and late 2012, which he called \"meaningless and inconsequential.\" That characterization is his own and was not tested.",
+      "evidence": [
+        {
+          "label": "House Oversight Committee, Lutnick interview transcript, May 6, 2026",
+          "url": "https://oversight.house.gov/wp-content/uploads/2026/05/Lutnick-Transcript.pdf"
+        }
+      ],
+      "check_run": "q235/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -5226,10 +5277,21 @@
       "kind": "factual",
       "premise": null,
       "test": "True if FEC records show Khanna's campaign accepts no PAC contributions. False if FEC records show PAC receipts. Cannot be determined if the records cannot be read.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "AskAmerica's FEC data and the PACs' own FEC filings show PACs reporting contributions to Khanna's campaign committee in 2022 through 2026, many later voided or refunded (net $5,501 in the 2026 cycle in the PAC-side data). His committee's own receipt and refund records could not be read directly, so whether he kept any PAC money, and whether he meant corporate PACs only, remain open.",
+      "evidence": [
+        {
+          "label": "fec.committee_contributions (PAC contributions reported to Khanna's committee, 2022 to 2026)",
+          "url": "https://askamerica.ai/catalog/schemas/fec/#committee_contributions-table",
+          "askamerica": true,
+          "sql": "SELECT cc.\"year\", count(*) n, sum(cc.amount) net, sum(CASE WHEN cc.amount>0 THEN cc.amount ELSE 0 END) gross FROM fec.committee_contributions cc WHERE cc.\"year\" IN (2022,2024,2026) AND cc.candidate_id='H4CA12055' AND cc.transaction_type='24K' AND cc.committee_id IN (SELECT committee_id FROM fec.committees WHERE \"year\"=cc.\"year\" AND committee_type IN ('N','Q','V','W','O','U')) GROUP BY cc.\"year\" ORDER BY 1"
+        },
+        {
+          "label": "FEC Schedule B, PAC contributions to Ro Khanna for Congress",
+          "url": "https://api.open.fec.gov/v1/schedules/schedule_b/?api_key=DEMO_KEY&recipient_committee_id=C00503185&disbursement_purpose_category=CONTRIBUTIONS&per_page=100"
+        }
+      ],
+      "check_run": "q236/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -5258,10 +5320,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if Khanna's financial disclosures show he personally holds no stock. False if they show stock he owns. Cannot be determined if holdings are attributed to spouse or family trusts in a way the disclosure does not separate.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "Khanna's 2024 and 2025 House financial disclosure reports are scanned images whose holdings and owners could not be read directly. Reporting places the stock in trusts set up by his wife's family, which was not verified from a primary document.",
+      "evidence": [
+        {
+          "label": "House Clerk financial disclosure index, 2025",
+          "url": "https://disclosures-clerk.house.gov/public_disc/financial-pdfs/2025FD.xml"
+        }
+      ],
+      "check_run": "q236/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -5290,10 +5357,25 @@
       "kind": "factual",
       "premise": null,
       "test": "True if Khanna's periodic transaction reports show no trades attributed to him and he voted for a stock trading ban. False if trades attributed to him or a vote against a ban are on record. Cannot be determined if trades are by family members the claim does not cover.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "AskAmerica's House vote data show Khanna voting yes on Dec. 9 on H.R. 11236, a ban on stock trading by members, the president and judges, which failed under suspension; he voted no on the narrower H.R. 11235. Whether he made zero trades could not be decided: his periodic transaction reports are scanned images that could not be read directly.",
+      "evidence": [
+        {
+          "label": "law.member_roll_call_votes (Khanna's House votes since Nov. 2026)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+          "askamerica": true,
+          "sql": "SELECT m.vote_date, m.roll_number, m.vote_cast, m.vote_question, m.vote_result FROM law.member_roll_call_votes m WHERE m.bioguide_id='K000389' AND m.vote_date >= '2026-11-01' ORDER BY m.vote_date DESC, m.roll_number DESC FETCH FIRST 20 ROWS ONLY"
+        },
+        {
+          "label": "House Clerk, roll call 345 (2026)",
+          "url": "https://clerk.house.gov/evs/2026/roll345.xml"
+        },
+        {
+          "label": "H.R. 11236 as introduced",
+          "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11236ih/html/BILLS-119hr11236ih.htm"
+        }
+      ],
+      "check_run": "q236/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -5486,10 +5568,21 @@
       "kind": "factual",
       "premise": null,
       "test": "True if Ocasio-Cortez is 37 years old (born Oct. 13, 1989). False if her age differs.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The congress-legislators biographical record gives Ocasio-Cortez's birth date as Oct. 13, 1989, and AskAmerica's member data show birth year 1989, so she was 37 at the Dec. 10, 2026 interview.",
+      "evidence": [
+        {
+          "label": "officials.member_ideology (birth year, 119th Congress)",
+          "url": "https://askamerica.ai/catalog/schemas/officials/#member_ideology-table",
+          "askamerica": true,
+          "sql": "SELECT DISTINCT bioname, born FROM officials.member_ideology WHERE bioname ILIKE 'OCASIO%' AND congress = 119"
+        },
+        {
+          "label": "congress-legislators, current legislators",
+          "url": "https://github.com/unitedstates/congress-legislators/raw/main/legislators-current.yaml"
+        }
+      ],
+      "check_run": "q237/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -5518,10 +5611,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if no earlier record shows a baby held on the House floor while a parent spoke. False if an earlier instance is on record. Cannot be determined beyond what the House record covers.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "Pettersen held her infant son while speaking on the House floor on April 1, 2025, and no earlier instance of a baby held during a parent's floor speech was found. No source that tracks this was found either, and the Congressional Record was not searched for earlier cases.",
+      "evidence": [
+        {
+          "label": "Washingtonian interview with Pettersen",
+          "url": "https://washingtonian.com/2025/10/17/brittany-pettersen-on-being-a-new-mom-while-in-congress/"
+        }
+      ],
+      "check_run": "q238/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -5586,10 +5684,21 @@
       "kind": "factual",
       "premise": null,
       "test": "True if crime data show no measurable change in D.C. public safety after the National Guard deployment. False if the data show a clear decline in crime linked to the deployment. Cannot be determined if it turns on attribution.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "AskAmerica's FBI crime data for D.C. police show robbery, murder and car theft lower in September-October 2025 and 2026 than in 2024 (robbery 549, 306, 370), but declines began before the August 2025 deployment and aggravated assault rose in 2026. Whether the Guard caused any change cannot be determined from the data, and accounts of its effect conflict.",
+      "evidence": [
+        {
+          "label": "crime.cde_reta (D.C. police monthly offenses, 2024 to 2026)",
+          "url": "https://askamerica.ai/catalog/schemas/crime/#cde_reta-table",
+          "askamerica": true,
+          "sql": "SELECT year, month, SUM(actual_murder) murder, SUM(actual_robbery_total) robbery, SUM(actual_assault_with_a_gun+actual_assault_with_a_knife+actual_assault_other_weapon+actual_assault_unarmed) agg_assault, SUM(actual_motor_vehicle_theft_total) mvt, SUM(actual_burglary_total) burg, SUM(actual_theft_total) theft FROM crime.cde_reta WHERE ori='DCMPD00' AND agency_name='WASHINGTON' AND year>=2024 GROUP BY year, month ORDER BY year, month"
+        },
+        {
+          "label": "Stars and Stripes on the Guard's year in D.C.",
+          "url": "https://www.stripes.com/theaters/us/2026-08-10/national-guard-dc-one-year-deployment-22510103.html"
+        }
+      ],
+      "check_run": "q239/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -5654,10 +5763,31 @@
       "kind": "factual",
       "premise": null,
       "test": "True if Rep. Wesley Hunt's nomination as ambassador to Saudi Arabia was not taken up at a Senate Foreign Relations Committee markup. False if it was marked up. Cannot be determined if the committee record is unavailable.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The Senate Foreign Relations Committee's Nov. 18, 2026 business meeting agenda listed Wesley Hunt's nomination, but the nomination record shows only a Nov. 10 hearing and no vote or order to report. The statement holds only if \"didn't make it to a markup\" means the committee never acted on him at one.",
+      "evidence": [
+        {
+          "label": "Senate nomination record PN1273-9 (officials.nominations)",
+          "url": "https://askamerica.ai/catalog/schemas/officials/#nominations-table",
+          "askamerica": true,
+          "sql": "SELECT citation, description, latest_action_date, latest_action_text FROM officials.nominations WHERE description ILIKE '%Hunt%' AND description ILIKE '%Saudi%'"
+        },
+        {
+          "label": "Senate Foreign Relations Committee meetings since Oct. 2026 (law.committee_meetings)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#committee_meetings-table",
+          "askamerica": true,
+          "sql": "SELECT m.meeting_date, m.meeting_type, m.title, m.meeting_status FROM law.committee_meetings m JOIN law.committee_meeting_committees c ON c.congress=m.congress AND c.chamber=m.chamber AND c.event_id=m.event_id WHERE m.congress=119 AND c.committee_system_code='ssfr00' AND m.meeting_date>='2026-10-01' ORDER BY m.meeting_date"
+        },
+        {
+          "label": "Senate Foreign Relations Committee, business meeting of Nov. 18, 2026",
+          "url": "https://www.foreign.senate.gov/hearings/business-meeting-11-18-2026"
+        },
+        {
+          "label": "Jewish Insider, Dec. 2, 2026",
+          "url": "https://jewishinsider.com/2026/12/wesley-hunt-ambassador-saudi-arabia-nomination-in-peril/"
+        }
+      ],
+      "check_run": "q240/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -5686,10 +5816,21 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the Senate Foreign Relations Committee did not have the votes to report Hunt's nomination. False if it reported it. Cannot be determined if no vote occurred.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "Hunt's nomination (PN1273-9) had a hearing on Nov. 10, 2026, but no committee vote has been recorded, so no record shows how members would vote. The vote count Risch describes cannot be tested until the committee votes.",
+      "evidence": [
+        {
+          "label": "Senate nomination record PN1273-9 (officials.nominations)",
+          "url": "https://askamerica.ai/catalog/schemas/officials/#nominations-table",
+          "askamerica": true,
+          "sql": "SELECT * FROM officials.nominations WHERE description ILIKE '%Hunt%' OR description ILIKE '%Saudi%' FETCH FIRST 10 ROWS ONLY"
+        },
+        {
+          "label": "Senate.gov, nominations in committee",
+          "url": "https://www.senate.gov/legislative/nom_cmtec.htm"
+        }
+      ],
+      "check_run": "q241/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -5750,10 +5891,27 @@
       "kind": "factual",
       "premise": null,
       "test": "True if Senate records show Republicans prioritized nominations in this Congress (for example, rule changes and confirmation volume). Cannot be determined if it turns on how 'priority' is read.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "On Sept. 11, 2025 the Senate changed its rules, 53-45, to allow lower-level nominees to be confirmed en bloc. Senate records show 228 cloture and 235 confirmation roll calls on nominations so far in the 119th Congress, and 1,835 nominations confirmed, against 1,899 in the whole 118th. Whether that makes nominations a \"priority\" is a matter of reading.",
+      "evidence": [
+        {
+          "label": "Senate roll calls on nominations by Congress, 115th-119th (law.member_roll_call_votes)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+          "askamerica": true,
+          "sql": "SELECT congress, vote_question, COUNT(DISTINCT year*10000+session_number*1000+roll_number) AS rolls FROM law.member_roll_call_votes WHERE chamber='Senate' AND congress IN (115,116,117,118,119) AND legis_num LIKE 'PN%' GROUP BY congress, vote_question ORDER BY congress, rolls DESC"
+        },
+        {
+          "label": "Nominations confirmed by Congress (officials.nominations)",
+          "url": "https://askamerica.ai/catalog/schemas/officials/#nominations-table",
+          "askamerica": true,
+          "sql": "SELECT congress, COUNT(*) n, SUM(CASE WHEN latest_action_text ILIKE 'Confirmed%' THEN 1 ELSE 0 END) confirmed, SUM(CASE WHEN latest_action_text ILIKE '%Voice Vote%' THEN 1 ELSE 0 END) voice FROM officials.nominations GROUP BY congress ORDER BY congress"
+        },
+        {
+          "label": "Roll Call, Sept. 11, 2025: GOP changes Senate rules to speed some confirmations",
+          "url": "https://rollcall.com/2025/09/11/gop-changes-senate-rules-to-speed-some-confirmations/"
+        }
+      ],
+      "check_run": "q242/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -5782,10 +5940,29 @@
       "kind": "factual",
       "premise": null,
       "test": "True if Senate records show the confirmation of the president's nominees in the face of record Democratic opposition (e.g., record cloture votes). False if confirmations lagged. Cannot be determined if 'historic opposition' turns on interpretation.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "In the 119th Congress, Democrats voted against cloture on nominations in 8,992 of 9,699 votes (92.7%), compared with about 63-67% in the 115th and 116th, and 1,835 nominations have been confirmed so far. The count of cloture votes on nominations, 228, is below the 244 in the 116th and 243 in the 117th, so whether the opposition was \"historic\" depends on which measure is used. The Congress has not ended.",
+      "evidence": [
+        {
+          "label": "Senate nomination votes by party, 115th-119th (law.member_roll_call_votes)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+          "askamerica": true,
+          "sql": "SELECT congress, vote_question, SUM(CASE WHEN party IN ('D','ID') AND vote_cast='Nay' THEN 1 ELSE 0 END) d_nay, SUM(CASE WHEN party IN ('D','ID') AND vote_cast='Yea' THEN 1 ELSE 0 END) d_yea, SUM(CASE WHEN party='R' AND vote_cast='Nay' THEN 1 ELSE 0 END) r_nay, SUM(CASE WHEN party='R' AND vote_cast='Yea' THEN 1 ELSE 0 END) r_yea FROM law.member_roll_call_votes WHERE chamber='Senate' AND congress IN (115,116,117,118,119) AND legis_num LIKE 'PN%' AND vote_question IN ('On the Nomination','On the Cloture Motion') GROUP BY congress, vote_question ORDER BY vote_question, congress"
+        },
+        {
+          "label": "Senate roll calls on nominations by Congress (law.member_roll_call_votes)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+          "askamerica": true,
+          "sql": "SELECT congress, vote_question, COUNT(DISTINCT year*10000+session_number*1000+roll_number) AS rolls FROM law.member_roll_call_votes WHERE chamber='Senate' AND congress IN (115,116,117,118,119) AND legis_num LIKE 'PN%' GROUP BY congress, vote_question ORDER BY congress, rolls DESC"
+        },
+        {
+          "label": "Nominations confirmed by Congress (officials.nominations)",
+          "url": "https://askamerica.ai/catalog/schemas/officials/#nominations-table",
+          "askamerica": true,
+          "sql": "SELECT congress, COUNT(*) n, SUM(CASE WHEN latest_action_text ILIKE 'Confirmed%' THEN 1 ELSE 0 END) confirmed, SUM(CASE WHEN latest_action_text ILIKE '%Voice Vote%' THEN 1 ELSE 0 END) voice FROM officials.nominations GROUP BY congress ORDER BY congress"
+        }
+      ],
+      "check_run": "q242/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -5846,10 +6023,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the record shows the year-end package failed over the Iran war restriction. False if another issue blocked it. Cannot be determined if the accounts conflict.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "CBS News and Roll Call both report that the Senate's year-end package stalled when Democrats demanded a cutoff of funding for offensive strikes in Iran and the naval blockade, and no agreement was reached on that provision. The cloture vote failed 45-50. Five Republicans also voted no, some citing the bill's length.",
+      "evidence": [
+        {
+          "label": "CBS News, Iran provision in the House and Senate plans",
+          "url": "https://www.cbsnews.com/news/government-shutdown-house-senate-bills/"
+        },
+        {
+          "label": "Roll Call, Dec. 10, 2026",
+          "url": "https://rollcall.com/2026/12/10/shutdown-risk-ebbs-as-senate-turns-to-house-passed-funding-bill"
+        }
+      ],
+      "check_run": "q243/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -5974,10 +6160,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if federal agencies (CISA, DOJ) concluded the 2020 election was secure, including CISA's 'most secure' statement. False if they found it was not secure. Cannot be determined if the record is mixed.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The Nov. 12, 2020 joint statement of the Election Infrastructure Government Coordinating Council, which includes CISA, said \"The November 3rd election was the most secure in American history\" and found no evidence that any voting system was compromised. No DOJ finding was read.",
+      "evidence": [
+        {
+          "label": "Joint statement of the Election Infrastructure Government Coordinating Council, Nov. 12, 2020 (NASED copy)",
+          "url": "https://www.nased.org/news/jointstatement111220"
+        },
+        {
+          "label": "PBS NewsHour, Nov. 12, 2020",
+          "url": "https://www.pbs.org/newshour/politics/as-trump-continues-to-push-false-claims-of-fraud-top-officials-say-election-was-most-secure-in-history"
+        }
+      ],
+      "check_run": "q244/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -6006,10 +6201,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the record shows Trump identified no specific congressional authorization for the June 2025 strikes or the July 2026 resumption. False if he cited a specific authorization. Cannot be determined if records are unavailable.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "Trump's June 23, 2025 letter to Congress on the Iran strikes cites only his constitutional authority as Commander in Chief and Chief Executive and his foreign-relations power, not a statute. Roll Call reports that the July 2026 letter likewise cites his commander-in-chief authority and his responsibility to protect Americans. Neither cites a congressional authorization.",
+      "evidence": [
+        {
+          "label": "Letter to Congressional Leaders on Iran, June 2025 (DCPD-202500715)",
+          "url": "https://www.govinfo.gov/content/pkg/DCPD-202500715/html/DCPD-202500715.htm"
+        },
+        {
+          "label": "Roll Call, July 13, 2026",
+          "url": "https://rollcall.com/2026/07/13/trump-informs-congress-of-renewed-military-action-against-iran/"
+        }
+      ],
+      "check_run": "q244/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -6038,10 +6242,23 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the Supreme Court decided Trump v. Barbara on June 30, 2026, striking down the executive order 6-3. False if the date, outcome or vote differs.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "Trump v. Barbara, No. 25-365, was decided June 30, 2026 and the lower court was affirmed. Roberts wrote for five justices and Kavanaugh concurred in the judgment; Thomas, Alito and Gorsuch dissented, making the judgment 6-3.",
+      "evidence": [
+        {
+          "label": "Trump v. Barbara, decision date and disposition (law.scotus_slip_opinions)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#scotus_slip_opinions-table",
+          "askamerica": true,
+          "sql": "SELECT case_name, decision_date, disposition, author_initials, listing_docket, holding_summary FROM law.scotus_slip_opinions WHERE case_name ILIKE '%Barbara%' OR case_name ILIKE '%Trump v.%' ORDER BY decision_date DESC FETCH FIRST 20 ROWS ONLY"
+        },
+        {
+          "label": "Trump v. Barbara syllabus: who joined and who dissented (law.scotus_slip_opinions)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#scotus_slip_opinions-table",
+          "askamerica": true,
+          "sql": "SELECT regexp_extract(substr(opinion_text, 1, 14000), '(?is)(Chief Justice Roberts delivered the opinion.{0,0})', 1) x, regexp_extract(substr(opinion_text, 12000, 3000), '(?is)(Roberts[^\\n]*\\n[^\\n]*\\n[^\\n]*\\n[^\\n]*\\n[^\\n]*\\n[^\\n]*\\n[^\\n]*\\n[^\\n]*)', 1) y, substr(opinion_text, 12600, 1500) z FROM law.scotus_slip_opinions WHERE case_name = 'Trump v. Barbara'"
+        }
+      ],
+      "check_run": "q244/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -6072,10 +6289,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if an official record shows Gabbard called Trump from her personal phone. False if the record shows otherwise. Cannot be determined if only press accounts exist.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "Gabbard's letter, as quoted by PBS, says she \"facilitated a brief phone call for the President to thank the agents personally.\" No official record shows that she used her personal cell phone or called Trump directly; only press accounts say so.",
+      "evidence": [
+        {
+          "label": "PBS NewsHour on Gabbard's letter",
+          "url": "https://www.pbs.org/newshour/politics/gabbard-says-trump-requested-her-presence-at-fbi-search-of-georgia-election-center"
+        }
+      ],
+      "check_run": "q244/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -6104,10 +6326,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if Pentagon figures show 25 U.S. servicemembers killed and more than 870 wounded in action in the Iran war. False if Pentagon figures differ. Cannot be determined if no Pentagon figures are published.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "News reports of the Pentagon's casualty database (Stars and Stripes, Oct. 29) give 23 deaths and about 865 wounded; the database itself could not be read, so a later count of 25 and more than 870 can be neither confirmed nor ruled out.",
+      "evidence": [
+        {
+          "label": "Stars and Stripes, Oct. 29, 2026: Pentagon raises toll to 23",
+          "url": "https://www.stripes.com/theaters/middle_east/2026-10-29/pentagon-iran-war-troops-deaths-23299434.html"
+        }
+      ],
+      "check_run": "q245/askamerica/2026-12-12",
       "counter_statements": [
         191
       ],
@@ -6138,10 +6365,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the Pentagon put the war's cost at $48.3 billion by mid-November. False if the figure differs. Cannot be determined if no Pentagon figure is published.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "AP and Yonhap report that Pentagon budget official Arthur Miller gave the Senate Armed Services Committee a $48.3 billion estimate of Iran war costs as of Nov. 13. The Pentagon and committee records were not read directly, and the check fell short of procedure, so the result is not settled.",
+      "evidence": [
+        {
+          "label": "Korea Times (AP/Yonhap), Nov. 20, 2026",
+          "url": "https://www.koreatimes.co.kr/world/20261120/iran-war-costs-surpass-48-bil-as-lawmakers-demand-unreleased-estimates-on-base-damage"
+        }
+      ],
+      "check_run": "q245/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -6170,10 +6402,23 @@
       "kind": "factual",
       "premise": null,
       "test": "True if House records show no hearing with an administration official specifically on the Iran war. False if such a hearing is on record. Cannot be determined beyond what committee records cover.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "House Foreign Affairs Committee hearings since Feb. 28, 2026 include none titled for the Iran war, but Secretary of State Rubio testified on June 3 at a hearing titled as the State Department's FY2027 budget. Whether that counts as a hearing \"specifically about this war\" is a matter of reading.",
+      "evidence": [
+        {
+          "label": "House Foreign Affairs Committee hearings, Feb. 28 to Dec. 10, 2026 (law.committee_meetings)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#committee_meetings-table",
+          "askamerica": true,
+          "sql": "SELECT m.meeting_date, m.meeting_type, m.title, m.witness_count, c.committee_name, m.event_id FROM law.committee_meetings m JOIN law.committee_meeting_committees c ON c.congress=m.congress AND c.chamber=m.chamber AND c.event_id=m.event_id WHERE m.congress=119 AND m.chamber='House' AND m.meeting_date >= '2026-02-28' AND m.meeting_date <= '2026-12-10' AND m.meeting_type ILIKE '%Hearing%' AND c.committee_name ILIKE '%Foreign Affairs%' ORDER BY m.meeting_date"
+        },
+        {
+          "label": "House hearing witnesses including Rubio, Hegseth and Caine (law.committee_meeting_witnesses)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#committee_meeting_witnesses-table",
+          "askamerica": true,
+          "sql": "SELECT m.meeting_date, m.meeting_type, m.title, w.witness_name, w.\"position\", c.committee_name FROM law.committee_meetings m JOIN law.committee_meeting_witnesses w ON w.congress=m.congress AND w.chamber=m.chamber AND w.event_id=m.event_id JOIN law.committee_meeting_committees c ON c.congress=m.congress AND c.chamber=m.chamber AND c.event_id=m.event_id WHERE m.congress=119 AND m.chamber='House' AND m.meeting_date >= '2026-02-28' AND (m.event_id='119289' OR (w.witness_name ILIKE '%Hegseth%' OR w.witness_name ILIKE '%Caine%' OR w.witness_name ILIKE '%Rubio%' OR w.\"position\" ILIKE '%Secretary of War%' OR w.\"position\" ILIKE '%Cooper%')) ORDER BY m.meeting_date"
+        }
+      ],
+      "check_run": "q245/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -6202,10 +6447,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if a November YouGov poll found 62% saying the Iran war was the wrong decision. False if the poll shows a different figure.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The Economist/YouGov poll of Nov. 4–6, 2026 (3,166 registered voters) found 60% saying the Iran war was the wrong decision, 23% right and 17% not sure. Later weekly November Economist/YouGov polls were not checked, so a 62% reading in one of them is not ruled out.",
+      "evidence": [
+        {
+          "label": "Economist/YouGov poll tables, Nov. 4–6, 2026, question 45",
+          "url": "https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_SuXgTtZ.pdf"
+        }
+      ],
+      "check_run": "q245/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -6234,10 +6484,21 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the Supreme Court decided NCAA v. Alston unanimously on June 21, 2021. False if the date or vote differs.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "NCAA v. Alston, No. 20-512, was decided June 21, 2021. The syllabus says Justice Gorsuch delivered the opinion \"for a unanimous Court\"; Justice Kavanaugh concurred and no justice dissented.",
+      "evidence": [
+        {
+          "label": "NCAA v. Alston decision date and author (law.scotus_slip_opinions)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#scotus_slip_opinions-table",
+          "askamerica": true,
+          "sql": "SELECT case_name, decision_date, decision_type, author_initials, holding_summary FROM law.scotus_slip_opinions WHERE case_name ILIKE '%Alston%'"
+        },
+        {
+          "label": "NCAA v. Alston slip opinion, No. 20-512",
+          "url": "https://www.supremecourt.gov/opinions/20pdf/20-512_gfbh.pdf"
+        }
+      ],
+      "check_run": "q246/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -6298,10 +6559,27 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the House-passed stopgap had bipartisan support, keeps the government open and provides for pay through the holidays. False if it did not. Cannot be determined if the text cannot be read.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "On Dec. 9, 2026 the House passed H.Res. 1689, concurring with an amendment in the Senate amendment to H.R. 1520, 344-74; 183 Republicans and 160 Democrats voted yes. The amended bill moves the continuing-resolution date from Dec. 11, 2026 to March 19, 2027, so funding continues through the holidays.",
+      "evidence": [
+        {
+          "label": "House roll call 343, Dec. 9, 2026, votes by party (law.member_roll_call_votes)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+          "askamerica": true,
+          "sql": "SELECT party, vote_cast, count(*) n FROM law.member_roll_call_votes WHERE chamber='House' AND congress=119 AND session_number=2 AND roll_number=343 GROUP BY party, vote_cast ORDER BY party, vote_cast"
+        },
+        {
+          "label": "Actions on H.Res. 1689 and H.R. 1520 (law.bill_actions)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+          "askamerica": true,
+          "sql": "SELECT bill_type, bill_number, action_date, text FROM law.bill_actions WHERE congress=119 AND ((bill_type='hres' AND bill_number IN (1689,1690)) OR (bill_type='hr' AND bill_number=1520 AND action_date>='2026-12-10')) AND action_date >= '2026-12-08' ORDER BY bill_number, action_seq"
+        },
+        {
+          "label": "H.R. 1520, engrossed amendment of the House (March 19, 2027 date)",
+          "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1520eah/html/BILLS-119hr1520eah.htm"
+        }
+      ],
+      "check_run": "q247/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -6362,10 +6640,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if disclosure data show members of Congress sold about $169.6 million of stock last year. False if the figure differs substantially. Cannot be determined if no compiled figure exists.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "Lambda Finance's 2025 analysis puts congressional stock sales at about $170 million, close to the figure but not the exact $169.6 million. Disclosures report only dollar ranges, so no official total exists.",
+      "evidence": [
+        {
+          "label": "Lambda Finance, Congress stock market performance",
+          "url": "https://www.lambdafin.com/articles/congress-stock-market-performance"
+        }
+      ],
+      "check_run": "q248/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -6394,10 +6677,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if a published analysis found 32% of congressional portfolios beat the S&P 500. False if it found a different share. Cannot be determined if no such analysis exists.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "Lambda Finance's 2025 report says 32.2% of congressional portfolios, 100 of the 311 it backtested, beat the S&P 500. Other analyses reach different results.",
+      "evidence": [
+        {
+          "label": "Lambda Finance, Congress stock market performance",
+          "url": "https://www.lambdafin.com/articles/congress-stock-market-performance"
+        }
+      ],
+      "check_run": "q248/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -6426,10 +6714,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the House voted on a similar stock trading ban one or two days earlier. False if no such vote occurred.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "On Wednesday, Dec. 9, 2026, the day before Hawley spoke, the House passed Rep. Steil's bill restricting stock trading by members, 296-126, and rejected Rep. Luna's broader ban, 242-177.",
+      "evidence": [
+        {
+          "label": "AP via Hawaii News Now, Dec. 10, 2026",
+          "url": "https://www.hawaiinewsnow.com/2026/12/10/house-passes-bill-curb-stock-trading-by-government-officials/"
+        }
+      ],
+      "check_run": "q248/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -6458,10 +6751,25 @@
       "kind": "factual",
       "premise": null,
       "test": "True if disclosures show Trump made more than 28,000 stock trades from his inauguration to June 2026, more than all members of Congress combined. False if the disclosures show fewer. Cannot be determined if the disclosures cannot be read.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "Reports of Bloomberg's review of Trump's disclosures count nearly 28,700 trades from his inauguration through June 2026, against 22,300 for all members of Congress combined. AskAmerica's congressional trade tables, which are incomplete, count about 15,000 for the same period, so Congress is below 28,000 on either count.",
+      "evidence": [
+        {
+          "label": "House and Senate member trades, Jan. 20, 2025 to June 30, 2026 (law.member_stock_transactions, law.fd_transactions)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#member_stock_transactions-table",
+          "askamerica": true,
+          "sql": "SELECT 'house' c, count(*) n FROM law.member_stock_transactions WHERE transaction_date >= '2025-01-20' AND transaction_date <= '2026-06-30' UNION ALL SELECT 'senate', count(*) FROM law.fd_transactions WHERE transaction_date >= '2025-01-20' AND transaction_date <= '2026-06-30'"
+        },
+        {
+          "label": "Truthout on Bloomberg's analysis",
+          "url": "https://truthout.org/articles/since-2025-trump-made-more-stock-trades-than-all-535-congress-members-combined/"
+        },
+        {
+          "label": "Democracy Now, Sept. 16, 2026",
+          "url": "https://www.democracynow.org/2026/9/16/headlines/bloomberg_trump_made_nearly_28_700_stock_trades_in_17_month_more_than_all_of_congress"
+        }
+      ],
+      "check_run": "q249/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -6490,10 +6798,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if Trump's disclosures average about 50 trades a day. False if the average differs substantially. Cannot be determined if the disclosures cannot be read.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "Nearly 28,700 trades over the roughly 526 calendar days from Jan. 20, 2025 to June 30, 2026 works out to about 55 a day, but Bloomberg puts it at roughly 80 per market day. Whether \"50 a day\" is right depends on which kind of day is meant.",
+      "evidence": [
+        {
+          "label": "Truthout on Bloomberg's analysis",
+          "url": "https://truthout.org/articles/since-2025-trump-made-more-stock-trades-than-all-535-congress-members-combined/"
+        }
+      ],
+      "check_run": "q249/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -6522,10 +6835,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if Hawley's bill does not cover the president and vice president and departs from the earlier bipartisan compromise text. False if it covers them. Cannot be determined if the texts cannot be read.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The text of S. 5910 could not be read. In the Record, Hawley describes the bill as covering members, their spouses and minor children, and Sen. Hassan says it does not apply to the president. The earlier compromise, the HONEST Act text reported in S. 1498, covers the president and vice president.",
+      "evidence": [
+        {
+          "label": "S. 1498 as reported, HONEST Act substitute",
+          "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1498rs/html/BILLS-119s1498rs.htm"
+        }
+      ],
+      "check_run": "q249/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -6554,10 +6872,23 @@
       "kind": "factual",
       "premise": null,
       "test": "True if Tillis's periodic transaction reports show no stock trades during his Senate service. False if they show trades. Cannot be determined if disclosures are unavailable.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "AskAmerica's copy of Senate disclosure data lists a periodic transaction report, filed July 15, 2023, showing a sale of Kyndryl stock Tillis owned himself on Aug. 30, 2022, plus 99 jointly owned stock sales in 2015-2018. The Senate report itself sits behind the eFD terms-of-use gate and could not be read directly, so the result is not settled.",
+      "evidence": [
+        {
+          "label": "Tillis transactions on Senate disclosure reports (law.fd_transactions)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#fd_transactions-table",
+          "askamerica": true,
+          "sql": "SELECT source_part, owner, ticker, asset_name, asset_type, transaction_type, transaction_date, amount_range, filing_date, filing_url FROM law.fd_transactions WHERE filer_last_name ILIKE 'Tillis%' AND (owner='Self' OR (source_part='ptr' AND asset_type='Stock' AND transaction_date >= '2023-01-01')) ORDER BY transaction_date"
+        },
+        {
+          "label": "Tillis transactions by owner and type, 2014-2026 (law.fd_transactions)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#fd_transactions-table",
+          "askamerica": true,
+          "sql": "SELECT source_part, owner, transaction_type, asset_type, count(*) n, min(transaction_date) d0, max(transaction_date) d1 FROM law.fd_transactions WHERE filer_last_name ILIKE 'Tillis%' GROUP BY source_part, owner, transaction_type, asset_type"
+        }
+      ],
+      "check_run": "q250/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -6586,10 +6917,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if Delcy Rodriguez now holds the presidency of Venezuela with U.S. support after Maduro's removal. False if someone else holds it. Whether the U.S. 'propped her up' cannot be determined without interpretation.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "After the U.S. operation that removed Maduro on Jan. 3, 2026, Venezuela's Supreme Court ordered Vice President Delcy Rodriguez to act as president, and the National Assembly swore her in on Jan. 5. No December 2026 source on who holds the office was read, and whether the U.S. \"propped her up\" is a characterization the sources do not settle.",
+      "evidence": [
+        {
+          "label": "Al Jazeera, Jan. 5, 2026: Rodriguez sworn in",
+          "url": "https://www.aljazeera.com/news/2026/1/5/delcy-rodriguez-sworn-in-as-venezuelas-president-after-maduro-abduction"
+        }
+      ],
+      "check_run": "q251/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -6618,10 +6954,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if a UN report documented 64 cases of torture in Venezuela since Maduro's removal. False if UN figures differ.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "UN News, reporting the UN Fact-Finding Mission on Venezuela's September 2026 release, says the mission \"found 64 new cases of torture after 3 January alone\" — the date of the U.S. operation that removed Maduro.",
+      "evidence": [
+        {
+          "label": "UN News, Sept. 2026: Fact-Finding Mission on Venezuela",
+          "url": "https://news.un.org/en/story/2026/09/1168351"
+        }
+      ],
+      "check_run": "q252/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -6650,10 +6991,15 @@
       "kind": "premised_prediction",
       "premise": "Earlier in 2026, a U.S. military operation removed Nicolas Maduro without congressional authorization.",
       "test": "True if a U.S. military operation removed Maduro in 2026 without a congressional authorization. False if Congress authorized it or it did not happen.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The Congressional Research Service reports that U.S. strikes across Venezuela on Jan. 3, 2026 ended in Maduro's capture and arrest, that Congress had not authorized the operation in advance, and that war powers resolutions in both chambers were considered but not passed.",
+      "evidence": [
+        {
+          "label": "CRS Insight IN12618, U.S. Capture of Venezuela's Nicolás Maduro",
+          "url": "https://www.congress.gov/crs_external_products/IN/PDF/IN12618/IN12618.6.pdf"
+        }
+      ],
+      "check_run": "q252/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -6682,10 +7028,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if DHS/ICE records show basic training was cut from 72 to 42 days. False if the figures differ.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "MPR News and IBTimes UK report that the DHS inspector general's December 2026 audit found basic training for recruits without law enforcement experience went from 543 hours over 72 days to 297 hours on a 42-day schedule. The audit itself was not read and the check fell short of procedure, so the result is not settled.",
+      "evidence": [
+        {
+          "label": "MPR News, Dec. 3, 2026, on the DHS inspector general's training audit",
+          "url": "https://www.mprnews.org/story/2026/12/03/trumps-ice-hiring-surge-came-with-steep-cuts-to-officer-training-watchdog-finds"
+        },
+        {
+          "label": "IBTimes UK on the DHS audit",
+          "url": "https://www.ibtimes.co.uk/dhs-audit-ice-shortened-basic-training-recruits-1836683"
+        }
+      ],
+      "check_run": "q253/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -6714,10 +7069,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if records show federal immigration officers shot and killed at least 10 people since the enforcement campaign began. False if the documented count is below 10.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "No official count exists. GovExec reported six people killed by federal immigration officers as of July 2026, and The Trace, cited by Anadolu Agency, counted nine killed in 31 shootings as of Sept. 30. No source read shows 10 or more, and none rules it out as of Dec. 10.",
+      "evidence": [
+        {
+          "label": "GovExec, July 2026",
+          "url": "https://www.govexec.com/management/2026/07/traffic-stops-flashpoint-ice-shootings/414882/"
+        },
+        {
+          "label": "Anadolu Agency citing The Trace",
+          "url": "https://www.aa.com.tr/en/americas/shootings-detention-deaths-put-us-immigration-enforcement-under-scrutiny/4073860"
+        }
+      ],
+      "check_run": "q253/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -6748,10 +7112,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if an ICE inspection report found 22 deficiencies at Delaney Hall. False if the report shows a different count.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "Scripps News reports that an ICE Office of Detention Oversight inspection after a September 2026 visit found 22 deficiencies at Delaney Hall, up from 12 in 2025. The ICE report itself returned an access error and the check fell short of procedure, so the result is not settled.",
+      "evidence": [
+        {
+          "label": "Scripps News on the ICE inspection of Delaney Hall",
+          "url": "https://www.scrippsnews.com/investigations/ice-inc/ice-inspection-flags-22-deficiencies-at-private-new-jersey-detention-center"
+        }
+      ],
+      "check_run": "q253/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -6780,10 +7149,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if FBI Director Patel stated that companies gave the FBI first-ever access to their intelligence and databases. False if he did not say that. Whether the access is a first cannot be determined from his statement.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The Senate Judiciary Committee's transcript of the FBI oversight hearing has Patel saying the companies \"have allowed us to gain access to their intelligence and their databases for the first time ever, in a secure fashion.\" Whether the access really is a first was not tested.",
+      "evidence": [
+        {
+          "label": "Senate Judiciary Committee: Grassley questions Director Patel at oversight hearing",
+          "url": "https://www.judiciary.senate.gov/press/rep/releases/grassley-questions-director-patel-at-senate-judiciary-committee-oversight-hearing"
+        }
+      ],
+      "check_run": "q254/askamerica/2026-12-12",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
