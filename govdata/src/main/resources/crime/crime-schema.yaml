@@ -3899,6 +3899,147 @@ partitionedTables:
         batchPartitionColumns: [year]
         incrementalKeys: [year]
 
+  # ---------------------------------------------------------------------------
+  # U.S. SENTENCING COMMISSION - federal sentencing counts from the Individual Offender Datafile
+  # ---------------------------------------------------------------------------
+  - name: ussc_sentencing_counts
+    timeColumn: year
+    pattern: "type=ussc_sentencing_counts/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Federal criminal sentencing counts from the U.S. Sentencing Commission's Individual Offender
+      Datafile, by fiscal year (October to September) from FY2012: one row per primary offense
+      type, primary drug type, citizenship and sentencing district, with the number of sentenced
+      offenders (cases), how many received a prison term and their mean prison term in months.
+      Use it for federal sentences by offense type (drug trafficking, immigration, firearms,
+      fraud, child pornography), by primary drug (methamphetamine, fentanyl, cocaine, heroin,
+      marijuana) and by citizenship (U.S. citizen, resident alien, illegal alien), for example how
+      the share of federal drug cases involving fentanyl or methamphetamine changed, or how many
+      federal cases were immigration offenses. Offense type is the Commission's own category: the
+      OFFTYPE2 scheme up to FY2017 and the OFFGUIDE scheme from FY2018 (offense_scheme names it;
+      the two category lists differ, so compare offense types across the break with care).
+      drug_code and drug_type are the primary drug and are NULL for cases that involved no
+      drug; citizenship is NULL where the Commission records it as missing. mean_prison_months
+      averages the sentence length (the Commission's SENTTCAP from FY2018, SENTTOT capped at 470
+      before) over the prison cases whose length it recorded; life sentences count as 470
+      months. Cases are federal sentencings only, not state or local, and
+      cases are counted, not arrests or crimes. Aggregated by the ETL from the record-level
+      file; no individual records are stored. Source:
+      https://www.ussc.gov/research/datafiles/commission-datafiles (public domain). ussc.gov
+      answers a plain HTTP client with a rejection page, so the zip is downloaded through a
+      headed browser session, one download per fiscal year. The Commission posts a fiscal year
+      after it closes; earlier fiscal years (FY2002 to FY2011) exist only as fixed-width files and
+      are not loaded.
+
+    dimensions:
+      type:
+        - ussc_sentencing_counts
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2012}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2012
+        dataLag: 0
+
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: Federal fiscal year (October of the prior calendar year through September)
+      - name: offense_scheme
+        type: string
+        nullable: false
+        comment: Categorisation of offense_code, OFFTYPE2 for FY2017 and earlier or OFFGUIDE from FY2018
+      - name: offense_code
+        type: integer
+        nullable: true
+        comment: USSC code of the primary offense type within offense_scheme; NULL where missing
+      - name: offense
+        type: string
+        nullable: true
+        comment: Primary offense type label (Drug Trafficking, Immigration, Firearms, Fraud/Theft/Embezzlement, ...)
+      - name: drug_code
+        type: integer
+        nullable: true
+        comment: USSC code of the primary drug type (DRUGTYP1); NULL when the case involved no drug
+      - name: drug_type
+        type: string
+        nullable: true
+        comment: Primary drug type label (Methamphetamine, Cocaine, Heroin, Marijuana, Fentanyl n-phenyl, ...); NULL when the case involved no drug
+      - name: citizenship_code
+        type: integer
+        nullable: true
+        comment: USSC citizenship code, 1 to 5; NULL where missing or indeterminable
+      - name: citizenship
+        type: string
+        nullable: true
+        comment: U.S. Citizen, Resident/Legal Alien, Illegal Alien, Not a U.S. Citizen/Alien Status Unknown or Extradited Alien
+      - name: district_code
+        type: integer
+        nullable: false
+        comment: USSC sentencing district code (0 to 96)
+      - name: district
+        type: string
+        nullable: false
+        comment: Federal judicial district where the offender was sentenced, as named in the USSC codebook (Texas South, California South, Arizona, ...)
+      - name: cases
+        type: long
+        nullable: false
+        comment: Number of sentenced offenders in the Individual Offender Datafile for this key
+      - name: prison_cases
+        type: long
+        nullable: false
+        comment: Of cases, the number given a prison term (the rest got probation or a fine only)
+      - name: mean_prison_months
+        type: double
+        nullable: true
+        comment: Mean prison term in months (SENTTCAP from FY2018, SENTTOT capped at 470 before) over prison cases with a recorded length, life counted as 470 months; NULL when none has one
+
+    source:
+      type: http
+      # The URL is never fetched by the ETL: the streaming transformer downloads the fiscal year's
+      # zip through a headed browser session (ussc.gov answers a plain client with an F5 rejection
+      # page and resets connections after a few requests, so one download per session).
+      # Headed Chrome needs a display (DISPLAY or WAYLAND_DISPLAY).
+      url: "https://www.ussc.gov/research/datafiles/commission-datafiles"
+      method: GET
+      parameters:
+        browserScript: "${SSA_BROWSER_SCRIPT:}"
+        browserNodeCommand: "${SSA_NODE_COMMAND:node}"
+        browserChromeExecutable: "${SSA_CHROME_EXECUTABLE:}"
+        browserRequestDelayMs: "${SSA_REQUEST_DELAY_MS:4000}"
+        browserEntryPageUrl: "https://www.ussc.gov/research/datafiles/commission-datafiles"
+        # minimum time between two zip downloads (each in a fresh browser session): ussc.gov
+        # answers 404 to requests that follow one another closely
+        downloadGapMs: "${USSC_DOWNLOAD_GAP_MS:600000}"
+      response:
+        format: TEXT
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.UsscSentencingCountsTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=ussc_sentencing_counts/year=*/"
+      partition:
+        columns: [type, year]
+      options:
+        compression: snappy
+        batchSize: 1000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: ussc_sentencing_counts
+        catalogType: hadoop
+        overwritePartitions: true
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================

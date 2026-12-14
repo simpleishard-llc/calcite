@@ -16,7 +16,11 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.StandardOpenOption;
 import java.util.Base64;
 import java.util.Arrays;
 import java.util.Map;
@@ -72,6 +76,17 @@ public final class HeadedPageSession {
     return current;
   }
 
+  /**
+   * Closes the shared session's browser, so the next {@link #get} starts a fresh one. For sources
+   * that refuse a second large download within one browser session.
+   */
+  public static synchronized void closeCurrent() {
+    if (current != null) {
+      current.helper.close();
+      current = null;
+    }
+  }
+
   private static String require(Map<String, String> p, String name) {
     String v = p.get(name);
     if (v == null || v.trim().isEmpty()) {
@@ -102,5 +117,39 @@ public final class HeadedPageSession {
       return null;
     }
     return Base64.getDecoder().decode(reply.path("base64").asText());
+  }
+
+  /**
+   * The body of {@code url} as a stream, or null when the site answers 404. The helper writes
+   * the body to a temporary file (it can be gigabytes), which is removed when the stream closes.
+   */
+  public synchronized InputStream openStream(String url) throws IOException {
+    File file = File.createTempFile("headed-", ".download");
+    boolean opened = false;
+    try {
+      ObjectNode req = MAPPER.createObjectNode();
+      req.put("url", url);
+      req.put("toFile", file.getAbsolutePath());
+      JsonNode reply = helper.call(req);
+      int status = reply.path("status").asInt();
+      if (status == 404) {
+        return null;
+      }
+      if (status != 200) {
+        throw new IOException(LABEL + ": HTTP " + status + " for " + url);
+      }
+      long reported = reply.path("bytes").asLong(-1L);
+      if (reported <= 0L || reported != file.length()) {
+        throw new IOException(LABEL + ": incomplete download of " + url + ": helper reported "
+            + reported + " bytes, file holds " + file.length());
+      }
+      InputStream in = Files.newInputStream(file.toPath(), StandardOpenOption.DELETE_ON_CLOSE);
+      opened = true;
+      return in;
+    } finally {
+      if (!opened) {
+        Files.deleteIfExists(file.toPath());
+      }
+    }
   }
 }

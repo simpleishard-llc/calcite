@@ -1651,6 +1651,90 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/bjs_ncvs_household_pop', allo
 WHERE yearq IS NULL;
 
 -- ============================================================================
+-- ussc_sentencing_counts (USSC federal sentencing counts; partitioned by type/year = fiscal year)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'crime', 'ussc_sentencing_counts', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ussc_sentencing_counts', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'crime', 'ussc_sentencing_counts', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 5000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 5000, 'offense x drug x citizenship x district per fiscal year; at least 5000 rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ussc_sentencing_counts', allow_moved_paths := true);
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ussc_sentencing_counts', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'crime', 'ussc_sentencing_counts', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ussc_sentencing_counts', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    -- type is a single-value partition column by design
+    AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'ussc_sentencing_counts', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ussc_sentencing_counts', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    -- type is a single-value partition column by design
+    AND column_name NOT IN ('type')
+    -- a run scoped to one fiscal year holds a single offense_scheme and year
+    AND column_name NOT IN ('year', 'offense_scheme')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'ussc_sentencing_counts', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'year/offense_scheme/district_code/cases IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ussc_sentencing_counts', allow_moved_paths := true)
+WHERE year IS NULL OR offense_scheme IS NULL OR district_code IS NULL OR cases IS NULL;
+
+INSERT INTO dq_results
+SELECT 'crime', 'ussc_sentencing_counts', 'T6_pk_dupes',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (year, offense_code, drug_code, citizenship_code, district_code) rows'
+FROM (
+  SELECT 1
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ussc_sentencing_counts', allow_moved_paths := true)
+  GROUP BY year, offense_scheme, offense_code, drug_code, citizenship_code, district_code
+  HAVING COUNT(*) > 1
+);
+
+INSERT INTO dq_results
+SELECT 'crime', 'ussc_sentencing_counts', 'T7_prison_le_cases',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'prison_cases > cases, or a mean outside 0 to 470 months'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ussc_sentencing_counts', allow_moved_paths := true)
+WHERE prison_cases > cases OR cases < 1
+   OR (mean_prison_months IS NOT NULL AND (mean_prison_months <= 0 OR mean_prison_months > 470));
+
+INSERT INTO dq_results
+SELECT 'crime', 'ussc_sentencing_counts', 'T7_fy2024_total_cases',
+  CASE WHEN SUM(cases) = 61678 THEN 'pass' ELSE 'fail' END,
+  SUM(cases), 61678, 'FY2024 sentenced offenders = 61678 (opafy24nid_csv.zip record count)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ussc_sentencing_counts', allow_moved_paths := true)
+WHERE year = 2024;
+
+INSERT INTO dq_results
+SELECT 'crime', 'ussc_sentencing_counts', 'T7_fy2024_us_citizens',
+  CASE WHEN SUM(cases) = 40038 THEN 'pass' ELSE 'fail' END,
+  SUM(cases), 40038, 'FY2024 CITIZEN = 1 (U.S. Citizen) offenders = 40038'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ussc_sentencing_counts', allow_moved_paths := true)
+WHERE year = 2024 AND citizenship_code = 1;
+
+-- ============================================================================
 -- T8 worker coverage summary
 -- ============================================================================
 SELECT '=== WORKER COVERAGE (T8) ===' AS section;
@@ -1981,4 +2065,3 @@ SELECT 'crime', 'atf_trace_state', 'T7_alabama_source_georgia_2025',
   COUNT(*), 1, 'Alabama 2025 source state Georgia = 446 traces (ATF Alabama 2025 page)'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/atf_trace_state', allow_moved_paths := true)
 WHERE year = 2025 AND recovery_state = 'Alabama' AND section = 'source_state' AND category = 'Georgia' AND traces = 446;
-
