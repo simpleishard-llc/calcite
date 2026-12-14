@@ -1,0 +1,4 @@
+{"seq":1,"ts":"2026-12-14T16:12:46.970193Z","tool":"search_catalog","ms":199,"args":{"query":"FEC disbursements campaign committee travel by state","limit":"8"},"diagnostic_types":["recipe_not_consulted:high"]}
+{"seq":2,"ts":"2026-12-14T16:12:47.605135Z","tool":"web_fetch","ms":416,"procedure_served":"fact-check-a-news-article","args":{"url":"https://abcnews.com/Politics/week-transcript-12-13-26-rep-jamie-raskin/story?id=138876731","find":"[\"27 states\"]"}}
+{"seq":3,"ts":"2026-12-14T16:12:53.469216Z","tool":"query","ms":2954,"sql":"SELECT c.committee_id, c.committee_name, c.designation FROM fec.committees c WHERE c.committee_name ILIKE '%RASKIN%' FETCH FIRST 20 ROWS ONLY","tables":["fec.committees"],"rows":8,"diagnostic_types":[]}
+{"seq":4,"ts":"2026-12-14T16:13:33.017349Z","tool":"web_fetch","ms":33475,"args":{"url":"https://marylandmatters.org/2026/10/30/raskin-goes-on-the-road-to-help-democrats-nationwide/","find":"[\"states\",\"districts\"]"}}

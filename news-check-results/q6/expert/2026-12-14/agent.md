@@ -1,0 +1,6 @@
+# Fact-check: ScienceDaily "Global fossil fuel emissions are finally falling, but there's a catch"
+**Answer:** Mostly accurate, 1 Pinocchio. **Key values:** fossil CO2 2026 -0.4% (range -1.5% to +0.6%) to 38.2 Gt; total incl. land use 43.3 Gt vs 42.8 (2025); 1.5C budget 150 Gt (<4 yrs); 427.7 ppm (54% above preindustrial); China -0.9, US -1.3, EU -1.5, Japan -1.0, India +4.4, rest of world -0.7 (%); solar+wind avoided 4.1 Gt (2025), 4.6 (2026); 10% fleet electrified (6% excl. hybrids). All matched ESSD preprint essd-2026-895, EurekAlert release and Carbon Brief.
+**Misleading flags:** "finally falling" overstates a -0.4% estimate whose range includes an increase; oil drop is largely due to the Iran conflict/Hormuz shock; total CO2 rises.
+**Not independently confirmed:** 59 countries, 3.8 Gt deforestation, <30 min CDR (in Exeter release, not Carbon Brief); exact quote wording; ScienceDaily date (Dec 13 vs Dec 8 URL).
+**Sources:** sciencedaily URL; essd.copernicus.org/preprints/essd-2026-895/; eurekalert.org/news-releases/1150611; carbonbrief.org (Iran conflict analysis). **Confidence:** high on headline figures, medium on the rest.
+Dashboard: agent-dashboard.png; report: agent-report.html.

@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Alex Nowrasteh Substack article's claims about federal drug trafficking convictions, fentanyl seizures and overdose deaths are somewhat biased and mostly accurate, with misleading framing; 8 claims could not be confirmed.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s3-t1-s1:checked ~ table tbody.s0{display:none}
+#s3-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"]{color:var(--link)}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"] .srtcue{opacity:1}
+#s3-t1-s1:checked ~ .srtreset{display:inline-block}
+#s3-t1-s2:checked ~ table tbody.s0{display:none}
+#s3-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"]{color:var(--link)}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"] .srtcue{opacity:1}
+#s3-t1-s2:checked ~ .srtreset{display:inline-block}
+#s3-t1-s3:checked ~ table tbody.s0{display:none}
+#s3-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"]{color:var(--link)}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"] .srtcue{opacity:1}
+#s3-t1-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s1:checked ~ table tbody.s0{display:none}
+#s3-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"]{color:var(--link)}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"] .srtcue{opacity:1}
+#s3-t2-s1:checked ~ .srtreset{display:inline-block}
+#s3-t2-s2:checked ~ table tbody.s0{display:none}
+#s3-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"]{color:var(--link)}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"] .srtcue{opacity:1}
+#s3-t2-s2:checked ~ .srtreset{display:inline-block}
+#s3-t2-s3:checked ~ table tbody.s0{display:none}
+#s3-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"]{color:var(--link)}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"] .srtcue{opacity:1}
+#s3-t2-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s4:checked ~ table tbody.s0{display:none}
+#s3-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"]{color:var(--link)}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"] .srtcue{opacity:1}
+#s3-t2-s4:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Alex Nowrasteh Substack article's claims about federal drug trafficking convictions, fentanyl seizures and overdose deaths are somewhat biased and mostly accurate, with misleading framing; 8 claims could not be confirmed.</h1>
+<p class="subtitle">Sources: USSC FY2025 Table 9 and Quick Facts; CDC VSRR (health.cdc_drug_overdose_deaths_by_drug); ACS 1-year (census.acs1_nativity). Checked 2026-12-14.</p>
+<p class="under-review"><span>Article under review</span><a href="https://www.alexnowrasteh.com/p/new-paper-us-citizens-were-81-of">https://www.alexnowrasteh.com/p/new-paper-us-citizens-were-81-of</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 570" width="880" height="570" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="570" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Federal drug trafficking: citizen share and fentanyl deaths</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">USSC FY2025; CDC VSRR 12-month-ending December counts (provisional)</text>
+  <g id="p1-stat">
+  <rect class="panel-edge" x="20" y="232.50" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="36" y="268.50" fill="#6b7280" style="font-size:10px">US citizen share, federal drug trafficking FY2025 (USSC Table 9)</text>
+  <text class="stat-value" x="36" y="298.50" fill="#1f2328">80.9%</text>
+  <text class="stat-delta" x="36" y="318.50" fill="#6b7280">13,110 of 16,202</text>
+  </g>
+  <rect class="panel-edge" x="448" y="82" width="412" height="409" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="82" width="412" height="409" viewBox="0 0 412 409" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="409" class="chart-bg" fill="#ffffff"/>
+    <text id="p2-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="10" style="font-size:10px" font-weight="600" text-anchor="middle">Fentanyl-involved overdose deaths, 12 months ending December</text>
+    <g id="p2-gridlines">
+      <line class="grid" x1="84" y1="355" x2="390" y2="355" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-0" class="tick" x="76" y="359" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="84" y1="317.63" x2="390" y2="317.63" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-1" class="tick" x="76" y="321.63" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10,000</text>
+      <line class="grid" x1="84" y1="280.25" x2="390" y2="280.25" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-2" class="tick" x="76" y="284.25" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">20,000</text>
+      <line class="grid" x1="84" y1="242.88" x2="390" y2="242.88" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-3" class="tick" x="76" y="246.88" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">30,000</text>
+      <line class="grid" x1="84" y1="205.50" x2="390" y2="205.50" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-4" class="tick" x="76" y="209.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">40,000</text>
+      <line class="grid" x1="84" y1="168.13" x2="390" y2="168.13" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-5" class="tick" x="76" y="172.13" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">50,000</text>
+      <line class="grid" x1="84" y1="130.75" x2="390" y2="130.75" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-6" class="tick" x="76" y="134.75" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">60,000</text>
+      <line class="grid" x1="84" y1="93.38" x2="390" y2="93.38" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-7" class="tick" x="76" y="97.38" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">70,000</text>
+      <line class="grid" x1="84" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-8" class="tick" x="76" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">80,000</text>
+    </g>
+    <g id="p2-axes">
+      <line class="axis" x1="84" y1="56" x2="84" y2="355" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="84" y1="355" x2="390" y2="355" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p2-y-axis-title" class="axis-title" x="14" y="205.50" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 205.50)">Deaths</text>
+    <g id="p2-x-axis-labels">
+      <text id="p2-xtick-2019" class="tick" x="105.86" y="373" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2019</text>
+      <text id="p2-xtick-2020" class="tick" x="149.57" y="373" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2020</text>
+      <text id="p2-xtick-2021" class="tick" x="193.29" y="373" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2021</text>
+      <text id="p2-xtick-2022" class="tick" x="237" y="373" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2022</text>
+      <text id="p2-xtick-2023" class="tick" x="280.71" y="373" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2023</text>
+      <text id="p2-xtick-2024" class="tick" x="324.43" y="373" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2024</text>
+      <text id="p2-xtick-2025" class="tick" x="368.14" y="373" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2025</text>
+    </g>
+    <g id="p2-series-deaths" class="series">
+      <g class="hover">
+        <title>2019 — Deaths: 35,473</title>
+        <rect id="p2-mark-deaths-2019" class="bar" x="91.87" y="222.42" width="26.98" height="132.58" fill="#2563eb"/>
+        <rect class="hit" x="91.87" y="56" width="26.98" height="299" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2020 — Deaths: 55,820</title>
+        <rect id="p2-mark-deaths-2020" class="bar" x="135.58" y="146.37" width="26.98" height="208.63" fill="#2563eb"/>
+        <rect class="hit" x="135.58" y="56" width="26.98" height="299" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2021 — Deaths: 70,523</title>
+        <rect id="p2-mark-deaths-2021" class="bar" x="179.30" y="91.42" width="26.98" height="263.58" fill="#2563eb"/>
+        <rect class="hit" x="179.30" y="56" width="26.98" height="299" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2022 — Deaths: 73,977</title>
+        <rect id="p2-mark-deaths-2022" class="bar" x="223.01" y="78.51" width="26.98" height="276.49" fill="#2563eb"/>
+        <rect class="hit" x="223.01" y="56" width="26.98" height="299" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2023 — Deaths: 73,391</title>
+        <rect id="p2-mark-deaths-2023" class="bar" x="266.73" y="80.70" width="26.98" height="274.30" fill="#2563eb"/>
+        <rect class="hit" x="266.73" y="56" width="26.98" height="299" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2024 — Deaths: 47,478</title>
+        <rect id="p2-mark-deaths-2024" class="bar" x="310.44" y="177.55" width="26.98" height="177.45" fill="#2563eb"/>
+        <rect class="hit" x="310.44" y="56" width="26.98" height="299" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025 — Deaths: 36,627</title>
+        <rect id="p2-mark-deaths-2025" class="bar" x="354.15" y="218.11" width="26.98" height="136.89" fill="#2563eb"/>
+        <rect class="hit" x="354.15" y="56" width="26.98" height="299" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p2-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="footnote" x="20" y="517" fill="#6b7280">Warehouse: health.cdc_drug_overdose_deaths_by_drug (provisional). USSC data cover federal cases only.</text>
+  <g id="brand">
+  <svg x="20" y="529" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="544" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:57777/a/9c9897266849e1578faa644f413b3c46.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p><strong>Rating: 1 Pinocchio.</strong> The headline numbers are accurate: USSC FY2025 Table 9 shows 13,110 of 16,202 federal drug trafficking cases (80.9%) involved US citizens, and Quick Facts says 81%. The weaker parts are scope and inference. The data are federal sentencing cases only, not all drug trafficking, and the post draws conclusions about who smuggles drugs and what immigration policy can do that conviction shares cannot support. Several paper-only figures (13% unauthorized, CBP port seizure and FOIA figures) could not be independently confirmed because Cato, GAO and DHS pages returned 403.</p>
+</section>
+<section>
+<h2>Misleading framing</h2>
+<p>Numbers track USSC data, but the post says 'nationwide' and 'Americans dominate trafficking convictions' using only federal sentencing cases (about 16,000), a small part of all US drug convictions; federal case mix reflects prosecution priorities (noncitizens are often prosecuted on immigration charges: 89% of immigration-offense cases). 'US citizen' includes naturalized citizens. Share of convictions is not share of smuggling activity, yet the post infers smuggling is 'almost entirely' by citizens and that ending immigration would not help, and implies causation from 2020-21 overdose rises during border restrictions.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s0" checked><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s1"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s2"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s3-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s3-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 91/100 — honest</strong> &middot; <strong>Bias +30/100 — somewhat biased</strong></p><p>16 claims graded, 0 not gradable, 10 fell short. In this article only. <strong>Citejacking:</strong> #2 leans on cited evidence that does not carry it.</p></div>
+<p><strong>6</strong> true &middot; <strong>2</strong> mostly true &middot; <strong>8</strong> unsupported &middot; <strong>16</strong> assertions checked</p>
+<input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s0" checked><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s1"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s2"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s3"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s4"><table><thead><tr><th><label class="srth" for="s3-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>1</td><td>US citizens accounted for 81 percent of drug trafficking convictions in FY 2025 (13,071 out of 16,141 convictions nationwide)</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>none</code>; <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9</a>; <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/quick-facts/Drug_Trafficking_FY25.pdf">USSC Drug Trafficking Quick Facts FY25</a></td></tr><tr class="verdict-unsupported"><td>7</td><td>Immigrants without legal status in the United States are not the primary drivers of trafficking in the United States, accounting for merely 13 percent of drug trafficking convictions in 2025.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9 (citizen/non-citizen only)</a>; <a href="https://www.cato.org/briefing-paper/us-citizens-were-81-percent-convicted-drug-traffickers-2025">Cato briefing paper (403)</a>; <a href="https://www.unotv.com/us/actualidad-us/narcotrafico-en-ee-uu-81-de-los-condenados-en-2025-eran-ciudadanos-estadounidenses-no-inmigrantes/">UnoTV account of paper</a></td></tr><tr class="verdict-unsupported"><td>8</td><td>Data on overdose deaths, driven largely by fentanyl, suggest that about 99 percent of US consumers of opioids are US citizens. Therefore, noncitizens appear to be about 80 percent less likely to be fentanyl consumers than their share of the population would predict.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>Checked against: <code>census.acs1_nativity</code></td></tr><tr class="verdict-unsupported"><td>10</td><td>Naturally, the overdose crisis worsened significantly during the years when legal and illegal immigration were greatly restricted.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>Checked against: <code>health.cdc_drug_overdose_deaths_by_drug</code></td></tr><tr class="verdict-unsupported"><td>12</td><td>From FY 2015 through FY 2025, 87 percent of all fentanyl seized by Customs and Border Protection (CBP) was intercepted by the Office of Field Operations at ports of entry. Only 8 percent was seized by Border Patrol agents between the ports</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.washingtonexaminer.com/?p=3885845">Washington Examiner (page read, no matching text)</a>; <a href="https://www.gao.gov/products/gao-25-107667">GAO-25-107667 (403)</a>; <a href="https://ohss.dhs.gov/khsm/dhs-fentanyl-disruption-seizures">DHS OHSS fentanyl seizures (403)</a></td></tr><tr class="verdict-unsupported"><td>13</td><td>Data obtained by the Cato Institute via a Freedom of Information Act (FOIA) request confirm that the vast majority (81 percent) of those interdicted at ports of entry were US citizens.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.cato.org/data_visualization/155">Cato data dashboard 155 (403)</a>; <a href="https://www.cato.org/data_visualization/163">Cato data dashboard 163 (403)</a></td></tr><tr class="verdict-unsupported"><td>14</td><td>From FY 2010 to FY 2024, Border Patrol seized drugs of any kind in only 15,978 arrests for civil immigration violations, one per 770 arrests (0.13 percent). Border Patrol found fentanyl in only 30 of more than 12.3 million arrests.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.gao.gov/products/gao-25-107667">GAO-25-107667 (403)</a></td></tr><tr class="verdict-unsupported"><td>15</td><td>CBP estimates that it seized only 2.6 percent of cocaine, the only drug it analyzed, smuggled through ports of entry from FY 2016 to FY 2022.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.gao.gov/products/gao-25-107667">GAO-25-107667 (403)</a></td></tr><tr class="verdict-unsupported"><td>16</td><td>Other background figures: Mexico population over 130 million; fentanyl 50 times more potent than heroin; 600 miles of fencing; fentanyl 'around 90 percent' of heroin and fentanyl seizures after the travel ban; 98 percent fewer crossings; nitazenes 10-20 times more potent; prior-year citizen share of 80 percent.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.gao.gov/products/gao-25-107667">GAO-25-107667 (403)</a></td></tr><tr class="verdict-mostly-true"><td>2</td><td>Americans dominate trafficking convictions for all drugs, not just fentanyl.</td><td><strong>mostly true</strong></td><td>#1 — overreach<br>Checked against: <code>none</code>; <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>In 1999, roughly one in three convicted drug traffickers nationwide was a noncitizen (6,869 of 21,967 convictions). By 2025, noncitizens were fewer than one in five (3,070 of 16,141).</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9</a></td></tr><tr class="verdict-true"><td>3</td><td>US citizens account for 84 percent of fentanyl-related cases</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.unotv.com/us/actualidad-us/narcotrafico-en-ee-uu-81-de-los-condenados-en-2025-eran-ciudadanos-estadounidenses-no-inmigrantes/">UnoTV account of Cato paper</a>; <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/quick-facts/Drug_Trafficking_FY25.pdf">USSC Drug Trafficking Quick Facts FY25</a></td></tr><tr class="verdict-true"><td>5</td><td>Noncitizen convictions have fallen by 55 percent since 1999, roughly twice as fast as the roughly 27 percent decline in total drug trafficking convictions.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9</a></td></tr><tr class="verdict-true"><td>6</td><td>Marijuana fully accounts for the overall decline in convictions. As states legalized, marijuana trafficking convictions fell from 6,759 in 1999 to only 383 in 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/quick-facts/Drug_Trafficking_FY25.pdf">USSC Drug Trafficking Quick Facts FY25</a></td></tr><tr class="verdict-true"><td>9</td><td>In 2020, when immigration of all types was radically restricted by President Trump, fentanyl overdose deaths increased by 55 percent. They spiked another 25 percent in 2021</td><td><strong>true</strong></td><td>Checked against: <code>health.cdc_drug_overdose_deaths_by_drug</code>; <a href="https://www.cdc.gov/nchs/nvss/vsrr/drug-overdose-data.htm">CDC VSRR provisional overdose deaths</a></td></tr><tr class="verdict-true"><td>11</td><td>The good news is that demand already appears to be subsiding, and overdose deaths have fallen in recent years.</td><td><strong>true</strong></td><td>Checked against: <code>health.cdc_drug_overdose_deaths_by_drug</code></td></tr></tbody><tbody class="srt s1"><tr class="verdict-unsupported"><td>16</td><td>Other background figures: Mexico population over 130 million; fentanyl 50 times more potent than heroin; 600 miles of fencing; fentanyl 'around 90 percent' of heroin and fentanyl seizures after the travel ban; 98 percent fewer crossings; nitazenes 10-20 times more potent; prior-year citizen share of 80 percent.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.gao.gov/products/gao-25-107667">GAO-25-107667 (403)</a></td></tr><tr class="verdict-unsupported"><td>15</td><td>CBP estimates that it seized only 2.6 percent of cocaine, the only drug it analyzed, smuggled through ports of entry from FY 2016 to FY 2022.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.gao.gov/products/gao-25-107667">GAO-25-107667 (403)</a></td></tr><tr class="verdict-unsupported"><td>14</td><td>From FY 2010 to FY 2024, Border Patrol seized drugs of any kind in only 15,978 arrests for civil immigration violations, one per 770 arrests (0.13 percent). Border Patrol found fentanyl in only 30 of more than 12.3 million arrests.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.gao.gov/products/gao-25-107667">GAO-25-107667 (403)</a></td></tr><tr class="verdict-unsupported"><td>13</td><td>Data obtained by the Cato Institute via a Freedom of Information Act (FOIA) request confirm that the vast majority (81 percent) of those interdicted at ports of entry were US citizens.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.cato.org/data_visualization/155">Cato data dashboard 155 (403)</a>; <a href="https://www.cato.org/data_visualization/163">Cato data dashboard 163 (403)</a></td></tr><tr class="verdict-unsupported"><td>12</td><td>From FY 2015 through FY 2025, 87 percent of all fentanyl seized by Customs and Border Protection (CBP) was intercepted by the Office of Field Operations at ports of entry. Only 8 percent was seized by Border Patrol agents between the ports</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.washingtonexaminer.com/?p=3885845">Washington Examiner (page read, no matching text)</a>; <a href="https://www.gao.gov/products/gao-25-107667">GAO-25-107667 (403)</a>; <a href="https://ohss.dhs.gov/khsm/dhs-fentanyl-disruption-seizures">DHS OHSS fentanyl seizures (403)</a></td></tr><tr class="verdict-true"><td>11</td><td>The good news is that demand already appears to be subsiding, and overdose deaths have fallen in recent years.</td><td><strong>true</strong></td><td>Checked against: <code>health.cdc_drug_overdose_deaths_by_drug</code></td></tr><tr class="verdict-unsupported"><td>10</td><td>Naturally, the overdose crisis worsened significantly during the years when legal and illegal immigration were greatly restricted.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>Checked against: <code>health.cdc_drug_overdose_deaths_by_drug</code></td></tr><tr class="verdict-true"><td>9</td><td>In 2020, when immigration of all types was radically restricted by President Trump, fentanyl overdose deaths increased by 55 percent. They spiked another 25 percent in 2021</td><td><strong>true</strong></td><td>Checked against: <code>health.cdc_drug_overdose_deaths_by_drug</code>; <a href="https://www.cdc.gov/nchs/nvss/vsrr/drug-overdose-data.htm">CDC VSRR provisional overdose deaths</a></td></tr><tr class="verdict-unsupported"><td>8</td><td>Data on overdose deaths, driven largely by fentanyl, suggest that about 99 percent of US consumers of opioids are US citizens. Therefore, noncitizens appear to be about 80 percent less likely to be fentanyl consumers than their share of the population would predict.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>Checked against: <code>census.acs1_nativity</code></td></tr><tr class="verdict-unsupported"><td>7</td><td>Immigrants without legal status in the United States are not the primary drivers of trafficking in the United States, accounting for merely 13 percent of drug trafficking convictions in 2025.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9 (citizen/non-citizen only)</a>; <a href="https://www.cato.org/briefing-paper/us-citizens-were-81-percent-convicted-drug-traffickers-2025">Cato briefing paper (403)</a>; <a href="https://www.unotv.com/us/actualidad-us/narcotrafico-en-ee-uu-81-de-los-condenados-en-2025-eran-ciudadanos-estadounidenses-no-inmigrantes/">UnoTV account of paper</a></td></tr><tr class="verdict-true"><td>6</td><td>Marijuana fully accounts for the overall decline in convictions. As states legalized, marijuana trafficking convictions fell from 6,759 in 1999 to only 383 in 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/quick-facts/Drug_Trafficking_FY25.pdf">USSC Drug Trafficking Quick Facts FY25</a></td></tr><tr class="verdict-true"><td>5</td><td>Noncitizen convictions have fallen by 55 percent since 1999, roughly twice as fast as the roughly 27 percent decline in total drug trafficking convictions.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>In 1999, roughly one in three convicted drug traffickers nationwide was a noncitizen (6,869 of 21,967 convictions). By 2025, noncitizens were fewer than one in five (3,070 of 16,141).</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9</a></td></tr><tr class="verdict-true"><td>3</td><td>US citizens account for 84 percent of fentanyl-related cases</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.unotv.com/us/actualidad-us/narcotrafico-en-ee-uu-81-de-los-condenados-en-2025-eran-ciudadanos-estadounidenses-no-inmigrantes/">UnoTV account of Cato paper</a>; <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/quick-facts/Drug_Trafficking_FY25.pdf">USSC Drug Trafficking Quick Facts FY25</a></td></tr><tr class="verdict-mostly-true"><td>2</td><td>Americans dominate trafficking convictions for all drugs, not just fentanyl.</td><td><strong>mostly true</strong></td><td>#1 — overreach<br>Checked against: <code>none</code>; <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9</a></td></tr><tr class="verdict-true"><td>1</td><td>US citizens accounted for 81 percent of drug trafficking convictions in FY 2025 (13,071 out of 16,141 convictions nationwide)</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>none</code>; <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9</a>; <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/quick-facts/Drug_Trafficking_FY25.pdf">USSC Drug Trafficking Quick Facts FY25</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-mostly-true"><td>2</td><td>Americans dominate trafficking convictions for all drugs, not just fentanyl.</td><td><strong>mostly true</strong></td><td>#1 — overreach<br>Checked against: <code>none</code>; <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9</a></td></tr><tr class="verdict-unsupported"><td>15</td><td>CBP estimates that it seized only 2.6 percent of cocaine, the only drug it analyzed, smuggled through ports of entry from FY 2016 to FY 2022.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.gao.gov/products/gao-25-107667">GAO-25-107667 (403)</a></td></tr><tr class="verdict-unsupported"><td>13</td><td>Data obtained by the Cato Institute via a Freedom of Information Act (FOIA) request confirm that the vast majority (81 percent) of those interdicted at ports of entry were US citizens.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.cato.org/data_visualization/155">Cato data dashboard 155 (403)</a>; <a href="https://www.cato.org/data_visualization/163">Cato data dashboard 163 (403)</a></td></tr><tr class="verdict-unsupported"><td>8</td><td>Data on overdose deaths, driven largely by fentanyl, suggest that about 99 percent of US consumers of opioids are US citizens. Therefore, noncitizens appear to be about 80 percent less likely to be fentanyl consumers than their share of the population would predict.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>Checked against: <code>census.acs1_nativity</code></td></tr><tr class="verdict-unsupported"><td>14</td><td>From FY 2010 to FY 2024, Border Patrol seized drugs of any kind in only 15,978 arrests for civil immigration violations, one per 770 arrests (0.13 percent). Border Patrol found fentanyl in only 30 of more than 12.3 million arrests.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.gao.gov/products/gao-25-107667">GAO-25-107667 (403)</a></td></tr><tr class="verdict-unsupported"><td>12</td><td>From FY 2015 through FY 2025, 87 percent of all fentanyl seized by Customs and Border Protection (CBP) was intercepted by the Office of Field Operations at ports of entry. Only 8 percent was seized by Border Patrol agents between the ports</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.washingtonexaminer.com/?p=3885845">Washington Examiner (page read, no matching text)</a>; <a href="https://www.gao.gov/products/gao-25-107667">GAO-25-107667 (403)</a>; <a href="https://ohss.dhs.gov/khsm/dhs-fentanyl-disruption-seizures">DHS OHSS fentanyl seizures (403)</a></td></tr><tr class="verdict-unsupported"><td>7</td><td>Immigrants without legal status in the United States are not the primary drivers of trafficking in the United States, accounting for merely 13 percent of drug trafficking convictions in 2025.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9 (citizen/non-citizen only)</a>; <a href="https://www.cato.org/briefing-paper/us-citizens-were-81-percent-convicted-drug-traffickers-2025">Cato briefing paper (403)</a>; <a href="https://www.unotv.com/us/actualidad-us/narcotrafico-en-ee-uu-81-de-los-condenados-en-2025-eran-ciudadanos-estadounidenses-no-inmigrantes/">UnoTV account of paper</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>In 1999, roughly one in three convicted drug traffickers nationwide was a noncitizen (6,869 of 21,967 convictions). By 2025, noncitizens were fewer than one in five (3,070 of 16,141).</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9</a></td></tr><tr class="verdict-true"><td>9</td><td>In 2020, when immigration of all types was radically restricted by President Trump, fentanyl overdose deaths increased by 55 percent. They spiked another 25 percent in 2021</td><td><strong>true</strong></td><td>Checked against: <code>health.cdc_drug_overdose_deaths_by_drug</code>; <a href="https://www.cdc.gov/nchs/nvss/vsrr/drug-overdose-data.htm">CDC VSRR provisional overdose deaths</a></td></tr><tr class="verdict-true"><td>6</td><td>Marijuana fully accounts for the overall decline in convictions. As states legalized, marijuana trafficking convictions fell from 6,759 in 1999 to only 383 in 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/quick-facts/Drug_Trafficking_FY25.pdf">USSC Drug Trafficking Quick Facts FY25</a></td></tr><tr class="verdict-unsupported"><td>10</td><td>Naturally, the overdose crisis worsened significantly during the years when legal and illegal immigration were greatly restricted.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>Checked against: <code>health.cdc_drug_overdose_deaths_by_drug</code></td></tr><tr class="verdict-true"><td>5</td><td>Noncitizen convictions have fallen by 55 percent since 1999, roughly twice as fast as the roughly 27 percent decline in total drug trafficking convictions.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9</a></td></tr><tr class="verdict-unsupported"><td>16</td><td>Other background figures: Mexico population over 130 million; fentanyl 50 times more potent than heroin; 600 miles of fencing; fentanyl 'around 90 percent' of heroin and fentanyl seizures after the travel ban; 98 percent fewer crossings; nitazenes 10-20 times more potent; prior-year citizen share of 80 percent.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.gao.gov/products/gao-25-107667">GAO-25-107667 (403)</a></td></tr><tr class="verdict-true"><td>11</td><td>The good news is that demand already appears to be subsiding, and overdose deaths have fallen in recent years.</td><td><strong>true</strong></td><td>Checked against: <code>health.cdc_drug_overdose_deaths_by_drug</code></td></tr><tr class="verdict-true"><td>3</td><td>US citizens account for 84 percent of fentanyl-related cases</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.unotv.com/us/actualidad-us/narcotrafico-en-ee-uu-81-de-los-condenados-en-2025-eran-ciudadanos-estadounidenses-no-inmigrantes/">UnoTV account of Cato paper</a>; <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/quick-facts/Drug_Trafficking_FY25.pdf">USSC Drug Trafficking Quick Facts FY25</a></td></tr><tr class="verdict-true"><td>1</td><td>US citizens accounted for 81 percent of drug trafficking convictions in FY 2025 (13,071 out of 16,141 convictions nationwide)</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>none</code>; <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9</a>; <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/quick-facts/Drug_Trafficking_FY25.pdf">USSC Drug Trafficking Quick Facts FY25</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>2</td><td>Americans dominate trafficking convictions for all drugs, not just fentanyl.</td><td><strong>mostly true</strong></td><td>#1 — overreach<br>Checked against: <code>none</code>; <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>In 1999, roughly one in three convicted drug traffickers nationwide was a noncitizen (6,869 of 21,967 convictions). By 2025, noncitizens were fewer than one in five (3,070 of 16,141).</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9</a></td></tr><tr class="verdict-true"><td>3</td><td>US citizens account for 84 percent of fentanyl-related cases</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.unotv.com/us/actualidad-us/narcotrafico-en-ee-uu-81-de-los-condenados-en-2025-eran-ciudadanos-estadounidenses-no-inmigrantes/">UnoTV account of Cato paper</a>; <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/quick-facts/Drug_Trafficking_FY25.pdf">USSC Drug Trafficking Quick Facts FY25</a></td></tr><tr class="verdict-true"><td>5</td><td>Noncitizen convictions have fallen by 55 percent since 1999, roughly twice as fast as the roughly 27 percent decline in total drug trafficking convictions.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9</a></td></tr><tr class="verdict-true"><td>6</td><td>Marijuana fully accounts for the overall decline in convictions. As states legalized, marijuana trafficking convictions fell from 6,759 in 1999 to only 383 in 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/quick-facts/Drug_Trafficking_FY25.pdf">USSC Drug Trafficking Quick Facts FY25</a></td></tr><tr class="verdict-true"><td>9</td><td>In 2020, when immigration of all types was radically restricted by President Trump, fentanyl overdose deaths increased by 55 percent. They spiked another 25 percent in 2021</td><td><strong>true</strong></td><td>Checked against: <code>health.cdc_drug_overdose_deaths_by_drug</code>; <a href="https://www.cdc.gov/nchs/nvss/vsrr/drug-overdose-data.htm">CDC VSRR provisional overdose deaths</a></td></tr><tr class="verdict-true"><td>11</td><td>The good news is that demand already appears to be subsiding, and overdose deaths have fallen in recent years.</td><td><strong>true</strong></td><td>Checked against: <code>health.cdc_drug_overdose_deaths_by_drug</code></td></tr><tr class="verdict-true"><td>1</td><td>US citizens accounted for 81 percent of drug trafficking convictions in FY 2025 (13,071 out of 16,141 convictions nationwide)</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>none</code>; <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9</a>; <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/quick-facts/Drug_Trafficking_FY25.pdf">USSC Drug Trafficking Quick Facts FY25</a></td></tr><tr class="verdict-unsupported"><td>7</td><td>Immigrants without legal status in the United States are not the primary drivers of trafficking in the United States, accounting for merely 13 percent of drug trafficking convictions in 2025.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9 (citizen/non-citizen only)</a>; <a href="https://www.cato.org/briefing-paper/us-citizens-were-81-percent-convicted-drug-traffickers-2025">Cato briefing paper (403)</a>; <a href="https://www.unotv.com/us/actualidad-us/narcotrafico-en-ee-uu-81-de-los-condenados-en-2025-eran-ciudadanos-estadounidenses-no-inmigrantes/">UnoTV account of paper</a></td></tr><tr class="verdict-unsupported"><td>12</td><td>From FY 2015 through FY 2025, 87 percent of all fentanyl seized by Customs and Border Protection (CBP) was intercepted by the Office of Field Operations at ports of entry. Only 8 percent was seized by Border Patrol agents between the ports</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.washingtonexaminer.com/?p=3885845">Washington Examiner (page read, no matching text)</a>; <a href="https://www.gao.gov/products/gao-25-107667">GAO-25-107667 (403)</a>; <a href="https://ohss.dhs.gov/khsm/dhs-fentanyl-disruption-seizures">DHS OHSS fentanyl seizures (403)</a></td></tr><tr class="verdict-unsupported"><td>13</td><td>Data obtained by the Cato Institute via a Freedom of Information Act (FOIA) request confirm that the vast majority (81 percent) of those interdicted at ports of entry were US citizens.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.cato.org/data_visualization/155">Cato data dashboard 155 (403)</a>; <a href="https://www.cato.org/data_visualization/163">Cato data dashboard 163 (403)</a></td></tr><tr class="verdict-unsupported"><td>14</td><td>From FY 2010 to FY 2024, Border Patrol seized drugs of any kind in only 15,978 arrests for civil immigration violations, one per 770 arrests (0.13 percent). Border Patrol found fentanyl in only 30 of more than 12.3 million arrests.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.gao.gov/products/gao-25-107667">GAO-25-107667 (403)</a></td></tr><tr class="verdict-unsupported"><td>15</td><td>CBP estimates that it seized only 2.6 percent of cocaine, the only drug it analyzed, smuggled through ports of entry from FY 2016 to FY 2022.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.gao.gov/products/gao-25-107667">GAO-25-107667 (403)</a></td></tr><tr class="verdict-unsupported"><td>16</td><td>Other background figures: Mexico population over 130 million; fentanyl 50 times more potent than heroin; 600 miles of fencing; fentanyl 'around 90 percent' of heroin and fentanyl seizures after the travel ban; 98 percent fewer crossings; nitazenes 10-20 times more potent; prior-year citizen share of 80 percent.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.gao.gov/products/gao-25-107667">GAO-25-107667 (403)</a></td></tr><tr class="verdict-unsupported"><td>8</td><td>Data on overdose deaths, driven largely by fentanyl, suggest that about 99 percent of US consumers of opioids are US citizens. Therefore, noncitizens appear to be about 80 percent less likely to be fentanyl consumers than their share of the population would predict.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>Checked against: <code>census.acs1_nativity</code></td></tr><tr class="verdict-unsupported"><td>10</td><td>Naturally, the overdose crisis worsened significantly during the years when legal and illegal immigration were greatly restricted.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>Checked against: <code>health.cdc_drug_overdose_deaths_by_drug</code></td></tr></tbody><tbody class="srt s4"><tr class="verdict-mostly-true"><td>2</td><td>Americans dominate trafficking convictions for all drugs, not just fentanyl.</td><td><strong>mostly true</strong></td><td>#1 — overreach<br>Checked against: <code>none</code>; <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9</a></td></tr><tr class="verdict-unsupported"><td>13</td><td>Data obtained by the Cato Institute via a Freedom of Information Act (FOIA) request confirm that the vast majority (81 percent) of those interdicted at ports of entry were US citizens.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.cato.org/data_visualization/155">Cato data dashboard 155 (403)</a>; <a href="https://www.cato.org/data_visualization/163">Cato data dashboard 163 (403)</a></td></tr><tr class="verdict-unsupported"><td>8</td><td>Data on overdose deaths, driven largely by fentanyl, suggest that about 99 percent of US consumers of opioids are US citizens. Therefore, noncitizens appear to be about 80 percent less likely to be fentanyl consumers than their share of the population would predict.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>Checked against: <code>census.acs1_nativity</code></td></tr><tr class="verdict-unsupported"><td>14</td><td>From FY 2010 to FY 2024, Border Patrol seized drugs of any kind in only 15,978 arrests for civil immigration violations, one per 770 arrests (0.13 percent). Border Patrol found fentanyl in only 30 of more than 12.3 million arrests.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.gao.gov/products/gao-25-107667">GAO-25-107667 (403)</a></td></tr><tr class="verdict-unsupported"><td>15</td><td>CBP estimates that it seized only 2.6 percent of cocaine, the only drug it analyzed, smuggled through ports of entry from FY 2016 to FY 2022.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.gao.gov/products/gao-25-107667">GAO-25-107667 (403)</a></td></tr><tr class="verdict-unsupported"><td>16</td><td>Other background figures: Mexico population over 130 million; fentanyl 50 times more potent than heroin; 600 miles of fencing; fentanyl 'around 90 percent' of heroin and fentanyl seizures after the travel ban; 98 percent fewer crossings; nitazenes 10-20 times more potent; prior-year citizen share of 80 percent.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.gao.gov/products/gao-25-107667">GAO-25-107667 (403)</a></td></tr><tr class="verdict-unsupported"><td>10</td><td>Naturally, the overdose crisis worsened significantly during the years when legal and illegal immigration were greatly restricted.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>Checked against: <code>health.cdc_drug_overdose_deaths_by_drug</code></td></tr><tr class="verdict-true"><td>11</td><td>The good news is that demand already appears to be subsiding, and overdose deaths have fallen in recent years.</td><td><strong>true</strong></td><td>Checked against: <code>health.cdc_drug_overdose_deaths_by_drug</code></td></tr><tr class="verdict-true"><td>9</td><td>In 2020, when immigration of all types was radically restricted by President Trump, fentanyl overdose deaths increased by 55 percent. They spiked another 25 percent in 2021</td><td><strong>true</strong></td><td>Checked against: <code>health.cdc_drug_overdose_deaths_by_drug</code>; <a href="https://www.cdc.gov/nchs/nvss/vsrr/drug-overdose-data.htm">CDC VSRR provisional overdose deaths</a></td></tr><tr class="verdict-true"><td>1</td><td>US citizens accounted for 81 percent of drug trafficking convictions in FY 2025 (13,071 out of 16,141 convictions nationwide)</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>none</code>; <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9</a>; <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/quick-facts/Drug_Trafficking_FY25.pdf">USSC Drug Trafficking Quick Facts FY25</a></td></tr><tr class="verdict-true"><td>3</td><td>US citizens account for 84 percent of fentanyl-related cases</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.unotv.com/us/actualidad-us/narcotrafico-en-ee-uu-81-de-los-condenados-en-2025-eran-ciudadanos-estadounidenses-no-inmigrantes/">UnoTV account of Cato paper</a>; <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/quick-facts/Drug_Trafficking_FY25.pdf">USSC Drug Trafficking Quick Facts FY25</a></td></tr><tr class="verdict-true"><td>6</td><td>Marijuana fully accounts for the overall decline in convictions. As states legalized, marijuana trafficking convictions fell from 6,759 in 1999 to only 383 in 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/quick-facts/Drug_Trafficking_FY25.pdf">USSC Drug Trafficking Quick Facts FY25</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>In 1999, roughly one in three convicted drug traffickers nationwide was a noncitizen (6,869 of 21,967 convictions). By 2025, noncitizens were fewer than one in five (3,070 of 16,141).</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9</a></td></tr><tr class="verdict-true"><td>5</td><td>Noncitizen convictions have fallen by 55 percent since 1999, roughly twice as fast as the roughly 27 percent decline in total drug trafficking convictions.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9</a></td></tr><tr class="verdict-unsupported"><td>7</td><td>Immigrants without legal status in the United States are not the primary drivers of trafficking in the United States, accounting for merely 13 percent of drug trafficking convictions in 2025.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9 (citizen/non-citizen only)</a>; <a href="https://www.cato.org/briefing-paper/us-citizens-were-81-percent-convicted-drug-traffickers-2025">Cato briefing paper (403)</a>; <a href="https://www.unotv.com/us/actualidad-us/narcotrafico-en-ee-uu-81-de-los-condenados-en-2025-eran-ciudadanos-estadounidenses-no-inmigrantes/">UnoTV account of paper</a></td></tr><tr class="verdict-unsupported"><td>12</td><td>From FY 2015 through FY 2025, 87 percent of all fentanyl seized by Customs and Border Protection (CBP) was intercepted by the Office of Field Operations at ports of entry. Only 8 percent was seized by Border Patrol agents between the ports</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.washingtonexaminer.com/?p=3885845">Washington Examiner (page read, no matching text)</a>; <a href="https://www.gao.gov/products/gao-25-107667">GAO-25-107667 (403)</a>; <a href="https://ohss.dhs.gov/khsm/dhs-fentanyl-disruption-seizures">DHS OHSS fentanyl seizures (403)</a></td></tr></tbody></table><label class="srtreset" for="s3-t2-s0">reset order</label>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; US citizens accounted for 81 percent of drug trafficking convictions in FY 2025 (13,071 out of 16,141 convictions nationwide)</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>No USSC table in warehouse <code>none</code></dd>
+<dt>Independent evidence</dt><dd>USSC Table 9: 13,110 of 16,202 (80.9%); Quick Facts FY25: 81%<ul class="claim-sources"><li><a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9</a></li><li><a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/quick-facts/Drug_Trafficking_FY25.pdf">USSC Drug Trafficking Quick Facts FY25</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Figure matches USSC; the scope limit (federal only) is treated under framing.</dd>
+<dt>Warehouse searched for</dt><dd>US Sentencing Commission drug trafficking convictions citizenship</dd>
+<dt>Overrode Jev's score because</dt><dd>FY2025 USSC data post-date the scoring model's knowledge; verified directly against USSC Table 9 (13,110 of 16,202 = 80.9%) and Quick Facts FY25 (81%).</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#2 &middot; <strong>mostly true</strong> &mdash; Americans dominate trafficking convictions for all drugs, not just fentanyl.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd> <code>none</code></dd>
+<dt>Independent evidence</dt><dd>Federal share 80.9%<ul class="claim-sources"><li><a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9</a></li></ul></dd>
+<dt>Rests on</dt><dd>#1</dd>
+<dt>What that evidence found</dt><dd>USSC covers federal sentencing cases only (16,202), not state convictions.</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says Americans dominate trafficking convictions for all drugs; the evidence says citizens are 80.9% of federal sentenced drug trafficking cases only, with state convictions not included.</dd>
+<dt>Why</dt><dd>Holds for federal data only.</dd>
+<dt>Warehouse searched for</dt><dd>US Sentencing Commission drug trafficking convictions citizenship</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; US citizens account for 84 percent of fentanyl-related cases</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>3,268 of 3,890 = 84.0% per UnoTV's account of the paper; USSC lists 3,892 fentanyl cases<ul class="claim-sources"><li><a href="https://www.unotv.com/us/actualidad-us/narcotrafico-en-ee-uu-81-de-los-condenados-en-2025-eran-ciudadanos-estadounidenses-no-inmigrantes/">UnoTV account of Cato paper</a></li><li><a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/quick-facts/Drug_Trafficking_FY25.pdf">USSC Drug Trafficking Quick Facts FY25</a></li></ul></dd>
+<dt>Why</dt><dd>Relayed figure matches; secondary read; Cato paper returned 403.</dd>
+<dt>Warehouse searched for</dt><dd>US Sentencing Commission drug trafficking convictions citizenship</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#4 &middot; <strong>mostly true</strong> &mdash; In 1999, roughly one in three convicted drug traffickers nationwide was a noncitizen (6,869 of 21,967 convictions). By 2025, noncitizens were fewer than one in five (3,070 of 16,141).</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>6,869/21,967 = 31.3%; 3,092/16,202 = 19.1%<ul class="claim-sources"><li><a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The post says 3,070 of 16,141 noncitizens in 2025; USSC Table 9 says 3,092 of 16,202 (19.1%).</dd>
+<dt>Why</dt><dd>Shares correct within rounding; 1999 counts not found in a source read.</dd>
+<dt>Warehouse searched for</dt><dd>US Sentencing Commission drug trafficking convictions citizenship</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; Noncitizen convictions have fallen by 55 percent since 1999, roughly twice as fast as the roughly 27 percent decline in total drug trafficking convictions.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>1-3,070/6,869 = 55.3%; 1-16,141/21,967 = 26.5%<ul class="claim-sources"><li><a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9</a></li></ul></dd>
+<dt>Why</dt><dd>Arithmetic on the post's counts is correct.</dd>
+<dt>Warehouse searched for</dt><dd>US Sentencing Commission drug trafficking convictions citizenship</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; Marijuana fully accounts for the overall decline in convictions. As states legalized, marijuana trafficking convictions fell from 6,759 in 1999 to only 383 in 2025.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>383 in FY25 per USSC Quick Facts; marijuana drop 6,376 exceeds total drop 5,826<ul class="claim-sources"><li><a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/quick-facts/Drug_Trafficking_FY25.pdf">USSC Drug Trafficking Quick Facts FY25</a></li></ul></dd>
+<dt>Why</dt><dd>2025 figure confirmed; accounting holds on the post's numbers.</dd>
+<dt>Warehouse searched for</dt><dd>US Sentencing Commission drug trafficking convictions citizenship</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#7 &middot; <strong>unsupported</strong> &mdash; Immigrants without legal status in the United States are not the primary drivers of trafficking in the United States, accounting for merely 13 percent of drug trafficking convictions in 2025.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.ussc.gov/sites/default/files/pdf/research-and-publications/annual-reports-and-sourcebooks/2025/Table09.pdf">USSC FY2025 Table 9 (citizen/non-citizen only)</a></li><li><a href="https://www.cato.org/briefing-paper/us-citizens-were-81-percent-convicted-drug-traffickers-2025">Cato briefing paper (403)</a></li><li><a href="https://www.unotv.com/us/actualidad-us/narcotrafico-en-ee-uu-81-de-los-condenados-en-2025-eran-ciudadanos-estadounidenses-no-inmigrantes/">UnoTV account of paper</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Table 9 gives 19.1% non-citizens; the 13% unauthorized subset is stated only by the paper and its relay.</dd>
+<dt>No page loaded because</dt><dd>Cato paper, AMP copy and blog returned 403; USSC Table 9 does not split unauthorized status; UnoTV only repeats the figure.</dd>
+<dt>Warehouse searched for</dt><dd>unauthorized immigrants share of federal drug trafficking convictions</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#8 &middot; <strong>unsupported</strong> &mdash; Data on overdose deaths, driven largely by fentanyl, suggest that about 99 percent of US consumers of opioids are US citizens. Therefore, noncitizens appear to be about 80 percent less likely to be fentanyl consumers than their share of the population would predict.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>ACS 2025 non-citizens = 6.8% of population (23.2M of 341.8M); no table gives citizenship of overdose victims or consumers <code>census.acs1_nativity</code></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Why</dt><dd>The 99% premise is inferred from deaths (not consumption) with no source; the 80% follows arithmetically only if 99% holds.</dd>
+<dt>Warehouse searched for</dt><dd>fentanyl overdose deaths national</dd>
+<dt>Web searches run</dt><dd>overdose deaths by citizenship status</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, not_a_citizen, total_population FROM census.acs1_nativity WHERE geography='us' AND &quot;year&quot;='2025'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; In 2020, when immigration of all types was radically restricted by President Trump, fentanyl overdose deaths increased by 55 percent. They spiked another 25 percent in 2021</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>35,473 (2019), 55,820 (2020, +57.4%), 70,523 (2021, +26.3%) <code>health.cdc_drug_overdose_deaths_by_drug</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.cdc.gov/nchs/nvss/vsrr/drug-overdose-data.htm">CDC VSRR provisional overdose deaths</a></li></ul></dd>
+<dt>Why</dt><dd>Provisional fentanyl-involved counts are within about 2 points of the post's 55% and 25% (a different CDC drug definition); estimate-level match.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT death_year, drug_overdose_deaths FROM health.cdc_drug_overdose_deaths_by_drug WHERE jurisdiction_occurrence='United States' AND drug_involved='Fentanyl' AND death_month='December' ORDER BY death_year</code></pre></details>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#10 &middot; <strong>unsupported</strong> &mdash; Naturally, the overdose crisis worsened significantly during the years when legal and illegal immigration were greatly restricted.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Deaths rose in 2020-21 and 2022-23 alike; no control for pandemic or supply shifts <code>health.cdc_drug_overdose_deaths_by_drug</code></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Why</dt><dd>Timing coincides, but the pandemic and fentanyl supply shift are uncontrolled; the data show correlation only.</dd>
+<dt>Warehouse searched for</dt><dd>fentanyl overdose deaths national</dd>
+<dt>Web searches run</dt><dd>border closures overdose deaths causal evidence</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; The good news is that demand already appears to be subsiding, and overdose deaths have fallen in recent years.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Fentanyl-involved deaths 73,391 (2023), 47,478 (2024), 36,627 (2025, provisional) <code>health.cdc_drug_overdose_deaths_by_drug</code></dd>
+<dt>Why</dt><dd>Provisional counts roughly halved; 'demand subsiding' is an inference.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT death_year, drug_overdose_deaths FROM health.cdc_drug_overdose_deaths_by_drug WHERE jurisdiction_occurrence='United States' AND drug_involved='Fentanyl' AND death_month='December' ORDER BY death_year</code></pre></details>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#12 &middot; <strong>unsupported</strong> &mdash; From FY 2015 through FY 2025, 87 percent of all fentanyl seized by Customs and Border Protection (CBP) was intercepted by the Office of Field Operations at ports of entry. Only 8 percent was seized by Border Patrol agents between the ports</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.washingtonexaminer.com/?p=3885845">Washington Examiner (page read, no matching text)</a></li><li><a href="https://www.gao.gov/products/gao-25-107667">GAO-25-107667 (403)</a></li><li><a href="https://ohss.dhs.gov/khsm/dhs-fentanyl-disruption-seizures">DHS OHSS fentanyl seizures (403)</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>No CBP series read.</dd>
+<dt>No page loaded because</dt><dd>GAO and DHS OHSS pages returned 403; the Examiner page loaded but did not contain the split; a search snippet reported about 85% at ports for 2025, directionally consistent but unread.</dd>
+<dt>Warehouse searched for</dt><dd>Border Patrol apprehensions drug seizures fentanyl CBP enforcement</dd>
+<dt>Web searches run</dt><dd>CBP fentanyl seizures ports of entry percent Office of Field Operations vs Border Patrol</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#13 &middot; <strong>unsupported</strong> &mdash; Data obtained by the Cato Institute via a Freedom of Information Act (FOIA) request confirm that the vast majority (81 percent) of those interdicted at ports of entry were US citizens.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.cato.org/data_visualization/155">Cato data dashboard 155 (403)</a></li><li><a href="https://www.cato.org/data_visualization/163">Cato data dashboard 163 (403)</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Only Cato holds the data.</dd>
+<dt>No page loaded because</dt><dd>Both Cato dashboards linked by the post returned 403; the FOIA data are not public.</dd>
+<dt>Warehouse searched for</dt><dd>Border Patrol apprehensions drug seizures fentanyl CBP enforcement</dd>
+<dt>Web searches run</dt><dd>Cato FOIA CBP ports of entry citizens</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#14 &middot; <strong>unsupported</strong> &mdash; From FY 2010 to FY 2024, Border Patrol seized drugs of any kind in only 15,978 arrests for civil immigration violations, one per 770 arrests (0.13 percent). Border Patrol found fentanyl in only 30 of more than 12.3 million arrests.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.gao.gov/products/gao-25-107667">GAO-25-107667 (403)</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Internal arithmetic right (15,978/12.3M = 0.13%) but counts not found.</dd>
+<dt>No page loaded because</dt><dd>No CBP or OHSS page loaded; GAO returned 403.</dd>
+<dt>Warehouse searched for</dt><dd>Border Patrol apprehensions drug seizures fentanyl CBP enforcement</dd>
+<dt>Web searches run</dt><dd>Border Patrol arrests drug seizures FY2010-FY2024 fentanyl 30</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#15 &middot; <strong>unsupported</strong> &mdash; CBP estimates that it seized only 2.6 percent of cocaine, the only drug it analyzed, smuggled through ports of entry from FY 2016 to FY 2022.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.gao.gov/products/gao-25-107667">GAO-25-107667 (403)</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Not found in any source read.</dd>
+<dt>No page loaded because</dt><dd>GAO returned 403; no other page located.</dd>
+<dt>Warehouse searched for</dt><dd>Border Patrol apprehensions drug seizures fentanyl CBP enforcement</dd>
+<dt>Web searches run</dt><dd>CBP cocaine seizure rate ports of entry 2.6 percent</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#16 &middot; <strong>unsupported</strong> &mdash; Other background figures: Mexico population over 130 million; fentanyl 50 times more potent than heroin; 600 miles of fencing; fentanyl 'around 90 percent' of heroin and fentanyl seizures after the travel ban; 98 percent fewer crossings; nitazenes 10-20 times more potent; prior-year citizen share of 80 percent.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.gao.gov/products/gao-25-107667">GAO-25-107667 (403)</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Commonly cited but not verified here.</dd>
+<dt>No page loaded because</dt><dd>No page read for these background figures; GAO returned 403.</dd>
+<dt>Warehouse searched for</dt><dd>Border Patrol apprehensions drug seizures fentanyl CBP enforcement</dd>
+<dt>Web searches run</dt><dd>fentanyl 50 times more potent than heroin</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>What the warehouse and primary sources show</h2>
+<ul><li>No USSC sentencing table is in the warehouse, so USSC's own Table 9 and Quick Facts PDFs were read directly.</li><li>Overdose: warehouse fentanyl-involved deaths (12 months ending December) were 35,473 (2019), 55,820 (2020, +57.4%), 70,523 (2021, +26.3%), 73,391 (2023), 36,627 (2025, provisional).</li><li>ACS 2025: non-citizens are 6.8% of residents.</li><li>Arithmetic: 3,070/16,141 = 19.0%; 6,869/21,967 = 31.3%; noncitizen decline 55%; total decline 26.5%. Marijuana fell by 6,376 versus a total fall of 5,826.</li></ul><p>Dissent: the post cites none. Earlier Cato work (2019, 77%) drew FAIR and CIS-side objections about denominators and data limits; I found no direct response to this paper. Natural objections: federal-only data, prosecutorial discretion, deportation of noncitizens without prosecution.</p>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>2 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 7 rows — 845 ms</summary><pre><code>SELECT death_year, drug_overdose_deaths FROM health.cdc_drug_overdose_deaths_by_drug WHERE jurisdiction_occurrence='United States' AND drug_involved='Fentanyl' AND death_month='December' ORDER BY death_year</code></pre></details>
+<details class="sqltoggle"><summary>query — 3 rows — 3006 ms</summary><pre><code>SELECT &quot;year&quot;, not_a_citizen, total_population, ROUND(100.0*not_a_citizen/total_population,2) AS pct FROM census.acs1_nativity WHERE geography='us' AND &quot;year&quot; IN ('2023','2024','2025') ORDER BY &quot;year&quot;</code></pre></details>
+
+</section>
+<footer>
+<p class="footnote">Cato's paper, blog and dashboards, GAO and DHS OHSS returned HTTP 403 to the connector fetch; the Substack post was read in full and the paper's figures cross-read via an UnoTV relay. USSC figures are from its own PDFs.</p>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>
