@@ -4404,10 +4404,25 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "AskAmerica's Senate nominations data show no nomination of Donald Trump Jr. or Eric Trump, the White House administration page lists neither, and the reporting read describes only private business roles for both. No record read states affirmatively that neither holds an unconfirmed or advisory post, so the evidence is consistent with the statement but does not decide it.",
+      "evidence": [
+        {
+          "label": "officials.nominations (nominations naming Trump, 117th-119th Congresses)",
+          "url": "https://askamerica.ai/catalog/schemas/officials/#nominations-table",
+          "askamerica": true,
+          "sql": "SELECT number, organization, description, latest_action_text FROM officials.nominations WHERE description ILIKE '%Trump%' FETCH FIRST 20 ROWS ONLY"
+        },
+        {
+          "label": "White House: The Administration",
+          "url": "https://www.whitehouse.gov/administration/"
+        },
+        {
+          "label": "Fortune: the pillars of Trump's crypto businesses and who runs them (Oct. 23, 2025)",
+          "url": "https://fortune.com/2025/10/23/here-are-the-4-pillars-of-trumps-growing-crypto-empire-and-the-key-people-running-the-show/"
+        }
+      ],
+      "check_run": "q224/askamerica/2026-12-14"
     },
     {
       "id": 118,
@@ -4918,10 +4933,21 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "The Patient Freedom Act (S. 191, 2017), Cassidy's ACA replacement bill with Sen. Collins, contains no clause guaranteeing coverage: its Section 105 lets states, at their option, improve access and enroll uninsured residents in default coverage with an opt-out. The text of the later Graham-Cassidy floor amendment was not read, and whether optional state mechanisms amount to 'guaranteed access' turns on how the phrase is read.",
+      "evidence": [
+        {
+          "label": "law.bills and law.bill_text_versions (115th Congress ACA replacement bills)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+          "askamerica": true,
+          "sql": "select b.congress,b.bill_type,b.bill_number,b.title,t.version_type,t.url from law.bills b join law.bill_text_versions t using (congress,bill_type,bill_number) where b.congress=115 and (b.title ilike '%Graham%' or b.title ilike '%Patient Freedom%' or b.title ilike '%Obamacare%' or b.title ilike '%Health Care Freedom%' or b.title ilike '%Cassidy%') fetch first 30 rows only"
+        },
+        {
+          "label": "S. 191, Patient Freedom Act of 2017, as introduced (govinfo)",
+          "url": "https://www.govinfo.gov/content/pkg/BILLS-115s191is/html/BILLS-115s191is.htm"
+        }
+      ],
+      "check_run": "q225/askamerica/2026-12-14"
     },
     {
       "id": 134,
@@ -5046,10 +5072,27 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "AskAmerica's CMS data show ACA marketplace paid enrollment of 21.4 million in December 2024 and 25.5 million adults in the Medicaid expansion group in December 2022, and HHS reported more than 45 million enrolled through ACA provisions in February 2024, above 20 to 30 million. The statement says 'access,' and the net gain in coverage is a different count that was not read in a primary source; no official figure bearing on '150 million families' was found.",
+      "evidence": [
+        {
+          "label": "health.aca_effectuated_enrollment_monthly (national, February and December, by year)",
+          "url": "https://askamerica.ai/catalog/schemas/health/#aca_effectuated_enrollment_monthly-table",
+          "askamerica": true,
+          "sql": "SELECT benefit_year, month_num, effectuated_enrollment FROM health.aca_effectuated_enrollment_monthly WHERE geo_level='National' AND platform='All' AND month_num IN (2,12) ORDER BY benefit_year, month_num"
+        },
+        {
+          "label": "health.medicaid_enrollment_by_eligibility_group (adult expansion group, 2019 and 2022)",
+          "url": "https://askamerica.ai/catalog/schemas/health/#medicaid_enrollment_by_eligibility_group-table",
+          "askamerica": true,
+          "sql": "SELECT reporting_period, SUM(enrolled_count) n, COUNT(*) c FROM health.medicaid_enrollment_by_eligibility_group WHERE eligibility_group='Adult expansion group' AND reporting_period IN ('201912','202212') AND (dq_flag IS NULL OR dq_flag<>'Unusable') GROUP BY reporting_period ORDER BY reporting_period"
+        },
+        {
+          "label": "HHS ASPE: ACA-related enrollment, February 2024",
+          "url": "https://www.aspe.hhs.gov/reports/aca-related-enrollment-february-2024"
+        }
+      ],
+      "check_run": "q226/askamerica/2026-12-14"
     },
     {
       "id": 138,
@@ -5144,10 +5187,19 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "Pelosi's own Nov. 4, 2026 release says there were twelve Democratic women in the House when she arrived in 1987 and that 'more than 100' Democratic women were elected in 2026; Ms. Magazine, citing the Center for American Women and Politics, reports at least 138 women of both parties in the incoming House. Neither reading reaches 120 exactly, and no official roster for the new Congress was available to settle it.",
+      "evidence": [
+        {
+          "label": "Pelosi release: more than 100 Democratic women in the House (Nov. 4, 2026)",
+          "url": "https://pelosi.house.gov/news/press-releases/pelosi-statement-historic-election-more-100-democratic-women-house"
+        },
+        {
+          "label": "Ms. Magazine: women in the 2026 midterms (Dec. 7, 2026)",
+          "url": "https://msmagazine.com/2026/12/07/woman-powered-blue-wave-2026-midterms-democratic-women-congress/"
+        }
+      ],
+      "check_run": "q227/askamerica/2026-12-14"
     },
     {
       "id": 141,
@@ -5242,10 +5294,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "Former White House chief of staff John Kelly said on the record in 2023, as published by NBC News, that Trump called service members and the war dead 'suckers' and 'losers' and showed contempt for a Gold Star family; Trump has denied the remarks. The transcripts of his 2015 remarks about John McCain's capture and his 2016 remarks about the Khan family could not be read directly.",
+      "evidence": [
+        {
+          "label": "NBC News: John Kelly confirms Trump disparaged service members (2023)",
+          "url": "https://www.nbcnews.com/politics/donald-trump/john-kelly-confirms-trump-privately-disparaged-us-service-members-vete-rcna118543"
+        }
+      ],
+      "check_run": "q228/askamerica/2026-12-14"
     },
     {
       "id": 144,
