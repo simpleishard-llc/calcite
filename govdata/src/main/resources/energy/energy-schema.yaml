@@ -240,6 +240,16 @@ dimension_values:
     # https://www.eia.gov/petroleum/supply/monthly/pdf/psmnotes.pdf
     dataMonthLag: 2
 
+  # EIA Monthly Energy Review CO2 emissions (Tables 11.1-11.6) year range. The MER publishes
+  # around the 22nd-25th for the month three months back (Aug 2026 data was the latest on
+  # 2026-12-14), so 4 months is the lag at which a month is always published.
+  eia_co2_years: &eia_co2_years
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    minYear: 1973  # MER monthly CO2 series begin January 1973
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataMonthLag: 4
+
   # EIA SEDS state energy consumption year range
   eia_seds_years: &eia_seds_years
     type: yearRange
@@ -4909,6 +4919,192 @@ partitionedTables:
         snapshotRetentionDays: 7
         overwritePartitions: true
 
+  # ---------------------------------------------------------------------------
+  # EIA MONTHLY ENERGY REVIEW - energy-related CO2 emissions (Tables 11.1-11.6)
+  # ---------------------------------------------------------------------------
+  - name: eia_co2_emissions
+    # MER restates the prior months and the annual figures each release; 24 periods = 2 years.
+    lookbackPeriods: 24
+    freshness:
+      type: hash
+    pattern: "type=eia_co2/year=*/month=*/*.parquet"
+    partitions: *standard_partitions_monthly
+    comment: >
+      EIA Monthly Energy Review Tables 11.1-11.6: U.S. energy-related carbon dioxide emissions
+      from energy consumption, monthly from 1973, in million metric tons of CO2. Tall format:
+      one row per series_id + year-month; series_id is the MER MSN code and the label says
+      the fuel and sector (78 series per month). TETCEUS is total energy CO2 (all fuels, all
+      sectors) and is the national headline figure; sector totals are TERCEUS residential,
+      TECCEUS commercial, TEICEUS industrial, TEACEUS transportation, TXEIEUS electric power;
+      fuel totals include CKTCEUS coal, NNTCEUS natural gas, PMTCEUS petroleum. Year-over-year
+      change is the sum of the 12 monthly values per report_year (the annual MER total equals
+      the monthly sum). Latest month lags about three months. Projected current and next
+      year values are in eia_steo_co2_forecast. Power-sector subregion CO2 is in the
+      environment schema (eGRID); per-capita world CO2 is in econ.world_indicators.
+
+    dimensions:
+      type:
+        - eia_co2
+      year: *eia_co2_years
+      month: *eia_months
+
+    columns:
+      - name: series_id
+        type: string
+        nullable: false
+        comment: >
+          MER MSN code (e.g. TETCEUS total energy, NNTCEUS natural gas, CKTCEUS coal).
+          Filter on series_id; fuel and sector are in series_description.
+      - name: series_description
+        type: string
+        nullable: true
+        comment: Fuel and sector the series covers, e.g. 'Total Energy CO2 Emissions in Million Metric Tons of Carbon Dioxide'
+      - name: units
+        type: string
+        nullable: true
+        comment: Unit of measure; always million metric tons of carbon dioxide
+      - name: report_year
+        type: integer
+        nullable: false
+        comment: Calendar year of the observation
+      - name: report_month
+        type: integer
+        nullable: false
+        comment: Calendar month (1-12)
+      - name: value
+        type: double
+        nullable: true
+        comment: Emissions in million metric tons CO2 for the month; null where EIA reports Not Available (early years)
+
+    backfill_period: annual
+
+    source:
+      type: http
+      url: "https://api.eia.gov/v2/total-energy/data/?frequency=monthly&start={period_start}&end={period_end}&data[]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=msn&sort[1][direction]=asc"
+      method: GET
+      parameters:
+        api_key: "${ENERGY_EIA_API_KEY:}"
+        length: "5000"
+      response:
+        format: json
+        dataPath: "$.response.data"
+        pagination:
+          type: OFFSET
+          totalPath: "$.response.total"
+          pageSize: 5000
+          limitParam: "length"
+          offsetParam: "offset"
+      rateLimit: *eia_rate_limit
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.EiaCo2EmissionsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eia_co2/year=*/month=*/"
+      partition:
+        columns: [type, year, month]
+        valueSource:
+          year: effective_year
+          month: report_month
+      iceberg:
+        <<: *iceberg_common
+        tableName: eia_co2_emissions
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year, month]
+        incrementalKeys: [year, month]
+
+  # ---------------------------------------------------------------------------
+  # EIA STEO - energy-related CO2 emissions forecast
+  # ---------------------------------------------------------------------------
+  - name: eia_steo_co2_forecast
+    timeColumn: report_year
+    # STEO is reissued monthly and restates both recent history and the 18-month projection;
+    # one cumulative request (5 series, well under the 5000-row page cap) with a hash
+    # freshness check re-writes the table only when the release changes.
+    freshness:
+      type: hash
+    pattern: "type=eia_steo_co2_forecast/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      EIA Short-Term Energy Outlook U.S. energy-related CO2 emissions, monthly: history plus
+      the projection through the end of next year, million metric tons. Five series:
+      TETCCO2 total energy, FFTCCO2 all fossil fuels, CXTCCO2 coal, NGTCCO2 natural gas,
+      PATCCO2 petroleum and other liquids. The latest STEO release only; the release carries
+      no history/forecast flag, so periods after the latest MER month in eia_co2_emissions
+      are projections. Sum the 12 months of a report_year for the annual forecast, and
+      compare to the prior report_year for the projected percent change.
+
+    dimensions:
+      type:
+        - eia_steo_co2_forecast
+
+    columns:
+      - name: series_id
+        type: string
+        nullable: false
+        comment: STEO series ID (TETCCO2, FFTCCO2, CXTCCO2, NGTCCO2, PATCCO2); PK component with period
+      - name: series_description
+        type: string
+        nullable: true
+        comment: Series label, e.g. 'Total Energy CO2 Emissions'
+      - name: units
+        type: string
+        nullable: true
+        comment: Unit of measure; million metric tons
+      - name: period
+        type: string
+        nullable: false
+        comment: Month, YYYY-MM; PK component with series_id
+      - name: report_year
+        type: integer
+        nullable: true
+        comment: Calendar year parsed from period
+      - name: report_month
+        type: integer
+        nullable: true
+        comment: Calendar month (1-12)
+      - name: value
+        type: double
+        nullable: true
+        comment: Emissions in million metric tons CO2 for the month
+
+    source:
+      type: http
+      url: "https://api.eia.gov/v2/steo/data/?frequency=monthly&data[0]=value&facets[seriesId][]=TETCCO2&facets[seriesId][]=FFTCCO2&facets[seriesId][]=CXTCCO2&facets[seriesId][]=NGTCCO2&facets[seriesId][]=PATCCO2&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=seriesId&sort[1][direction]=asc"
+      method: GET
+      parameters:
+        api_key: "${ENERGY_EIA_API_KEY:}"
+        length: "5000"
+      response:
+        format: json
+        dataPath: "$.response.data"
+      rateLimit: *eia_rate_limit
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.EiaSteoCo2ForecastTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eia_steo_co2_forecast/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *iceberg_common
+        tableName: eia_steo_co2_forecast
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        overwritePartitions: true
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -5079,6 +5275,12 @@ constraints:
         targetColumns: [state_abbr]
 
   eia_drilling_activity:
+    primaryKey: [series_id, period]
+
+  eia_co2_emissions:
+    primaryKey: [series_id, report_year, report_month]
+
+  eia_steo_co2_forecast:
     primaryKey: [series_id, period]
 
 # ============================================================================
