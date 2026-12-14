@@ -52,8 +52,6 @@ public class UsscSentencingCountsTransformer implements StreamingResponseTransfo
   private static final Logger LOGGER =
       LoggerFactory.getLogger(UsscSentencingCountsTransformer.class);
   private static final String TABLE = "ussc_sentencing_counts";
-  private static final String URL_FORMAT =
-      "https://www.ussc.gov/sites/default/files/zip/opafy%02dnid_csv.zip";
   /** First fiscal year whose offense type is OFFGUIDE rather than OFFTYPE2. */
   static final int OFFGUIDE_FROM = 2018;
   /** First fiscal year the Commission posts as CSV; earlier years are fixed-width only. */
@@ -76,7 +74,8 @@ public class UsscSentencingCountsTransformer implements StreamingResponseTransfo
     if (year < FIRST_CSV_YEAR) {
       throw new IllegalStateException(TABLE + ": fiscal year " + year + " has no CSV datafile");
     }
-    String url = String.format(URL_FORMAT, year % 100);
+    String url = String.format(
+        "https://www.ussc.gov/sites/default/files/zip/opafy%02dnid_csv.zip", year % 100);
     long gapMs = downloadGapMs(context.getParameters().get("downloadGapMs"));
     try (InputStream raw = openPaced(context, url, gapMs)) {
       if (raw == null) {
