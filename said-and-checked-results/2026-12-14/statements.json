@@ -3605,10 +3605,19 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "The UN Commission of Inquiry on Ukraine (A/HRC/58/67) found that Russian authorities committed torture and enforced disappearances as crimes against humanity under a coordinated state policy, and cites wilful killings and sexual violence. It does not find that Putin personally authorized them, and the ICC warrant against him covers only the deportation of children, so the claim turns on how 'authorized' is read.",
+      "evidence": [
+        {
+          "label": "UN Commission of Inquiry on Ukraine, report A/HRC/58/67 (ecoi.net copy)",
+          "url": "https://www.ecoi.net/en/file/local/2122790/g2503808.pdf"
+        },
+        {
+          "label": "ICC: arrest warrants against Vladimir Putin",
+          "url": "https://www.icc-cpi.int/news/situation-ukraine-icc-judges-issue-arrest-warrants-against-vladimir-vladimirovich-putin-and"
+        }
+      ],
+      "check_run": "q215/askamerica/2026-12-14"
     },
     {
       "id": 97,
@@ -3669,10 +3678,25 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "supported",
+      "finding": "Section 4102 of H.R. 11270, the farm bill the House passed 376-43 on Dec. 11, 2026, moves the start of SNAP's state benefit cost-share from fiscal year 2028 to fiscal year 2030, a two-year delay. Only the House has passed it; the Senate has not acted.",
+      "evidence": [
+        {
+          "label": "law.bill_actions (H.R. 11270 actions through Dec. 10, 2026)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+          "askamerica": true,
+          "sql": "SELECT * FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=11270 ORDER BY action_seq"
+        },
+        {
+          "label": "H.R. 11270 as passed by the House, Sec. 4102 (govinfo)",
+          "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270eh/html/BILLS-119hr11270eh.htm"
+        },
+        {
+          "label": "AP via WFSB: House passes 5-year farm bill (Dec. 11, 2026)",
+          "url": "https://www.wfsb.com/2026/12/11/house-passes-5-year-farm-bill-with-rare-buy-in-both-parties-senate-action-awaits/?outputType=amp"
+        }
+      ],
+      "check_run": "q216/askamerica/2026-12-14"
     },
     {
       "id": 99,
@@ -5409,10 +5433,23 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "Meduza and Mediazona estimate that at least 720,000 Russian soldiers had died by fall 2026, including missing troops (more than 490,000 registered deaths by the end of September); CSIS, as reported by NBC News, puts deaths at up to 325,000 within 1.2 million killed, wounded or missing. These are researchers' estimates, not an official count, and the 720,000 lower bound does not rule out 'nearly a million'.",
+      "evidence": [
+        {
+          "label": "Meduza: at least 720,000 Russian soldiers killed by fall 2026 (Nov. 23, 2026)",
+          "url": "https://meduza.io/en/news/2026/11/23/at-least-720-000-russian-soldiers-killed-in-ukraine-by-fall-2026-meduza-and-mediazona-estimate-in-new-analysis-that-includes-missing-troops-for-the-first-time"
+        },
+        {
+          "label": "Mediazona: Russian casualties in Ukraine",
+          "url": "https://zona.media/article/2026/11/23/casualties_eng-trl"
+        },
+        {
+          "label": "NBC News: CSIS estimate of Russian war casualties",
+          "url": "https://nbcnews.com/world/ukraine/russia-faces-heavy-price-limited-gains-ukraine-war-death-toll-estimate-rcna256260"
+        }
+      ],
+      "check_run": "q215/askamerica/2026-12-14"
     }
   ]
 }
