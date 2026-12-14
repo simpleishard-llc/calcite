@@ -2287,7 +2287,7 @@
       "evidence": [
         {
           "label": "econ.imf_weo_indicators (Iran inflation and current account, 2022-2026)",
-          "url": "https://askamerica.ai/catalog/schemas/econ/#imf_weo_indicators-table",
+          "url": "https://askamerica.ai/catalog/schemas/econ/",
           "askamerica": true,
           "sql": "SELECT indicator, year, value FROM econ.imf_weo_indicators WHERE country_code='IRN' AND indicator IN ('PCPIPCH','NGDPD','BCA') AND year>=2022 ORDER BY indicator, year"
         },
@@ -5493,10 +5493,23 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "As reported by Military Times and MOAA, the Army, Navy, Marine Corps, Air Force and Space Force met or exceeded their FY2026 active-duty recruiting goals, and the Navy has met its goal in each year since missing it in FY2023. The National Guard's FY2026 national results, FY2025 results and the earlier shortfall years could not be read in official sources (Defense Department and service sites refused the fetch), and some services met goals in FY2022 or FY2024.",
+      "evidence": [
+        {
+          "label": "MOAA: Recruiting roundup, all services meet fiscal year goals (2026)",
+          "url": "https://www.moaa.org/content/publications-and-media/news-articles/2026-news-articles/reads/recruiting-roundup-all-services-meet-fiscal-year-goals/"
+        },
+        {
+          "label": "Military Times: Air and Space forces hit recruitment goals (Oct. 2, 2026)",
+          "url": "https://www.militarytimes.com/news/recruiting/2026/10/02/air-space-forces-hit-recruitment-goals-set-higher-2027-targets/"
+        },
+        {
+          "label": "Military Times: Navy misses FY2023 recruiting goals (Oct. 10, 2023)",
+          "url": "https://www.militarytimes.com/news/your-navy/2023/10/10/navy-misses-active-duty-reserve-recruiting-goals-for-2023/"
+        }
+      ],
+      "check_run": "q229/askamerica/2026-12-14"
     },
     {
       "id": 150,
@@ -5525,10 +5538,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "supported",
+      "finding": "WTOP reports a monthslong deployment of nearly 3,000 National Guard members from two dozen states to Washington, D.C., which the Defense Department extended through the end of Trump's term; deployments to other cities, several blocked in court, were seen only in search summaries. Whether the deployments restored law and order is not part of the check.",
+      "evidence": [
+        {
+          "label": "WTOP: Several states begin withdrawing National Guard troops from D.C. (Dec. 2026)",
+          "url": "https://wtop.com/dc/2026/12/several-states-begin-withdrawing-national-guard-troops-from-dc/"
+        }
+      ],
+      "check_run": "q230/askamerica/2026-12-14"
     },
     {
       "id": 151,
@@ -5557,10 +5575,25 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "The FBI's 2025 national crime summary puts the murder rate at 4.1 per 100,000, 'tied for lowest rates recorded since national estimates began,' matching 1955 and 1956; AskAmerica's FBI monthly data, summed by year, also show 2025 as the lowest year since 2010. The claim holds only as a tie in the FBI series, and the CDC's broader homicide series, which an analyst quoted by NPR says had slightly lower 1950s years, could not be read directly.",
+      "evidence": [
+        {
+          "label": "crime.cde_offenses (FBI national homicide rate, monthly, summed by year, 2010-2025)",
+          "url": "https://askamerica.ai/catalog/schemas/crime/#cde_offenses-table",
+          "askamerica": true,
+          "sql": "SELECT \"year\", state_abbr, COUNT(*) n, SUM(national_offense_rate) nat FROM crime.cde_offenses WHERE offense_code='homicide' AND state_abbr='CA' GROUP BY \"year\", state_abbr ORDER BY \"year\""
+        },
+        {
+          "label": "FBI: UCR Summary of Reported Crimes in the Nation, 2025",
+          "url": "https://cde.ucr.cjis.gov/LATEST/resources/reports/UCR_Summary_of_Reported_Crimes_in_the_Nation_2025.pdf"
+        },
+        {
+          "label": "NPR via OPB: U.S. murder rate approaches a record low (June 30, 2026)",
+          "url": "https://www.opb.org/article/2026/06/30/u-s-murder-rate-approaches-a-record-low/"
+        }
+      ],
+      "check_run": "q230/askamerica/2026-12-14"
     },
     {
       "id": 152,
