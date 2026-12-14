@@ -1722,10 +1722,23 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "As reported by Stars and Stripes, the Pentagon's $47.1 billion estimate is dated Oct. 16, 2026; the Congressional Budget Office put the cost at about $38 billion through Aug. 1, and the Pentagon reported $43.6 billion through Sept. 3. The CBO analysis and the Pentagon estimate could not be read directly (cbo.gov refused the fetch), so the figures rest on news reports.",
+      "evidence": [
+        {
+          "label": "Stars and Stripes: Pentagon puts cost of Iran war at $47 billion (Oct. 28, 2026)",
+          "url": "https://www.stripes.com/theaters/middle_east/2026-10-28/pentagon-estimate-iran-war-cost-47b-23289282.html"
+        },
+        {
+          "label": "Stars and Stripes: Iran war has cost $38 billion, budget office says (Sept. 15, 2026)",
+          "url": "https://www.stripes.com/theaters/us/2026-09-15/iran-war-cost-budget-office-22864856.html"
+        },
+        {
+          "label": "Roll Call: Pentagon's latest Iran war cost estimate, $43.6 billion",
+          "url": "https://rollcall.com/2026/09/18/pentagons-latest-iran-war-cost-estimate-43-6-billion/"
+        }
+      ],
+      "check_run": "q209/askamerica/2026-12-14"
     },
     {
       "id": 42,
@@ -1754,10 +1767,25 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "No published estimate of $165 billion for gasoline alone was found: the Centre for Research on Energy and Clean Air put the extra U.S. bill for gasoline and diesel combined at $160 billion by late October. AskAmerica's EIA weekly gasoline prices, times an assumed 8.9 million barrels a day of consumption, give about $122 billion in extra gasoline spending from March 2 to Dec. 7; diesel was not computed and consumption was not measured.",
+      "evidence": [
+        {
+          "label": "energy.eia_retail_gasoline_prices (U.S. regular, weekly, Mar. 2-Dec. 7, 2026)",
+          "url": "https://askamerica.ai/catalog/schemas/energy/#eia_retail_gasoline_prices-table",
+          "askamerica": true,
+          "sql": "SELECT COUNT(*) AS weeks, SUM(price_dollars_per_gallon-2.9075) AS sum_gap_per_gal, SUM(price_dollars_per_gallon-2.9075)*7*8.9e6*42/1e9 AS extra_bn_gasoline, SUM(CASE WHEN report_date<='2026-09-07' THEN price_dollars_per_gallon-2.9075 ELSE 0 END)*7*8.9e6*42/1e9 AS thru_labor_day_bn FROM energy.eia_retail_gasoline_prices WHERE series_id='EMM_EPMR_PTE_NUS_DPG' AND report_date>='2026-03-02' AND report_date<='2026-12-07'"
+        },
+        {
+          "label": "CREA: U.S. paying most for Hormuz oil shock",
+          "url": "https://energyandcleanair.org/us-paying-most-for-hormuz-oil-shock/"
+        },
+        {
+          "label": "Brown University research brief on U.S. energy costs of the Iran war (Sept. 8, 2026)",
+          "url": "https://climate.watson.brown.edu/news/2026-09-08/us-energy-costs-iran-war"
+        }
+      ],
+      "check_run": "q209/askamerica/2026-12-14"
     },
     {
       "id": 43,
@@ -1786,10 +1814,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "As reported by Stars and Stripes, the Pentagon began counting casualties after July 7 under a separate 'overseas operations' category after declaring Operation Epic Fury concluded. No document read labels April through August as non-operational; the Defense Casualty Analysis System pages and the AP report could not be read directly.",
+      "evidence": [
+        {
+          "label": "Stars and Stripes: Pentagon death toll in Iran war (Oct. 10, 2026)",
+          "url": "https://www.stripes.com/theaters/middle_east/2026-10-10/pentagon-death-toll-iran-war-23114546.html"
+        }
+      ],
+      "check_run": "q209/askamerica/2026-12-14"
     },
     {
       "id": 44,
@@ -1818,10 +1851,23 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "supported",
+      "finding": "Duckworth's June 11, 2026 release records her vote against committee passage of the FY2027 NDAA, and her Dec. 17, 2025 release says she had supported every NDAA since 2012 before voting against FY2026 final passage. The committee's FY2026 markup vote was 26-1, with the dissenter unnamed in its release; no earlier committee vote against was found, though not every committee roll call was read.",
+      "evidence": [
+        {
+          "label": "Duckworth release: votes against committee passage of FY2027 NDAA (June 11, 2026)",
+          "url": "https://www.duckworth.senate.gov/news/press-releases/amid-trumps-illegal-iran-war-and-continued-misuse-of-our-military-duckworth-votes-against-committee-passage-of-defense-authorization-bill"
+        },
+        {
+          "label": "Duckworth release: FY2026 NDAA final passage (Dec. 17, 2025)",
+          "url": "https://www.duckworth.senate.gov/news/press-releases/amid-trumps-escalating-misuse-of-our-military-against-americans-duckworth-votes-to-block-final-passage-of-defense-authorization-bill-for-the-first-time-in-her-career"
+        },
+        {
+          "label": "Senate Armed Services Committee: FY2026 NDAA markup (26-1)",
+          "url": "https://www.armed-services.senate.gov/press-releases/sasc-completes-markup-of-national-defense-authorization-act-for-fiscal-year-2026"
+        }
+      ],
+      "check_run": "q209/askamerica/2026-12-14"
     },
     {
       "id": 45,
@@ -2016,10 +2062,19 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "The documented record shows friction but not mutual dislike: a 2008 hot-mic remark by Jackson about Obama, for which he apologized, and NBC's report that Jackson supported Obama's campaign though the two were 'not close.' No statement was found of Obama disliking Jackson or of Jackson calling Trump a friend.",
+      "evidence": [
+        {
+          "label": "NBC News: Jackson apologizes for Obama remark (2008)",
+          "url": "https://www.nbcnews.com/news/amp/wbna25611808"
+        },
+        {
+          "label": "HuffPost via Yahoo: Trump on Jesse Jackson's death",
+          "url": "https://www.yahoo.com/news/articles/trump-uses-jesse-jackson-death-160304010.html"
+        }
+      ],
+      "check_run": "q210/askamerica/2026-12-14"
     },
     {
       "id": 51,
@@ -2050,10 +2105,19 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "The Chicago Park District board announced the renaming proposal, backed by Mayor Brandon Johnson, the Jackson family and local officials; the Obama Foundation's CEO, Valerie Jarrett, publicly applauded it. No statement from Obama himself was found, and Fox News reported his office did not respond.",
+      "evidence": [
+        {
+          "label": "Chicago Sun-Times: Park District begins renaming process (Dec. 9, 2026)",
+          "url": "https://chicago.suntimes.com/news/2026/12/09/rename-andrew-jackson-park-district-board-jesse-civil-rights"
+        },
+        {
+          "label": "Fox News: Trump hits back at Chicago bid to rename park",
+          "url": "https://www.foxnews.com/politics/trump-hits-back-chicago-bid-strip-andrew-jackson-name-historic-park"
+        }
+      ],
+      "check_run": "q210/askamerica/2026-12-14"
     },
     {
       "id": 52,
@@ -2218,10 +2282,25 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "AskAmerica's IMF World Economic Outlook data put Iran's consumer price inflation at 50.6% in 2025 and project 78.6% for 2026, and Kpler shipping data (as reported by Hellenic Shipping News, Nov. 30) show zero crude loadings at Kharg since early September. But Iran was still exporting about 106,000 barrels a day of refined products and LPG, and nothing read shows it has no money, so only part of the statement is supported.",
+      "evidence": [
+        {
+          "label": "econ.imf_weo_indicators (Iran inflation and current account, 2022-2026)",
+          "url": "https://askamerica.ai/catalog/schemas/econ/#imf_weo_indicators-table",
+          "askamerica": true,
+          "sql": "SELECT indicator, year, value FROM econ.imf_weo_indicators WHERE country_code='IRN' AND indicator IN ('PCPIPCH','NGDPD','BCA') AND year>=2022 ORDER BY indicator, year"
+        },
+        {
+          "label": "Hellenic Shipping News, Kpler data on Iranian tanker loadings (Nov. 30, 2026)",
+          "url": "https://www.hellenicshippingnews.com/iran-appears-to-ready-itself-to-test-the-blockade-with-small-tankers-but-no-sign-of-a-breakout-yet/"
+        },
+        {
+          "label": "OilPrice: Iran's oil reserves under the U.S. naval blockade",
+          "url": "https://oilprice.com/Latest-Energy-News/World-News/Irans-Oil-Reserves-Run-Dry-as-US-Naval-Blockade-Tightens.html"
+        }
+      ],
+      "check_run": "q211/askamerica/2026-12-14"
     },
     {
       "id": 57,
@@ -2250,10 +2329,19 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "As reported by Al Jazeera, Supreme Leader Ali Khamenei was killed in the Feb. 28 U.S.-Israeli strikes and his son Mojtaba Khamenei, named on March 8, still held the post on Dec. 14, 2026. No second change of leadership was found, but no official Iranian source was read directly, and whether this is 'regime change' turns on how the term is read.",
+      "evidence": [
+        {
+          "label": "Al Jazeera: Iran names Khamenei's son as supreme leader (Mar. 8, 2026)",
+          "url": "https://www.aljazeera.com/amp/news/2026/3/8/iran-names-khameneis-son-as-new-supreme-leader-after-fathers-killing-2"
+        },
+        {
+          "label": "Al Jazeera: Iran's supreme leader rejects top clerical rank (Dec. 14, 2026)",
+          "url": "https://www.aljazeera.com/news/2026/12/14/irans-supreme-leader-rejects-top-clerical-rank-amid-power-consolidation"
+        }
+      ],
+      "check_run": "q211/askamerica/2026-12-14"
     },
     {
       "id": 58,
@@ -2352,10 +2440,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "supported",
+      "finding": "Wikipedia's G20 article lists Russia among the group's 21 members and does not list Ukraine, describing Ukraine as lacking membership. The G20's own site refused the fetch, so the list rests on that secondary source.",
+      "evidence": [
+        {
+          "label": "Wikipedia: G20 (member list)",
+          "url": "https://en.wikipedia.org/wiki/G20"
+        }
+      ],
+      "check_run": "q212/askamerica/2026-12-14"
     },
     {
       "id": 61,
@@ -2904,10 +2997,10 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
+      "result": "unsettled",
+      "finding": "No CBP encounter figures for October-November 2026 could be read directly: AskAmerica's warehouse has no CBP encounter table, and CBP's and DHS's pages refused the fetch. A search summary reported October 2026 at 27,890 encounters, called a record-low start to a fiscal year, but that was not read in a primary source and no November figure was found.",
       "evidence": [],
-      "check_run": null
+      "check_run": "q213/askamerica/2026-12-14"
     },
     {
       "id": 78,
@@ -2936,10 +3029,10 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
+      "result": "unsettled",
+      "finding": "Whether the border is the 'most secure in American history' turns on how the phrase is read; on the reading of lowest encounters or apprehensions on record, no CBP or Border Patrol series could be read directly (CBP and DHS pages refused the fetch, and the warehouse has no encounter table), so earlier decades were not compared.",
       "evidence": [],
-      "check_run": null
+      "check_run": "q213/askamerica/2026-12-14"
     },
     {
       "id": 79,
@@ -3341,10 +3434,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "The UN Audiovisual Library's account of General Assembly Resolution 3314 (1974) confirms it lists 'the blockade of the ports or coasts of a State by the armed forces of another State' among acts of aggression. Whether that makes a blockade an 'offensive operation' turns on how the phrase is read; the San Remo Manual's and the U.S. Navy's blockade provisions could not be read directly.",
+      "evidence": [
+        {
+          "label": "UN Audiovisual Library of International Law: Definition of Aggression, Res. 3314",
+          "url": "https://legal.un.org/avl/pdf/ha/da/da_ph_e.pdf"
+        }
+      ],
+      "check_run": "q214/askamerica/2026-12-14"
     },
     {
       "id": 92,
