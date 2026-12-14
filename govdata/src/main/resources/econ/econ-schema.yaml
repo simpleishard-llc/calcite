@@ -5798,6 +5798,124 @@ partitionedTables:
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 5
 
+  # --- EMPLOYMENT COST INDEX ---
+  - name: employment_cost_index
+    # ECI is published quarterly (late Jan/Apr/Jul/Oct) and is not revised after release, so the
+    # lookback only needs to reopen the prior year to pick up its last quarter.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=employment_cost_index/frequency=*/year=*/employment_cost_index.parquet"
+    partitions: *standard_partitions
+    comment: >
+      BLS Employment Cost Index (ECI), quarterly, 2001 onward: the cost of labor per hour worked
+      with the job mix held fixed, so it measures pay growth for the same jobs rather than shifts
+      in who is employed (average hourly earnings in wage_growth move with layoffs of low-wage
+      workers; ECI does not). Eight not-seasonally-adjusted series, civilian and private industry,
+      wages and salaries and total compensation, each as an index (December 2005 = 100) and as a
+      12-month percent change. Long format, one row per (series, quarter): ALWAYS filter on series.
+      date is the first day of the quarter's first month. Deflate with inflation_metrics for real
+      pay growth. Source: BLS public API v2 (series CIU...), https://www.bls.gov/eci/.
+    columns:
+      - name: date
+        type: date
+        nullable: true
+        comment: >
+          First day of the quarter (Q01 = January 1, Q02 = April 1, Q03 = July 1, Q04 = October 1),
+          derived from the BLS year and period fields. The ECI reference date is the last pay
+          period of the quarter's final month.
+        expression: "year || '-' || LPAD(CAST((CAST(SUBSTRING(period, 2, 2) AS INTEGER) - 1) * 3 + 1 AS VARCHAR), 2, '0') || '-01'"
+      - name: series
+        type: string
+        nullable: true
+        comment: >
+          BLS ECI series identifier, long-format; the 8 series loaded are:
+          CIU1010000000000I / CIU1010000000000A total compensation, civilian workers (index / 12-month % change);
+          CIU1020000000000I / CIU1020000000000A wages and salaries, civilian workers;
+          CIU2010000000000I / CIU2010000000000A total compensation, private industry workers;
+          CIU2020000000000I / CIU2020000000000A wages and salaries, private industry workers.
+          A trailing I is the index level (December 2005 = 100); a trailing A is the percent change
+          over the prior 12 months.
+      - name: value
+        type: double
+        nullable: true
+        comment: Index level (series ending I) or 12-month percent change (series ending A)
+
+    dimensions:
+      type:
+        - employment_cost_index
+      frequency: *quarterly_frequency
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2001}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+
+    download:
+      enabled: true
+      method: POST
+      baseUrl: "https://api.bls.gov/publicAPI/v2/timeseries/data/"
+      authentication:
+        type: json_body
+        paramName: registrationkey
+        envVar: BLS_API_KEY
+
+    source:
+      type: http
+      enabled: true
+      url: "https://api.bls.gov/publicAPI/v2/timeseries/data/"
+      method: POST
+      headers:
+        Content-Type: "application/json"
+      body:
+        seriesid:
+          - "CIU1010000000000I"   # Total compensation, civilian, index
+          - "CIU1010000000000A"   # Total compensation, civilian, 12-month % change
+          - "CIU1020000000000I"   # Wages and salaries, civilian, index
+          - "CIU1020000000000A"   # Wages and salaries, civilian, 12-month % change
+          - "CIU2010000000000I"   # Total compensation, private industry, index
+          - "CIU2010000000000A"   # Total compensation, private industry, 12-month % change
+          - "CIU2020000000000I"   # Wages and salaries, private industry, index
+          - "CIU2020000000000A"   # Wages and salaries, private industry, 12-month % change
+        startyear: "{year}"
+        endyear: "{year}"
+        registrationkey: "{env:BLS_API_KEY}"
+      response:
+        format: json
+        errorPath: "message"
+      rateLimit:
+        requestsPerSecond: 0.9
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.econ.BlsResponseTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=employment_cost_index/frequency=*/year=*/"
+      partition:
+        columns: [type, frequency, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+        emptyResultTtlMillis: 86400000
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
   # --- STATE UI CLAIMS (DOL ETA 539) ---
   - name: state_ui_claims
     dataset_type: snapshot

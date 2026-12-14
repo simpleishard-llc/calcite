@@ -4516,3 +4516,79 @@ SELECT 'econ', 'fomc_sep_projections', 'pk_duplicates',
 FROM (SELECT COUNT(*) AS dup FROM (
         SELECT series, date, realtime_start FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fomc_sep_projections', allow_moved_paths := true)
         GROUP BY 1,2,3 HAVING COUNT(*) > 1));
+
+-- ============================================================================
+-- employment_cost_index (BLS ECI, quarterly, 8 series, 2001 onward)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'econ', 'employment_cost_index', 'existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '1',
+  CASE WHEN n > 0 THEN 'table is readable' ELSE 'table returned 0 rows — may not yet be ingested' END
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/employment_cost_index', allow_moved_paths := true) LIMIT 1));
+
+-- 8 series x 4 quarters per year; the DQ window (2024 to current) yields 88 rows, full history ~800.
+INSERT INTO dq_results
+SELECT 'econ', 'employment_cost_index', 'row_count',
+  CASE WHEN n >= 80 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '80',
+  CASE WHEN n >= 80 THEN 'row count meets minimum' ELSE 'row count below minimum — ingestion may be incomplete or failed' END
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/employment_cost_index', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'econ', 'employment_cost_index', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/employment_cost_index', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'employment_cost_index', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has only 1 distinct value across all rows — may be a constant or ingestion issue'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/employment_cost_index', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('type', 'frequency');  -- single-type, quarterly-only partitions: expected constants
+
+INSERT INTO dq_results
+SELECT 'econ', 'employment_cost_index', 'expected_values',
+  CASE WHEN n = 8 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '8',
+  'distinct series loaded (civilian and private industry x wages and salaries and total compensation x index and 12-month change)'
+FROM (SELECT COUNT(DISTINCT series) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/employment_cost_index', allow_moved_paths := true));
+
+-- date must land on a quarter start (Jan/Apr/Jul/Oct 1).
+INSERT INTO dq_results
+SELECT 'econ', 'employment_cost_index', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'rows whose date is not the first day of a calendar quarter'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/employment_cost_index', allow_moved_paths := true)
+      WHERE date IS NULL OR DAY(date) <> 1 OR MONTH(date) NOT IN (1, 4, 7, 10));
+
+-- Index levels (Dec 2005 = 100) are 80-200 over 2001 onward; 12-month changes stay within -2..10 percent.
+INSERT INTO dq_results
+SELECT 'econ', 'employment_cost_index', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'index rows outside 80..200 or 12-month-change rows outside -2..10'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/employment_cost_index', allow_moved_paths := true)
+      WHERE (series LIKE '%I' AND (value < 80 OR value > 200))
+         OR (series LIKE '%A' AND (value < -2 OR value > 10)));
+
+-- Quarterly release: latest quarter within 200 days of today.
+INSERT INTO dq_results
+SELECT 'econ', 'employment_cost_index', 'expected_values',
+  CASE WHEN mx >= CURRENT_DATE - INTERVAL 200 DAY THEN 'pass' ELSE 'fail' END,
+  CAST(mx AS VARCHAR), '>= today - 200 days',
+  'latest quarter loaded for CIU2020000000000I must be recent'
+FROM (SELECT MAX(date) AS mx FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/employment_cost_index', allow_moved_paths := true) WHERE series = 'CIU2020000000000I');
+
+-- Primary key (series, date) has no duplicates.
+INSERT INTO dq_results
+SELECT 'econ', 'employment_cost_index', 'pk_duplicates',
+  CASE WHEN dup = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(dup AS VARCHAR), '0',
+  'duplicate (series, date) keys'
+FROM (SELECT COUNT(*) AS dup FROM (
+        SELECT series, date FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/employment_cost_index', allow_moved_paths := true)
+        GROUP BY 1,2 HAVING COUNT(*) > 1));

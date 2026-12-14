@@ -81,6 +81,7 @@ public class EconSchemaTableExposureTest {
     expectedTables.add("employment_statistics");
     expectedTables.add("inflation_metrics");
     expectedTables.add("wage_growth");
+    expectedTables.add("employment_cost_index");
     expectedTables.add("regional_employment");
     expectedTables.add("treasury_yields");
     expectedTables.add("federal_debt");
