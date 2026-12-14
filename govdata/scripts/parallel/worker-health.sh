@@ -196,6 +196,9 @@ YEAR_MODE_GROUPS=(
   # CMS Part C reporting public use files (cms.gov zips, one per contract year) — a closed
   # archive capped by maxYear, like MEPS above.
   "health-ma-determinations|medicare_advantage_determinations"
+  # FDA tobacco retailer compliance-check inspections (timp-ccid.fda.gov fiscal-year zips) — own group: a
+  # distinct source (fda.gov), one request per fiscal year, ongoing (the current fiscal year is rewritten).
+  "health-fda-tobacco|fda_tobacco_retailer_inspections"
 )
 
 ONCE_MODE_GROUPS=(

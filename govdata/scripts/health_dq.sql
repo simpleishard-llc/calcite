@@ -3088,6 +3088,87 @@ SELECT 'health', 'medicare_advantage_determinations', 'T7_kff_2019_anchor',
   COALESCE(v, 0), 37172239, '2019 service determinations match the source file and KFF (about 37.2 million); vacuous if 2019 not in scope'
 FROM (SELECT COUNT(*) AS n, SUM(service_determinations_fully_favorable + service_determinations_partially_favorable + service_determinations_adverse) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/medicare_advantage_determinations', allow_moved_paths := true) WHERE contract_year = 2019);
 
+-- ============================================================
+-- TABLE: fda_tobacco_retailer_inspections (new 14 Dec 2026)
+-- ============================================================
+
+INSERT INTO dq_results
+SELECT 'health', 'fda_tobacco_retailer_inspections', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_tobacco_retailer_inspections', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'fda_tobacco_retailer_inspections', 'T2_row_count',
+  CASE WHEN n >= 20000 THEN 'pass' ELSE 'fail' END,
+  n, 20000, 'At least one full fiscal year (FY2011 alone is about 24,000 records; later years 25,000-160,000)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_tobacco_retailer_inspections', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_tobacco_retailer_inspections', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'health', 'fda_tobacco_retailer_inspections', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_tobacco_retailer_inspections', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+      AND column_name NOT IN ('type', 'year')
+  )
+);
+
+INSERT INTO dq_results
+SELECT 'health', 'fda_tobacco_retailer_inspections', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'No NULL key, flag or decision-date columns'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_tobacco_retailer_inspections', allow_moved_paths := true) WHERE fiscal_year IS NULL OR source_row IS NULL OR underage_purchaser_involved IS NULL OR sale_to_underage_purchaser IS NULL OR decision_date IS NULL OR state IS NULL OR outcome IS NULL);
+
+INSERT INTO dq_results
+SELECT 'health', 'fda_tobacco_retailer_inspections', 'T6_pk_dupes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'One row per fiscal year and source record position'
+FROM (SELECT COUNT(*) AS n FROM (SELECT fiscal_year, source_row FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_tobacco_retailer_inspections', allow_moved_paths := true) GROUP BY 1, 2 HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'health', 'fda_tobacco_retailer_inspections', 'T7_year_matches_fiscal_year',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'The year partition equals fiscal_year'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_tobacco_retailer_inspections', allow_moved_paths := true) WHERE year <> fiscal_year);
+
+INSERT INTO dq_results
+SELECT 'health', 'fda_tobacco_retailer_inspections', 'T7_decision_date_in_fiscal_year',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'decision_date lies in October (fiscal_year-1) through September (fiscal_year)'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_tobacco_retailer_inspections', allow_moved_paths := true) WHERE decision_date < MAKE_DATE(fiscal_year - 1, 10, 1) OR decision_date > MAKE_DATE(fiscal_year, 9, 30));
+
+INSERT INTO dq_results
+SELECT 'health', 'fda_tobacco_retailer_inspections', 'T7_sale_implies_underage_purchaser',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'A sale to an underage purchaser only occurs on a check that used one'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_tobacco_retailer_inspections', allow_moved_paths := true) WHERE sale_to_underage_purchaser AND NOT underage_purchaser_involved);
+
+INSERT INTO dq_results
+SELECT 'health', 'fda_tobacco_retailer_inspections', 'T7_known_states',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'state is a two-letter code'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_tobacco_retailer_inspections', allow_moved_paths := true) WHERE state NOT SIMILAR TO '[A-Z][A-Z]');
+
+INSERT INTO dq_results
+SELECT 'health', 'fda_tobacco_retailer_inspections', 'T7_national_sale_rate',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Each fiscal year with at least 5,000 checks has a national sale-to-minor rate between 3 and 25 percent'
+FROM (SELECT COUNT(*) AS bad FROM (SELECT fiscal_year, COUNT(*) AS checks, SUM(CASE WHEN sale_to_underage_purchaser THEN 1 ELSE 0 END) * 100.0 / COUNT(*) AS pct FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_tobacco_retailer_inspections', allow_moved_paths := true) WHERE underage_purchaser_involved GROUP BY 1) WHERE checks >= 5000 AND pct NOT BETWEEN 3 AND 25);
+
+INSERT INTO dq_results
+SELECT 'health', 'fda_tobacco_retailer_inspections', 'T7_bridge_michigan_fy2026_anchor',
+  CASE WHEN n = 0 OR (checks BETWEEN 2900 AND 3100 AND sales BETWEEN 830 AND 880) THEN 'pass' ELSE 'fail' END,
+  COALESCE(sales, 0), 857, 'FY2026 Michigan: 857 sales in 2,974 undercover checks (Bridge Michigan, 7 Dec 2026); vacuous if FY2026 not in scope; tolerance for FDA rewriting the file'
+FROM (SELECT COUNT(*) AS n, SUM(CASE WHEN underage_purchaser_involved THEN 1 ELSE 0 END) AS checks, SUM(CASE WHEN sale_to_underage_purchaser THEN 1 ELSE 0 END) AS sales FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_tobacco_retailer_inspections', allow_moved_paths := true) WHERE fiscal_year = 2026 AND state = 'MI');
+
 -- ============================================================================
 
 INSERT INTO dq_results

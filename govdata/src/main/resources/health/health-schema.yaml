@@ -12513,10 +12513,167 @@ partitionedTables:
         snapshotRetentionDays: 7
         runCompaction: true
 
+  - name: fda_tobacco_retailer_inspections
+    timeColumn: decision_date  # the inspection date is missing on most rows; the decision date is always set
+    pattern: "type=fda_tobacco_retailer_inspections/year=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+    comment: >
+      FDA tobacco retailer compliance-check inspections - the Tobacco Compliance Outcomes
+      dashboard's fiscal-year files (timp-ccid.fda.gov), FY2011 onward. One row per
+      inspection record: retailer name and address, whether an underage purchaser was used
+      (undercover buy), whether the retailer sold to them, the product, and the outcome (No
+      Violations Observed, Warning Letter, Civil Money Penalty, No-Tobacco-Sale Order).
+      **Undercover-buy compliance checks** are the rows with underage_purchaser_involved =
+      true; the other rows are inspections without an underage purchaser (labelling,
+      advertising and similar). **Sale-to-minor rate** = rows with sale_to_underage_purchaser
+      / rows with underage_purchaser_involved, over the same rows: for FDA fiscal year 2026
+      (October 2025 - September 2026) this gives 14,580 sales in 113,909 checks (12.8 percent)
+      nationally and 857 of 2,974 (28.8 percent) in Michigan, matching Bridge Michigan's
+      December 2026 reporting. Rank states by that rate, or group by city for a city rate.
+      **Fiscal year**: year and fiscal_year are the FDA fiscal year (FY2026 = October 2025
+      through September 2026), the file a record is published in; a record is filed under the
+      year of its decision. **Dates**: inspection_date is NULL on most rows (FDA prints "Not
+      available" or "See Complaint"); decision_date is always present. **Limits**: no county
+      or FIPS (state, city and ZIP text only; zip is a string and a few are not five digits);
+      the retailer is a free-text name and address with no identifier, so the same store
+      appears under spelling variants; product_type, brand, flavor, charges and
+      nicotine_source are NULL where FDA prints N/A (no violation). source_row is the
+      record's position in that fiscal year's file and is only stable within one load; there
+      is no inspection id in the source. FDA rewrites the files as decisions are issued, so
+      earlier fiscal years change slightly after year end, and FY(N+1), which starts in
+      October, is first loaded in January of year N+1. Counts are the checks FDA records,
+      not every check FDA's state contractors perform.
+    dimensions:
+      type:
+        - fda_tobacco_retailer_inspections
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2011}"
+        minYear: 2011
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: "FDA fiscal year the record is published in (FY2026 = October 2025 through September 2026)"
+      - name: source_row
+        type: integer
+        nullable: false
+        comment: "1-based position of the record in that fiscal year's file; with fiscal_year it identifies a row within one load, but is not a stable inspection id"
+      - name: retailer_name
+        type: string
+        nullable: true
+        comment: "Retailer name as FDA prints it, free text (store number suffixes and spelling vary)"
+      - name: street_address
+        type: string
+        nullable: true
+        comment: "Retailer street address, free text"
+      - name: city
+        type: string
+        nullable: true
+        comment: "Retailer city, upper case"
+      - name: state
+        type: string
+        nullable: true
+        comment: "Two-letter state or territory code of the retailer (50 states, DC, PR, VI, GU, AS, MP)"
+      - name: zip
+        type: string
+        nullable: true
+        comment: "Retailer ZIP code as text; a few records carry fewer than five digits"
+      - name: underage_purchaser_involved
+        type: boolean
+        nullable: false
+        comment: "True when the inspection used an underage purchaser (an undercover buy); the denominator of a sale-to-minor rate"
+      - name: sale_to_underage_purchaser
+        type: boolean
+        nullable: false
+        comment: "True when the retailer sold a tobacco product to the underage purchaser; the numerator of a sale-to-minor rate"
+      - name: product_type
+        type: string
+        nullable: true
+        comment: "Product sold or cited (Cigarettes in a package, Cigar(s), ENDS / E-liquid, Smokeless tobacco, Oral nicotine product, ...); NULL where FDA prints N/A"
+      - name: brand
+        type: string
+        nullable: true
+        comment: "Brand of the product, where FDA records one"
+      - name: flavor
+        type: string
+        nullable: true
+        comment: "Flavor of the product, where FDA records one"
+      - name: inspection_date
+        type: date
+        nullable: true
+        expression: 'CAST(src."inspection_date" AS DATE)'
+        comment: "Date of the inspection; NULL on most rows (FDA prints Not available or See Complaint)"
+      - name: decision_date
+        type: date
+        nullable: true
+        expression: 'CAST(src."decision_date" AS DATE)'
+        comment: "Date FDA decided the outcome; the date a rate by period should be grouped on"
+      - name: outcome
+        type: string
+        nullable: true
+        comment: "FDA decision: No Violations Observed, Warning Letter, Civil Money Penalty, Civil Money Penalty Archived, No-Tobacco-Sale Order, It Has Come To Our Attention Letter"
+      - name: link
+        type: string
+        nullable: true
+        comment: "regulations.gov docket link for a civil money penalty or similar action"
+      - name: charges
+        type: string
+        nullable: true
+        comment: "Violation charged (for example sale to a person younger than 21), where one was issued"
+      - name: unauthorized_product_charge
+        type: string
+        nullable: true
+        comment: "Yes where the retailer was charged for selling an unauthorized product"
+      - name: nicotine_source
+        type: string
+        nullable: true
+        comment: "Tobacco derived or Non-Tobacco derived, for ENDS and oral nicotine records"
+    source:
+      type: http
+      # FdaTobaccoInspectionsTransformer fetches the fiscal-year zip itself (it needs the
+      # dashboard's client header); this URL is the file it reads, so each year is a distinct request.
+      url: "https://timp-ccid.fda.gov/download/fyfiles/OCE_FY{year}.zip"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 0.2
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.health.FdaTobaccoInspectionsTransformer"
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=fda_tobacco_retailer_inspections/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/health"
+        tableName: fda_tobacco_retailer_inspections
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+
 # ============================================================================
 # Views
 # ============================================================================
-
 views:
 
   # --- CDC WONDER underlying cause of death, unified across vintages --------
