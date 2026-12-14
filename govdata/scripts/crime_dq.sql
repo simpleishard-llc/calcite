@@ -1920,6 +1920,95 @@ FROM (
 );
 
 -- ============================================================================
+-- cbp_encounters (CBP Nationwide Encounters, AOR files; partitioned by type only, no year dimension)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'crime', 'cbp_encounters', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cbp_encounters', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'crime', 'cbp_encounters', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 90000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 90000, 'FY2020 to the latest month is about 93,000 detail rows (two source files, 92,911 at first load)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cbp_encounters', allow_moved_paths := true);
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cbp_encounters', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'crime', 'cbp_encounters', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cbp_encounters', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'cbp_encounters', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cbp_encounters', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    -- type is a single-value partition column by design
+    AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'cbp_encounters', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'a key column IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cbp_encounters', allow_moved_paths := true)
+WHERE fiscal_year IS NULL OR month IS NULL OR component IS NULL OR land_border_region IS NULL
+  OR area_of_responsibility IS NULL OR demographic IS NULL OR citizenship IS NULL
+  OR title_of_authority IS NULL OR encounter_type IS NULL OR encounter_count IS NULL;
+
+INSERT INTO dq_results
+SELECT 'crime', 'cbp_encounters', 'T6_pk_dupes',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (fiscal_year, month, component, land_border_region, area_of_responsibility, demographic, citizenship, title_of_authority, encounter_type) rows'
+FROM (
+  SELECT fiscal_year
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cbp_encounters', allow_moved_paths := true)
+  GROUP BY fiscal_year, month, component, land_border_region, area_of_responsibility,
+           demographic, citizenship, title_of_authority, encounter_type
+  HAVING COUNT(*) > 1
+);
+
+-- T7: spot-check against CBP's published nationwide encounter totals (FY2021: 1,956,519;
+-- FY2023: 3,201,144, the "3.2 million" figure in CBP's FY2023 summary)
+INSERT INTO dq_results
+SELECT 'crime', 'cbp_encounters', 'T7_expected_values',
+  CASE WHEN COUNT(*) = 2 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 2, 'FY2021 total=1956519 and FY2023 total=3201144'
+FROM (
+  SELECT fiscal_year, SUM(encounter_count) AS total
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cbp_encounters', allow_moved_paths := true)
+  WHERE fiscal_year IN (2021, 2023)
+  GROUP BY fiscal_year
+  HAVING (fiscal_year = 2021 AND SUM(encounter_count) = 1956519)
+      OR (fiscal_year = 2023 AND SUM(encounter_count) = 3201144)
+);
+
+-- T7: every fiscal year FY2020 through the last complete one has all 12 months
+INSERT INTO dq_results
+SELECT 'crime', 'cbp_encounters', 'T7_months_complete',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'complete fiscal years FY2020-FY2025 missing one of the 12 months'
+FROM (
+  SELECT fiscal_year
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cbp_encounters', allow_moved_paths := true)
+  WHERE fiscal_year BETWEEN 2020 AND 2025
+  GROUP BY fiscal_year HAVING COUNT(DISTINCT month) < 12
+);
+
+-- ============================================================================
 -- atf_trace_international (ATF firearms trace data abroad, Mexico/Canada/Caribbean/Central America; partitioned by type/year)
 -- ============================================================================
 

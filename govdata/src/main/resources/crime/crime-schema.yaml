@@ -2904,6 +2904,131 @@ partitionedTables:
         compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
+  # CBP ENCOUNTERS - Nationwide Encounters by area of responsibility, monthly
+  # ---------------------------------------------------------------------------
+  - name: cbp_encounters
+    timeColumn: fiscal_year  # observation time; this table has no column named 'year'
+    # Snapshot table: CBP publishes one CSV per monthly release, each a rolling four-fiscal-year
+    # window, and the file name changes every month. The source URL is the CBP page that lists
+    # them; the transformer reads every ...-aor.csv link newest first and takes each fiscal year
+    # from the newest file that holds it. The hash freshness gate skips the Iceberg write when
+    # nothing changed; overwritePartitions replaces the single partition when a month is added.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=cbp_encounters/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      U.S. Customs and Border Protection (CBP) encounters, monthly from FY2020 to the latest
+      published month, by component, land border region, area of responsibility (AOR),
+      demographic and citizenship, from CBP's Nationwide Encounters data. An encounter is a
+      U.S. Border Patrol (USBP) apprehension, an Office of Field Operations (OFO) inadmissible
+      (a person found inadmissible at a port of entry) or a Title 42 expulsion (COVID-19
+      public-health expulsions, March 2020 to May 2023). encounter_type is 'Apprehensions' for
+      USBP Title 8 encounters between ports of entry, 'Inadmissibles' for OFO Title 8 encounters
+      at ports of entry and 'Expulsions' for Title 42. Encounters count events, not people: one
+      person can be encountered more than once. The southwest border is
+      land_border_region = 'Southwest Land Border'; others are 'Northern Land Border' and 'Other'
+      (coastal and interior). For the nationwide total, sum encounter_count over every row; for
+      the southwest-border total, filter land_border_region. To compare the start of fiscal years
+      (October-December) use fiscal_year with month in (10, 11, 12) - the fiscal year starts in
+      October, so month 10 belongs to the fiscal year after its calendar year. The newest fiscal
+      year is partial. Counts are CBP's published figures and CBP revises recent months. This is
+      not the pre-FY2020 history: the FY1925-FY2018 USBP apprehension series is not in this table.
+      Removals and returns by DHS are in dhs_repatriations_by_year. One row per month, component,
+      AOR, demographic, citizenship, legal authority and encounter type.
+
+    dimensions:
+      type:
+        - cbp_encounters
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: Federal fiscal year (October-September); FY2026 runs October 2025 to September 2026
+      - name: month
+        type: integer
+        nullable: false
+        comment: Calendar month number 1-12 (10, 11 and 12 fall in the calendar year before the fiscal year)
+      - name: month_abbr
+        type: string
+        nullable: false
+        comment: Three-letter month abbreviation as published (OCT, NOV, ...)
+      - name: component
+        type: string
+        nullable: false
+        comment: "'U.S. Border Patrol' (between ports of entry) or 'Office of Field Operations' (at ports of entry)"
+      - name: land_border_region
+        type: string
+        nullable: false
+        comment: "'Southwest Land Border', 'Northern Land Border' or 'Other' as published by CBP"
+      - name: area_of_responsibility
+        type: string
+        nullable: false
+        comment: USBP sector or OFO field office that recorded the encounter
+      - name: aor_abbr
+        type: string
+        nullable: false
+        comment: Short name of the area of responsibility
+      - name: demographic
+        type: string
+        nullable: false
+        comment: Single Adults, Family Unit Members, Unaccompanied Children / UAC, Accompanied Minors, FMUA and similar groups as CBP labels them; the labels changed over time
+      - name: citizenship
+        type: string
+        nullable: false
+        comment: Citizenship as CBP names it (e.g. MEXICO, CHINA, PEOPLES REPUBLIC OF); small groups are collapsed into OTHER
+      - name: title_of_authority
+        type: string
+        nullable: false
+        comment: "'Title 8' (immigration law) or 'Title 42' (COVID-19 public-health expulsions)"
+      - name: encounter_type
+        type: string
+        nullable: false
+        comment: "'Apprehensions' (USBP), 'Inadmissibles' (OFO) or 'Expulsions' (Title 42)"
+      - name: encounter_count
+        type: long
+        nullable: false
+        comment: Number of encounters in the month for this combination of dimensions
+
+    source:
+      type: http
+      url: "https://www.cbp.gov/document/stats/nationwide-encounters"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.CbpEncountersTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=cbp_encounters/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: cbp_encounters
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
   # CDE SUPPLEMENTAL - Stolen and recovered property values
   # ---------------------------------------------------------------------------
   - name: cde_supplemental
