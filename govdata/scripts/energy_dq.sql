@@ -1549,8 +1549,8 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_product_suppli
 INSERT INTO dq_results
 SELECT
   'energy', 'eia_petroleum_product_supplied_weekly', 'T2_row_count',
-  CASE WHEN COUNT(*) >= 10000 THEN 'pass' ELSE 'fail' END,
-  COUNT(*), 10000, 'expected >= 10000 product-supplied rows'
+  CASE WHEN COUNT(*) >= 1500 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1500, 'expected >= 1500 weekly product-supplied rows (about 7 national series x 52 weeks x the 2022+ DQ window; full history is larger)'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_product_supplied_weekly', allow_moved_paths := true);
 
 -- T3: sample
@@ -1571,7 +1571,8 @@ FROM (
 ) t;
 
 -- T5: all_same_value (process_code is always VPP and process_name always 'Product Supplied':
--- this route only carries the product-supplied process)
+-- this route only carries the product-supplied process; the weekly route is national-only
+-- and always MBBL/D, so area, padd and units are constant by design)
 INSERT INTO dq_results
 SELECT
   'energy', 'eia_petroleum_product_supplied_weekly', 'T5_all_same_value',
@@ -1582,7 +1583,8 @@ FROM (
   SELECT column_name, approx_unique
   FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_product_supplied_weekly', allow_moved_paths := true))
   WHERE approx_unique <= 1
-    AND column_name NOT IN ('type', 'year', 'month', 'process_code', 'process_name')
+    AND column_name NOT IN ('type', 'year', 'month', 'process_code', 'process_name',
+                          'eia_area_code', 'padd', 'units')
 ) t;
 
 -- T6: pk_nulls
@@ -1595,17 +1597,20 @@ SELECT
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_product_supplied_weekly', allow_moved_paths := true)
 WHERE series_id IS NULL OR report_date IS NULL;
 
--- T7: expected_values: product supplied is never negative
+-- T7: expected_values: headline products (gasoline, distillate, jet, total) are never negative.
+-- Minor products and blending components legitimately go negative at PADD level because
+-- product supplied is a computed residual (production + imports - stock change - exports).
 INSERT INTO dq_results
 SELECT
   'energy', 'eia_petroleum_product_supplied_weekly', 'T7_expected_values',
   CASE WHEN bad = 0 THEN 'pass' ELSE 'warn' END,
   bad, 0,
-  'value < 0'
+  'value < 0 for EPM0F, EPD0, EPJK, EPP0, EPP2'
 FROM (
   SELECT COUNT(*) AS bad
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_product_supplied_weekly', allow_moved_paths := true)
   WHERE value IS NOT NULL AND value < 0
+    AND product_code IN ('EPM0F', 'EPD0', 'EPJK', 'EPP0', 'EPP2')
 ) t;
 
 -- T8: pk_duplicates (series_id, report_date)
@@ -1684,17 +1689,20 @@ SELECT
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_product_supplied_monthly', allow_moved_paths := true)
 WHERE series_id IS NULL OR report_year IS NULL OR report_month IS NULL;
 
--- T7: expected_values: product supplied is never negative
+-- T7: expected_values: headline products (gasoline, distillate, jet, total) are never negative.
+-- Minor products and blending components legitimately go negative at PADD level because
+-- product supplied is a computed residual (production + imports - stock change - exports).
 INSERT INTO dq_results
 SELECT
   'energy', 'eia_petroleum_product_supplied_monthly', 'T7_expected_values',
   CASE WHEN bad = 0 THEN 'pass' ELSE 'warn' END,
   bad, 0,
-  'value < 0'
+  'value < 0 for EPM0F, EPD0, EPJK, EPP0, EPP2'
 FROM (
   SELECT COUNT(*) AS bad
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_product_supplied_monthly', allow_moved_paths := true)
   WHERE value IS NOT NULL AND value < 0
+    AND product_code IN ('EPM0F', 'EPD0', 'EPJK', 'EPP0', 'EPP2')
 ) t;
 
 -- T8: pk_duplicates (series_id, report_year, report_month)
