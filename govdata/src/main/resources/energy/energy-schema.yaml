@@ -4169,6 +4169,260 @@ partitionedTables:
         incrementalKeys: [year, month]
 
   # ---------------------------------------------------------------------------
+  # EIA PRODUCT SUPPLIED (CONSUMPTION) - weekly (EIA API v2 petroleum/cons/wpsup)
+  # ---------------------------------------------------------------------------
+  - name: eia_petroleum_product_supplied_weekly
+    # WPSR data are never revised absent significant errors, so the lookback is for accrual only
+    # (same reasoning as eia_petroleum_stocks): the current year keeps gaining ~52 weeks of rows.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=eia_pet_supplied_weekly/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      EIA weekly U.S. petroleum product supplied, the standard weekly proxy for consumption
+      (production plus imports minus stock change minus exports), from the Weekly Petroleum
+      Status Report. One row per area + product + report week (week ending Friday), covering
+      finished motor gasoline (WGFUPUS2), distillate fuel oil (WDIUPUS2), kerosene-type jet
+      fuel, propane and propylene, residual fuel oil, other oils and total petroleum products,
+      nationally and by PADD where EIA publishes it. Values are thousand barrels per day.
+      Use it for implied gasoline demand, demand response to price shocks (join with
+      eia_retail_gasoline_prices on report_date), and consumption-weighted cost estimates.
+      Monthly history back to 1936 is in eia_petroleum_product_supplied_monthly.
+
+    dimensions:
+      type:
+        - eia_pet_supplied_weekly
+      year: *eia_pet_stocks_years
+
+    columns:
+      - name: report_date
+        type: string
+        nullable: false
+        comment: Week-ending date in ISO format (YYYY-MM-DD)
+      - name: report_year
+        type: integer
+        nullable: false
+        comment: Calendar year of the report date
+      - name: eia_area_code
+        type: string
+        nullable: true
+        comment: EIA area code ('NUS' national, 'R10'..'R50' for PADDs 1-5)
+      - name: padd
+        type: string
+        nullable: true
+        comment: PADD district description or 'U.S.'
+      - name: product_code
+        type: string
+        nullable: true
+        comment: >
+          EIA product code. EPM0F is finished motor gasoline, EPD0 distillate fuel oil, EPJK
+          kerosene-type jet fuel, EPLLPZ propane and propylene, EPOOXE other oils, EPPR total
+          petroleum products.
+      - name: product
+        type: string
+        nullable: true
+        comment: Product description (e.g., 'Finished Motor Gasoline')
+      - name: process_code
+        type: string
+        nullable: true
+        comment: EIA process code; always VPP (product supplied)
+      - name: process_name
+        type: string
+        nullable: true
+        comment: Process description ('Product Supplied')
+      - name: series_id
+        type: string
+        nullable: true
+        comment: >
+          EIA API v2 series identifier (e.g., WGFUPUS2 weekly U.S. finished motor gasoline
+          product supplied, MGFUPUS2 monthly). Long format: ALWAYS filter on series_id or
+          product_code plus eia_area_code, because PADD rows and national rows coexist and
+          summing across them double counts. Enumerate with SELECT DISTINCT series_id,
+          series_description.
+      - name: series_description
+        type: string
+        nullable: true
+        comment: Full series description
+      - name: units
+        type: string
+        nullable: true
+        comment: >
+          Units of value: MBBL/D thousand barrels per day, or MBBL thousand barrels per month
+          (monthly table carries both a volume series and a per-day series for each area and
+          product, so filter on units).
+      - name: value
+        type: double
+        nullable: true
+        comment: Product supplied in the unit named in the units column
+
+    source:
+      type: http
+      url: "https://api.eia.gov/v2/petroleum/cons/wpsup/data?frequency=weekly&start={year}-01-01&end={year}-12-31&data[]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
+      method: GET
+      parameters:
+        api_key: "${ENERGY_EIA_API_KEY:}"
+        length: "5000"
+      response:
+        format: json
+        dataPath: "$.response.data"
+        pagination:
+          type: OFFSET
+          totalPath: "$.response.total"
+          pageSize: 5000
+          limitParam: "length"
+          offsetParam: "offset"
+      rateLimit: *eia_rate_limit
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.EiaProductSuppliedWeeklyTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eia_pet_supplied_weekly/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *iceberg_common
+        tableName: eia_petroleum_product_supplied_weekly
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  # ---------------------------------------------------------------------------
+  # EIA PRODUCT SUPPLIED (CONSUMPTION) - monthly (EIA API v2 petroleum/cons/psup)
+  # ---------------------------------------------------------------------------
+  - name: eia_petroleum_product_supplied_monthly
+    # Petroleum Supply Monthly: revisions affect the current year and up to two prior years
+    # (same reasoning as eia_refinery_operations).
+    lookbackPeriods: 24
+    freshness:
+      type: hash
+    pattern: "type=eia_pet_supplied_monthly/year=*/month=*/*.parquet"
+    partitions: *standard_partitions_monthly
+    comment: >
+      EIA monthly U.S. petroleum product supplied (consumption) from the Petroleum Supply
+      Monthly: one row per area + product + month, nationally and by PADD, for finished motor
+      gasoline (MGFUPUS1 thousand barrels, MGFUPUS2 thousand barrels per day), distillate fuel
+      oil, jet fuel, propane, residual fuel oil and total petroleum products. The monthly
+      figures are the revised, survey-based counterpart of the weekly estimates in
+      eia_petroleum_product_supplied_weekly and lag the reference month by about two months.
+      Each area and product carries both a volume series and a per-day series, so filter on
+      units.
+
+    dimensions:
+      type:
+        - eia_pet_supplied_monthly
+      year: *eia_refinery_years
+      month: *eia_months
+
+    columns:
+      - name: report_year
+        type: integer
+        nullable: false
+        comment: Calendar year
+      - name: report_month
+        type: integer
+        nullable: false
+        comment: Calendar month (1-12)
+      - name: eia_area_code
+        type: string
+        nullable: true
+        comment: EIA area code ('NUS' national, 'R10'..'R50' for PADDs 1-5)
+      - name: padd
+        type: string
+        nullable: true
+        comment: PADD district description or 'U.S.'
+      - name: product_code
+        type: string
+        nullable: true
+        comment: >
+          EIA product code. EPM0F is finished motor gasoline, EPD0 distillate fuel oil, EPJK
+          kerosene-type jet fuel, EPLLPZ propane and propylene, EPOOXE other oils, EPPR total
+          petroleum products.
+      - name: product
+        type: string
+        nullable: true
+        comment: Product description (e.g., 'Finished Motor Gasoline')
+      - name: process_code
+        type: string
+        nullable: true
+        comment: EIA process code; always VPP (product supplied)
+      - name: process_name
+        type: string
+        nullable: true
+        comment: Process description ('Product Supplied')
+      - name: series_id
+        type: string
+        nullable: true
+        comment: >
+          EIA API v2 series identifier (e.g., WGFUPUS2 weekly U.S. finished motor gasoline
+          product supplied, MGFUPUS2 monthly). Long format: ALWAYS filter on series_id or
+          product_code plus eia_area_code, because PADD rows and national rows coexist and
+          summing across them double counts. Enumerate with SELECT DISTINCT series_id,
+          series_description.
+      - name: series_description
+        type: string
+        nullable: true
+        comment: Full series description
+      - name: units
+        type: string
+        nullable: true
+        comment: >
+          Units of value: MBBL/D thousand barrels per day, or MBBL thousand barrels per month
+          (monthly table carries both a volume series and a per-day series for each area and
+          product, so filter on units).
+      - name: value
+        type: double
+        nullable: true
+        comment: Product supplied in the unit named in the units column
+
+    backfill_period: annual
+
+    source:
+      type: http
+      url: "https://api.eia.gov/v2/petroleum/cons/psup/data?frequency=monthly&start={period_start}&end={period_end}&data[]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
+      method: GET
+      parameters:
+        api_key: "${ENERGY_EIA_API_KEY:}"
+        length: "5000"
+      response:
+        format: json
+        dataPath: "$.response.data"
+        pagination:
+          type: OFFSET
+          totalPath: "$.response.total"
+          pageSize: 5000
+          limitParam: "length"
+          offsetParam: "offset"
+      rateLimit: *eia_rate_limit
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.EiaProductSuppliedMonthlyTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eia_pet_supplied_monthly/year=*/month=*/"
+      partition:
+        columns: [type, year, month]
+        valueSource:
+          year: effective_year
+          month: report_month
+      iceberg:
+        <<: *iceberg_common
+        tableName: eia_petroleum_product_supplied_monthly
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year, month]
+        incrementalKeys: [year, month]
+
+  # ---------------------------------------------------------------------------
   # MSHA COAL MINES - MSHA MinesProdYearly coal production data
   # ---------------------------------------------------------------------------
   - name: eia_coal_mines
@@ -4760,6 +5014,12 @@ constraints:
 
   eia_petroleum_stocks:
     primaryKey: [eia_area_code, product_code, process_code, report_date]
+
+  eia_petroleum_product_supplied_weekly:
+    primaryKey: [series_id, report_date]
+
+  eia_petroleum_product_supplied_monthly:
+    primaryKey: [series_id, report_year, report_month]
 
   eia_retail_gasoline_prices:
     primaryKey: [series_id, report_date]

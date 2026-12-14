@@ -1534,6 +1534,184 @@ FROM (
 ) t;
 
 -- ============================================================
+-- eia_petroleum_product_supplied_weekly
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_product_supplied_weekly', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_product_supplied_weekly', allow_moved_paths := true);
+
+-- T2: row_count
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_product_supplied_weekly', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 10000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 10000, 'expected >= 10000 product-supplied rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_product_supplied_weekly', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_product_supplied_weekly', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_product_supplied_weekly', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_product_supplied_weekly', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'year', 'month')
+) t;
+
+-- T5: all_same_value (process_code is always VPP and process_name always 'Product Supplied':
+-- this route only carries the product-supplied process)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_product_supplied_weekly', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_product_supplied_weekly', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'year', 'month', 'process_code', 'process_name')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_product_supplied_weekly', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'series_id IS NULL OR report_date IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_product_supplied_weekly', allow_moved_paths := true)
+WHERE series_id IS NULL OR report_date IS NULL;
+
+-- T7: expected_values: product supplied is never negative
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_product_supplied_weekly', 'T7_expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'warn' END,
+  bad, 0,
+  'value < 0'
+FROM (
+  SELECT COUNT(*) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_product_supplied_weekly', allow_moved_paths := true)
+  WHERE value IS NOT NULL AND value < 0
+) t;
+
+-- T8: pk_duplicates (series_id, report_date)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_product_supplied_weekly', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'series_id, report_date'
+FROM (
+  SELECT 1
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_product_supplied_weekly', allow_moved_paths := true)
+  GROUP BY series_id, report_date
+  HAVING COUNT(*) > 1
+) t;
+
+-- ============================================================
+-- eia_petroleum_product_supplied_monthly
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_product_supplied_monthly', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_product_supplied_monthly', allow_moved_paths := true);
+
+-- T2: row_count
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_product_supplied_monthly', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 20000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 20000, 'expected >= 20000 product-supplied rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_product_supplied_monthly', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_product_supplied_monthly', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_product_supplied_monthly', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_product_supplied_monthly', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'year', 'month')
+) t;
+
+-- T5: all_same_value (process_code is always VPP and process_name always 'Product Supplied':
+-- this route only carries the product-supplied process)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_product_supplied_monthly', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_product_supplied_monthly', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'year', 'month', 'process_code', 'process_name')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_product_supplied_monthly', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'series_id IS NULL OR report_year IS NULL OR report_month IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_product_supplied_monthly', allow_moved_paths := true)
+WHERE series_id IS NULL OR report_year IS NULL OR report_month IS NULL;
+
+-- T7: expected_values: product supplied is never negative
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_product_supplied_monthly', 'T7_expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'warn' END,
+  bad, 0,
+  'value < 0'
+FROM (
+  SELECT COUNT(*) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_product_supplied_monthly', allow_moved_paths := true)
+  WHERE value IS NOT NULL AND value < 0
+) t;
+
+-- T8: pk_duplicates (series_id, report_year, report_month)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_product_supplied_monthly', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'series_id, report_year, report_month'
+FROM (
+  SELECT 1
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_product_supplied_monthly', allow_moved_paths := true)
+  GROUP BY series_id, report_year, report_month
+  HAVING COUNT(*) > 1
+) t;
+
+-- ============================================================
 -- eia_retail_gasoline_prices
 -- ============================================================
 
