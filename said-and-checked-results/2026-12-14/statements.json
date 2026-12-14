@@ -1391,10 +1391,19 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "The ODNI 2026 Annual Threat Assessment, read directly, gives no Iranian missile or drone production rate and no finding that Iran's arsenal would overwhelm defenses; Secretary Rubio's March 2, 2026 remarks that Iran made over 100 short-range missiles a month were seen only as reported and could not be read directly. Whether defenses would have been overwhelmed is a judgment no record settles.",
+      "evidence": [
+        {
+          "label": "ODNI 2026 Annual Threat Assessment, Senate statement (Mar. 18, 2026)",
+          "url": "https://www.intelligence.senate.gov/wp-content/uploads/2026/03/os-gabbard-031826.pdf"
+        },
+        {
+          "label": "CNN via Yahoo: administration claim on Iran missiles",
+          "url": "https://www.yahoo.com/news/articles/trump-claimed-iran-building-missiles-194828446.html"
+        }
+      ],
+      "check_run": "q207/askamerica/2026-12-14"
     },
     {
       "id": 33,
@@ -1503,7 +1512,7 @@
       "speaker": "Dan Crenshaw",
       "office": "U.S. Representative from Texas",
       "party": "R",
-      "context": "Crenshaw spoke on Face the Nation about FISA, the surveillance law that lapsed this month.",
+      "context": "Crenshaw spoke on Face the Nation about the FISA Section 702 surveillance authority.",
       "topic": "FISA and surveillance",
       "broad_topic": "Defense and National Security",
       "speaker_state": "TX",
@@ -1525,10 +1534,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "Section 702 bars targeting U.S. persons, but the enacted 2024 reauthorization (H.R. 7888) lets the FBI query Section 702 data with U.S.-person terms on written justification, with no warrant requirement in the text read. Whether that is 'spying on the American people' turns on how the phrase is read.",
+      "evidence": [
+        {
+          "label": "H.R. 7888 enrolled text, 2024 FISA reauthorization (govinfo)",
+          "url": "https://www.govinfo.gov/content/pkg/BILLS-118hr7888enr/html/BILLS-118hr7888enr.htm"
+        }
+      ],
+      "check_run": "q208/askamerica/2026-12-14"
     },
     {
       "id": 37,
@@ -1557,10 +1571,25 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "Duckworth voted yea on Senate passage of the 2024 FISA reauthorization, H.R. 7888, on April 19, 2024 (roll call 150, 60-34). The bill now pending appears to be H.R. 11245, introduced Dec. 8, 2026 with new provisions, so whether it is 'this exact bill' turns on how the phrase is read; the transcript does not name the bill.",
+      "evidence": [
+        {
+          "label": "law.member_roll_call_votes (Duckworth, Senate rolls 141, 143, 150 in 2024)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+          "askamerica": true,
+          "sql": "SELECT roll_number, member_last_name, party, state, vote_cast, source_url FROM law.member_roll_call_votes WHERE chamber='Senate' AND congress=118 AND session_number=2 AND roll_number IN (141,143,150) AND member_last_name='Duckworth'"
+        },
+        {
+          "label": "Senate roll call vote 150, 118th Congress, 2nd session",
+          "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1182/vote_118_2_00150.xml"
+        },
+        {
+          "label": "H.R. 11245 introduced text (govinfo)",
+          "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11245ih/html/BILLS-119hr11245ih.htm"
+        }
+      ],
+      "check_run": "q208/askamerica/2026-12-14"
     },
     {
       "id": 38,
