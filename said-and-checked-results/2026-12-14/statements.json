@@ -3725,10 +3725,25 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "supported",
+      "finding": "AskAmerica's export-control data list three Megaspeed entities (Malaysia, Singapore, Thailand) on the Commerce Department's Entity List effective Nov. 23, 2026 (91 FR 76148), added by the interagency End-User Review Committee over the risk of diverting advanced computing chips. That 'many members' of the administration wanted it rests on the speaker's own account naming Treasury, War, the Trade Representative and State.",
+      "evidence": [
+        {
+          "label": "econ.export_control_restricted_parties (Megaspeed Entity List entries, Nov. 2026)",
+          "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+          "askamerica": true,
+          "sql": "SELECT source_list, name, country, federal_register_notice, start_date FROM econ.export_control_restricted_parties WHERE name ILIKE '%megaspeed%' OR name ILIKE '%mega speed%' FETCH FIRST 10 ROWS ONLY"
+        },
+        {
+          "label": "Federal Register: BIS Additions to the Entity List, 2026-23999",
+          "url": "https://www.federalregister.gov/api/v1/documents.json?conditions[term]=Megaspeed&conditions[agencies][]=industry-and-security-bureau"
+        },
+        {
+          "label": "The Hill: Commerce blacklists Megaspeed",
+          "url": "https://thehill.com/policy/technology/6238594-commerce-blacklists-megaspeed-nvidia/amp/"
+        }
+      ],
+      "check_run": "q217/askamerica/2026-12-14"
     },
     {
       "id": 100,
@@ -3789,10 +3804,23 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "AskAmerica's CMS data show Medicaid and CHIP enrollment fell from 79.4 million in January 2025 to 72.8 million in August 2026, and ACA marketplace paid enrollment from 22.2 million to 19.2 million by February 2026, so millions did lose these forms of coverage. The data do not separate how much of the decline was caused by Republican changes rather than other factors such as the end of enhanced ACA subsidies.",
+      "evidence": [
+        {
+          "label": "health.medicaid_chip_enrollment_monthly (national total, Dec. 2024-Aug. 2026)",
+          "url": "https://askamerica.ai/catalog/schemas/health/#medicaid_chip_enrollment_monthly-table",
+          "askamerica": true,
+          "sql": "SELECT reporting_period, SUM(total_medicaid_chip_enrollment) AS enr FROM (SELECT state_abbr, reporting_period, total_medicaid_chip_enrollment, ROW_NUMBER() OVER (PARTITION BY state_abbr, reporting_period ORDER BY CASE report_status WHEN 'U' THEN 0 ELSE 1 END) rn FROM health.medicaid_chip_enrollment_monthly WHERE reporting_period >= '202412') t WHERE rn=1 GROUP BY reporting_period ORDER BY reporting_period"
+        },
+        {
+          "label": "health.aca_effectuated_enrollment_monthly (national, 2025-Feb. 2026)",
+          "url": "https://askamerica.ai/catalog/schemas/health/#aca_effectuated_enrollment_monthly-table",
+          "askamerica": true,
+          "sql": "SELECT benefit_year, month_num, effectuated_enrollment FROM health.aca_effectuated_enrollment_monthly WHERE geo_level='National' AND platform='All' AND benefit_year>=2025 ORDER BY benefit_year, month_num"
+        }
+      ],
+      "check_run": "q218/askamerica/2026-12-14"
     },
     {
       "id": 102,
@@ -3821,10 +3849,21 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "contradicted",
+      "finding": "USDA's monthly SNAP figures, read directly, show participation of 42.3 million in May 2025 and 36.6 million in May 2026 (initial), a drop of about 5.7 million, and AskAmerica's SNAP data show a similar decline through August 2026; total participation never exceeded about 43 million, so 30 million people losing benefits to cuts does not fit. Still open: the 2026 figures are preliminary, no official count of denied applicants exists, and the transcript does not say what the 30 million refers to.",
+      "evidence": [
+        {
+          "label": "fiscal.snap_benefits_by_geography (persons participating, Jan. 2025-Aug. 2026)",
+          "url": "https://askamerica.ai/catalog/schemas/fiscal/#snap_benefits_by_geography-table",
+          "askamerica": true,
+          "sql": "SELECT year, month, SUM(persons_participating) AS persons FROM fiscal.snap_benefits_by_geography WHERE month IS NOT NULL AND ((year=2025 AND month>=1) OR year=2026) GROUP BY year, month ORDER BY year, month"
+        },
+        {
+          "label": "USDA FNS: SNAP number of persons participating (data as of Aug. 14, 2026)",
+          "url": "https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-persons-8.pdf"
+        }
+      ],
+      "check_run": "q218/askamerica/2026-12-14"
     },
     {
       "id": 103,
@@ -3885,10 +3924,23 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "The September 2026 breach of the FBI's job-application system is reported by NPR and TechCrunch, and Raskin's Dec. 9 letter says the FBI told Congress it affected at least 100,000 people. A second, November breach involving the NCIC database rests on press reports citing anonymous sources and on that letter; no FBI confirmation of it was read.",
+      "evidence": [
+        {
+          "label": "NPR via OPB: FBI hunting hackers who stole employees' data (Sept. 30, 2026)",
+          "url": "https://www.opb.org/article/2026/09/30/fbi-hunting-the-hackers-who-stole-its-employees-sensitive-data/"
+        },
+        {
+          "label": "TechCrunch: FBI data breach exposed data of 100,000 people (Dec. 10, 2026)",
+          "url": "https://techcrunch.com/2026/12/10/fbi-data-breach-exposed-personal-information-of-100000-people-lawmaker-says/"
+        },
+        {
+          "label": "Rep. Raskin letter to FBI Director Patel on cyber breaches (Dec. 9, 2026)",
+          "url": "https://democrats-judiciary.house.gov/sites/evo-subsites/democrats-judiciary.house.gov/files/evo-media-document/2026-12-09-raskin-to-patel-fbi-re-cyber-breaches.pdf"
+        }
+      ],
+      "check_run": "q219/askamerica/2026-12-14"
     },
     {
       "id": 105,
@@ -3917,10 +3969,19 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "Raskin's own Dec. 9 letter says Oracle issued a public warning and patch in June, CISA set a three-day patch deadline, and the FBI later restored the affected systems without the patch. No FBI or inspector general account was read, so whether Director Patel personally did nothing is neither confirmed nor ruled out.",
+      "evidence": [
+        {
+          "label": "Rep. Raskin letter to FBI Director Patel on cyber breaches (Dec. 9, 2026)",
+          "url": "https://democrats-judiciary.house.gov/sites/evo-subsites/democrats-judiciary.house.gov/files/evo-media-document/2026-12-09-raskin-to-patel-fbi-re-cyber-breaches.pdf"
+        },
+        {
+          "label": "TechCrunch: FBI data breach exposed data of 100,000 people (Dec. 10, 2026)",
+          "url": "https://techcrunch.com/2026/12/10/fbi-data-breach-exposed-personal-information-of-100000-people-lawmaker-says/"
+        }
+      ],
+      "check_run": "q219/askamerica/2026-12-14"
     },
     {
       "id": 106,
@@ -3951,10 +4012,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "supported",
+      "finding": "As reported by AP (via NPR, Dec. 13, 2026), Judge Ana Reyes issued a preliminary injunction on Saturday, Dec. 12, requiring East Potomac Golf Course to stay 'open and accessible to the public' except for routine seasonal closures and imminent safety threats, and blocking the planned renovation. The order itself was not read directly; it is a preliminary injunction, not a final ruling.",
+      "evidence": [
+        {
+          "label": "NPR/AP: Judge blocks Trump's D.C. golf course redo (Dec. 13, 2026)",
+          "url": "https://www.npr.org/2026/12/13/nx-s1-6077377/judge-blocks-trumps-dc-golf-course-redo"
+        }
+      ],
+      "check_run": "q220/askamerica/2026-12-14"
     },
     {
       "id": 107,
@@ -4015,10 +4081,19 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "The only count found is the House Judiciary Democrats' own: their August 2026 staff report puts restitution, fines and forfeitures erased by clemency at nearly $1.7 billion, including sums owed to the government rather than to victims. No document read states $1.8 billion, and no independent count (DOJ, GAO) was found.",
+      "evidence": [
+        {
+          "label": "House Judiciary Democrats staff report, Pardons, Inc. (Aug. 2026)",
+          "url": "https://democrats-judiciary.house.gov/sites/evo-subsites/democrats-judiciary.house.gov/files/evo-media-document/2026-08-hjc-dems-staff-report-pardons-inc.pdf"
+        },
+        {
+          "label": "House Judiciary Democrats press release (Aug. 21, 2026)",
+          "url": "https://democrats-judiciary.house.gov/media-center/press-releases/new-judiciary-democrats-report-exposes-maga-s-cash-for-clemency-racket-which-gives-unrepentant-criminals-a-new-lease-on-life-and-leaves-victims-in-the-dust"
+        }
+      ],
+      "check_run": "q221/askamerica/2026-12-14"
     },
     {
       "id": 109,
@@ -4047,17 +4122,30 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "The Justice Department's pardon standards treat restitution as an important consideration, not a precondition for clemency. No documented earlier grant for fraud with restitution unpaid was found, and no source showing that every earlier president required payment first; the DOJ's clemency statistics give only counts by president and year.",
+      "evidence": [
+        {
+          "label": "DOJ Justice Manual 9-140.000, Pardon Attorney",
+          "url": "https://www.justice.gov/jm/jm-9-140000-pardon-attorney"
+        },
+        {
+          "label": "DOJ Office of the Pardon Attorney: clemency statistics",
+          "url": "https://www.justice.gov/pardon/clemency-statistics"
+        },
+        {
+          "label": "University of St. Thomas: Mark Osler on pardons and restitution",
+          "url": "https://news.stthomas.edu/in-the-news-mark-osler-on-pardons-and-restitution/"
+        }
+      ],
+      "check_run": "q221/askamerica/2026-12-14"
     },
     {
       "id": 110,
       "speaker": "Jamie Raskin",
       "office": "U.S. Representative from Maryland",
       "party": "D",
-      "context": "Raskin described on This Week an executive order about private-sector testimony to Congress.",
+      "context": "Raskin described on This Week an executive order on federal contractors responding to congressional requests.",
       "topic": "Congressional oversight",
       "broad_topic": "Congress and Government Spending",
       "speaker_state": "MD",
@@ -4079,17 +4167,28 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "Executive Order 14439 (signed Nov. 20, 2026) requires federal contractors and subcontractors to notify the White House immediately of congressional requests about their work with the executive branch, to coordinate before responding, and to follow its instructions on withholding privileged communications. It does not mention testimony or bar anyone from speaking to Congress, and covers only contractors, so whether it matches this description turns on how its terms are read.",
+      "evidence": [
+        {
+          "label": "fedregister.fr_document_text (Executive Order 14439, FR Doc. 2026-24114)",
+          "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_document_text-table",
+          "askamerica": true,
+          "sql": "SELECT document_number, body_text FROM fedregister.fr_document_text WHERE document_number='2026-24114'"
+        },
+        {
+          "label": "White House: Executive Order on Protecting the Executive's Privileges in Federal Contracting",
+          "url": "https://www.whitehouse.gov/presidential-actions/2026/11/protecting-the-executives-privileges-and-enhancing-efficiencies-in-federal-contracting/"
+        }
+      ],
+      "check_run": "q222/askamerica/2026-12-14"
     },
     {
       "id": 111,
       "speaker": "Jamie Raskin",
       "office": "U.S. Representative from Maryland",
       "party": "D",
-      "context": "Raskin characterized on This Week the executive order he says bars outside parties from speaking to Congress without White House coordination.",
+      "context": "Raskin characterized on This Week an executive order requiring federal contractors to coordinate with the White House before responding to Congress.",
       "topic": "Congressional oversight",
       "broad_topic": "Congress and Government Spending",
       "speaker_state": "MD",
@@ -4143,10 +4242,10 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
+      "result": "unsettled",
+      "finding": "The only count found was 26 states as of Oct. 30, 2026, a figure his campaign gave to Maryland Matters, seen only in a search summary because the article refused the fetch. That pre-Election Day count neither confirms nor rules out 27, and no complete record of his travel was found; FEC filings record payees' locations, not where a candidate traveled.",
       "evidence": [],
-      "check_run": null
+      "check_run": "q223/askamerica/2026-12-14"
     },
     {
       "id": 113,
