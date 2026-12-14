@@ -1108,6 +1108,174 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # NHTSA FARS PERSONS — per-year National zip / person.csv (delta)
+  # ---------------------------------------------------------------------------
+  - name: fatal_crash_persons
+    # Same files and reissue cadence as fatal_crashes.
+    lookbackPeriods: 4
+    freshness:
+      type: last_modified
+    pattern: "type=fatal_crash_persons/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      NHTSA Fatality Analysis Reporting System person file — one row per person
+      involved in a fatal traffic crash (person.csv, grain year x st_case x
+      veh_no x per_no): drivers, passengers, pedestrians, bicyclists and other
+      non-occupants, whether they died or not. person_type separates pedestrians
+      (code 5) from bicyclists (6) and other pedalcyclists (7), which the crash-level
+      fatal_crashes non-motorist count cannot do. injury_severity_code 4 / is_fatal
+      marks persons who died. Pedestrians and other non-occupants have veh_no 0.
+      Also age, sex, seat position, restraint and helmet use, ejection, alcohol and
+      drug testing, hospital and death-time fields. Use for pedestrian, cyclist,
+      occupant, age and sex fatality counts. Join to fatal_crashes on (year, st_case);
+      join to fatal_crash_vehicles on (year, st_case, veh_no) for occupants.
+      Counts persons, not crashes: use COUNT(DISTINCT st_case) per year for crashes.
+      Source: static.nhtsa.gov/nhtsa/downloads/FARS/{year}/National/FARS{year}NationalCSV.zip.
+
+    dimensions:
+      type:
+        - fatal_crash_persons
+      year: *fars_year_range
+
+    columns:
+      - name: st_case
+        type: integer
+        nullable: false
+        expression: 'TRY_CAST(src."ST_CASE" AS INTEGER)'
+        comment: 'FARS crash case number (unique within data year); with year joins to fatal_crashes — PK'
+      - name: veh_no
+        type: integer
+        nullable: false
+        expression: 'TRY_CAST(src."VEH_NO" AS INTEGER)'
+        comment: 'Vehicle number within the crash; 0 for pedestrians, bicyclists and other persons not in a motor vehicle in transport — PK'
+      - name: per_no
+        type: integer
+        nullable: false
+        expression: 'TRY_CAST(src."PER_NO" AS INTEGER)'
+        comment: 'Person number within the vehicle — PK'
+      - <<: *state_fips_column
+        expression: 'lpad(CAST(TRY_CAST(src."STATE" AS INTEGER) AS VARCHAR), 2, ''0'')'
+        comment: 2-digit FIPS code of the state where the crash occurred (FK to geo.state_ref)
+      - name: person_type_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."PER_TYP" AS INTEGER)'
+        comment: 'FARS person type code: 1 driver, 2 passenger, 3 occupant of a motor vehicle not in transport, 4 occupant of a non-motor transport device, 5 pedestrian, 6 bicyclist, 7 other pedalcyclist, 8 person on a personal conveyance, 9 unknown occupant type, 10 person in/on a building, 11 person on a motorized personal conveyance (e-scooter and similar, 2020 on), 12 person on a non-motorized personal conveyance, 13 person on a personal conveyance of unknown type, 19 unknown type of non-motorist'
+      - name: person_type
+        type: string
+        nullable: true
+        expression: |
+          CASE TRY_CAST(src."PER_TYP" AS INTEGER)
+            WHEN 1 THEN 'Driver' WHEN 2 THEN 'Passenger'
+            WHEN 3 THEN 'Occupant of a motor vehicle not in transport'
+            WHEN 4 THEN 'Occupant of a non-motor transport device'
+            WHEN 5 THEN 'Pedestrian' WHEN 6 THEN 'Bicyclist' WHEN 7 THEN 'Other pedalcyclist'
+            WHEN 8 THEN 'Person on a personal conveyance' WHEN 9 THEN 'Unknown occupant type'
+            WHEN 10 THEN 'Person in/on a building'
+            WHEN 11 THEN 'Person on a motorized personal conveyance'
+            WHEN 12 THEN 'Person on a non-motorized personal conveyance'
+            WHEN 13 THEN 'Person on a personal conveyance, motorization unknown'
+            WHEN 19 THEN 'Unknown type of non-motorist' END
+        comment: 'Person type decoded from person_type_code (decoded here so all years carry it)'
+      - name: injury_severity_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."INJ_SEV" AS INTEGER)'
+        comment: 'FARS injury severity code: 0 no apparent injury, 1 possible injury, 2 suspected minor injury, 3 suspected serious injury, 4 fatal injury, 5 injured severity unknown, 6 died prior to crash, 9 unknown'
+      - name: is_fatal
+        type: boolean
+        nullable: true
+        expression: 'TRY_CAST(src."INJ_SEV" AS INTEGER) = 4'
+        comment: 'True when the person died of the crash injuries (injury_severity_code 4)'
+      - name: age
+        type: integer
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."AGE" AS INTEGER) >= 998 THEN NULL ELSE TRY_CAST(src."AGE" AS INTEGER) END'
+        comment: 'Age in years (not reported and unknown codes mapped to null)'
+      - name: sex_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."SEX" AS INTEGER)'
+        comment: 'FARS sex code: 1 male, 2 female; 8 not reported and 9 unknown in the file'
+      - name: sex
+        type: string
+        nullable: true
+        expression: 'CASE TRY_CAST(src."SEX" AS INTEGER) WHEN 1 THEN ''Male'' WHEN 2 THEN ''Female'' END'
+        comment: 'Male or Female; null when not reported or unknown'
+      - name: seat_position_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."SEAT_POS" AS INTEGER)'
+        comment: 'FARS seating position code (11 front left, 13 front right, 0 not a motor vehicle occupant, 98 not reported, 99 unknown)'
+      - name: restraint_use_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."REST_USE" AS INTEGER)'
+        comment: 'FARS restraint use code (3 shoulder and lap belt, 0 none used / not applicable, 7 child restraint types, 96-99 not reported/unknown)'
+      - name: ejection_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."EJECTION" AS INTEGER)'
+        comment: 'FARS ejection code (0 not ejected, 1 totally ejected, 2 partially ejected, 3 ejected unknown degree, 7 not applicable, 9 unknown)'
+      - name: drinking_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."DRINKING" AS INTEGER)'
+        comment: 'FARS police-reported alcohol involvement code (0 no, 1 yes, 8 not reported, 9 unknown)'
+      - name: alcohol_result
+        type: integer
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."ALC_RES" AS INTEGER) BETWEEN 0 AND 94 THEN TRY_CAST(src."ALC_RES" AS INTEGER) END'
+        comment: 'Alcohol test result in hundredths of g/dl, 0-94 (e.g. 8 = 0.08); not tested, test refused and unknown codes (95+) mapped to null'
+      - name: hospital_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."HOSPITAL" AS INTEGER)'
+        comment: 'FARS transport-to-hospital code (0 not transported, 1 EMS air, 2 EMS ground, 3 private/law enforcement, 4 unknown mode, 5 transported other, 7 died at scene, 8 not applicable, 9 unknown)'
+      - name: hispanic_code
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."HISPANIC" AS INTEGER)'
+        comment: 'FARS Hispanic origin code (0 not Hispanic, 1-7 Hispanic origin groups, 8 not reported, 9 unknown)'
+
+    source:
+      type: http
+      url: "https://static.nhtsa.gov/nhtsa/downloads/FARS/{effective_year}/National/FARS{effective_year}NationalCSV.zip"
+      method: GET
+      # person.csv only; personrf.csv and MIPER.CSV do not match. Casing varies by year.
+      extractPattern: "*[pP][eE][rR][sS][oO][nN].[cC][sS][vV]"
+      response:
+        format: csv
+        hasHeader: true
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=fatal_crash_persons/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/transport"
+        tableName: fatal_crash_persons
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # BTS AIRLINE ON-TIME PERFORMANCE — PREZIP monthly zip (delta year×month)
   # ---------------------------------------------------------------------------
   - name: airline_ontime
@@ -7717,6 +7885,17 @@ constraints:
       - columns: [usdot_number]
         targetTable: fmcsa_carriers
         targetColumns: [dot_number]
+
+  fatal_crash_persons:
+    primaryKey: [year, st_case, veh_no, per_no]
+    foreignKeys:
+      - columns: [year, st_case]
+        targetTable: fatal_crashes
+        targetColumns: [year, st_case]
+      - columns: [state_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
 
   airline_ontime:
     primaryKey: [flight_date, reporting_airline, flight_number, origin, dest, crs_dep_time]

@@ -1,7 +1,7 @@
 -- dq-lookback: 1
 -- U.S. Transportation Data Quality Checks
 -- Schema: transport
--- Tables: vehicle_recalls, safety_complaints, fatal_crashes, fatal_crash_vehicles, airline_ontime,
+-- Tables: vehicle_recalls, safety_complaints, fatal_crashes, fatal_crash_vehicles, fatal_crash_persons, airline_ontime,
 --         airports, bridge_hazard_exposure, transit_ridership, t100_segments, vehicle_registrations
 -- All tables are Iceberg; reads via iceberg_scan (single-nested path).
 -- T4/T5 exclude partition columns ('type' for all; also 'year'/'month' where present).
@@ -223,6 +223,65 @@ SELECT 'transport', 'fatal_crash_vehicles', 'T8_pk_duplicates',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (year, st_case, veh_no) keys'
 FROM (SELECT COUNT(*) AS n FROM (SELECT year, st_case, veh_no FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crash_vehicles', allow_moved_paths := true)
   GROUP BY year, st_case, veh_no HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: fatal_crash_persons (FARS person.csv; partition cols: type, year)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'transport', 'fatal_crash_persons', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crash_persons', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'transport', 'fatal_crash_persons', 'T2_row_count',
+  CASE WHEN n >= 20000 THEN 'pass' ELSE 'fail' END, n, 20000, 'A FARS year carries over 80,000 persons'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crash_persons', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crash_persons', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'transport', 'fatal_crash_persons', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crash_persons', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+
+INSERT INTO dq_results
+SELECT 'transport', 'fatal_crash_persons', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crash_persons', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')));
+
+INSERT INTO dq_results
+SELECT 'transport', 'fatal_crash_persons', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL st_case, veh_no or per_no rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crash_persons', allow_moved_paths := true) WHERE st_case IS NULL OR veh_no IS NULL OR per_no IS NULL);
+
+INSERT INTO dq_results
+SELECT 'transport', 'fatal_crash_persons', 'T7_value_ranges',
+  CASE WHEN bad = 0 AND peds > 0 AND cyc > 0 AND fatal > 0 AND orphans = 0 THEN 'pass' ELSE 'fail' END, bad, 0,
+  'age/type/severity in range; pedestrians=' || peds || ', bicyclists=' || cyc || ', fatal=' || fatal
+    || ', persons with no fatal_crashes row=' || orphans
+FROM (SELECT COUNT(*) FILTER (WHERE age > 120 OR person_type IS NULL OR injury_severity_code IS NULL
+               OR (person_type_code = 5 AND veh_no <> 0)) AS bad,
+             COUNT(*) FILTER (WHERE person_type_code = 5) AS peds,
+             COUNT(*) FILTER (WHERE person_type_code = 6) AS cyc,
+             COUNT(*) FILTER (WHERE is_fatal) AS fatal,
+             COUNT(*) FILTER (WHERE NOT EXISTS (
+               SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crashes', allow_moved_paths := true) c
+               WHERE c.year = p.year AND c.st_case = p.st_case)) AS orphans
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crash_persons', allow_moved_paths := true) p);
+
+INSERT INTO dq_results
+SELECT 'transport', 'fatal_crash_persons', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (year, st_case, veh_no, per_no) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, st_case, veh_no, per_no FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crash_persons', allow_moved_paths := true)
+  GROUP BY year, st_case, veh_no, per_no HAVING COUNT(*) > 1));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: airline_ontime (BTS on-time; partition cols: type, year, month)
