@@ -564,10 +564,19 @@
           "url": "https://www.npr.org/2026/12/13/nx-s1-6069878/all-eyes-are-on-trump-and-xi-at-the-miami-g20-summit"
         }
       ],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "supported",
+      "finding": "The White House fact sheet on the Busan trade deal (Nov. 1, 2025) states China will buy at least 25 million metric tons of U.S. soybeans in each of 2026, 2027 and 2028; DTN reported on Sept. 28, 2026 that the commitment stands under the extended truce, with no new purchase commitment announced. No Chinese-government text was read.",
+      "evidence": [
+        {
+          "label": "White House fact sheet on the U.S.-China trade deal (Nov. 1, 2025)",
+          "url": "https://www.whitehouse.gov/fact-sheets/2025/11/fact-sheet-president-donald-j-trump-strikes-deal-on-economic-and-trade-relations-with-china/"
+        },
+        {
+          "label": "DTN: US-China extends trade truce (Sept. 28, 2026)",
+          "url": "https://www.dtnpf.com/agriculture/web/ag/news/article/2026/09/28/us-china-extends-trade-truce-new"
+        }
+      ],
+      "check_run": "q201/askamerica/2026-12-14"
     },
     {
       "id": 10,
@@ -636,10 +645,23 @@
           "url": "https://www.foxnews.com/politics/trump-working-xi-jinping-help-family-jacky-liang-visit-us-funeral"
         }
       ],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsupported",
+      "finding": "Reports read (Fox News, CBS News, Yahoo, political.org) confirm Jacky Liang's relatives from China arrived in New York after visas were approved, but none gives a count; Mayor Mamdani said all of the family had arrived without saying how many. Searched: the AskAmerica catalog and those news pages; no official or Chinese-government account was found.",
+      "evidence": [
+        {
+          "label": "Fox News: Mamdani says Trump to secure visas for the family",
+          "url": "https://www.foxnews.com/politics/mamdani-says-trump-secure-visas-family-nyc-subway-homicide-victim"
+        },
+        {
+          "label": "CBS News: Liang family arrives in U.S.",
+          "url": "https://cbsnews.com/news/jacky-liang-family-arrives-us-subway-attack-rallies"
+        },
+        {
+          "label": "political.org: family arrives in NYC after visas approved",
+          "url": "https://political.org/2026/12/11/family-of-slain-subway-victim-jacky-liang-arrives-in-nyc-after-trump-approves-visas-mamdani-says/"
+        }
+      ],
+      "check_run": "q202/askamerica/2026-12-14"
     },
     {
       "id": 12,
@@ -990,10 +1012,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "supported",
+      "finding": "Birmingham Crown Court's sentencing remarks in R v Lucy Connolly record that she was arrested in the UK on Aug. 6, 2024 over a post on X, and pleaded guilty to distributing material intended to stir up racial hatred. The record shows at least one such arrest; it does not give a total.",
+      "evidence": [
+        {
+          "label": "R v Connolly sentencing remarks, Birmingham Crown Court (judiciary.uk)",
+          "url": "https://www.judiciary.uk/wp-content/uploads/2024/10/Connollysentence.pdf"
+        }
+      ],
+      "check_run": "q203/askamerica/2026-12-14"
     },
     {
       "id": 23,
@@ -1086,10 +1113,27 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "50 U.S.C. 1881a(b) bars intentionally targeting U.S. persons under Section 702, but the statute's query provisions (1881a(f)) set procedures for searching collected data with U.S.-person terms without requiring a court order, and NPR reports Americans' communications are incidentally collected. Whether that is 'warrantless surveillance of Americans' turns on how the phrase is read; the ODNI transparency report could not be read directly.",
+      "evidence": [
+        {
+          "label": "law.usc_sections (50 U.S.C. 1881a, targeting limits)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+          "askamerica": true,
+          "sql": "SELECT section_number, heading, substr(section_text,1,3500) AS t FROM law.usc_sections WHERE title_number='50' AND section_number='1881a'"
+        },
+        {
+          "label": "law.usc_sections (50 U.S.C. 1881a(f), queries)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+          "askamerica": true,
+          "sql": "SELECT section_number, substr(section_text, 1, 100) AS h, position('(f) Queries' IN section_text) AS p, substr(section_text, position('(f) Queries' IN section_text), 2500) AS q FROM law.usc_sections WHERE title_number='50' AND section_number='1881a'"
+        },
+        {
+          "label": "OPB/NPR: A key U.S. spy tool has lapsed (June 13, 2026)",
+          "url": "https://www.opb.org/article/2026/06/13/fisa-702-a-key-u-s-spy-tool-has-lapsed-now-what"
+        }
+      ],
+      "check_run": "q204/askamerica/2026-12-14"
     },
     {
       "id": 26,
@@ -1124,10 +1168,15 @@
           "url": "https://www.cbsnews.com/news/jim-himes-marco-rubio-subpoena-jensen-huang-memo/"
         }
       ],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "No public record read confirms or refutes whether the FBI warned Huang: the State Department memo and the House Intelligence briefing are classified, no FBI statement on a warning was found, and the reported intelligence tie rests on anonymous-source reporting. In the full transcript the speaker put the period at 'eight months' or 'nine months'.",
+      "evidence": [
+        {
+          "label": "CBS Face the Nation full transcript (Dec. 13, 2026)",
+          "url": "https://www.cbsnews.com/news/face-the-nation-full-transcript-12-13-2026/"
+        }
+      ],
+      "check_run": "q205/askamerica/2026-12-14"
     },
     {
       "id": 27,
@@ -1226,10 +1275,15 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "supported",
+      "finding": "Anthropic's Project Glasswing page describes Claude Mythos Preview as 'a general-purpose, unreleased frontier model' offered only through a restricted cyber-access program as of October 2026. The OpenAI half was not confirmed from a page read directly (the Axios report refused the fetch).",
+      "evidence": [
+        {
+          "label": "Anthropic: Project Glasswing",
+          "url": "https://www.anthropic.com/glasswing"
+        }
+      ],
+      "check_run": "q206/askamerica/2026-12-14"
     },
     {
       "id": 30,
@@ -1258,10 +1312,19 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "unsettled",
+      "finding": "Published estimates of the U.S. lead over China in frontier AI models vary by metric: Epoch AI puts the average lag at 7 months since 2023 (range 4 to 14), and a press report of a federal CAISI evaluation in May 2026 puts it at about 8 months. None gives exactly six months and none puts China ahead or years behind; CAISI's own report was not read directly.",
+      "evidence": [
+        {
+          "label": "Epoch AI: Chinese AI models have lagged the U.S. frontier by 7 months on average",
+          "url": "https://epoch.ai/data-insights/us-vs-china-eci"
+        },
+        {
+          "label": "Digit: report on CAISI's 8-month finding",
+          "url": "https://www.digit.in/features/general/us-government-report-claims-china-8-months-behind-is-the-ai-lead-real-or-a-benchmark-illusion.html"
+        }
+      ],
+      "check_run": "q206/askamerica/2026-12-14"
     },
     {
       "id": 31,
@@ -3200,10 +3263,27 @@
       "counter_documents": [],
       "self_contradictions": [],
       "also_said": [],
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null
+      "result": "supported",
+      "finding": "Section 702 lapsed at the end of June 12, 2026, after the House failed to pass an extension; the warehouse's bill records show no enacted reauthorization since, and the rule for H.R. 11245 failed on Dec. 10. Collection continues under a court certification through March, as the speaker also said.",
+      "evidence": [
+        {
+          "label": "law.bills (119th Congress FISA bills, latest actions)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+          "askamerica": true,
+          "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress='119' AND (title ILIKE '%Foreign Intelligence Surveillance%' OR title ILIKE '%FISA%') ORDER BY latest_action_date DESC LIMIT 20"
+        },
+        {
+          "label": "law.bills (H.R. 11245 latest action)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+          "askamerica": true,
+          "sql": "SELECT bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress='119' AND bill_type='hr' AND bill_number IN (11245,11244)"
+        },
+        {
+          "label": "OPB/NPR: A key U.S. spy tool has lapsed (June 13, 2026)",
+          "url": "https://www.opb.org/article/2026/06/13/fisa-702-a-key-u-s-spy-tool-has-lapsed-now-what"
+        }
+      ],
+      "check_run": "q204/askamerica/2026-12-14"
     },
     {
       "id": 90,
