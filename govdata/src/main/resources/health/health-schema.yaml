@@ -12649,7 +12649,8 @@ partitionedTables:
       or FIPS (state, city and ZIP text only; zip is a string and a few are not five digits);
       the retailer is a free-text name and address with no identifier, so the same store
       appears under spelling variants; product_type, brand, flavor, charges and
-      nicotine_source are NULL where FDA prints N/A (no violation). source_row is the
+      nicotine_source are NULL where FDA prints N/A (no violation); ntso_start_date and
+      ntso_end_date are the order's dates and are NULL on every other row. source_row is the
       record's position in that fiscal year's file and is only stable within one load; there
       is no inspection id in the source. FDA rewrites the files as decisions are issued, so
       earlier fiscal years change slightly after year end, and FY(N+1), which starts in
@@ -12742,6 +12743,14 @@ partitionedTables:
         type: string
         nullable: true
         comment: "Tobacco derived or Non-Tobacco derived, for ENDS and oral nicotine records"
+      - name: ntso_start_date
+        type: date
+        nullable: true
+        comment: "First day of the No-Tobacco-Sale Order, set only on rows whose outcome is a No-Tobacco-Sale Order"
+      - name: ntso_end_date
+        type: date
+        nullable: true
+        comment: "Last day of the No-Tobacco-Sale Order, set only on rows whose outcome is a No-Tobacco-Sale Order"
     source:
       type: http
       # FdaTobaccoInspectionsTransformer fetches the fiscal-year zip itself (it needs the

@@ -81,7 +81,8 @@ public class FdaTobaccoInspectionsTransformer implements StreamingResponseTransf
   static final List<String> HEADER = Arrays.asList(
       "Retailer Name", "Street Address", "City", "State", "Zip", "UP Involved", "Sale to UP",
       "Product Type", "Brand", "Flavor", "Inspection Date", "Decision Date", "Outcome", "Link",
-      "Charges", "Unauthorized Product Charge", "Nicotine Source");
+      "Charges", "Unauthorized Product Charge", "Nicotine Source", "NTSO Start Date",
+      "NTSO End Date");
 
   /** FDA's placeholder for a date that does not exist (no inspection date in the file). */
   private static final String NOT_AVAILABLE = "Not available";
@@ -331,6 +332,8 @@ public class FdaTobaccoInspectionsTransformer implements StreamingResponseTransf
       row.put("charges", text(f.get(14)));
       row.put("unauthorized_product_charge", text(f.get(15)));
       row.put("nicotine_source", text(f.get(16)));
+      row.put("ntso_start_date", date(f.get(17), "NTSO Start Date", line));
+      row.put("ntso_end_date", date(f.get(18), "NTSO End Date", line));
       row.put("type", "fda_tobacco_retailer_inspections");
       return row;
     }
