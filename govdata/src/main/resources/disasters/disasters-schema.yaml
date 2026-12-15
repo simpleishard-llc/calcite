@@ -604,7 +604,15 @@ partitionedTables:
       One row per claim, losses from 1978, partitioned by year of loss.
       state_fips and county_fips come from the county FEMA publishes and
       census_tract from the census block group; each is null where FEMA
-      publishes none. Distinct from nfip_policies (policy-term
+      publishes none. Structure-key fields (original_construction_date,
+      original_nb_date, number_of_floors, number_of_units, foundation_type,
+      building_description_code, census_block_group, nfip_community_number_current)
+      let claims be grouped to one building: FEMA publishes no property id, so
+      group on those plus census_block_group/latitude/longitude and treat the
+      result as an approximation. net_building_payment / net_contents_payment /
+      net_icc_payment are net of subrogation and salvage recovery (amount_paid_*
+      are gross). Also carries damage amounts, property value, replacement cost,
+      flood_event, water_depth and occupancy/risk indicator flags. Distinct from nfip_policies (policy-term
       coverage/premium transactions, not realized losses). Joins to
       geo.counties via county_fips and to disaster_declarations /
       wildfire_perimeters by county+date overlap. Source: OpenFEMA NfipClaims
@@ -685,6 +693,102 @@ partitionedTables:
         type: double
         nullable: true
         comment: Approximate longitude
+      - name: original_construction_date
+        type: date
+        nullable: true
+        comment: "Original construction date of the insured building (null where FEMA records the 0001-01-01 unknown sentinel; with state/county/tract/lat-lon it keys claims to one structure)"
+      - name: original_nb_date
+        type: date
+        nullable: true
+        comment: "Date of the building's original new-business NFIP policy (null where FEMA records the 0001-01-01 unknown sentinel)"
+      - name: number_of_floors
+        type: integer
+        nullable: true
+        comment: "Number of floors in the insured building"
+      - name: number_of_units
+        type: integer
+        nullable: true
+        comment: "Number of units in the insured building"
+      - name: building_description_code
+        type: integer
+        nullable: true
+        comment: "FEMA building description code (e.g. 1 = one-story, 2 = two-story no basement; null where not reported)"
+      - name: foundation_type
+        type: string
+        nullable: true
+        comment: "Foundation type code"
+      - name: nfip_community_number_current
+        type: string
+        nullable: true
+        comment: "Current NFIP community number (CID) of the insured property's community"
+      - name: census_block_group
+        type: string
+        nullable: true
+        comment: "12-digit census block group GEOID (census_tract is its first 11 digits)"
+      - name: net_building_payment
+        type: double
+        nullable: true
+        comment: "Net building payment after subrogation/salvage recovery (USD); the dollars FEMA actually bore on the building, vs amount_paid_building which is gross"
+      - name: net_contents_payment
+        type: double
+        nullable: true
+        comment: "Net contents payment after recovery (USD)"
+      - name: net_icc_payment
+        type: double
+        nullable: true
+        comment: "Net Increased Cost of Compliance payment after recovery (USD)"
+      - name: building_damage_amount
+        type: double
+        nullable: true
+        comment: "Adjuster-assessed building damage (USD)"
+      - name: contents_damage_amount
+        type: double
+        nullable: true
+        comment: "Adjuster-assessed contents damage (USD)"
+      - name: building_property_value
+        type: double
+        nullable: true
+        comment: "Building property value (USD)"
+      - name: building_replacement_cost
+        type: double
+        nullable: true
+        comment: "Building replacement cost (USD)"
+      - name: year_of_loss
+        type: integer
+        nullable: true
+        comment: "Year of loss as published (same as the year partition)"
+      - name: flood_event
+        type: string
+        nullable: true
+        comment: "Named flood event (e.g. Hurricane Harvey); null when not attributed"
+      - name: event_designation_number
+        type: string
+        nullable: true
+        comment: "FEMA event designation number (disaster declaration DR-number link where assigned)"
+      - name: water_depth
+        type: integer
+        nullable: true
+        comment: "Water depth in inches as published (999 is FEMA's own unknown code in at least one record; not normalized)"
+      - name: elevation_difference
+        type: integer
+        nullable: true
+        comment: "Elevation difference between lowest floor and base flood elevation (feet, as published)"
+      - name: primary_residence_indicator
+        type: boolean
+        nullable: true
+        comment: "True where the insured building is the policyholder's primary residence"
+      - name: rental_property_indicator
+        type: boolean
+        nullable: true
+        comment: "True where the insured building is a rental property"
+      - name: elevated_building_indicator
+        type: boolean
+        nullable: true
+        comment: "True where the building is elevated"
+      - name: pre_firm_indicator
+        type: boolean
+        nullable: true
+        comment: "True where the building was built before the community's first Flood Insurance Rate Map (pre-FIRM)"
       - name: id
         type: string
         nullable: false
