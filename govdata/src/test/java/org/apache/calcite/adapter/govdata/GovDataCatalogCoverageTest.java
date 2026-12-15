@@ -74,6 +74,18 @@ public class GovDataCatalogCoverageTest {
   }
 
   /**
+   * BLS CPI is monthly with no year-scale publication lag, so the schema-wide dataLagYears
+   * must not shift inflation_metrics' declared window; its floor is the 1913 series start.
+   */
+  @Test void inflationMetricsDeclaresNoPublicationLag() {
+    ArrayNode catalog = GovDataCatalog.build(Arrays.asList("econ"));
+    JsonNode cov = coverageOf(catalog, "econ", "inflation_metrics");
+    assertNotNull(cov, "inflation_metrics should have a coverage node");
+    assertEquals(0, cov.path("dataLag").asInt(-1), "no year-scale lag");
+    assertEquals(1913, cov.path("minYear").asInt(-1), "floor is the CUUR0000SA0 start");
+  }
+
+  /**
    * A bulk-sourced table declares no yearRange at all and reaches the partitionColumn branch,
    * which emits no floor whatsoever. That branch is exactly where a caller was left with
    * first_year null, so it must carry observed bounds too.

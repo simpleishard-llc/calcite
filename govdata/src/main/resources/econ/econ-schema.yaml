@@ -1473,7 +1473,9 @@ partitionedTables:
         # not an error. One POST per year regardless of range, so extending to 1913 is ~114
         # requests total at the existing rate limit -- no fan-out risk.
         start: "{env:GOVDATA_START_YEAR:1913}"
+        minYear: 1913
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        dataLag: 0  # BLS CPI is monthly, published about two weeks after the reference month
 
     # Custom hooks for BLS response handling
     hooks:
