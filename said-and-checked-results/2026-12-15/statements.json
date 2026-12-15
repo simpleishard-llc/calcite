@@ -300,10 +300,27 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the House-passed supersonic flight bill sponsored by Rep. Troy Nehls was received in the Senate and sat there without final action for about nine months before the Senate acted on its own version. False if the record shows the House bill was in the Senate for a clearly different period (for example a few weeks or more than a year) or was never sent to the Senate. Cannot be determined if the bill's legislative history cannot be read.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The House-passed H.R. 3410, sponsored by Rep. Nehls, was received in the Senate and referred to committee on March 25, 2026, with no later Senate action; the Senate passed its own version, S. 1759, on Dec. 10, 2026, about eight and a half months later.",
+      "evidence": [
+        {
+          "label": "law.bill_actions (H.R. 3410 and S. 1759 action history, 119th Congress)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+          "askamerica": true,
+          "sql": "SELECT * FROM law.bill_actions WHERE congress=119 AND ((bill_type='hr' AND bill_number=3410) OR (bill_type='s' AND bill_number=1759)) ORDER BY bill_type, action_seq"
+        },
+        {
+          "label": "law.bills (supersonic flight bills, 119th Congress)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+          "askamerica": true,
+          "sql": "SELECT * FROM law.bills WHERE congress=119 AND (title ILIKE '%supersonic%' OR title ILIKE '%Mach 1%')"
+        },
+        {
+          "label": "Roll Call, Bill to allow supersonic flights heads to Trump's desk",
+          "url": "https://rollcall.com/2026/12/14/bill-to-allow-supersonic-flights-heads-to-trumps-desk"
+        }
+      ],
+      "check_run": "q201/askamerica/2026-12-15",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
