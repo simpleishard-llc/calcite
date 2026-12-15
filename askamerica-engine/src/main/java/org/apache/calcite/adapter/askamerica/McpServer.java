@@ -11981,6 +11981,25 @@ public class McpServer {
         return false;
     }
 
+    /**
+     * The result's column labels, made unique. A row is a JSON object keyed by label, so two
+     * columns sharing one (unaliased aggregates all come back as {@code ?column?}) would
+     * overwrite each other and leave one column. Later occurrences get {@code _2}, {@code _3}, ...
+     */
+    static String[] uniqueColumnLabels(ResultSetMetaData meta) throws java.sql.SQLException {
+        String[] names = new String[meta.getColumnCount()];
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (int i = 0; i < names.length; i++) {
+            String base = meta.getColumnLabel(i + 1);
+            String name = base;
+            for (int n = 2; !seen.add(name); n++) {
+                name = base + "_" + n;
+            }
+            names[i] = name;
+        }
+        return names;
+    }
+
     /** As {@link #runSqlOn} but hands back the rows themselves, so a caller that needs to
      *  inspect the result (the diagnostics envelope) does not re-parse its own JSON. The
      *  serialized form is identical either way. */
@@ -12030,10 +12049,9 @@ public class McpServer {
 
         RowSample(ResultSet rs) throws java.sql.SQLException {
             ResultSetMetaData meta = rs.getMetaData();
-            names = new String[meta.getColumnCount()];
+            names = uniqueColumnLabels(meta);
             types = new int[names.length];
             for (int i = 0; i < names.length; i++) {
-                names[i] = meta.getColumnLabel(i + 1);
                 types[i] = meta.getColumnType(i + 1);
             }
         }
@@ -12105,10 +12123,7 @@ public class McpServer {
             ResultSet rs = executeWithRepair(stmt, effective);
             ResultSetMetaData meta = rs.getMetaData();
             int cols = meta.getColumnCount();
-            String[] names = new String[cols];
-            for (int i = 0; i < cols; i++) {
-                names[i] = meta.getColumnLabel(i + 1);
-            }
+            String[] names = uniqueColumnLabels(meta);
             int[] sqlTypes = new int[cols];
             for (int i = 0; i < cols; i++) {
                 sqlTypes[i] = meta.getColumnType(i + 1);
