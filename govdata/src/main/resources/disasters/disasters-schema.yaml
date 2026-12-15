@@ -3432,6 +3432,619 @@ partitionedTables:
         compactionMinFiles: 3
         overwritePartitions: true
 
+  - name: fema_nri_by_county
+    # Latest-snapshot table (no year axis): FEMA republishes the NRI layer once or twice a year,
+    # and the hash probe skips the write when the layer is unchanged. The release is recorded
+    # per row in nri_version. Same source layer as fema_nri_earthquake_by_county.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=fema_nri_by_county/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      FEMA National Risk Index (NRI) composite county table: one row per county (about 3,232)
+      with the overall all-hazard risk score/rating/value, expected annual loss (EAL) total
+      and by buildings, population and agriculture, social vulnerability (SoVI) and community
+      resilience (BRIC) scores and ratings, the community risk factor, and for each of the 18
+      NRI hazards (avalanche, coastal flooding, cold wave, drought, earthquake, hail, heat
+      wave, hurricane, ice storm, landslide, lightning, riverine flooding, strong wind,
+      tornado, tsunami, volcanic activity, wildfire, winter weather) the hazard-type risk
+      value/score/rating and EAL total/score/rating, as <hazard>_risk_rating, <hazard>_eal_total
+      and so on. The ratings are FEMA's modeled hazard, unlike disaster_declarations which
+      counts what was declared; the two correlate weakly, so use this table to screen counties
+      on hazard. Filter risk_rating IN ('Very High','Relatively High') for high-risk counties.
+      nri_version records the NRI release ("December 2025" when verified live 2026-12-15;
+      San Francisco County CA risk_rating Very High, earthquake Very High, hurricane Not
+      Applicable). The earthquake-only table fema_nri_earthquake_by_county is the same layer.
+      Hosted on FEMA's own ArcGIS Online tenant (services.arcgis.com/XG15cJAlne2vxtgt), not
+      the .fema.gov domain; re-verify the item id if this 404s. Joins to geo.counties via
+      county_fips.
+
+    dimensions:
+      type:
+        - fema_nri_by_county
+
+    columns:
+      - <<: *state_fips_column
+      - <<: *county_fips_column
+      - name: state_name
+        type: string
+        nullable: true
+        comment: "Full state name, as published by FEMA NRI"
+      - name: state_abbr
+        type: string
+        nullable: true
+        comment: "2-letter USPS state abbreviation"
+      - name: county_name
+        type: string
+        nullable: true
+        comment: "County name (no state suffix)"
+      - name: nri_version
+        type: string
+        nullable: true
+        comment: "NRI release the row comes from, as published in the layer (e.g. \"December 2025\"); the layer is a single-version snapshot, so every row carries the same value until FEMA republishes"
+      - name: population
+        type: int
+        nullable: true
+        comment: "County population (FEMA NRI's own vintage population figure)"
+      - name: building_value_usd
+        type: double
+        nullable: true
+        comment: "Total building value in the county (USD), FEMA NRI building inventory"
+      - name: agriculture_value_usd
+        type: double
+        nullable: true
+        comment: "Total agricultural value in the county (USD)"
+      - name: area_sq_mi
+        type: double
+        nullable: true
+        comment: "County area in square miles"
+      - name: risk_value
+        type: double
+        nullable: true
+        comment: "Composite (all-hazard) National Risk Index value: expected annual loss scaled by social vulnerability and community resilience (USD-denominated risk value)"
+      - name: risk_score
+        type: double
+        nullable: true
+        comment: "Composite National Risk Index score, a 0-100 national percentile"
+      - name: risk_rating
+        type: string
+        nullable: true
+        comment: "Composite National Risk Index rating: Very High, Relatively High, Relatively Moderate, Relatively Low, Very Low, plus Insufficient Data / No Rating"
+      - name: risk_state_pctl
+        type: double
+        nullable: true
+        comment: "Composite risk percentile within the state"
+      - name: eal_total
+        type: double
+        nullable: true
+        comment: "Composite expected annual loss across all hazards, total (USD per year)"
+      - name: eal_buildings
+        type: double
+        nullable: true
+        comment: "Composite expected annual loss to buildings (USD per year)"
+      - name: eal_population
+        type: double
+        nullable: true
+        comment: "Composite expected annual loss to population, as dollarised fatalities and injuries (USD per year)"
+      - name: eal_agriculture
+        type: double
+        nullable: true
+        comment: "Composite expected annual loss to agriculture (USD per year)"
+      - name: eal_score
+        type: double
+        nullable: true
+        comment: "Composite expected-annual-loss score, a 0-100 national percentile"
+      - name: eal_rating
+        type: string
+        nullable: true
+        comment: "Composite expected-annual-loss rating"
+      - name: eal_state_pctl
+        type: double
+        nullable: true
+        comment: "Composite expected-annual-loss percentile within the state"
+      - name: social_vulnerability_score
+        type: double
+        nullable: true
+        comment: "Social Vulnerability (SoVI) score, 0-100 national percentile; higher means the community is less able to prepare for and recover from a hazard"
+      - name: social_vulnerability_rating
+        type: string
+        nullable: true
+        comment: "Social vulnerability rating (Very High ... Very Low)"
+      - name: social_vulnerability_state_pctl
+        type: double
+        nullable: true
+        comment: "Social vulnerability percentile within the state"
+      - name: community_resilience_score
+        type: double
+        nullable: true
+        comment: "Community Resilience (BRIC) score, 0-100 national percentile; higher means more resilient"
+      - name: community_resilience_rating
+        type: string
+        nullable: true
+        comment: "Community resilience rating (Very High ... Very Low)"
+      - name: community_resilience_state_pctl
+        type: double
+        nullable: true
+        comment: "Community resilience percentile within the state"
+      - name: community_resilience_value
+        type: double
+        nullable: true
+        comment: "Community resilience value (BRIC index) behind the score"
+      - name: community_risk_factor
+        type: double
+        nullable: true
+        comment: "Community Risk Factor, the multiplier the NRI applies to expected annual loss (social vulnerability divided by resilience)"
+      - name: avalanche_risk_value
+        type: double
+        nullable: true
+        comment: "Risk value for avalanche (USD-denominated, expected annual loss scaled by community risk factor)"
+      - name: avalanche_risk_score
+        type: double
+        nullable: true
+        comment: "Risk Index score for avalanche, 0-100 national percentile"
+      - name: avalanche_risk_rating
+        type: string
+        nullable: true
+        comment: "Risk Index rating for avalanche; counties the hazard does not affect are \"Not Applicable\", plus \"Insufficient Data\" and \"No Rating\""
+      - name: avalanche_eal_total
+        type: double
+        nullable: true
+        comment: "Expected annual loss for avalanche, total (USD per year)"
+      - name: avalanche_eal_score
+        type: double
+        nullable: true
+        comment: "Expected-annual-loss score for avalanche, 0-100 national percentile"
+      - name: avalanche_eal_rating
+        type: string
+        nullable: true
+        comment: "Expected-annual-loss rating for avalanche"
+      - name: coastal_flooding_risk_value
+        type: double
+        nullable: true
+        comment: "Risk value for coastal flooding (USD-denominated, expected annual loss scaled by community risk factor)"
+      - name: coastal_flooding_risk_score
+        type: double
+        nullable: true
+        comment: "Risk Index score for coastal flooding, 0-100 national percentile"
+      - name: coastal_flooding_risk_rating
+        type: string
+        nullable: true
+        comment: "Risk Index rating for coastal flooding; counties the hazard does not affect are \"Not Applicable\", plus \"Insufficient Data\" and \"No Rating\""
+      - name: coastal_flooding_eal_total
+        type: double
+        nullable: true
+        comment: "Expected annual loss for coastal flooding, total (USD per year)"
+      - name: coastal_flooding_eal_score
+        type: double
+        nullable: true
+        comment: "Expected-annual-loss score for coastal flooding, 0-100 national percentile"
+      - name: coastal_flooding_eal_rating
+        type: string
+        nullable: true
+        comment: "Expected-annual-loss rating for coastal flooding"
+      - name: cold_wave_risk_value
+        type: double
+        nullable: true
+        comment: "Risk value for cold wave (USD-denominated, expected annual loss scaled by community risk factor)"
+      - name: cold_wave_risk_score
+        type: double
+        nullable: true
+        comment: "Risk Index score for cold wave, 0-100 national percentile"
+      - name: cold_wave_risk_rating
+        type: string
+        nullable: true
+        comment: "Risk Index rating for cold wave; counties the hazard does not affect are \"Not Applicable\", plus \"Insufficient Data\" and \"No Rating\""
+      - name: cold_wave_eal_total
+        type: double
+        nullable: true
+        comment: "Expected annual loss for cold wave, total (USD per year)"
+      - name: cold_wave_eal_score
+        type: double
+        nullable: true
+        comment: "Expected-annual-loss score for cold wave, 0-100 national percentile"
+      - name: cold_wave_eal_rating
+        type: string
+        nullable: true
+        comment: "Expected-annual-loss rating for cold wave"
+      - name: drought_risk_value
+        type: double
+        nullable: true
+        comment: "Risk value for drought (USD-denominated, expected annual loss scaled by community risk factor)"
+      - name: drought_risk_score
+        type: double
+        nullable: true
+        comment: "Risk Index score for drought, 0-100 national percentile"
+      - name: drought_risk_rating
+        type: string
+        nullable: true
+        comment: "Risk Index rating for drought; counties the hazard does not affect are \"Not Applicable\", plus \"Insufficient Data\" and \"No Rating\""
+      - name: drought_eal_total
+        type: double
+        nullable: true
+        comment: "Expected annual loss for drought, total (USD per year)"
+      - name: drought_eal_score
+        type: double
+        nullable: true
+        comment: "Expected-annual-loss score for drought, 0-100 national percentile"
+      - name: drought_eal_rating
+        type: string
+        nullable: true
+        comment: "Expected-annual-loss rating for drought"
+      - name: earthquake_risk_value
+        type: double
+        nullable: true
+        comment: "Risk value for earthquake (USD-denominated, expected annual loss scaled by community risk factor)"
+      - name: earthquake_risk_score
+        type: double
+        nullable: true
+        comment: "Risk Index score for earthquake, 0-100 national percentile"
+      - name: earthquake_risk_rating
+        type: string
+        nullable: true
+        comment: "Risk Index rating for earthquake; counties the hazard does not affect are \"Not Applicable\", plus \"Insufficient Data\" and \"No Rating\""
+      - name: earthquake_eal_total
+        type: double
+        nullable: true
+        comment: "Expected annual loss for earthquake, total (USD per year)"
+      - name: earthquake_eal_score
+        type: double
+        nullable: true
+        comment: "Expected-annual-loss score for earthquake, 0-100 national percentile"
+      - name: earthquake_eal_rating
+        type: string
+        nullable: true
+        comment: "Expected-annual-loss rating for earthquake"
+      - name: hail_risk_value
+        type: double
+        nullable: true
+        comment: "Risk value for hail (USD-denominated, expected annual loss scaled by community risk factor)"
+      - name: hail_risk_score
+        type: double
+        nullable: true
+        comment: "Risk Index score for hail, 0-100 national percentile"
+      - name: hail_risk_rating
+        type: string
+        nullable: true
+        comment: "Risk Index rating for hail; counties the hazard does not affect are \"Not Applicable\", plus \"Insufficient Data\" and \"No Rating\""
+      - name: hail_eal_total
+        type: double
+        nullable: true
+        comment: "Expected annual loss for hail, total (USD per year)"
+      - name: hail_eal_score
+        type: double
+        nullable: true
+        comment: "Expected-annual-loss score for hail, 0-100 national percentile"
+      - name: hail_eal_rating
+        type: string
+        nullable: true
+        comment: "Expected-annual-loss rating for hail"
+      - name: heat_wave_risk_value
+        type: double
+        nullable: true
+        comment: "Risk value for heat wave (USD-denominated, expected annual loss scaled by community risk factor)"
+      - name: heat_wave_risk_score
+        type: double
+        nullable: true
+        comment: "Risk Index score for heat wave, 0-100 national percentile"
+      - name: heat_wave_risk_rating
+        type: string
+        nullable: true
+        comment: "Risk Index rating for heat wave; counties the hazard does not affect are \"Not Applicable\", plus \"Insufficient Data\" and \"No Rating\""
+      - name: heat_wave_eal_total
+        type: double
+        nullable: true
+        comment: "Expected annual loss for heat wave, total (USD per year)"
+      - name: heat_wave_eal_score
+        type: double
+        nullable: true
+        comment: "Expected-annual-loss score for heat wave, 0-100 national percentile"
+      - name: heat_wave_eal_rating
+        type: string
+        nullable: true
+        comment: "Expected-annual-loss rating for heat wave"
+      - name: hurricane_risk_value
+        type: double
+        nullable: true
+        comment: "Risk value for hurricane (USD-denominated, expected annual loss scaled by community risk factor)"
+      - name: hurricane_risk_score
+        type: double
+        nullable: true
+        comment: "Risk Index score for hurricane, 0-100 national percentile"
+      - name: hurricane_risk_rating
+        type: string
+        nullable: true
+        comment: "Risk Index rating for hurricane; counties the hazard does not affect are \"Not Applicable\", plus \"Insufficient Data\" and \"No Rating\""
+      - name: hurricane_eal_total
+        type: double
+        nullable: true
+        comment: "Expected annual loss for hurricane, total (USD per year)"
+      - name: hurricane_eal_score
+        type: double
+        nullable: true
+        comment: "Expected-annual-loss score for hurricane, 0-100 national percentile"
+      - name: hurricane_eal_rating
+        type: string
+        nullable: true
+        comment: "Expected-annual-loss rating for hurricane"
+      - name: ice_storm_risk_value
+        type: double
+        nullable: true
+        comment: "Risk value for ice storm (USD-denominated, expected annual loss scaled by community risk factor)"
+      - name: ice_storm_risk_score
+        type: double
+        nullable: true
+        comment: "Risk Index score for ice storm, 0-100 national percentile"
+      - name: ice_storm_risk_rating
+        type: string
+        nullable: true
+        comment: "Risk Index rating for ice storm; counties the hazard does not affect are \"Not Applicable\", plus \"Insufficient Data\" and \"No Rating\""
+      - name: ice_storm_eal_total
+        type: double
+        nullable: true
+        comment: "Expected annual loss for ice storm, total (USD per year)"
+      - name: ice_storm_eal_score
+        type: double
+        nullable: true
+        comment: "Expected-annual-loss score for ice storm, 0-100 national percentile"
+      - name: ice_storm_eal_rating
+        type: string
+        nullable: true
+        comment: "Expected-annual-loss rating for ice storm"
+      - name: landslide_risk_value
+        type: double
+        nullable: true
+        comment: "Risk value for landslide (USD-denominated, expected annual loss scaled by community risk factor)"
+      - name: landslide_risk_score
+        type: double
+        nullable: true
+        comment: "Risk Index score for landslide, 0-100 national percentile"
+      - name: landslide_risk_rating
+        type: string
+        nullable: true
+        comment: "Risk Index rating for landslide; counties the hazard does not affect are \"Not Applicable\", plus \"Insufficient Data\" and \"No Rating\""
+      - name: landslide_eal_total
+        type: double
+        nullable: true
+        comment: "Expected annual loss for landslide, total (USD per year)"
+      - name: landslide_eal_score
+        type: double
+        nullable: true
+        comment: "Expected-annual-loss score for landslide, 0-100 national percentile"
+      - name: landslide_eal_rating
+        type: string
+        nullable: true
+        comment: "Expected-annual-loss rating for landslide"
+      - name: lightning_risk_value
+        type: double
+        nullable: true
+        comment: "Risk value for lightning (USD-denominated, expected annual loss scaled by community risk factor)"
+      - name: lightning_risk_score
+        type: double
+        nullable: true
+        comment: "Risk Index score for lightning, 0-100 national percentile"
+      - name: lightning_risk_rating
+        type: string
+        nullable: true
+        comment: "Risk Index rating for lightning; counties the hazard does not affect are \"Not Applicable\", plus \"Insufficient Data\" and \"No Rating\""
+      - name: lightning_eal_total
+        type: double
+        nullable: true
+        comment: "Expected annual loss for lightning, total (USD per year)"
+      - name: lightning_eal_score
+        type: double
+        nullable: true
+        comment: "Expected-annual-loss score for lightning, 0-100 national percentile"
+      - name: lightning_eal_rating
+        type: string
+        nullable: true
+        comment: "Expected-annual-loss rating for lightning"
+      - name: riverine_flooding_risk_value
+        type: double
+        nullable: true
+        comment: "Risk value for riverine flooding (USD-denominated, expected annual loss scaled by community risk factor)"
+      - name: riverine_flooding_risk_score
+        type: double
+        nullable: true
+        comment: "Risk Index score for riverine flooding, 0-100 national percentile"
+      - name: riverine_flooding_risk_rating
+        type: string
+        nullable: true
+        comment: "Risk Index rating for riverine flooding; counties the hazard does not affect are \"Not Applicable\", plus \"Insufficient Data\" and \"No Rating\""
+      - name: riverine_flooding_eal_total
+        type: double
+        nullable: true
+        comment: "Expected annual loss for riverine flooding, total (USD per year)"
+      - name: riverine_flooding_eal_score
+        type: double
+        nullable: true
+        comment: "Expected-annual-loss score for riverine flooding, 0-100 national percentile"
+      - name: riverine_flooding_eal_rating
+        type: string
+        nullable: true
+        comment: "Expected-annual-loss rating for riverine flooding"
+      - name: strong_wind_risk_value
+        type: double
+        nullable: true
+        comment: "Risk value for strong wind (USD-denominated, expected annual loss scaled by community risk factor)"
+      - name: strong_wind_risk_score
+        type: double
+        nullable: true
+        comment: "Risk Index score for strong wind, 0-100 national percentile"
+      - name: strong_wind_risk_rating
+        type: string
+        nullable: true
+        comment: "Risk Index rating for strong wind; counties the hazard does not affect are \"Not Applicable\", plus \"Insufficient Data\" and \"No Rating\""
+      - name: strong_wind_eal_total
+        type: double
+        nullable: true
+        comment: "Expected annual loss for strong wind, total (USD per year)"
+      - name: strong_wind_eal_score
+        type: double
+        nullable: true
+        comment: "Expected-annual-loss score for strong wind, 0-100 national percentile"
+      - name: strong_wind_eal_rating
+        type: string
+        nullable: true
+        comment: "Expected-annual-loss rating for strong wind"
+      - name: tornado_risk_value
+        type: double
+        nullable: true
+        comment: "Risk value for tornado (USD-denominated, expected annual loss scaled by community risk factor)"
+      - name: tornado_risk_score
+        type: double
+        nullable: true
+        comment: "Risk Index score for tornado, 0-100 national percentile"
+      - name: tornado_risk_rating
+        type: string
+        nullable: true
+        comment: "Risk Index rating for tornado; counties the hazard does not affect are \"Not Applicable\", plus \"Insufficient Data\" and \"No Rating\""
+      - name: tornado_eal_total
+        type: double
+        nullable: true
+        comment: "Expected annual loss for tornado, total (USD per year)"
+      - name: tornado_eal_score
+        type: double
+        nullable: true
+        comment: "Expected-annual-loss score for tornado, 0-100 national percentile"
+      - name: tornado_eal_rating
+        type: string
+        nullable: true
+        comment: "Expected-annual-loss rating for tornado"
+      - name: tsunami_risk_value
+        type: double
+        nullable: true
+        comment: "Risk value for tsunami (USD-denominated, expected annual loss scaled by community risk factor)"
+      - name: tsunami_risk_score
+        type: double
+        nullable: true
+        comment: "Risk Index score for tsunami, 0-100 national percentile"
+      - name: tsunami_risk_rating
+        type: string
+        nullable: true
+        comment: "Risk Index rating for tsunami; counties the hazard does not affect are \"Not Applicable\", plus \"Insufficient Data\" and \"No Rating\""
+      - name: tsunami_eal_total
+        type: double
+        nullable: true
+        comment: "Expected annual loss for tsunami, total (USD per year)"
+      - name: tsunami_eal_score
+        type: double
+        nullable: true
+        comment: "Expected-annual-loss score for tsunami, 0-100 national percentile"
+      - name: tsunami_eal_rating
+        type: string
+        nullable: true
+        comment: "Expected-annual-loss rating for tsunami"
+      - name: volcanic_activity_risk_value
+        type: double
+        nullable: true
+        comment: "Risk value for volcanic activity (USD-denominated, expected annual loss scaled by community risk factor)"
+      - name: volcanic_activity_risk_score
+        type: double
+        nullable: true
+        comment: "Risk Index score for volcanic activity, 0-100 national percentile"
+      - name: volcanic_activity_risk_rating
+        type: string
+        nullable: true
+        comment: "Risk Index rating for volcanic activity; counties the hazard does not affect are \"Not Applicable\", plus \"Insufficient Data\" and \"No Rating\""
+      - name: volcanic_activity_eal_total
+        type: double
+        nullable: true
+        comment: "Expected annual loss for volcanic activity, total (USD per year)"
+      - name: volcanic_activity_eal_score
+        type: double
+        nullable: true
+        comment: "Expected-annual-loss score for volcanic activity, 0-100 national percentile"
+      - name: volcanic_activity_eal_rating
+        type: string
+        nullable: true
+        comment: "Expected-annual-loss rating for volcanic activity"
+      - name: wildfire_risk_value
+        type: double
+        nullable: true
+        comment: "Risk value for wildfire (USD-denominated, expected annual loss scaled by community risk factor)"
+      - name: wildfire_risk_score
+        type: double
+        nullable: true
+        comment: "Risk Index score for wildfire, 0-100 national percentile"
+      - name: wildfire_risk_rating
+        type: string
+        nullable: true
+        comment: "Risk Index rating for wildfire; counties the hazard does not affect are \"Not Applicable\", plus \"Insufficient Data\" and \"No Rating\""
+      - name: wildfire_eal_total
+        type: double
+        nullable: true
+        comment: "Expected annual loss for wildfire, total (USD per year)"
+      - name: wildfire_eal_score
+        type: double
+        nullable: true
+        comment: "Expected-annual-loss score for wildfire, 0-100 national percentile"
+      - name: wildfire_eal_rating
+        type: string
+        nullable: true
+        comment: "Expected-annual-loss rating for wildfire"
+      - name: winter_weather_risk_value
+        type: double
+        nullable: true
+        comment: "Risk value for winter weather (USD-denominated, expected annual loss scaled by community risk factor)"
+      - name: winter_weather_risk_score
+        type: double
+        nullable: true
+        comment: "Risk Index score for winter weather, 0-100 national percentile"
+      - name: winter_weather_risk_rating
+        type: string
+        nullable: true
+        comment: "Risk Index rating for winter weather; counties the hazard does not affect are \"Not Applicable\", plus \"Insufficient Data\" and \"No Rating\""
+      - name: winter_weather_eal_total
+        type: double
+        nullable: true
+        comment: "Expected annual loss for winter weather, total (USD per year)"
+      - name: winter_weather_eal_score
+        type: double
+        nullable: true
+        comment: "Expected-annual-loss score for winter weather, 0-100 national percentile"
+      - name: winter_weather_eal_rating
+        type: string
+        nullable: true
+        comment: "Expected-annual-loss rating for winter weather"
+
+    # National_Risk_Index_Counties FeatureServer layer; outFields lists every field this
+    # table reads. FemaNriByCountyTransformer pages with &resultOffset (ArcGIS caps a page at
+    # resultRecordCount) until exceededTransferLimit is false.
+    source:
+      type: http
+      url: "https://services.arcgis.com/XG15cJAlne2vxtgt/ArcGIS/rest/services/National_Risk_Index_Counties/FeatureServer/0/query?where=1%3D1&outFields=STATE,STATEABBRV,COUNTY,STCOFIPS,NRI_VER,POPULATION,BUILDVALUE,AGRIVALUE,AREA,RISK_VALUE,RISK_SCORE,RISK_RATNG,RISK_SPCTL,EAL_VALT,EAL_VALB,EAL_VALP,EAL_VALA,EAL_SCORE,EAL_RATNG,EAL_SPCTL,SOVI_SCORE,SOVI_RATNG,SOVI_SPCTL,RESL_SCORE,RESL_RATNG,RESL_SPCTL,RESL_VALUE,CRF_VALUE,AVLN_RISKV,AVLN_RISKS,AVLN_RISKR,AVLN_EALT,AVLN_EALS,AVLN_EALR,CFLD_RISKV,CFLD_RISKS,CFLD_RISKR,CFLD_EALT,CFLD_EALS,CFLD_EALR,CWAV_RISKV,CWAV_RISKS,CWAV_RISKR,CWAV_EALT,CWAV_EALS,CWAV_EALR,DRGT_RISKV,DRGT_RISKS,DRGT_RISKR,DRGT_EALT,DRGT_EALS,DRGT_EALR,ERQK_RISKV,ERQK_RISKS,ERQK_RISKR,ERQK_EALT,ERQK_EALS,ERQK_EALR,HAIL_RISKV,HAIL_RISKS,HAIL_RISKR,HAIL_EALT,HAIL_EALS,HAIL_EALR,HWAV_RISKV,HWAV_RISKS,HWAV_RISKR,HWAV_EALT,HWAV_EALS,HWAV_EALR,HRCN_RISKV,HRCN_RISKS,HRCN_RISKR,HRCN_EALT,HRCN_EALS,HRCN_EALR,ISTM_RISKV,ISTM_RISKS,ISTM_RISKR,ISTM_EALT,ISTM_EALS,ISTM_EALR,LNDS_RISKV,LNDS_RISKS,LNDS_RISKR,LNDS_EALT,LNDS_EALS,LNDS_EALR,LTNG_RISKV,LTNG_RISKS,LTNG_RISKR,LTNG_EALT,LTNG_EALS,LTNG_EALR,IFLD_RISKV,IFLD_RISKS,IFLD_RISKR,IFLD_EALT,IFLD_EALS,IFLD_EALR,SWND_RISKV,SWND_RISKS,SWND_RISKR,SWND_EALT,SWND_EALS,SWND_EALR,TRND_RISKV,TRND_RISKS,TRND_RISKR,TRND_EALT,TRND_EALS,TRND_EALR,TSUN_RISKV,TSUN_RISKS,TSUN_RISKR,TSUN_EALT,TSUN_EALS,TSUN_EALR,VLCN_RISKV,VLCN_RISKS,VLCN_RISKR,VLCN_EALT,VLCN_EALS,VLCN_EALR,WFIR_RISKV,WFIR_RISKS,WFIR_RISKR,WFIR_EALT,WFIR_EALS,WFIR_EALR,WNTW_RISKV,WNTW_RISKS,WNTW_RISKR,WNTW_EALT,WNTW_EALS,WNTW_EALR&returnGeometry=false&f=json&resultRecordCount=2000"
+      method: GET
+      headers:
+        User-Agent: "calcite-govdata"
+      response:
+        format: TEXT   # FemaNriByCountyTransformer streams the paginated FeatureServer JSON itself
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.disasters.FemaNriByCountyTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=fema_nri_by_county/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/disasters"
+        tableName: fema_nri_by_county
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 3
+        overwritePartitions: true
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -3616,6 +4229,18 @@ constraints:
         targetColumns: [county_fips]
 
   fema_nri_earthquake_by_county:
+    primaryKey: [county_fips]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: geo
+        targetTable: state_ref
+        targetColumns: [state_fips]
+      - columns: [county_fips]
+        targetSchema: geo
+        targetTable: counties
+        targetColumns: [county_fips]
+
+  fema_nri_by_county:
     primaryKey: [county_fips]
     foreignKeys:
       - columns: [state_fips]

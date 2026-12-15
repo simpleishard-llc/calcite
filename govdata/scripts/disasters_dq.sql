@@ -1248,3 +1248,97 @@ SELECT 'disasters', 'fema_firm_panels', 'T7_effective_dates',
 FROM (SELECT COUNT(*) FILTER (WHERE effective_date >= DATE '2020-01-01') AS n_recent,
              COUNT(*) FILTER (WHERE effective_date > DATE '2027-01-01') AS n_future
       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/fema_firm_panels', allow_moved_paths := true));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: fema_nri_by_county (static snapshot, composite NRI, new 15 Dec 2026)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'disasters', 'fema_nri_by_county', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/fema_nri_by_county', allow_moved_paths := true));
+
+-- one row per county: 3,232 in the FEMA NRI layer (verified live 2026-12-15)
+INSERT INTO dq_results
+SELECT 'disasters', 'fema_nri_by_county', 'T2_row_count',
+  CASE WHEN n >= 3200 THEN 'pass' ELSE 'fail' END, n, 3200, 'Expected ~3232 county rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/fema_nri_by_county', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/fema_nri_by_county', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'disasters', 'fema_nri_by_county', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/fema_nri_by_county', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name <> 'type'));
+
+-- nri_version is a real constant: the layer is a single-release snapshot
+INSERT INTO dq_results
+SELECT 'disasters', 'fema_nri_by_county', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/fema_nri_by_county', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'nri_version')));
+
+INSERT INTO dq_results
+SELECT 'disasters', 'fema_nri_by_county', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL county_fips rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/fema_nri_by_county', allow_moved_paths := true) WHERE county_fips IS NULL);
+
+INSERT INTO dq_results
+SELECT 'disasters', 'fema_nri_by_county', 'T6_pk_dupes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate county_fips rows'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT county_fips, COUNT(*) AS c FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/fema_nri_by_county', allow_moved_paths := true)
+  GROUP BY county_fips HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'disasters', 'fema_nri_by_county', 'T7_fips_format',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows with malformed county_fips or state_fips not its prefix'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/fema_nri_by_county', allow_moved_paths := true)
+      WHERE county_fips NOT SIMILAR TO '[0-9]{5}' OR state_fips <> SUBSTR(county_fips, 1, 2));
+
+-- every release is a single version: exactly one distinct, non-null nri_version
+INSERT INTO dq_results
+SELECT 'disasters', 'fema_nri_by_county', 'T7_single_version',
+  CASE WHEN n = 1 AND nulls = 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Distinct nri_version values (must be 1, none null)'
+FROM (SELECT COUNT(DISTINCT nri_version) AS n, COUNT(*) FILTER (WHERE nri_version IS NULL) AS nulls FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/fema_nri_by_county', allow_moved_paths := true));
+
+-- rating vocabulary: NRI 5-value scale plus Not Applicable / Insufficient Data / No Rating markers
+INSERT INTO dq_results
+SELECT 'disasters', 'fema_nri_by_county', 'T7_rating_domain',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rating columns outside the NRI rating vocabulary'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/fema_nri_by_county', allow_moved_paths := true)
+      WHERE risk_rating NOT IN ('Very Low', 'Relatively Low', 'Relatively Moderate', 'Relatively High', 'Very High', 'Insufficient Data', 'No Rating', 'Not Applicable')
+         OR social_vulnerability_rating NOT IN ('Very Low', 'Relatively Low', 'Relatively Moderate', 'Relatively High', 'Very High', 'Insufficient Data', 'No Rating', 'Not Applicable')
+         OR community_resilience_rating NOT IN ('Very Low', 'Relatively Low', 'Relatively Moderate', 'Relatively High', 'Very High', 'Insufficient Data', 'No Rating', 'Not Applicable')
+         OR hurricane_risk_rating NOT IN ('Very Low', 'Relatively Low', 'Relatively Moderate', 'Relatively High', 'Very High', 'Insufficient Data', 'No Rating', 'Not Applicable')
+         OR wildfire_risk_rating NOT IN ('Very Low', 'Relatively Low', 'Relatively Moderate', 'Relatively High', 'Very High', 'Insufficient Data', 'No Rating', 'Not Applicable'));
+
+-- scores and percentiles are 0-100, EAL is non-negative
+INSERT INTO dq_results
+SELECT 'disasters', 'fema_nri_by_county', 'T7_ranges',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Scores outside 0-100 or negative EAL'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/fema_nri_by_county', allow_moved_paths := true)
+      WHERE risk_score NOT BETWEEN 0 AND 100 OR eal_score NOT BETWEEN 0 AND 100
+         OR social_vulnerability_score NOT BETWEEN 0 AND 100 OR community_resilience_score NOT BETWEEN 0 AND 100
+         OR eal_total < 0 OR earthquake_eal_total < 0 OR hurricane_eal_total < 0);
+
+-- known facts (verified live 2026-12-15): San Francisco County is Very High composite and Very High earthquake
+INSERT INTO dq_results
+SELECT 'disasters', 'fema_nri_by_county', 'T7_known_county',
+  CASE WHEN n = 1 THEN 'pass' ELSE 'fail' END, n, 1, 'San Francisco (06075) risk_rating Very High and earthquake_risk_rating Very High'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/fema_nri_by_county', allow_moved_paths := true)
+      WHERE county_fips = '06075' AND risk_rating = 'Very High' AND earthquake_risk_rating = 'Very High');
+
+-- the composite EAL total should be at least each hazard's EAL (sanity on the per-hazard mapping)
+INSERT INTO dq_results
+SELECT 'disasters', 'fema_nri_by_county', 'T7_eal_composite_ge_hazard',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Counties where a hazard EAL exceeds the composite EAL total (1 USD tolerance)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/fema_nri_by_county', allow_moved_paths := true)
+      WHERE earthquake_eal_total > eal_total + 1 OR hurricane_eal_total > eal_total + 1
+         OR wildfire_eal_total > eal_total + 1 OR tornado_eal_total > eal_total + 1);
