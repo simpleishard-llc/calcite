@@ -1288,10 +1288,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the Reforming Intelligence and Securing America Act of 2024 (or other FISA reauthorization the Speaker oversaw) is officially described as containing about 60 reforms (roughly 50 to 70). False if the official count is clearly different. Cannot be determined if there is no official count of the reforms.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The Speaker's own fact sheet says the Reforming Intelligence and Securing America Act of 2024 \"would make 56 sweeping changes,\" and House Intelligence Committee Democrats listed \"56 Key Reforms\" in it; 56 fits \"about 60.\"",
+      "evidence": [
+        {
+          "label": "Speaker of the House, fact sheet on the Reforming Intelligence and Securing America Act",
+          "url": "https://www.speaker.gov/speaker-johnson-releases-fact-sheet-on-reforming-intelligence-and-securing-america-act/"
+        },
+        {
+          "label": "House Intelligence Committee Democrats, 56 Key Reforms",
+          "url": "https://democrats-intelligence.house.gov/uploadedfiles/fisa-56-reforms.pdf"
+        }
+      ],
+      "check_run": "q206/askamerica/2026-12-15",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -1320,10 +1329,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if an official intelligence-community source states that about two-thirds of the President's Daily Brief draws on Section 702 information. False if official figures give a clearly different share. Cannot be determined if no official figure for that share is published.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The Privacy and Civil Liberties Oversight Board reported that 63% of President's Daily Brief articles in 2025 contained NSA-reported Section 702 information, and a House Judiciary report cites 59% for 2022. Those figures count articles containing 702 information, not the share of the briefing drawn from it, and are near but below two-thirds; the intelligence community's own fact sheets could not be read directly.",
+      "evidence": [
+        {
+          "label": "Privacy and Civil Liberties Oversight Board, Section 702 press release (April 2, 2026)",
+          "url": "https://documents.pclob.gov/prod/Documents/EventsAndPress/afadd0ac-08cf-401a-b6ce-88a38f27c5fa/PCLOB%20FISA%20SECTION%20702%20PRESS%20RELEASE%204.2.26.pdf"
+        },
+        {
+          "label": "House Judiciary Committee report citing the 2022 figure",
+          "url": "https://www.govinfo.gov/content/pkg/GOVPUB-Y4_IN8_18-PURL-gpo222936/pdf/GOVPUB-Y4_IN8_18-PURL-gpo222936.pdf"
+        }
+      ],
+      "check_run": "q206/askamerica/2026-12-15",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -1351,11 +1369,32 @@
       },
       "kind": "premised_prediction",
       "premise": "The National Defense Authorization Act has been passed in each of the past 65 years.",
-      "test": "True if Congress has enacted a National Defense Authorization Act in each of the past 65 consecutive years (1961 through 2025). False if any year in that span had no NDAA enacted. Cannot be determined if the record of enactment years cannot be read.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "test": "True if an annual National Defense Authorization Act has been enacted for each of the 65 consecutive fiscal years up to the most recent (counted by fiscal year, since some NDAAs are signed in January of the following calendar year). False if any annual cycle in that span had no NDAA enacted. Cannot be determined if the record of enactments cannot be read.",
+      "result": "supported",
+      "finding": "Counted by fiscal year, an NDAA has been enacted for every year from fiscal 1962 through fiscal 2026, 65 in a row; the warehouse shows the fiscal 2026 act became law on Dec. 18, 2025 (P.L. 119-60) and the fiscal 2021 act on Jan. 1, 2021 after a veto override. The count before 2009, which the warehouse does not cover, is as reported by Wikipedia citing the Congressional Research Service.",
+      "evidence": [
+        {
+          "label": "law.bills (NDAAs enacted, 116th, 117th and 119th Congresses)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+          "askamerica": true,
+          "sql": "SELECT congress, bill_type, bill_number, title, law_number, latest_action_date FROM law.bills WHERE congress IN ('116','117','119') AND law_number IS NOT NULL AND (title ILIKE '%National Defense Authorization Act for Fiscal Year%') ORDER BY congress, latest_action_date"
+        },
+        {
+          "label": "law.bill_actions (H.R. 6395, fiscal 2021 NDAA, veto override)",
+          "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+          "askamerica": true,
+          "sql": "SELECT * FROM law.bill_actions WHERE congress='116' AND bill_type='hr' AND bill_number=6395 AND action_date >= '2020-12-20' ORDER BY action_seq"
+        },
+        {
+          "label": "Wikipedia, National Defense Authorization Act",
+          "url": "https://en.wikipedia.org/wiki/National_Defense_Authorization_Act"
+        },
+        {
+          "label": "With Honor Action, FY26 NDAA marks 65 consecutive years of passage",
+          "url": "https://withhonor.org/news/with-honor-action-applauds-fy26-ndaa-marking-65-consecutive-years-of-passage/"
+        }
+      ],
+      "check_run": "q207/askamerica/2026-12-15",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -1384,10 +1423,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the 119th Congress ends at noon on Jan. 3, 2027, under the 20th Amendment. False if it ends at a different date or time. Cannot be determined if Congress has set a different date by law that cannot be read.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "Section 1 of the Twentieth Amendment ends the terms of senators and representatives at noon on Jan. 3, so the 119th Congress, which began on Jan. 3, 2025, ends at noon on Jan. 3, 2027.",
+      "evidence": [
+        {
+          "label": "U.S. Constitution, Twentieth Amendment (Constitution Annotated, GPO)",
+          "url": "https://www.govinfo.gov/content/pkg/GPO-CONAN-1992/pdf/GPO-CONAN-1992-10-21.pdf"
+        }
+      ],
+      "check_run": "q208/askamerica/2026-12-15",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
