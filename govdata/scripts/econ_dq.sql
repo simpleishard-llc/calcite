@@ -127,7 +127,7 @@ INSERT INTO dq_row_count_counts SELECT 'state_industry',        (SELECT COUNT(*)
 INSERT INTO dq_row_count_counts SELECT 'state_wages',           (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_wages',           allow_moved_paths := true)), 200;
 INSERT INTO dq_row_count_counts SELECT 'national_wages',        (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_wages',        allow_moved_paths := true)), 2000;  -- ~4531 agglvl/industry/own rows per year confirmed live 2026-09-13 against the real 2023 file; 2000 gives headroom under the DQ sample window
 INSERT INTO dq_row_count_counts SELECT 'national_industry_employment', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_industry_employment', allow_moved_paths := true)), 5000;  -- one year of CES: ~400 industries x 12 months x S/U; 5000 is well under the sample window
-INSERT INTO dq_row_count_counts SELECT 'metro_industry',        (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/metro_industry',        allow_moved_paths := true)), 7000;  -- BLS rejects nonexistent metro×industry series (HTTP 400); ~7456 valid rows is the real ceiling, not 10000
+INSERT INTO dq_row_count_counts SELECT 'metro_industry',        (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/metro_industry',        allow_moved_paths := true)), 200000;  -- all metros and divisions, all industry detail: ~5.7M rows over full history; floor stays loose for short DQ windows
 INSERT INTO dq_row_count_counts SELECT 'metro_wages',           (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/metro_wages',           allow_moved_paths := true)), 100;
 INSERT INTO dq_row_count_counts SELECT 'county_qcew',           (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/county_qcew',           allow_moved_paths := true)), 10000;
 INSERT INTO dq_row_count_counts SELECT 'county_wages',          (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/county_wages',          allow_moved_paths := true)), 10000;
@@ -1324,6 +1324,24 @@ WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type'
 -- ============================================================================
 -- T7: EXPECTED VALUES — domain-specific sanity checks
 -- ============================================================================
+
+-- metro_industry detail: the LA division (31084) must carry motion picture and sound recording
+-- (NAICS 512, industry 50512000), which the supersector-only slice never held; employment is
+-- positive and below 1,000 thousand. Divisions use area codes ending in 4.
+INSERT INTO dq_results
+SELECT
+  'econ', 'metro_industry', 'expected_values',
+  CASE WHEN n > 0 AND bad = 0 AND divisions > 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR) || ' LA motion picture rows, ' || CAST(bad AS VARCHAR) || ' out of range, '
+    || CAST(divisions AS VARCHAR) || ' division series',
+  '>0 rows, 0 out of range (0,1000), >0 metro-division series',
+  'SMU06310845051200001 present in (0,1000) thousand; metropolitan-division areas present'
+FROM (
+  SELECT COUNT(*) FILTER (WHERE series = 'SMU06310845051200001') AS n,
+         COUNT(*) FILTER (WHERE series = 'SMU06310845051200001' AND (value <= 0 OR value >= 1000)) AS bad,
+         COUNT(DISTINCT series) FILTER (WHERE substr(trim(series), 6, 5) LIKE '%4' AND substr(trim(series), 11, 8) <> '00000000') AS divisions
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/metro_industry', allow_moved_paths := true)
+);
 
 -- MEHOINUSA672N real median household income: annual (one row per year dated Jan 1), must be present
 -- and a plausible constant-dollar national figure (tens of thousands of dollars). The row floor is
