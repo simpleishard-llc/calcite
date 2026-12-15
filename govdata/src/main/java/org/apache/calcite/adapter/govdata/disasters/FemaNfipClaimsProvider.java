@@ -43,7 +43,7 @@ public class FemaNfipClaimsProvider extends AbstractOpenFemaBulkProvider {
       + "  NULLIF(reportedZipCode, '') AS reported_zip_code, "
       + "  CAST(latitude AS DOUBLE) AS latitude, "
       + "  CAST(longitude AS DOUBLE) AS longitude, "
-      + "  CAST(NULLIF(originalConstructionDate, DATE '0001-01-01') AS VARCHAR) AS original_construction_date, "
+      + "  CAST(NULLIF(NULLIF(originalConstructionDate, DATE '1492-10-12'), DATE '0001-01-01') AS VARCHAR) AS original_construction_date, "
       + "  CAST(NULLIF(originalNBDate, DATE '0001-01-01') AS VARCHAR) AS original_nb_date, "
       + "  CAST(numberOfFloorsInTheInsuredBuilding AS INTEGER) AS number_of_floors, "
       + "  CAST(numberOfUnits AS INTEGER) AS number_of_units, "
