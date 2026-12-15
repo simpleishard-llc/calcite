@@ -2329,10 +2329,21 @@
       "kind": "factual",
       "premise": null,
       "test": "True if there is no documented record of Gov. Ron DeSantis contacting political operatives about running for office. False if a documented record (filings, on-record statements by the people contacted) shows he did. Cannot be determined if only anonymously sourced press reports exist.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "The only account that he contacted operatives is a Washington Post report, as described by Fox News, resting on three unnamed people; no filing or on-record statement by anyone contacted was found, and FEC candidate records list DeSantis as a presidential candidate only for 2024, with no 2028 filing.",
+      "evidence": [
+        {
+          "label": "fec.candidates (DeSantis candidate filings by election year)",
+          "url": "https://askamerica.ai/catalog/schemas/fec/#candidates-table",
+          "askamerica": true,
+          "sql": "SELECT election_year, candidate_name, office, principal_committee_id FROM fec.candidates WHERE candidate_name ILIKE '%DESANTIS%' ORDER BY election_year DESC FETCH FIRST 10 ROWS ONLY"
+        },
+        {
+          "label": "Fox News, DeSantis denies Washington Post report (Nov. 6, 2026)",
+          "url": "https://www.foxnews.com/politics/desantis-blasts-washington-post-report-preparing-2028-presidential-bid.amp"
+        }
+      ],
+      "check_run": "q213/askamerica/2026-12-15",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
