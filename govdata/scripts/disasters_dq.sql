@@ -1308,16 +1308,16 @@ SELECT 'disasters', 'fema_nri_by_county', 'T7_single_version',
   CASE WHEN n = 1 AND nulls = 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Distinct nri_version values (must be 1, none null)'
 FROM (SELECT COUNT(DISTINCT nri_version) AS n, COUNT(*) FILTER (WHERE nri_version IS NULL) AS nulls FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/fema_nri_by_county', allow_moved_paths := true));
 
--- rating vocabulary: NRI 5-value scale plus Not Applicable / Insufficient Data / No Rating markers
+-- rating vocabulary: NRI 5-value scale plus Not Applicable / Insufficient Data / No Rating / Data Unavailable markers
 INSERT INTO dq_results
 SELECT 'disasters', 'fema_nri_by_county', 'T7_rating_domain',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rating columns outside the NRI rating vocabulary'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/fema_nri_by_county', allow_moved_paths := true)
-      WHERE risk_rating NOT IN ('Very Low', 'Relatively Low', 'Relatively Moderate', 'Relatively High', 'Very High', 'Insufficient Data', 'No Rating', 'Not Applicable')
-         OR social_vulnerability_rating NOT IN ('Very Low', 'Relatively Low', 'Relatively Moderate', 'Relatively High', 'Very High', 'Insufficient Data', 'No Rating', 'Not Applicable')
-         OR community_resilience_rating NOT IN ('Very Low', 'Relatively Low', 'Relatively Moderate', 'Relatively High', 'Very High', 'Insufficient Data', 'No Rating', 'Not Applicable')
-         OR hurricane_risk_rating NOT IN ('Very Low', 'Relatively Low', 'Relatively Moderate', 'Relatively High', 'Very High', 'Insufficient Data', 'No Rating', 'Not Applicable')
-         OR wildfire_risk_rating NOT IN ('Very Low', 'Relatively Low', 'Relatively Moderate', 'Relatively High', 'Very High', 'Insufficient Data', 'No Rating', 'Not Applicable'));
+      WHERE risk_rating NOT IN ('Very Low', 'Relatively Low', 'Relatively Moderate', 'Relatively High', 'Very High', 'Insufficient Data', 'No Rating', 'Not Applicable', 'Data Unavailable')
+         OR social_vulnerability_rating NOT IN ('Very Low', 'Relatively Low', 'Relatively Moderate', 'Relatively High', 'Very High', 'Insufficient Data', 'No Rating', 'Not Applicable', 'Data Unavailable')
+         OR community_resilience_rating NOT IN ('Very Low', 'Relatively Low', 'Relatively Moderate', 'Relatively High', 'Very High', 'Insufficient Data', 'No Rating', 'Not Applicable', 'Data Unavailable')
+         OR hurricane_risk_rating NOT IN ('Very Low', 'Relatively Low', 'Relatively Moderate', 'Relatively High', 'Very High', 'Insufficient Data', 'No Rating', 'Not Applicable', 'Data Unavailable')
+         OR wildfire_risk_rating NOT IN ('Very Low', 'Relatively Low', 'Relatively Moderate', 'Relatively High', 'Very High', 'Insufficient Data', 'No Rating', 'Not Applicable', 'Data Unavailable'));
 
 -- scores and percentiles are 0-100, EAL is non-negative
 INSERT INTO dq_results
