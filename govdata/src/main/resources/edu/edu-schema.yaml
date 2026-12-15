@@ -2001,6 +2001,137 @@ partitionedTables:
         runCompaction: true
 
   # ==========================================================================
+  # IPEDS RETENTION — NCES EF part D: fall-to-fall retention of first-time
+  # degree/certificate-seeking undergraduates, full-time and part-time. Source: NCES bulk CSV ZIPs.
+  # ==========================================================================
+  - name: ipeds_retention
+    releaseWindow:
+      months: [11]
+    pattern: "year={year}"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+
+    comment: >
+      NCES IPEDS Fall Enrollment part D (EF{year}D): first-year retention by institution and fall.
+      One row per (unitid, year). The cohort is first-time degree/certificate-seeking
+      undergraduates who entered the PRIOR fall; year is the fall they were counted as retained
+      or not (year 2023 = fall-2022 entrants measured in fall 2023). ft_retention_rate and
+      pt_retention_rate are whole percents for full-time and part-time students (retained /
+      adjusted cohort, e.g. ft_retained / ft_cohort_adjusted); null when the institution has no
+      such cohort or does not report. Counts of excluded students and initial and adjusted cohorts
+      are alongside, so rates can be re-weighted across institutions (sum retained / sum adjusted
+      cohort rather than averaging rates). A per-year series, unlike
+      college_scorecard.retention_rate_fulltime which repeats one latest value in every year.
+      Source: nces.ed.gov/ipeds/complete-data-files/EF{effective_year}D.zip for fall 2023 onward,
+      nces.ed.gov/ipeds/datacenter/data/EF{effective_year}D.zip before that (revised _rv file
+      preferred). Fall 2010 onward; the newest fall is NCES's provisional release, published
+      about a year after the collection. Joins to ipeds_institutions via unitid.
+
+    columns:
+      - name: unitid
+        type: int
+        nullable: false
+        comment: IPEDS unit ID — PK component; FK to ipeds_institutions.unitid
+      - name: year
+        type: int
+        nullable: false
+        comment: Fall of the survey (e.g. 2023 = fall 2023, retention of the fall-2022 cohort into fall 2023) — PK component; injected from the vintage dimension
+      - name: ft_cohort_initial
+        type: int
+        nullable: true
+        comment: Fall cohort of first-time full-time degree/certificate-seeking undergraduates, before exclusions (prior fall)
+      - name: ft_cohort_exclusions
+        type: int
+        nullable: true
+        comment: Students excluded from the full-time retention cohort (died, military, church mission, transferred out of institution's control)
+      - name: ft_cohort_adjusted
+        type: int
+        nullable: true
+        comment: Adjusted full-time cohort, the denominator of ft_retention_rate
+      - name: ft_retained
+        type: int
+        nullable: true
+        comment: Students of the adjusted full-time cohort who re-enrolled the following fall (numerator of ft_retention_rate)
+      - name: ft_retention_rate
+        type: int
+        nullable: true
+        comment: Fall-to-fall retention rate of full-time first-time degree/certificate-seeking undergraduates, whole percent (0-100); null when the institution does not report
+      - name: pt_cohort_initial
+        type: int
+        nullable: true
+        comment: Fall cohort of first-time part-time degree/certificate-seeking undergraduates, before exclusions (prior fall)
+      - name: pt_cohort_exclusions
+        type: int
+        nullable: true
+        comment: Students excluded from the part-time retention cohort (died, military, church mission, transferred out of institution's control)
+      - name: pt_cohort_adjusted
+        type: int
+        nullable: true
+        comment: Adjusted part-time cohort, the denominator of pt_retention_rate
+      - name: pt_retained
+        type: int
+        nullable: true
+        comment: Students of the adjusted part-time cohort who re-enrolled the following fall (numerator of pt_retention_rate)
+      - name: pt_retention_rate
+        type: int
+        nullable: true
+        comment: Fall-to-fall retention rate of part-time first-time degree/certificate-seeking undergraduates, whole percent (0-100); null when the institution does not report
+
+    source:
+      type: http
+      # {effective_year} (year - dataLag), NOT {year}: dataLag only shifts effective_year.
+      url: "https://nces.ed.gov/ipeds/{ipeds_dir}/EF{effective_year}D.zip"
+      method: GET
+      response:
+        format: csv
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 2
+        retryOn: [429, 503]
+        skipOn: [404]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.edu.IpedsRetentionResponseTransformer"
+      dimensionResolver: "org.apache.calcite.adapter.govdata.edu.IpedsDataFilesDimensionResolver"
+
+    dimensions:
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2012  # publish year; the data floor is fall 2010
+        # NCES posts each fall's provisional EF file about a year after the collection
+        # (probed 2026-12-15: EF2024D exists).
+        dataLag: 2
+      ipeds_dir:
+        type: custom
+        dataLag: 2   # IpedsDataFilesDimensionResolver picks the NCES directory from (year - dataLag)
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [year]
+        valueSource:
+          year: effective_year   # store under the vintage year (year - dataLag), not the publish year
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  # ==========================================================================
   # IPEDS ADMISSIONS — NCES ADM survey: applicants, admitted, enrolled and test scores.
   # Only institutions that report admissions data (selective, first-time undergraduate
   # admissions; roughly 2,000 per year).
