@@ -4700,10 +4700,15 @@ partitionedTables:
       checkedAt: "2026-12-16T07:17:03Z"
     partitions: *standard_partitions
     comment: >
-      Monthly employment by industry (22 NAICS supersectors: manufacturing, retail, healthcare,
-      financial activities, government, and others) for 27 major U.S. metropolitan areas (NYC,
-      LA, Chicago, Houston, and others), from BLS SM series (not seasonally adjusted, all-employees
-      series). For the state-level version of the same series, see state_industry (53 jurisdictions).
+      Monthly all-employees counts (thousands) by industry for every U.S. metropolitan area and
+      metropolitan division BLS publishes in the State and Metro Area Employment (SM) program, not
+      seasonally adjusted. Industry detail runs from the 22 NAICS supersectors down to 3-digit,
+      4-digit and finer NAICS cells where BLS publishes them (e.g. motion picture and sound
+      recording, NAICS 512), for example Los Angeles-Long Beach-Glendale division motion picture
+      and sound recording is SMU06310845051200001. Detailed industries are mostly published at
+      the metropolitan-division level for the large metros (the parent metro 31080 carries only
+      supersectors), so look up the division code as well as the metro code. For the state-level
+      version of the same series, see state_industry (53 jurisdictions).
 
     # Dimension definitions for iteration
     dimensions:
@@ -4725,12 +4730,16 @@ partitionedTables:
           11 = average weekly earnings. Decode the supersector with
           econ_reference.naics_sectors. This table is long-format: one row per (series, period),
           so ALWAYS filter on series or the decoded code columns.
-          Rows here are the metro all-employees slice: series matching
-          ^SMU\d{2}(CBSA)\d{2}00000001 for the 27 published metro CBSA codes at positions 6-10,
-          industry 000000 (supersector totals), data type 01, not seasonally adjusted — 27 metros
-          x 22 supersectors; e.g. SMU36935610000000001 is the New York metro, total nonfarm,
-          all employees. Join the embedded CBSA code to econ_reference.bls_geographies
-          (cbsa_code) for metro names. Statewide rows live in state_industry.
+          Rows here are the metro and metropolitan-division all-employees slice: series matching
+          ^SMU\d{2}(area)\d{8}01 for every non-statewide area code (area != 00000) at positions
+          6-10, all industry codes (positions 11-18: supersector(2) + industry(6); industry 000000
+          is the supersector total, anything else is a NAICS sub-industry cell), data type 01,
+          not seasonally adjusted. Metropolitan divisions use area codes ending in 4 (e.g. 31084
+          Los Angeles-Long Beach-Glendale; 31080 is the parent metro). E.g. SMU36935610000000001 is
+          the New York metro, total nonfarm, all employees; SMU06310845051200001 is Los Angeles
+          division, motion picture and sound recording. Join the embedded area code to
+          econ_reference.bls_geographies (cbsa_code) for metro names where listed. Statewide rows
+          live in state_industry.
         source: series_id
       - name: year
         type: integer
@@ -4761,8 +4770,9 @@ partitionedTables:
 
     # Bulk flat-file source — replaces api.bls.gov (registered keys cap at ~500 requests/day; a full
     # multi-year backfill of state_industry + metro_industry alone exceeds that and truncates older
-    # years). Same sm.data.1.AllData TSV as state_industry; this rowFilter selects the 27 published
-    # metropolitan areas instead of the statewide rollup. No key, no daily limit (as the jolts_* tables).
+    # years). Same sm.data.1.AllData TSV as state_industry; this rowFilter selects all
+    # metropolitan areas and divisions, all industry detail, instead of the statewide rollup.
+    # No key, no daily limit (as the jolts_* tables).
     source:
       type: http
       url: "https://download.bls.gov/pub/time.series/sm/sm.data.1.AllData"
@@ -4777,12 +4787,12 @@ partitionedTables:
         maxRetries: 3
       rawCache:
         enabled: true
-      # 27 major metros x 22 supersectors: SMU (unadjusted), area at series_id positions 6-10 (the
-      # published metro set from metro-industry-series.json), industry 000000 (supersector totals),
-      # datatype 01 (all employees). Excludes statewide rows (00000) captured by state_industry.
+      # Every metropolitan area and metropolitan division in the SM file: SMU (unadjusted), area at
+      # series_id positions 6-10 (anything but 00000, which is the statewide rollup captured by
+      # state_industry), any supersector/industry code, datatype 01 (all employees).
       rowFilter:
         column: series_id
-        pattern: '^SMU\d{2}(11260|12060|12420|12580|14460|16980|17410|19100|19740|19820|26420|27260|31080|33100|33460|37980|38060|38900|40140|41180|41700|41740|41940|42660|45300|47900|93561)\d{2}00000001.*$'
+        pattern: '^SMU\d{2}(?!00000)\d{5}\d{8}01\s*$'
 
     # Materialization configuration
     materialize:
