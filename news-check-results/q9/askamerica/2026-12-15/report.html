@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Texas Tribune article's claims about Black voters, Talarico's vote share and Black unemployment are somewhat biased and mostly accurate, with misleading framing.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s3-t1-s1:checked ~ table tbody.s0{display:none}
+#s3-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"]{color:var(--link)}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"] .srtcue{opacity:1}
+#s3-t1-s1:checked ~ .srtreset{display:inline-block}
+#s3-t1-s2:checked ~ table tbody.s0{display:none}
+#s3-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"]{color:var(--link)}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"] .srtcue{opacity:1}
+#s3-t1-s2:checked ~ .srtreset{display:inline-block}
+#s3-t1-s3:checked ~ table tbody.s0{display:none}
+#s3-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"]{color:var(--link)}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"] .srtcue{opacity:1}
+#s3-t1-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s1:checked ~ table tbody.s0{display:none}
+#s3-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"]{color:var(--link)}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"] .srtcue{opacity:1}
+#s3-t2-s1:checked ~ .srtreset{display:inline-block}
+#s3-t2-s2:checked ~ table tbody.s0{display:none}
+#s3-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"]{color:var(--link)}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"] .srtcue{opacity:1}
+#s3-t2-s2:checked ~ .srtreset{display:inline-block}
+#s3-t2-s3:checked ~ table tbody.s0{display:none}
+#s3-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"]{color:var(--link)}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"] .srtcue{opacity:1}
+#s3-t2-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s4:checked ~ table tbody.s0{display:none}
+#s3-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"]{color:var(--link)}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"] .srtcue{opacity:1}
+#s3-t2-s4:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Texas Tribune article's claims about Black voters, Talarico's vote share and Black unemployment are somewhat biased and mostly accurate, with misleading framing.</h1>
+<p class="under-review"><span>Article under review</span><a href="https://www.texastribune.org/2026/12/15/texas-black-voters-democrats-accountability/">https://www.texastribune.org/2026/12/15/texas-black-voters-democrats-accountability/</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 446" width="880" height="446" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="446" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Black vs overall unemployment, 2025-2026</text>
+  <rect class="panel-edge" x="20" y="64" width="412" height="330" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="64" width="412" height="330" viewBox="0 0 412 330" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="330" class="chart-bg" fill="#ffffff"/>
+    <text id="p1-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="12" style="font-size:12px" font-weight="600" text-anchor="middle">Unemployment rate (BLS CPS, SA; Oct 2025 not collected)</text>
+    <g id="p1-gridlines">
+      <line class="grid" x1="42" y1="235.52" x2="390" y2="235.52" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-0" class="tick" x="34" y="239.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="42" y1="199.62" x2="390" y2="199.62" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-1" class="tick" x="34" y="203.62" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2</text>
+      <line class="grid" x1="42" y1="163.71" x2="390" y2="163.71" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-2" class="tick" x="34" y="167.71" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">4</text>
+      <line class="grid" x1="42" y1="127.81" x2="390" y2="127.81" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-3" class="tick" x="34" y="131.81" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">6</text>
+      <line class="grid" x1="42" y1="91.90" x2="390" y2="91.90" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-4" class="tick" x="34" y="95.90" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">8</text>
+      <line class="grid" x1="42" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-5" class="tick" x="34" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10</text>
+    </g>
+    <g id="p1-axes">
+      <line class="axis" x1="42" y1="56" x2="42" y2="235.52" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="42" y1="235.52" x2="390" y2="235.52" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p1-x-axis-labels">
+      <text id="p1-xtick-25-01" class="tick" x="49.91" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 49.91 249.52)">25-01</text>
+      <text id="p1-xtick-25-02" class="tick" x="65.73" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 65.73 249.52)">25-02</text>
+      <text id="p1-xtick-25-03" class="tick" x="81.55" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 81.55 249.52)">25-03</text>
+      <text id="p1-xtick-25-04" class="tick" x="97.36" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 97.36 249.52)">25-04</text>
+      <text id="p1-xtick-25-05" class="tick" x="113.18" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 113.18 249.52)">25-05</text>
+      <text id="p1-xtick-25-06" class="tick" x="129" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 129 249.52)">25-06</text>
+      <text id="p1-xtick-25-07" class="tick" x="144.82" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 144.82 249.52)">25-07</text>
+      <text id="p1-xtick-25-08" class="tick" x="160.64" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 160.64 249.52)">25-08</text>
+      <text id="p1-xtick-25-09" class="tick" x="176.45" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 176.45 249.52)">25-09</text>
+      <text id="p1-xtick-25-11" class="tick" x="192.27" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 192.27 249.52)">25-11</text>
+      <text id="p1-xtick-25-12" class="tick" x="208.09" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 208.09 249.52)">25-12</text>
+      <text id="p1-xtick-26-01" class="tick" x="223.91" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 223.91 249.52)">26-01</text>
+      <text id="p1-xtick-26-02" class="tick" x="239.73" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 239.73 249.52)">26-02</text>
+      <text id="p1-xtick-26-03" class="tick" x="255.55" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 255.55 249.52)">26-03</text>
+      <text id="p1-xtick-26-04" class="tick" x="271.36" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 271.36 249.52)">26-04</text>
+      <text id="p1-xtick-26-05" class="tick" x="287.18" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 287.18 249.52)">26-05</text>
+      <text id="p1-xtick-26-06" class="tick" x="303" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 303 249.52)">26-06</text>
+      <text id="p1-xtick-26-07" class="tick" x="318.82" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 318.82 249.52)">26-07</text>
+      <text id="p1-xtick-26-08" class="tick" x="334.64" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 334.64 249.52)">26-08</text>
+      <text id="p1-xtick-26-09" class="tick" x="350.45" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 350.45 249.52)">26-09</text>
+      <text id="p1-xtick-26-10" class="tick" x="366.27" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 366.27 249.52)">26-10</text>
+      <text id="p1-xtick-26-11" class="tick" x="382.09" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 382.09 249.52)">26-11</text>
+    </g>
+    <g id="p1-series-black" class="series">
+      <path id="p1-line-black" class="line" d="M 49.91 124.22 L 65.73 127.81 L 81.55 124.22 L 97.36 120.63 L 113.18 126.01 L 129 111.65 L 144.82 106.27 L 160.64 99.08 L 176.45 99.08 L 192.27 88.31 L 208.09 100.88 L 223.91 104.47 L 239.73 97.29 L 255.55 108.06 L 271.36 104.47 L 287.18 117.04 L 303 117.04 L 318.82 122.42 L 334.64 127.81 L 350.45 109.86 L 366.27 117.04 L 382.09 120.63" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>25-01 — Black: 6.2</title>
+        <circle id="p1-mark-black-25-01" class="point" cx="49.91" cy="124.22" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="49.91" cy="124.22" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>25-02 — Black: 6</title>
+        <circle id="p1-mark-black-25-02" class="point" cx="65.73" cy="127.81" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="65.73" cy="127.81" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>25-03 — Black: 6.2</title>
+        <circle id="p1-mark-black-25-03" class="point" cx="81.55" cy="124.22" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="81.55" cy="124.22" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>25-04 — Black: 6.4</title>
+        <circle id="p1-mark-black-25-04" class="point" cx="97.36" cy="120.63" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="97.36" cy="120.63" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>25-05 — Black: 6.1</title>
+        <circle id="p1-mark-black-25-05" class="point" cx="113.18" cy="126.01" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="113.18" cy="126.01" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>25-06 — Black: 6.9</title>
+        <circle id="p1-mark-black-25-06" class="point" cx="129" cy="111.65" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="129" cy="111.65" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>25-07 — Black: 7.2</title>
+        <circle id="p1-mark-black-25-07" class="point" cx="144.82" cy="106.27" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="144.82" cy="106.27" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>25-08 — Black: 7.6</title>
+        <circle id="p1-mark-black-25-08" class="point" cx="160.64" cy="99.08" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="160.64" cy="99.08" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>25-09 — Black: 7.6</title>
+        <circle id="p1-mark-black-25-09" class="point" cx="176.45" cy="99.08" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="176.45" cy="99.08" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>25-11 — Black: 8.2</title>
+        <circle id="p1-mark-black-25-11" class="point" cx="192.27" cy="88.31" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="192.27" cy="88.31" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>25-12 — Black: 7.5</title>
+        <circle id="p1-mark-black-25-12" class="point" cx="208.09" cy="100.88" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="208.09" cy="100.88" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>26-01 — Black: 7.3</title>
+        <circle id="p1-mark-black-26-01" class="point" cx="223.91" cy="104.47" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="223.91" cy="104.47" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>26-02 — Black: 7.7</title>
+        <circle id="p1-mark-black-26-02" class="point" cx="239.73" cy="97.29" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="239.73" cy="97.29" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>26-03 — Black: 7.1</title>
+        <circle id="p1-mark-black-26-03" class="point" cx="255.55" cy="108.06" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="255.55" cy="108.06" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>26-04 — Black: 7.3</title>
+        <circle id="p1-mark-black-26-04" class="point" cx="271.36" cy="104.47" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="271.36" cy="104.47" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>26-05 — Black: 6.6</title>
+        <circle id="p1-mark-black-26-05" class="point" cx="287.18" cy="117.04" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="287.18" cy="117.04" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>26-06 — Black: 6.6</title>
+        <circle id="p1-mark-black-26-06" class="point" cx="303" cy="117.04" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="303" cy="117.04" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>26-07 — Black: 6.3</title>
+        <circle id="p1-mark-black-26-07" class="point" cx="318.82" cy="122.42" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="318.82" cy="122.42" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>26-08 — Black: 6</title>
+        <circle id="p1-mark-black-26-08" class="point" cx="334.64" cy="127.81" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="334.64" cy="127.81" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>26-09 — Black: 7</title>
+        <circle id="p1-mark-black-26-09" class="point" cx="350.45" cy="109.86" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="350.45" cy="109.86" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>26-10 — Black: 6.6</title>
+        <circle id="p1-mark-black-26-10" class="point" cx="366.27" cy="117.04" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="366.27" cy="117.04" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>26-11 — Black: 6.4</title>
+        <circle id="p1-mark-black-26-11" class="point" cx="382.09" cy="120.63" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="382.09" cy="120.63" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p1-series-all-16" class="series">
+      <path id="p1-line-all-16" class="line" d="M 49.91 163.71 L 65.73 160.12 L 81.55 160.12 L 97.36 160.12 L 113.18 158.33 L 129 161.92 L 144.82 158.33 L 160.64 158.33 L 176.45 156.53 L 192.27 154.74 L 208.09 156.53 L 223.91 158.33 L 239.73 156.53 L 255.55 158.33 L 271.36 158.33 L 287.18 158.33 L 303 160.12 L 318.82 161.92 L 334.64 161.92 L 350.45 160.12 L 366.27 161.92 L 382.09 163.71" fill="none" stroke="#ea580c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>25-01 — All 16+: 4</title>
+        <circle id="p1-mark-all-16-25-01" class="point" cx="49.91" cy="163.71" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="49.91" cy="163.71" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>25-02 — All 16+: 4.2</title>
+        <circle id="p1-mark-all-16-25-02" class="point" cx="65.73" cy="160.12" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="65.73" cy="160.12" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>25-03 — All 16+: 4.2</title>
+        <circle id="p1-mark-all-16-25-03" class="point" cx="81.55" cy="160.12" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="81.55" cy="160.12" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>25-04 — All 16+: 4.2</title>
+        <circle id="p1-mark-all-16-25-04" class="point" cx="97.36" cy="160.12" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="97.36" cy="160.12" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>25-05 — All 16+: 4.3</title>
+        <circle id="p1-mark-all-16-25-05" class="point" cx="113.18" cy="158.33" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="113.18" cy="158.33" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>25-06 — All 16+: 4.1</title>
+        <circle id="p1-mark-all-16-25-06" class="point" cx="129" cy="161.92" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="129" cy="161.92" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>25-07 — All 16+: 4.3</title>
+        <circle id="p1-mark-all-16-25-07" class="point" cx="144.82" cy="158.33" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="144.82" cy="158.33" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>25-08 — All 16+: 4.3</title>
+        <circle id="p1-mark-all-16-25-08" class="point" cx="160.64" cy="158.33" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="160.64" cy="158.33" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>25-09 — All 16+: 4.4</title>
+        <circle id="p1-mark-all-16-25-09" class="point" cx="176.45" cy="156.53" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="176.45" cy="156.53" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>25-11 — All 16+: 4.5</title>
+        <circle id="p1-mark-all-16-25-11" class="point" cx="192.27" cy="154.74" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="192.27" cy="154.74" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>25-12 — All 16+: 4.4</title>
+        <circle id="p1-mark-all-16-25-12" class="point" cx="208.09" cy="156.53" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="208.09" cy="156.53" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>26-01 — All 16+: 4.3</title>
+        <circle id="p1-mark-all-16-26-01" class="point" cx="223.91" cy="158.33" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="223.91" cy="158.33" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>26-02 — All 16+: 4.4</title>
+        <circle id="p1-mark-all-16-26-02" class="point" cx="239.73" cy="156.53" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="239.73" cy="156.53" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>26-03 — All 16+: 4.3</title>
+        <circle id="p1-mark-all-16-26-03" class="point" cx="255.55" cy="158.33" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="255.55" cy="158.33" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>26-04 — All 16+: 4.3</title>
+        <circle id="p1-mark-all-16-26-04" class="point" cx="271.36" cy="158.33" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="271.36" cy="158.33" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>26-05 — All 16+: 4.3</title>
+        <circle id="p1-mark-all-16-26-05" class="point" cx="287.18" cy="158.33" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="287.18" cy="158.33" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>26-06 — All 16+: 4.2</title>
+        <circle id="p1-mark-all-16-26-06" class="point" cx="303" cy="160.12" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="303" cy="160.12" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>26-07 — All 16+: 4.1</title>
+        <circle id="p1-mark-all-16-26-07" class="point" cx="318.82" cy="161.92" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="318.82" cy="161.92" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>26-08 — All 16+: 4.1</title>
+        <circle id="p1-mark-all-16-26-08" class="point" cx="334.64" cy="161.92" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="334.64" cy="161.92" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>26-09 — All 16+: 4.2</title>
+        <circle id="p1-mark-all-16-26-09" class="point" cx="350.45" cy="160.12" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="350.45" cy="160.12" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>26-10 — All 16+: 4.1</title>
+        <circle id="p1-mark-all-16-26-10" class="point" cx="366.27" cy="161.92" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="366.27" cy="161.92" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>26-11 — All 16+: 4</title>
+        <circle id="p1-mark-all-16-26-11" class="point" cx="382.09" cy="163.71" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="382.09" cy="163.71" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p1-legend">
+      <rect id="p1-legend-swatch-black" x="148.50" y="296" width="11" height="11" fill="#2563eb"/>
+      <text id="p1-legend-label-black" class="legend-label" x="164.50" y="305" fill="#1f2328" font-size="11" style="font-size:11px">Black</text>
+      <rect id="p1-legend-swatch-all-16" x="207.50" y="296" width="11" height="11" fill="#ea580c"/>
+      <text id="p1-legend-label-all-16" class="legend-label" x="223.50" y="305" fill="#1f2328" font-size="11" style="font-size:11px">All 16+</text>
+    </g>
+    <g id="p1-annotations"><!-- panel annotations --></g>
+  </svg>
+  <g id="brand">
+  <svg x="20" y="405" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="420" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:61609/a/2c004e446ecfec650bd6fef94331c0a7.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p>Rating: 1 Pinocchio. The piece is mostly sound interview-driven reporting. Its BLS paragraph is the weak spot: 8.2% is a single month's peak (Nov 2025) set against a national rate from other months (4.5% that month), and 6.4% is one month of 2026. The 94% young Black voter figure appears in no source found. Mr. Adams' '6,000 appointments' conflicts with the governor's office estimate of about 1,500 per term.</p>
+</section>
+<section>
+<h2>Misleading framing</h2>
+<p>The unemployment paragraph pairs a single-month Black peak (8.2%, Nov 2025) with a national rate from a different month and calls it '2025', then gives one month of 2026 (6.4%) as the year's figure; the Black rate ran 6.0-7.7% across 2026.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s0" checked><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s1"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s2"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s3-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s3-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 85/100 — mostly honest</strong> &middot; <strong>Bias +33/100 — somewhat biased</strong></p><p>5 claims graded, 0 not gradable, 3 fell short. In this article only.</p></div>
+<p><strong>2</strong> true &middot; <strong>3</strong> mostly true &middot; <strong>5</strong> assertions checked</p>
+<input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s0" checked><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s1"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s2"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s3"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s4"><table><thead><tr><th><label class="srth" for="s3-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>7</td><td>Democratic candidates propelled to historic victories by Black Texans; Democrats won every statewide seat.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.texastribune.org/2026/11/05/texas-democrats-election-statewide-blue-wave/">Texas Tribune election story</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>The unemployment rate for Black Americans rose sharply in 2025, reaching 8.2%, compared to the national average of 4.2%, according to U.S. Bureau of Labor Statistics data.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.employment_statistics</code>; <a href="https://www.bls.gov/charts/employment-situation/civilian-unemployment-rate.htm">BLS chart page (403 to this fetch tool; figures read from warehouse BLS series)</a></td></tr><tr class="verdict-mostly-true"><td>2</td><td>The most recent data from the government agency shows a 6.4% unemployment rate for Black people in 2026.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.employment_statistics</code>; <a href="https://www.bls.gov/news.release/empsit.t02.htm">BLS CPS table A-2 (403 to this fetch tool)</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>Hinojosa has already reaffirmed her promise to tackle the state's cost-of-living problems by proposing to send $1,500 to every Texas household.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.texastribune.org/2026/11/10/texas-1500-check-gina-hinojosa-bill/">Texas Tribune, Nov. 10</a></td></tr><tr class="verdict-true"><td>6</td><td>Last month, Menefee introduced the Suicide Prevention for At-Risk K-12 Students (SPARKS) Act.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.quiverquant.com/bills/119/hr-10991">H.R. 10991 tracker</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>7</td><td>Democratic candidates propelled to historic victories by Black Texans; Democrats won every statewide seat.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.texastribune.org/2026/11/05/texas-democrats-election-statewide-blue-wave/">Texas Tribune election story</a></td></tr><tr class="verdict-true"><td>6</td><td>Last month, Menefee introduced the Suicide Prevention for At-Risk K-12 Students (SPARKS) Act.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.quiverquant.com/bills/119/hr-10991">H.R. 10991 tracker</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>Hinojosa has already reaffirmed her promise to tackle the state's cost-of-living problems by proposing to send $1,500 to every Texas household.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.texastribune.org/2026/11/10/texas-1500-check-gina-hinojosa-bill/">Texas Tribune, Nov. 10</a></td></tr><tr class="verdict-mostly-true"><td>2</td><td>The most recent data from the government agency shows a 6.4% unemployment rate for Black people in 2026.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.employment_statistics</code>; <a href="https://www.bls.gov/news.release/empsit.t02.htm">BLS CPS table A-2 (403 to this fetch tool)</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>The unemployment rate for Black Americans rose sharply in 2025, reaching 8.2%, compared to the national average of 4.2%, according to U.S. Bureau of Labor Statistics data.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.employment_statistics</code>; <a href="https://www.bls.gov/charts/employment-situation/civilian-unemployment-rate.htm">BLS chart page (403 to this fetch tool; figures read from warehouse BLS series)</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>7</td><td>Democratic candidates propelled to historic victories by Black Texans; Democrats won every statewide seat.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.texastribune.org/2026/11/05/texas-democrats-election-statewide-blue-wave/">Texas Tribune election story</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>Hinojosa has already reaffirmed her promise to tackle the state's cost-of-living problems by proposing to send $1,500 to every Texas household.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.texastribune.org/2026/11/10/texas-1500-check-gina-hinojosa-bill/">Texas Tribune, Nov. 10</a></td></tr><tr class="verdict-true"><td>6</td><td>Last month, Menefee introduced the Suicide Prevention for At-Risk K-12 Students (SPARKS) Act.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.quiverquant.com/bills/119/hr-10991">H.R. 10991 tracker</a></td></tr><tr class="verdict-mostly-true"><td>2</td><td>The most recent data from the government agency shows a 6.4% unemployment rate for Black people in 2026.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.employment_statistics</code>; <a href="https://www.bls.gov/news.release/empsit.t02.htm">BLS CPS table A-2 (403 to this fetch tool)</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>The unemployment rate for Black Americans rose sharply in 2025, reaching 8.2%, compared to the national average of 4.2%, according to U.S. Bureau of Labor Statistics data.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.employment_statistics</code>; <a href="https://www.bls.gov/charts/employment-situation/civilian-unemployment-rate.htm">BLS chart page (403 to this fetch tool; figures read from warehouse BLS series)</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>1</td><td>The unemployment rate for Black Americans rose sharply in 2025, reaching 8.2%, compared to the national average of 4.2%, according to U.S. Bureau of Labor Statistics data.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.employment_statistics</code>; <a href="https://www.bls.gov/charts/employment-situation/civilian-unemployment-rate.htm">BLS chart page (403 to this fetch tool; figures read from warehouse BLS series)</a></td></tr><tr class="verdict-mostly-true"><td>2</td><td>The most recent data from the government agency shows a 6.4% unemployment rate for Black people in 2026.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.employment_statistics</code>; <a href="https://www.bls.gov/news.release/empsit.t02.htm">BLS CPS table A-2 (403 to this fetch tool)</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>Hinojosa has already reaffirmed her promise to tackle the state's cost-of-living problems by proposing to send $1,500 to every Texas household.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.texastribune.org/2026/11/10/texas-1500-check-gina-hinojosa-bill/">Texas Tribune, Nov. 10</a></td></tr><tr class="verdict-true"><td>6</td><td>Last month, Menefee introduced the Suicide Prevention for At-Risk K-12 Students (SPARKS) Act.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.quiverquant.com/bills/119/hr-10991">H.R. 10991 tracker</a></td></tr><tr class="verdict-true"><td>7</td><td>Democratic candidates propelled to historic victories by Black Texans; Democrats won every statewide seat.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.texastribune.org/2026/11/05/texas-democrats-election-statewide-blue-wave/">Texas Tribune election story</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-mostly-true"><td>1</td><td>The unemployment rate for Black Americans rose sharply in 2025, reaching 8.2%, compared to the national average of 4.2%, according to U.S. Bureau of Labor Statistics data.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.employment_statistics</code>; <a href="https://www.bls.gov/charts/employment-situation/civilian-unemployment-rate.htm">BLS chart page (403 to this fetch tool; figures read from warehouse BLS series)</a></td></tr><tr class="verdict-mostly-true"><td>2</td><td>The most recent data from the government agency shows a 6.4% unemployment rate for Black people in 2026.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.employment_statistics</code>; <a href="https://www.bls.gov/news.release/empsit.t02.htm">BLS CPS table A-2 (403 to this fetch tool)</a></td></tr><tr class="verdict-true"><td>6</td><td>Last month, Menefee introduced the Suicide Prevention for At-Risk K-12 Students (SPARKS) Act.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.quiverquant.com/bills/119/hr-10991">H.R. 10991 tracker</a></td></tr><tr class="verdict-true"><td>7</td><td>Democratic candidates propelled to historic victories by Black Texans; Democrats won every statewide seat.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.texastribune.org/2026/11/05/texas-democrats-election-statewide-blue-wave/">Texas Tribune election story</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>Hinojosa has already reaffirmed her promise to tackle the state's cost-of-living problems by proposing to send $1,500 to every Texas household.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.texastribune.org/2026/11/10/texas-1500-check-gina-hinojosa-bill/">Texas Tribune, Nov. 10</a></td></tr></tbody></table><label class="srtreset" for="s3-t2-s0">reset order</label>
+<h3>Claims by Talarico — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>1 claims graded, 0 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>1</strong> true &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>8</td><td>Talarico expressed willingness to collaborate with President Donald Trump on issues like expanding healthcare access, childcare and reducing regulations to build more housing.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.fox7austin.com/news/talarico-warms-trump-says-he-wants-help-fulfill-some-maga-promises">Fox 7 Austin</a></td></tr>
+</tbody></table>
+<h3>Claims by Michael Adams — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 25/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias -100/100 — too few errors to characterize</strong></p><p>1 claims graded, 0 not gradable, 1 fell short. In this article only.</p></div>
+<p><strong>1</strong> mostly false &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-mostly-false"><td>9</td><td>I believe (Gov.-elect Gina) Hinojosa will have over 6,000 appointments.</td><td><strong>mostly false</strong> &middot; central claim</td><td>Checked against: <a href="https://gov.texas.gov/organization/appointments">Texas Governor's Appointments page</a></td></tr>
+</tbody></table>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>1</strong> true &middot; <strong>1</strong> mostly true &middot; <strong>1</strong> unsupported &middot; <strong>3</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th></tr></thead><tbody>
+<tr class="verdict-mostly-true"><td>3</td><td>Talarico won 91% of Black voters, a 16-point swing from 2024.</td><td><strong>mostly true</strong></td></tr>
+<tr class="verdict-unsupported"><td>4</td><td>winning 94% of young Black voters</td><td><strong>unsupported</strong></td></tr>
+<tr class="verdict-true"><td>10</td><td>Texas SNAP benefits have been cut or changed (linked story: enrollment 2.8 million in September, lowest since August 2009, down 20.8% year over year).</td><td><strong>true</strong></td></tr>
+</tbody></table>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-mostly-true"><summary>#1 &middot; <strong>mostly true</strong> &mdash; The unemployment rate for Black Americans rose sharply in 2025, reaching 8.2%, compared to the national average of 4.2%, according to U.S. Bureau of Labor Statistics data.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Black LNS14000006: Jan 6.2, Aug 7.6, Nov 8.2, Dec 7.5; national LNS14000000: Nov 4.5 <code>econ.employment_statistics</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bls.gov/charts/employment-situation/civilian-unemployment-rate.htm">BLS chart page (403 to this fetch tool; figures read from warehouse BLS series)</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says the national rate was 4.2% alongside the 8.2% reading; the evidence says the national rate was 4.5% in November 2025, the month Black unemployment was 8.2%. The claim also presents one month's peak as the 2025 level; the 2025 monthly average was about 6.9% for Black workers.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, period, series, value FROM econ.employment_statistics WHERE series IN ('LNS14000006','LNS14000000') AND &quot;year&quot; &gt;= 2025</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#2 &middot; <strong>mostly true</strong> &mdash; The most recent data from the government agency shows a 6.4% unemployment rate for Black people in 2026.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Nov 2026: 6.4; 2026 monthly range 6.0-7.7 <code>econ.employment_statistics</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/empsit.t02.htm">BLS CPS table A-2 (403 to this fetch tool)</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim says 6.4% is the rate 'in 2026'; the evidence says it is the November 2026 monthly reading only, and Jan-Oct 2026 ranged 6.0-7.7%.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, period, value FROM econ.employment_statistics WHERE series='LNS14000006' AND &quot;year&quot;=2026</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#3 &middot; <strong>mostly true</strong> &mdash; Talarico won 91% of Black voters, a 16-point swing from 2024.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>91-8 NYT estimate; 90-8 exit poll<ul class="claim-sources"><li><a href="https://defendernetwork.com/news/politics/black-voter-surge-delivered-big-midterm-margins-for-talarico/">Defender Network</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim states 91% as a result; the evidence says it is an NYT 'validated estimate' (91 to 8) with a statewide exit poll at 90 to 8, and the Defender calls the change a '16-point increase'.</dd>
+<dt>Warehouse searched for</dt><dd>Texas 2026 Black voter share Senate</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#4 &middot; <strong>unsupported</strong> &mdash; winning 94% of young Black voters</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://defendernetwork.com/news/politics/black-voter-surge-delivered-big-midterm-margins-for-talarico/">Defender Network</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>The linked Defender article, fetched with find on '94%' and 'young', has neither; web searches found none. Warehouse has no 2026 election or exit-poll data.</dd>
+<dt>No page loaded because</dt><dd>No page carrying the 94% figure was found.</dd>
+<dt>Warehouse searched for</dt><dd>Texas 2026 Black voter share Senate</dd>
+<dt>Web searches run</dt><dd>Talarico Black voters 91% 94% young Black voters swing from 2024 Texas</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#5 &middot; <strong>mostly true</strong> &mdash; Hinojosa has already reaffirmed her promise to tackle the state's cost-of-living problems by proposing to send $1,500 to every Texas household.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Gutierrez filed bill; Hinojosa pledge<ul class="claim-sources"><li><a href="https://www.texastribune.org/2026/11/10/texas-1500-check-gina-hinojosa-bill/">Texas Tribune, Nov. 10</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim says Hinojosa is proposing the payments; the evidence says it is her campaign pledge and state Sen. Roland Gutierrez filed the bill (SB 297).</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; Last month, Menefee introduced the Suicide Prevention for At-Risk K-12 Students (SPARKS) Act.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Introduced Nov. 11, 2026, sponsor Menefee<ul class="claim-sources"><li><a href="https://www.quiverquant.com/bills/119/hr-10991">H.R. 10991 tracker</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Quiver Quant's page for H.R. 10991 'Suicide Prevention for At-Risk K-12 Students Act' lists Menefee as sponsor and 'Introduced in House' on Nov. 11, 2026. SPARKS acronym not printed there; title matches.</dd>
+<dt>Warehouse searched for</dt><dd>Menefee House bill suicide prevention K-12 students</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#7 &middot; <strong>true</strong> &mdash; Democratic candidates propelled to historic victories by Black Texans; Democrats won every statewide seat.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Every statewide seat won by Democrats<ul class="claim-sources"><li><a href="https://www.texastribune.org/2026/11/05/texas-democrats-election-statewide-blue-wave/">Texas Tribune election story</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Tribune's Nov. 5 election story: Democrats won 'every statewide seat'. Warehouse officials.senate/governor tables do not load 2026. The 'propelled by Black Texans' cause is analysts' view, not tested here.</dd>
+<dt>Warehouse searched for</dt><dd>Texas 2026 statewide election results Senate governor</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#8 &middot; <strong>true</strong> &mdash; Talarico expressed willingness to collaborate with President Donald Trump on issues like expanding healthcare access, childcare and reducing regulations to build more housing.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Talarico — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Fox 7 quotes<ul class="claim-sources"><li><a href="https://www.fox7austin.com/news/talarico-warms-trump-says-he-wants-help-fulfill-some-maga-promises">Fox 7 Austin</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Fox 7 report of a podcast quotes Talarico on working with Trump on healthcare, childcare and slashing red tape to build homes.</dd>
+<dt>Warehouse searched for</dt><dd>Talarico Trump collaboration</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-false"><summary>#9 &middot; <strong>mostly false</strong> &mdash; I believe (Gov.-elect Gina) Hinojosa will have over 6,000 appointments.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Michael Adams — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>about 1,500 per four-year term<ul class="claim-sources"><li><a href="https://gov.texas.gov/organization/appointments">Texas Governor's Appointments page</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>against their own case</dd>
+<dt>Inaccuracy</dt><dd>Adams (hedged with 'I believe') says over 6,000; the governor's office states a governor makes about 1,500 appointments in a four-year term.</dd>
+<dt>Warehouse searched for</dt><dd>Texas governor appointments number</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; Texas SNAP benefits have been cut or changed (linked story: enrollment 2.8 million in September, lowest since August 2009, down 20.8% year over year).</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>2.8M; -20.8% YoY<ul class="claim-sources"><li><a href="https://www.texastribune.org/2026/10/23/texas-snap-food-assistance-stamps-record-low/">Texas Tribune SNAP story</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Linked Texas Tribune story states the 20.8% drop and lowest enrollment since Aug 2009 from HHSC data; not re-checked against HHSC's own table.</dd>
+<dt>Warehouse searched for</dt><dd>Texas SNAP enrollment</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>What was checked</h2>
+<p>Warehouse: econ.employment_statistics (BLS CPS series LNS14000006, LNS14000000). Election tables hold no 2026 results. Linked sources fetched: Defender Network, Tribune election, $1,500 and SNAP stories, Fox 7, Talarico email, bill tracker, donation and feedback pages. BLS pages and the TSU page returned 403 to the fetch tool; BLS figures came from the warehouse. Quotes from Tomas, Brown and Menefee are interview remarks without published text and were not graded.</p>
+</section>
+<section>
+<h2>What This Report Does Not Answer</h2>
+<ul><li><strong>Attributed quotes</strong>: Quotes from Tomas, Brown, Menefee are interview remarks with no published primary text; Talarico and Adams items graded.</li></ul>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>1 warehouse call ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 46 rows — 1854 ms</summary><pre><code>SELECT &quot;year&quot;, period, series, value FROM econ.employment_statistics WHERE series IN ('LNS14000006','LNS14000000') AND &quot;year&quot; &gt;= 2025 ORDER BY series, &quot;year&quot;, period</code></pre></details>
+
+</section>
+<footer>
+<p class="footnote">Not independently checked: Johnson 'culture wars' remark, Goodwin basic-allotment call, Hinojosa ICE pledge, Mamdani remark.</p>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>

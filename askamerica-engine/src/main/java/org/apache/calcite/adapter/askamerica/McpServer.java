@@ -9205,7 +9205,17 @@ public class McpServer {
             for (String u : loaded) {
                 sb.append("\n- ").append(u);
             }
+            sb.append("\nA copy that carries only the headline and the opening lines is a teaser, "
+                + "not the story, and MUST NOT be the only text the claims come from. When every "
+                + "copy that loaded is a teaser: read " + articleUrl + " with your own fetch "
+                + "tool and pass its headline and every sentence a claim is taken from, "
+                + "verbatim, in `article_client_text`. A web_search result snippet is not text "
+                + "your fetch tool read.");
         }
+        sb.append("\nWhatever text the claims come from, the check continues past the article: "
+            + "web_fetch the sources the story itself relies on (the agency releases it cites, "
+            + "the outlet's own data or methodology page) and grade each claim from them. A "
+            + "403 on the article is not a reason to grade fewer claims or to give no rating.");
         if (!failed.isEmpty()) {
             sb.append("\nDid not load: ").append(String.join(" , ", failed));
         }

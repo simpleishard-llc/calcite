@@ -1,0 +1,34 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Fact-check: Vite CVE-2026-140097</title></head><body style="font-family:sans-serif;max-width:900px;margin:auto">
+<h1>Fact-check: SecurityWeek, "Critical Vite Vulnerability Exploited Before CVE Publication"</h1>
+<img src="agent-dashboard.png" style="width:100%" alt="dashboard">
+<h2>Mostly accurate (1 Pinocchio); the headline's "before CVE publication" claim is the weak point</h2>
+<p>The technical claims check out against the Vite advisory, CISA's KEV entry and Unit 42. Affected and fixed versions, CVSS 9.1, CWE-116, the KEV date (2026-12-11), the due date (2026-12-14), BOD 26-04 and the Unit 42 Rust loader and Havoc Demon chain all match. I rate it <strong>1 Pinocchio</strong>.</p>
+<ul>
+<li><strong>Headline date problem.</strong> The article says the CVE was published Nov 30 and patches shipped Nov 9. The GitHub advisory is dated Nov 10, and SecurityOnline lists the CVE as published Nov 10. I found no source for Nov 30. If the CVE and advisory were public on Nov 10, "exploited before CVE publication" is not supported by the dates I could verify, although the article attributes it to other researchers.</li>
+<li><strong>Not checkable here:</strong> VulnCheck's "under 24 hours after CVE ID" and "700+ IPs" claims, the Dec 2 backdoor, SSH key and Docker escalation, and the "two weeks before publication" sightings. The source is a LinkedIn post I could not access, and no other source I found repeats these figures.</li>
+<li><strong>Could change the grade:</strong> a primary source (the CVE record) showing a Nov 30 publication would move this to 0 Pinocchios. Confirmation that the CVE and advisory were public on Nov 10 would move it toward 2.</li>
+<li>The article says "unauthenticated" and "exposed to a network". The advisory agrees: only dev servers exposed with --host or server.host are affected. This is not a misleading omission, since the article notes it.</li>
+</ul>
+<h2>Claim-by-claim</h2>
+<table border="1" cellpadding="4"><tr><th>Claim</th><th>Result</th><th>Source</th></tr>
+<tr><td>CVSS 9.1, improper output encoding</td><td>True (CVSS v4 9.1, CWE-116)</td><td>GHSA</td></tr>
+<tr><td>Affected 4.0.0-6.4.5, 7.0.0-7.3.7, 8.0.0-8.1.6, 8.2.0-8.2.4, 8.3.0-8.3.6</td><td>True</td><td>GHSA</td></tr>
+<tr><td>Fixed 6.4.6, 7.3.8, 8.1.7, 8.2.5, 8.3.7, vite-plus 1.5.1</td><td>True</td><td>GHSA</td></tr>
+<tr><td>Virtual modules __vite-browser-external and __vite-optional-peer-dep</td><td>True</td><td>GHSA</td></tr>
+<tr><td>Allowlist bypass leading to file disclosure and code execution</td><td>True</td><td>GHSA, Unit 42</td></tr>
+<tr><td>Patches released Nov 9</td><td>Advisory dated Nov 10; one-day discrepancy, patch tag date not verified</td><td>GHSA</td></tr>
+<tr><td>CVE published Nov 30</td><td>Not corroborated; sources show Nov 10</td><td>GHSA, SecurityOnline</td></tr>
+<tr><td>KEV added Dec 11, 3-day deadline, BOD 26-04</td><td>True (due 2026-12-14)</td><td>CISA KEV</td></tr>
+<tr><td>Unit 42: reverse proxies and exposed dev servers, OS commands, recon, Rust loader, Havoc Demon</td><td>True</td><td>Unit 42</td></tr>
+<tr><td>VulnCheck: under 24h, 700+ IPs, Dec 2 backdoor, SSH key, Docker, AI and cloud credentials</td><td>Not checkable</td><td>LinkedIn inaccessible</td></tr>
+<tr><td>Exploitation attempts about two weeks before CVE publication</td><td>Not checkable</td><td>-</td></tr>
+</table>
+<p>Confidence: high on versions, scores and KEV details; low on the timeline. NVD itself could not be loaded.</p>
+<h2>Sources</h2><ul>
+<li>https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7</li>
+<li>https://www.cisa.gov/known-exploited-vulnerabilities-catalog</li>
+<li>https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-10-in-the-wild-exploitation-of-CVE-2026-140097.txt</li>
+<li>https://securityaffairs.com/205403/security/u-s-cisa-adds-vite-flaw-to-its-known-exploited-vulnerabilities-catalog.html</li>
+<li>https://securityonline.info/cve-2026-140097-vite-dev-server-rce-exploited/</li>
+<li>https://www.securityweek.com/critical-vite-vulnerability-exploited-before-cve-publication/</li></ul>
+</body></html>

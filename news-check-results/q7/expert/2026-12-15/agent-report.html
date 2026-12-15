@@ -1,0 +1,62 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Fact-check: electricity rates +43% and data-center discounts</title><style>body{font-family:sans-serif;max-width:1000px;margin:2em auto;line-height:1.45}td,th{font-size:13px;vertical-align:top}</style></head><body><h1>Fact-check: Fortune, "U.S. electricity rates have increased 43% since 2020"</h1><h2>Verdict: 2 Pinocchios - most numbers hold, but several are wrong or mislabeled and the headline's causal claim is not demonstrated</h2>
+<p>Of the article's checkable figures, the EIA 10.9% two-year rise (2024 to 2026 Jan-Sep average, residential, 16.43 to 18.22 c/kWh), the author's 14% rise (12.08/10.59 = 14.1%), the 30.2% usage-charge rise, the 2025 generation mix (58% fossil, 24% renewables, 18% nuclear of 4.43 trillion kWh) and the Goldman 31 and 41 GW figures check out. The "43% since 2020" figure matches the BLS CPI electricity index (Nov 2020 to Nov 2026: +43.1%) but the article does not say so; EIA's average residential price rose about 38.8% (Jan-Sep 2020 to Jan-Sep 2026), against 28.7% general inflation.</p>
+<ul>
+<li><strong>Wrong:</strong> flat charge $8.08 to $9.00 is +11.4%, not 11.1%.</li>
+<li><strong>Wrong:</strong> "utilities typically offer residential subscribers rates below what businesses pay." EIA 2025 averages: residential 17.23, commercial 13.37, industrial 8.51 c/kWh.</li>
+<li><strong>Wrong/mislabeled:</strong> 95 GW is Goldman's end-2027 capacity estimate, not demand. Goldman's 2027 demand figure is 66 GW. Goldman later trimmed capacity to 90 GW.</li>
+<li><strong>Wrong/mislabeled:</strong> "4.43 trillion kilowatts" should be kilowatt-hours, and that total is all U.S. electric power generation (4,425,029 thousand MWh, all sectors), not what "electric utilities" generated (utility sector: 2,304,535 thousand MWh).</li>
+<li><strong>Misleading comparison:</strong> the 10.9% is a two-year change, the 3.7% CPI is Dec 2025 to Nov 2026 (one year). The two-year CPI comparable is 6.1% (Jan-Sep averages) to 6.9% (Sep to Sep). Electricity still outran inflation, but by a smaller margin than the text implies. The CPI electricity index itself rose 3.7% over Dec 2025 to Nov 2026, far below the author's own 14%.</li>
+<li><strong>Unsupported:</strong> "natural gas prices doubled in Asia." I found about +51% (JKM, late April) to about +80% (one week after the conflict began), not 2x. Henry Hub fell about 9% after Feb 28. The US-little-impact point is supported.</li>
+<li><strong>Headline overreach:</strong> "secret discounts ... mean your bill is subsidizing them" is stated as fact. The Harvard Electricity Law Initiative (40 contracts) says terms are confidential, the shift is possible when new infrastructure is needed, and the amount cannot be determined. The Berkeley Lab/Brattle study finds load growth lowered real retail prices in recent years and that data-center presence does not change that. The article omits both. Real average retail prices were up only about 3% from 2019 to 2025.</li>
+<li><strong>Not checkable:</strong> the author's own utility bill figures (10.59, 12.08 c/kWh; $8.08, $9.00; 4.3 and 5.6 c/kWh) are personal data. Arithmetic was checked, the inputs were not.</li>
+</ul>
+<p><strong>What would change this:</strong> a cited source for "43%" using a comparable price series, or a primary source naming the discounted contracts, would lift the rating to 1. The rating rests partly on a single missing comparator: EIA's DEMO_KEY was rate-limited (HTTP 429) mid-run, so commercial and industrial prices came from EIA's published Electric Power Annual table 2.4 instead.</p>
+<p><img src="agent-dashboard.png" alt="Fact-check board" style="max-width:100%"></p>
+
+<h2>Claim-by-claim</h2>
+<table border="1" cellpadding="4" cellspacing="0">
+<tr><th>#</th><th>Claim</th><th>Finding</th><th>Source</th><th>Confidence</th></tr>
+<tr><td>1</td><td>EIA: residential price +10.9% 2024 to 2026</td><td>Confirmed (Jan-Sep avg 16.43 to 18.22 = +10.9%; Sep to Sep +8.0%; Jan to Jan +13.2%; window-dependent). Period undefined in article.</td><td>EIA API retail-sales</td><td>High</td></tr>
+<tr><td>2</td><td>Author rate 10.59 to 12.08, +14%</td><td>Arithmetic right (+14.1%); inputs not checkable</td><td>Computed</td><td>High (math)/n.a. (inputs)</td></tr>
+<tr><td>3</td><td>CPI +3.7% "over that same period"</td><td>True only for Dec 2025 to Nov 2026 (324.054 to 336.040); the 10.9% spans two years. Two-year CPI: 6.1-6.9%.</td><td>BLS CUUR0000SA0</td><td>High</td></tr>
+<tr><td>4</td><td>Rates +43% 2020 to 2026</td><td>CPI electricity Nov 2020 to Nov 2026 +43.1% (Sep to Sep +41.9%). EIA avg residential +38.8% (Jan-Sep avg); all-sector +35.6%; calendar 2020 to 2025 annual only +31.0%. Unsourced and nominal; inflation was 28.7%.</td><td>BLS SEHF01; EIA API</td><td>High</td></tr>
+<tr><td>5</td><td>Generation 40-60% of bill</td><td>Plausible: EIA 2025 generation about 56%, distribution about 30%, transmission about 14% (secondary reports of EIA, all customers)</td><td>Secondary (EIA figures)</td><td>Medium</td></tr>
+<tr><td>6</td><td>2025: 58% fossil (mostly gas), 24% renewables, 18% nuclear, 4.43 trillion "kilowatts"</td><td>Shares confirmed: fossil 58.2%, renewables 24.0%, nuclear 17.7%; gas is 70% of fossil. Unit wrong (kWh); attributed to utilities but is all producers.</td><td>EIA electric-power-operational-data 2025</td><td>High</td></tr>
+<tr><td>7</td><td>US/Israel attacked Iran end Feb 2026; Hormuz stopped for months; still below prewar in Oct</td><td>Supported: closure from Feb 28; Kpler crude exports about 70% of prewar week to Oct 14</td><td>EIA press586; Lloyd's List; search results</td><td>Medium</td></tr>
+<tr><td>8</td><td>Hormuz 20-25% of global supply</td><td>Roughly right (about 20% of oil, about 20% of LNG); I found no single source for 25%</td><td>Search results; EIA</td><td>Medium</td></tr>
+<tr><td>9</td><td>Asian gas prices doubled</td><td>Not supported: +51% to +80%</td><td>Search results (JKM)</td><td>Medium</td></tr>
+<tr><td>10</td><td>US gas little affected</td><td>Supported: Henry Hub down about 9% after Feb 28; EIA 2026 forecast $3.67 vs $3.53</td><td>EIA press586</td><td>High</td></tr>
+<tr><td>11</td><td>Flat charge 8.08 to 9.00 = +11.1%</td><td>+11.4%</td><td>Computed</td><td>High</td></tr>
+<tr><td>12</td><td>Usage charge 4.3 to 5.6 = +30.2%</td><td>Correct</td><td>Computed</td><td>High</td></tr>
+<tr><td>13</td><td>Goldman: 31 GW 2025, 41 GW 2026, 95 GW end-2027 data-center demand</td><td>31 and 41 confirmed; 95 GW is capacity, 2027 demand is 66 GW</td><td>Goldman Sachs post/press (goldmansachs.com 403)</td><td>Medium</td></tr>
+<tr><td>14</td><td>Residential rates below business rates</td><td>False: 17.23 vs 13.37 vs 8.51 c/kWh (2025)</td><td>EIA Electric Power Annual 2.4</td><td>High</td></tr>
+<tr><td>15</td><td>Data centers often got secret sizable discounts; residential subsidizes</td><td>Partly: Harvard found 40 confidential special contracts, secrecy confirmed, subsidy possible but unquantified. No dollar subsidy shown.</td><td>Harvard Electricity Law Initiative (via AOL/Business Insider, Mar 2025)</td><td>Medium</td></tr>
+<tr><td>16</td><td>Delivery about 30-40% of bills</td><td>Roughly: distribution about 30%, plus transmission about 14%</td><td>Secondary EIA figures</td><td>Medium</td></tr>
+<tr><td>17</td><td>Tech-funded research says data centers have little impact</td><td>Characterization consistent with industry reports; not individually verified</td><td>-</td><td>Low</td></tr>
+<tr><td>18</td><td>Bipartisan wish that data centers pay full costs</td><td>Opinion/characterization; not graded</td><td>-</td><td>-</td></tr>
+</table>
+<p>There are no direct attributed quotations in the piece; attributions are to EIA, Goldman Sachs, and unnamed researchers.</p>
+
+<h2>Caveats and method</h2>
+<ul>
+<li>EIA retail-sales monthly data end Sep 2026, so "2026" is a Jan-Sep average (n=9 months). BLS data run through Nov 2026; Oct 2025 CPI is missing from BLS (shutdown gap) and was not used.</li>
+<li>Different windows give different answers (10.9% vs 8.0% vs 13.2%), which is a reason to ask the author to name a window.</li>
+<li>The article does not show data centers caused the price rise; this is a national time series and cannot identify cause. A causal test would need state-level panel data with data-center load, which was outside scope.</li>
+<li>Primary pages (goldmansachs.com) blocked automated access; Goldman and Hormuz numbers rest on search-result summaries and a Goldman social post, so confidence is medium.</li>
+<li>Territories not included.</li>
+</ul>
+
+<h2>Sources</h2>
+<ul>
+<li>Article: https://fortune.com/2026/12/14/electricity-rates-43-percent-data-center-discounts-subsidize/</li>
+<li>EIA API v2 electricity/retail-sales and electric-power-operational-data (DEMO_KEY, queried 2026-12-15): https://api.eia.gov/v2/electricity/</li>
+<li>EIA Electric Power Annual table 2.4: https://www.eia.gov/electricity/annual/html/epa_02_04.html</li>
+<li>BLS Public Data API v1, series CUUR0000SA0 and CUUR0000SEHF01: https://api.bls.gov/publicAPI/v1/timeseries/data/</li>
+<li>EIA press release 2026-04-07: https://www.eia.gov/pressroom/releases/press586.php</li>
+<li>Goldman Sachs: https://www.goldmansachs.com/insights/articles/us-data-center-power-demand-projected-to-double-by-2027 (403) and https://x.com/GoldmanSachs/status/2057479735018455160</li>
+<li>Harvard Electricity Law Initiative coverage: https://www.aol.com/big-tech-striking-secret-deals-075701175.html</li>
+<li>Berkeley Lab retail price trends 2026 edition: https://eta-publications.lbl.gov/sites/default/files/2026-03/retail_price_trends_2026_edition.pdf</li>
+<li>Lloyd's List Hormuz briefs: https://www.lloydslistintelligence.com/resources/blog/strait-of-hormuz-brief-22-october-2026</li>
+<li>Gas market context: https://iea.blob.core.windows.net/assets/72079a0a-ec1e-48a1-b8e9-3042160b9378/GasMarketReport,Q3-2026.pdf</li>
+</ul>
+</body></html>
