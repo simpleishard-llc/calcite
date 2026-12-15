@@ -1658,10 +1658,23 @@
       "kind": "factual",
       "premise": null,
       "test": "True if Russia, through an official statement or the Kremlin, agreed to a ceasefire in the war with Ukraine around Dec. 25, 2026, after speaking with President Trump. False if Russia officially denied agreeing to such a ceasefire. Cannot be determined if Russia has made no official statement on it.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "Russia's Defense Ministry announced on Dec. 14, 2026 a ceasefire along the front line from 00:01 Moscow time on Dec. 24 to 00:01 on Dec. 26, as published by Interfax; Russia did not deny agreeing. The announced window is shorter than the three days the president described.",
+      "evidence": [
+        {
+          "label": "Interfax, Russian Defense Ministry statement on the holiday ceasefire (Russian)",
+          "url": "https://www.interfax.ru/russia/1135521"
+        },
+        {
+          "label": "Kyiv Post, Russian Defense Ministry confirms holiday ceasefires",
+          "url": "https://www.kyivpost.com/post/92962"
+        },
+        {
+          "label": "TASS, Ushakov on the Dec. 11 Putin-Trump call",
+          "url": "https://tass.com/politics/2233929"
+        }
+      ],
+      "check_run": "q209/askamerica/2026-12-15",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -1728,10 +1741,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if Russia is a member of the G20 and Ukraine is not. False if Ukraine is a G20 member or Russia is not. Cannot be determined if G20 membership cannot be read from an official source.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "supported",
+      "finding": "The G20's 19 member countries plus the European Union and African Union include Russia and not Ukraine, as listed by the University of Toronto G20 Research Group; the official g20.org members page refused automated reading and could not be read directly.",
+      "evidence": [
+        {
+          "label": "G20 Research Group, University of Toronto, G20 members",
+          "url": "https://g20.utoronto.ca/members.html"
+        },
+        {
+          "label": "Wikipedia, G20",
+          "url": "https://en.wikipedia.org/wiki/G20"
+        }
+      ],
+      "check_run": "q209/askamerica/2026-12-15",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -1824,10 +1846,15 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the United States and Vietnam signed a trade agreement that ends nearly all Vietnamese tariffs on U.S. goods and includes purchases of Boeing aircraft. False if official texts show no such agreement was signed or its terms leave substantial Vietnamese tariffs on U.S. goods. Cannot be determined if the agreement's text or signing status is not published.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "contradicted",
+      "finding": "The signed U.S.-Vietnam joint statement of Dec. 14, 2026 says the two sides \"have reached substantial conclusion\" in negotiations on the trade agreement and \"will now begin\" internal processes \"to prepare the ART for signature,\" so the agreement itself had not yet been signed. Its tariff and Boeing terms are not published, and signature remains pending.",
+      "evidence": [
+        {
+          "label": "White House, Joint statement on the U.S.-Viet Nam Agreement on Reciprocal, Fair, and Balanced Trade (Dec. 14, 2026)",
+          "url": "https://www.whitehouse.gov/briefings-statements/2026/12/joint-statement-on-an-agreement-between-the-united-states-of-america-and-the-socialist-republic-of-viet-nam-on-reciprocal-fair-and-balanced-trade/"
+        }
+      ],
+      "check_run": "q210/askamerica/2026-12-15",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -1856,10 +1883,19 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the U.S.-India trade deal signed at the G20 summit is officially valued at more than $500 billion and includes Boeing aircraft. False if official terms give a clearly lower value or no Boeing purchase. Cannot be determined if the deal's terms are not published.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "unsettled",
+      "finding": "No official text or valuation of the U.S.-India deal signed at the G20 was found; AP reports that few details were released. A February 2026 White House fact sheet on an earlier U.S.-India framework stated India's intent to buy over $500 billion of U.S. goods and did not mention aircraft.",
+      "evidence": [
+        {
+          "label": "White House fact sheet, U.S.-India trade framework (February 2026)",
+          "url": "https://www.whitehouse.gov/briefings-statements/2026/02/fact-sheet-the-united-states-and-india-announce-historic-trade-deal/"
+        },
+        {
+          "label": "AP via PBS News, U.S. and India sign trade deal at G20 summit, but details are scarce",
+          "url": "https://www.pbs.org/newshour/politics/watch-u-s-and-india-sign-trade-deal-at-g20-summit-but-details-are-scarce"
+        }
+      ],
+      "check_run": "q210/askamerica/2026-12-15",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -1888,10 +1924,27 @@
       "kind": "factual",
       "premise": null,
       "test": "True if the latest official U.S. economic growth figures (real GDP) show growth at a rate the U.S. has never reached before. False if official GDP data show the current growth rate has been exceeded in earlier periods. Cannot be determined if no current official growth figure is available.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "result": "contradicted",
+      "finding": "BEA's second estimate puts real GDP growth at a 4.3% annual rate in the third quarter of 2026, and the warehouse's BEA series shows many faster quarters, including 16.4% in 1978 Q2 and 34.9% in 2020 Q3, and faster years, such as 7.2% in 1984 against 2.3% in 2025. The third-quarter figure may still be revised; the statement's other possible reading, the size of the economy, was not tested.",
+      "evidence": [
+        {
+          "label": "econ.gdp_statistics (real GDP growth, quarterly, 1947-2026)",
+          "url": "https://askamerica.ai/catalog/schemas/econ/#gdp_statistics-table",
+          "askamerica": true,
+          "sql": "SELECT year, quarter, value FROM econ.gdp_statistics WHERE frequency='Q' AND metric='Gross domestic product' AND (year>=2025 OR value>=9) ORDER BY year, quarter"
+        },
+        {
+          "label": "econ.gdp_statistics (real GDP growth, annual, 1930-2025)",
+          "url": "https://askamerica.ai/catalog/schemas/econ/#gdp_statistics-table",
+          "askamerica": true,
+          "sql": "SELECT year, value FROM econ.gdp_statistics WHERE frequency='A' AND metric='Gross domestic product' AND (year>=2023 OR value>=7) ORDER BY value DESC"
+        },
+        {
+          "label": "BEA, Gross Domestic Product, third quarter 2026 (second estimate)",
+          "url": "https://www.bea.gov/data/gdp/gross-domestic-product"
+        }
+      ],
+      "check_run": "q211/askamerica/2026-12-15",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
@@ -1921,11 +1974,16 @@
       },
       "kind": "factual",
       "premise": null,
-      "test": "True if Donald Trump or his company built the Trump National Doral Miami resort. False if the resort was built by others before Trump acquired it. Cannot be determined if the property's construction history cannot be found.",
-      "result": "not_checked",
-      "finding": null,
-      "evidence": [],
-      "check_run": null,
+      "test": "True if Donald Trump or his company originally built the Trump National Doral Miami resort. False if the resort was built by others before Trump acquired it and his company did no substantial rebuilding. Cannot be determined if it was built by others but substantially renovated or rebuilt after Trump acquired it, so that the claim turns on how 'built' is read, or if the property's history cannot be found.",
+      "result": "unsettled",
+      "finding": "The resort opened in 1962 as the Doral Country Club, built by Carol Management; the Trump Organization bought it out of bankruptcy in 2012 and carried out a roughly $250 million renovation completed in 2016, as reported by Wikipedia. Whether that rebuilding fits \"I built it\" turns on how \"built\" is read.",
+      "evidence": [
+        {
+          "label": "Wikipedia, Trump National Doral Miami",
+          "url": "https://en.wikipedia.org/wiki/Trump_National_Doral_Miami"
+        }
+      ],
+      "check_run": "q211/askamerica/2026-12-15",
       "counter_statements": [],
       "counter_documents": [],
       "self_contradictions": [],
