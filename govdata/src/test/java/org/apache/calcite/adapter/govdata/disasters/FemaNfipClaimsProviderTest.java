@@ -41,7 +41,18 @@ class FemaNfipClaimsProviderTest {
           + "amountPaidOnBuildingClaim DECIMAL(12,2), amountPaidOnContentsClaim DECIMAL(12,2), "
           + "amountPaidOnIncreasedCostOfComplianceClaim DECIMAL(12,2), "
           + "totalBuildingInsuranceCoverage INTEGER, totalContentsInsuranceCoverage INTEGER, "
-          + "reportedZipCode VARCHAR, latitude DECIMAL(9,1), longitude DECIMAL(9,1))");
+          + "reportedZipCode VARCHAR, latitude DECIMAL(9,1), longitude DECIMAL(9,1), "
+          + "originalConstructionDate DATE, originalNBDate DATE, "
+          + "numberOfFloorsInTheInsuredBuilding SMALLINT, numberOfUnits SMALLINT, "
+          + "buildingDescriptionCode SMALLINT, foundationType VARCHAR, "
+          + "nfipCommunityNumberCurrent VARCHAR, netBuildingPaymentAmount DECIMAL(12,2), "
+          + "netContentsPaymentAmount DECIMAL(12,2), netIccPaymentAmount DECIMAL(12,2), "
+          + "buildingDamageAmount DECIMAL(12,2), contentsDamageAmount DECIMAL(12,2), "
+          + "buildingPropertyValue DECIMAL(12,2), buildingReplacementCost DECIMAL(12,2), "
+          + "floodEvent VARCHAR, eventDesignationNumber VARCHAR, waterDepth SMALLINT, "
+          + "elevationDifference SMALLINT, primaryResidenceIndicator BOOLEAN, "
+          + "rentalPropertyIndicator BOOLEAN, elevatedBuildingIndicator BOOLEAN, "
+          + "preFirmIndicator BOOLEAN)");
       for (String row : rows) {
         st.execute("INSERT INTO c VALUES (" + row + ")");
       }
@@ -53,7 +64,9 @@ class FemaNfipClaimsProviderTest {
   private static String row(int id, String county, String geoid, int year, String zip) {
     return id + ", " + county + ", " + geoid + ", 'AL', " + year + ", DATE '" + year
         + "-09-16', 'AE', '4', 1, 2, 1200.50, 300.25, 0, 250000, 100000, " + zip
-        + ", 30.5, -87.9";
+        + ", 30.5, -87.9, DATE '1975-03-02', DATE '0001-01-01', 2, 1, 11, 'Slab', '010001', "
+        + "1100.50, 200.25, 0, 5000.00, 800.00, 150000.00, 200000.00, 'Hurricane Sally', "
+        + "'DR-4563', 3, -1, TRUE, FALSE, FALSE, TRUE";
   }
 
   private static Map<Object, Map<String, Object>> byId(File file, int year) throws Exception {
@@ -95,7 +108,31 @@ class FemaNfipClaimsProviderTest {
     assertEquals("36532", r.get("reported_zip_code"));
     assertEquals(30.5, r.get("latitude"));
     assertEquals(-87.9, r.get("longitude"));
-    assertEquals(18, r.size());
+    assertEquals("1975-03-02", r.get("original_construction_date"));
+    assertNull(r.get("original_nb_date"), "FEMA's 0001-01-01 unknown-date sentinel is nulled");
+    assertEquals(2, r.get("number_of_floors"));
+    assertEquals(1, r.get("number_of_units"));
+    assertEquals(11, r.get("building_description_code"));
+    assertEquals("Slab", r.get("foundation_type"));
+    assertEquals("010001", r.get("nfip_community_number_current"));
+    assertEquals("010030112022", r.get("census_block_group"));
+    assertEquals(1100.50, r.get("net_building_payment"));
+    assertEquals(200.25, r.get("net_contents_payment"));
+    assertEquals(0.0, r.get("net_icc_payment"));
+    assertEquals(5000.0, r.get("building_damage_amount"));
+    assertEquals(800.0, r.get("contents_damage_amount"));
+    assertEquals(150000.0, r.get("building_property_value"));
+    assertEquals(200000.0, r.get("building_replacement_cost"));
+    assertEquals(2020, r.get("year_of_loss"));
+    assertEquals("Hurricane Sally", r.get("flood_event"));
+    assertEquals("DR-4563", r.get("event_designation_number"));
+    assertEquals(3, r.get("water_depth"));
+    assertEquals(-1, r.get("elevation_difference"));
+    assertEquals(Boolean.TRUE, r.get("primary_residence_indicator"));
+    assertEquals(Boolean.FALSE, r.get("rental_property_indicator"));
+    assertEquals(Boolean.FALSE, r.get("elevated_building_indicator"));
+    assertEquals(Boolean.TRUE, r.get("pre_firm_indicator"));
+    assertEquals(42, r.size());
     assertFalse(file.exists(), "the staged file is deleted once the rows are drained");
   }
 
