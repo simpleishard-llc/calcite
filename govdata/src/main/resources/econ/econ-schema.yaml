@@ -1340,8 +1340,9 @@ partitionedTables:
       National monthly CPI-U (all items, core less food and energy, shelter, rent, owners'
       equivalent rent, medical care, health insurance, day care and preschool, tuition, and
       water/sewerage maintenance), CPI-W (all items, NSA and SA; basis of the Social Security
-      COLA), the services and core-goods aggregates, plus PPI final demand finished goods —
-      33 index series, national level only, not rates. Shelter is SAH1, rent SEHA, owners' equivalent rent SEHC, medical care SAM (with
+      COLA), the services and core-goods aggregates, plus PPI final demand finished goods,
+      and the electricity, utility gas and energy services CPI — 39 index series, national level only, not
+      rates. Electricity is SEHF01, utility (piped) gas SEHF02, energy services SEHF. Shelter is SAH1, rent SEHA, owners' equivalent rent SEHC, medical care SAM (with
       commodities SAM1 and services SAM2), professional medical services SEMC, hospital
       services SEMD, health insurance SEME, tuition and childcare SEEB, college tuition SEEB01
       and day care and preschool SEEB03 (series ids are CUUR0000 + item code, not seasonally
@@ -1349,7 +1350,7 @@ partitionedTables:
       and SEEB03). The aggregates are services SAS, services less energy services SASLE ("core
       services"), commodities less food and energy SACL1E ("core goods") and services less
       rent of shelter SASL2RS, each NSA (CUUR0000) and seasonally adjusted (CUSR0000);
-      published year-over-year inflation rates use the NSA series. There are no stored annual-average rows: the annual average of a series is
+      published year-over-year inflation rates use the NSA series; SEHF, SEHF01 and SEHF02 are also stored in both forms. There are no stored annual-average rows: the annual average of a series is
       AVG(value) over its twelve months of a year (value is NULL for October 2025, which BLS
       did not publish because of the lapse in appropriations). Base periods differ by series, so compare
       changes within one series, not levels across series; the health insurance index is
@@ -1370,7 +1371,7 @@ partitionedTables:
         nullable: true
         comment: >
           BLS series identifier. This table is long-format: one row per (series, period), and it
-          mixes CPI with PPI, so ALWAYS filter on series. The 33 series loaded are:
+          mixes CPI with PPI, so ALWAYS filter on series. The 39 series loaded are:
           CUUR0000SA0 CPI-U, U.S. city average, all items, not seasonally adjusted (1982-84=100);
           CUUR0000SA0L1E CPI-U core, all items less food and energy, not seasonally adjusted;
           CUUR0000SEHG02 CPI-U Water and sewerage maintenance, U.S. city average, NSA;
@@ -1406,7 +1407,11 @@ partitionedTables:
           CUSR0000SAS CPI-U Services, seasonally adjusted;
           CUSR0000SASLE CPI-U Services less energy services (core services), seasonally adjusted;
           CUSR0000SACL1E CPI-U Commodities less food and energy (core goods), seasonally adjusted;
-          CUSR0000SASL2RS CPI-U Services less rent of shelter, seasonally adjusted.
+          CUSR0000SASL2RS CPI-U Services less rent of shelter, seasonally adjusted;
+          CUUR0000SEHF CPI-U Energy services (electricity plus utility gas), NSA;
+          CUUR0000SEHF01 CPI-U Electricity, NSA (the "electricity prices" index press coverage cites);
+          CUUR0000SEHF02 CPI-U Utility (piped) gas service, NSA;
+          CUSR0000SEHF, CUSR0000SEHF01 and CUSR0000SEHF02 the same three seasonally adjusted.
           All are index levels, not rates — compute inflation as a period-over-period change.
           The series do not share one start date at the source: CUUR0000SA0 (the series
           adjust_inflation uses) reaches back to 1913, others start decades later (shelter and
@@ -1491,6 +1496,12 @@ partitionedTables:
         - "CUSR0000SASLE"
         - "CUSR0000SACL1E"
         - "CUSR0000SASL2RS"
+        - "CUUR0000SEHF"
+        - "CUUR0000SEHF01"
+        - "CUUR0000SEHF02"
+        - "CUSR0000SEHF"
+        - "CUSR0000SEHF01"
+        - "CUSR0000SEHF02"
       rateLimit:  # BLS API limits: 500 daily queries, 25/series per query
         minIntervalMs: 1100  # Wait time between requests
         maxRetries: 3
@@ -1514,7 +1525,7 @@ partitionedTables:
           - "CUUR0000SEHG02"  # CPI Water and sewerage maintenance (U.S. city average, NSA)
           - "CWUR0000SA0"     # CPI-W all items, NSA (the index the Social Security COLA is computed from)
           - "CWSR0000SA0"     # CPI-W all items, seasonally adjusted
-          # 33 series in total: the BLS API allows 50 per request with a registration key.
+          # 39 series in total: the BLS API allows 50 per request with a registration key.
           - "CUUR0000SAH1"     # CPI Shelter, NSA
           - "CUUR0000SEHA"     # CPI Rent of primary residence, NSA
           - "CUUR0000SEHC"     # CPI Owners' equivalent rent of residences, NSA
@@ -1542,6 +1553,12 @@ partitionedTables:
           - "CUSR0000SASLE"      # CPI Services less energy services (core services), seasonally adjusted
           - "CUSR0000SACL1E"     # CPI Commodities less food and energy (core goods), seasonally adjusted
           - "CUSR0000SASL2RS"    # CPI Services less rent of shelter, seasonally adjusted
+          - "CUUR0000SEHF"     # CPI Energy services (electricity + utility gas), NSA
+          - "CUUR0000SEHF01"   # CPI Electricity, NSA
+          - "CUUR0000SEHF02"   # CPI Utility (piped) gas service, NSA
+          - "CUSR0000SEHF"     # CPI Energy services, seasonally adjusted
+          - "CUSR0000SEHF01"   # CPI Electricity, seasonally adjusted
+          - "CUSR0000SEHF02"   # CPI Utility (piped) gas service, seasonally adjusted
         startyear: "{year}"
         endyear: "{year}"
         registrationkey: "{env:BLS_API_KEY}"
