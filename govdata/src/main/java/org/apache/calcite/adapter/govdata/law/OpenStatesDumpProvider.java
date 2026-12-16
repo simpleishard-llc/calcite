@@ -122,6 +122,9 @@ public class OpenStatesDumpProvider implements DataProvider {
         statement.execute(view(e.getKey(), e.getValue()));
       }
       statement.execute(billsInScope());
+      for (String step : preparation(table)) {
+        statement.execute(step);
+      }
       ResultSet rows = statement.executeQuery(sql(table));
       opened = true;
       return new RowIterator(table, connection, rows);
@@ -160,6 +163,26 @@ public class OpenStatesDumpProvider implements DataProvider {
         + "JOIN (VALUES " + STATE_VALUES + ") st(postal, fips) ON st.postal = "
         + "upper(regexp_extract(j.id, '/(state|district|territory):([a-z]{2})/government$', 2)) "
         + "WHERE substr(" + started + ", 1, 4) >= '" + FIRST_YEAR + "'";
+  }
+
+  /**
+   * Statements run before the table's query. Member votes are the one join over a dump table far
+   * larger than memory: the small sides are materialized first and the join order is pinned, so
+   * the member votes are the streamed probe side. Left to the optimizer, which cannot size a CSV
+   * view, DuckDB builds on them instead and spills tens of gigabytes.
+   */
+  private static String[] preparation(String table) {
+    if (!"state_legislator_votes".equals(table)) {
+      return new String[0];
+    }
+    return new String[] {
+        "CREATE TEMP TABLE votes_in_scope AS SELECT v.id AS vote_event_id, s.bill_id, "
+            + "s.state_postal, substr(v.start_date, 1, 4) AS year "
+            + "FROM bills_in_scope s JOIN opencivicdata_voteevent v ON v.bill_id = s.bill_id "
+            + "WHERE v.start_date <> ''",
+        "CREATE TEMP TABLE person_party AS "
+            + "SELECT id, primary_party FROM opencivicdata_person",
+        "SET disabled_optimizers='join_order,build_side_probe_side'"};
   }
 
   static String sql(String table) {
@@ -203,13 +226,12 @@ public class OpenStatesDumpProvider implements DataProvider {
           + "WHERE v.start_date <> ''";
     }
     if ("state_legislator_votes".equals(table)) {
-      return "SELECT substr(v.start_date, 1, 4) AS year, pv.id AS legislator_vote_id, "
-          + "v.id AS vote_event_id, s.bill_id, s.state_postal, pv.voter_id AS person_id, "
-          + "pv.voter_name, nullif(p.primary_party, '') AS party, pv.\"option\" AS vote_cast "
-          + "FROM bills_in_scope s JOIN opencivicdata_voteevent v ON v.bill_id = s.bill_id "
-          + "JOIN opencivicdata_personvote pv ON pv.vote_event_id = v.id "
-          + "LEFT JOIN opencivicdata_person p ON p.id = pv.voter_id "
-          + "WHERE v.start_date <> ''";
+      return "SELECT v.year, pv.id AS legislator_vote_id, v.vote_event_id, v.bill_id, "
+          + "v.state_postal, pv.voter_id AS person_id, pv.voter_name, "
+          + "nullif(p.primary_party, '') AS party, pv.\"option\" AS vote_cast "
+          + "FROM opencivicdata_personvote pv "
+          + "JOIN votes_in_scope v ON v.vote_event_id = pv.vote_event_id "
+          + "LEFT JOIN person_party p ON p.id = pv.voter_id";
     }
     throw new IllegalArgumentException("Open States dump provider does not build table " + table);
   }
