@@ -2101,7 +2101,7 @@ public class EtlPipeline {
   }
 
   /** Matches a {@code {varName}} dimension-variable placeholder in a URL template. */
-  private static final Pattern URL_TEMPLATE_VAR = Pattern.compile("\\{[^{}]+\\}");
+  private static final Pattern URL_TEMPLATE_VAR = Pattern.compile("\\{(?!env:)[^{}]+\\}");
 
   /**
    * True when the pipeline-level freshness probe's URL (the effective URL substituted with an
@@ -2109,7 +2109,9 @@ public class EtlPipeline {
    * an unresolved {@code {varName}} placeholder, e.g. {@code {effective_year}}. Curly braces are
    * not valid URI characters, so probing such a URL always throws; the per-unit probe in
    * {@code processSingleBatch} is the one that actually checks freshness for a templated source,
-   * using each fetch unit's concrete substituted URL.
+   * using each fetch unit's concrete substituted URL. An {@code {env:NAME}} reference is not a
+   * partition placeholder: it resolves with an empty variable map, so it does not make a URL
+   * templated.
    */
   private static boolean isUrlTemplated(HttpSourceConfig sourceConfig,
       FreshnessConfig freshnessConfig) {

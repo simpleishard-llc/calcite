@@ -15007,10 +15007,11 @@ partitionedTables:
   - name: consumer_expenditures
     dataset_type: snapshot
     # One-request probe of the newest published year; the full pull (about 60 API requests) runs
-    # only when BLS publishes a new year (annual release, September).
+    # only when BLS publishes a new year (annual release, September). The probe sends the
+    # registration key: every worker probes, and BLS's unregistered daily quota is too small for that.
     freshness:
       type: version
-      probe_url: "https://api.bls.gov/publicAPI/v2/timeseries/data/CXUTOTALEXPLB0101M?latest=true"
+      probe_url: "https://api.bls.gov/publicAPI/v2/timeseries/data/CXUTOTALEXPLB0101M?latest=true&registrationkey={env:BLS_API_KEY}"
       version_field: "Results.series[0].data[0].year"
     pattern: "type=consumer_expenditures/*.parquet"
     partitions:
