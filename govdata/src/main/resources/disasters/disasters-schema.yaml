@@ -2360,7 +2360,8 @@ partitionedTables:
       incidents with a review or report in the database, so its yearly entrapment counts are lower
       than the annual totals the LLC and the NWCG Safety Gram publish (the LLC recorded 14
       entrapments for 2024 and 12 each for 2022 and 2023, several more than are here). Do not use
-      it alone to rank years or to confirm or reject a claim about national entrapment rates.
+      it alone to rank years or to confirm or reject a claim about national entrapment rates; the
+      published yearly totals are in wildland_fire_entrapment_annual.
       fatality_count and injury_count include members of the public (e.g. the 1991 Oakland Hills
       and 2005-2006 Texas and Oklahoma fires), and the per-agency columns are filled for only some
       incidents and need not sum to the totals. A row counts one incident, not the people caught.
@@ -2592,6 +2593,76 @@ partitionedTables:
         runCompaction: true
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 3
+        overwritePartitions: true
+
+  - name: wildland_fire_entrapment_annual
+    pattern: "type=wildland_fire_entrapment_annual/*.parquet"
+    partitions: *static_partitions
+    timeColumn: year
+    comment: >
+      Published annual totals of wildland firefighter entrapments, burnovers and fatalities, 2000 to
+      2025 — one row per (year, publisher, measure), hand-transcribed from the NWCG Safety Gram and
+      the Wildland Fire Lessons Learned Center (LLC) annual Incident Review Summary. Use this table
+      for yearly counts and trends. Always filter to one publisher and one measure: rows are not
+      additive, and the two publishers count differently and can disagree for the same year.
+      Entrapment incidents per year are the LLC measure entrapments, 2011-2025 (2011: 21, 2017: 20,
+      2024: 14, 2025: 5). Fatality totals run from 2000 (NWCG) and 2013 (LLC). A year or measure
+      with no row was not printed by the publisher; it does not mean zero. No publisher prints an
+      annual injury total or a breakdown by agency. These are counts, not rates.
+
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Calendar year the figure describes"
+      - name: publisher
+        type: string
+        nullable: false
+        comment: "Who printed it: 'NWCG' (Safety Gram) or 'Wildland Fire Lessons Learned Center' (Incident Review Summary)"
+      - name: measure
+        type: string
+        nullable: false
+        comment: "entrapments (all entrapment/burnover incidents), nonfatal_entrapments (incidents), people_entrapped, people_in_nonfatal_entrapments, fatalities (all wildland fire fatalities, any cause), entrapment_fatalities (fatalities in the Entrapment/Burnover category)"
+      - name: value
+        type: integer
+        nullable: false
+        comment: "The printed figure: a count of incidents or of people, per measure"
+      - name: source_document
+        type: string
+        nullable: false
+        comment: "Document the figure was transcribed from"
+      - name: source_url
+        type: string
+        nullable: false
+        comment: "URL of that document"
+      - name: note
+        type: string
+        nullable: true
+        comment: "Caveat on this figure, such as a later restatement; null otherwise"
+
+    source:
+      type: constants
+      file: "/disasters/wildland-fire-entrapment-annual.yaml"
+      path: "wildland_fire_entrapment_annual"
+
+    dimensions:
+      type:
+        - wildland_fire_entrapment_annual
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=wildland_fire_entrapment_annual/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/disasters"
+        tableName: wildland_fire_entrapment_annual
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        # Constants-sourced full snapshot: overwrite, or every run appends another copy.
         overwritePartitions: true
 
   - name: nws_zone_county

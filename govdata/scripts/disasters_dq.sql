@@ -5,6 +5,7 @@
 --         nfip_claims, nfip_policies, nfip_multiple_loss_properties, storm_events,
 --         wildfire_perimeters, ihp_housing_assistance_owners, ihp_housing_assistance_renters, ihp_valid_registrations_by_county,
 --         wildland_fire_incident_reviews
+--         wildland_fire_entrapment_annual
 -- All tables are Iceberg; reads via iceberg_scan.
 -- T4/T5 exclude partition columns 'type' and 'year'.
 -- nfip_policies is capped by dqRowLimit (50k/year) in DQ mode, so its T2 threshold is a
@@ -782,6 +783,56 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disaster
 SELECT schema, tbl, test, status, value, threshold, detail
 FROM dq_results
 ORDER BY schema, tbl, test;
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: wildland_fire_entrapment_annual (hand-transcribed published totals, #2168)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'disasters', 'wildland_fire_entrapment_annual', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildland_fire_entrapment_annual', allow_moved_paths := true) WHERE TRUE);
+
+INSERT INTO dq_results
+SELECT 'disasters', 'wildland_fire_entrapment_annual', 'T2_row_count',
+  CASE WHEN n >= 87 THEN 'pass' ELSE 'fail' END, n, 87, '87 transcribed figures through 2025; rows are only added'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildland_fire_entrapment_annual', allow_moved_paths := true) WHERE TRUE);
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildland_fire_entrapment_annual', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'disasters', 'wildland_fire_entrapment_annual', 'T4_all_null_cols',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END, n, 0, 'Fully-null columns'
+FROM (SELECT COUNT(*) AS n FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildland_fire_entrapment_annual', allow_moved_paths := true)) WHERE null_percentage = 100.0 AND column_name <> 'type');
+
+INSERT INTO dq_results
+SELECT 'disasters', 'wildland_fire_entrapment_annual', 'T5_all_same_value',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END, n, 0, 'Single-value columns'
+FROM (SELECT COUNT(*) AS n FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildland_fire_entrapment_annual', allow_moved_paths := true)) WHERE approx_unique <= 1 AND column_name <> 'type');
+
+INSERT INTO dq_results
+SELECT 'disasters', 'wildland_fire_entrapment_annual', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Null key, value or source'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildland_fire_entrapment_annual', allow_moved_paths := true) WHERE year IS NULL OR publisher IS NULL OR measure IS NULL OR value IS NULL OR source_url IS NULL);
+
+INSERT INTO dq_results
+SELECT 'disasters', 'wildland_fire_entrapment_annual', 'T6_pk_dupes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (year, publisher, measure)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildland_fire_entrapment_annual', allow_moved_paths := true) GROUP BY year, publisher, measure HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'disasters', 'wildland_fire_entrapment_annual', 'T7_year_range',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Years outside 2000 to last year, or negative values'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildland_fire_entrapment_annual', allow_moved_paths := true) WHERE year < 2000 OR year >= year(current_date) OR value < 0);
+
+INSERT INTO dq_results
+SELECT 'disasters', 'wildland_fire_entrapment_annual', 'T7_llc_entrapments_2022_2025',
+  CASE WHEN n = 4 THEN 'pass' ELSE 'fail' END, n, 4, 'LLC entrapments 2022-2025 = 12, 12, 14, 5'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildland_fire_entrapment_annual', allow_moved_paths := true) WHERE publisher = 'Wildland Fire Lessons Learned Center' AND measure = 'entrapments' AND (year, value) IN ((2022, 12), (2023, 12), (2024, 14), (2025, 5)));
+
+INSERT INTO dq_results
+SELECT 'disasters', 'wildland_fire_entrapment_annual', 'T7_llc_entrapments_2011_2020',
+  CASE WHEN n = 120 THEN 'pass' ELSE 'fail' END, n, 120, 'The 2020 summary states a total of 120 for 2011-2020'
+FROM (SELECT SUM(value) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildland_fire_entrapment_annual', allow_moved_paths := true) WHERE publisher = 'Wildland Fire Lessons Learned Center' AND measure = 'entrapments' AND year BETWEEN 2011 AND 2020);
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: wildland_fire_incident_reviews (snapshot, LLC incident review database, #2168)
