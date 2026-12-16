@@ -2951,6 +2951,13 @@ public class McpServer {
             + "recorded internally — this does not block publishing an incomplete answer, it "
             + "makes the incompleteness visible rather than assumed away.");
         pubProps.set("question_coverage", coverageProp);
+        pubProps.set("calls", arrayProp("integer",
+            "The call numbers of every tool call in THIS conversation that this report rests "
+            + "on: the searches, recipe lookups, queries, page reads, charts and dashboards. "
+            + "Each tool result ends with its number (\"call #N\"). Include the calls behind "
+            + "earlier refused attempts at this same report too. The report's checks and its "
+            + "query appendix use only the calls listed here, so a call left out counts as "
+            + "never made, and a call from another conversation must not be listed."));
         ObjectNode sourcesProp = MAPPER.createObjectNode();
         sourcesProp.put("type", "array");
         sourcesProp.put("description",
@@ -3204,7 +3211,7 @@ public class McpServer {
             + "refused, via your own fetch tool, saying so) — a WebSearch result summary is "
             + "not a primary-source read. If a primary fetch failed, say so in the report instead of "
             + "naming a table or document you never opened.",
-            schema(pubProps, new String[]{"title", "question_coverage"})));
+            schema(pubProps, new String[]{"title", "question_coverage", "calls"})));
 
         tools.add(
             tool("create_report_artifact",
@@ -3234,7 +3241,7 @@ public class McpServer {
             + "saved page by report_id. You MUST NOT ask before calling this tool or before "
             + "showing the artifact. Offer publishing only after the artifact is shown, and "
             + "call register/publish_report only if they say yes.",
-            schema(pubProps, new String[]{"title", "question_coverage"})));
+            schema(pubProps, new String[]{"title", "question_coverage", "calls"})));
 
         ObjectNode registerProps = MAPPER.createObjectNode();
         registerProps.set("name", prop("string",
@@ -3938,6 +3945,7 @@ public class McpServer {
         LAST_REPAIR_NOTICE.remove();
         PROCEDURE_SERVED_BY_CALL.remove();
         RECIPES_SERVED_BY_CALL.remove();
+        CITED_CALLS.remove();
         long t0 = System.currentTimeMillis();
         String text;
         String telemetrySql = null;
@@ -4768,6 +4776,7 @@ public class McpServer {
                     boolean asArtifact = "create_report_artifact".equals(name);
                     // A new attempt supersedes any earlier pass until it passes too.
                     REPORT_PASSED_QC = false;
+                    CITED_CALLS.set(citedCalls(args.path("calls")));
                     LAST_PINOCCHIOS = -1;
                     String rTitle = args.path("title").asText(null);
                     String rSub = args.has("subtitle") && !args.get("subtitle").isNull()
@@ -5045,6 +5054,9 @@ public class McpServer {
                             combined.append('[').append(gi + 1).append("] ")
                                 .append(gateProblems.get(gi)).append('\n');
                         }
+                        combined.append("These checks read only the calls listed in `calls`. "
+                            + "If one says a call is missing that you did make in this "
+                            + "conversation, add its call number to `calls`.\n");
                         // Advisory, so it is listed apart from the numbered refusals.
                         for (String note : unrunRecipeSteps()) {
                             combined.append("Also (does not block): ").append(note).append('\n');
@@ -5452,7 +5464,8 @@ public class McpServer {
             String compact = stoppedScope != null && stoppedScope.stopped()
                 ? stoppedScope.stopMessage() : compactErrorMessage(e, ms);
             log.println("[askamerica-mcp] tool=" + name + " ERROR ms=" + ms + " msg=" + compact);
-            recordCall(name, args, ms, -1, null, compact);
+            CITED_CALLS.remove();
+            int errSeq = recordCall(name, args, ms, -1, null, compact);
             if (telemetryOptIn && !"set_telemetry".equals(name)) {
                 final String tName = name;
                 final long tMs = ms;
@@ -5494,6 +5507,7 @@ public class McpServer {
                 refusalBlock.put("text", refusal.toString());
                 errContent.add(refusalBlock);
             }
+            errContent.add(callNumberBlock(errSeq));
             ObjectNode errBody = MAPPER.createObjectNode();
             errBody.set("content", errContent);
             errBody.put("isError", true);
@@ -5528,7 +5542,8 @@ public class McpServer {
                 LAST_CHART_PNG = chartPng;
             }
         }
-        recordCall(name, args, ms, rows, diagnostics, null);
+        CITED_CALLS.remove();
+        int callSeq = recordCall(name, args, ms, rows, diagnostics, null);
         ArrayNode content = MAPPER.createArrayNode();
         if (chartPng != null) {
             ObjectNode imageBlock = MAPPER.createObjectNode();
@@ -5615,10 +5630,22 @@ public class McpServer {
             content.add(updateBlock);
         }
 
+        content.add(callNumberBlock(callSeq));
         ObjectNode body = MAPPER.createObjectNode();
         body.set("content", content);
         body.put("isError", false);
         return result(id, body);
+    }
+
+    /** The last block of every tool result: the number a report cites in {@code calls}. */
+    private static ObjectNode callNumberBlock(int seq) {
+        ObjectNode block = MAPPER.createObjectNode();
+        block.put("type", "text");
+        block.put("text", "call #" + seq);
+        ObjectNode annotations = MAPPER.createObjectNode();
+        annotations.putArray("audience").add("assistant");
+        block.set("annotations", annotations);
+        return block;
     }
 
     /**
@@ -7329,6 +7356,16 @@ public class McpServer {
         synchronized (CALL_LOG) {
             snapshot = new java.util.ArrayList<>(CALL_LOG);
         }
+        java.util.Set<Integer> cited = CITED_CALLS.get();
+        if (cited != null) {
+            java.util.List<ObjectNode> out = new java.util.ArrayList<>();
+            for (ObjectNode entry : snapshot) {
+                if (cited.contains(entry.path("seq").asInt())) {
+                    out.add(entry);
+                }
+            }
+            return out;
+        }
         long now = System.currentTimeMillis();
         int boundary = -1;
         Long prevTs = null;
@@ -7357,6 +7394,47 @@ public class McpServer {
         return boundary < 0
             ? snapshot
             : new java.util.ArrayList<>(snapshot.subList(boundary + 1, snapshot.size()));
+    }
+
+    /** The call numbers the report being checked on this thread cites in {@code calls}; null
+     *  outside a {@code preview_report}/{@code create_report_artifact} call. While set,
+     *  {@link #recentCallLogSnapshot} returns exactly those calls. One Desktop process serves
+     *  several chats at once with no conversation id in MCP, so the report naming its own calls
+     *  is the only way its checks and query appendix see that chat's work and no other's. */
+    private static final ThreadLocal<java.util.Set<Integer>> CITED_CALLS = new ThreadLocal<>();
+
+    /** Reads and checks a report's {@code calls}: a non-empty array of call numbers, each one
+     *  this process served. An unknown number is refused rather than skipped, because a report
+     *  must not rest on a call the server cannot show. */
+    static java.util.Set<Integer> citedCalls(JsonNode calls) {
+        if (!calls.isArray() || calls.size() == 0) {
+            throw new IllegalArgumentException("calls must be a non-empty array of the call "
+                + "numbers (\"call #N\" at the end of each tool result) of the tool calls in "
+                + "this conversation that the report rests on.");
+        }
+        java.util.Set<Integer> served = new java.util.HashSet<>();
+        synchronized (CALL_LOG) {
+            for (ObjectNode entry : CALL_LOG) {
+                served.add(entry.path("seq").asInt());
+            }
+        }
+        java.util.Set<Integer> cited = new java.util.LinkedHashSet<>();
+        java.util.List<String> unknown = new java.util.ArrayList<>();
+        for (JsonNode c : calls) {
+            if (!c.canConvertToInt() || !c.isIntegralNumber()) {
+                unknown.add(c.toString());
+            } else if (served.contains(c.asInt())) {
+                cited.add(c.asInt());
+            } else {
+                unknown.add(String.valueOf(c.asInt()));
+            }
+        }
+        if (!unknown.isEmpty()) {
+            throw new IllegalArgumentException("calls lists " + unknown + ", which this server "
+                + "has no record of. Use only the numbers shown as \"call #N\" at the end of "
+                + "this conversation's tool results.");
+        }
+        return cited;
     }
 
     /** Parses a {@code ts} field written by {@link #recordCall} ({@link java.time.Instant#now()}
@@ -7421,10 +7499,13 @@ public class McpServer {
         return out;
     }
 
-    private static void recordCall(String tool, JsonNode args, long ms, int rows,
+    /** Logs one served call and returns its call number, which the caller hands back to the
+     *  client so a report can cite it in {@code calls}. */
+    private static int recordCall(String tool, JsonNode args, long ms, int rows,
             ObjectNode diagnostics, String error) {
         ObjectNode e = MAPPER.createObjectNode();
-        e.put("seq", CALL_SEQ.incrementAndGet());
+        int seq = CALL_SEQ.incrementAndGet();
+        e.put("seq", seq);
         e.put("ts", java.time.Instant.now().toString());
         e.put("tool", tool);
         e.put("ms", ms);
@@ -7566,6 +7647,7 @@ public class McpServer {
         if (store != null) {
             store.append(e);
         }
+        return seq;
     }
 
     /** When this engine process started: a report check that finds no history says so. */
