@@ -35,9 +35,7 @@ import java.util.regex.Pattern;
  * <h3>Exemptions</h3>
  * Three cases cannot produce a partial skip and are therefore safe despite a coarse partition:
  * <ul>
- *   <li><b>Single-valued dimensions</b> — a dimension with one value cannot distinguish two units:
- *       a one-element value list, or a custom dimension declaring the property
- *       {@code singleValued: "true"}.</li>
+ *   <li><b>Single-valued dimensions</b> — a dimension with one value cannot distinguish two units.</li>
  *   <li><b>Derived companions</b> — {@code effective_year} and {@code month_end} are computed from
  *       another dimension rather than being independent axes.</li>
  *   <li><b>A unit-invariant freshness probe</b> — when {@code probe_url} is a constant, every unit
@@ -172,12 +170,6 @@ final class PerUnitSkipSafety {
   /** A dimension resolving to exactly one value cannot distinguish two units. */
   private static boolean isSingleValued(DimensionConfig dimension) {
     if (dimension == null) {
-      return true;
-    }
-    // A custom resolver's values are not in the config; a resolver that always returns exactly one
-    // value says so with the dimension property singleValued.
-    if (dimension.getType() == DimensionType.CUSTOM
-        && "true".equals(dimension.getProperties().get("singleValued"))) {
       return true;
     }
     List<String> values = dimension.getValues();

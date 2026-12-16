@@ -7826,10 +7826,7 @@ partitionedTables:
 
   - name: state_bills
     pattern: "type=state_bills/year=*/*.parquet"
-    dataset_type: snapshot
     partitions: *scotus_year_partitions
-    freshness:
-      type: etag
     comment: >
       State legislature bills and resolutions: what was introduced in each statehouse, its title,
       subject, chamber of origin, latest action and passage date, such as a state's hospital price,
@@ -7846,10 +7843,11 @@ partitionedTables:
     dimensions:
       type:
         - state_bills
+      # The newest monthly dump is the change signal: each state_ table is rebuilt once per
+      # dump_month and skipped by the completion tracker until a newer month is published. No
+      # dataset_type: snapshot or freshness gate: an already-loaded month is a successful skip.
       dump_month:
         type: custom
-        properties:
-          singleValued: "true"
 
     columns:
       - <<: *partition_year
@@ -7939,11 +7937,8 @@ partitionedTables:
 
   - name: state_bill_sponsors
     pattern: "type=state_bill_sponsors/year=*/*.parquet"
-    dataset_type: snapshot
     dqRowLimit: 500000
     partitions: *scotus_year_partitions
-    freshness:
-      type: etag
     comment: >
       Who sponsored or authored each state legislature bill: one row per bill per sponsor, with the
       sponsor's name, role (primary author, cosponsor) and party, for counting sponsors by party and
@@ -7961,8 +7956,6 @@ partitionedTables:
         - state_bill_sponsors
       dump_month:
         type: custom
-        properties:
-          singleValued: "true"
 
     columns:
       - <<: *partition_year
@@ -8032,10 +8025,7 @@ partitionedTables:
 
   - name: state_roll_call_votes
     pattern: "type=state_roll_call_votes/year=*/*.parquet"
-    dataset_type: snapshot
     partitions: *scotus_year_partitions
-    freshness:
-      type: etag
     comment: >
       State legislature roll-call votes and their margins: how many voted yes and no on a state bill's
       passage or other motion in the state house, senate, assembly or committee, and whether it passed
@@ -8054,8 +8044,6 @@ partitionedTables:
         - state_roll_call_votes
       dump_month:
         type: custom
-        properties:
-          singleValued: "true"
 
     columns:
       - <<: *partition_year
@@ -8141,11 +8129,8 @@ partitionedTables:
 
   - name: state_legislator_votes
     pattern: "type=state_legislator_votes/year=*/*.parquet"
-    dataset_type: snapshot
     dqRowLimit: 500000
     partitions: *scotus_year_partitions
-    freshness:
-      type: etag
     comment: >
       How each state legislator voted on each state roll call: one row per member per vote, with the
       member's position and party, for party-line versus bipartisan breakdowns of state bill votes.
@@ -8163,8 +8148,6 @@ partitionedTables:
         - state_legislator_votes
       dump_month:
         type: custom
-        properties:
-          singleValued: "true"
 
     columns:
       - <<: *partition_year
