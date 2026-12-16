@@ -4121,7 +4121,11 @@ partitionedTables:
       - name: prison_cases
         type: long
         nullable: false
-        comment: Of cases, the number given a prison term (the rest got probation or a fine only)
+        comment: Of cases, the number given a prison term (cases minus prison_cases minus unknown_prison_cases got probation or a fine only)
+      - name: unknown_prison_cases
+        type: long
+        nullable: false
+        comment: Of cases, the number for which the Commission recorded no prison status (blank PRISDUM); such cases are in neither prison_cases nor the probation-or-fine remainder
       - name: mean_prison_months
         type: double
         nullable: true
