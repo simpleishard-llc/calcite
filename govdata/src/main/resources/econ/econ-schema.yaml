@@ -8523,6 +8523,178 @@ partitionedTables:
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 5
 
+  # --- MONTHLY TREASURY STATEMENT OUTLAYS BY AGENCY AND ACCOUNT (TABLE 5) ---
+  - name: mts_outlays_by_agency
+    pattern: "type=mts_outlays_by_agency/year=*/mts_outlays_by_agency.parquet"
+    # Treasury releases MTS ~8th business day after month-end; reopen the 2 most recently
+    # published years so a lookback-window fetch picks up any prior-month restatement.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    partitions: *standard_partitions
+    comment: >
+      Federal spending by department, agency and program account, monthly, from Table 5 of the
+      Treasury Monthly Treasury Statement (Fiscal Data v1/accounting/mts/mts_table_5, keyless).
+      About 800 lines per month-end from March 2015: program accounts such as "Grants to States
+      for Medicaid", "National Institutes of Health" or the Medicare trust funds' benefit
+      payments, each with gross outlays, applicable receipts and net outlays for the month, the
+      fiscal year to date, and the same point of the prior fiscal year. Use this table for a
+      specific agency or program; mts_outlays_by_function stops at budget function (it has no
+      Medicaid line). The lines form a tree (header, detail, subtotal), so never sum all rows:
+      for an agency total sum data_type_cd = 'D' rows of one agency_name at one record_date, or
+      read its "Total--..." row. Do not add fiscal-year-to-date amounts across record_dates.
+      The year partition is CALENDAR year; filter record_fiscal_year for a fiscal-year query.
+
+    dimensions:
+      type:
+        - mts_outlays_by_agency
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        minYear: 2015  # first record_date the source serves is 2015-03-31
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        dataLag: 0
+        releaseMonth: 1  # current year has partial-year data all year
+
+    columns:
+      - name: record_date
+        type: date
+        nullable: true
+        comment: Month-end date of this statement (YYYY-MM-DD)
+      - name: agency_name
+        type: string
+        nullable: true
+        comment: Department or agency section the line sits under, e.g. "Department of Health and Human Services". Total Outlays and Total Surplus (+) or Deficit (-) are their own sections.
+      - name: parent_desc
+        type: string
+        nullable: true
+        comment: Immediate parent line, e.g. "Centers for Medicare and Medicaid Services"; null for a section header.
+      - name: classification_desc
+        type: string
+        nullable: true
+        comment: "Treasury's line label, e.g. 'Grants to States for Medicaid'. Labels such as 'Other' repeat across agencies, so filter with agency_name too."
+      - name: classification_id
+        type: string
+        nullable: true
+        comment: Treasury's row id within a record_date
+      - name: parent_id
+        type: string
+        nullable: true
+        comment: classification_id of the parent row on the same record_date; null for a section header
+      - name: line_code_nbr
+        type: string
+        nullable: true
+        comment: Treasury's line code
+      - name: src_line_nbr
+        type: integer
+        nullable: true
+        comment: Line position in the printed table; unique within a record_date
+      - name: sequence_number_cd
+        type: string
+        nullable: true
+        comment: Outline number in the printed table, e.g. '8.8.1'
+      - name: sequence_level_nbr
+        type: integer
+        nullable: true
+        comment: Depth in the outline; 1 is a section header
+      - name: data_type_cd
+        type: string
+        nullable: true
+        comment: D = detail line, T = subtotal or total, S = header with no amounts
+      - name: record_type_cd
+        type: string
+        nullable: true
+        comment: Treasury's record type code, verbatim
+      - name: current_month_gross_outly_amt
+        type: double
+        nullable: true
+        comment: "Gross outlays for this single month, in dollars"
+      - name: current_month_app_rcpt_amt
+        type: double
+        nullable: true
+        comment: "Applicable receipts (offsets subtracted from gross outlays) for this single month, in dollars"
+      - name: current_month_net_outly_amt
+        type: double
+        nullable: true
+        comment: "Net outlays (gross less applicable receipts) for this single month, in dollars"
+      - name: current_fytd_gross_outly_amt
+        type: double
+        nullable: true
+        comment: "Gross outlays for the fiscal year to date through record_date, in dollars"
+      - name: current_fytd_app_rcpt_amt
+        type: double
+        nullable: true
+        comment: "Applicable receipts (offsets subtracted from gross outlays) for the fiscal year to date through record_date, in dollars"
+      - name: current_fytd_net_outly_amt
+        type: double
+        nullable: true
+        comment: "Net outlays (gross less applicable receipts) for the fiscal year to date through record_date, in dollars"
+      - name: prior_fytd_gross_outly_amt
+        type: double
+        nullable: true
+        comment: "Gross outlays for the same fiscal-year-to-date point in the PRIOR fiscal year, in dollars"
+      - name: prior_fytd_app_rcpt_amt
+        type: double
+        nullable: true
+        comment: "Applicable receipts (offsets subtracted from gross outlays) for the same fiscal-year-to-date point in the PRIOR fiscal year, in dollars"
+      - name: prior_fytd_net_outly_amt
+        type: double
+        nullable: true
+        comment: "Net outlays (gross less applicable receipts) for the same fiscal-year-to-date point in the PRIOR fiscal year, in dollars"
+      - name: record_fiscal_year
+        type: integer
+        nullable: true
+        comment: Federal fiscal year (Oct-Sep)
+      - name: record_fiscal_quarter
+        type: integer
+        nullable: true
+        comment: Federal fiscal quarter (1-4)
+
+    # One calendar year is at most ~9,800 rows, inside the API's 10,000-row page; the
+    # transformer fails the fetch if the API ever splits it.
+    source:
+      type: http
+      url: "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_5"
+      method: GET
+      parameters:
+        filter: "record_date:gte:{year}-01-01,record_date:lte:{year}-12-31"
+        sort: "record_date,src_line_nbr"
+        page[size]: "10000"
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.econ.MtsTable5Transformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=mts_outlays_by_agency/year=*/"
+      partition:
+        columns: [type, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
   # --- SOCIAL SECURITY TRUST FUND MONTHLY BALANCES (TREASURY MTS TABLE 6-D) ---
   - name: social_security_trust_fund_monthly
     pattern: "type=social_security_trust_fund_monthly/year=*/social_security_trust_fund_monthly.parquet"

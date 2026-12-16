@@ -2797,6 +2797,84 @@ FROM (
 );
 
 -- ============================================================================
+-- mts_outlays_by_agency (Treasury Monthly Treasury Statement Table 5)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'econ', 'mts_outlays_by_agency', 'existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '1',
+  'table is readable'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/mts_outlays_by_agency', allow_moved_paths := true) LIMIT 1));
+
+-- ~9,500 rows per calendar year; the floor allows a DQ run scoped to recent years
+INSERT INTO dq_results
+SELECT 'econ', 'mts_outlays_by_agency', 'row_count',
+  CASE WHEN n >= 15000 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '15000',
+  'row count floor'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/mts_outlays_by_agency', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'econ', 'mts_outlays_by_agency', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/mts_outlays_by_agency', allow_moved_paths := true))
+WHERE null_percentage = 100.0
+  AND column_name NOT IN ('type');
+
+INSERT INTO dq_results
+SELECT 'econ', 'mts_outlays_by_agency', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has only 1 distinct value'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/mts_outlays_by_agency', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('type');
+
+INSERT INTO dq_results
+SELECT 'econ', 'mts_outlays_by_agency', 'pk_duplicates',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'duplicate (record_date, src_line_nbr) keys'
+FROM (SELECT COUNT(*) AS bad FROM (
+  SELECT record_date, src_line_nbr
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/mts_outlays_by_agency', allow_moved_paths := true)
+  GROUP BY record_date, src_line_nbr HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'econ', 'mts_outlays_by_agency', 'pk_nulls',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'rows missing record_date, src_line_nbr, agency_name or classification_desc'
+FROM (SELECT COUNT(*) AS bad FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/mts_outlays_by_agency', allow_moved_paths := true)
+  WHERE record_date IS NULL OR src_line_nbr IS NULL OR agency_name IS NULL
+    OR classification_desc IS NULL));
+
+-- the detail lines of an agency add up to the Total row Treasury prints for it
+INSERT INTO dq_results
+SELECT 'econ', 'mts_outlays_by_agency', 'agency_reconciliation',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'agency sections whose detail lines do not sum to their printed total'
+FROM (SELECT COUNT(*) AS bad FROM (
+  SELECT record_date, agency_name
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/mts_outlays_by_agency', allow_moved_paths := true)
+  GROUP BY record_date, agency_name
+  HAVING ABS(SUM(CASE WHEN data_type_cd = 'D' THEN current_fytd_net_outly_amt END)
+    - MAX(CASE WHEN data_type_cd = 'T' AND sequence_level_nbr = 2
+        AND classification_desc = 'Total--' || agency_name THEN current_fytd_net_outly_amt END)) > 1));
+
+-- FY2026 Medicaid, confirmed against the source 2026-12-16: $722.98B vs $668.14B prior
+INSERT INTO dq_results
+SELECT 'econ', 'mts_outlays_by_agency', 'expected_values',
+  CASE WHEN n = 1 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '1',
+  'FY2026 Grants to States for Medicaid row at 2026-09-30'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/mts_outlays_by_agency', allow_moved_paths := true)
+  WHERE record_date = DATE '2026-09-30' AND classification_desc = 'Grants to States for Medicaid'
+    AND current_fytd_net_outly_amt BETWEEN 7.0e11 AND 7.5e11
+    AND prior_fytd_net_outly_amt BETWEEN 6.4e11 AND 6.9e11);
+
+-- ============================================================================
 -- treasury_interest_expense (Treasury Fiscal Data interest_expense, new 14 Nov 2026)
 -- ============================================================================
 
