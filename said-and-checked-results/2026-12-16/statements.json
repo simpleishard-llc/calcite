@@ -11377,10 +11377,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Census or survey data show most Americans get health coverage through employment. False if employer coverage is below half.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "ACS 5-year 2024 data show 181.5 million of 333.2 million people (54.5%) with employer-based coverage, and Census report P60-288 gives 53.8% for employment-based coverage, so employer coverage is above half in both. The ACS counts are \"alone or in combination,\" and I did not test the share of workers specifically.",
+   "evidence": [
+    {
+     "label": "census.acs_health_insurance_by_type (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/census/#acs_health_insurance_by_type-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", SUM(employer_based_coverage) emp, SUM(total_population) pop, SUM(employer_based_coverage)*1.0/SUM(total_population) share FROM census.acs_health_insurance_by_type WHERE geography='state' AND \"year\" IN (2019,2022,2024) GROUP BY \"year\" ORDER BY \"year\""
+    },
+    {
+     "label": "Census P60-288 health insurance coverage report",
+     "url": "https://www.census.gov/library/publications/2025/demo/p60-288.html"
+    }
+   ],
+   "check_run": "q285/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11409,10 +11420,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the package keeps the Medicare physician fee schedule from being cut for the rest of the year, building on the prior continuing resolution. False if the text differs.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 205 of H. Res. 1697 amends SSA 1848(t)(1)(G), the temporary Medicare physician fee schedule payment increase, replacing the April 1, 2027 sunset with January 1, 2028. That covers the rest of 2027, and the statement matches the text.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-14, H7072 (H. Res. 1697 text and Joyce remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7072.htm"
+    }
+   ],
+   "check_run": "q286/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11511,10 +11527,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official or published data show biologics are about 5% of U.S. prescriptions but about half of drug spending. False if the shares differ materially.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The one source I read, IQVIA, gives biologics at 46% of spending (2022) and no prescription share. I could not read the HHS fact sheet that reportedly states 5% and 51%, because it returned a 403. The 5% and 51% pairing is therefore neither confirmed nor ruled out.",
+   "evidence": [
+    {
+     "label": "IQVIA Insights Into the 2023 U.S. Pharmaceutical Market",
+     "url": "https://www.iqvia.com/locations/united-states/blogs/2023/07/insights-into-the-2023-us-pharmaceutical-market"
+    },
+    {
+     "label": "ASPE Competition in the Biologics Market, July 2025 (no prescription-share figure)",
+     "url": "https://www.aspe.hhs.gov/sites/default/files/documents/52fb7721fe1572f19e71a6a7092ff899/ASPE-Competition%20in%20the%20Biologics%20Market-July%202025.pdf"
+    },
+    {
+     "label": "Congressional Record H7072 (statement as spoken)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7072.htm"
+    }
+   ],
+   "check_run": "q287/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11545,10 +11574,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if HRSA data show about 80% of Texas counties are mental health professional shortage areas. False if HRSA's share differs materially.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "In AskAmerica's copy of HRSA's mental health shortage-area designations, 203 of Texas's 254 counties (79.9%) are designated as whole-county shortage areas, and 251 (98.8%) have at least part of the county designated. Either way, at least 80% of Texas counties are mental health shortage areas.",
+   "evidence": [
+    {
+     "label": "geo.counties (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/geo/#counties-table",
+     "askamerica": true,
+     "sql": "SELECT COUNT(DISTINCT county_fips) FROM geo.counties WHERE county_fips LIKE '48%' AND LENGTH(county_fips)=5"
+    },
+    {
+     "label": "Congressional Record H7072 (statement as spoken)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7072.htm"
+    }
+   ],
+   "check_run": "q287/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11577,10 +11617,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the package bans spread pricing by PBMs in Medicaid. False if it does not.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 113(b) of the Health Care Extenders and Improvement Act, as printed in the Congressional Record, requires State Medicaid managed-care contracts, including PBMs acting for the plan, to use a pass-through pricing model that bars \"any form of spread pricing,\" defined as amounts charged above what is paid to pharmacies or providers. The provision applies to contracts effective 18 months or more after enactment.",
+   "evidence": [
+    {
+     "label": "Congressional Record, H. Res. 1697 / Health Care Extenders and Improvement Act, Sec. 113, 2026-12-14",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7072.htm"
+    }
+   ],
+   "check_run": "q288/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11707,10 +11752,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if about half of Medicare beneficiaries are in Medicare Advantage and more than 74,000 enrollees live in NY-11. False if either figure differs materially.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Nationally, 54.8% of Medicare beneficiaries were in Medicare Advantage in 2024, which fits \"about half\". The latest CMS district report I could read (July 2024 data) shows 71,480 Medicare Advantage enrollees in NY-11, below 74,000. No newer district count was found, so a later vintage could differ.",
+   "evidence": [
+    {
+     "label": "health.medicare_geographic_variation (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/health/#medicare_geographic_variation-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM health.medicare_geographic_variation WHERE age_level='All' AND data_year=2024 AND (geo_level='National' OR geo_desc LIKE 'NY-Richmond%' OR geo_desc LIKE 'NY-Kings%' OR geo_desc='NY')"
+    },
+    {
+     "label": "Congressional Record H7113 remarks",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7072.htm"
+    },
+    {
+     "label": "CMS 2024 Medicare Beneficiary Enrollment by Congressional District and State (NY 11 row: 144,124 eligible, 71,480 total MA, 49.6%)",
+     "url": "https://www.govinfo.gov/content/pkg/CMR-HE22-00192334/pdf/CMR-HE22-00192334.pdf"
+    }
+   ],
+   "check_run": "q289/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11739,10 +11799,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if CDC or other official data show the named communities' adults are about 36% more likely to have diagnosed diabetes than U.S. adults overall. False if official data differ materially.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The HHS Office of Minority Health page, citing CDC/NCHS, says \"In 2024, AI/AN adults were 36% more likely than U.S. adults overall to have diabetes.\" Its table gives 13.6% against 10.0% for diagnosed diabetes, a ratio of 1.36, which is exactly the 36% in the statement.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7072",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7072.htm"
+    },
+    {
+     "label": "HHS OMH Diabetes and American Indians/Alaska Natives",
+     "url": "https://minorityhealth.hhs.gov/diabetes-and-american-indiansalaska-natives"
+    }
+   ],
+   "check_run": "q290/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11771,10 +11840,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official data show diabetes mortality for these groups nearly twice the national rate. False if official data differ materially.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The OMH page, citing NCHS \"Deaths: Final data for 2022\", says AI/AN people \"died from diabetes almost twice as often as the U.S. population overall.\" The age-adjusted rate is 47.7 against 24.1 per 100,000, a ratio of 1.98 (male 1.81, female 2.17), which fits \"nearly twice\". I read these figures only as OMH reproduces them, because the NVSR PDF itself returned HTTP 403.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7072",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7072.htm"
+    },
+    {
+     "label": "HHS OMH Diabetes and American Indians/Alaska Natives",
+     "url": "https://minorityhealth.hhs.gov/diabetes-and-american-indiansalaska-natives"
+    }
+   ],
+   "check_run": "q290/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11803,10 +11881,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a published projection (e.g. AAMC) shows a shortage of more than 140,000 physicians by 2038 (the stated figure as published). False if the projection differs materially.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "HRSA's National Center for Health Workforce Analysis projected a 2038 shortage of 141,160 FTE physicians (2023-2038 model), which is more than 140,000. HRSA's newer December 2026 release reportedly puts 2038 higher (204,930), so the statement holds either way. The AAMC's own projection runs to 2036 and does not cover 2038. I read the HRSA figure in the Advisory Board write-up, not in the HRSA document, because the HRSA pages returned 403.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7072 (statement text)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7072.htm"
+    },
+    {
+     "label": "Advisory Board on HRSA Physician Workforce Projections 2023-2038 (141,160 FTE by 2038)",
+     "url": "https://www.advisory.com/daily-briefing/2026/06/02/physician-shortage"
+    },
+    {
+     "label": "AHA on HRSA's newer 2039 projection (208,000 by 2039)",
+     "url": "https://www.aha.org/news/headline/2026-12-08-hrsa-projects-physician-shortage-reach-208000-2039"
+    }
+   ],
+   "check_run": "q291/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11867,10 +11958,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a published projection shows a shortage of more than 200,000 physicians by 2039. False if no such projection exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The quote appears verbatim in the Congressional Record. HRSA's updated physician projection, posted December 2026, is reported in search results as a shortage of about 208,040 FTE physicians by 2039. Those outlets also give 204,930 as the comparable figure for the older release's endpoint, a revision from 141,160 in HRSA's December 2025 release. AAMC's own projection runs only to 2036 (up to 86,000), so it does not meet the test. The HRSA figure was not read on an HRSA page, and it counts FTEs rather than headcount.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7072",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7072.htm"
+    },
+    {
+     "label": "AAMC press release (2036 only)",
+     "url": "https://www.aamc.org/news/press-releases/new-aamc-report-shows-continuing-projected-physician-shortage"
+    }
+   ],
+   "check_run": "q292/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11899,10 +11999,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if published research finds prices rise an average of about 46% after a hospital acquires a physician practice. False if the research shows a materially different figure.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The research found does not settle a typical figure. NBER Working Paper 34039 (Cooper et al.), as summarized by NBER, finds physician prices for labor and delivery rose 15.1% in the two years after a hospital acquired the practice; it covers one service line, and no study reporting a 46% average across acquisitions was found.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7072",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7072.htm"
+    },
+    {
+     "label": "NBER Digest on WP 34039",
+     "url": "https://www.nber.org/digest/202511/hospital-acquisitions-physician-practices-generate-price-increases-without-evidence-quality"
+    }
+   ],
+   "check_run": "q292/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11931,10 +12040,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if published data show about three-quarters of U.S. physicians are employed by hospitals or corporate entities. False if the share is materially different.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "PAI/Avalere reports 77.6 percent of physicians employed by hospitals, health systems or other corporate entities as of January 1, 2024. That is consistent with the test's \"hospitals or corporate entities\" branch. Hospitals and health systems alone employ 55.1 percent of employed physicians, so about 43 percent of all physicians. The newer PAI/Avalere edition reports 82.0 percent employed overall as of January 2026, from a search result only. The speaker said \"hospitals\" alone, so the statement fits only on the test's broader reading.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7072",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7072.htm"
+    },
+    {
+     "label": "Advisory Board summary of PAI/Avalere 2024 report",
+     "url": "https://www.advisory.com/daily-briefing/2024/04/16/pai-avalere-ec"
+    }
+   ],
+   "check_run": "q292/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11963,10 +12081,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if published studies estimate about two hours of administrative work for every hour of patient time. False if the estimates differ materially.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The AMA, describing the Sinsky et al. Annals of Internal Medicine 2016 time-motion study, states that for every hour of face-to-face patient time physicians spend nearly two additional hours on EHR and clerical desk work. That matches the statement's \"2 hours\" within \"estimates show\". The study covered ambulatory physicians in four specialties during the clinic day. The statement's \"phone calls with insurers\" and \"fax-only authorizations\" wording is not part of that finding.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7072",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7072.htm"
+    },
+    {
+     "label": "AMA page on Sinsky et al. 2016",
+     "url": "https://www.ama-assn.org/practice-management/digital/clicks-and-keyboards-stealing-face-time-patients"
+    }
+   ],
+   "check_run": "q292/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11995,10 +12122,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if published research finds about 9 in 10 Americans live within five miles of a pharmacy. False if it differs materially.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The 2022 Journal of the American Pharmacists Association nationwide GIS study found 88.9% of the U.S. population lives within 5 miles of a community pharmacy (96.5% within 10 miles). That is about 9 in 10.",
+   "evidence": [
+    {
+     "label": "Univ. of Pittsburgh release on EurekAlert (JAPhA study)",
+     "url": "https://www.eurekalert.org/news-releases/960126"
+    },
+    {
+     "label": "Congressional Record H7072 (statement text)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7072.htm"
+    }
+   ],
+   "check_run": "q293/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12027,10 +12163,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Medicare Part B does not reimburse pharmacists for testing and treating common respiratory illnesses even where state law allows them to do so. False if Medicare does reimburse those services.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 217 of the bill under debate would newly add Part B coverage of pharmacist E&M visits to test or treat COVID-19, influenza, RSV and strep throat where state law permits, which implies no such coverage exists now. Pharmacy Times likewise describes the bill as creating a Medicare payment pathway. I did not read a CMS source stating the current policy, and Part B does pay pharmacists for other services such as vaccines.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7072, Sec. 217 and Smith statement",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7072.htm"
+    },
+    {
+     "label": "Pharmacy Times, Main Street Pharmacy Access Act",
+     "url": "https://www.pharmacytimes.com/view/the-main-street-pharmacy-access-act-a-small-bill-asking-a-big-question"
+    }
+   ],
+   "check_run": "q293/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12059,10 +12204,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Medicare's prices for supplies and equipment in the relevant payment system went about 14 years without an update. False if updates occurred in that span.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "CMS's CY 2019 final rule says supply and equipment prices were last systematically developed in 2004-2005, and CMS began the market-based update in CY 2019, a gap of about 14 years. A Senate sponsor summary of the Provider Reimbursement Stability Act states \"2005-2019\" for the same gap.",
+   "evidence": [
+    {
+     "label": "CMS CY2019 PFS final rule, Federal Register",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2018-11-23/html/2018-24170.htm"
+    },
+    {
+     "label": "CMS CY2023 PFS final rule, Federal Register",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2022-11-18/html/2022-23873.htm"
+    },
+    {
+     "label": "Boozman Provider Reimbursement Stability Act summary",
+     "url": "https://www.boozman.senate.gov/public/_cache/files/4/a/4a8a67ca-b372-4119-b413-4a94ac4ca593/8CE4478D8517688DABA76AD3C7B111C6CE263E1634E6614111E9FF5214882E75.sxs-provider-reimbursement-stability-act.pdf"
+    },
+    {
+     "label": "Congressional Record 2026-12-14",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7072.htm"
+    }
+   ],
+   "check_run": "q294/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12091,10 +12253,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the House has passed these reforms twice. False if it has passed them once or not at all.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The House passed the Improving Seniors' Timely Access to Care Act by voice vote on Sept 14, 2022 (H.R. 3173) and again on Dec 2, 2026 (H.R. 3514); the warehouse shows each received in the Senate the next day. That is two passages before the Dec 14 package vote on H.R. 11321, which carries the same reform as Sec. 222.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE (congress=119 AND bill_type='hr' AND bill_number IN (3514,11321)) OR (congress=117 AND bill_type='hr' AND bill_number IN (3173,8487))"
+    },
+    {
+     "label": "AHA, House passes bill 2022-09-14",
+     "url": "https://www.aha.org/news/news/2022-09-14-house-passes-aha-supported-bill-streamline-ma-prior-authorization"
+    },
+    {
+     "label": "AHA, House passes bill 2026-12-02",
+     "url": "https://www.aha.org/node/712670"
+    },
+    {
+     "label": "Ophthalmology Times",
+     "url": "https://www.ophthalmologytimes.com/view/house-passes-medicare-advantage-prior-authorization-reform-after-7-year-push-aao-urges-the-senate-to-act"
+    },
+    {
+     "label": "Congressional Record 2026-12-14",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7072.htm"
+    }
+   ],
+   "check_run": "q294/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12187,10 +12372,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if published data show hundreds of rural hospitals closed obstetric units and more than 2.4 million women live in maternity care deserts. False if those figures differ materially.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The 2.4 million figure is confirmed. March of Dimes (Aug 2026) says maternity care deserts hold \"more than 2.4 million women of reproductive age\" (ages 15 to 44). The \"hundreds of rural hospitals\" half is not established by what I read. The report counts 96 labor and delivery unit closures from January 2024 to May 2026, with nearly two-thirds at rural hospitals (62.5%, about 60). A multi-year count of \"hundreds\" may exist, but I could not read it.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-14 H7114",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7114.htm"
+    },
+    {
+     "label": "March of Dimes 2026 Maternity Care Deserts Report (PDF, pp. 5, 7, 23-24)",
+     "url": "https://www.marchofdimes.org/sites/default/files/2026-08/MCDR_2026_Report_English.pdf"
+    },
+    {
+     "label": "March of Dimes press release 2026-08-11",
+     "url": "https://www.marchofdimes.org/about/news/march-dimes-report-reveals-persistent-gaps-maternity-care-access"
+    }
+   ],
+   "check_run": "q295/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12219,10 +12417,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if published data show more than half of U.S. counties lack a hospital with labor and delivery. False if the share is materially lower.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The March of Dimes 2026 report, which cites AHA 2024 data and the CMS Provider of Services file, says 52.5% of U.S. counties lack a hospital with a labor and delivery unit. That is 70.3% of rural counties and 39.2% of urban counties, so \"over half\" holds.",
+   "evidence": [
+    {
+     "label": "March of Dimes 2026 Maternity Care Deserts Report (PDF, pp. 21, 27)",
+     "url": "https://www.marchofdimes.org/sites/default/files/2026-08/MCDR_2026_Report_English.pdf"
+    },
+    {
+     "label": "March of Dimes press release 2026-08-11",
+     "url": "https://www.marchofdimes.org/about/news/march-dimes-report-reveals-persistent-gaps-maternity-care-access"
+    },
+    {
+     "label": "Congressional Record 2026-12-14 H7114",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7114.htm"
+    }
+   ],
+   "check_run": "q295/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12283,10 +12494,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if studies show obstetric units are typically the first service cut when hospitals face uninsured patients. Cannot be determined because 'always' is not testable against available data; False if data show other services are typically cut first.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Congressional Record confirms the quote. Evidence read shows obstetric units are a common service-line closure, driven mainly by low birth volume and unprofitability, but none of it compares the order in which services close or isolates uninsured patients, so \"always the first\" is neither supported nor ruled out.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7114, 2026-12-14",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7114.htm"
+    },
+    {
+     "label": "Managed Healthcare Executive on the JAMA Health Forum obstetric closure study",
+     "url": "https://www.managedhealthcareexecutive.com/view/low-birth-volume-finances-tied-to-hospital-obstetric-unit-closures"
+    },
+    {
+     "label": "PBS/KHN, rural labor and delivery closures",
+     "url": "https://www.pbs.org/newshour/nation/struggling-rural-hospitals-close-labor-and-delivery-units"
+    }
+   ],
+   "check_run": "q296/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12347,10 +12571,29 @@
    "kind": "premised_prediction",
    "premise": "The Rural Health Transformation Fund was enacted as part of the Working Families Tax Cut Act, which became law in 2025.",
    "test": "Premise only: True if the Rural Health Transformation Fund was enacted as part of the law known as the Working Families Tax Cut Act, which became law in 2025. False if the fund was enacted by a different law or in a different year. Do not assess whether the bill complements the fund.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Rural Health Transformation Program was enacted in Sec. 71401 of H.R. 1 (Public Law 119-21), approved July 4, 2025. The IRS and other sources use \"Working Families Tax Cuts\" as the current name for that law, which the enrolled text itself does not use.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_text, law_type, law_number FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=1"
+    },
+    {
+     "label": "Public Law 119-21 enrolled text, Sec. 71401",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm"
+    },
+    {
+     "label": "Congressional Record, Rep. Palmer remarks",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7114.htm"
+    },
+    {
+     "label": "IRS Working Families Tax Cuts news page",
+     "url": "https://www.irs.gov/newsroom/working-families-tax-cuts-news"
+    }
+   ],
+   "check_run": "q297/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12379,10 +12622,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official sources (EPA, utilities) report disposable wipes cause significant problems for wastewater systems. False if they do not.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "EPA's archived guidance says wipes do not break down in sewer systems, can clog and back up collection systems, and \"can cause significant damage to pipes, pumps, and other wastewater treatment equipment.\" NYC DEP reports the same problems at its plants and about $18.8M a year in related costs.",
+   "evidence": [
+    {
+     "label": "EPA, Is it okay to flush disinfecting wipes (Jan 2021 snapshot)",
+     "url": "https://19january2021snapshot.epa.gov/coronavirus/it-okay-flush-disinfecting-wipes_.html"
+    },
+    {
+     "label": "NYC DEP, Trash It. Don't Flush It",
+     "url": "https://www.nyc.gov/site/dep/whats-new/trash-it-dont-flush-it.page"
+    },
+    {
+     "label": "S. 1092 as introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1092is/html/BILLS-119s1092is.htm"
+    }
+   ],
+   "check_run": "q298/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12443,10 +12699,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a published estimate shows non-flushable wipes cost more than $440 million in 2019. False if it differs materially.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "NACWA's September 2020 study puts the 2019 cost of wipes in utility collection systems at $440,764,211, and its text says \"about $441 million a year\". That is more than $440 million. The costs are utility operating costs, which ratepayers pay, not tax spending, so \"taxpayers\" is loose wording.",
+   "evidence": [
+    {
+     "label": "NACWA Cost of Wipes executive summary",
+     "url": "https://nacwa.org/docs/default-source/resources---public/executive-summary_cost_of_wipes.pdf"
+    },
+    {
+     "label": "Congressional Record 2026-12-14",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7116-2.htm"
+    }
+   ],
+   "check_run": "q299/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12475,10 +12740,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official sources report damage to plumbing and sewage systems from flushed wipes. False if none do.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The NACWA study says flushed wipes \"regularly create problems in home plumbing, public sewer system piping, pump stations and treatment plants\". It estimates $441 million a year in added collection-system operating costs and says that figure is likely low. A $30,467 average added annual cost per utility is also reported. That backs the plumbing and sewage damage and the cost pressure on utilities. I did not read an official government source, so \"environmental contamination and pollution\" is not confirmed by anything I read. The study itself says it did not count environmental costs or fines for sewer overflows.",
+   "evidence": [
+    {
+     "label": "NACWA Cost of Wipes executive summary",
+     "url": "https://nacwa.org/docs/default-source/resources---public/executive-summary_cost_of_wipes.pdf"
+    },
+    {
+     "label": "Congressional Record 2026-12-14",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7116-2.htm"
+    }
+   ],
+   "check_run": "q299/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12507,10 +12781,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if TSCA fee authority lasted ten years from 2016 and expired in 2026. False if the dates differ.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "P.L. 114-182 ended the fee authority at the close of the fiscal year 10 years after June 22, 2016, which is September 30, 2026. CRS confirms it expires at the end of FY2026. The September 2026 CR (P.L. 119-103) extended it to December 11, 2026 before that date passed.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.usc_sections WHERE title_number=15 AND section_number='2625' FETCH FIRST 3 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record H7116, 2026-12-14",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7116.htm"
+    },
+    {
+     "label": "P.L. 114-182 text",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-114publ182/html/PLAW-114publ182.htm"
+    },
+    {
+     "label": "CRS IF13222",
+     "url": "https://www.everycrsreport.com/reports/IF13222.html"
+    }
+   ],
+   "check_run": "q300/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12539,10 +12832,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the recently enacted continuing resolution extended TSCA fee authority to March 19, 2027. False if the date differs.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Section 113 of the enrolled H.R. 1520 amends TSCA 26(b)(6) to replace \"December 11, 2026\" with \"March 19, 2027\", the same date it gives many other extenders. Enactment was not read from a primary source. The warehouse shows only \"Presented to President\" on 2026-12-11. A web-search summary says the bill was signed.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number IN (1520,6500)"
+    },
+    {
+     "label": "H.R. 1520 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm"
+    },
+    {
+     "label": "Congressional Record H7116, 2026-12-14",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7116.htm"
+    }
+   ],
+   "check_run": "q300/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
