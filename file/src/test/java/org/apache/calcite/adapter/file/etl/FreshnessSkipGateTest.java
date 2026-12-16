@@ -509,6 +509,32 @@ class FreshnessSkipGateTest {
   }
 
   /**
+   * A probe URL whose only placeholder is an {@code {env:...}} reference names one fixed resource,
+   * so the pipeline-level gate probes it and skips on an unchanged token.
+   */
+  @Test void testEnvReferenceInProbeUrlDoesNotDisableSkip() throws IOException {
+    StorageProvider sp = new LocalFileStorageProvider();
+    MemoryFreshnessTracker tracker = new MemoryFreshnessTracker();
+    tracker.putFreshnessToken("freshness_test_pipeline", "etag-xyz");
+
+    Map<String, Object> freshness = new HashMap<String, Object>();
+    freshness.put("type", "etag");
+    freshness.put("probe_url", "https://example.invalid/latest?key={env:FRESHNESS_TEST_KEY:k}");
+
+    CountingDataProvider provider = new CountingDataProvider(
+        Collections.<Map<String, Object>>emptyList());
+    CountingDataWriter writer = new CountingDataWriter();
+    StubHttpSource stubSource = new StubHttpSource(
+        HttpSourceConfig.builder().url("https://example.invalid/api").build(),
+        new HttpSource.ProbeResult(Collections.singletonMap("ETag", "etag-xyz"), null));
+
+    new StubProbePipeline(buildConfig(FreshnessConfig.fromMap(freshness)), sp, tempDir.toString(),
+        tracker, provider, writer, stubSource).execute();
+
+    assertEquals(0, provider.fetchCount.get(), "an unchanged token must skip the fetch");
+  }
+
+  /**
    * When there is no previous token (first run), the pipeline must proceed with
    * the full fetch — FreshnessCheck.changed(null, anything) == true.
    */
