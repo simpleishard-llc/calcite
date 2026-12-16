@@ -18,6 +18,7 @@ import org.apache.calcite.adapter.file.etl.ModelOperand;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.sql.Connection;
@@ -116,8 +117,9 @@ public class OpenStatesDumpProvider implements DataProvider {
       Statement statement = connection.createStatement();
       statement.execute("SET memory_limit='4GB'");
       statement.execute("SET preserve_insertion_order=false");
-      statement.execute("SET temp_directory='"
-          + literal(StagingDirectory.newTempDirectory("openstates-duckdb-").toString()) + "'");
+      File spill = StagingDirectory.newTempDirectory("openstates-duckdb-").toFile();
+      spill.deleteOnExit();
+      statement.execute("SET temp_directory='" + literal(spill.getAbsolutePath()) + "'");
       for (Map.Entry<String, OpenStatesDump.Table> e : extracted.entrySet()) {
         statement.execute(view(e.getKey(), e.getValue()));
       }
