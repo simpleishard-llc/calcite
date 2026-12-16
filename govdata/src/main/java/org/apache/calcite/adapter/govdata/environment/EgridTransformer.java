@@ -82,6 +82,7 @@ public class EgridTransformer implements ResponseTransformer {
   private static final ObjectMapper MAPPER = new ObjectMapper();
   private static final String EPA_BASE = "https://www.epa.gov";
   private static final String FALLBACK_LISTING_URL = "https://www.epa.gov/egrid/download-data";
+  private static final Object WORKBOOK_LOCK = new Object();
 
   private static final Set<String> SUBREGION_TEXT_CODES = setOf("SUBRGN", "SRNAME");
   private static final Set<String> SUBREGION_REQUIRED_CODES =
@@ -138,9 +139,13 @@ public class EgridTransformer implements ResponseTransformer {
         return "[]";
       }
 
-      byte[] xlsxBytes = downloadBytes(xlsxUrl);
-      try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(xlsxBytes))) {
-        return parseWorkbook(workbook, yearStr);
+      // A loaded workbook takes over a gigabyte of heap, and both eGRID tables fetch periods in
+      // parallel, so only one workbook is held at a time across all instances.
+      synchronized (WORKBOOK_LOCK) {
+        byte[] xlsxBytes = downloadBytes(xlsxUrl);
+        try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(xlsxBytes))) {
+          return parseWorkbook(workbook, yearStr);
+        }
       }
 
     } catch (Exception e) {
