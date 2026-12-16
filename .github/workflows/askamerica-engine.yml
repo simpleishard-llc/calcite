@@ -940,14 +940,22 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.PACKAGES_PAT }}
           VERSION: ${{ steps.ghver.outputs.version }}
+          PACKAGE_API: /orgs/${{ github.repository_owner }}/packages/maven/ai.askamerica.askamerica-engine
         run: |
-          VERSION_ID=$(gh api "/user/packages/maven/ai.askamerica.askamerica-engine/versions" \
-            --jq ".[] | select(.name == \"$VERSION\") | .id" 2>/dev/null || true)
-          if [ -n "$VERSION_ID" ]; then
-            echo "Deleting existing version $VERSION (ID: $VERSION_ID)"
-            gh api -X DELETE "/user/packages/maven/ai.askamerica.askamerica-engine/versions/$VERSION_ID"
+          # gh writes the error body to stdout, so the output is only a version id on success.
+          if VERSION_ID=$(gh api --paginate "$PACKAGE_API/versions" \
+              --jq ".[] | select(.name == \"$VERSION\") | .id" 2>lookup.err); then
+            if [ -n "$VERSION_ID" ]; then
+              echo "Deleting existing version $VERSION (ID: $VERSION_ID)"
+              gh api -X DELETE "$PACKAGE_API/versions/$VERSION_ID"
+            else
+              echo "No existing version $VERSION in GitHub Packages"
+            fi
+          elif grep -qx "gh: Package not found. (HTTP 404)" lookup.err; then
+            echo "Package is not in GitHub Packages yet; nothing to delete"
           else
-            echo "No existing version $VERSION in GitHub Packages"
+            cat lookup.err >&2
+            exit 1
           fi
 
       - name: Publish to GitHub Packages
