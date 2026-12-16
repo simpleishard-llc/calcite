@@ -23,7 +23,8 @@ import java.util.Set;
  *
  * <p>Every column is present in the 2018-2023 workbooks under the same code, with two exceptions:
  * the 2018 workbook names the nameplate capacity column {@code NAMEPCAP}, and only the 2023
- * workbook carries total nonbaseload generation ({@code STNGENNB}).
+ * workbook carries total nonbaseload generation ({@code STNGENNB}), which is otherwise the sum
+ * of non-baseload generation by fuel.
  */
 public class EgridStateTransformer extends EgridTransformer {
 
@@ -52,6 +53,10 @@ public class EgridStateTransformer extends EgridTransformer {
     return REQUIRED_CODES;
   }
 
+  @Override String measurePrefix() {
+    return "ST";
+  }
+
   @Override Map<String, String> codeAliases() {
     return Collections.singletonMap("NAMEPCAP", "STNAMEPCAP");
   }
@@ -59,6 +64,7 @@ public class EgridStateTransformer extends EgridTransformer {
   private static Set<String> buildRequiredCodes() {
     Set<String> codes = new HashSet<>(buildFields().keySet());
     codes.remove("STNGENNB");
+    codes.addAll(nonbaseloadFuelCodes("ST"));
     return Collections.unmodifiableSet(codes);
   }
 

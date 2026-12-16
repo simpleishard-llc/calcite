@@ -36,10 +36,12 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -73,6 +75,10 @@ import java.util.Set;
  * between vintages. A year with no discoverable XLSX link on either listing page yields zero
  * rows for this table, not an error — logged at WARN with "no results link found".
  *
+ * <p>The 2018 workbook names nameplate capacity {@code NAMEPCAP}. Total non-baseload generation
+ * is a column only in the 2023 workbook; for a workbook without it the value is the sum of
+ * non-baseload generation by fuel, which every vintage carries.
+ *
  * <p>{@link EgridStateTransformer} reuses the discovery and parsing for the state ({@code ST<yy>})
  * worksheet of the same workbook.
  */
@@ -85,8 +91,9 @@ public class EgridTransformer implements ResponseTransformer {
   private static final Object WORKBOOK_LOCK = new Object();
 
   private static final Set<String> SUBREGION_TEXT_CODES = setOf("SUBRGN", "SRNAME");
-  private static final Set<String> SUBREGION_REQUIRED_CODES =
-      setOf("SUBRGN", "SRNBNOX", "SRNBSO2", "SRNBCO2", "SRNBC2E");
+  private static final List<String> NONBASELOAD_FUELS = Collections.unmodifiableList(
+      Arrays.asList("CL", "OL", "GS", "NC", "HY", "BM", "WI", "SO", "GT", "OF", "OP"));
+  private static final Set<String> SUBREGION_REQUIRED_CODES = buildSubregionRequiredCodes();
 
   /** Mnemonic eGRID subregion (SRL) column code -> output JSON field name. */
   private static final Map<String, String> FIELD_MAP = buildFieldMap();
@@ -118,7 +125,21 @@ public class EgridTransformer implements ResponseTransformer {
 
   /** Older column code to current column code, for vintages that predate a rename. */
   Map<String, String> codeAliases() {
-    return Collections.emptyMap();
+    return Collections.singletonMap("NAMEPCAP", "SRNAMEPCAP");
+  }
+
+  /** Prefix of this worksheet's measure codes. */
+  String measurePrefix() {
+    return "SR";
+  }
+
+  /** Column codes of non-baseload net generation by fuel for a measure prefix. */
+  static List<String> nonbaseloadFuelCodes(String prefix) {
+    List<String> codes = new ArrayList<>();
+    for (String fuel : NONBASELOAD_FUELS) {
+      codes.add(prefix + "NBGN" + fuel);
+    }
+    return codes;
   }
 
   @Override public String transform(String response, RequestContext context) {
@@ -228,6 +249,8 @@ public class EgridTransformer implements ResponseTransformer {
         Cell cell = col == null ? null : row.getCell(col);
         if (textCodes().contains(code)) {
           putStringOrNull(out, field, cellString(cell));
+        } else if (col == null && code.equals(measurePrefix() + "NGENNB")) {
+          putDoubleOrNull(out, field, sumNonbaseloadFuels(row, colIndex));
         } else {
           putDoubleOrNull(out, field, cellDouble(cell));
         }
@@ -237,6 +260,19 @@ public class EgridTransformer implements ResponseTransformer {
 
     LOGGER.debug("eGRID: Parsed {} {} rows for year={}", result.size(), sheetName, yearStr);
     return result.toString();
+  }
+
+  /** Total non-baseload generation from its by-fuel parts; null when any part is null. */
+  private Double sumNonbaseloadFuels(Row row, Map<String, Integer> colIndex) {
+    double total = 0;
+    for (String code : nonbaseloadFuelCodes(measurePrefix())) {
+      Double part = cellDouble(row.getCell(colIndex.get(code)));
+      if (part == null) {
+        return null;
+      }
+      total += part;
+    }
+    return total;
   }
 
   private int findCodeRowIndex(Sheet sheet) {
@@ -357,6 +393,13 @@ public class EgridTransformer implements ResponseTransformer {
 
   private static Set<String> setOf(String... codes) {
     return Collections.unmodifiableSet(new HashSet<>(Arrays.asList(codes)));
+  }
+
+  private static Set<String> buildSubregionRequiredCodes() {
+    Set<String> codes = new HashSet<>(
+        Arrays.asList("SUBRGN", "SRNAMEPCAP", "SRNBNOX", "SRNBSO2", "SRNBCO2", "SRNBC2E"));
+    codes.addAll(nonbaseloadFuelCodes("SR"));
+    return Collections.unmodifiableSet(codes);
   }
 
   private static Map<String, String> buildFieldMap() {
