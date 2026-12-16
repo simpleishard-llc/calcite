@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.govdata.law;
 
 import org.apache.calcite.adapter.file.StagingDirectory;
+import org.apache.calcite.adapter.file.etl.NetworkOutageWait;
 import org.apache.calcite.adapter.govdata.housing.HmdaLoanLevelAggregateProvider.ResumableHttpStream;
 
 import org.slf4j.Logger;
@@ -222,6 +223,7 @@ final class OpenStatesDump {
     conn.setConnectTimeout(30_000);
     conn.setReadTimeout(60_000);
     try {
+      NetworkOutageWait.connect(conn);
       int status = conn.getResponseCode();
       if (status == HttpURLConnection.HTTP_FORBIDDEN
           || status == HttpURLConnection.HTTP_NOT_FOUND) {
