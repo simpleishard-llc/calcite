@@ -233,8 +233,9 @@ public class UsitcTariffsTransformer implements StreamingResponseTransformer {
   /** Reads the API's array-of-arrays answer, whose first row names the columns. */
   private static List<String[]> parseRows(InputStream in, String[] columns) throws IOException {
     try (JsonParser parser = MAPPER.getFactory().createParser(in)) {
-      if (parser.nextToken() != JsonToken.START_ARRAY
-          || parser.nextToken() != JsonToken.START_ARRAY) {
+      JsonToken outer = parser.nextToken();
+      JsonToken headerStart = parser.nextToken();
+      if (outer != JsonToken.START_ARRAY || headerStart != JsonToken.START_ARRAY) {
         throw new IOException("Census answer is not a JSON array of rows");
       }
       List<String> header = readRow(parser);
