@@ -309,6 +309,11 @@ SELECT 'environment', 'egrid_emission_rates', 'T7_nonbaseload_rates',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Data years with no non-baseload CO2 rate'
 FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/egrid_emission_rates', allow_moved_paths := true) GROUP BY year HAVING COUNT(nonbaseload_co2_rate_lb_per_mwh) = 0 OR COUNT(nonbaseload_co2e_rate_lb_per_mwh) = 0 OR COUNT(nonbaseload_nox_rate_lb_per_mwh) = 0 OR COUNT(nonbaseload_so2_rate_lb_per_mwh) = 0));
 
+INSERT INTO dq_results
+SELECT 'environment', 'egrid_emission_rates', 'T8_capacity_generation',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Data years with rows missing nameplate capacity or non-baseload generation'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/egrid_emission_rates', allow_moved_paths := true) GROUP BY year HAVING COUNT(nameplate_capacity_mw) < COUNT(*) OR COUNT(annual_nonbaseload_generation_mwh) < COUNT(*)));
+
 -- ------------------------------------------------------------
 -- TABLE: egrid_state_emission_rates (partition cols: type, year)
 -- ------------------------------------------------------------
@@ -349,6 +354,10 @@ INSERT INTO dq_results
 SELECT 'environment', 'egrid_state_emission_rates', 'T8_pk_duplicates',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (year, state_fips) keys'
 FROM (SELECT COUNT(*) AS n FROM (SELECT year, state_fips FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/egrid_state_emission_rates', allow_moved_paths := true) GROUP BY 1, 2 HAVING COUNT(*) > 1));
+INSERT INTO dq_results
+SELECT 'environment', 'egrid_state_emission_rates', 'T9_capacity_generation',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Data years with rows missing nameplate capacity or non-baseload generation'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/egrid_state_emission_rates', allow_moved_paths := true) GROUP BY year HAVING COUNT(nameplate_capacity_mw) < COUNT(*) OR COUNT(annual_nonbaseload_generation_mwh) < COUNT(*)));
 
 -- ------------------------------------------------------------
 -- TABLE: epa_emissions_trends (partition col: type)
