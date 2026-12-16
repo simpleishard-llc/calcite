@@ -487,19 +487,21 @@ jobs:
       # just as easily replace its sha256 file alongside it). grype/syft scan the extracted
       # bundle DIRECTORY (before the tar above), not the tarball, since neither tool unpacks
       # arbitrary archive formats — they catalog jars found on a filesystem path.
-      - name: Install grype + syft
-        run: |
-          curl -sSfL https://raw.githubusercontent.com/anchore/grype/main/install.sh | sh -s -- -b /usr/local/bin
-          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin
-          # /usr/local/bin is on PATH by default on Linux/macOS runners but NOT inherited by a
-          # later Git-Bash step on windows-latest, so `syft`/`grype` resolved fine here yet came
-          # back "command not found" in the very next step. Verified live (2026-09-21): every
-          # Windows bundle job (file, sharepoint-list, splunk, cloud-ops, govdata) failed at
-          # "Generate SBOM (CycloneDX)" with exit code 127 for exactly this reason.
-          echo "/usr/local/bin" >> "$GITHUB_PATH"
+      # Anchore's download actions, not the projects' install.sh: that script unpacks the Windows
+      # release, a zip, with an `unzip` the runner image's `sh` does not have. The actions use the
+      # runner's own extractor and return the binary's full path, which each step below runs.
+      - name: Download Syft
+        id: syft
+        uses: anchore/sbom-action/download-syft@v0
+
+      - name: Download Grype
+        id: grype
+        uses: anchore/scan-action/download-grype@v7
 
       - name: Generate SBOM (CycloneDX)
-        run: syft "$BUNDLE_NAME" -o cyclonedx-json="${BUNDLE_NAME}.sbom.cdx.json"
+        env:
+          SYFT: ${{ steps.syft.outputs.cmd }}
+        run: '"$SYFT" "$BUNDLE_NAME" -o cyclonedx-json="${BUNDLE_NAME}.sbom.cdx.json"'
 
       # A direct grype scan of the directory, not grype's own `sbom:` source against the
       # CycloneDX file just generated: grype's `sbom:` reader is documented against Syft's OWN
@@ -510,8 +512,10 @@ jobs:
         # CVEs across pgwire-file's 266-jar runtime classpath were found live, 2026-09-21 —
         # fixing the 6 Criticals (redisson, netty-handler, bcprov-jdk18on) is this pass's scope;
         # the rest is its own separate remediation effort across this fork's dependency tree.
+        env:
+          GRYPE: ${{ steps.grype.outputs.cmd }}
         run: |
-          grype "dir:${BUNDLE_NAME}" -c .grype.yaml \
+          "$GRYPE" "dir:${BUNDLE_NAME}" -c .grype.yaml \
             -o json --file "${BUNDLE_NAME}.cve-report.json" --fail-on critical
 
       - name: Sign tarball (Sigstore attestation)
