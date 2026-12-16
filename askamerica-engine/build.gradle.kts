@@ -464,7 +464,7 @@ val stageEngineRuntime by tasks.registering(Sync::class) {
 }
 
 // ─── Maven publishing (GitHub Packages) ──────────────────────────────────────
-// Publishes the shadow JAR to https://maven.pkg.github.com/kenstott/calcite
+// Publishes the shadow JAR to https://maven.pkg.github.com/simpleishard-llc/calcite
 // so Maven/Gradle users can pull it without downloading from GitHub Releases.
 //
 //   <dependency>
@@ -578,7 +578,7 @@ publishing {
     repositories {
         maven {
             name = "GitHubPackages"
-            url = uri("https://maven.pkg.github.com/kenstott/calcite")
+            url = uri("https://maven.pkg.github.com/simpleishard-llc/calcite")
             credentials {
                 username = System.getenv("GITHUB_ACTOR") ?: project.findProperty("gpr.user") as String?
                 password = System.getenv("GITHUB_TOKEN") ?: project.findProperty("gpr.token") as String?
