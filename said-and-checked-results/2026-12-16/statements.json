@@ -15042,10 +15042,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Treaty of Guadalupe Hidalgo (1848) promised to respect property rights in the ceded territory, including New Mexico. False if it did not.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Article VIII of the Treaty of Guadalupe Hidalgo says that in the ceded territories \"property of every kind, now belonging to Mexicans not established there, shall be inviolably respected.\" It also lets Mexicans already established there keep the property they possess. Article IX adds that those who stay will be \"maintained and protected in the free enjoyment of their liberty and property.\" New Mexico was part of the ceded territory.",
+   "evidence": [
+    {
+     "label": "National Archives, Treaty of Guadalupe Hidalgo transcript",
+     "url": "https://www.archives.gov/milestone-documents/treaty-of-guadalupe-hidalgo"
+    }
+   ],
+   "check_run": "q319/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15076,10 +15081,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if H.R. 2785 does not create new authorities or authorize new uses of federal land. False if the text does so.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The House-reported bill requires a memorandum of understanding (MOU) with the New Mexico Land Grant Council. It also requires the Secretaries to consider land grant uses in land use planning and to consider fee reductions and waivers. Sec. 3(a)(4) says the MOU \"shall not directly approve or authorize\" a use, and uses must go through \"existing authorities\". Sec. 5 says nothing in the Act \"creates any implicit or explicit right to any type of use of Federal land.\" The bill does impose new procedural duties on the Secretaries. The statement says \"authorities\" and \"uses\", and I found no new use authority in the text.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT latest_action_text, latest_action_date, title FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=2785"
+    },
+    {
+     "label": "H.R. 2785 as reported (RH), govinfo",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr2785rh/html/BILLS-119hr2785rh.htm"
+    }
+   ],
+   "check_run": "q319/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15108,10 +15124,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the House passed the farm bill last week with a large bipartisan majority. False if the vote was narrow or partisan.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The House passed H.R. 11270 on Dec 11, 2026, the Friday before the Dec 14 remarks, by 376-43 (Roll 355). Democrats voted 207 yea with none opposed, and the one independent voted yea. Republicans split 168 yea and 43 nay. A margin of about 90% of those voting, with a majority of both parties, fits \"overwhelming bipartisan support\".",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT vote_chamber, roll_number, session_number, action_date, action_text, url FROM law.bill_recorded_votes WHERE congress=119 AND bill_type='hr' AND bill_number=11270"
+    },
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT party, vote_cast, count(*) n FROM law.member_roll_call_votes WHERE chamber='House' AND year=2026 AND roll_number=355 AND vote_date='2026-12-11' GROUP BY party, vote_cast ORDER BY party, vote_cast"
+    },
+    {
+     "label": "Congressional Record S6490, Dec 14 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgS6490.htm"
+    }
+   ],
+   "check_run": "q320/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15140,10 +15173,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the 2018 farm bill has been extended for nearly four years. False if the period differs materially.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The 2018 farm bill (P.L. 115-334) ran through fiscal 2023. The warehouse shows later continuing-resolution laws labeled \"Extensions\", starting with P.L. 118-15 on Sep 30, 2023, and others through 2026. I did not read the extension text. Counting from Sep 2023, the extension period is about 3.2 years, so \"nearly 4 years\" is a loose quantifier that the data does not rule out or confirm.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, title, latest_action_text, latest_action_date, law_number FROM law.bills WHERE congress IN (118,119) AND law_number IS NOT NULL AND (title ILIKE '%continuing appropriations%' AND title ILIKE '%extension%') FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "Public Law 115-334 text",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-115publ334/html/PLAW-115publ334.htm"
+    },
+    {
+     "label": "Congressional Record S6490",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgS6490.htm"
+    }
+   ],
+   "check_run": "q320/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15172,10 +15220,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Trump signed the 2018 farm bill in his first term and has said he will sign this one. False if he did not sign the 2018 bill.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The first part is confirmed: H.R. 2, the Agriculture Improvement Act of 2018, became Public Law 115-334 on Dec 20, 2018, in Trump's first term. I found no source I read in which Trump states he will sign this bill. The Fox Business headline says the House sent it to him \"for his signature\", but the page has no statement from him.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, latest_action_text, latest_action_date, law_number FROM law.bills WHERE congress=115 AND bill_type='hr' AND bill_number=2"
+    },
+    {
+     "label": "Public Law 115-334 text",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-115publ334/html/PLAW-115publ334.htm"
+    },
+    {
+     "label": "Fox Business, House passes farm bill",
+     "url": "https://www.foxbusiness.com/markets/house-passes-bill-to-reauthorize-farm-programs-and-food-aid-sending-it-to-president-trump-for-his-signature"
+    },
+    {
+     "label": "OPB (AP), House passes 5-year farm bill",
+     "url": "https://www.opb.org/article/2026/12/11/the-house-passes-a-5-year-farm-bill-with-rare-buy-in-from-both-parties-senate-action-awaits/"
+    }
+   ],
+   "check_run": "q320/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15242,10 +15309,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the NDAA has been enacted every year for 65 consecutive years. False if a year was missed in that span.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Warehouse rows show an enacted NDAA for each fiscal year FY2010 through FY2026 (P.L. 119-60, signed 2025-12-18). Holland & Knight calls that act the 65th consecutive annual authorization, and I found no missed year. FY2027 had not been enacted as of 2026-12-14 (H.R. 11244 was at the House Rules Committee on 2026-12-09), so the statement refers to the 65 completed years. The FY1962 to FY2009 years were not checked individually.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, law_number, latest_action_date FROM law.bills WHERE title ILIKE '%National Defense Authorization Act for Fiscal Year%' AND law_number IS NOT NULL ORDER BY congress"
+    },
+    {
+     "label": "law.bills (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, law_number, latest_action_date, latest_action_text FROM law.bills WHERE title ILIKE '%National Defense Authorization Act for Fiscal Year 2027%' AND congress = 119"
+    },
+    {
+     "label": "Congressional Record 2026-12-14, S6491 (quoted statement)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgS6491.htm"
+    },
+    {
+     "label": "Holland & Knight, FY2026 NDAA alert (65th consecutive annual authorization)",
+     "url": "https://hklaw.com/en/insights/publications/2025/12/fy-2026-national-defense-authorization-act"
+    },
+    {
+     "label": "CRS IN12653, FY2026 NDAA became P.L. 119-60 on 12/18/25",
+     "url": "https://www.everycrsreport.com/files/2026-02-10_IN12653_aaa876c45f6c345d35ba328fe766f32e1ad5ba48.html"
+    }
+   ],
+   "check_run": "q321/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15344,10 +15436,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if an analysis shows the bill as originally written would have cost more than 10,000 jobs in Alabama and South Carolina. False if no such analysis exists or it shows a much smaller figure.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "In the Congressional Record, Paul states the bill as initially written \"would have killed over 10,000 jobs in Alabama and South Carolina.\" I found no analysis of that figure in the warehouse, Roll Call or Reason. Reason cites about 5,800 Mercedes workers at its Alabama plant, and Roll Call notes the Charleston, S.C. Sprinter van plant, but neither is an estimate of job losses from the bill.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_text, latest_action_date FROM law.bills WHERE bill_number = 8730 AND bill_type='hr' AND congress=119"
+    },
+    {
+     "label": "Congressional Record 2026-12-14 S6491",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgS6491.htm"
+    },
+    {
+     "label": "Roll Call 2026-12-04",
+     "url": "https://rollcall.com/2026/12/04/chinese-car-prohibition-bill-picks-up-more-key-endorsements"
+    },
+    {
+     "label": "Reason 2026-07-30",
+     "url": "https://reason.com/2026/07/30/a-bill-to-crack-down-on-chinese-cars-could-shut-mercedes-benz-out-of-american-markets/"
+    }
+   ],
+   "check_run": "q322/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15376,10 +15487,39 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the bill's threshold changed from 15% to 20% at Paul's request. Cannot be determined if the amendment history cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The text did change. The introduced bill (May 11, 2026) used \"more than 15 percent\" in the manufacturer-ownership test. The House-passed engrossed text (Dec 9, 2026) uses \"more than 20 percent\" through Dec 31, 2029 and \"more than 15 percent\" from Jan 1, 2030, which matches Paul's \"15 to 20 ... but the 15 applies after a couple of years.\" The bill passed the House by voice vote before Paul's Senate objection, and no record I read names who requested the change, so \"at Paul's request\" is not shown.",
+   "evidence": [
+    {
+     "label": "law.bill_text_versions (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+     "askamerica": true,
+     "sql": "SELECT version_type, version_date, url FROM law.bill_text_versions WHERE congress=119 AND bill_type='hr' AND bill_number=8730 ORDER BY version_date"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=8730 ORDER BY 1 FETCH FIRST 40 ROWS ONLY"
+    },
+    {
+     "label": "H.R. 8730 as introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr8730ih/html/BILLS-119hr8730ih.htm"
+    },
+    {
+     "label": "H.R. 8730 as engrossed",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr8730eh/html/BILLS-119hr8730eh.htm"
+    },
+    {
+     "label": "Congressional Record 2026-12-14 S6491",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgS6491.htm"
+    },
+    {
+     "label": "Roll Call 2026-12-04",
+     "url": "https://rollcall.com/2026/12/04/chinese-car-prohibition-bill-picks-up-more-key-endorsements"
+    }
+   ],
+   "check_run": "q322/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15408,10 +15548,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a documented record shows the UAW drafted the passage. Cannot be determined if no record exists; 'ghostwritten' is not otherwise testable.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "No document was found showing the UAW drafted any passage of H.R. 8730. The search covered the bill as introduced and as passed by the House, the warehouse bill records, Roll Call and Reason; these show UAW support for the bill but nothing on who drafted its text.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-14 S6491",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgS6491.htm"
+    },
+    {
+     "label": "H.R. 8730 as introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr8730ih/html/BILLS-119hr8730ih.htm"
+    },
+    {
+     "label": "H.R. 8730 as engrossed",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr8730eh/html/BILLS-119hr8730eh.htm"
+    },
+    {
+     "label": "Reason 2026-07-30",
+     "url": "https://reason.com/2026/07/30/a-bill-to-crack-down-on-chinese-cars-could-shut-mercedes-benz-out-of-american-markets/"
+    }
+   ],
+   "check_run": "q322/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15442,10 +15599,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Chinese entities own about 15-20% of Mercedes-Benz Group. False if the share differs materially.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Mercedes-Benz Group's own shareholder page lists BAIC Group at 9.98% of registered share capital and Li Shufu at 9.69% through Tenaciou3 Prospect Investment Limited, about 19.7% combined. That falls in Paul's 15-to-20 percent range. Paul himself cites \"19 percent\" elsewhere in the speech, and the ownership is minority investment, not control.",
+   "evidence": [
+    {
+     "label": "Mercedes-Benz Group shareholder structure",
+     "url": "https://group.mercedes-benz.com/investors/share/shareholder-structure/"
+    },
+    {
+     "label": "Congressional Record 2026-12-14 S6491",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgS6491.htm"
+    }
+   ],
+   "check_run": "q322/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15474,10 +15640,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Chinese ownership of Volvo Cars is about 80% and the bill does not apply to it. False if either part is wrong.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Congressional Record has Paul saying the quoted line and the speech names no ownership figure. A secondary report (carnewschina.com) puts Geely Sweden Holdings at 78.7% of Volvo Cars at end-2025, which is about 80%. The engrossed bill (H.R. 8730 as passed by the House) carries over Commerce authorizations held by makers with 5+ years of US manufacturing and 20+ years of US sales before Sept. 1, 2026, and the secondary source says Volvo's May 2026 authorization qualifies. That source also says the bill does not exempt Volvo from its software, hardware and transaction rules, so \"not going to apply to them\" holds for the ownership-based vehicle prohibition but not as a full exemption. The ownership half is supported only by that secondary source.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_text, latest_action_date FROM law.bills WHERE bill_number=8730 AND bill_type='hr' AND congress=119"
+    },
+    {
+     "label": "Congressional Record 2026-12-14 S6491",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgS6491.htm"
+    },
+    {
+     "label": "H.R. 8730 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr8730eh/html/BILLS-119hr8730eh.htm"
+    },
+    {
+     "label": "CarNewsChina on H.R. 8730, Volvo and Mercedes-Benz",
+     "url": "https://carnewschina.com/2026/12/08/us-chinese-car-ban-could-also-hit-mercedes-benz-volvo-and-other-western-brands/"
+    }
+   ],
+   "check_run": "q323/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15508,10 +15693,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if published analyses find right-to-work states' economies grow about 10% faster and workers earn about $3,000 more. Cannot be determined if no such analysis exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "No analysis was found putting economic growth in right-to-work states about 10% faster and pay about $3,000 higher. The search covered the warehouse (which has no right-to-work flag for states) and a web search; the EPI and National Review pages on the question did not load, and the studies that appeared only in search results give differing estimates.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-14 S6491 (confirms the wording only)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgS6491.htm"
+    }
+   ],
+   "check_run": "q323/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15540,10 +15730,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Constitution bars bills of attainder (Art. I, Sec. 9). Whether this bill is one is a legal reading, which makes the claim unsettled.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Constitution does bar bills of attainder. Article I, Section 9 says \"No Bill of Attainder or ex post facto Law shall be passed\", and Section 10 bars states from passing one. Whether H.R. 8730 is a bill of attainder is a legal reading that no source I read decides. The text I read names no company and sets ownership thresholds for all motor-vehicle makers.",
+   "evidence": [
+    {
+     "label": "Constitution transcript, National Archives",
+     "url": "https://www.archives.gov/founding-docs/constitution-transcript"
+    },
+    {
+     "label": "H.R. 8730 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr8730eh/html/BILLS-119hr8730eh.htm"
+    },
+    {
+     "label": "Congressional Record 2026-12-14 S6491",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgS6491.htm"
+    }
+   ],
+   "check_run": "q323/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15700,10 +15903,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the shareholder Paul named is the Chinese government or a Chinese state-owned entity. False if it is a private entity.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "In the Record, Paul never uses the word \"shareholder\". He says Mercedes-Benz has \"somewhere between 15 to 20 percent of Chinese ownership\" and \"they have investors\". Wikipedia's Mercedes-Benz Group page (not the warehouse) lists two Chinese holders: BAIC Group (9.98%, described as a Chinese state-owned automaker) and Li Shufu via Tenaciou3 Prospect Investment Limited (9.69%, a private individual), so the Chinese ownership Paul cited is part state-owned and part private. Paul named no single shareholder, so the government-or-private test cannot be applied to him.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-14, S6491-S6497",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgS6491.htm"
+    },
+    {
+     "label": "Mercedes-Benz Group (Wikipedia, ownership table; secondary source)",
+     "url": "https://en.wikipedia.org/wiki/Mercedes-Benz_Group"
+    }
+   ],
+   "check_run": "q324/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15732,10 +15944,37 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Moreno is the bill's sponsor or author. False if he is not.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Record has Moreno saying \"I wrote the bill... I wrote it with lots of other people, including the Congressman that represents the district in which the Senator from Kentucky lives.\" The warehouse lists Rep. Moolenaar (R-MI-2) as sponsor of H.R. 8730, not Moreno. Moreno is the sponsor of S. 4429, the Senate bill of the same name, which the warehouse links to H.R. 8730 as an \"Identical bill\". On the test as written (Moreno as sponsor or author of the bill), H.R. 8730 itself is not his, but he sponsors the identical Senate text, so the test does not cleanly separate the two branches.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, sponsor_full_name, sponsor_state, latest_action_text FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=8730"
+    },
+    {
+     "label": "law.bills (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_number, title, sponsor_full_name, latest_action_text FROM law.bills WHERE congress=119 AND bill_type='s' AND bill_number=4429"
+    },
+    {
+     "label": "law.bill_related_bills (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_related_bills-table",
+     "askamerica": true,
+     "sql": "SELECT related_bill_type, related_bill_number, relationship_type, related_title FROM law.bill_related_bills WHERE congress=119 AND bill_type='hr' AND bill_number=8730"
+    },
+    {
+     "label": "Congressional Record 2026-12-14",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgS6491.htm"
+    },
+    {
+     "label": "H.R. 8730 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr8730eh/html/BILLS-119hr8730eh.htm"
+    }
+   ],
+   "check_run": "q324/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15764,10 +16003,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a House member from Paul's state wrote most of the changes. Cannot be determined if no record of drafting exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "Paul lives in Bowling Green, KY (Wikipedia, not the warehouse), which is KY-2, represented by Rep. Brett Guthrie. The warehouse shows Guthrie only as a cosponsor of H.R. 8730, added 2026-12-08 (cosponsors Barr, McGarvey, Comer and Rogers also appear in the table). The only House amendment-type record for the bill is Paul's own Senate amendment, SAMDT 7071. I found no record of who drafted the House changes, and the sponsor is Moolenaar of Michigan. By the test's own rule, with no record of drafting, this cannot be determined, and I found no evidence for or against it beyond Moreno's own statement.",
+   "evidence": [
+    {
+     "label": "law.bill_cosponsors (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
+     "askamerica": true,
+     "sql": "SELECT full_name, state, district, sponsorship_date, is_original_cosponsor FROM law.bill_cosponsors WHERE congress=119 AND bill_type='hr' AND bill_number=8730 AND state='KY'"
+    },
+    {
+     "label": "law.bill_amendments (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_amendments-table",
+     "askamerica": true,
+     "sql": "SELECT amendment_type, amendment_number, sponsor_full_name, purpose, latest_action_text FROM law.bill_amendments WHERE congress=119 AND bill_type='hr' AND bill_number=8730"
+    },
+    {
+     "label": "Congressional Record 2026-12-14",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgS6491.htm"
+    },
+    {
+     "label": "Rand Paul (Wikipedia, residence; secondary source)",
+     "url": "https://en.wikipedia.org/wiki/Rand_Paul"
+    },
+    {
+     "label": "H.R. 8730 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr8730eh/html/BILLS-119hr8730eh.htm"
+    }
+   ],
+   "check_run": "q324/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15920,10 +16184,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if current federal borrowing is about $78,000 per second. False if the rate differs materially.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Total public debt rose from $38.350T on 2025-12-11 to $40.808T on 2026-12-11, an increase of $2.458T. Over 31.54M seconds that is about $77,950 per second. The speaker's own statement says the $78,000 is a rolling 12-month figure, and the 12-month calculation matches it.",
+   "evidence": [
+    {
+     "label": "econ.federal_debt (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#federal_debt-table",
+     "askamerica": true,
+     "sql": "SELECT record_date, tot_pub_debt_out_amt FROM econ.federal_debt WHERE record_date IN ('2025-09-30','2025-12-11','2026-09-30','2026-12-11','2026-12-04','2026-11-30','2026-12-01','2026-10-01','2026-12-08','2026-12-05') ORDER BY record_date"
+    },
+    {
+     "label": "Congressional Record H7150",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7150.htm"
+    }
+   ],
+   "check_run": "q325/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15958,10 +16233,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official FY2026 data show federal outlays of about $1.40 per dollar of receipts. False if the ratio differs materially.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Treasury's Monthly Treasury Statement for FY2026 shows outlays of $7.396T against receipts of $5.403T, a ratio of $1.37 per dollar. FY2025 gives $7.010T over $5.235T, or $1.34. Both round to about $1.40, but neither equals it exactly.",
+   "evidence": [
+    {
+     "label": "econ.mts_outlays_by_function (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#mts_outlays_by_function-table",
+     "askamerica": true,
+     "sql": "SELECT line_code_nbr, classification_desc, current_fytd_rcpt_outly_amt, prior_fytd_rcpt_outly_amt, record_date FROM econ.mts_outlays_by_function WHERE record_date='2026-09-30' AND (line_code_nbr IN ('320','340') OR classification_desc ILIKE '%total%') ORDER BY line_code_nbr"
+    },
+    {
+     "label": "Congressional Record H7150",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7150.htm"
+    }
+   ],
+   "check_run": "q325/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15990,10 +16276,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official data show FY2026 net interest at about 3.3% of GDP. False if the figure differs materially.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "FY2026 net interest was $1.052T (MTS line 320). Average nominal GDP over the four quarters Oct 2025 to Sep 2026 was about $32.25T, which puts net interest at about 3.26% of GDP, or about 3.3%. The CRFB summary of CBO gives 3.2% of GDP for FY2025.",
+   "evidence": [
+    {
+     "label": "econ.mts_outlays_by_function (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#mts_outlays_by_function-table",
+     "askamerica": true,
+     "sql": "SELECT line_code_nbr, classification_desc, current_fytd_rcpt_outly_amt, prior_fytd_rcpt_outly_amt, record_date FROM econ.mts_outlays_by_function WHERE record_date='2026-09-30' AND (line_code_nbr IN ('320','340') OR classification_desc ILIKE '%total%') ORDER BY line_code_nbr"
+    },
+    {
+     "label": "econ.fred_indicators (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#fred_indicators-table",
+     "askamerica": true,
+     "sql": "SELECT series, date, value FROM econ.fred_indicators WHERE series IN ('FYONGDA188S','FYFSGDA188S','A091RC1Q027SBEA','GDP') AND date>='2024-01-01' ORDER BY series, date"
+    },
+    {
+     "label": "Congressional Record H7150",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7150.htm"
+    },
+    {
+     "label": "CRFB summary of CBO Feb 2026 Outlook",
+     "url": "https://www.crfb.org/papers/cbos-february-2026-budget-and-economic-outlook"
+    }
+   ],
+   "check_run": "q325/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16022,10 +16329,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if CBO or similar projections show interest consuming about 44% of revenue within nine years at current rates. False if projections differ materially.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "CBO's February 2026 baseline, as relayed by CRFB, has 2036 net interest of $2.1T against revenue of $8.3T, about 25% of revenue. FY2026 net interest was 19.5% of receipts ($1.052T over $5.403T). A 44% share by 2035 does not match that baseline. The speaker's \"all available taxes\" is not a defined denominator, and the 44% is his own projection at today's rates, so I could not tie it to a published CBO series. CBO's own pages were refused, so the baseline comparison rests on a secondary relay.",
+   "evidence": [
+    {
+     "label": "econ.mts_outlays_by_function (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#mts_outlays_by_function-table",
+     "askamerica": true,
+     "sql": "SELECT line_code_nbr, classification_desc, current_fytd_rcpt_outly_amt, prior_fytd_rcpt_outly_amt, record_date FROM econ.mts_outlays_by_function WHERE record_date='2026-09-30' AND (line_code_nbr IN ('320','340') OR classification_desc ILIKE '%total%') ORDER BY line_code_nbr"
+    },
+    {
+     "label": "Congressional Record H7150",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7150.htm"
+    },
+    {
+     "label": "CRFB summary of CBO Feb 2026 Outlook",
+     "url": "https://www.crfb.org/papers/cbos-february-2026-budget-and-economic-outlook"
+    }
+   ],
+   "check_run": "q325/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16054,10 +16376,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if U.S. 10-year yields exceed those of France, Spain and Greece. False if they do not.",
-   "result": "not_checked",
-   "finding": null,
+   "result": "supported",
+   "finding": "In the OECD monthly average 10-year-type government bond yield series, the U.S. exceeds France, Spain and Greece in every month from June to November 2026. In November 2026 the U.S. is at 4.97%, against France 4.82%, Greece 4.19% and Spain 3.89%. I did not check the \"number 13 on the credit stack\" ranking, which the test does not require.",
    "evidence": [],
-   "check_run": null,
+   "check_run": "q326/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16086,10 +16408,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if published estimates show U.S. federal borrowing raises interest rates by at least one percentage point. Cannot be determined because the estimates vary by method.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Published estimates vary by method. The Dallas Fed (2025) finds about 3 basis points per percentage point of debt-to-GDP, which implies more than 1.5 points over 30 years, and cites 2 basis points as the CBO's parameter and 0.7 under the traditional approach. Debt is about 100% of GDP against a 36% average for 1975-2005, so the 3 basis point estimate implies a rate effect above one point today, while the 2 basis point and 0.7 basis point estimates give about 1.3 and under 0.5 points. The test's second branch applies.",
+   "evidence": [
+    {
+     "label": "Dallas Fed, How sensitive are interest rates to higher federal debt?",
+     "url": "https://www.dallasfed.org/research/economics/2025/0812"
+    }
+   ],
+   "check_run": "q326/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16118,10 +16445,23 @@
    "kind": "factual",
    "premise": null,
    "test": "Cannot be determined because the claim rests on Schweikert's own modeling; True if official projections show balancing the budget would require cutting about half of federal spending.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "On the static arithmetic in AskAmerica's Treasury data, the fiscal 2026 deficit of about $1.99 trillion is about 27% of $7.40 trillion in outlays, well short of half. The statement adds the economic effects of the cuts, which rest on the speaker's own modeling and were not tested, so the claim is not decided.",
+   "evidence": [
+    {
+     "label": "econ.fred_indicators (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#fred_indicators-table",
+     "askamerica": true,
+     "sql": "SELECT series, \"date\", value FROM econ.fred_indicators WHERE series IN ('FYFSD','FYONGDA188S','FYFSGDA188S','FYFRGDA188S') AND \"date\" >= DATE '2023-01-01' ORDER BY series, \"date\""
+    },
+    {
+     "label": "econ.mts_outlays_by_function (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#mts_outlays_by_function-table",
+     "askamerica": true,
+     "sql": "SELECT record_date, line_code_nbr, classification_desc, current_fytd_rcpt_outly_amt FROM econ.mts_outlays_by_function WHERE record_date = DATE '2026-09-30' AND line_code_nbr IN ('340','320') "
+    }
+   ],
+   "check_run": "q326/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16182,10 +16522,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if trustees' reports show about $157 trillion in unfunded obligations for Social Security and Medicare over 30 years. False if the figure differs materially.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Trustees publish a 75-year present-value figure, not a 30-year one, and the warehouse shows $29.3T for OASDI (2026 report), nowhere near $157T. The speech cites no source, and the Medicare Trustees figures were not read. I could not confirm or rule out $157T as a 30-year figure from another source, so the evidence does not decide it.",
+   "evidence": [
+    {
+     "label": "econ.social_security_trustees_projections (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#social_security_trustees_projections-table",
+     "askamerica": true,
+     "sql": "SELECT report_year, fund, depletion_year, payable_benefits_pct_at_depletion, unfunded_obligation_trillions FROM econ.social_security_trustees_projections WHERE report_year >= 2025 ORDER BY report_year, fund"
+    },
+    {
+     "label": "Congressional Record 2026-12-14 (speech text)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7150.htm"
+    },
+    {
+     "label": "CRS IF13256 on the 2026 Trustees Report",
+     "url": "https://www.everycrsreport.com/files/2026-06-25_IF13256_e1a3332f1a9ae29c3698a1f2e5a5a1d598ec6c57.html"
+    }
+   ],
+   "check_run": "q327/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16214,10 +16569,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a published estimate shows that a child born today would need 104% of lifetime earnings to cover federal pension liabilities. Cannot be determined if no such estimate exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The speech states the 104% figure twice but names no source. Searches turned up no published estimate that a child born today would need 104% of lifetime earnings to cover federal pension liabilities, and the warehouse has no matching measure.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-14 (speech text)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7150.htm"
+    }
+   ],
+   "check_run": "q327/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16246,10 +16606,25 @@
    "kind": "premised_prediction",
    "premise": "Under current law the Social Security trust fund is projected to be depleted in less than six years, triggering an across-the-board benefit cut of about 22 to 24 percent.",
    "test": "Premise only: True if the latest Social Security Trustees Report projects the trust fund depleted in under six years with an across-the-board cut of about 22-24%. False if the date or cut differ materially. Do not assess the poverty prediction.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The 2026 Trustees projections (AskAmerica's econ.social_security_trustees_projections, with quarters from CRS) put depletion of the Old-Age and Survivors Insurance trust fund in the fourth quarter of 2032, just under six years away, with 78% of benefits payable, a 22% cut. For the combined retirement and disability funds the dates are 2034 and a 17% cut.",
+   "evidence": [
+    {
+     "label": "econ.social_security_trustees_projections (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#social_security_trustees_projections-table",
+     "askamerica": true,
+     "sql": "SELECT report_year, fund, depletion_year, payable_benefits_pct_at_depletion, unfunded_obligation_trillions FROM econ.social_security_trustees_projections WHERE report_year >= 2025 ORDER BY report_year, fund"
+    },
+    {
+     "label": "CRS IF13256 on the 2026 Trustees Report",
+     "url": "https://www.everycrsreport.com/files/2026-06-25_IF13256_e1a3332f1a9ae29c3698a1f2e5a5a1d598ec6c57.html"
+    },
+    {
+     "label": "Congressional Record 2026-12-14 (speech text)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7150.htm"
+    }
+   ],
+   "check_run": "q327/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16278,10 +16653,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a published estimate attributes about 47% of U.S. health costs to obesity. False if accepted estimates are materially different.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The only estimate read was a Cornell news release on the Cawley and Meyerhoefer study (Journal of Health Economics), which attributes 20.6% of U.S. national health expenditures ($190.2B) to obesity. The open point is that broader estimates of obesity-related costs exist, they were not searched, and no primary source was read for the 47% figure.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7150, 2026-12-14",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7150.htm"
+    },
+    {
+     "label": "Cornell news, \"Obesity accounts for 21 percent of U.S. health care costs\"",
+     "url": "https://news.cornell.edu/node/268970"
+    }
+   ],
+   "check_run": "q328/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16310,10 +16694,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a published estimate attributes about one-third of U.S. health costs to diabetes. False if accepted estimates are materially lower.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "The American Diabetes Association's 2022 economic report puts the total cost of diagnosed diabetes at $412.9B, of which $306.6B is direct medical cost. It says people with diagnosed diabetes account for one of every four health care dollars. CMS national health spending for 2022 was $4,586.6B, so the direct cost is about 6.7% of the total. Both the \"one in four\" and 6.7% figures are well below one-third. The open point is that the 25% figure counts all spending on people with diabetes, not only spending caused by diabetes.",
+   "evidence": [
+    {
+     "label": "health.nhe_national (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/health/#nhe_national-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", amount_millions FROM health.nhe_national WHERE service_category='Total National Health Expenditures' AND payer_path='All payers' AND \"year\" IN (2022,2023,2024)"
+    },
+    {
+     "label": "Congressional Record H7150, 2026-12-14",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7150.htm"
+    },
+    {
+     "label": "American Diabetes Association, 2022 cost of diabetes release",
+     "url": "https://diabetes.org/about-us/statistics/cost-diabetes"
+    }
+   ],
+   "check_run": "q328/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16342,10 +16741,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if published research finds hospital price transparency lowers prices by about half a percent. False if it finds a materially different effect.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The one research source I read (a Chicago Booth Review summary of Christensen, Maffett and Floyd) reports about a 7% cut in charged prices for hip replacements under state transparency laws, which is much larger than half a percent. Other studies, seen only as search snippets, report about 3.9% on charge prices and no discernible change in prices paid. Estimates vary by price type and policy, no source I read gives a half-percent figure, and the Congressional Record text names no study.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Schweikert remarks 2026-12-14",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7150.htm"
+    },
+    {
+     "label": "Chicago Booth Review, \"With Price Transparency, Hospitals Charge Less\"",
+     "url": "https://www.chicagobooth.edu/review/with-price-transparency-hospitals-charge-less"
+    }
+   ],
+   "check_run": "q329/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16374,10 +16782,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Census estimates show U.S. population fell for the first time in its history. False if Census estimates show growth.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Census estimates show U.S. population growing in every year through July 2025: 3.1% from April 2020 to July 2025 (Vintage 2025 release, read directly), and the warehouse's state sums rise each year from 331.58M in 2020 to 341.78M in 2025. The Census estimate for July 2026 was not yet published on Dec. 16, 2026, and Census's January 2026 blog projected net international migration of about 321,000 for 2026 without projecting a decline, so a 2026 decline is neither shown nor ruled out.",
+   "evidence": [
+    {
+     "label": "census.pep_population_estimates (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/census/#pep_population_estimates-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", SUM(population) AS pop FROM census.pep_population_estimates WHERE geography='state' GROUP BY \"year\" ORDER BY \"year\""
+    },
+    {
+     "label": "Census Vintage 2025 press release",
+     "url": "https://www.census.gov/newsroom/press-releases/2026/vintage-2025-pop-estimates.html"
+    },
+    {
+     "label": "Census blog on net international migration",
+     "url": "https://census.gov/newsroom/blogs/random-samplings/2026/01/historic-decline-in-net-international-migration.html"
+    }
+   ],
+   "check_run": "q330/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16406,10 +16829,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Census data show about 41 million aged 65+ in 2011 and about 63 million in 2026. False if those figures differ materially.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The 2011 figure matches: Census reports 41.4M people aged 65+ on July 1, 2011. No Census 2026 figure exists yet. The latest estimate, July 2025, is 64.6M (up from 55.6M at the April 2020 base), about 1.6M above the stated 63M, and 2026 would be higher still. \"About 63 million\" is therefore in the right range but not confirmed.",
+   "evidence": [
+    {
+     "label": "census.acs_age (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/census/#acs_age-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", geography, SUM(age_65_and_over) AS s65 FROM census.acs_age WHERE \"year\" IN (2011,2015,2020,2024) GROUP BY \"year\", geography ORDER BY \"year\", geography"
+    },
+    {
+     "label": "Census Facts for Features, Older Americans Month 2013",
+     "url": "https://www.census.gov/newsroom/facts-for-features/2013/cb13-ff07.html"
+    },
+    {
+     "label": "Census Vintage 2025 press release",
+     "url": "https://www.census.gov/newsroom/press-releases/2026/vintage-2025-pop-estimates.html"
+    }
+   ],
+   "check_run": "q330/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16438,10 +16876,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the federal government holds equity in about 41 companies and is Intel's largest shareholder. False if either part is wrong.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Congressional Record carries the sentence verbatim. Published counts of federal equity stakes vary: 30 (Fortune, July), 40 (Cato, October) and 43 (CFR), with no official list, so \"about 41\" sits inside that range but no source I read gives 41. The government's 433.3 million Intel shares (about 9.9%) are reported in an article I read, but the \"largest shareholder\" ranking rests only on search snippets because the Quartz page returned 403.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-14 H7150",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7150.htm"
+    },
+    {
+     "label": "24/7 Wall St., Washington shareholder in 40 companies",
+     "url": "https://247wallst.com/investing/2026/10/28/trumps-washington-is-now-a-shareholder-in-40-companies/"
+    }
+   ],
+   "check_run": "q331/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
