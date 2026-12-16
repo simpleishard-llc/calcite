@@ -1363,6 +1363,30 @@ FROM (SELECT COUNT(*) AS hits
          OR (CAST(year AS INTEGER) = 2024 AND cd_fips = '3612' AND total_population = 719940
              AND median_household_income = 147775 AND ROUND(median_age, 1) = 40.3));
 
+-- Class of worker (B24080): every row carries the counts, and government workers never
+-- exceed the employed.
+INSERT INTO dq_results
+SELECT 'census', 'acs_congressional_district', 'T7_class_of_worker',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, CAST(bad AS VARCHAR), '0',
+  'Rows with a NULL or negative class-of-worker count, or government workers exceeding civilian employed'
+FROM (SELECT COUNT(*) AS bad
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_congressional_district', allow_moved_paths := true)
+      WHERE civilian_employed IS NULL OR federal_government_workers IS NULL
+         OR state_government_workers IS NULL OR local_government_workers IS NULL
+         OR LEAST(federal_government_workers, state_government_workers, local_government_workers) < 0
+         OR federal_government_workers + state_government_workers + local_government_workers > civilian_employed);
+
+-- Anchor VA-11 (Census API B24080 male + female, checked 2026-12-16).
+INSERT INTO dq_results
+SELECT 'census', 'acs_congressional_district', 'T7_federal_workers_known_values',
+  CASE WHEN hits = 2 THEN 'pass' ELSE 'fail' END, CAST(hits AS VARCHAR), '2',
+  'Spot-check federal government workers living in VA-11, vintages 2012 and 2024'
+FROM (SELECT COUNT(*) AS hits
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_congressional_district', allow_moved_paths := true)
+      WHERE cd_fips = '5111'
+        AND ((CAST(year AS INTEGER) = 2012 AND federal_government_workers = 52725)
+          OR (CAST(year AS INTEGER) = 2024 AND federal_government_workers = 54894)));
+
 -- acs_real_estate_taxes: B25102 identity — mortgaged + not-mortgaged = total owner-occupied units;
 -- and the B25103 medians must be plausible annual dollar amounts (0 < median < 100000)
 INSERT INTO dq_results
