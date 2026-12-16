@@ -2704,10 +2704,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the 2008 economic-rescue legislation passed with Pelosi's support during Bush's presidency and PEPFAR is credited by official sources with saving more than 20 million lives. False if official PEPFAR estimates are materially lower. Cannot be determined if no official lives-saved estimate exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Emergency Economic Stabilization Act of 2008 (H.R. 1424) was enacted during Bush's presidency, and hiv.gov states PEPFAR has saved \"over 25 million lives,\" above the statement's \"more than 20 million.\" Pelosi's own vote on the final bill was not read directly: the roll call the check cited (House roll 674) is the failed Sept. 29, 2008 vote on H.R. 3997, and its page does not list members' votes.",
+   "evidence": [
+    {
+     "label": "Enrolled H.R. 1424 (Emergency Economic Stabilization Act of 2008)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-110hr1424enr/html/BILLS-110hr1424enr.htm"
+    },
+    {
+     "label": "HIV.gov PEPFAR page (over 25 million lives saved)",
+     "url": "https://www.hiv.gov/federal-response/pepfar-global-aids/pepfar"
+    }
+   ],
+   "check_run": "q216/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2770,10 +2779,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Pelosi said on CNN's State of the Union that she kept the torn pieces of Trump's 2020 State of the Union speech and intends to display them at the Nancy Pelosi Institute at UC Berkeley. False if the transcript shows she did not say this. Cannot be determined if the transcript cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "In the CNN State of the Union transcript of Dec. 13, 2026, Bash asks \"Do you still have that ripped-up speech?\" and Pelosi answers \"Of course... it's one of my main attractions at the Nancy Pelosi Institute for Representative Government in Berkeley,\" saying she saved it so people can see the lies in the speech. The statement matches this, and the 2027 launch date comes from Fox's own link and was not checked.",
+   "evidence": [
+    {
+     "label": "CNN State of the Union transcript, Dec. 13, 2026",
+     "url": "https://transcripts.cnn.com/show/sotu/date/2026-12-13/segment/01"
+    },
+    {
+     "label": "CNN transcripts index",
+     "url": "https://transcripts.cnn.com/show/sotu"
+    },
+    {
+     "label": "Fox News article",
+     "url": "https://www.foxnews.com/politics/sickening-pelosi-tribute-president-bush-sparks-conservative-firestorm"
+    }
+   ],
+   "check_run": "q217/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2955,10 +2977,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if, after the 2026 election results, Ted Cruz is the only Republican holding a Texas statewide elected office. False if any other statewide office in Texas is held or will be held by a Republican. Cannot be determined if the 2026 statewide results cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Texas news reports of the November 2026 results (KUT, TPR) show Democrats winning governor, lieutenant governor, attorney general, comptroller, land and agriculture commissioner and one Railroad Commission seat, while Republicans still hold those offices until January 2027 (the governor's site still lists Greg Abbott). Whether other Republicans keep statewide seats after January, on the Railroad Commission (staggered terms) and the two high courts, rests on reports whose primary source, the Texas Secretary of State's certified results, could not be read directly.",
+   "evidence": [
+    {
+     "label": "Office of the Texas Governor (Greg Abbott, current)",
+     "url": "https://gov.texas.gov/"
+    },
+    {
+     "label": "KUT/Texas Newsroom Nov 2026 results",
+     "url": "https://www.kut.org/texas/2026-11-03/texas-nov-midterm-statewide-election-results"
+    },
+    {
+     "label": "TPR/San Antonio Report Nov 8 2026",
+     "url": "https://www.tpr.org/text/government-politics/2026-11-08/meet-the-18-democrats-who-swept-into-texas-statewide-leadership"
+    },
+    {
+     "label": "Roll Call Dec 15 2026 (Raskin quote)",
+     "url": "https://rollcall.com/2026/12/15/republicans-who-bucked-trump-warn-party"
+    }
+   ],
+   "check_run": "q218/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3065,10 +3104,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Johnson became speaker after Kevin McCarthy was removed by a motion to vacate in October 2023, and no speaker had ever been removed mid-Congress before. False if an earlier speaker was removed or replaced mid-Congress. Cannot be determined if the historical record is incomplete.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The House History record lists McCarthy's October 3, 2023 ouster by H. Res. 757 as the only speaker removed by vote. It also lists seven earlier speakers who left mid-Congress by resignation or death and were replaced in the same Congress (Clay 1814, Stevenson 1834, Colfax 1869, Byrns 1936, Bankhead 1940, Wright 1989, Boehner 2015). The claim fits if \"replaced\" means removed by a vote, and the record contradicts it if \"replaced\" means any mid-Congress change of speaker.",
+   "evidence": [
+    {
+     "label": "law.member_roll_call_votes (House Speaker-election roll calls, October 2023)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT congress, \"year\", session_number, roll_number, vote_question, count(*) AS n FROM law.member_roll_call_votes WHERE chamber='House' AND \"year\" IN (2023) AND (vote_question ILIKE '%vacate%' OR vote_question ILIKE '%Speaker%') AND roll_number BETWEEN 490 AND 530 GROUP BY congress, \"year\", session_number, roll_number, vote_question ORDER BY roll_number"
+    },
+    {
+     "label": "Vacancies in the Office of Speaker of the House (House History)",
+     "url": "https://history.house.gov/People/Office/Speaker-Vacancies/"
+    },
+    {
+     "label": "Roll Call, Johnson reflects on speakership",
+     "url": "https://rollcall.com/2026/12/15/taxing-unrelenting-exasperating-johnson-reflects-on-unlikely-speakership"
+    }
+   ],
+   "check_run": "q219/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3097,10 +3151,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if historians and founding documents identify the United States as the first nation founded on the premise that rights come from God rather than a king or government. Cannot be determined because 'first nation founded upon that premise' is a historical interpretation; False only if an earlier nation's founding document clearly stated the same premise.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Declaration of Independence says people are \"endowed by their Creator with certain unalienable Rights,\" so the premise that rights come from God is in a founding document. \"First nation in the history of the world\" is a historical ranking. I found no earlier document that clearly states the same premise, and I read no source that establishes priority either way.",
+   "evidence": [
+    {
+     "label": "Declaration of Independence transcription (National Archives)",
+     "url": "https://www.archives.gov/founding-docs/declaration-transcript"
+    },
+    {
+     "label": "English Bill of Rights 1689 (Yale Avalon)",
+     "url": "https://avalon.law.yale.edu/17th_century/england.asp"
+    },
+    {
+     "label": "Roll Call, Dec. 15, 2026",
+     "url": "https://rollcall.com/2026/12/15/taxing-unrelenting-exasperating-johnson-reflects-on-unlikely-speakership"
+    },
+    {
+     "label": "Yale Avalon 18th-century document index",
+     "url": "https://avalon.law.yale.edu/subject_menus/18th.asp"
+    }
+   ],
+   "check_run": "q220/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3169,10 +3240,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if DHS announced in September 2026 a federal reimbursement of $7.5 billion to Texas for border security costs. False if the amount or date differs materially or no such announcement exists. Cannot be determined if the announcement cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "DHS/FEMA approved a $7.5 billion State Border Security Reinforcement Fund reimbursement to Texas on Sept. 17, 2026. Abbott announced it Sept. 18, per his press release and the Texas Tribune. DHS Secretary Mullin said on Dec. 8 that the full amount \"isn't guaranteed\", and the statement does not claim payment.",
+   "evidence": [
+    {
+     "label": "Gov. Abbott press release, Sept. 18, 2026",
+     "url": "https://gov.texas.gov/news/post/governor-abbott-delivers-historic-7.5-billion-border-security-reimbursement"
+    },
+    {
+     "label": "Texas Tribune, Sept. 18, 2026",
+     "url": "https://www.texastribune.org/2026/09/18/texas-border-money-reimburse-billions/"
+    },
+    {
+     "label": "Texas Tribune, Dec. 8, 2026",
+     "url": "https://www.texastribune.org/2026/12/08/texas-operation-lone-star-reimbursement-markwayne-mullin/"
+    },
+    {
+     "label": "Fox News, Dec. 15, 2026",
+     "url": "https://www.foxnews.com/politics/gop-congressman-leads-push-urging-texas-gov-elect-gina-hinojosa-extend-border-crackdown"
+    }
+   ],
+   "check_run": "q221/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3522,10 +3610,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Huffman has published or announced about three dozen letters to agencies and companies, including Boeing, asking them to preserve documents. False if the count or recipients differ materially. Cannot be determined if the letters are not public.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Huffman's Nov. 10, 2026 committee press release says he sent letters to 36 federal agencies and private companies ordering them to preserve records tied to the Committee's investigations. Boeing is on the recipient list, and the linked PDF contains a Nov. 9 preservation letter to Boeing's CEO.",
+   "evidence": [
+    {
+     "label": "Roll Call article",
+     "url": "https://rollcall.com/2026/12/15/democrats-test-power-congress-megaphone"
+    },
+    {
+     "label": "House Natural Resources Democrats press release",
+     "url": "https://democrats-naturalresources.house.gov/media/press-releases/huffman-puts-trump-admin-corporate-donors-on-notice-to-preserve-records"
+    },
+    {
+     "label": "Preservation letters PDF",
+     "url": "https://democrats-naturalresources.house.gov/imo/media/doc/2026-11-09_jh_document_preservation_letters.pdf"
+    }
+   ],
+   "check_run": "q222/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3586,10 +3687,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Smith pledged to Melania Trump last spring that Ways and Means would advance the foster care effort and the Fostering the Future Act has now passed both chambers. False if the bill has not passed or no pledge is on record. Cannot be determined if the pledge cannot be documented.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Smith's April 29, 2026 release records his commitment to the First Lady, made at the April 15 roundtable, to get these bills to the President's desk. H.R. 7432 passed the House in May (warehouse: received in the Senate 2026-05-20), and Smith's December 14 release and Fox report Senate passage by unanimous consent, which I did not confirm in the Congressional Record.",
+   "evidence": [
+    {
+     "label": "law.bills (H.R. 7432 action history, 119th Congress)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE title ILIKE '%Fostering the Future%' AND congress=119"
+    },
+    {
+     "label": "Fox News article",
+     "url": "https://www.foxnews.com/politics/senate-sends-melania-trump-backed-foster-care-bill-presidents-desk"
+    },
+    {
+     "label": "Ways and Means Dec 14 2026 statement",
+     "url": "https://waysandmeans.house.gov/2026/12/14/historic-reforms-supporting-americas-foster-youth-headed-to-president-trumps-desk/"
+    },
+    {
+     "label": "Ways and Means Apr 29 2026 markup release",
+     "url": "https://waysandmeans.house.gov/2026/04/29/bipartisan-foster-care-modernization-legislation-advances-out-of-ways-and-means-after-foster-youth-and-first-lady-melania-trump-advocacy/"
+    },
+    {
+     "label": "KUTV Apr 15 2026 roundtable",
+     "url": "https://kutv.com/news/nation-world/first-lady-melania-trump-on-capitol-hill-working-to-protect-americas-foster-children-roundtable-house-ways-means-committee-be-best-fostering-the-future-executive-order"
+    }
+   ],
+   "check_run": "q223/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3661,10 +3785,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the House background-check resolution's text covers the speaker's office but omits Republican leadership offices for the next Congress, as McGovern said. False if the text covers those offices. Cannot be determined if the resolution text cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "H. Res. 1696 defines \"covered office\" as Member offices, committees, and offices of House officers who are also Members. That list covers the speaker's office and names no leadership offices, so McGovern's reading is consistent with the text. Whether separate Republican leadership offices fall outside it depends on a legal reading the text does not settle.",
+   "evidence": [
+    {
+     "label": "law.bills (H. Res. 1696, 119th Congress)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, title, introduced_date, latest_action_text FROM law.bills WHERE congress=119 AND bill_type='hres' AND bill_number=1696"
+    },
+    {
+     "label": "H. Res. 1696 as introduced (govinfo.gov)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hres1696ih/html/BILLS-119hres1696ih.htm"
+    },
+    {
+     "label": "H. Res. 1696 suspension text (docs.house.gov)",
+     "url": "https://docs.house.gov/billsthisweek/20261214/HRes1696_SUS_xml.pdf"
+    },
+    {
+     "label": "Roll Call article",
+     "url": "https://rollcall.com/2026/12/15/house-rejects-background-check-staff-mandate"
+    }
+   ],
+   "check_run": "q224/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3789,10 +3932,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Republican Women's Caucus was formed within about the last two to three years. False if it was formed materially earlier. Cannot be determined if its founding date cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Cammack's own caucus press release and Wikipedia date the Republican Women's Caucus formation to March 26, 2025, about 1 year 9 months before the Dec. 15, 2026 Roll Call report. That is within \"about the last two to three years.\" Wikipedia's note on the separate 2012 Republican Women's Policy Committee does not change this, since it is a predecessor group with a different name that lapsed after 2016.",
+   "evidence": [
+    {
+     "label": "Cammack/Britt press release announcing formation of the Republican Women's Caucus (Mar 26, 2025)",
+     "url": "https://republicanwomenscaucus-cammack.house.gov/media/press-releases/congresswoman-kat-cammack-senator-katie-britt-announce-formation-of-republican-women-s-caucus-at-the-white-house"
+    },
+    {
+     "label": "Wikipedia, Republican Women's Caucus",
+     "url": "https://en.wikipedia.org/wiki/Republican_Women%27s_Caucus"
+    },
+    {
+     "label": "Roll Call, Dec 15 2026 (quote confirmed)",
+     "url": "https://rollcall.com/2026/12/15/house-republican-women-recruitment-2028-elections"
+    }
+   ],
+   "check_run": "q225/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3821,10 +3977,23 @@
    "kind": "premised_prediction",
    "premise": "House Republicans will hold 85 fewer seats than House Democrats in the next Congress.",
    "test": "Premise only: True if official 2026 House election results give Democrats about 85 more seats than Republicans in the incoming Congress. False if the margin is materially different. Cannot be determined if final results are not yet certified.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Wikipedia's 2026 House results page lists 260 Democratic and 175 Republican seats, a margin of 85, and Roll Call separately cites 260 Democratic members. No certified or official source was read, because the warehouse has no 2026 House rows and the Clerk of the House page returned 404, so the margin is consistent with the premise but not confirmed by an official count.",
+   "evidence": [
+    {
+     "label": "Wikipedia 2026 US House elections",
+     "url": "https://en.wikipedia.org/wiki/2026_United_States_House_of_Representatives_elections"
+    },
+    {
+     "label": "Roll Call article",
+     "url": "https://rollcall.com/2026/12/15/house-republican-women-recruitment-2028-elections"
+    },
+    {
+     "label": "Al Jazeera, House majority called",
+     "url": "https://www.aljazeera.com/news/2026/11/4/democratic-party-gains-us-house-majority-in-2026-midterm-elections"
+    }
+   ],
+   "check_run": "q226/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
