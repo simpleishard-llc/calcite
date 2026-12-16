@@ -114,6 +114,24 @@ public class PerUnitSkipSafetyTest {
     assertTrue(PerUnitSkipSafety.isSafe(c), "one value cannot diverge from itself");
   }
 
+  /** A custom resolver's values are unknown to the config unless it declares it returns one. */
+  @Test void customDimensionIsSingleValuedOnlyWhenItSaysSo() {
+    Map<String, String> single = new LinkedHashMap<String, String>();
+    single.put("singleValued", "true");
+    EtlPipelineConfig declared = config(
+        dims("type", list("type", "state_bills"), "dump_month",
+            DimensionConfig.builder().name("dump_month").type(DimensionType.CUSTOM)
+                .properties(single).build()),
+        Arrays.asList("type"), null, etag(), "https://example.gov/{dump_month}.pgdump");
+    EtlPipelineConfig undeclared = config(
+        dims("type", list("type", "state_bills"), "dump_month",
+            DimensionConfig.builder().name("dump_month").type(DimensionType.CUSTOM).build()),
+        Arrays.asList("type"), null, etag(), "https://example.gov/{dump_month}.pgdump");
+
+    assertTrue(PerUnitSkipSafety.isSafe(declared));
+    assertFalse(PerUnitSkipSafety.isSafe(undeclared));
+  }
+
   /**
    * The openFDA shape: a constant probe hands every unit the same endpoint-level token, so units
    * cannot diverge even though the fetch dimension is unpartitioned.
