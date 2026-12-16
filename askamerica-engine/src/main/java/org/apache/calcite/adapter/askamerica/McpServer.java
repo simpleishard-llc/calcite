@@ -5827,6 +5827,7 @@ public class McpServer {
                 && "57014".equals(((java.sql.SQLException) t).getSQLState())) {
                 return "The query was cancelled at its time bound"
                     + (elapsedMillis >= 0 ? " after " + (elapsedMillis / 1000) + "s" : "")
+                    + timeBoundClause()
                     + ". It was not a crash and the data is not missing — the statement was"
                     + " still running. Narrow it: filter on the partition columns, shorten the"
                     + " year range, or aggregate in SQL rather than scanning rows.";
@@ -5840,9 +5841,10 @@ public class McpServer {
         for (Throwable t = e; t != null; t = safeCause(t)) {
             String msg = t.getMessage();
             if (msg != null && (msg.contains("INTERRUPT Error") || msg.contains("Interrupted!"))) {
-                int secs = queryTimeoutSeconds();
-                return "The query was stopped after " + secs + "s by the per-query time bound"
-                    + " (ASKAMERICA_QUERY_TIMEOUT_SECONDS). It was not a crash and the data is"
+                return "The query was stopped by the per-query time bound"
+                    + (elapsedMillis >= 0 ? " after " + (elapsedMillis / 1000) + "s" : "")
+                    + timeBoundClause()
+                    + ". It was not a crash and the data is"
                     + " not missing — the statement was still running. If the query scans"
                     + " broadly, narrowing it usually helps: filter on the partition columns,"
                     + " shorten the year range, or aggregate in SQL rather than scanning rows."
@@ -11528,6 +11530,13 @@ public class McpServer {
             || m.contains("object '")
             || m.contains("table '")
             || m.contains("unknown");
+    }
+
+    /** Names the configured bound beside a cancel message; empty when the bound is disabled. */
+    private static String timeBoundClause() {
+        int secs = queryTimeoutSeconds();
+        return secs == 0 ? ""
+            : " (bound: " + secs + "s, ASKAMERICA_QUERY_TIMEOUT_SECONDS)";
     }
 
     /** Default seconds a single query may run before it is aborted. */

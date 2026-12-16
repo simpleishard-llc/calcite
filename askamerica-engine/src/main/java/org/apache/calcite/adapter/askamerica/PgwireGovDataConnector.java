@@ -24,6 +24,7 @@ import java.net.Socket;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.Map;
 import java.util.Properties;
 
@@ -84,8 +85,6 @@ final class PgwireGovDataConnector {
   private static final int STARTING_POLL_INTERVAL_MILLIS = 5000;
   /** Idle grace period passed to the spawned server (see pgwire-calcite's idle-shutdown watcher). */
   private static final String IDLE_SHUTDOWN_SECONDS = "120";
-  /** Per-query timeout passed to the spawned server's --statement-timeout-ms (see spawnIfPossible). */
-  private static final String STATEMENT_TIMEOUT_MS = "30000";
   /** Least remaining lifetime the R2 credentials handed to a spawn may have. The first catalog
    *  walk alone can run for minutes; a cached set with a few minutes left expires mid-walk. */
   private static final long SPAWN_MIN_CREDENTIAL_LIFETIME_MS = 30L * 60_000L;
@@ -652,6 +651,20 @@ final class PgwireGovDataConnector {
         Math.multiplyExact(dataReadTimeoutSeconds(queryTimeoutSeconds), 1000));
   }
 
+  /** The server-side statement timeout matching the query time bound, in milliseconds; zero
+   *  (no limit) when the bound is disabled. */
+  static long statementTimeoutMillis(int queryTimeoutSeconds) {
+    return queryTimeoutSeconds <= 0 ? 0L : queryTimeoutSeconds * 1000L;
+  }
+
+  /** Sets this session's statement timeout to the query time bound, so that the server cancels
+   *  at the same bound whoever spawned it and with whatever default. */
+  static void boundStatements(Connection c, int queryTimeoutSeconds) throws SQLException {
+    try (Statement st = c.createStatement()) {
+      st.execute("SET statement_timeout = " + statementTimeoutMillis(queryTimeoutSeconds));
+    }
+  }
+
   private static Connection tryDirectConnect() {
     // A raw socket probe first: DriverManager.getConnection's own timeout handling for a
     // straight ECONNREFUSED varies by platform/driver version, and this needs to fail fast
@@ -698,6 +711,7 @@ final class PgwireGovDataConnector {
         // The server is there and answered: waiting or spawning another will not help.
         throw new IllegalStateException(booleanEncodingMessage(host(), port()));
       }
+      boundStatements(c, McpServer.queryTimeoutSeconds());
       boundDataReads(c, McpServer.queryTimeoutSeconds());
       return c;
     // Logged below, and null means "not connected," never confused with a real connection.
@@ -866,7 +880,8 @@ final class PgwireGovDataConnector {
           // every other connected client too. Confirmed live: an information_schema query
           // that never returned left even an unrelated psql session hanging on a
           // previously-instant, unrelated query against the same server.
-          "--statement-timeout-ms", STATEMENT_TIMEOUT_MS,
+          "--statement-timeout-ms",
+          String.valueOf(statementTimeoutMillis(McpServer.queryTimeoutSeconds())),
           // Must match the connProps set below in getSchemaConnection's embedded-mode init
           // thread, or query behavior silently differs between the two modes (#364's own
           // "must verify" list, confirmed live). --fun alone does NOT fix this: a bare

@@ -21,7 +21,9 @@ import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Proxy;
 import java.sql.Connection;
+import java.sql.Statement;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -50,5 +52,27 @@ class PgwireGovDataConnectorReadBoundTest {
         });
     PgwireGovDataConnector.boundDataReads(c, 180);
     assertEquals(210_000, millis.get());
+  }
+
+  @Test void theServerStatementTimeoutIsTheQueryBound() {
+    assertEquals(180_000L, PgwireGovDataConnector.statementTimeoutMillis(180));
+    assertEquals(0L, PgwireGovDataConnector.statementTimeoutMillis(0));
+  }
+
+  @Test void theBoundIsSetOnTheServerSession() throws Exception {
+    AtomicReference<String> sql = new AtomicReference<>();
+    Statement st = (Statement) Proxy.newProxyInstance(getClass().getClassLoader(),
+        new Class<?>[] {Statement.class}, (proxy, method, args) -> {
+          if ("execute".equals(method.getName())) {
+            sql.set((String) args[0]);
+            return false;
+          }
+          return null;
+        });
+    Connection c = (Connection) Proxy.newProxyInstance(getClass().getClassLoader(),
+        new Class<?>[] {Connection.class},
+        (proxy, method, args) -> "createStatement".equals(method.getName()) ? st : null);
+    PgwireGovDataConnector.boundStatements(c, 180);
+    assertEquals("SET statement_timeout = 180000", sql.get());
   }
 }

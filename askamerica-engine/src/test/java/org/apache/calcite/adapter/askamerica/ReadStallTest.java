@@ -91,6 +91,13 @@ class ReadStallTest {
     assertTrue(m.startsWith("The query was cancelled at its time bound after 181s"), m);
   }
 
+  @Test void anInterruptedStatementReportsElapsedTimeAndTheBound() {
+    String m = McpServer.compactErrorMessage(new SQLException("INTERRUPT Error: Interrupted!"),
+        29_700);
+    assertTrue(m.startsWith("The query was stopped by the per-query time bound after 29s"
+        + " (bound: " + McpServer.queryTimeoutSeconds() + "s"), m);
+  }
+
   @Test void describeTableStepIsNamed() {
     Exception e = new ReadStall.StepFailure("describe_table step 'columns'", 31_000,
         new SQLException(DUCKDB_TIMEOUT));
