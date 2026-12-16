@@ -631,8 +631,7 @@ final class QuestionDiagnostics {
 
     /** Exact dimension values that denote a pre-aggregated total rather than a part. */
     private static final Set<String> ROLLUP_EXACT = new HashSet<>(Arrays.asList(
-        "total", "totals", "all", "overall", "any", "united states", "u.s.", "us", "usa",
-        "national", "nation", "all sectors", "all industries", "all types", "all ages",
+        "total", "totals", "all", "overall", "any", "all sectors", "all industries", "all types", "all ages",
         "all races", "both sexes", "all workers", "all items", "all other", "combined"));
 
     /**
@@ -645,6 +644,20 @@ final class QuestionDiagnostics {
         "new england", "middle atlantic", "east north central", "west north central",
         "south atlantic", "east south central", "west south central", "mountain", "pacific",
         "northeast", "midwest", "south", "west"));
+
+    /**
+     * Labels for the United States as a whole. Beside its own states such a row is their sum,
+     * but in a list of countries "USA" is one country among others, so these count as rollups
+     * only when the same column also holds states (by name, or as postal codes only).
+     */
+    private static final Set<String> NATION_ROLLUPS = new HashSet<>(Arrays.asList(
+        "united states", "u.s.", "us", "usa", "national", "nation"));
+
+    private static final Set<String> STATE_CODES = new HashSet<>(Arrays.asList(
+        "al", "ak", "az", "ar", "ca", "co", "ct", "de", "fl", "ga", "hi", "id", "il", "in", "ia",
+        "ks", "ky", "la", "me", "md", "ma", "mi", "mn", "ms", "mo", "mt", "ne", "nv", "nh", "nj",
+        "nm", "ny", "nc", "nd", "oh", "ok", "or", "pa", "ri", "sc", "sd", "tn", "tx", "ut", "vt",
+        "va", "wa", "wv", "wi", "wy", "dc"));
 
     private static final Set<String> STATE_NAMES = new HashSet<>(Arrays.asList(
         "alabama", "alaska", "arizona", "arkansas", "california", "colorado", "connecticut",
@@ -692,14 +705,29 @@ final class QuestionDiagnostics {
             // Does this column hold real states? Only then does "Pacific" mean a census
             // division rather than a time zone.
             boolean hasStates = false;
+            // Postal codes count only when every other value is one, since two-letter country
+            // codes (CA, DE, IN) collide with them: a column of CA, DE, FR, JP is countries.
+            Set<String> codes = new HashSet<>();
+            boolean allCodes = true;
             for (JsonNode row : rows) {
                 JsonNode v = row.get(raw);
-                if (v != null && v.isTextual()
-                        && STATE_NAMES.contains(v.asText().trim().toLowerCase(Locale.ROOT))) {
+                if (v == null || v.isNull() || !v.isTextual()) {
+                    continue;
+                }
+                String val = v.asText().trim().toLowerCase(Locale.ROOT);
+                if (val.isEmpty() || NATION_ROLLUPS.contains(val) || looksLikeRollup(val)) {
+                    continue;
+                }
+                if (STATE_NAMES.contains(val)) {
                     hasStates = true;
-                    break;
+                }
+                if (STATE_CODES.contains(val)) {
+                    codes.add(val);
+                } else {
+                    allCodes = false;
                 }
             }
+            hasStates = hasStates || (allCodes && codes.size() >= 3);
             for (JsonNode row : rows) {
                 JsonNode v = row.get(raw);
                 if (v == null || v.isNull() || !v.isTextual()) {
@@ -709,7 +737,8 @@ final class QuestionDiagnostics {
                 if (val.isEmpty()) {
                     continue;
                 }
-                if (looksLikeRollup(val) || (hasStates && CENSUS_ROLLUPS.contains(val))) {
+                if (looksLikeRollup(val) || (hasStates
+                        && (CENSUS_ROLLUPS.contains(val) || NATION_ROLLUPS.contains(val)))) {
                     rollupRows++;
                     String label = v.asText().trim();
                     if (!rollups.contains(label) && rollups.size() < 6) {
@@ -1618,7 +1647,10 @@ final class QuestionDiagnostics {
      */
     private static final String[] SIGNED_CHANGE_TOKENS = {
         "change", "growth", "delta", "diff", "chg", "trend", "yoy", "qoq", "mom", "gain", "loss",
-        "swing", "shift", "net", "rise", "decline", "ratio", "balance", "deficit", "surplus"
+        "swing", "shift", "net", "rise", "decline", "ratio", "balance", "deficit", "surplus",
+        // An "annual %" series is a growth rate (World Bank NY.GDP.MKTP.KD.ZG is "GDP growth
+        // (annual %)"), as are a CAGR and an increase or decrease; all are signed.
+        "annual_pct", "cagr", "increase", "decrease"
     };
 
     private static boolean isSignedChange(String lowerName) {
