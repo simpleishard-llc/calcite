@@ -4066,10 +4066,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the 120th Congress will include about 120 Democratic women and that is a record for Democratic women in Congress. False if the count is materially different or not a record. Cannot be determined if final membership counts are not yet published.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Roll Call and Center Square (citing CAWP) report 118 Democratic women in the House in January against 95 now, and Roll Call says Clark's 120 also counts two nonvoting delegates, which fits about 120 and a record. CAWP's own pages returned 403, two House races are undecided, and members are not sworn in until Jan. 3, so no primary final count was read.",
+   "evidence": [
+    {
+     "label": "Roll Call, House Republican women recruitment",
+     "url": "https://rollcall.com/2026/12/15/house-republican-women-recruitment-2028-elections"
+    },
+    {
+     "label": "Center Square via Just the News, record number of women to be sworn into Congress",
+     "url": "https://justthenews.com/nation/states/center-square/congressional-firsts-record-number-women-be-sworn-congress-january"
+    }
+   ],
+   "check_run": "q227/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4378,10 +4387,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the NDAA conference text was about 4,000 pages and was released about 12 hours before the House rule vote. False if the length or timing differ materially. Cannot be determined if the release time or page count cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "The House bill (H.R. 11244, 4,110 pages, about 4,000 as stated) was posted by the Rules Committee as its only text, \"as introduced,\" for a Dec. 9 hearing; its PDF is stamped Dec. 8, 2026, 5:30 p.m., about six and a half days before the Dec. 15 rule vote and a day and a half before the first rule vote on Dec. 10, not 12 hours. The Rules Committee page lists no later text, though the exact time of the Dec. 15 vote was not read.",
+   "evidence": [
+    {
+     "label": "Roll Call, NDAA stumbles again in House",
+     "url": "https://rollcall.com/2026/12/15/ndaa-stumbles-again-in-house-jeopardizing-65-year-streak"
+    },
+    {
+     "label": "Rules Committee page for H.R. 11244 (rule votes and dates)",
+     "url": "https://rules.house.gov/bill/119/NDAA-FY-27"
+    },
+    {
+     "label": "H.R. 11244 PDF, 4,110 pages, footer stamped Dec. 8, 2026 5:30 p.m.",
+     "url": "https://rules.house.gov/sites/evo-subsites/republicans-rules.house.gov/files/documents/ndaa27_hr_xml.pdf"
+    },
+    {
+     "label": "Breaking Defense, 4,100-page House bill released",
+     "url": "https://breakingdefense.com/2026/12/in-1-1t-defense-policy-bill-no-defense-department-renaming-or-iran-restrictions/"
+    },
+    {
+     "label": "Rules Committee announcement, Dec. 14 meeting",
+     "url": "https://rules.house.gov/media/announcement/meeting-announcement-december-14-2026"
+    },
+    {
+     "label": "Rules Committee announcement, Dec. 9 meeting",
+     "url": "https://rules.house.gov/media/announcement/meeting-announcement-december-9-2026"
+    }
+   ],
+   "check_run": "q228/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4474,10 +4508,15 @@
    "kind": "factual",
    "premise": null,
    "test": "Not a checkable fact about public records: True only if a record shows leadership pressuring members on the NDAA vote at that time. Cannot be determined if no such record exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Roll Call article confirms Mast said he would \"guarantee\" leadership is twisting arms \"right now,\" and quotes Massie saying members get \"bullied,\" but no record I read documents leadership pressuring members on the NDAA vote after the 212-216 rule failure. The statement is a speaker's assertion, so it is neither confirmed nor ruled out.",
+   "evidence": [
+    {
+     "label": "Roll Call, NDAA stumbles again in House",
+     "url": "https://rollcall.com/2026/12/15/ndaa-stumbles-again-in-house-jeopardizing-65-year-streak"
+    }
+   ],
+   "check_run": "q229/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4800,10 +4839,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Moreno voted to report Paul's financial-disclosure bill out of committee. False if he voted against it or was absent. Cannot be determined if the committee vote record cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The HSGAC Chief Clerk's record of the July 30, 2025 business meeting says S. 855 was ordered reported favorably by roll call, 13 Yeas to 0 Nays, and its vote table lists Moreno in the Yeas column. The committee reported the bill on 2025-09-17.",
+   "evidence": [
+    {
+     "label": "law.bills (Sen. Paul's disclosure bills, 118th-119th Congress)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress >= 118 AND sponsor_bioguide_id = (SELECT sponsor_bioguide_id FROM law.bills WHERE sponsor_full_name LIKE 'Sen. Paul, Rand%' FETCH FIRST 1 ROWS ONLY) AND (title ILIKE '%disclos%' OR title ILIKE '%royalt%' OR title ILIKE '%advisory%' OR title ILIKE '%financial%') ORDER BY congress, bill_number"
+    },
+    {
+     "label": "law.bill_actions (S. 855 action history)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_seq, action_date, text FROM law.bill_actions WHERE congress=119 AND bill_type='s' AND bill_number=855 ORDER BY action_seq"
+    },
+    {
+     "label": "HSGAC Committee Record, July 30, 2025",
+     "url": "https://www.hsgac.senate.gov/wp-content/uploads/Committee-Record-1-2025-07-30.pdf"
+    },
+    {
+     "label": "Roll Call, Moreno blocks Paul's disclosure bill",
+     "url": "https://rollcall.com/2026/12/15/moreno-blocks-pauls-disclosure-bill-amid-chinese-cars-battle"
+    }
+   ],
+   "check_run": "q230/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4902,10 +4962,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if no record shows Paul or his office approaching Moreno's office about his concerns. Cannot be determined in practice because private staff contacts are not public; False if a documented contact exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Roll Call confirms Moreno said this on the floor Dec. 15, and Paul said no senator, Moreno included, had voiced objections. No readable primary record shows or rules out any contact between Paul's office and Moreno's office, and the Congressional Record page returned empty.",
+   "evidence": [
+    {
+     "label": "Roll Call, Moreno blocks Paul's disclosure bill",
+     "url": "https://rollcall.com/2026/12/15/moreno-blocks-pauls-disclosure-bill-amid-chinese-cars-battle"
+    },
+    {
+     "label": "Roll Call, Sharp words on Senate floor",
+     "url": "https://rollcall.com/2026/12/11/sharp-words-on-senate-floor-as-chinese-car-ban-is-again-blocked"
+    }
+   ],
+   "check_run": "q231/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5084,10 +5153,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if an official U.S. or Chinese readout confirms Xi agreed to buy more U.S. soybeans. False if official readouts say otherwise. Cannot be determined if no official readout addresses soybeans.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "No official U.S. or Chinese readout I found addresses soybeans at the G20 meeting, so the test's \"cannot be determined\" branch applies. The warehouse shows active Chinese soybean buying (net sales 1,506,619 and shipments 813,619 for the week ending 2026-12-03), but that does not show a Xi agreement to buy more.",
+   "evidence": [
+    {
+     "label": "USDA export sales of soybeans to China, weekly (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#fas_export_sales-table",
+     "askamerica": true,
+     "sql": "SELECT week_ending_date, weekly_exports, current_my_net_sales, accumulated_exports, outstanding_sales FROM ag.fas_export_sales WHERE country_code='5700' AND commodity_name ILIKE 'Soybeans%' ORDER BY week_ending_date DESC FETCH FIRST 14 ROWS ONLY"
+    },
+    {
+     "label": "Roll Call article",
+     "url": "https://rollcall.com/2026/12/15/friend-trumps-chumminess-with-hardliners-dominates-g20-summit"
+    },
+    {
+     "label": "NPR G20 takeaways (no soybean mention)",
+     "url": "https://www.npr.org/2026/12/15/nx-s1-6078237/trump-g20-miami-takeaways"
+    },
+    {
+     "label": "Report on China's dinner readout (chips only; Greer cites Chinese agricultural purchases)",
+     "url": "https://piqmarkets.com/story/xi-and-trump-discussed-chips-at-g20-dinner-china-s-readout-says"
+    },
+    {
+     "label": "GSM Global News G20 wrap-up",
+     "url": "https://gsmglobalnews.com/article/d20261216-g20finale1.html"
+    }
+   ],
+   "check_run": "q232/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5116,10 +5208,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if an official readout or Boeing confirms a Chinese order of 250 Boeing aircraft. False if the figure differs materially or no order exists. Cannot be determined if there is no official confirmation.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "No official readout or Boeing statement found confirms a 250-aircraft Chinese order, so it cannot be determined. The pages read relay Trump's claim and report no agreement announced after the dinner.",
+   "evidence": [
+    {
+     "label": "Roll Call article",
+     "url": "https://rollcall.com/2026/12/15/friend-trumps-chumminess-with-hardliners-dominates-g20-summit"
+    },
+    {
+     "label": "GSM Global News G20 wrap-up (relays Trump's claim; no agreement announced)",
+     "url": "https://gsmglobalnews.com/article/d20261216-g20finale1.html"
+    },
+    {
+     "label": "NPR G20 takeaways (no Boeing mention)",
+     "url": "https://www.npr.org/2026/12/15/nx-s1-6078237/trump-g20-miami-takeaways"
+    },
+    {
+     "label": "Report on China's dinner readout (no Boeing mention)",
+     "url": "https://piqmarkets.com/story/xi-and-trump-discussed-chips-at-g20-dinner-china-s-readout-says"
+    }
+   ],
+   "check_run": "q232/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5324,10 +5433,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Trump has said publicly that the planned arch would also serve as a military complex able to host drones and snipers. False if no such statement by him is on record. Cannot be determined if his statements cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "AP (via PBS, Sep 20, 2026) and NPR quote Trump's Truth Social post: he agreed \"at the strong request of the United States Military\" to convert the arch \"into a top grade Military Complex/Triumphal Arch, to house, store, and have the rapid ability to use large numbers of drones, plus Snipers, on both the roof and plaza areas,\" and to hold \"large quantities of sniper ammunition in storage.\" The Dec 15 PBS sentence matches that statement, including drones, snipers and ammunition storage.",
+   "evidence": [
+    {
+     "label": "PBS/AP Sep 20, 2026",
+     "url": "https://www.pbs.org/newshour/politics/trump-says-his-planned-arch-would-become-a-military-complex-able-to-host-drones-and-snipers"
+    },
+    {
+     "label": "NPR Sep 20, 2026",
+     "url": "https://www.npr.org/2026/09/20/nx-s1-5975449/trump-washington-dc-arch-military-complex-snipers-drones"
+    },
+    {
+     "label": "PBS Dec 15, 2026",
+     "url": "https://www.pbs.org/newshour/politics/trump-administration-cites-national-security-in-asking-an-appeals-court-to-allow-arch-construction-to-begin"
+    }
+   ],
+   "check_run": "q233/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5424,10 +5546,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the House passed the Sunshine Protection Act this Congress and Trump has publicly supported permanent daylight saving time. False if the House did not pass it or Trump opposed it. Cannot be determined if the House vote cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The House passed H.R. 139, the Sunshine Protection Act, on 2026-07-14 by 308-117 (roll 238, 119th Congress). Trump has publicly backed permanent daylight saving time, including a May 2026 Truth Social post quoted by Fox News; \"millions of Americans\" was not tested.",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT vote_chamber, roll_number, vote_date, action_text, url FROM law.bill_recorded_votes WHERE congress=119 AND bill_type='hr' AND bill_number=139"
+    },
+    {
+     "label": "law.bills (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND (title ILIKE '%daylight%' OR title ILIKE '%sunshine protection%') FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "House Clerk roll call 238",
+     "url": "https://clerk.house.gov/evs/2026/roll238.xml"
+    },
+    {
+     "label": "Fox News, Trump champions bid to nix clock changes (May 22, 2026)",
+     "url": "https://www.foxnews.com/politics/trump-champions-bid-nix-clock-changes-adopting-permanent-daylight-saving-time.print"
+    }
+   ],
+   "check_run": "q234/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5456,10 +5599,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Congress enacted year-round daylight saving time (1974) and repealed it within months by large majorities. False if the repeal came much later or by narrow votes. Cannot be determined if the vote records cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Congress enacted year-round daylight time on Dec 15, 1973. The House then passed H.R. 16102 by 383-16 on Aug 19, 1974, and it became P.L. 93-434 on Oct 5, 1974, about ten months after enactment. That law only exempted Oct 27, 1974 to Feb 23, 1975 and did not repeal the 1973 Act. The Senate floor tally could not be read, so \"overwhelming majorities\" is confirmed for the House only, and \"repealed ... immediately\" is a loose characterization.",
+   "evidence": [
+    {
+     "label": "P.L. 93-434 text, 88 Stat. 1209",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-88/pdf/STATUTE-88-Pg1209.pdf"
+    },
+    {
+     "label": "P.L. 93-182 and approval date, 87 Stat. 707",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-87/pdf/STATUTE-87-Pg707.pdf"
+    },
+    {
+     "label": "Voteview House roll 902, Aug 19, 1974, 383-16, H.R. 16102",
+     "url": "https://voteview.com/rollcall/RH0930902"
+    },
+    {
+     "label": "Ford Library enrolled-bill file with House and Senate committee reports",
+     "url": "https://fordlibrarymuseum.gov/Library/document/0055/1668702.pdf"
+    },
+    {
+     "label": "PolitiFact on the 1974 reversal",
+     "url": "https://politifact.com/factchecks/2026/jul/20/social-media/a-1973-law-made-daylight-saving-yearlong-for-a-trial-period-then-it-was-canceled-early/"
+    }
+   ],
+   "check_run": "q235/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5533,10 +5697,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Senate's schedule had floor time committed through the weekend. Cannot be determined in practice because floor-time plans are not a published record; False if the published schedule shows open floor time.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Roll Call carries the quote from Thune on Monday, Dec 14. The Senate Democrats' published floor schedule shows Wednesday filled with judicial cloture and confirmation votes. It also shows cloture filed on the Farm bill with three more nominations queued behind it, so no open floor time appears. The page does not list weekend votes, and \"pretty much all\" is a loose quantifier.",
+   "evidence": [
+    {
+     "label": "Roll Call, College sports bill finds House end zone",
+     "url": "https://rollcall.com/2026/12/15/college-sports-bill-finds-house-end-zone-but-senate-clock-is-ticking"
+    },
+    {
+     "label": "Senate Democrats floor page",
+     "url": "https://www.democrats.senate.gov/floor"
+    },
+    {
+     "label": "Schedule for Wednesday, Dec 16, 2026",
+     "url": "https://www.democrats.senate.gov/2026/12/15/schedule-for-wednesday-december-16-2026"
+    },
+    {
+     "label": "Schedule for Tuesday, Dec 15, 2026",
+     "url": "https://www.democrats.senate.gov/2026/12/14/schedule-for-tuesday-december-15-2026"
+    }
+   ],
+   "check_run": "q236/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5646,10 +5827,37 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Senate Commerce Committee staff or Cruz negotiated the House changes to the college sports bill. Cannot be determined if no record of the negotiation exists; False if the Senate side was demonstrably excluded.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Roll Call carries only Cruz's own statement that the House changes \"were negotiated with us\". Neither the warehouse nor the other pages read show Senate Commerce staff or Cruz negotiating the House text, and none shows the Senate was excluded.",
+   "evidence": [
+    {
+     "label": "Congress bill status, Protect College Sports Act (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE title ILIKE '%college sports%' AND congress=119 ORDER BY latest_action_date DESC FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "Roll Call 2026-12-15",
+     "url": "https://rollcall.com/2026/12/15/college-sports-bill-finds-house-end-zone-but-senate-clock-is-ticking"
+    },
+    {
+     "label": "Roll Call 2026-12-04",
+     "url": "https://rollcall.com/2026/12/04/college-sports-bill-enters-red-zone-with-house-vote-scheduled-next-week"
+    },
+    {
+     "label": "Senate Commerce Committee release 2026-11-18",
+     "url": "https://www.commerce.senate.gov/?p=58735"
+    },
+    {
+     "label": "KSL/AP 2026-11-20",
+     "url": "https://www.ksl.com/article/51647272/house-to-debate-slightly-tweaked-version-of-protect-college-sports-act"
+    },
+    {
+     "label": "Deseret News 2026-11-19",
+     "url": "https://www.deseret.com/sports/2026/11/19/cruz-pushes-to-save-pcsa-before-deadline/"
+    }
+   ],
+   "check_run": "q237/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5744,10 +5952,39 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Trump told the Washington Post he sued Timothy O'Brien to make his life miserable. False if the interview shows a different statement. Cannot be determined if the original interview cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The original Washington Post article (March 2016) did not load, so the test's own rule puts this in \"cannot be determined.\" NPR, CBS News and the National Law Review each quote Trump as telling the Post \"I did it to make his life miserable, which I'm happy about,\" and the last two link the Post article. Those are secondary relays, and none of the four 2016 Post interview transcripts I searched contains the line.",
+   "evidence": [
+    {
+     "label": "NPR, BBC lawyers to question Trump under oath",
+     "url": "https://www.npr.org/2026/12/15/nx-s1-6080124/trump-bbc-deposition-defamation-lawsuit"
+    },
+    {
+     "label": "National Law Review, intersection of libel law and politics",
+     "url": "https://natlawreview.com/article/intersection-libel-law-and-politics"
+    },
+    {
+     "label": "CBS News, Trump threatens Des Moines Register lawsuit",
+     "url": "https://www.cbsnews.com/news/trump-threatens-lawsuit-des-moines-register-poll-media/"
+    },
+    {
+     "label": "Trump–Post interview transcript, May 13, 2016 (no \"miserable\")",
+     "url": "https://archive.org/download/DonaldTrumpArchive/Interview%20transcripts%20%20Donald%20Trump%20Interview%20May%2013%202016%20with%20O%27Harrow%20Harwell%20Boburg.pdf"
+    },
+    {
+     "label": "Trump–Post interview transcript, May 18, 2016 (no \"miserable\")",
+     "url": "https://archive.org/download/DonaldTrumpArchive/Interview%20transcripts%20%20Donald%20Trump%20interview%20with%20Shawn%20Boburg%20Robert%20O%27Harrrow%20Drew%20Harwell%20Amy%20Goldstein%20Jerry%20Markon%20May%2018%202016.pdf"
+    },
+    {
+     "label": "Trump–Post interview transcript, June 6, 2016 (no \"miserable\")",
+     "url": "https://archive.org/download/DonaldTrumpArchive/Interview%20transcripts%20%20Donald%20Trump%20interview%20with%20Robert%20O%27Harrrow%20and%20Shawn%20Boburg%20June%206.pdf"
+    },
+    {
+     "label": "Roll Call Factbase, Trump–Post interview transcript, March 21, 2016 (no \"miserable\")",
+     "url": "https://rollcall.com/factbase/trump/transcript/donald-trump-interview-washington-post-march-21-2016/"
+    }
+   ],
+   "check_run": "q238/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5940,10 +6177,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Ukraine has lost about 28% of its territory and combined dead and badly wounded on the Ukrainian side are about one million. False if official or independent estimates are materially different. Cannot be determined because casualty figures are estimates.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Belfer's estimate (Oct. 2025) puts Russian-held territory near 19% of Ukraine, not 28%, and NBC's report on the CSIS study gives 500,000–600,000 Ukrainian casualties with up to 140,000 deaths. Those figures were read only in secondary reports (the CSIS and ISW pages refused the fetch), and the million figure depends on how \"badly wounded\" is counted, so the claim is not settled.",
+   "evidence": [
+    {
+     "label": "CBS live updates (quote confirmed)",
+     "url": "https://www.cbsnews.com/live-updates/trump-g20-press-conference-miami/"
+    },
+    {
+     "label": "Wikipedia, Territorial control during the Russo-Ukrainian war (Belfer 19% on 28 Oct 2025, 117,143 km2)",
+     "url": "https://en.wikipedia.org/wiki/Territorial_control_during_the_Russo-Ukrainian_war"
+    },
+    {
+     "label": "NBC News on the CSIS report (Ukraine 500k–600k casualties, up to 140k deaths; Zelenskyy: 46k killed, 380k wounded)",
+     "url": "https://nbcnews.com/world/ukraine/russia-faces-heavy-price-limited-gains-ukraine-war-death-toll-estimate-rcna256260"
+    },
+    {
+     "label": "Defense News/AP on CSIS",
+     "url": "https://www.defensenews.com/global/europe/2026/01/28/casualties-in-ukraine-war-could-hit-2-million-report-warns/"
+    },
+    {
+     "label": "Ars Technica (CSIS: up to 150,000 Ukrainian soldiers killed)",
+     "url": "https://arstechnica.com/gadgets/2026/12/ukraines-robot-missions-and-russian-war-casualties-both-reach-record-highs/"
+    }
+   ],
+   "check_run": "q239/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5972,10 +6230,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official summit records list about 106 countries represented. False if the count differs materially. Cannot be determined if no official count is published.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "CBS confirms Trump said 106 countries, but no official count was found. Wikipedia (citing the Doral Declaration) lists G20 members except South Africa plus 17 guest countries, about 35, and Al Jazeera said about 35 were expected; I did not read the declaration itself.",
+   "evidence": [
+    {
+     "label": "CBS live updates",
+     "url": "https://www.cbsnews.com/live-updates/trump-g20-press-conference-miami/"
+    },
+    {
+     "label": "Wikipedia 2026 G20 Miami summit",
+     "url": "https://en.wikipedia.org/wiki/2026_G20_Miami_summit"
+    },
+    {
+     "label": "Al Jazeera who's attending",
+     "url": "https://aljazeera.com/news/2026/12/14/g20-miami-summit-whos-attending-whos-not-and-whats-on-the-agenda"
+    }
+   ],
+   "check_run": "q240/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6010,10 +6281,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if G20 members account for about 85% of world GDP and about two-thirds of world population. False if those shares differ materially.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The 85% GDP share holds. Warehouse 2024: G19 members are 78.0% of world GDP, about 86% including the EU's remaining members, and Wikipedia and Al Jazeera both state about 85%. The population share is 58% for the 19 members, about 61% with the EU and 78.9% with the EU and AU (Wikipedia), so \"nearly two-thirds\" depends on membership counting.",
+   "evidence": [
+    {
+     "label": "World Bank GDP and population, G20 member countries, 2023–2024 (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#world_indicators-table",
+     "askamerica": true,
+     "sql": "SELECT indicator, date, SUM(value) AS g19 FROM econ.world_indicators WHERE indicator IN ('NY.GDP.MKTP.CD','SP.POP.TOTL') AND date IN (2023,2024) AND countryiso3code IN ('ARG','AUS','BRA','CAN','CHN','FRA','DEU','IND','IDN','ITA','JPN','MEX','RUS','SAU','ZAF','KOR','TUR','GBR','USA') GROUP BY indicator, date ORDER BY indicator, date"
+    },
+    {
+     "label": "World Bank GDP and population, world and EU totals, 2023–2024 (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#world_indicators-table",
+     "askamerica": true,
+     "sql": "SELECT indicator, date, value, countryiso3code FROM econ.world_indicators WHERE indicator IN ('NY.GDP.MKTP.CD','SP.POP.TOTL') AND date IN (2023,2024) AND countryiso3code IN ('WLD','EUU') ORDER BY indicator, date"
+    },
+    {
+     "label": "Fox News",
+     "url": "https://www.foxnews.com/politics/trump-declares-america-undisputed-leader-world-g20-summit-concludes"
+    },
+    {
+     "label": "Wikipedia G20",
+     "url": "https://en.wikipedia.org/wiki/G20"
+    },
+    {
+     "label": "Al Jazeera who's attending",
+     "url": "https://aljazeera.com/news/2026/12/14/g20-miami-summit-whos-attending-whos-not-and-whats-on-the-agenda"
+    }
+   ],
+   "check_run": "q240/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6042,10 +6338,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official White House or partner announcements total about $625 billion in investments and purchases from the G20, with about $58 billion in the final day and a half. False if documented totals differ materially. Cannot be determined if the announced deals are not itemized.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Trump said \"$625 billion\" and \"$58 billion in just the past day and a half\", and Fox confirms he said it. Fox also says it is unclear which commitments make up the $625 billion, and the only White House G20-period release I read (Vietnam, about $20 billion in deals plus $1 billion in defense purchases) neither itemizes nor contradicts the total. \"Coming into the coffers\" goes beyond announced commitments, and no source shows money received.",
+   "evidence": [
+    {
+     "label": "Fox News, Trump's G20 victory lap",
+     "url": "https://www.foxnews.com/politics/trumps-g20-victory-lap-mixes-ambitious-promises-blunt-warnings-allies-adversaries"
+    },
+    {
+     "label": "White House fact sheet, Vietnam trade deal",
+     "url": "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-bolsters-united-states-economic-relationship-with-vietnam-in-historic-trade-deal-strengthening-american-workers/"
+    }
+   ],
+   "check_run": "q241/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6080,10 +6385,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if an official text or readout of the India trade agreement shows India agreeing to cut tariffs on U.S. industrial goods and to buy at least $500 billion in U.S. products. False if the terms differ materially. Cannot be determined if no official text is published.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The U.S.-India Joint Statement (Feb. 2026), published by the White House and India's Commerce Ministry, says India \"will eliminate or reduce tariffs on all U.S. industrial goods\" and \"intends to purchase $500 billion of U.S. energy products, aircraft and aircraft parts, precious metals, technology products, and coking coal over the next 5 years.\" It is a framework for an interim agreement, and the purchase is a stated intention over five years, not a binding minimum.",
+   "evidence": [
+    {
+     "label": "White House, United States-India Joint Statement",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/02/united-states-india-joint-statement"
+    },
+    {
+     "label": "India Commerce Ministry (PIB) joint statement PDF",
+     "url": "https://www.commerce.gov.in/files/2026-02/UNITED%20STATES-INDIA%20JOINT%20STATEMENT%2007.02.2026.pdf"
+    },
+    {
+     "label": "Fox News G20 article",
+     "url": "https://www.foxnews.com/politics/trump-declares-america-undisputed-leader-world-g20-summit-concludes"
+    },
+    {
+     "label": "Fox News India trade talks article",
+     "url": "https://www.foxnews.com/world/india-touts-advanced-stage-trade-talks-us-new-threat-25-tariff-looms"
+    }
+   ],
+   "check_run": "q242/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6144,10 +6466,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Trump has publicly told countries with large trade surpluses with the U.S. that he would end trade relations. Cannot be determined if no such statement is on record; False only if the record shows otherwise.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Fox News quotes the full sentence: \"I've told numerous countries where we have big trade deficits that we're going to terminate the relationship and will.\" The test asks only whether he has said this publicly, which the quote itself establishes; his private communications with those countries were not verified.",
+   "evidence": [
+    {
+     "label": "Fox News, Trump G20 victory lap",
+     "url": "https://www.foxnews.com/politics/trumps-g20-victory-lap-mixes-ambitious-promises-blunt-warnings-allies-adversaries"
+    }
+   ],
+   "check_run": "q243/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6240,10 +6567,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official Russian and Ukrainian statements confirm agreement to extend a holiday ceasefire to Dec. 24-26. False if either government denied it. Cannot be determined if no official statement by both is found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Russia's Defence Ministry confirmed a Dec. 24-26 pause on Dec. 14, and Kirill Dmitriev, a Kremlin official, said it followed Trump's request. Ukraine has not been shown to confirm that specific window: Zelensky said only that Ukraine supports the ceasefire (Dec. 11) and \"would really like to avoid having to return to war after this truce\" (Dec. 14), and I found no Ukrainian denial. Russia says the pauses apply only if Ukraine acts in kind.",
+   "evidence": [
+    {
+     "label": "Al Jazeera, Russia agrees additional holiday pause (Dec 14)",
+     "url": "https://www.aljazeera.com/news/2026/12/14/russia-agrees-additional-holiday-pause-in-hostilities-against-ukraine"
+    },
+    {
+     "label": "Euronews, Russian defence ministry confirms holiday ceasefires",
+     "url": "https://euronews.com/2026/12/14/russian-defence-ministry-confirms-holiday-ceasefires"
+    },
+    {
+     "label": "Al Jazeera, Russia, Ukraine agree holiday ceasefire: will it hold",
+     "url": "https://aljazeera.com/news/2026/12/12/russia-ukraine-agree-holiday-ceasefire-will-it-hold"
+    }
+   ],
+   "check_run": "q244/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6272,10 +6612,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official accounts show three holiday ceasefires agreed between Russia and Ukraine covering Christmas, New Year's and Orthodox Christmas. False if fewer were agreed. Cannot be determined if no official confirmation exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Russia's Defence Ministry confirmed three truces, as reported by Euronews: Dec. 24-26 (Western Christmas), Dec. 31-Jan. 2 (New Year) and Jan. 6-8 (Orthodox Christmas). Zelensky said \"Ukraine supports\" the ceasefire plan, and I found no Ukrainian denial. The Fox wording \"Christmas, New Year's and Orthodox Christmas\" matches these three, and \"brokering\" reflects that Trump asked for them. Ukraine's own account of the Dec. 24-26 window is the same gap as in S151.",
+   "evidence": [
+    {
+     "label": "Euronews, Russian defence ministry confirms holiday ceasefires",
+     "url": "https://euronews.com/2026/12/14/russian-defence-ministry-confirms-holiday-ceasefires"
+    },
+    {
+     "label": "Al Jazeera, Russia agrees additional holiday pause",
+     "url": "https://www.aljazeera.com/news/2026/12/14/russia-agrees-additional-holiday-pause-in-hostilities-against-ukraine"
+    },
+    {
+     "label": "Kyiv Independent, Putin agrees to Holiday Ceasefire (Dec 11)",
+     "url": "https://kyivindependent.com/putin-agreed-to-holiday-ceasefire-over-new-year-and-orthodox-christmas-trump-says-despite-russias-repeated-truce-violations/"
+    },
+    {
+     "label": "Al Jazeera, Russia, Ukraine agree holiday ceasefire: will it hold",
+     "url": "https://aljazeera.com/news/2026/12/12/russia-ukraine-agree-holiday-ceasefire-will-it-hold"
+    }
+   ],
+   "check_run": "q244/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6304,10 +6661,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Russia seized Crimea in 2014 under the Obama administration and the Trump administration (2017-2021) approved Javelin sales to Ukraine. False if those facts are wrong. The attribution of blame itself is not assessed.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Fox's article contains the sentence as quoted. Russia took Crimea in Feb–Mar 2014, while Obama was president (annexation dated 18 March 2014). The State Department's Javelin approval for Ukraine (210 missiles, 37 launch units, $47M) was delivered to Congress on 1 March 2018, under Trump. The Congressional Record text calls it a \"Letter of Offer\" for Ukraine to buy the missiles, so it is a sale, not a gift. Trump's \"provide\" wording is loose, and the assignment of blame is not assessed.",
+   "evidence": [
+    {
+     "label": "Fox News (sentence confirmed)",
+     "url": "https://www.foxnews.com/politics/trumps-g20-victory-lap-mixes-ambitious-promises-blunt-warnings-allies-adversaries"
+    },
+    {
+     "label": "Congressional Record 1 Mar 2018, Transmittal 18-02 (Javelin sale to Ukraine, $47M)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2018-03-01/html/CREC-2018-03-01-pt1-PgS1311-2.htm"
+    },
+    {
+     "label": "Wikipedia, Annexation of Crimea by the Russian Federation (27 Feb–18 Mar 2014)",
+     "url": "https://en.wikipedia.org/wiki/Annexation_of_Crimea_by_the_Russian_Federation"
+    }
+   ],
+   "check_run": "q239/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
