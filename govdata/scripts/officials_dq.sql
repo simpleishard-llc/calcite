@@ -1,7 +1,7 @@
 -- dq-lookback: 1
 -- Officials Data Quality Checks
 -- Schema: officials
--- Tables: members, nominations, federal_judges, committees, committee_membership,
+-- Tables: members, nominations, federal_judges, committees, committee_membership, legislators,
 -- electoral_college_votes, presidential_election_results, house_election_results,
 -- senate_election_results, presidential_state_returns, federal_workforce_by_agency,
 -- federal_workforce_flows
@@ -51,6 +51,8 @@ FROM (
   SELECT 'committees',                COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/committees')
   UNION ALL
   SELECT 'committee_membership',      COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/committee_membership')
+  UNION ALL
+  SELECT 'legislators',               COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/legislators')
   UNION ALL
   SELECT 'federal_workforce_by_agency', COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_agency')
   UNION ALL
@@ -487,6 +489,69 @@ SELECT 'officials', 'committee_membership', 'T7_party_values',
   n, 0, 'Rows with party NOT IN (''majority'',''minority'')'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/committee_membership', allow_moved_paths := true)
       WHERE party IS NOT NULL AND party NOT IN ('majority', 'minority'));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: legislators
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'officials', 'legislators', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislators', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'officials', 'legislators', 'T2_row_count',
+  CASE WHEN n >= 12500 THEN 'pass' ELSE 'fail' END,
+  n, 12500, 'Expected every legislator since 1789 (12771 on 2026-12-16)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislators', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislators', allow_moved_paths := true) LIMIT 3;
+
+-- T4/T5: all-null and single-value columns ('type' is a constant partition column)
+INSERT INTO dq_results
+SELECT 'officials', 'legislators', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'Fully-null columns: ' || COALESCE(STRING_AGG(column_name, ', '), 'none')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislators', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+INSERT INTO dq_results
+SELECT 'officials', 'legislators', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'Single-value columns: ' || COALESCE(STRING_AGG(col, ', '), 'none')
+FROM (
+  SELECT 'gender' AS col, COUNT(DISTINCT gender) AS d FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislators', allow_moved_paths := true)
+  UNION ALL SELECT 'roster', COUNT(DISTINCT roster) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislators', allow_moved_paths := true)
+)
+WHERE d < 2;
+
+INSERT INTO dq_results
+SELECT 'officials', 'legislators', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL bioguide_id rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislators', allow_moved_paths := true) WHERE bioguide_id IS NULL);
+
+INSERT INTO dq_results
+SELECT 'officials', 'legislators', 'T7_gender_values',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows with gender NULL or not IN (''M'',''F'')'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislators', allow_moved_paths := true) WHERE gender IS NULL OR gender NOT IN ('M', 'F'));
+
+INSERT INTO dq_results
+SELECT 'officials', 'legislators', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'bioguide_id values on more than one row'
+FROM (SELECT COUNT(*) AS n FROM (SELECT bioguide_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislators', allow_moved_paths := true) GROUP BY bioguide_id HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'officials', 'legislators', 'T9_members_join',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END,
+  n, 0, 'members.bioguide_id values with no legislators row'
+FROM (SELECT COUNT(DISTINCT m.bioguide_id) AS n
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/members', allow_moved_paths := true) m
+      WHERE NOT EXISTS (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislators', allow_moved_paths := true) l WHERE l.bioguide_id = m.bioguide_id));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: electoral_college_votes

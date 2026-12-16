@@ -8,7 +8,8 @@
 #                          the live appointed-officials pipeline
 #   - Federal Judicial Center (fjc.gov) — Administrative Office of the U.S. Courts
 #     * judges.csv       — every Article III judge, all appointments, career dates
-#   - unitedstates/congress-legislators (GitHub, CC0) — committees, subcommittees,
+#   - unitedstates/congress-legislators (GitHub, CC0) — legislators (gender, birth date),
+#     committees, subcommittees,
 #     and current committee/subcommittee membership rosters. Added 2026-08-24 as this
 #     schema's one community-aggregator exception, after confirming live that no
 #     official source carries this data: the Congress.gov API's /v3/committee
@@ -59,7 +60,8 @@ comment: >
   confirmation history, from the Federal Judicial Center's own biographical database.
   `member_ideology` holds Voteview DW-NOMINATE ideology scores per member per Congress (UCLA).
   `committees` and `committee_membership` cover House/Senate/Joint committee structure,
-  jurisdiction, and current rosters — the one table pair in this schema sourced from a
+  jurisdiction, and current rosters; `legislators` holds gender and birth date for every
+  person who has served in Congress. These three are sourced from a
   community-maintained aggregator (unitedstates/congress-legislators) rather than a
   government system of record directly, because no official source exposes committee
   membership or jurisdiction in structured form; see the header comment above.
@@ -199,7 +201,8 @@ partitionedTables:
       by default. Cross-references geo.state_ref via state_name (full name; geo.states
       is a year-vintaged boundary snapshot and not a valid FK target — see constraints
       below). Territorial delegates (Puerto Rico, Guam, etc.) won't resolve against
-      state_ref, which covers 50 states + DC only.
+      state_ref, which covers 50 states + DC only. Gender and birth date are not columns
+      here: join legislators on bioguide_id (e.g. to count women in the House by party).
 
     dimensions:
       type:
@@ -915,6 +918,92 @@ partitionedTables:
         catalogType: hadoop
         warehousePath: "${GOVDATA_PARQUET_DIR}/officials"
         tableName: member_ideology
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  # ---------------------------------------------------------------------------
+  # LEGISLATORS — one row per person ever in Congress (unitedstates/congress-legislators)
+  # ---------------------------------------------------------------------------
+  - name: legislators
+    dataset_type: snapshot
+    freshness:
+      type: etag
+    pattern: "type=legislators/roster=*/*.parquet"
+    partitions: &legislator_partitions
+      style: hive
+      columnDefinitions:
+        - *partition_type
+        - name: roster
+          type: VARCHAR
+    comment: >
+      Biographical attributes of every person who has served in the U.S. Congress (1789 to
+      present), one row per person, from the CC0 unitedstates/congress-legislators project
+      (legislators-current.yaml and legislators-historical.yaml). The source of member
+      gender (women and men in the House and Senate) and birth date. Join to members on
+      bioguide_id to count, per Congress, members by gender, party, chamber or state, e.g.
+      Democratic women in the House. members has one row per (bioguide_id, congress) and
+      holds more rows than seats because mid-Congress replacements each get a row, and it
+      includes non-voting delegates.
+
+    dimensions:
+      type:
+        - legislators
+      roster:
+        - current
+        - historical
+
+    columns:
+      - name: bioguide_id
+        type: string
+        nullable: false
+        comment: Bioguide identifier, the join key into members.bioguide_id
+      - name: roster
+        type: string
+        nullable: false
+        comment: current (serving when the source was last read) or historical (former member)
+      - name: first_name
+        type: string
+        nullable: true
+      - name: last_name
+        type: string
+        nullable: true
+      - name: gender
+        type: string
+        nullable: true
+        comment: M (man) or F (woman), as recorded by the source
+      - name: birth_date
+        type: date
+        nullable: true
+        comment: Date of birth; null where the source does not record it
+
+    source:
+      type: http
+      url: "https://raw.githubusercontent.com/unitedstates/congress-legislators/main/legislators-{roster}.yaml"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.officials.CongressLegislatorsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=legislators/roster=*/"
+      partition:
+        columns: [type, roster]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/officials"
+        tableName: legislators
         overwritePartitions: true
         runMaintenance: true
         snapshotRetentionDays: 7
@@ -2393,9 +2482,15 @@ constraints:
     primaryKey: [snapshot_month, agency_code, agency_subelement_code, agency_subelement, state_abbr, country_name]
   federal_workforce_flows:
     primaryKey: [flow_type, file_month, effective_month, agency_code, agency_subelement_code, agency_subelement, occupational_series_code, occupational_series, category_code]
+  legislators:
+    primaryKey: [bioguide_id]
   members:
     primaryKey: [bioguide_id, congress]
     foreignKeys:
+      - columns: [bioguide_id]
+        targetTable: legislators
+        targetColumns: [bioguide_id]
+        comment: Adds gender and birth date, which members does not carry.
       - columns: [state_name]
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
         targetTable: state_ref
