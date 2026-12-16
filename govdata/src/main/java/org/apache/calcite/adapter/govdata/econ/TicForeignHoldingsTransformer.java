@@ -100,16 +100,16 @@ public class TicForeignHoldingsTransformer implements StreamingResponseTransform
         cols++;
       }
       int year = Integer.parseInt(yearCells.get(1));
+      blocks++;
+      if (year < FIRST_YEAR) {
+        continue;
+      }
       for (int c = 1; c <= cols; c++) {
         if (Integer.parseInt(yearCells.get(c)) != year
             || !MONTHS.contains(monthCells.get(c))) {
           throw new IllegalStateException("treasury_foreign_holdings: header of the " + year
               + " block has an unexpected column " + monthCells.get(c) + " " + yearCells.get(c));
         }
-      }
-      blocks++;
-      if (year < FIRST_YEAR) {
-        continue;
       }
       boolean official = false;
       for (int j = i + 2; j < lines.length; j++) {
