@@ -856,6 +856,73 @@ FROM (SELECT COUNT(*) AS n FROM (
   GROUP BY data_year, age_group HAVING COUNT(*) > 1));
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: homeowners_insurance_cost_state (Census ACS 1-year PUMS; state x survey year)
+-- 51 rows per year (50 states + DC); no 2020 survey year.
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'housing', 'homeowners_insurance_cost_state', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_cost_state', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'housing', 'homeowners_insurance_cost_state', 'T2_row_count',
+  CASE WHEN n >= 51 THEN 'pass' ELSE 'fail' END, n, 51, 'At least one year of 51 states'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_cost_state', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_cost_state', allow_moved_paths := true) ORDER BY year, state_fips LIMIT 5;
+
+INSERT INTO dq_results
+SELECT 'housing', 'homeowners_insurance_cost_state', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_cost_state', allow_moved_paths := true))
+  WHERE null_percentage = 100.0 AND column_name NOT IN ('type'));
+
+-- year is excluded: a scoped or first run may hold a single survey year.
+INSERT INTO dq_results
+SELECT 'housing', 'homeowners_insurance_cost_state', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_cost_state', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year'));
+
+INSERT INTO dq_results
+SELECT 'housing', 'homeowners_insurance_cost_state', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL key or measure rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_cost_state', allow_moved_paths := true)
+  WHERE year IS NULL OR state_fips IS NULL OR owner_households IS NULL OR households_with_premium IS NULL
+    OR mean_annual_premium_usd IS NULL OR median_annual_premium_usd IS NULL);
+
+INSERT INTO dq_results
+SELECT 'housing', 'homeowners_insurance_cost_state', 'T7_value_ranges',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows outside state/year/cost/count domains'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_cost_state', allow_moved_paths := true)
+  WHERE NOT regexp_full_match(state_fips, '[0-9]{2}')
+    OR year < 2009 OR year = 2020
+    OR mean_annual_premium_usd NOT BETWEEN 200 AND 10000
+    OR p25_annual_premium_usd > median_annual_premium_usd
+    OR median_annual_premium_usd > p75_annual_premium_usd
+    OR households_with_premium > owner_households
+    OR households_with_premium < owner_households * 0.4
+    OR sample_households_with_premium < 300);
+
+INSERT INTO dq_results
+SELECT 'housing', 'homeowners_insurance_cost_state', 'T7_states_per_year',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Survey years without exactly 51 states'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_cost_state', allow_moved_paths := true)
+  GROUP BY year HAVING COUNT(DISTINCT state_fips) <> 51));
+
+INSERT INTO dq_results
+SELECT 'housing', 'homeowners_insurance_cost_state', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (year, state_fips) keys'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT year, state_fips FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_cost_state', allow_moved_paths := true)
+  GROUP BY year, state_fips HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
 -- TABLE: homeowners_insurance_zip (Treasury FIO 2018-2022 snapshot; partition col: type)
 -- One-time release: 25,593 ZIP Codes x 5 years = 127,965 rows.
 -- ─────────────────────────────────────────────────────────────
