@@ -730,7 +730,8 @@ INSERT INTO dq_results
 SELECT 'econ_reference', 'ppi_industry_series', 'T5_all_same_value',
   CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END,
   n, 0, 'Single-value columns'
-FROM (SELECT COUNT(*) AS n FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ_reference/ppi_industry_series', allow_moved_paths := true)) WHERE approx_unique <= 1);
+FROM (SELECT COUNT(*) AS n FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ_reference/ppi_industry_series', allow_moved_paths := true)) WHERE approx_unique <= 1
+      AND column_name <> 'seasonal');  -- the PC survey publishes unadjusted series only, always U
 
 INSERT INTO dq_results
 SELECT 'econ_reference', 'ppi_industry_series', 'T6_pk_nulls',

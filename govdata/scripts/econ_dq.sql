@@ -4874,7 +4874,7 @@ SELECT 'econ', 'ppi_industry', 'all_same_value', 'warn',
   column_name, '> 1 distinct value', 'column has only 1 distinct value across all rows'
 FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ppi_industry', allow_moved_paths := true))
 WHERE approx_unique <= 1 AND null_percentage < 100.0
-  AND column_name NOT IN ('type', 'frequency');
+  AND column_name NOT IN ('type', 'frequency', 'seasonal');  -- the PC survey is unadjusted only; always U
 
 INSERT INTO dq_results
 SELECT 'econ', 'ppi_industry', 'pk_nulls',
