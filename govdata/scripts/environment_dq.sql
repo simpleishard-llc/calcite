@@ -304,6 +304,52 @@ SELECT 'environment', 'egrid_emission_rates', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL subregion_acronym rows'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/egrid_emission_rates', allow_moved_paths := true) WHERE subregion_acronym IS NULL);
 
+INSERT INTO dq_results
+SELECT 'environment', 'egrid_emission_rates', 'T7_nonbaseload_rates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Data years with no non-baseload CO2 rate'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/egrid_emission_rates', allow_moved_paths := true) GROUP BY year HAVING COUNT(nonbaseload_co2_rate_lb_per_mwh) = 0 OR COUNT(nonbaseload_co2e_rate_lb_per_mwh) = 0 OR COUNT(nonbaseload_nox_rate_lb_per_mwh) = 0 OR COUNT(nonbaseload_so2_rate_lb_per_mwh) = 0));
+
+-- ------------------------------------------------------------
+-- TABLE: egrid_state_emission_rates (partition cols: type, year)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'environment', 'egrid_state_emission_rates', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/egrid_state_emission_rates', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'environment', 'egrid_state_emission_rates', 'T2_row_count',
+  CASE WHEN n >= 50 THEN 'pass' ELSE 'fail' END, n, 50, 'Expected >=50 rows (~52 states per covered year)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/egrid_state_emission_rates', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/egrid_state_emission_rates', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'environment', 'egrid_state_emission_rates', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/egrid_state_emission_rates', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+INSERT INTO dq_results
+SELECT 'environment', 'egrid_state_emission_rates', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/egrid_state_emission_rates', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')));
+INSERT INTO dq_results
+SELECT 'environment', 'egrid_state_emission_rates', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL state_fips or state_abbr rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/egrid_state_emission_rates', allow_moved_paths := true) WHERE state_fips IS NULL OR state_abbr IS NULL);
+INSERT INTO dq_results
+SELECT 'environment', 'egrid_state_emission_rates', 'T7_value_ranges',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows with a malformed state_fips or a CO2 rate outside 0-5000 lb/MWh'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/egrid_state_emission_rates', allow_moved_paths := true) WHERE NOT regexp_full_match(state_fips, '[0-9]{2}') OR co2_output_rate_lb_per_mwh NOT BETWEEN 0 AND 5000 OR nonbaseload_co2_rate_lb_per_mwh NOT BETWEEN 0 AND 5000);
+INSERT INTO dq_results
+SELECT 'environment', 'egrid_state_emission_rates', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (year, state_fips) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, state_fips FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/egrid_state_emission_rates', allow_moved_paths := true) GROUP BY 1, 2 HAVING COUNT(*) > 1));
+
 -- ------------------------------------------------------------
 -- TABLE: epa_emissions_trends (partition col: type)
 -- ------------------------------------------------------------

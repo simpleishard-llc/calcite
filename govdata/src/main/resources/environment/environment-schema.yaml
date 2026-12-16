@@ -1595,11 +1595,12 @@ partitionedTables:
       output emission rates (lb/MWh, all fuels combined), and per-fuel-type output emission
       rates for NOx/SO2/CO2 broken out by coal, oil, gas, and fossil-fuel-total (also
       lb/MWh), plus each fuel's share of subregion generation (coal/oil/gas/nuclear/hydro/
-      renewables generation_pct). This is the SRL (subregion) tab of eGRID's multi-tab XLSX
+      renewables generation_pct), and non-baseload output emission rates for NOx/SO2/CO2/CO2e
+      (nonbaseload_*_rate_lb_per_mwh), EPA's estimate of the emissions of added or avoided load
+      such as EV charging or new data centers. This is the SRL (subregion) tab of eGRID's multi-tab XLSX
       workbook — the workbook also carries UNT/GEN/PLNT (unit/generator/plant-level) and
-      ST/BA/NRL/US (state/balancing-authority/NERC-region/national) tabs; none of those have
-      this fuel-type breakdown (plant-level rates are for the whole plant, dominated by its
-      single primary fuel) and none are in this table. EPA publishes eGRID roughly every 1-2
+      ST/BA/NRL/US (state/balancing-authority/NERC-region/national) tabs. State grain is in
+      egrid_state_emission_rates; the other tabs are not loaded. EPA publishes eGRID roughly every 1-2
       years, historically each January of year+2 (eGRID2023, released 2025-01 and revised
       2025-06, covers 2023 generation/emissions). The download URL is unpredictable — it
       embeds a publish date and a revision suffix that both vary by year and are not
@@ -1741,6 +1742,22 @@ partitionedTables:
         type: double
         nullable: true
         comment: Total renewables share of subregion annual generation (resource mix, percent)
+      - name: nonbaseload_nox_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: Subregion annual NOx non-baseload output emission rate (lb/MWh); EPA's rate for added or avoided load
+      - name: nonbaseload_so2_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: Subregion annual SO2 non-baseload output emission rate (lb/MWh); EPA's rate for added or avoided load
+      - name: nonbaseload_co2_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: Subregion annual CO2 non-baseload output emission rate (lb/MWh); EPA's rate for added or avoided load
+      - name: nonbaseload_co2e_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: Subregion annual CO2-equivalent non-baseload output emission rate (lb/MWh); EPA's rate for added or avoided load
 
     source:
       type: http
@@ -1771,6 +1788,212 @@ partitionedTables:
       iceberg:
         warehousePath: "${GOVDATA_PARQUET_DIR}/environment"
         tableName: egrid_emission_rates
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # EPA eGRID STATE EMISSION RATES — eGRID XLSX workbook, ST<yy> tab (delta/year)
+  # ---------------------------------------------------------------------------
+  - name: egrid_state_emission_rates
+    # Same source and gate as egrid_emission_rates.
+    freshness:
+      type: last_modified
+    pattern: "type=egrid_state_emission_rates/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      EPA eGRID state electricity emission rates — one row per state (including DC, and Puerto
+      Rico where the workbook lists it) per data year, from 2018. Carries total output emission
+      rates (lb/MWh) for NOx/SO2/CO2/CO2e, non-baseload output emission rates
+      (nonbaseload_*_rate_lb_per_mwh, EPA's estimate of the emissions of added or avoided load
+      such as EV charging or new data centers), per-fuel output rates for coal, oil, gas and all
+      fossil, annual generation, emissions totals and each fuel's share of generation. This is
+      the ST tab of the eGRID workbook; rates are for generation located in the state, not for
+      the electricity consumed there. Subregion grain is in egrid_emission_rates.
+
+    dimensions:
+      type:
+        - egrid_state_emission_rates
+      year: *egrid_year_range
+
+    columns:
+      - <<: *year_column
+      - name: state_fips
+        type: string
+        nullable: false
+        comment: Two-digit state FIPS code; PK component
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: Two-letter state postal abbreviation
+      - name: nameplate_capacity_mw
+        type: double
+        nullable: true
+        comment: State total nameplate capacity (MW)
+      - name: annual_net_generation_mwh
+        type: double
+        nullable: true
+        comment: State annual net generation (MWh)
+      - name: annual_nonbaseload_generation_mwh
+        type: double
+        nullable: true
+        comment: State annual nonbaseload generation (MWh); published only from data year 2023, NULL before
+      - name: annual_nox_emissions_tons
+        type: double
+        nullable: true
+        comment: State annual NOx emissions (tons)
+      - name: annual_so2_emissions_tons
+        type: double
+        nullable: true
+        comment: State annual SO2 emissions (tons)
+      - name: annual_co2_emissions_tons
+        type: double
+        nullable: true
+        comment: State annual CO2 emissions (tons)
+      - name: annual_co2e_emissions_tons
+        type: double
+        nullable: true
+        comment: State annual CO2-equivalent emissions (tons)
+      - name: nox_output_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual NOx total output emission rate, all fuels combined (lb/MWh)
+      - name: so2_output_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual SO2 total output emission rate, all fuels combined (lb/MWh)
+      - name: co2_output_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual CO2 total output emission rate, all fuels combined (lb/MWh)
+      - name: co2e_output_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual CO2e total output emission rate, all fuels combined (lb/MWh)
+      - name: coal_nox_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual NOx output emission rate, coal-fired generation only (lb/MWh)
+      - name: oil_nox_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual NOx output emission rate, oil-fired generation only (lb/MWh)
+      - name: gas_nox_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual NOx output emission rate, gas-fired generation only (lb/MWh)
+      - name: fossil_nox_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual NOx output emission rate, all fossil-fired generation (lb/MWh)
+      - name: coal_so2_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual SO2 output emission rate, coal-fired generation only (lb/MWh)
+      - name: oil_so2_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual SO2 output emission rate, oil-fired generation only (lb/MWh)
+      - name: gas_so2_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual SO2 output emission rate, gas-fired generation only (lb/MWh)
+      - name: fossil_so2_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual SO2 output emission rate, all fossil-fired generation (lb/MWh)
+      - name: coal_co2_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual CO2 output emission rate, coal-fired generation only (lb/MWh)
+      - name: oil_co2_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual CO2 output emission rate, oil-fired generation only (lb/MWh)
+      - name: gas_co2_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual CO2 output emission rate, gas-fired generation only (lb/MWh)
+      - name: fossil_co2_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual CO2 output emission rate, all fossil-fired generation (lb/MWh)
+      - name: coal_generation_pct
+        type: double
+        nullable: true
+        comment: Coal share of state annual generation (resource mix, percent)
+      - name: oil_generation_pct
+        type: double
+        nullable: true
+        comment: Oil share of state annual generation (resource mix, percent)
+      - name: gas_generation_pct
+        type: double
+        nullable: true
+        comment: Gas share of state annual generation (resource mix, percent)
+      - name: nuclear_generation_pct
+        type: double
+        nullable: true
+        comment: Nuclear share of state annual generation (resource mix, percent)
+      - name: hydro_generation_pct
+        type: double
+        nullable: true
+        comment: Hydro share of state annual generation (resource mix, percent)
+      - name: renewables_generation_pct
+        type: double
+        nullable: true
+        comment: Total renewables share of state annual generation (resource mix, percent)
+      - name: nonbaseload_nox_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual NOx non-baseload output emission rate (lb/MWh); EPA's rate for added or avoided load
+      - name: nonbaseload_so2_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual SO2 non-baseload output emission rate (lb/MWh); EPA's rate for added or avoided load
+      - name: nonbaseload_co2_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual CO2 non-baseload output emission rate (lb/MWh); EPA's rate for added or avoided load
+      - name: nonbaseload_co2e_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual CO2-equivalent non-baseload output emission rate (lb/MWh); EPA's rate for added or avoided load
+
+    source:
+      type: http
+      url: "https://www.epa.gov/egrid/historical-egrid-data"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      # Verified live against eGRID2018-eGRID2023 workbooks (2026-08-02); see class
+      # javadoc for the two-page discovery + POI XLSX parsing approach.
+      responseTransformer: "org.apache.calcite.adapter.govdata.environment.EgridStateTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=egrid_state_emission_rates/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/environment"
+        tableName: egrid_state_emission_rates
         runMaintenance: true
         snapshotRetentionDays: 7
         catalogType: hadoop
@@ -4591,6 +4814,14 @@ constraints:
 
   egrid_emission_rates:
     primaryKey: [year, subregion_acronym]
+
+  egrid_state_emission_rates:
+    primaryKey: [year, state_fips]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
 
   usbr_reservoir_conditions:
     primaryKey: [reservoir, parameter, obs_date]
