@@ -5747,7 +5747,12 @@ partitionedTables:
       and home value, and housing cost burden: rent burden (rent-burdened or cost-burdened renter
       households paying 30 percent or more of income on gross rent, ACS B25070 gross rent as a
       percentage of household income) and mortgaged owners paying 30 percent or more of income
-      on housing. Counts come with derived percentages (the _pct columns;
+      on housing. Also the number and share of employed residents who are federal, state or
+      local government workers (class of worker, ACS B24080): federal employees, federal
+      workforce and public-sector workers living in each district. These count residents by
+      the job they report, wherever it is located, not jobs sited in the district; armed
+      forces are outside the civilian universe; class of worker is self-reported, so federal
+      figures differ from OPM payroll headcounts. Counts come with derived percentages (the _pct columns;
       NULL when the denominator is zero). It is a survey, so every figure is a sample estimate
       (margins of error are not loaded) and medians are NULL where the Census suppresses
       them. Covers the 435 voting districts plus the non-voting delegates (district 98:
@@ -5966,10 +5971,45 @@ partitionedTables:
         nullable: true
         expression: 'CASE WHEN TRY_CAST(src."B25091_002E" AS BIGINT) > 0 THEN 100.0 * (COALESCE(TRY_CAST(src."B25091_008E" AS BIGINT),0)+COALESCE(TRY_CAST(src."B25091_009E" AS BIGINT),0)+COALESCE(TRY_CAST(src."B25091_010E" AS BIGINT),0)+COALESCE(TRY_CAST(src."B25091_011E" AS BIGINT),0)) / (TRY_CAST(src."B25091_002E" AS BIGINT)) END'
         comment: Mortgaged owners paying 30 percent or more of income on housing costs, as a percent of owner households with a mortgage
+      - name: civilian_employed
+        type: long
+        nullable: true
+        expression: '(TRY_CAST(src."B23025_003E" AS BIGINT) - TRY_CAST(src."B23025_005E" AS BIGINT))'
+        comment: Civilian employed population 16 and over, the civilian labor force minus the unemployed (B23025); the universe of the class-of-worker columns (equals the B24080 total)
+      - name: federal_government_workers
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B24080_009E" AS BIGINT) + TRY_CAST(src."B24080_019E" AS BIGINT)'
+        comment: Federal government workers among civilian employed residents 16 and over, male plus female (ACS B24080_009 and B24080_019); residence-based sample estimate, excludes armed forces
+      - name: federal_government_workers_pct
+        type: double
+        nullable: true
+        expression: 'CASE WHEN (TRY_CAST(src."B23025_003E" AS BIGINT) - TRY_CAST(src."B23025_005E" AS BIGINT)) > 0 THEN 100.0 * (TRY_CAST(src."B24080_009E" AS BIGINT) + TRY_CAST(src."B24080_019E" AS BIGINT)) / (TRY_CAST(src."B23025_003E" AS BIGINT) - TRY_CAST(src."B23025_005E" AS BIGINT)) END'
+        comment: Federal government workers as a percent of civilian employed residents 16 and over
+      - name: state_government_workers
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B24080_008E" AS BIGINT) + TRY_CAST(src."B24080_018E" AS BIGINT)'
+        comment: State government workers among civilian employed residents 16 and over, male plus female (ACS B24080_008 and B24080_018); residence-based sample estimate, excludes armed forces
+      - name: state_government_workers_pct
+        type: double
+        nullable: true
+        expression: 'CASE WHEN (TRY_CAST(src."B23025_003E" AS BIGINT) - TRY_CAST(src."B23025_005E" AS BIGINT)) > 0 THEN 100.0 * (TRY_CAST(src."B24080_008E" AS BIGINT) + TRY_CAST(src."B24080_018E" AS BIGINT)) / (TRY_CAST(src."B23025_003E" AS BIGINT) - TRY_CAST(src."B23025_005E" AS BIGINT)) END'
+        comment: State government workers as a percent of civilian employed residents 16 and over
+      - name: local_government_workers
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B24080_007E" AS BIGINT) + TRY_CAST(src."B24080_017E" AS BIGINT)'
+        comment: Local government workers among civilian employed residents 16 and over, male plus female (ACS B24080_007 and B24080_017); residence-based sample estimate, excludes armed forces
+      - name: local_government_workers_pct
+        type: double
+        nullable: true
+        expression: 'CASE WHEN (TRY_CAST(src."B23025_003E" AS BIGINT) - TRY_CAST(src."B23025_005E" AS BIGINT)) > 0 THEN 100.0 * (TRY_CAST(src."B24080_007E" AS BIGINT) + TRY_CAST(src."B24080_017E" AS BIGINT)) / (TRY_CAST(src."B23025_003E" AS BIGINT) - TRY_CAST(src."B23025_005E" AS BIGINT)) END'
+        comment: Local government workers as a percent of civilian employed residents 16 and over
 
     source:
       type: http
-      url: "https://api.census.gov/data/{effective_year}/acs/acs5?get=NAME,B01003_001E,B19013_001E,B19301_001E,B01002_001E,B23025_003E,B23025_005E,B17001_001E,B17001_002E,B01001_001E,B01001_020E,B01001_021E,B01001_022E,B01001_023E,B01001_024E,B01001_025E,B01001_044E,B01001_045E,B01001_046E,B01001_047E,B01001_048E,B01001_049E,B15003_001E,B15003_022E,B15003_023E,B15003_024E,B15003_025E,B05002_001E,B05002_013E,B25003_001E,B25003_002E,B25064_001E,B25077_001E,B25070_001E,B25070_007E,B25070_008E,B25070_009E,B25070_010E,B25070_011E,B25091_002E,B25091_008E,B25091_009E,B25091_010E,B25091_011E&for=congressional%20district:*&in=state:*&key={env:CENSUS_API_KEY}"
+      url: "https://api.census.gov/data/{effective_year}/acs/acs5?get=NAME,B01003_001E,B19013_001E,B19301_001E,B01002_001E,B23025_003E,B23025_005E,B17001_001E,B17001_002E,B01001_001E,B01001_020E,B01001_021E,B01001_022E,B01001_023E,B01001_024E,B01001_025E,B01001_044E,B01001_045E,B01001_046E,B01001_047E,B01001_048E,B01001_049E,B15003_001E,B15003_022E,B15003_023E,B15003_024E,B15003_025E,B05002_001E,B05002_013E,B25003_001E,B25003_002E,B25064_001E,B25077_001E,B25070_001E,B25070_007E,B25070_008E,B25070_009E,B25070_010E,B25070_011E,B25091_002E,B25091_008E,B25091_009E,B25091_010E,B25091_011E,B24080_007E,B24080_008E,B24080_009E,B24080_017E,B24080_018E,B24080_019E&for=congressional%20district:*&in=state:*&key={env:CENSUS_API_KEY}"
       method: GET
       response:
         format: json

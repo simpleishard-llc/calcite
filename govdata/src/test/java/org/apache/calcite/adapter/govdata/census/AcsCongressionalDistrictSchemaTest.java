@@ -99,7 +99,9 @@ class AcsCongressionalDistrictSchemaTest {
     for (String key : new String[] {"cd_fips", "state_fips", "district", "congress", "geo_name",
         "total_population", "median_household_income", "unemployment_rate_pct",
         "poverty_rate_pct", "population_65_plus_pct", "bachelors_or_higher_pct",
-        "foreign_born_pct", "renter_cost_burden_pct"}) {
+        "foreign_born_pct", "renter_cost_burden_pct", "civilian_employed",
+        "federal_government_workers", "state_government_workers",
+        "local_government_workers", "federal_government_workers_pct"}) {
       assertTrue(names.contains(key), "missing column " + key);
     }
     assertEquals("acs_congressional_district",
