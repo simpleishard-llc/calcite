@@ -481,6 +481,50 @@ class QuestionDiagnosticsTest {
         "a ratio can exceed 100 and a balance is signed; neither is a bounded proportion");
   }
 
+  @Test void anAnnualGrowthPercentIsLegitimatelyNegative() {
+    // Live 2026-12-16: World Bank "GDP growth (annual %)" columns were flagged out of domain.
+    ArrayNode arr = rows("[{\"gdp_annual_pct\":-2.1,\"gdp_pc_annual_pct\":-1.4,"
+        + "\"real_gdp_per_lf_annual_pct\":-0.8,\"pop_cagr\":-0.3},"
+        + "{\"gdp_annual_pct\":3.0,\"gdp_pc_annual_pct\":2.2,"
+        + "\"real_gdp_per_lf_annual_pct\":1.1,\"pop_cagr\":0.5}]");
+    ObjectNode env = QuestionDiagnostics.forQuery(null,
+        "SELECT * FROM econ.world_indicators", arr, 500);
+    assertFalse(hasType(env, "broken_field"), "an annual growth rate or CAGR is signed");
+  }
+
+  @Test void usaInAListOfCountriesIsNotARollup() {
+    // Live 2026-12-16: countryiso3code AS c holding USA beside JPN, ITA... was flagged.
+    ArrayNode arr = rows("[{\"c\":\"USA\",\"pop\":340},{\"c\":\"JPN\",\"pop\":124},"
+        + "{\"c\":\"ITA\",\"pop\":59},{\"c\":\"DEU\",\"pop\":84}]");
+    ObjectNode env = QuestionDiagnostics.forQuery(null,
+        "SELECT countryiso3code AS c, SUM(value) AS pop FROM econ.world_indicators GROUP BY 1",
+        arr, 500);
+    assertFalse(hasType(env, "rollup_contamination"), "USA is one country among others");
+  }
+
+  @Test void usInATwoLetterCountryListIsNotARollup() {
+    ArrayNode arr = rows("[{\"cc\":\"US\"},{\"cc\":\"CA\"},{\"cc\":\"DE\"},"
+        + "{\"cc\":\"FR\"},{\"cc\":\"JP\"}]");
+    ObjectNode env = QuestionDiagnostics.forQuery(null, "SELECT cc FROM t", arr, 500);
+    assertFalse(hasType(env, "rollup_contamination"),
+        "CA and DE are also state codes, but FR and JP make this a country list");
+  }
+
+  @Test void unitedStatesBesideItsStatesIsStillARollup() {
+    ArrayNode arr = rows("[{\"geo\":\"United States\",\"n\":100},"
+        + "{\"geo\":\"Ohio\",\"n\":4},{\"geo\":\"Texas\",\"n\":9}]");
+    ObjectNode env = QuestionDiagnostics.forQuery(null, "SELECT geo, SUM(n) FROM t GROUP BY 1",
+        arr, 500);
+    assertTrue(hasType(env, "rollup_contamination"), "a national row beside states is their sum");
+  }
+
+  @Test void usBesideStatePostalCodesIsStillARollup() {
+    ArrayNode arr = rows("[{\"st\":\"US\"},{\"st\":\"OH\"},{\"st\":\"TX\"},"
+        + "{\"st\":\"CA\"}]");
+    ObjectNode env = QuestionDiagnostics.forQuery(null, "SELECT st FROM t", arr, 500);
+    assertTrue(hasType(env, "rollup_contamination"));
+  }
+
   @Test void anAlmostEntirelyNullColumnIsFlaggedAsUnusable() {
     ArrayNode arr = MAPPER.createArrayNode();
     for (int i = 0; i < 30; i++) {
