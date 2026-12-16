@@ -2339,6 +2339,261 @@ partitionedTables:
         incrementalKeys: [year]
         overwritePartitions: true
 
+  - name: wildland_fire_incident_reviews
+    # The layer edits in place (reviews are added for old incidents too), so the whole layer is
+    # reloaded whenever its data edit date moves.
+    dataset_type: snapshot
+    freshness:
+      type: version
+      probe_url: "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/HistomapPublicView/FeatureServer/0?f=json"
+      version_field: "editingInfo.dataLastEditDate"
+    timeColumn: incident_year
+    pattern: "type=wildland_fire_incident_reviews/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      Wildland firefighter safety incidents from the Wildland Fire Lessons Learned Center (LLC)
+      Incident Review Database — one row per reviewed incident (about 2,750, 1908 to present,
+      mostly 2000 onward): entrapments and burnovers, fire shelter deployments, escape route and
+      safety zone use, burn injuries, fatalities and injuries by agency, and also medical, aviation,
+      vehicle, hit-by-tree and other incidents. Filter is_entrapment_classified for entrapments and
+      burnovers, or shelter_deployed for shelter deployments. THIS IS NOT A CENSUS: it holds only
+      incidents with a review or report in the database, so its yearly entrapment counts are lower
+      than the annual totals the LLC and the NWCG Safety Gram publish (the LLC recorded 14
+      entrapments for 2024 and 12 each for 2022 and 2023, several more than are here). Do not use
+      it alone to rank years or to confirm or reject a claim about national entrapment rates.
+      fatality_count and injury_count include members of the public (e.g. the 1991 Oakland Hills
+      and 2005-2006 Texas and Oklahoma fires), and the per-agency columns are filled for only some
+      incidents and need not sum to the totals. A row counts one incident, not the people caught.
+      Source: HistomapPublicView/FeatureServer/0 (LLC, services3.arcgis.com), keyless.
+
+    dimensions:
+      type:
+        - wildland_fire_incident_reviews
+
+    columns:
+      - name: review_id
+        type: string
+        nullable: false
+        comment: "Source record GUID — primary key"
+      - name: incident_date
+        type: date
+        nullable: true
+        comment: "Date of the incident (UTC date of the source timestamp)"
+      - name: incident_year
+        type: integer
+        nullable: true
+        comment: "Calendar year of the incident"
+      - name: incident_name
+        type: string
+        nullable: true
+        comment: "Incident name"
+      - name: review_title
+        type: string
+        nullable: true
+        comment: "Title of the review document or learning product"
+      - name: state_name
+        type: string
+        nullable: true
+        comment: "State (or other jurisdiction) as reported by the source"
+      - name: geographic_area
+        type: string
+        nullable: true
+        comment: "Geographic Area Coordination Center region"
+      - name: event_kind
+        type: string
+        nullable: true
+        comment: "Kind of event (Fire, Training and Proficiency, Accident, ...)"
+      - name: fire_category
+        type: string
+        nullable: true
+        comment: "Fire category (Wildfire/Cnt, Prescribed Fire/Rx Fire, ...)"
+      - name: fire_phase
+        type: string
+        nullable: true
+        comment: "Wildland fire phase (Initial Attack, Extended Attack, ...)"
+      - name: primary_classification
+        type: string
+        nullable: true
+        comment: "The source single headline classification (Entrapment/Burnover, Medical, Hit By, Aviation, Burn Injury, ...)"
+      - name: is_entrapment_classified
+        type: boolean
+        nullable: true
+        comment: "True when primary_classification is Entrapment/Burnover"
+      - name: entrapment_type
+        type: string
+        nullable: true
+        comment: "Comma-separated entrapment actions as reported; null when none"
+      - name: escape_route_compromised
+        type: boolean
+        nullable: true
+        comment: "Escape route compromised"
+      - name: safety_zone_utilized
+        type: boolean
+        nullable: true
+        comment: "Safety zone used"
+      - name: shelter_deployed
+        type: boolean
+        nullable: true
+        comment: "Fire shelter deployed"
+      - name: shelter_in_place
+        type: boolean
+        nullable: true
+        comment: "Sheltered in place"
+      - name: shelter_in_vehicle
+        type: boolean
+        nullable: true
+        comment: "Sheltered in a vehicle"
+      - name: burn_injury
+        type: string
+        nullable: true
+        comment: "Burn injury mechanism as reported; null when none"
+      - name: unit_involvement
+        type: string
+        nullable: true
+        comment: "Comma-separated unit types involved (Federal, State, County_Local, Tribe, Non_Government, Unknown)"
+      - name: fatality_count
+        type: integer
+        nullable: true
+        comment: "All fatalities on the incident, including members of the public — not only firefighters"
+      - name: injury_count
+        type: integer
+        nullable: true
+        comment: "All injuries on the incident, including members of the public"
+      - name: usfs_fatalities
+        type: integer
+        nullable: true
+        comment: "USDA Forest Service fatalities; null when not reported"
+      - name: usfs_injuries
+        type: integer
+        nullable: true
+        comment: "USDA Forest Service injuries; null when not reported"
+      - name: blm_fatalities
+        type: integer
+        nullable: true
+        comment: "Bureau of Land Management fatalities; null when not reported"
+      - name: blm_injuries
+        type: integer
+        nullable: true
+        comment: "Bureau of Land Management injuries; null when not reported"
+      - name: bia_fatalities
+        type: integer
+        nullable: true
+        comment: "Bureau of Indian Affairs fatalities; null when not reported"
+      - name: bia_injuries
+        type: integer
+        nullable: true
+        comment: "Bureau of Indian Affairs injuries; null when not reported"
+      - name: nps_fatalities
+        type: integer
+        nullable: true
+        comment: "National Park Service fatalities; null when not reported"
+      - name: nps_injuries
+        type: integer
+        nullable: true
+        comment: "National Park Service injuries; null when not reported"
+      - name: fws_fatalities
+        type: integer
+        nullable: true
+        comment: "Fish and Wildlife Service fatalities; null when not reported"
+      - name: fws_injuries
+        type: integer
+        nullable: true
+        comment: "Fish and Wildlife Service injuries; null when not reported"
+      - name: other_federal_fatalities
+        type: integer
+        nullable: true
+        comment: "Other or unspecified federal agency fatalities; null when not reported"
+      - name: other_federal_injuries
+        type: integer
+        nullable: true
+        comment: "Other or unspecified federal agency injuries; null when not reported"
+      - name: state_fatalities
+        type: integer
+        nullable: true
+        comment: "State agency fatalities; null when not reported"
+      - name: state_injuries
+        type: integer
+        nullable: true
+        comment: "State agency injuries; null when not reported"
+      - name: county_local_fatalities
+        type: integer
+        nullable: true
+        comment: "County or local fatalities; null when not reported"
+      - name: county_local_injuries
+        type: integer
+        nullable: true
+        comment: "County or local injuries; null when not reported"
+      - name: tribal_fatalities
+        type: integer
+        nullable: true
+        comment: "Tribal fatalities; null when not reported"
+      - name: tribal_injuries
+        type: integer
+        nullable: true
+        comment: "Tribal injuries; null when not reported"
+      - name: non_government_fatalities
+        type: integer
+        nullable: true
+        comment: "Non-government fatalities; null when not reported"
+      - name: non_government_injuries
+        type: integer
+        nullable: true
+        comment: "Non-government injuries; null when not reported"
+      - name: unknown_agency_fatalities
+        type: integer
+        nullable: true
+        comment: "Unknown or not-applicable affiliation fatalities; null when not reported"
+      - name: unknown_agency_injuries
+        type: integer
+        nullable: true
+        comment: "Unknown or not-applicable affiliation injuries; null when not reported"
+      - name: summary
+        type: string
+        nullable: true
+        comment: "Short narrative from the source"
+      - name: review_url
+        type: string
+        nullable: true
+        comment: "Link to the review on lessons.wildfire.gov"
+
+    source:
+      type: http
+      url: "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/HistomapPublicView/FeatureServer/0/query?where=1%3D1&outFields=*&returnGeometry=false&orderByFields=objectid&f=json"
+      method: GET
+      response:
+        format: json
+        pagination:
+          type: OFFSET
+          pageSize: 1000
+          limitParam: "resultRecordCount"
+          offsetParam: "resultOffset"
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.disasters.LlcIncidentReviewTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=wildland_fire_incident_reviews/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/disasters"
+        tableName: wildland_fire_incident_reviews
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 3
+        overwritePartitions: true
+
   - name: nws_zone_county
     # NWS republishes the zone-county correlation file a few times a year; the hash probe skips the
     # write when unchanged. snapshot makes a zero-row run fail loudly.
@@ -3117,6 +3372,9 @@ partitionedTables:
 # ============================================================================
 
 constraints:
+
+  wildland_fire_incident_reviews:
+    primaryKey: [review_id]
 
   disaster_declarations:
     primaryKey: [id]

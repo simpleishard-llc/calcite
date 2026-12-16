@@ -3,7 +3,8 @@
 -- Schema: disasters
 -- Tables: disaster_declarations, public_assistance_projects, hazard_mitigation_projects,
 --         nfip_claims, nfip_policies, nfip_multiple_loss_properties, storm_events,
---         wildfire_perimeters, ihp_housing_assistance_owners, ihp_housing_assistance_renters, ihp_valid_registrations_by_county
+--         wildfire_perimeters, ihp_housing_assistance_owners, ihp_housing_assistance_renters, ihp_valid_registrations_by_county,
+--         wildland_fire_incident_reviews
 -- All tables are Iceberg; reads via iceberg_scan.
 -- T4/T5 exclude partition columns 'type' and 'year'.
 -- nfip_policies is capped by dqRowLimit (50k/year) in DQ mode, so its T2 threshold is a
@@ -781,6 +782,63 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disaster
 SELECT schema, tbl, test, status, value, threshold, detail
 FROM dq_results
 ORDER BY schema, tbl, test;
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: wildland_fire_incident_reviews (snapshot, LLC incident review database, #2168)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'disasters', 'wildland_fire_incident_reviews', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildland_fire_incident_reviews', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'disasters', 'wildland_fire_incident_reviews', 'T2_row_count',
+  CASE WHEN n >= 2500 THEN 'pass' ELSE 'fail' END, n, 2500, 'Expected >=2500 reviews (2755 on 2026-12-16)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildland_fire_incident_reviews', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildland_fire_incident_reviews', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'disasters', 'wildland_fire_incident_reviews', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No Fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildland_fire_incident_reviews', allow_moved_paths := true))
+  WHERE null_percentage = 100.0 AND column_name NOT IN ('type'));
+
+-- bia_fatalities: the source records only null or 1 for it.
+INSERT INTO dq_results
+SELECT 'disasters', 'wildland_fire_incident_reviews', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No Single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildland_fire_incident_reviews', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'bia_fatalities'));
+
+INSERT INTO dq_results
+SELECT 'disasters', 'wildland_fire_incident_reviews', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Null review_id, incident_date or incident_year'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildland_fire_incident_reviews', allow_moved_paths := true) WHERE review_id IS NULL OR incident_date IS NULL OR incident_year IS NULL);
+
+INSERT INTO dq_results
+SELECT 'disasters', 'wildland_fire_incident_reviews', 'T6_pk_dupes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate review_id'
+FROM (SELECT COUNT(*) AS n FROM (SELECT review_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildland_fire_incident_reviews', allow_moved_paths := true) GROUP BY review_id HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'disasters', 'wildland_fire_incident_reviews', 'T7_year_range',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'incident_year outside 1900..current or unlike incident_date'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildland_fire_incident_reviews', allow_moved_paths := true) WHERE incident_year < 1900 OR incident_year > year(current_date) OR incident_year <> year(CAST(incident_date AS DATE)));
+
+INSERT INTO dq_results
+SELECT 'disasters', 'wildland_fire_incident_reviews', 'T7_entrapments',
+  CASE WHEN n >= 350 THEN 'pass' ELSE 'fail' END, n, 350, 'Entrapment/Burnover reviews (405 on 2026-12-16)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildland_fire_incident_reviews', allow_moved_paths := true) WHERE is_entrapment_classified);
+
+INSERT INTO dq_results
+SELECT 'disasters', 'wildland_fire_incident_reviews', 'T7_yarnell_hill',
+  CASE WHEN n = 19 THEN 'pass' ELSE 'fail' END, n, 19, 'Yarnell Hill 2013: 19 county/local firefighters died'
+FROM (SELECT SUM(county_local_fatalities) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildland_fire_incident_reviews', allow_moved_paths := true) WHERE incident_year = 2013 AND incident_name = 'Yarnell Hill Fire' AND is_entrapment_classified);
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: nws_zone_county (static snapshot, NWS zone->county crosswalk for storm_events, #955)
