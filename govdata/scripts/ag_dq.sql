@@ -998,6 +998,121 @@ SELECT 'ag', 'agricultural_imports', 'T8_thailand_2025',
 FROM (SELECT SUM(value_usd) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/agricultural_imports', allow_moved_paths := true) WHERE year = 2025 AND country_name = 'THAILAND' AND geo_level = 'country');
 
 -- ------------------------------------------------------------
+-- TABLE: ers_fertilizer_prices
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'ers_fertilizer_prices', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_fertilizer_prices', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_fertilizer_prices', 'T2_row_count',
+  CASE WHEN n >= 700 THEN 'pass' ELSE 'fail' END, n, 700, 'Expected >=700 rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_fertilizer_prices', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_fertilizer_prices', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'ag', 'ers_fertilizer_prices', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, 'Fully-null columns'
+FROM (SELECT COUNT(*) AS cnt FROM (SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_fertilizer_prices', allow_moved_paths := true)) WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_fertilizer_prices', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, 'Single-value columns'
+FROM (SELECT COUNT(*) AS cnt FROM (SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_fertilizer_prices', allow_moved_paths := true)) WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_fertilizer_prices', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL key or value rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_fertilizer_prices', allow_moved_paths := true) WHERE month IS NULL OR product IS NULL OR price_usd_per_short_ton IS NULL);
+INSERT INTO dq_results
+SELECT 'ag', 'ers_fertilizer_prices', 'T6_pk_dupes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, month, product FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_fertilizer_prices', allow_moved_paths := true) GROUP BY year, month, product HAVING COUNT(*) > 1));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_fertilizer_prices', 'T7_anhydrous_2014',
+  CASE WHEN v = 851 THEN 'pass' ELSE 'fail' END, v, 851, 'March 2014 anhydrous ammonia, dollars per ton (ERS table 7)'
+FROM (SELECT MAX(price_usd_per_short_ton) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_fertilizer_prices', allow_moved_paths := true) WHERE year = 2014 AND product = 'Anhydrous ammonia');
+INSERT INTO dq_results
+SELECT 'ag', 'ers_fertilizer_prices', 'T7_year_span',
+  CASE WHEN v = 54 THEN 'pass' ELSE 'fail' END, v, 54, 'Last year minus first year (1960-2014)'
+FROM (SELECT MAX(year) - MIN(year) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_fertilizer_prices', allow_moved_paths := true));
+
+-- ------------------------------------------------------------
+-- TABLE: ams_il_fertilizer_prices
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'ams_il_fertilizer_prices', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ams_il_fertilizer_prices', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'ams_il_fertilizer_prices', 'T2_row_count',
+  CASE WHEN n >= 1085 THEN 'pass' ELSE 'fail' END, n, 1085, 'Expected >=1085 rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ams_il_fertilizer_prices', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ams_il_fertilizer_prices', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'ag', 'ams_il_fertilizer_prices', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, 'Fully-null columns'
+FROM (SELECT COUNT(*) AS cnt FROM (SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ams_il_fertilizer_prices', allow_moved_paths := true)) WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+INSERT INTO dq_results
+SELECT 'ag', 'ams_il_fertilizer_prices', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, 'Single-value columns'
+FROM (SELECT COUNT(*) AS cnt FROM (SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ams_il_fertilizer_prices', allow_moved_paths := true)) WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')));
+INSERT INTO dq_results
+SELECT 'ag', 'ams_il_fertilizer_prices', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL key or value rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ams_il_fertilizer_prices', allow_moved_paths := true) WHERE report_date IS NULL OR product IS NULL OR price_avg_usd_per_short_ton IS NULL);
+INSERT INTO dq_results
+SELECT 'ag', 'ams_il_fertilizer_prices', 'T6_pk_dupes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT report_date, product FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ams_il_fertilizer_prices', allow_moved_paths := true) GROUP BY report_date, product HAVING COUNT(*) > 1));
+INSERT INTO dq_results
+SELECT 'ag', 'ams_il_fertilizer_prices', 'T7_range_order',
+  CASE WHEN v = 0 THEN 'pass' ELSE 'fail' END, v, 0, 'Rows whose average is outside low-high or price outside 100-2500'
+FROM (SELECT COUNT(*) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ams_il_fertilizer_prices', allow_moved_paths := true) WHERE price_avg_usd_per_short_ton NOT BETWEEN price_low_usd_per_short_ton AND price_high_usd_per_short_ton OR price_avg_usd_per_short_ton NOT BETWEEN 100 AND 2500);
+INSERT INTO dq_results
+SELECT 'ag', 'ams_il_fertilizer_prices', 'T7_anhydrous_2020_06_04',
+  CASE WHEN v BETWEEN 499.41 AND 499.43 THEN 'pass' ELSE 'fail' END, v, 499.42, 'Anhydrous ammonia average, 2020-06-04 report'
+FROM (SELECT MAX(price_avg_usd_per_short_ton) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ams_il_fertilizer_prices', allow_moved_paths := true) WHERE report_date = '2020-06-04' AND product = 'Anhydrous ammonia');
+INSERT INTO dq_results
+SELECT 'ag', 'ams_il_fertilizer_prices', 'T7_release_count',
+  CASE WHEN v >= 171 THEN 'pass' ELSE 'fail' END, v, 171, 'Distinct report dates (170 archived plus the current one)'
+FROM (SELECT COUNT(DISTINCT report_date) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ams_il_fertilizer_prices', allow_moved_paths := true));
+
+-- ------------------------------------------------------------
+-- TABLE: nass_fertilizer_price_index
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'nass_fertilizer_price_index', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fertilizer_price_index', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_fertilizer_price_index', 'T2_row_count',
+  CASE WHEN n >= 1500 THEN 'pass' ELSE 'fail' END, n, 1500, 'Expected >=1500 rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fertilizer_price_index', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fertilizer_price_index', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'ag', 'nass_fertilizer_price_index', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, 'Fully-null columns'
+FROM (SELECT COUNT(*) AS cnt FROM (SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fertilizer_price_index', allow_moved_paths := true)) WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year', 'source_desc', 'sector_desc', 'group_desc', 'agg_level_desc', 'state_alpha', 'state_fips_code', 'state_ansi', 'state_name', 'asd_code', 'asd_desc', 'county_ansi', 'county_code', 'county_fips', 'county_name', 'value_flag', 'cv_pct', 'class_desc', 'prodn_practice_desc', 'util_practice_desc', 'statisticcat_desc', 'domain_desc', 'domaincat_desc', 'unit_desc')));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_fertilizer_price_index', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, 'Single-value columns'
+FROM (SELECT COUNT(*) AS cnt FROM (SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fertilizer_price_index', allow_moved_paths := true)) WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'source_desc', 'sector_desc', 'group_desc', 'agg_level_desc', 'state_alpha', 'state_fips_code', 'state_ansi', 'state_name', 'asd_code', 'asd_desc', 'county_ansi', 'county_code', 'county_fips', 'county_name', 'value_flag', 'cv_pct', 'class_desc', 'prodn_practice_desc', 'util_practice_desc', 'statisticcat_desc', 'domain_desc', 'domaincat_desc', 'unit_desc')));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_fertilizer_price_index', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL key or value rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fertilizer_price_index', allow_moved_paths := true) WHERE short_desc IS NULL OR year IS NULL OR value IS NULL);
+INSERT INTO dq_results
+SELECT 'ag', 'nass_fertilizer_price_index', 'T6_pk_dupes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT short_desc, year, freq_desc, reference_period_desc FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fertilizer_price_index', allow_moved_paths := true) GROUP BY short_desc, year, freq_desc, reference_period_desc HAVING COUNT(*) > 1));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_fertilizer_price_index', 'T7_nitrogen_oct_2026',
+  CASE WHEN v = 145.2 THEN 'pass' ELSE 'fail' END, v, 145.2, 'October 2026 nitrogen index'
+FROM (SELECT MAX(value) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fertilizer_price_index', allow_moved_paths := true) WHERE year = 2026 AND reference_period_desc = 'OCT' AND commodity_desc = 'NITROGEN');
+INSERT INTO dq_results
+SELECT 'ag', 'nass_fertilizer_price_index', 'T7_commodities',
+  CASE WHEN v = 4 THEN 'pass' ELSE 'fail' END, v, 4, 'Fertilizer commodities present'
+FROM (SELECT COUNT(DISTINCT commodity_desc) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fertilizer_price_index', allow_moved_paths := true));
+
+-- ------------------------------------------------------------
 -- TABLE: ers_meat_supply_disappearance (partition cols: type, year)
 -- ------------------------------------------------------------
 INSERT INTO dq_results
