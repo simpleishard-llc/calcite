@@ -6178,10 +6178,10 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/stat
 INSERT INTO dq_results
 SELECT 'law', 'state_roll_call_votes', 'T7_indiana_hea1004_2025',
   CASE WHEN n = 2 THEN 'pass' ELSE 'fail' END,
-  n, 2, 'Indiana HB 1004 (2025) passage votes matching House 67-23 and Senate 37-13'
+  n, 2, 'Chambers with the Indiana HB 1004 (2025) concurrence margins, House 68-23 and Senate 37-13'
 FROM (SELECT COUNT(DISTINCT v.chamber) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_roll_call_votes', allow_moved_paths := true) v JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_bills', allow_moved_paths := true) b ON b.bill_id = v.bill_id
       WHERE b.state_postal = 'IN' AND b.bill_identifier = 'HB 1004' AND b.year = 2025
-        AND ((v.chamber = 'lower' AND v.yes_count = 67 AND v.no_count = 23)
+        AND ((v.chamber = 'lower' AND v.yes_count = 68 AND v.no_count = 23)
           OR (v.chamber = 'upper' AND v.yes_count = 37 AND v.no_count = 13)));
 
 -- ─────────────────────────────────────────────────────────────
