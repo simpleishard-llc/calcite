@@ -8028,14 +8028,17 @@ partitionedTables:
     partitions: *scotus_year_partitions
     comment: >
       State legislature roll-call votes and their margins: how many voted yes and no on a state bill's
-      passage or other motion in the state house, senate, assembly or committee, and whether it passed
+      passage or other motion in the state house, senate or assembly, and whether it passed
       or failed. One row per vote.
       Covers the 50 state legislatures, DC and Puerto Rico, for bills first acted on in 2019 or
       later; Congress is in bills and member_roll_call_votes.
       year is the calendar year of the vote. A bill usually has several votes (committee, second and
       third reading, concurrence, veto override): select by motion_classification (passage,
       reading-3, veto-override, ...) and motion_text, and by chamber. Each member's position is in
-      state_legislator_votes; not every state publishes member positions. Source: the monthly Open States public database dump (data.openstates.org, CC0), a civic-data
+      state_legislator_votes; not every state publishes member positions.
+      Committee votes are included where a state publishes them (see motion_text). yes_count and
+      no_count are 0 or null where the source records only the outcome. A few hundred votes carry
+      source date errors, with a vote_date and year before 2019. Source: the monthly Open States public database dump (data.openstates.org, CC0), a civic-data
       project that scrapes official state legislature websites; it is not a government system of
       record, and completeness varies by state and session.
 
@@ -8066,11 +8069,11 @@ partitionedTables:
       - name: chamber
         type: string
         nullable: true
-        comment: "Voting body class: upper, lower, legislature or committee"
+        comment: "Chamber that voted: upper, lower, legislature (unicameral) or, rarely, executive; committee votes carry their chamber"
       - name: body_name
         type: string
         nullable: true
-        comment: "Name of the voting body (e.g. Senate, House, a committee name)"
+        comment: "Name of the voting body as Open States records it (e.g. Senate, House)"
       - name: vote_date
         type: string
         nullable: false
