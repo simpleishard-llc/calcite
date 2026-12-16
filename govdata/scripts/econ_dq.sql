@@ -4844,3 +4844,121 @@ FROM (SELECT COUNT(*) AS bad FROM (
         SELECT series, year, period, COUNT(*) AS c
         FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/education_communication_cpi', allow_moved_paths := true)
         GROUP BY series, year, period HAVING COUNT(*) > 1));
+
+-- ============================================================================
+-- ppi_industry (BLS PPI flat file, all years in one load)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'econ', 'ppi_industry', 'existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '1', 'table is readable'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ppi_industry', allow_moved_paths := true) LIMIT 1));
+
+INSERT INTO dq_results
+SELECT 'econ', 'ppi_industry', 'row_count',
+  CASE WHEN n >= 1000000 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '1000000', 'rows in the full BLS history'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ppi_industry', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ppi_industry', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'econ', 'ppi_industry', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ppi_industry', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'ppi_industry', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has only 1 distinct value across all rows'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ppi_industry', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('type', 'frequency');
+
+INSERT INTO dq_results
+SELECT 'econ', 'ppi_industry', 'pk_nulls',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0', 'rows with NULL series, year, period or value'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ppi_industry', allow_moved_paths := true)
+      WHERE series IS NULL OR year IS NULL OR period IS NULL OR value IS NULL);
+
+INSERT INTO dq_results
+SELECT 'econ', 'ppi_industry', 'expected_values',
+  CASE WHEN n = 1 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '1', 'PCU336211336211 2016 M01 equals the published BLS index 236.3'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ppi_industry', allow_moved_paths := true)
+      WHERE series = 'PCU336211336211' AND year = 2016 AND period = 'M01' AND value = 236.3);
+
+INSERT INTO dq_results
+SELECT 'econ', 'ppi_industry', 'expected_values',
+  CASE WHEN lo <= 2000 AND hi >= year(current_date) - 1 THEN 'pass' ELSE 'fail' END,
+  CAST(lo AS VARCHAR) || '-' || CAST(hi AS VARCHAR), '<=2000 to current', 'year coverage'
+FROM (SELECT MIN(year) AS lo, MAX(year) AS hi FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ppi_industry', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'econ', 'ppi_industry', 'pk_duplication',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0', '(series, year, period) triples appearing more than once'
+FROM (SELECT COUNT(*) AS bad FROM (
+        SELECT series, year, period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ppi_industry', allow_moved_paths := true)
+        GROUP BY series, year, period HAVING COUNT(*) > 1));
+
+-- ============================================================================
+-- ppi_commodity (BLS PPI flat file, all years in one load)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'econ', 'ppi_commodity', 'existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '1', 'table is readable'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ppi_commodity', allow_moved_paths := true) LIMIT 1));
+
+INSERT INTO dq_results
+SELECT 'econ', 'ppi_commodity', 'row_count',
+  CASE WHEN n >= 1100000 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '1100000', 'rows in the full BLS history'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ppi_commodity', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ppi_commodity', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'econ', 'ppi_commodity', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ppi_commodity', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'ppi_commodity', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has only 1 distinct value across all rows'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ppi_commodity', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('type', 'frequency');
+
+INSERT INTO dq_results
+SELECT 'econ', 'ppi_commodity', 'pk_nulls',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0', 'rows with NULL series, year, period or value'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ppi_commodity', allow_moved_paths := true)
+      WHERE series IS NULL OR year IS NULL OR period IS NULL OR value IS NULL);
+
+INSERT INTO dq_results
+SELECT 'econ', 'ppi_commodity', 'expected_values',
+  CASE WHEN n = 1 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '1', 'WPUFD49207 2016 M01 equals the published BLS index 189.9'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ppi_commodity', allow_moved_paths := true)
+      WHERE series = 'WPUFD49207' AND year = 2016 AND period = 'M01' AND value = 189.9);
+
+INSERT INTO dq_results
+SELECT 'econ', 'ppi_commodity', 'expected_values',
+  CASE WHEN lo <= 2000 AND hi >= year(current_date) - 1 THEN 'pass' ELSE 'fail' END,
+  CAST(lo AS VARCHAR) || '-' || CAST(hi AS VARCHAR), '<=2000 to current', 'year coverage'
+FROM (SELECT MIN(year) AS lo, MAX(year) AS hi FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ppi_commodity', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'econ', 'ppi_commodity', 'pk_duplication',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0', '(series, year, period) triples appearing more than once'
+FROM (SELECT COUNT(*) AS bad FROM (
+        SELECT series, year, period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ppi_commodity', allow_moved_paths := true)
+        GROUP BY series, year, period HAVING COUNT(*) > 1));

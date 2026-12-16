@@ -703,6 +703,102 @@ SELECT 'econ_reference', 'fred_curated_series', 'T8_pk_duplicates',
 FROM (SELECT COUNT(*) - COUNT(DISTINCT series) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ_reference/fred_curated_series', allow_moved_paths := true));
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: ppi_industry_series
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'econ_reference', 'ppi_industry_series', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ_reference/ppi_industry_series', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'econ_reference', 'ppi_industry_series', 'T2_row_count',
+  CASE WHEN n >= 4000 THEN 'pass' ELSE 'fail' END,
+  n, 4000, 'Series in the BLS catalog'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ_reference/ppi_industry_series', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ_reference/ppi_industry_series', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'econ_reference', 'ppi_industry_series', 'T4_all_null_cols',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END,
+  n, 0, 'Fully-null columns'
+FROM (SELECT COUNT(*) AS n FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ_reference/ppi_industry_series', allow_moved_paths := true)) WHERE null_percentage = 100.0 AND column_name <> 'footnote_codes');
+
+INSERT INTO dq_results
+SELECT 'econ_reference', 'ppi_industry_series', 'T5_all_same_value',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END,
+  n, 0, 'Single-value columns'
+FROM (SELECT COUNT(*) AS n FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ_reference/ppi_industry_series', allow_moved_paths := true)) WHERE approx_unique <= 1);
+
+INSERT INTO dq_results
+SELECT 'econ_reference', 'ppi_industry_series', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows with NULL series or series_title'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ_reference/ppi_industry_series', allow_moved_paths := true) WHERE series IS NULL OR series_title IS NULL);
+
+INSERT INTO dq_results
+SELECT 'econ_reference', 'ppi_industry_series', 'T7_expected_values',
+  CASE WHEN n = 1 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Series PCU336120336120 is catalogued'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ_reference/ppi_industry_series', allow_moved_paths := true) WHERE series = 'PCU336120336120');
+
+INSERT INTO dq_results
+SELECT 'econ_reference', 'ppi_industry_series', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate series rows'
+FROM (SELECT COUNT(*) - COUNT(DISTINCT series) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ_reference/ppi_industry_series', allow_moved_paths := true));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: ppi_commodity_series
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'econ_reference', 'ppi_commodity_series', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ_reference/ppi_commodity_series', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'econ_reference', 'ppi_commodity_series', 'T2_row_count',
+  CASE WHEN n >= 5000 THEN 'pass' ELSE 'fail' END,
+  n, 5000, 'Series in the BLS catalog'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ_reference/ppi_commodity_series', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ_reference/ppi_commodity_series', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'econ_reference', 'ppi_commodity_series', 'T4_all_null_cols',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END,
+  n, 0, 'Fully-null columns'
+FROM (SELECT COUNT(*) AS n FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ_reference/ppi_commodity_series', allow_moved_paths := true)) WHERE null_percentage = 100.0 AND column_name <> 'footnote_codes');
+
+INSERT INTO dq_results
+SELECT 'econ_reference', 'ppi_commodity_series', 'T5_all_same_value',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END,
+  n, 0, 'Single-value columns'
+FROM (SELECT COUNT(*) AS n FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ_reference/ppi_commodity_series', allow_moved_paths := true)) WHERE approx_unique <= 1);
+
+INSERT INTO dq_results
+SELECT 'econ_reference', 'ppi_commodity_series', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows with NULL series or series_title'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ_reference/ppi_commodity_series', allow_moved_paths := true) WHERE series IS NULL OR series_title IS NULL);
+
+INSERT INTO dq_results
+SELECT 'econ_reference', 'ppi_commodity_series', 'T7_expected_values',
+  CASE WHEN n = 1 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Series WPU081 is catalogued'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ_reference/ppi_commodity_series', allow_moved_paths := true) WHERE series = 'WPU081');
+
+INSERT INTO dq_results
+SELECT 'econ_reference', 'ppi_commodity_series', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate series rows'
+FROM (SELECT COUNT(*) - COUNT(DISTINCT series) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ_reference/ppi_commodity_series', allow_moved_paths := true));
+
+-- ─────────────────────────────────────────────────────────────
 -- SUMMARY
 -- ─────────────────────────────────────────────────────────────
 SELECT

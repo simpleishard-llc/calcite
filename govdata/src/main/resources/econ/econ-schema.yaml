@@ -3022,6 +3022,248 @@ partitionedTables:
         compactionMinFiles: 5
 
   # --- STATE INDUSTRY ---
+  # --- PPI INDUSTRY (BLS PC survey) ---
+  - name: ppi_industry
+    # BLS republishes pc.data.0.Current on every monthly PPI release and revises the prior
+    # four months; a HEAD probe of Last-Modified re-triggers ingest when the file changes. The file
+    # carries the full history, so there is no year dimension: each row's own year selects its
+    # year partition.
+    freshness:
+      type: last_modified
+    pattern: "type=ppi_industry/frequency=*/year=*/ppi_industry.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Monthly BLS Producer Price Index by INDUSTRY (PPI survey PC, series ids PCU...), by NAICS
+      industry and product line: the measure of prices U.S. producers receive, for claims about
+      producer, factory-gate or wholesale cost of a specific product, e.g. heavy duty truck
+      manufacturing (PCU336120336120; fire apparatus chassis), motor vehicle body manufacturing
+      (PCU336211336211; truck, bus and fire truck bodies), steel, lumber, fertilizer, drugs and
+      services. About 4,400 series, 1998 to present; a series starts when BLS began it (heavy duty
+      trucks from December 2003). Index levels, not dollars, with series-specific base periods:
+      compare percent change. Long format, one row per series, year and period: ALWAYS filter on
+      series, and exclude period M13 (annual average) when reading monthly values. Find series by
+      title in econ_reference.ppi_industry_series. For prices by commodity regardless of industry
+      see econ.ppi_commodity; for consumer prices see econ.inflation_metrics and the CPI tables.
+
+    dimensions:
+      type:
+        - ppi_industry
+      frequency: *monthly_frequency
+
+    # BLS flat-file columns (TSV): series_id, year, period, value, footnote_codes.
+    columns:
+      - name: series
+        type: string
+        nullable: true
+        comment: "BLS PPI industry series id: PCU + industry code (6) + product code. Join econ_reference.ppi_industry_series.series"
+        source: series_id
+      - name: industry_code
+        type: string
+        nullable: true
+        comment: "NAICS-based PPI industry code, 6 characters, hyphen-padded for broader levels (336120, 33611-)"
+        source: industry_code
+        expression: "SUBSTR(TRIM(series), 4, 6)"
+      - name: product_code
+        type: string
+        nullable: true
+        comment: "Product line code within the industry; equals industry_code for the industry total"
+        source: product_code
+        expression: "SUBSTR(TRIM(series), 10)"
+      - name: seasonal
+        type: string
+        nullable: true
+        comment: "S = seasonally adjusted, U = not seasonally adjusted"
+        source: seasonal
+        expression: "SUBSTR(TRIM(series), 3, 1)"
+      - name: year
+        type: integer
+        nullable: true
+        comment: "Data year"
+        source: year
+      - name: period
+        type: string
+        nullable: true
+        comment: "BLS period identifier (M01-M12 monthly, M13 annual average)"
+        source: period
+      - name: period_name
+        type: string
+        nullable: true
+        comment: "Human-readable period name derived from period"
+        source: periodName
+        expression: "CASE period WHEN 'M01' THEN 'January' WHEN 'M02' THEN 'February' WHEN 'M03' THEN 'March' WHEN 'M04' THEN 'April' WHEN 'M05' THEN 'May' WHEN 'M06' THEN 'June' WHEN 'M07' THEN 'July' WHEN 'M08' THEN 'August' WHEN 'M09' THEN 'September' WHEN 'M10' THEN 'October' WHEN 'M11' THEN 'November' WHEN 'M12' THEN 'December' WHEN 'M13' THEN 'Annual' ELSE period END"
+      - name: value
+        type: double
+        nullable: true
+        comment: "Producer price index level (not a dollar price); compare as percent change, because base periods differ between series"
+        source: value
+      - name: footnotes
+        type: string
+        nullable: true
+        comment: "BLS footnote codes: P = preliminary (revisable up to four months), C = correction"
+        source: footnote_codes
+
+    source:
+      type: http
+      url: "https://download.bls.gov/pub/time.series/pc/pc.data.0.Current"
+      method: GET
+      headers:
+        # download.bls.gov answers 403 unless the User-Agent carries a real contact address
+        User-Agent: "${BLS_USER_AGENT}"
+      response:
+        format: tsv
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=ppi_industry/frequency=*/year=*/"
+      partition:
+        columns: [type, frequency, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        # Every load replaces all years from one bulk file; a cut-short download must fail
+        # the run, not replace the table with a prefix of it.
+        failOnPartitionShrink: true
+        maxPartitionShrinkFraction: 0.2
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # --- PPI COMMODITY (BLS WP survey) ---
+  - name: ppi_commodity
+    # BLS republishes wp.data.0.Current on every monthly PPI release and revises the prior
+    # four months; a HEAD probe of Last-Modified re-triggers ingest when the file changes. The file
+    # carries the full history, so there is no year dimension: each row's own year selects its
+    # year partition.
+    freshness:
+      type: last_modified
+    pattern: "type=ppi_commodity/frequency=*/year=*/ppi_commodity.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Monthly BLS Producer Price Index by COMMODITY (PPI survey WP, series ids WPU/WPS): producer
+      prices for goods and services regardless of the producing industry, for claims about lumber
+      (WPU081), iron and steel (WPU101), fertilizer, fuels, chemicals, farm products, construction
+      inputs and the Final Demand-Intermediate Demand aggregates (WPUFD4 final demand; WPUFD49207
+      finished goods). About 5,200 series, 1994 to present; a series starts when BLS began it. Index
+      levels, not dollars, with series-specific base periods: compare percent change. Long format,
+      one row per series, year and period: ALWAYS filter on series, and exclude period M13 (annual
+      average) when reading monthly values. Find series by title in
+      econ_reference.ppi_commodity_series. For prices by NAICS industry see econ.ppi_industry.
+
+    dimensions:
+      type:
+        - ppi_commodity
+      frequency: *monthly_frequency
+
+    # BLS flat-file columns (TSV): series_id, year, period, value, footnote_codes.
+    columns:
+      - name: series
+        type: string
+        nullable: true
+        comment: "BLS PPI commodity series id: WP + seasonal (S or U) + group code (2) + item code. Join econ_reference.ppi_commodity_series.series"
+        source: series_id
+      - name: group_code
+        type: string
+        nullable: true
+        comment: "PPI commodity group code (2 characters, e.g. 08 lumber, 10 metals, FD final demand)"
+        source: group_code
+        expression: "SUBSTR(TRIM(series), 4, 2)"
+      - name: item_code
+        type: string
+        nullable: true
+        comment: "Commodity item code within the group; a hyphen is the group total"
+        source: item_code
+        expression: "SUBSTR(TRIM(series), 6)"
+      - name: seasonal
+        type: string
+        nullable: true
+        comment: "S = seasonally adjusted, U = not seasonally adjusted"
+        source: seasonal
+        expression: "SUBSTR(TRIM(series), 3, 1)"
+      - name: year
+        type: integer
+        nullable: true
+        comment: "Data year"
+        source: year
+      - name: period
+        type: string
+        nullable: true
+        comment: "BLS period identifier (M01-M12 monthly, M13 annual average)"
+        source: period
+      - name: period_name
+        type: string
+        nullable: true
+        comment: "Human-readable period name derived from period"
+        source: periodName
+        expression: "CASE period WHEN 'M01' THEN 'January' WHEN 'M02' THEN 'February' WHEN 'M03' THEN 'March' WHEN 'M04' THEN 'April' WHEN 'M05' THEN 'May' WHEN 'M06' THEN 'June' WHEN 'M07' THEN 'July' WHEN 'M08' THEN 'August' WHEN 'M09' THEN 'September' WHEN 'M10' THEN 'October' WHEN 'M11' THEN 'November' WHEN 'M12' THEN 'December' WHEN 'M13' THEN 'Annual' ELSE period END"
+      - name: value
+        type: double
+        nullable: true
+        comment: "Producer price index level (not a dollar price); compare as percent change, because base periods differ between series"
+        source: value
+      - name: footnotes
+        type: string
+        nullable: true
+        comment: "BLS footnote codes: P = preliminary (revisable up to four months), C = correction"
+        source: footnote_codes
+
+    source:
+      type: http
+      url: "https://download.bls.gov/pub/time.series/wp/wp.data.0.Current"
+      method: GET
+      headers:
+        # download.bls.gov answers 403 unless the User-Agent carries a real contact address
+        User-Agent: "${BLS_USER_AGENT}"
+      response:
+        format: tsv
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=ppi_commodity/frequency=*/year=*/"
+      partition:
+        columns: [type, frequency, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        # Every load replaces all years from one bulk file; a cut-short download must fail
+        # the run, not replace the table with a prefix of it.
+        failOnPartitionShrink: true
+        maxPartitionShrinkFraction: 0.2
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
   - name: state_industry
     # BLS republishes the bulk flat file, with revisions to prior periods, on each monthly
     # release; a HEAD probe of Last-Modified re-triggers ingest when the file changes.
