@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The CBS News article's claims about 2026 wildfire resource denials, Forest Service staffing and the USDA reorganization are accurate, with misleading framing; 5 claims could not be confirmed.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s3-t1-s1:checked ~ table tbody.s0{display:none}
+#s3-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"]{color:var(--link)}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"] .srtcue{opacity:1}
+#s3-t1-s1:checked ~ .srtreset{display:inline-block}
+#s3-t1-s2:checked ~ table tbody.s0{display:none}
+#s3-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"]{color:var(--link)}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"] .srtcue{opacity:1}
+#s3-t1-s2:checked ~ .srtreset{display:inline-block}
+#s3-t1-s3:checked ~ table tbody.s0{display:none}
+#s3-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"]{color:var(--link)}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"] .srtcue{opacity:1}
+#s3-t1-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s1:checked ~ table tbody.s0{display:none}
+#s3-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"]{color:var(--link)}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"] .srtcue{opacity:1}
+#s3-t2-s1:checked ~ .srtreset{display:inline-block}
+#s3-t2-s2:checked ~ table tbody.s0{display:none}
+#s3-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"]{color:var(--link)}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"] .srtcue{opacity:1}
+#s3-t2-s2:checked ~ .srtreset{display:inline-block}
+#s3-t2-s3:checked ~ table tbody.s0{display:none}
+#s3-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"]{color:var(--link)}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"] .srtcue{opacity:1}
+#s3-t2-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s4:checked ~ table tbody.s0{display:none}
+#s3-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"]{color:var(--link)}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"] .srtcue{opacity:1}
+#s3-t2-s4:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The CBS News article's claims about 2026 wildfire resource denials, Forest Service staffing and the USDA reorganization are accurate, with misleading framing; 5 claims could not be confirmed.</h1>
+<p class="subtitle">Checked 2026-12-16: AskAmerica disasters and OPM workforce tables, Oregon fiscal analysis, AP/PBS, USDA/Forest Service pages</p>
+<p class="under-review"><span>Article under review</span><a href="https://cbsnews.com/news/crews-fighting-wildfires-denied-help-thousands-times-resources">https://cbsnews.com/news/crews-fighting-wildfires-denied-help-thousands-times-resources</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 446" width="880" height="446" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="446" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Forest Service headcount and 2026 fire acres</text>
+  <rect class="panel-edge" x="20" y="64" width="412" height="330" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="64" width="412" height="330" viewBox="0 0 412 330" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="330" class="chart-bg" fill="#ffffff"/>
+    <text id="p1-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Forest Service OPM headcount</text>
+    <g id="p1-gridlines">
+      <line class="grid" x1="66" y1="276" x2="390" y2="276" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-0" class="tick" x="58" y="280" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="66" y1="244.57" x2="390" y2="244.57" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-1" class="tick" x="58" y="248.57" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">5,000</text>
+      <line class="grid" x1="66" y1="213.14" x2="390" y2="213.14" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-2" class="tick" x="58" y="217.14" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10,000</text>
+      <line class="grid" x1="66" y1="181.71" x2="390" y2="181.71" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-3" class="tick" x="58" y="185.71" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">15,000</text>
+      <line class="grid" x1="66" y1="150.29" x2="390" y2="150.29" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-4" class="tick" x="58" y="154.29" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">20,000</text>
+      <line class="grid" x1="66" y1="118.86" x2="390" y2="118.86" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-5" class="tick" x="58" y="122.86" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">25,000</text>
+      <line class="grid" x1="66" y1="87.43" x2="390" y2="87.43" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-6" class="tick" x="58" y="91.43" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">30,000</text>
+      <line class="grid" x1="66" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-7" class="tick" x="58" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">35,000</text>
+    </g>
+    <g id="p1-axes">
+      <line class="axis" x1="66" y1="56" x2="66" y2="276" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="66" y1="276" x2="390" y2="276" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p1-x-axis-labels">
+      <text id="p1-xtick-dec-2024" class="tick" x="120" y="294" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Dec 2024</text>
+      <text id="p1-xtick-mar-2025" class="tick" x="228" y="294" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Mar 2025</text>
+      <text id="p1-xtick-mar-2026" class="tick" x="336" y="294" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Mar 2026</text>
+    </g>
+    <g id="p1-series-employees" class="series">
+      <g class="hover">
+        <title>Dec 2024 — employees: 31,665</title>
+        <rect id="p1-mark-employees-dec-2024" class="bar" x="85.44" y="76.96" width="68.12" height="199.04" fill="#2563eb"/>
+        <rect class="hit" x="85.44" y="56" width="68.12" height="220" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Mar 2025 — employees: 32,624</title>
+        <rect id="p1-mark-employees-mar-2025" class="bar" x="193.44" y="70.93" width="68.12" height="205.07" fill="#2563eb"/>
+        <rect class="hit" x="193.44" y="56" width="68.12" height="220" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Mar 2026 — employees: 27,909</title>
+        <rect id="p1-mark-employees-mar-2026" class="bar" x="301.44" y="100.57" width="68.12" height="175.43" fill="#2563eb"/>
+        <rect class="hit" x="301.44" y="56" width="68.12" height="220" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p1-annotations"><!-- panel annotations --></g>
+  </svg>
+  <rect class="panel-edge" x="448" y="64" width="412" height="330" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="64" width="412" height="330" viewBox="0 0 412 330" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="330" class="chart-bg" fill="#ffffff"/>
+    <text id="p2-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Reported wildfire acres, OR and WA</text>
+    <g id="p2-gridlines">
+      <line class="grid" x1="83" y1="276" x2="390" y2="276" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-0" class="tick" x="75" y="280" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="83" y1="232" x2="390" y2="232" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-1" class="tick" x="75" y="236" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">500,000</text>
+      <line class="grid" x1="83" y1="188" x2="390" y2="188" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-2" class="tick" x="75" y="192" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1,000,000</text>
+      <line class="grid" x1="83" y1="144" x2="390" y2="144" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-3" class="tick" x="75" y="148" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1,500,000</text>
+      <line class="grid" x1="83" y1="100" x2="390" y2="100" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-4" class="tick" x="75" y="104" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2,000,000</text>
+      <line class="grid" x1="83" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-5" class="tick" x="75" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2,500,000</text>
+    </g>
+    <g id="p2-axes">
+      <line class="axis" x1="83" y1="56" x2="83" y2="276" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="83" y1="276" x2="390" y2="276" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p2-x-axis-labels">
+      <text id="p2-xtick-or-2025" class="tick" x="121.38" y="294" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">OR 2025</text>
+      <text id="p2-xtick-or-2026" class="tick" x="198.13" y="294" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">OR 2026</text>
+      <text id="p2-xtick-wa-2025" class="tick" x="274.88" y="294" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">WA 2025</text>
+      <text id="p2-xtick-wa-2026" class="tick" x="351.63" y="294" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">WA 2026</text>
+    </g>
+    <g id="p2-series-acres" class="series">
+      <g class="hover">
+        <title>OR 2025 — acres: 342,748</title>
+        <rect id="p2-mark-acres-or-2025" class="bar" x="96.82" y="245.84" width="48.12" height="30.16" fill="#2563eb"/>
+        <rect class="hit" x="96.82" y="56" width="48.12" height="220" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>OR 2026 — acres: 2,488,356</title>
+        <rect id="p2-mark-acres-or-2026" class="bar" x="173.57" y="57.02" width="48.12" height="218.98" fill="#2563eb"/>
+        <rect class="hit" x="173.57" y="56" width="48.12" height="220" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>WA 2025 — acres: 247,699</title>
+        <rect id="p2-mark-acres-wa-2025" class="bar" x="250.32" y="254.20" width="48.12" height="21.80" fill="#2563eb"/>
+        <rect class="hit" x="250.32" y="56" width="48.12" height="220" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>WA 2026 — acres: 916,243</title>
+        <rect id="p2-mark-acres-wa-2026" class="bar" x="327.07" y="195.37" width="48.12" height="80.63" fill="#2563eb"/>
+        <rect class="hit" x="327.07" y="56" width="48.12" height="220" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p2-annotations"><!-- panel annotations --></g>
+  </svg>
+  <g id="brand">
+  <svg x="20" y="405" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="420" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:53332/a/c7b4a03ff35491332da06eb5c737a880.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p>Rating: <strong>2 Pinocchios</strong>. Most checkable facts hold up: Big Grass was the nation's second-largest fire (578,637 acres), Oregon's season set a record (about 2.5 million acres), Forest Service headcount fell 11.9% and USDA's 20.2% in OPM data, the Oct. 13 ruling and Rollins's 'full-bore ahead' quote are accurate, and the House passed the stopgap through March 19. The central 3,170 'denied' count rests on Forest Service records only CBS holds, and the article concedes it does not show how many requests were filled, so the headline reads stronger than the data.</p>
+</section>
+<section>
+<h2>Misleading framing of the central claim</h2>
+<p>The headline says crews 'were denied help thousands of times'. The 3,170 figure counts Unable-to-Fill order lines across about a dozen fires. The article itself concedes the records show no filled orders and that an unfilled order does not mean the team never got the resource. With no fill-rate denominator, 3,170 is a count, not a shortage rate. The piece ties the data to the reorganization, which is on hold and had not taken effect when these fires burned. The line that the Senate still needs to pass the stopgap is out of date: the Senate cleared it Dec. 11.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s0" checked><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s1"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s2"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s3-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s3-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 96/100 — honest</strong> &middot; <strong>Bias +19/100 — no consistent lean</strong></p><p>12 claims graded, 1 not gradable, 6 fell short. In this article only.</p></div>
+<p><strong>6</strong> true &middot; <strong>1</strong> mostly true &middot; <strong>5</strong> unsupported &middot; <strong>1</strong> stale vintage &middot; <strong>13</strong> assertions checked</p>
+<input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s0" checked><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s1"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s2"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s3"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s4"><table><thead><tr><th><label class="srth" for="s3-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-unsupported"><td>1</td><td>Altogether, requests for additional firefighters, aircraft and other equipment from the teams managing those blazes were denied 3,170 times because the reinforcements they sought were unavailable, according to records CBS News obtained from the U.S. Forest Service.</td><td><strong>unsupported</strong> &middot; causal claim &middot; central claim</td><td>Checked against: <a href="https://olis.oregonlegislature.gov/liz/2025I1/Downloads/CommitteeMeetingDocument/317380">Oregon LFO 2026 fire season analysis</a></td></tr><tr class="verdict-unsupported"><td>3</td><td>Oregon's Big Grass Fire had grown to the size of Los Angeles within five days of the lightning strike that sparked it.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://inciweb.wildfire.gov/incident-news/orvad-big-grass-fire">InciWeb Big Grass Fire</a></td></tr><tr class="verdict-unsupported"><td>6</td><td>federal data showing firefighters nationwide being overrun by flames at the highest rate in two decades.</td><td><strong>unsupported</strong></td><td>none cited</td></tr><tr class="verdict-unsupported"><td>7</td><td>Sometimes called 'fire militia' by their colleagues, those employees make up nearly half of the 6,500 workers potentially facing relocation under a sweeping overhaul sought by the Forest Service's parent agency.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.fs.usda.gov/about-agency/reorganization">Forest Service reorganization page</a></td></tr><tr class="verdict-unsupported"><td>13</td><td>[USDA would] replace its nine regional offices with 15 state directors and consolidate its research stations.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.fs.usda.gov/about-agency/reorganization">Forest Service reorganization page</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Washington's Spokane Complex fires, which destroyed more than 800 homes in what local officials called the worst, and likely costliest, wildfire disaster in the state's history.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.spokesman.com/stories/2026/aug/21/spokane-fire-damages-will-exceed-1-billion/">Spokesman-Review</a>; <a href="https://www.cbsnews.com/news/firefighters-staffing-equipment-shortages-wildfire-season/">CBS companion story</a></td></tr><tr class="verdict-true"><td>2</td><td>The blaze became the country's second-largest this year before it was contained, almost two months later.</td><td><strong>true</strong></td><td>Checked against: <a href="https://inciweb.wildfire.gov/incident-news/orvad-big-grass-fire">InciWeb Big Grass Fire</a>; <a href="https://www.nifc.gov/fire-information/nfn">NIFC National Fire News</a></td></tr><tr class="verdict-true"><td>5</td><td>Oregon's Rowe Creek Complex and Coleman Creek fires, along with Big Grass, contributed to the unprecedented wildfire season.</td><td><strong>true</strong></td><td>Checked against: <code>disasters.wildfire_occurrence_by_state_year</code>; <a href="https://olis.oregonlegislature.gov/liz/2025I1/Downloads/CommitteeMeetingDocument/317380">Oregon LFO Emergency Board analysis, Sept 2026</a></td></tr><tr class="verdict-true"><td>8</td><td>[The Forest Service] lost at least 12% of its workforce in the last couple of years.</td><td><strong>true</strong></td><td>Checked against: <code>officials.federal_workforce_by_agency</code></td></tr><tr class="verdict-true"><td>11</td><td>a federal judge halted the intended office closures and any planned relocations in an October decision that found the USDA was &quot;almost certainly&quot; spending money in ways Congress hadn't intended.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.deseret.com/politics/2026/10/15/judge-blocks-plan-move-forest-service-hq-to-utah/">Deseret News on the order</a>; <a href="https://www.cbsnews.com/baltimore/news/federal-judge-blocks-trump-administrations-effort-close-maryland-research-center/">CBS Baltimore on the stay</a></td></tr><tr class="verdict-true"><td>12</td><td>In March, USDA announced it would move the Forest Service's headquarters from Washington to Salt Lake City.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.fs.usda.gov/about-agency/reorganization">Forest Service reorganization page</a></td></tr><tr class="verdict-true"><td>14</td><td>The House on Wednesday passed a new one that would extend current laws through March 19, including the USDA restrictions.</td><td><strong>true</strong></td><td>Checked against: <a href="https://opb.org/article/2026/12/09/the-house-passes-a-short-term-government-funding-bill-to-avoid-a-looming-shutdown">OPB/AP: House passes short-term funding bill</a></td></tr><tr class="verdict-stale-vintage"><td>15</td><td>To avoid a shutdown, the Senate needs to pass it, too.</td><td><strong>stale vintage</strong></td><td>Checked against: <a href="https://www.nhpr.org/politics/2026-12-11/senate-passes-stopgap-bill-to-extend-government-funding-averting-a-shutdown">NHPR/NPR: Senate passes stopgap</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-stale-vintage"><td>15</td><td>To avoid a shutdown, the Senate needs to pass it, too.</td><td><strong>stale vintage</strong></td><td>Checked against: <a href="https://www.nhpr.org/politics/2026-12-11/senate-passes-stopgap-bill-to-extend-government-funding-averting-a-shutdown">NHPR/NPR: Senate passes stopgap</a></td></tr><tr class="verdict-true"><td>14</td><td>The House on Wednesday passed a new one that would extend current laws through March 19, including the USDA restrictions.</td><td><strong>true</strong></td><td>Checked against: <a href="https://opb.org/article/2026/12/09/the-house-passes-a-short-term-government-funding-bill-to-avoid-a-looming-shutdown">OPB/AP: House passes short-term funding bill</a></td></tr><tr class="verdict-unsupported"><td>13</td><td>[USDA would] replace its nine regional offices with 15 state directors and consolidate its research stations.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.fs.usda.gov/about-agency/reorganization">Forest Service reorganization page</a></td></tr><tr class="verdict-true"><td>12</td><td>In March, USDA announced it would move the Forest Service's headquarters from Washington to Salt Lake City.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.fs.usda.gov/about-agency/reorganization">Forest Service reorganization page</a></td></tr><tr class="verdict-true"><td>11</td><td>a federal judge halted the intended office closures and any planned relocations in an October decision that found the USDA was &quot;almost certainly&quot; spending money in ways Congress hadn't intended.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.deseret.com/politics/2026/10/15/judge-blocks-plan-move-forest-service-hq-to-utah/">Deseret News on the order</a>; <a href="https://www.cbsnews.com/baltimore/news/federal-judge-blocks-trump-administrations-effort-close-maryland-research-center/">CBS Baltimore on the stay</a></td></tr><tr class="verdict-true"><td>8</td><td>[The Forest Service] lost at least 12% of its workforce in the last couple of years.</td><td><strong>true</strong></td><td>Checked against: <code>officials.federal_workforce_by_agency</code></td></tr><tr class="verdict-unsupported"><td>7</td><td>Sometimes called 'fire militia' by their colleagues, those employees make up nearly half of the 6,500 workers potentially facing relocation under a sweeping overhaul sought by the Forest Service's parent agency.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.fs.usda.gov/about-agency/reorganization">Forest Service reorganization page</a></td></tr><tr class="verdict-unsupported"><td>6</td><td>federal data showing firefighters nationwide being overrun by flames at the highest rate in two decades.</td><td><strong>unsupported</strong></td><td>none cited</td></tr><tr class="verdict-true"><td>5</td><td>Oregon's Rowe Creek Complex and Coleman Creek fires, along with Big Grass, contributed to the unprecedented wildfire season.</td><td><strong>true</strong></td><td>Checked against: <code>disasters.wildfire_occurrence_by_state_year</code>; <a href="https://olis.oregonlegislature.gov/liz/2025I1/Downloads/CommitteeMeetingDocument/317380">Oregon LFO Emergency Board analysis, Sept 2026</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Washington's Spokane Complex fires, which destroyed more than 800 homes in what local officials called the worst, and likely costliest, wildfire disaster in the state's history.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.spokesman.com/stories/2026/aug/21/spokane-fire-damages-will-exceed-1-billion/">Spokesman-Review</a>; <a href="https://www.cbsnews.com/news/firefighters-staffing-equipment-shortages-wildfire-season/">CBS companion story</a></td></tr><tr class="verdict-unsupported"><td>3</td><td>Oregon's Big Grass Fire had grown to the size of Los Angeles within five days of the lightning strike that sparked it.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://inciweb.wildfire.gov/incident-news/orvad-big-grass-fire">InciWeb Big Grass Fire</a></td></tr><tr class="verdict-true"><td>2</td><td>The blaze became the country's second-largest this year before it was contained, almost two months later.</td><td><strong>true</strong></td><td>Checked against: <a href="https://inciweb.wildfire.gov/incident-news/orvad-big-grass-fire">InciWeb Big Grass Fire</a>; <a href="https://www.nifc.gov/fire-information/nfn">NIFC National Fire News</a></td></tr><tr class="verdict-unsupported"><td>1</td><td>Altogether, requests for additional firefighters, aircraft and other equipment from the teams managing those blazes were denied 3,170 times because the reinforcements they sought were unavailable, according to records CBS News obtained from the U.S. Forest Service.</td><td><strong>unsupported</strong> &middot; causal claim &middot; central claim</td><td>Checked against: <a href="https://olis.oregonlegislature.gov/liz/2025I1/Downloads/CommitteeMeetingDocument/317380">Oregon LFO 2026 fire season analysis</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>8</td><td>[The Forest Service] lost at least 12% of its workforce in the last couple of years.</td><td><strong>true</strong></td><td>Checked against: <code>officials.federal_workforce_by_agency</code></td></tr><tr class="verdict-unsupported"><td>13</td><td>[USDA would] replace its nine regional offices with 15 state directors and consolidate its research stations.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.fs.usda.gov/about-agency/reorganization">Forest Service reorganization page</a></td></tr><tr class="verdict-true"><td>11</td><td>a federal judge halted the intended office closures and any planned relocations in an October decision that found the USDA was &quot;almost certainly&quot; spending money in ways Congress hadn't intended.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.deseret.com/politics/2026/10/15/judge-blocks-plan-move-forest-service-hq-to-utah/">Deseret News on the order</a>; <a href="https://www.cbsnews.com/baltimore/news/federal-judge-blocks-trump-administrations-effort-close-maryland-research-center/">CBS Baltimore on the stay</a></td></tr><tr class="verdict-unsupported"><td>1</td><td>Altogether, requests for additional firefighters, aircraft and other equipment from the teams managing those blazes were denied 3,170 times because the reinforcements they sought were unavailable, according to records CBS News obtained from the U.S. Forest Service.</td><td><strong>unsupported</strong> &middot; causal claim &middot; central claim</td><td>Checked against: <a href="https://olis.oregonlegislature.gov/liz/2025I1/Downloads/CommitteeMeetingDocument/317380">Oregon LFO 2026 fire season analysis</a></td></tr><tr class="verdict-unsupported"><td>6</td><td>federal data showing firefighters nationwide being overrun by flames at the highest rate in two decades.</td><td><strong>unsupported</strong></td><td>none cited</td></tr><tr class="verdict-true"><td>12</td><td>In March, USDA announced it would move the Forest Service's headquarters from Washington to Salt Lake City.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.fs.usda.gov/about-agency/reorganization">Forest Service reorganization page</a></td></tr><tr class="verdict-unsupported"><td>3</td><td>Oregon's Big Grass Fire had grown to the size of Los Angeles within five days of the lightning strike that sparked it.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://inciweb.wildfire.gov/incident-news/orvad-big-grass-fire">InciWeb Big Grass Fire</a></td></tr><tr class="verdict-true"><td>5</td><td>Oregon's Rowe Creek Complex and Coleman Creek fires, along with Big Grass, contributed to the unprecedented wildfire season.</td><td><strong>true</strong></td><td>Checked against: <code>disasters.wildfire_occurrence_by_state_year</code>; <a href="https://olis.oregonlegislature.gov/liz/2025I1/Downloads/CommitteeMeetingDocument/317380">Oregon LFO Emergency Board analysis, Sept 2026</a></td></tr><tr class="verdict-unsupported"><td>7</td><td>Sometimes called 'fire militia' by their colleagues, those employees make up nearly half of the 6,500 workers potentially facing relocation under a sweeping overhaul sought by the Forest Service's parent agency.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.fs.usda.gov/about-agency/reorganization">Forest Service reorganization page</a></td></tr><tr class="verdict-true"><td>2</td><td>The blaze became the country's second-largest this year before it was contained, almost two months later.</td><td><strong>true</strong></td><td>Checked against: <a href="https://inciweb.wildfire.gov/incident-news/orvad-big-grass-fire">InciWeb Big Grass Fire</a>; <a href="https://www.nifc.gov/fire-information/nfn">NIFC National Fire News</a></td></tr><tr class="verdict-true"><td>14</td><td>The House on Wednesday passed a new one that would extend current laws through March 19, including the USDA restrictions.</td><td><strong>true</strong></td><td>Checked against: <a href="https://opb.org/article/2026/12/09/the-house-passes-a-short-term-government-funding-bill-to-avoid-a-looming-shutdown">OPB/AP: House passes short-term funding bill</a></td></tr><tr class="verdict-stale-vintage"><td>15</td><td>To avoid a shutdown, the Senate needs to pass it, too.</td><td><strong>stale vintage</strong></td><td>Checked against: <a href="https://www.nhpr.org/politics/2026-12-11/senate-passes-stopgap-bill-to-extend-government-funding-averting-a-shutdown">NHPR/NPR: Senate passes stopgap</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Washington's Spokane Complex fires, which destroyed more than 800 homes in what local officials called the worst, and likely costliest, wildfire disaster in the state's history.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.spokesman.com/stories/2026/aug/21/spokane-fire-damages-will-exceed-1-billion/">Spokesman-Review</a>; <a href="https://www.cbsnews.com/news/firefighters-staffing-equipment-shortages-wildfire-season/">CBS companion story</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>4</td><td>Washington's Spokane Complex fires, which destroyed more than 800 homes in what local officials called the worst, and likely costliest, wildfire disaster in the state's history.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.spokesman.com/stories/2026/aug/21/spokane-fire-damages-will-exceed-1-billion/">Spokesman-Review</a>; <a href="https://www.cbsnews.com/news/firefighters-staffing-equipment-shortages-wildfire-season/">CBS companion story</a></td></tr><tr class="verdict-stale-vintage"><td>15</td><td>To avoid a shutdown, the Senate needs to pass it, too.</td><td><strong>stale vintage</strong></td><td>Checked against: <a href="https://www.nhpr.org/politics/2026-12-11/senate-passes-stopgap-bill-to-extend-government-funding-averting-a-shutdown">NHPR/NPR: Senate passes stopgap</a></td></tr><tr class="verdict-true"><td>2</td><td>The blaze became the country's second-largest this year before it was contained, almost two months later.</td><td><strong>true</strong></td><td>Checked against: <a href="https://inciweb.wildfire.gov/incident-news/orvad-big-grass-fire">InciWeb Big Grass Fire</a>; <a href="https://www.nifc.gov/fire-information/nfn">NIFC National Fire News</a></td></tr><tr class="verdict-true"><td>5</td><td>Oregon's Rowe Creek Complex and Coleman Creek fires, along with Big Grass, contributed to the unprecedented wildfire season.</td><td><strong>true</strong></td><td>Checked against: <code>disasters.wildfire_occurrence_by_state_year</code>; <a href="https://olis.oregonlegislature.gov/liz/2025I1/Downloads/CommitteeMeetingDocument/317380">Oregon LFO Emergency Board analysis, Sept 2026</a></td></tr><tr class="verdict-true"><td>8</td><td>[The Forest Service] lost at least 12% of its workforce in the last couple of years.</td><td><strong>true</strong></td><td>Checked against: <code>officials.federal_workforce_by_agency</code></td></tr><tr class="verdict-true"><td>11</td><td>a federal judge halted the intended office closures and any planned relocations in an October decision that found the USDA was &quot;almost certainly&quot; spending money in ways Congress hadn't intended.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.deseret.com/politics/2026/10/15/judge-blocks-plan-move-forest-service-hq-to-utah/">Deseret News on the order</a>; <a href="https://www.cbsnews.com/baltimore/news/federal-judge-blocks-trump-administrations-effort-close-maryland-research-center/">CBS Baltimore on the stay</a></td></tr><tr class="verdict-true"><td>12</td><td>In March, USDA announced it would move the Forest Service's headquarters from Washington to Salt Lake City.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.fs.usda.gov/about-agency/reorganization">Forest Service reorganization page</a></td></tr><tr class="verdict-true"><td>14</td><td>The House on Wednesday passed a new one that would extend current laws through March 19, including the USDA restrictions.</td><td><strong>true</strong></td><td>Checked against: <a href="https://opb.org/article/2026/12/09/the-house-passes-a-short-term-government-funding-bill-to-avoid-a-looming-shutdown">OPB/AP: House passes short-term funding bill</a></td></tr><tr class="verdict-unsupported"><td>3</td><td>Oregon's Big Grass Fire had grown to the size of Los Angeles within five days of the lightning strike that sparked it.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://inciweb.wildfire.gov/incident-news/orvad-big-grass-fire">InciWeb Big Grass Fire</a></td></tr><tr class="verdict-unsupported"><td>6</td><td>federal data showing firefighters nationwide being overrun by flames at the highest rate in two decades.</td><td><strong>unsupported</strong></td><td>none cited</td></tr><tr class="verdict-unsupported"><td>7</td><td>Sometimes called 'fire militia' by their colleagues, those employees make up nearly half of the 6,500 workers potentially facing relocation under a sweeping overhaul sought by the Forest Service's parent agency.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.fs.usda.gov/about-agency/reorganization">Forest Service reorganization page</a></td></tr><tr class="verdict-unsupported"><td>13</td><td>[USDA would] replace its nine regional offices with 15 state directors and consolidate its research stations.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.fs.usda.gov/about-agency/reorganization">Forest Service reorganization page</a></td></tr><tr class="verdict-unsupported"><td>1</td><td>Altogether, requests for additional firefighters, aircraft and other equipment from the teams managing those blazes were denied 3,170 times because the reinforcements they sought were unavailable, according to records CBS News obtained from the U.S. Forest Service.</td><td><strong>unsupported</strong> &middot; causal claim &middot; central claim</td><td>Checked against: <a href="https://olis.oregonlegislature.gov/liz/2025I1/Downloads/CommitteeMeetingDocument/317380">Oregon LFO 2026 fire season analysis</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-true"><td>11</td><td>a federal judge halted the intended office closures and any planned relocations in an October decision that found the USDA was &quot;almost certainly&quot; spending money in ways Congress hadn't intended.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.deseret.com/politics/2026/10/15/judge-blocks-plan-move-forest-service-hq-to-utah/">Deseret News on the order</a>; <a href="https://www.cbsnews.com/baltimore/news/federal-judge-blocks-trump-administrations-effort-close-maryland-research-center/">CBS Baltimore on the stay</a></td></tr><tr class="verdict-true"><td>5</td><td>Oregon's Rowe Creek Complex and Coleman Creek fires, along with Big Grass, contributed to the unprecedented wildfire season.</td><td><strong>true</strong></td><td>Checked against: <code>disasters.wildfire_occurrence_by_state_year</code>; <a href="https://olis.oregonlegislature.gov/liz/2025I1/Downloads/CommitteeMeetingDocument/317380">Oregon LFO Emergency Board analysis, Sept 2026</a></td></tr><tr class="verdict-unsupported"><td>7</td><td>Sometimes called 'fire militia' by their colleagues, those employees make up nearly half of the 6,500 workers potentially facing relocation under a sweeping overhaul sought by the Forest Service's parent agency.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.fs.usda.gov/about-agency/reorganization">Forest Service reorganization page</a></td></tr><tr class="verdict-unsupported"><td>13</td><td>[USDA would] replace its nine regional offices with 15 state directors and consolidate its research stations.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.fs.usda.gov/about-agency/reorganization">Forest Service reorganization page</a></td></tr><tr class="verdict-true"><td>12</td><td>In March, USDA announced it would move the Forest Service's headquarters from Washington to Salt Lake City.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.fs.usda.gov/about-agency/reorganization">Forest Service reorganization page</a></td></tr><tr class="verdict-unsupported"><td>3</td><td>Oregon's Big Grass Fire had grown to the size of Los Angeles within five days of the lightning strike that sparked it.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://inciweb.wildfire.gov/incident-news/orvad-big-grass-fire">InciWeb Big Grass Fire</a></td></tr><tr class="verdict-true"><td>2</td><td>The blaze became the country's second-largest this year before it was contained, almost two months later.</td><td><strong>true</strong></td><td>Checked against: <a href="https://inciweb.wildfire.gov/incident-news/orvad-big-grass-fire">InciWeb Big Grass Fire</a>; <a href="https://www.nifc.gov/fire-information/nfn">NIFC National Fire News</a></td></tr><tr class="verdict-stale-vintage"><td>15</td><td>To avoid a shutdown, the Senate needs to pass it, too.</td><td><strong>stale vintage</strong></td><td>Checked against: <a href="https://www.nhpr.org/politics/2026-12-11/senate-passes-stopgap-bill-to-extend-government-funding-averting-a-shutdown">NHPR/NPR: Senate passes stopgap</a></td></tr><tr class="verdict-true"><td>8</td><td>[The Forest Service] lost at least 12% of its workforce in the last couple of years.</td><td><strong>true</strong></td><td>Checked against: <code>officials.federal_workforce_by_agency</code></td></tr><tr class="verdict-true"><td>14</td><td>The House on Wednesday passed a new one that would extend current laws through March 19, including the USDA restrictions.</td><td><strong>true</strong></td><td>Checked against: <a href="https://opb.org/article/2026/12/09/the-house-passes-a-short-term-government-funding-bill-to-avoid-a-looming-shutdown">OPB/AP: House passes short-term funding bill</a></td></tr><tr class="verdict-unsupported"><td>1</td><td>Altogether, requests for additional firefighters, aircraft and other equipment from the teams managing those blazes were denied 3,170 times because the reinforcements they sought were unavailable, according to records CBS News obtained from the U.S. Forest Service.</td><td><strong>unsupported</strong> &middot; causal claim &middot; central claim</td><td>Checked against: <a href="https://olis.oregonlegislature.gov/liz/2025I1/Downloads/CommitteeMeetingDocument/317380">Oregon LFO 2026 fire season analysis</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Washington's Spokane Complex fires, which destroyed more than 800 homes in what local officials called the worst, and likely costliest, wildfire disaster in the state's history.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.spokesman.com/stories/2026/aug/21/spokane-fire-damages-will-exceed-1-billion/">Spokesman-Review</a>; <a href="https://www.cbsnews.com/news/firefighters-staffing-equipment-shortages-wildfire-season/">CBS companion story</a></td></tr><tr class="verdict-unsupported"><td>6</td><td>federal data showing firefighters nationwide being overrun by flames at the highest rate in two decades.</td><td><strong>unsupported</strong></td><td>none cited</td></tr></tbody></table><label class="srtreset" for="s3-t2-s0">reset order</label>
+<h3>Claims by Brooke Rollins — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>1 claims graded, 0 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>1</strong> true &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>10</td><td>Nine days later, Agriculture Secretary Brooke Rollins told reporters, &quot;We are full-bore ahead in the reorganization,&quot; according to The Associated Press.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.pbs.org/newshour/politics/rollins-says-usda-is-full-bore-ahead-on-forest-service-reorganization">PBS/AP: Rollins says USDA is full-bore ahead</a></td></tr>
+</tbody></table>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>1</strong> mostly true &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th></tr></thead><tbody>
+<tr class="verdict-mostly-true"><td>9</td><td>It also closely followed the Forest Service's steepest workforce decline between December 2024 and March 2026, according to a report by the Government Accountability Office in November. The drop was part of a broader downsizing effort across USDA that shrunk the department by 20%, the report said.</td><td><strong>mostly true</strong></td></tr>
+</tbody></table>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-unsupported"><summary>#1 &middot; <strong>unsupported</strong> &mdash; Altogether, requests for additional firefighters, aircraft and other equipment from the teams managing those blazes were denied 3,170 times because the reinforcements they sought were unavailable, according to records CBS News obtained from the U.S. Forest Service.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://olis.oregonlegislature.gov/liz/2025I1/Downloads/CommitteeMeetingDocument/317380">Oregon LFO 2026 fire season analysis</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Why</dt><dd>Non-public Forest Service records obtained only by CBS; no public copy located. The article itself says the records do not show filled orders and that an unfilled order does not necessarily mean the team never received the resource.</dd>
+<dt>No page loaded because</dt><dd>No public page carries the UTF records. Pages read: Oregon Legislative Fiscal Office report (says crews 'stretched thin' but gives no UTF count) and CBS companion stories (anecdotes only).</dd>
+<dt>Warehouse searched for</dt><dd>wildfire resource orders unable to fill UTF Forest Service</dd>
+<dt>Web searches run</dt><dd>Forest Service unable to fill UTF 3,170 wildfire 2026; wildfire resource orders unfilled 2026</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; The blaze became the country's second-largest this year before it was contained, almost two months later.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Big Grass 578,637 acres, second to Morrill 642,029; July 23 to Sept 18<ul class="claim-sources"><li><a href="https://inciweb.wildfire.gov/incident-news/orvad-big-grass-fire">InciWeb Big Grass Fire</a></li><li><a href="https://www.nifc.gov/fire-information/nfn">NIFC National Fire News</a></li></ul></dd>
+<dt>Why</dt><dd>NIFC year-to-date ranking: Morrill (NE) 642,029 acres, Big Grass 578,637 acres second. InciWeb: lightning start July 23, 100% contained Sept 18 (about 8 weeks).</dd>
+<dt>Web searches run</dt><dd>Big Grass Fire Oregon second-largest wildfire 2026 acres contained; largest wildfires in the US 2026 acres NIFC</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#3 &middot; <strong>unsupported</strong> &mdash; Oregon's Big Grass Fire had grown to the size of Los Angeles within five days of the lightning strike that sparked it.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://inciweb.wildfire.gov/incident-news/orvad-big-grass-fire">InciWeb Big Grass Fire</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Lightning cause and July 23 start confirmed; an early update shows 358,959 acres (City of Los Angeles is roughly 300,000 acres), but no day-five size was found.</dd>
+<dt>No page loaded because</dt><dd>InciWeb incident-news page loaded but its first 1,500 characters are map chrome; search snippets give a size at 35% containment with no dated day-five update.</dd>
+<dt>Warehouse searched for</dt><dd>Big Grass Fire Oregon acres size</dd>
+<dt>Web searches run</dt><dd>Big Grass Fire acres day five; Big Grass Fire grows to 358,959 acres</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#4 &middot; <strong>mostly true</strong> &mdash; Washington's Spokane Complex fires, which destroyed more than 800 homes in what local officials called the worst, and likely costliest, wildfire disaster in the state's history.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>800+ structures destroyed; losses over $1B; 833 homes in one report<ul class="claim-sources"><li><a href="https://www.spokesman.com/stories/2026/aug/21/spokane-fire-damages-will-exceed-1-billion/">Spokesman-Review</a></li><li><a href="https://www.cbsnews.com/news/firefighters-staffing-equipment-shortages-wildfire-season/">CBS companion story</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The article says 'more than 800 homes'; reporting gives 800 to 900 destroyed structures (CBS's own companion story says close to 900), with one report of 833 homes, and no official home-only count was found.</dd>
+<dt>Why</dt><dd>County assessor expects losses above $1 billion; officials called it the worst natural disaster in the region's history.</dd>
+<dt>Web searches run</dt><dd>Spokane Complex fires homes destroyed final count 800 homes</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; Oregon's Rowe Creek Complex and Coleman Creek fires, along with Big Grass, contributed to the unprecedented wildfire season.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>OR 2026 incident_acres 2,488,356 vs 2024 1,967,014; WA 916,243 vs 309,476 <code>disasters.wildfire_occurrence_by_state_year</code></dd>
+<dt>Independent evidence</dt><dd>2.5 million acres, 29% above 2024<ul class="claim-sources"><li><a href="https://olis.oregonlegislature.gov/liz/2025I1/Downloads/CommitteeMeetingDocument/317380">Oregon LFO Emergency Board analysis, Sept 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Warehouse WFIGS: Oregon 2026 reported wildfire acres 2,488,356 versus 1,967,014 in 2024 (prior record) and 342,748 in 2025. Oregon Legislative Fiscal Office (read) states 2.5 million acres, 29% above 2024.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT state_abbr, &quot;year&quot;, fire_count, incident_acres FROM disasters.wildfire_occurrence_by_state_year WHERE incident_type_category='WF' AND state_abbr IN ('OR','WA','AK') AND &quot;year&quot; &gt;= 2020</code></pre></details>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#6 &middot; <strong>unsupported</strong> &mdash; federal data showing firefighters nationwide being overrun by flames at the highest rate in two decades.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Unsourced in the article; no federal burnover series in the warehouse or in search results.</dd>
+<dt>No page loaded because</dt><dd>Search returned no page carrying a federal burnover rate; NIFC national fire news page surfaced but carries no such series.</dd>
+<dt>Warehouse searched for</dt><dd>firefighter entrapment burnover rate federal data</dd>
+<dt>Web searches run</dt><dd>wildland firefighter burnover entrapment 2026 highest rate two decades</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#7 &middot; <strong>unsupported</strong> &mdash; Sometimes called 'fire militia' by their colleagues, those employees make up nearly half of the 6,500 workers potentially facing relocation under a sweeping overhaul sought by the Forest Service's parent agency.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.fs.usda.gov/about-agency/reorganization">Forest Service reorganization page</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>The Forest Service's own reorganization page (fetched) confirms relocations to Salt Lake City, Fort Collins or service centers but states no 6,500 total or share of red-carded staff.</dd>
+<dt>No page loaded because</dt><dd>The one agency page that loaded does not carry the figure.</dd>
+<dt>Warehouse searched for</dt><dd>Forest Service employees relocation reorganization red card militia</dd>
+<dt>Web searches run</dt><dd>Forest Service reorganization 6,500 employees relocate red card militia</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#8 &middot; <strong>true</strong> &mdash; [The Forest Service] lost at least 12% of its workforce in the last couple of years.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>-11.9% (31,665 to 27,909), Dec 2024 to Mar 2026 <code>officials.federal_workforce_by_agency</code></dd>
+<dt>Why</dt><dd>OPM headcount in the warehouse: Forest Service 31,665 in Dec 2024 to 27,909 in Mar 2026, down 11.9% (Mar 2025 peak 32,624 to Mar 2026 is down 14.4%). CBS's own companion story cites about 16% for 2025. The GAO report itself returned HTTP 403.</dd>
+<dt>Warehouse searched for</dt><dd>Forest Service workforce decline GAO</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT snapshot_month, agency_subelement, SUM(headcount) AS hc FROM officials.federal_workforce_by_agency WHERE snapshot_month IN ('202412','202503','202603') AND agency_subelement = 'FOREST SERVICE' GROUP BY snapshot_month, agency_subelement</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#9 &middot; <strong>mostly true</strong> &mdash; It also closely followed the Forest Service's steepest workforce decline between December 2024 and March 2026, according to a report by the Government Accountability Office in November. The drop was part of a broader downsizing effort across USDA that shrunk the department by 20%, the report said.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Warehouse says</dt><dd>USDA -20.2% (91,047 to 72,671); Forest Service -3,756 employees, the largest absolute drop <code>officials.federal_workforce_by_agency</code></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The article says the Forest Service had its 'steepest' decline; in percent terms it was among USDA's smallest drops (11.9% against 20.2% for USDA as a whole), though it lost the most people in absolute terms (3,756). The 20% department figure matches OPM headcounts (91,047 to 72,671, down 20.2%).</dd>
+<dt>Why</dt><dd>Reproduced from OPM data in the warehouse; the GAO document itself was not readable (HTTP 403).</dd>
+<dt>Warehouse searched for</dt><dd>USDA workforce decline GAO December 2024 March 2026</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT agency_subelement, SUM(CASE WHEN snapshot_month='202412' THEN headcount ELSE 0 END) AS dec24, SUM(CASE WHEN snapshot_month='202603' THEN headcount ELSE 0 END) AS mar26 FROM officials.federal_workforce_by_agency WHERE department ILIKE '%AGRICULTURE%' AND snapshot_month IN ('202412','202603') GROUP BY agency_subelement</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; Nine days later, Agriculture Secretary Brooke Rollins told reporters, &quot;We are full-bore ahead in the reorganization,&quot; according to The Associated Press.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Brooke Rollins — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>AP quote Oct 22 2026; order Oct 13<ul class="claim-sources"><li><a href="https://www.pbs.org/newshour/politics/rollins-says-usda-is-full-bore-ahead-on-forest-service-reorganization">PBS/AP: Rollins says USDA is full-bore ahead</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>AP (carried by PBS NewsHour) quotes Rollins on a Thursday conference call, Oct. 22, nine days after Judge Chhabria's Oct. 13 order. Wording matches.</dd>
+<dt>Warehouse searched for</dt><dd>Agriculture Secretary Rollins statement Forest Service reorganization</dd>
+<dt>Web searches run</dt><dd>Rollins full-bore ahead reorganization Forest Service judge October ruling Associated Press</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; a federal judge halted the intended office closures and any planned relocations in an October decision that found the USDA was &quot;almost certainly&quot; spending money in ways Congress hadn't intended.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Oct. 13 order, N.D. Cal.<ul class="claim-sources"><li><a href="https://www.deseret.com/politics/2026/10/15/judge-blocks-plan-move-forest-service-hq-to-utah/">Deseret News on the order</a></li><li><a href="https://www.cbsnews.com/baltimore/news/federal-judge-blocks-trump-administrations-effort-close-maryland-research-center/">CBS Baltimore on the stay</a></li></ul></dd>
+<dt>Why</dt><dd>Reporting on the Oct. 13 order by U.S. District Judge Vince Chhabria quotes 'almost certainly been violating those restrictions'; the order blocks closures and relocations outside the National Capital Region.</dd>
+<dt>Web searches run</dt><dd>Rollins full-bore ahead reorganization Forest Service judge October ruling Associated Press</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#12 &middot; <strong>true</strong> &mdash; In March, USDA announced it would move the Forest Service's headquarters from Washington to Salt Lake City.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>HQ move to Salt Lake City, announced March 31, 2026<ul class="claim-sources"><li><a href="https://www.fs.usda.gov/about-agency/reorganization">Forest Service reorganization page</a></li></ul></dd>
+<dt>Why</dt><dd>Forest Service reorganization page (fetched) lists moving headquarters to Salt Lake City; announcement dated March 31, 2026 in press coverage.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#13 &middot; <strong>unsupported</strong> &mdash; [USDA would] replace its nine regional offices with 15 state directors and consolidate its research stations.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.fs.usda.gov/about-agency/reorganization">Forest Service reorganization page</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>The agency page confirms a shift to state-based leadership and a unified research program, but I did not find a source stating nine regional offices replaced by 15 state directors.</dd>
+<dt>No page loaded because</dt><dd>The agency page that loaded does not state the counts.</dd>
+<dt>Warehouse searched for</dt><dd>Forest Service regional offices state directors research stations</dd>
+<dt>Web searches run</dt><dd>Forest Service reorganization state directors nine regional offices</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#14 &middot; <strong>true</strong> &mdash; The House on Wednesday passed a new one that would extend current laws through March 19, including the USDA restrictions.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>House 344-74 on Dec 9, 2026<ul class="claim-sources"><li><a href="https://opb.org/article/2026/12/09/the-house-passes-a-short-term-government-funding-bill-to-avoid-a-looming-shutdown">OPB/AP: House passes short-term funding bill</a></li></ul></dd>
+<dt>Why</dt><dd>House passed the stopgap Wednesday Dec. 9, 344-74, funding through March 19, 2027.</dd>
+<dt>Warehouse searched for</dt><dd>continuing resolution House vote March 19 USDA reorganization restriction</dd>
+<dt>Web searches run</dt><dd>House passes continuing resolution through March 19 December 2026</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-stale-vintage"><summary>#15 &middot; <strong>stale vintage</strong> &mdash; To avoid a shutdown, the Senate needs to pass it, too.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Senate 82-14 on Dec 11, 2026<ul class="claim-sources"><li><a href="https://www.nhpr.org/politics/2026-12-11/senate-passes-stopgap-bill-to-extend-government-funding-averting-a-shutdown">NHPR/NPR: Senate passes stopgap</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>The Senate passed the stopgap 82-14 on Dec. 11, after the House vote; the line is out of date.</dd>
+<dt>Web searches run</dt><dd>House passes continuing resolution through March 19 December 2026</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Figures in the article not graded as claims</h2>
+<ul><li><strong>Aug. 4, 2026; June 24, 2026</strong> &mdash; photo caption dates</li></ul>
+</section>
+<section>
+<h2>What checked out</h2>
+<ul><li>Warehouse OPM headcount: Forest Service 31,665 (Dec 2024) to 27,909 (Mar 2026), -11.9%; USDA total 91,047 to 72,671, -20.2%.</li><li>Warehouse WFIGS: Oregon 2,488,356 reported wildfire acres in 2026 versus 1,967,014 in 2024; Washington 916,243 versus 309,476 in 2024. Oregon's fiscal office: 2.5 million acres, 29% above 2024.</li><li>AP/PBS: Rollins quote Oct. 22; judge's order Oct. 13.</li></ul>
+</section>
+<section>
+<h2>What could not be confirmed</h2>
+<ul><li>3,170 UTF denials: non-public records.</li><li>'Overrun by flames at the highest rate in two decades' and '6,500 workers, nearly half militia': no source found.</li><li>'Nine regional offices replaced by 15 state directors' and the five-day Big Grass size: not found.</li><li>'Steepest' decline: true only in headcount terms; in percent the Forest Service was among USDA's smallest drops.</li><li>USDA, Interior and Kotyk statements: wording not located outside the article.</li></ul>
+</section>
+<section>
+<h2>Framing</h2>
+<p>The headline implies a shortage of 'thousands' of times, but UTF counts order lines, not unmet needs, and the article admits there is no fill-rate denominator. The reorganization link is forward-looking: relocations are on hold. The Senate line is stale as of Dec. 11.</p>
+</section>
+<section>
+<h2>What This Report Does Not Answer</h2>
+<ul><li><strong>3,170 UTF records from Forest Service</strong>: Non-public Forest Service records held by CBS; no warehouse table; graded unsupported, not false.</li><li><strong>GAO report primary read</strong>: gao.gov, the PDF and a Maryland Matters copy returned HTTP 403. GAO's percentages were reproduced from OPM headcounts in the warehouse instead.</li></ul>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>4 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 8 rows — 4107 ms</summary><pre><code>SELECT incident_name, fire_year, gis_acres, discovery_date FROM disasters.wildfire_perimeters WHERE fire_year = 2026 AND incident_type_category='WF' ORDER BY gis_acres DESC FETCH FIRST 8 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 21 rows — 3942 ms</summary><pre><code>SELECT state_abbr, &quot;year&quot;, fire_count, incident_acres FROM disasters.wildfire_occurrence_by_state_year WHERE incident_type_category='WF' AND state_abbr IN ('OR','WA','AK') AND &quot;year&quot; &gt;= 2020 ORDER BY state_abbr, &quot;year&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 3 rows — 1967 ms</summary><pre><code>SELECT snapshot_month, agency_subelement, SUM(headcount) AS hc FROM officials.federal_workforce_by_agency WHERE snapshot_month IN ('202412','202503','202603') AND (agency_subelement ILIKE '%FOREST SERVICE%' OR agency_subelement ILIKE 'FOREST SERVICE') GROUP BY snapshot_month, agency_subelement ORDER BY agency_subelement, snapshot_month</code></pre></details>
+<details class="sqltoggle"><summary>query — 28 rows — 1217 ms</summary><pre><code>SELECT agency_subelement, SUM(CASE WHEN snapshot_month='202412' THEN headcount ELSE 0 END) AS dec24, SUM(CASE WHEN snapshot_month='202603' THEN headcount ELSE 0 END) AS mar26 FROM officials.federal_workforce_by_agency WHERE department_code = (SELECT MIN(department_code) FROM officials.federal_workforce_by_agency WHERE department ILIKE '%AGRICULTURE%' AND snapshot_month='202603') AND snapshot_month IN ('202412','202603') GROUP BY agency_subelement ORDER BY dec24 DESC</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li><a href="https://askamerica.ai">AskAmerica disasters.wildfire_occurrence_by_state_year</a><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT state_abbr, &quot;year&quot;, fire_count, incident_acres FROM disasters.wildfire_occurrence_by_state_year WHERE incident_type_category='WF' AND state_abbr IN ('OR','WA','AK') AND &quot;year&quot; &gt;= 2020</code></pre></details></li>
+<li><a href="https://data.opm.gov">AskAmerica officials.federal_workforce_by_agency (OPM)</a><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT snapshot_month, agency_subelement, SUM(headcount) AS hc FROM officials.federal_workforce_by_agency WHERE snapshot_month IN ('202412','202503','202603') AND agency_subelement = 'FOREST SERVICE' GROUP BY snapshot_month, agency_subelement</code></pre></details></li>
+<li><a href="https://inciweb.wildfire.gov/incident-news/orvad-big-grass-fire">InciWeb Big Grass</a></li>
+<li><a href="https://www.pbs.org/newshour/politics/rollins-says-usda-is-full-bore-ahead-on-forest-service-reorganization">PBS/AP Rollins</a></li>
+<li><a href="https://olis.oregonlegislature.gov/liz/2025I1/Downloads/CommitteeMeetingDocument/317380">Oregon LFO</a></li>
+<li><a href="https://www.fs.usda.gov/about-agency/reorganization">Forest Service reorganization page</a></li>
+</ol>
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>

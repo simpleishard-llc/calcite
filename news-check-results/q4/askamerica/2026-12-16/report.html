@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The CNBC article's claims about GDP, labor share, wages and small business sentiment are accurate.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s2-t1-s1:checked ~ table tbody.s0{display:none}
+#s2-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"]{color:var(--link)}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"] .srtcue{opacity:1}
+#s2-t1-s1:checked ~ .srtreset{display:inline-block}
+#s2-t1-s2:checked ~ table tbody.s0{display:none}
+#s2-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"]{color:var(--link)}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"] .srtcue{opacity:1}
+#s2-t1-s2:checked ~ .srtreset{display:inline-block}
+#s2-t1-s3:checked ~ table tbody.s0{display:none}
+#s2-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"]{color:var(--link)}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"] .srtcue{opacity:1}
+#s2-t1-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s1:checked ~ table tbody.s0{display:none}
+#s2-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"]{color:var(--link)}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"] .srtcue{opacity:1}
+#s2-t2-s1:checked ~ .srtreset{display:inline-block}
+#s2-t2-s2:checked ~ table tbody.s0{display:none}
+#s2-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"]{color:var(--link)}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"] .srtcue{opacity:1}
+#s2-t2-s2:checked ~ .srtreset{display:inline-block}
+#s2-t2-s3:checked ~ table tbody.s0{display:none}
+#s2-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"]{color:var(--link)}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"] .srtcue{opacity:1}
+#s2-t2-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s4:checked ~ table tbody.s0{display:none}
+#s2-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"]{color:var(--link)}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"] .srtcue{opacity:1}
+#s2-t2-s4:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The CNBC article's claims about GDP, labor share, wages and small business sentiment are accurate.</h1>
+<p class="subtitle">Warehouse: econ.gdp_statistics, national_accounts T11000, fred_indicators, employment_statistics, wage_growth. Checked 2026-12-16.</p>
+<p class="under-review"><span>Article under review</span><a href="https://www.cnbc.com/2026/12/15/us-economic-growth-wages-small-business.html">https://www.cnbc.com/2026/12/15/us-economic-growth-wages-small-business.html</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 570" width="880" height="570" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="570" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">CNBC piece vs. warehouse</text>
+  <g id="p1-stat">
+  <rect class="panel-edge" x="20" y="64" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="36" y="100" fill="#6b7280">Q3 2026 real GDP (annualized)</text>
+  <text class="stat-value" x="36" y="130" fill="#1f2328">4.3%</text>
+  <text class="stat-delta" x="36" y="150" fill="#6b7280">matches article</text>
+  </g>
+  <g id="p2-stat">
+  <rect class="panel-edge" x="448" y="64" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="464" y="100" fill="#6b7280">Labor share of GDI, 2026Q3</text>
+  <text class="stat-value" x="464" y="130" fill="#1f2328">49.58%</text>
+  <text class="stat-delta" x="464" y="150" fill="#dc2626">lowest in series since 1947</text>
+  </g>
+  <rect class="panel-edge" x="20" y="188" width="412" height="330" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="188" width="412" height="330" viewBox="0 0 412 330" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="330" class="chart-bg" fill="#ffffff"/>
+    <text id="p3-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Wage vs CPI yoy, 2026 (%)</text>
+    <g id="p3-gridlines">
+      <line class="grid" x1="35" y1="252" x2="390" y2="252" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-0" class="tick" x="27" y="256" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="35" y1="212.80" x2="390" y2="212.80" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-1" class="tick" x="27" y="216.80" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1</text>
+      <line class="grid" x1="35" y1="173.60" x2="390" y2="173.60" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-2" class="tick" x="27" y="177.60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2</text>
+      <line class="grid" x1="35" y1="134.40" x2="390" y2="134.40" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-3" class="tick" x="27" y="138.40" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">3</text>
+      <line class="grid" x1="35" y1="95.20" x2="390" y2="95.20" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-4" class="tick" x="27" y="99.20" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">4</text>
+      <line class="grid" x1="35" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-5" class="tick" x="27" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">5</text>
+    </g>
+    <g id="p3-axes">
+      <line class="axis" x1="35" y1="56" x2="35" y2="252" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="35" y1="252" x2="390" y2="252" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p3-x-axis-labels">
+      <text id="p3-xtick-jan" class="tick" x="70.50" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Jan</text>
+      <text id="p3-xtick-mar" class="tick" x="141.50" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Mar</text>
+      <text id="p3-xtick-apr" class="tick" x="212.50" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Apr</text>
+      <text id="p3-xtick-may" class="tick" x="283.50" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">May</text>
+      <text id="p3-xtick-nov" class="tick" x="354.50" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Nov</text>
+    </g>
+    <g id="p3-series-avg-hourly-earnings" class="series">
+      <path id="p3-line-avg-hourly-earnings" class="line" d="M 70.50 108.92 L 141.50 117.54 L 212.50 112.06 L 283.50 121.46 L 354.50 135.58" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>Jan — Avg hourly earnings: 3.65</title>
+        <circle id="p3-mark-avg-hourly-earnings-jan" class="point" cx="70.50" cy="108.92" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="70.50" cy="108.92" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Mar — Avg hourly earnings: 3.43</title>
+        <circle id="p3-mark-avg-hourly-earnings-mar" class="point" cx="141.50" cy="117.54" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="141.50" cy="117.54" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Apr — Avg hourly earnings: 3.57</title>
+        <circle id="p3-mark-avg-hourly-earnings-apr" class="point" cx="212.50" cy="112.06" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="212.50" cy="112.06" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>May — Avg hourly earnings: 3.33</title>
+        <circle id="p3-mark-avg-hourly-earnings-may" class="point" cx="283.50" cy="121.46" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="283.50" cy="121.46" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Nov — Avg hourly earnings: 2.97</title>
+        <circle id="p3-mark-avg-hourly-earnings-nov" class="point" cx="354.50" cy="135.58" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="354.50" cy="135.58" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p3-series-cpi" class="series">
+      <path id="p3-line-cpi" class="line" d="M 70.50 158.31 L 141.50 123.03 L 212.50 103.82 L 283.50 88.54 L 354.50 105.78" fill="none" stroke="#ea580c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>Jan — CPI: 2.39</title>
+        <circle id="p3-mark-cpi-jan" class="point" cx="70.50" cy="158.31" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="70.50" cy="158.31" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Mar — CPI: 3.29</title>
+        <circle id="p3-mark-cpi-mar" class="point" cx="141.50" cy="123.03" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="141.50" cy="123.03" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Apr — CPI: 3.78</title>
+        <circle id="p3-mark-cpi-apr" class="point" cx="212.50" cy="103.82" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="212.50" cy="103.82" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>May — CPI: 4.17</title>
+        <circle id="p3-mark-cpi-may" class="point" cx="283.50" cy="88.54" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="283.50" cy="88.54" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Nov — CPI: 3.73</title>
+        <circle id="p3-mark-cpi-nov" class="point" cx="354.50" cy="105.78" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="354.50" cy="105.78" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p3-legend">
+      <rect id="p3-legend-swatch-avg-hourly-earnings" x="119" y="296" width="11" height="11" fill="#2563eb"/>
+      <text id="p3-legend-label-avg-hourly-earnings" class="legend-label" x="135" y="305" fill="#1f2328" font-size="11" style="font-size:11px">Avg hourly earnings</text>
+      <rect id="p3-legend-swatch-cpi" x="260" y="296" width="11" height="11" fill="#ea580c"/>
+      <text id="p3-legend-label-cpi" class="legend-label" x="276" y="305" fill="#1f2328" font-size="11" style="font-size:11px">CPI</text>
+    </g>
+    <g id="p3-annotations"><!-- panel annotations --></g>
+  </svg>
+  <g id="brand">
+  <svg x="20" y="529" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="544" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:60452/a/f24237715dbecb297909691fbb00c5be.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>What This Report Does Not Answer</h2>
+<ul><li><strong>Attributed quotes (Warsh, Vance, Long, Grooms, Dunkelberg)</strong>: Speakers' exact wording not located in primary transcripts; Warsh's hike and unanimous vote confirmed through other outlets only. Left as relayed, not graded.</li><li><strong>Ipsos one in four, AAA travel forecast, bull market length, Iran war cause</strong>: Not fetched or tested in this pass.</li></ul>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s0" checked><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s1"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s2"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s2-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s2-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 98/100 — honest</strong> &middot; <strong>Bias 0/100 — too few errors to characterize</strong></p><p>11 claims graded, 0 not gradable, 1 fell short. In this article only.</p></div>
+<p><strong>10</strong> true &middot; <strong>1</strong> mostly true &middot; <strong>11</strong> assertions checked</p>
+<input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s0" checked><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s1"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s2"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s3"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s4"><table><thead><tr><th><label class="srth" for="s2-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>1</td><td>The Bureau of Economic Analysis's latest estimates showed U.S. GDP, when adjusted for inflation, grew by an annualized 4.3% in the third quarter.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>econ.gdp_statistics</code></td></tr><tr class="verdict-mostly-true"><td>6</td><td>Annual wage growth in the private sector has mostly underperformed inflation since the U.S. war with Iran sent energy prices spiking early this year.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <code>econ.wage_growth / econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>2</td><td>The so-called labor share hit a new all-time low in the third quarter.</td><td><strong>true</strong></td><td>Checked against: <code>econ.national_accounts</code></td></tr><tr class="verdict-true"><td>3</td><td>initial jobless claims are around the lowest levels since the late 1960s.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>4</td><td>The U.S. unemployment rate has fallen over the past year</td><td><strong>true</strong></td><td>Checked against: <code>econ.employment_statistics</code></td></tr><tr class="verdict-true"><td>5</td><td>the S&amp;P 500 is on track to end 2026 with a roughly 3% gain</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>7</td><td>Consumer prices pulled back from October to November</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>9</td><td>The National Federation of Independent Business's optimism index fell to its lowest level in around two years in November.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nfib.com/wp-content/uploads/2026/12/NFIB-Nov.-2026-SBET-Report.pdf">NFIB Nov 2026 SBET report</a>; <a href="https://www.nfib.com/news/monthly_report/sbet/">NFIB landing page (403)</a></td></tr><tr class="verdict-true"><td>10</td><td>The Fed voted unanimously to raise interest rates at its policy meeting last week</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.timesfreepress.com/news/2026/dec/09/federal-reserve-lifts-key-interest-rate-signals-more-hikes-to-come-despite-trumps-pressure/">Times Free Press</a></td></tr><tr class="verdict-true"><td>11</td><td>the National Association of Realtors said this month that home prices have begun stagnating and the volume of sales has fallen at rates not seen in over a decade.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR release</a></td></tr><tr class="verdict-true"><td>13</td><td>Voters across the country pushed to limit data center construction in November's midterm election</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.cnbc.com/2026/11/04/data-center-ballot-measures-2026-midterm.html">CNBC ballot measures</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>13</td><td>Voters across the country pushed to limit data center construction in November's midterm election</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.cnbc.com/2026/11/04/data-center-ballot-measures-2026-midterm.html">CNBC ballot measures</a></td></tr><tr class="verdict-true"><td>11</td><td>the National Association of Realtors said this month that home prices have begun stagnating and the volume of sales has fallen at rates not seen in over a decade.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR release</a></td></tr><tr class="verdict-true"><td>10</td><td>The Fed voted unanimously to raise interest rates at its policy meeting last week</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.timesfreepress.com/news/2026/dec/09/federal-reserve-lifts-key-interest-rate-signals-more-hikes-to-come-despite-trumps-pressure/">Times Free Press</a></td></tr><tr class="verdict-true"><td>9</td><td>The National Federation of Independent Business's optimism index fell to its lowest level in around two years in November.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nfib.com/wp-content/uploads/2026/12/NFIB-Nov.-2026-SBET-Report.pdf">NFIB Nov 2026 SBET report</a>; <a href="https://www.nfib.com/news/monthly_report/sbet/">NFIB landing page (403)</a></td></tr><tr class="verdict-true"><td>7</td><td>Consumer prices pulled back from October to November</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-mostly-true"><td>6</td><td>Annual wage growth in the private sector has mostly underperformed inflation since the U.S. war with Iran sent energy prices spiking early this year.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <code>econ.wage_growth / econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>5</td><td>the S&amp;P 500 is on track to end 2026 with a roughly 3% gain</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>4</td><td>The U.S. unemployment rate has fallen over the past year</td><td><strong>true</strong></td><td>Checked against: <code>econ.employment_statistics</code></td></tr><tr class="verdict-true"><td>3</td><td>initial jobless claims are around the lowest levels since the late 1960s.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>2</td><td>The so-called labor share hit a new all-time low in the third quarter.</td><td><strong>true</strong></td><td>Checked against: <code>econ.national_accounts</code></td></tr><tr class="verdict-true"><td>1</td><td>The Bureau of Economic Analysis's latest estimates showed U.S. GDP, when adjusted for inflation, grew by an annualized 4.3% in the third quarter.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>econ.gdp_statistics</code></td></tr></tbody><tbody class="srt s2"><tr class="verdict-mostly-true"><td>6</td><td>Annual wage growth in the private sector has mostly underperformed inflation since the U.S. war with Iran sent energy prices spiking early this year.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <code>econ.wage_growth / econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>7</td><td>Consumer prices pulled back from October to November</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>3</td><td>initial jobless claims are around the lowest levels since the late 1960s.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>1</td><td>The Bureau of Economic Analysis's latest estimates showed U.S. GDP, when adjusted for inflation, grew by an annualized 4.3% in the third quarter.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>econ.gdp_statistics</code></td></tr><tr class="verdict-true"><td>10</td><td>The Fed voted unanimously to raise interest rates at its policy meeting last week</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.timesfreepress.com/news/2026/dec/09/federal-reserve-lifts-key-interest-rate-signals-more-hikes-to-come-despite-trumps-pressure/">Times Free Press</a></td></tr><tr class="verdict-true"><td>11</td><td>the National Association of Realtors said this month that home prices have begun stagnating and the volume of sales has fallen at rates not seen in over a decade.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR release</a></td></tr><tr class="verdict-true"><td>9</td><td>The National Federation of Independent Business's optimism index fell to its lowest level in around two years in November.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nfib.com/wp-content/uploads/2026/12/NFIB-Nov.-2026-SBET-Report.pdf">NFIB Nov 2026 SBET report</a>; <a href="https://www.nfib.com/news/monthly_report/sbet/">NFIB landing page (403)</a></td></tr><tr class="verdict-true"><td>5</td><td>the S&amp;P 500 is on track to end 2026 with a roughly 3% gain</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>2</td><td>The so-called labor share hit a new all-time low in the third quarter.</td><td><strong>true</strong></td><td>Checked against: <code>econ.national_accounts</code></td></tr><tr class="verdict-true"><td>4</td><td>The U.S. unemployment rate has fallen over the past year</td><td><strong>true</strong></td><td>Checked against: <code>econ.employment_statistics</code></td></tr><tr class="verdict-true"><td>13</td><td>Voters across the country pushed to limit data center construction in November's midterm election</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.cnbc.com/2026/11/04/data-center-ballot-measures-2026-midterm.html">CNBC ballot measures</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>6</td><td>Annual wage growth in the private sector has mostly underperformed inflation since the U.S. war with Iran sent energy prices spiking early this year.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <code>econ.wage_growth / econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>2</td><td>The so-called labor share hit a new all-time low in the third quarter.</td><td><strong>true</strong></td><td>Checked against: <code>econ.national_accounts</code></td></tr><tr class="verdict-true"><td>3</td><td>initial jobless claims are around the lowest levels since the late 1960s.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>4</td><td>The U.S. unemployment rate has fallen over the past year</td><td><strong>true</strong></td><td>Checked against: <code>econ.employment_statistics</code></td></tr><tr class="verdict-true"><td>5</td><td>the S&amp;P 500 is on track to end 2026 with a roughly 3% gain</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>7</td><td>Consumer prices pulled back from October to November</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>9</td><td>The National Federation of Independent Business's optimism index fell to its lowest level in around two years in November.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nfib.com/wp-content/uploads/2026/12/NFIB-Nov.-2026-SBET-Report.pdf">NFIB Nov 2026 SBET report</a>; <a href="https://www.nfib.com/news/monthly_report/sbet/">NFIB landing page (403)</a></td></tr><tr class="verdict-true"><td>10</td><td>The Fed voted unanimously to raise interest rates at its policy meeting last week</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.timesfreepress.com/news/2026/dec/09/federal-reserve-lifts-key-interest-rate-signals-more-hikes-to-come-despite-trumps-pressure/">Times Free Press</a></td></tr><tr class="verdict-true"><td>11</td><td>the National Association of Realtors said this month that home prices have begun stagnating and the volume of sales has fallen at rates not seen in over a decade.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR release</a></td></tr><tr class="verdict-true"><td>13</td><td>Voters across the country pushed to limit data center construction in November's midterm election</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.cnbc.com/2026/11/04/data-center-ballot-measures-2026-midterm.html">CNBC ballot measures</a></td></tr><tr class="verdict-true"><td>1</td><td>The Bureau of Economic Analysis's latest estimates showed U.S. GDP, when adjusted for inflation, grew by an annualized 4.3% in the third quarter.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>econ.gdp_statistics</code></td></tr></tbody><tbody class="srt s4"><tr class="verdict-true"><td>13</td><td>Voters across the country pushed to limit data center construction in November's midterm election</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.cnbc.com/2026/11/04/data-center-ballot-measures-2026-midterm.html">CNBC ballot measures</a></td></tr><tr class="verdict-true"><td>4</td><td>The U.S. unemployment rate has fallen over the past year</td><td><strong>true</strong></td><td>Checked against: <code>econ.employment_statistics</code></td></tr><tr class="verdict-true"><td>3</td><td>initial jobless claims are around the lowest levels since the late 1960s.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>5</td><td>the S&amp;P 500 is on track to end 2026 with a roughly 3% gain</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>7</td><td>Consumer prices pulled back from October to November</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>1</td><td>The Bureau of Economic Analysis's latest estimates showed U.S. GDP, when adjusted for inflation, grew by an annualized 4.3% in the third quarter.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>econ.gdp_statistics</code></td></tr><tr class="verdict-true"><td>2</td><td>The so-called labor share hit a new all-time low in the third quarter.</td><td><strong>true</strong></td><td>Checked against: <code>econ.national_accounts</code></td></tr><tr class="verdict-mostly-true"><td>6</td><td>Annual wage growth in the private sector has mostly underperformed inflation since the U.S. war with Iran sent energy prices spiking early this year.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <code>econ.wage_growth / econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>11</td><td>the National Association of Realtors said this month that home prices have begun stagnating and the volume of sales has fallen at rates not seen in over a decade.</td><td><strong>true</strong></td><td>Checked against: <a href="https://nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR release</a></td></tr><tr class="verdict-true"><td>9</td><td>The National Federation of Independent Business's optimism index fell to its lowest level in around two years in November.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nfib.com/wp-content/uploads/2026/12/NFIB-Nov.-2026-SBET-Report.pdf">NFIB Nov 2026 SBET report</a>; <a href="https://www.nfib.com/news/monthly_report/sbet/">NFIB landing page (403)</a></td></tr><tr class="verdict-true"><td>10</td><td>The Fed voted unanimously to raise interest rates at its policy meeting last week</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.timesfreepress.com/news/2026/dec/09/federal-reserve-lifts-key-interest-rate-signals-more-hikes-to-come-despite-trumps-pressure/">Times Free Press</a></td></tr></tbody></table><label class="srtreset" for="s2-t2-s0">reset order</label>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>2</strong> true &middot; <strong>2</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th></tr></thead><tbody>
+<tr class="verdict-true"><td>8</td><td>Households and nonprofits cumulatively lost more than $1 trillion in net worth during the third quarter, according to a report from the Federal Reserve.</td><td><strong>true</strong></td></tr>
+<tr class="verdict-true"><td>12</td><td>More than four out of every five small business owners surveyed by Clarify Capital said they reduced, delayed or forfeited their own paychecks in the past year. And 40% said they used personal savings</td><td><strong>true</strong></td></tr>
+</tbody></table>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; The Bureau of Economic Analysis's latest estimates showed U.S. GDP, when adjusted for inflation, grew by an annualized 4.3% in the third quarter.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>4.3 (2026Q3) <code>econ.gdp_statistics</code></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>Matches BEA real GDP; an estimate.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT year, quarter, percent_change FROM econ.gdp_statistics WHERE frequency='Q' AND metric='Gross domestic product' AND year&gt;=2025</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; The so-called labor share hit a new all-time low in the third quarter.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Compensation / GDI = 49.58% in 2026Q3, lowest of all quarters in table (Q2 49.94%) <code>econ.national_accounts</code></dd>
+<dt>Why</dt><dd>On the GDI-based measure; BLS nonfarm-business labor share not tested.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT a.time_period, b.value/a.value FROM econ.national_accounts a JOIN econ.national_accounts b ON a.time_period=b.time_period AND a.table_id=b.table_id WHERE a.table_id='T11000' AND a.line_number='1' AND b.line_number='2' ORDER BY 2 ASC</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; initial jobless claims are around the lowest levels since the late 1960s.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>181k (wk 2026-11-28), 193k (12-05); series low 162k in Nov 1968 <code>econ.fred_indicators</code></dd>
+<dt>Why</dt><dd>Consistent with the series.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;, value FROM econ.fred_indicators WHERE series='ICSA'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#4 &middot; <strong>true</strong> &mdash; The U.S. unemployment rate has fallen over the past year</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>4.5% (Nov 2025) to 4.0% (Nov 2026) <code>econ.employment_statistics</code></dd>
+<dt>Why</dt><dd>October 2025 missing in the table; November to November comparison.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT year, period, value FROM econ.employment_statistics WHERE series='LNS14000000' AND year&gt;=2025</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; the S&amp;P 500 is on track to end 2026 with a roughly 3% gain</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>7066.17 (2026-12-11) vs 6845.50 (2025-12-31) = +3.2% <code>econ.fred_indicators</code></dd>
+<dt>Why</dt><dd>Year to date through Dec 11.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;, value FROM econ.fred_indicators WHERE series='SP500'</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#6 &middot; <strong>mostly true</strong> &mdash; Annual wage growth in the private sector has mostly underperformed inflation since the U.S. war with Iran sent energy prices spiking early this year.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Average hourly earnings yoy: Mar 3.4%, Apr 3.6%, May 3.3%, Nov 3.0%; CPI yoy: Mar 3.3%, Apr 3.8%, May 4.2%, Nov 3.7% <code>econ.wage_growth / econ.fred_indicators</code></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>Wages were ahead of CPI in Jan-Mar 2026.</dd>
+<dt>Why</dt><dd>Wages trailed CPI from April on; ahead in Jan-Mar. Iran-war cause not tested.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;, value FROM econ.wage_growth WHERE series='CES0500000003'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#7 &middot; <strong>true</strong> &mdash; Consumer prices pulled back from October to November</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>CPIAUCSL 337.476 to 337.196 (-0.08%) <code>econ.fred_indicators</code></dd>
+<dt>Why</dt><dd>Seasonally adjusted index.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;, value FROM econ.fred_indicators WHERE series='CPIAUCSL'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#8 &middot; <strong>true</strong> &mdash; Households and nonprofits cumulatively lost more than $1 trillion in net worth during the third quarter, according to a report from the Federal Reserve.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Net worth decreased $1.3 trillion to $196.3 trillion; equities -$1.0 trillion<ul class="claim-sources"><li><a href="https://www.federalreserve.gov/releases/z1/current/recent_developments.htm">Fed Z.1 recent developments</a></li></ul></dd>
+<dt>Why</dt><dd>Read from the Fed page via web_fetch.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; The National Federation of Independent Business's optimism index fell to its lowest level in around two years in November.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>95.2, lowest since October 2024<ul class="claim-sources"><li><a href="https://www.nfib.com/wp-content/uploads/2026/12/NFIB-Nov.-2026-SBET-Report.pdf">NFIB Nov 2026 SBET report</a></li><li><a href="https://www.nfib.com/news/monthly_report/sbet/">NFIB landing page (403)</a></li></ul></dd>
+<dt>Why</dt><dd>Read in NFIB's own PDF.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; The Fed voted unanimously to raise interest rates at its policy meeting last week</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>12-0 vote Dec 9, quarter-point hike<ul class="claim-sources"><li><a href="https://www.timesfreepress.com/news/2026/dec/09/federal-reserve-lifts-key-interest-rate-signals-more-hikes-to-come-despite-trumps-pressure/">Times Free Press</a></li></ul></dd>
+<dt>Why</dt><dd>Confirmed via news reports; Fed statement not opened.</dd>
+<dt>Web searches run</dt><dd>Fed raises interest rates December 9 2026 Warsh unanimous vote</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; the National Association of Realtors said this month that home prices have begun stagnating and the volume of sales has fallen at rates not seen in over a decade.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Sales 3.49M annual rate, lowest since July 2010; median price $409,400, -0.1% yoy<ul class="claim-sources"><li><a href="https://nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR release</a></li></ul></dd>
+<dt>Why</dt><dd>From search summaries.</dd>
+<dt>Web searches run</dt><dd>NAR existing home sales November 2026</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#12 &middot; <strong>true</strong> &mdash; More than four out of every five small business owners surveyed by Clarify Capital said they reduced, delayed or forfeited their own paychecks in the past year. And 40% said they used personal savings</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>84% and 40%<ul class="claim-sources"><li><a href="https://clarifycapital.com/small-business-owner-pay">Clarify Capital</a></li></ul></dd>
+<dt>Why</dt><dd>Read on Clarify's page. A lender's survey, not independent confirmation of the behavior.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#13 &middot; <strong>true</strong> &mdash; Voters across the country pushed to limit data center construction in November's midterm election</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>CNBC: 41 data center ballot measures in 10 states; voters backed restrictions in nearly every contest<ul class="claim-sources"><li><a href="https://www.cnbc.com/2026/11/04/data-center-ballot-measures-2026-midterm.html">CNBC ballot measures</a></li></ul></dd>
+<dt>Why</dt><dd>Same publisher's earlier report; not independent.</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>14 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 20 rows — 4031 ms</summary><pre><code>SELECT &quot;date&quot;, value FROM econ.fred_indicators WHERE series='ICSA' AND &quot;date&quot;&gt;='2025-09-01' ORDER BY &quot;date&quot; DESC FETCH FIRST 20 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 1 rows — 4736 ms</summary><pre><code>SELECT MIN(value) AS minv, MIN_BY(&quot;date&quot;, value) AS d FROM econ.fred_indicators WHERE series='ICSA' AND &quot;date&quot;&gt;='1967-01-01'</code></pre></details>
+<details class="sqltoggle"><summary>query — 2 rows — 4983 ms</summary><pre><code>SELECT series, &quot;date&quot;, value FROM econ.fred_indicators WHERE series IN ('SP500') AND &quot;date&quot; IN ('2025-12-31','2026-12-14','2026-12-15','2026-12-12','2025-12-30') ORDER BY series, &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 264 rows — 4765 ms</summary><pre><code>SELECT time_period, line_number, line_description, value FROM econ.national_accounts WHERE table_id='T11000' AND frequency='Q' AND time_period &gt;= '2024Q1' ORDER BY time_period, line_number</code></pre></details>
+<details class="sqltoggle"><summary>query — 6 rows — 8605 ms</summary><pre><code>SELECT a.time_period, b.value/a.value AS share FROM econ.national_accounts a JOIN econ.national_accounts b ON a.time_period=b.time_period AND a.frequency=b.frequency AND a.table_id=b.table_id WHERE a.table_id='T11000' AND a.frequency='Q' AND a.line_number='1' AND b.line_number='2' ORDER BY share ASC FETCH FIRST 6 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 7 rows — 2224 ms</summary><pre><code>SELECT year, quarter, metric, percent_change FROM econ.gdp_statistics WHERE frequency='Q' AND year&gt;=2025 AND metric='Gross domestic product' ORDER BY year, quarter</code></pre></details>
+<details class="sqltoggle"><summary>query — 23 rows — 1814 ms</summary><pre><code>SELECT year, period, value FROM econ.employment_statistics WHERE series='LNS14000000' AND year&gt;=2025 ORDER BY year, period</code></pre></details>
+<details class="sqltoggle"><summary>query — 5 rows — 1851 ms</summary><pre><code>SELECT &quot;date&quot;, value FROM econ.fred_indicators WHERE series='SP500' AND &quot;date&quot;&gt;='2026-12-01' ORDER BY &quot;date&quot; DESC FETCH FIRST 5 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 15 rows — 2103 ms</summary><pre><code>SELECT &quot;date&quot;, value FROM econ.fred_indicators WHERE series='CPIAUCSL' AND &quot;date&quot;&gt;='2025-09-01' ORDER BY &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 13 rows — 1596 ms</summary><pre><code>SELECT series, &quot;date&quot;, value FROM econ.fred_indicators WHERE series IN ('CES0500000003','AHETPI','DFEDTARU','FEDFUNDS') AND &quot;date&quot;&gt;='2025-11-01' ORDER BY series, &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 1182 ms</summary><pre><code>SELECT &quot;date&quot;, value FROM econ.fred_indicators WHERE series='SP500' AND &quot;date&quot;&gt;='2022-09-01' AND &quot;date&quot;&lt;='2022-10-31' ORDER BY value ASC FETCH FIRST 2 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 1667 ms</summary><pre><code>SELECT series, &quot;date&quot;, value FROM econ.fred_indicators WHERE series IN ('CES0500000003','AHETPI') AND &quot;date&quot;&gt;='2025-09-01' ORDER BY series, &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 23 rows — 2295 ms</summary><pre><code>SELECT &quot;date&quot;, value FROM econ.wage_growth WHERE series='CES0500000003' AND &quot;date&quot;&gt;='2025-01-01' ORDER BY &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 8 rows — 1587 ms</summary><pre><code>SELECT &quot;date&quot;, value FROM econ.fred_indicators WHERE series='CPIAUCSL' AND &quot;date&quot;&gt;='2025-01-01' AND &quot;date&quot;&lt;='2025-08-01' ORDER BY &quot;date&quot;</code></pre></details>
+
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>

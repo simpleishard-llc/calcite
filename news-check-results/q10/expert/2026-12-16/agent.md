@@ -1,0 +1,18 @@
+## Summary: the checkable core claim holds approximately (+26% vs "about a third"); the rest is paywalled. Rating: 1 Pinocchio, provisional
+Only the headline, byline (Emily R. Siegel, Dec. 9, 2026) and the lede of the Bloomberg Government piece were readable; the rest is paywalled. The one quantitative claim, that federal disclosure forms citing litigation finance rose by about a third, is roughly supported: in the Senate LDA database, filings mentioning "litigation funding" in issue text were 304 in Q1-Q3 2026 against 241 in Q1-Q3 2025 (+26%); adding "finance" and "financing" phrasings gives 433 vs 344 (+26%). That is a bit under a third, and Bloomberg's search terms and period are undisclosed.
+
+- Google (Google Client Services LLC) and Samsung Electronics America both have 2026 LDA filings mentioning litigation (3 and 4 filings in the search). Google has 2 in 2025; Samsung had none in 2025 matched by my search, consistent with "increased this year". Alphabet as a client name returned none (Google files under a different registrant name).
+- The tribunal-changes driver: the USPTO Director took over discretionary-denial decisions in March 2025 and institution rates fell (one law-firm source: 68% FY2024 to 42% FY2026 YTD), which is the kind of change the story describes. This explains the topic link only loosely; it is not proof of what drove lobbying.
+- Not checkable here: the claim that tech companies are targeting investors behind suits, and every quote and detail after the lede.
+- Misleading-context flag: the series rose far more sharply from 2024 to 2025 (153 to 341 filings for "litigation funding", +123%), so "this year" growth is the smaller jump. Counts are filings, not distinct clients, and keyword matches do not mean the lobbying was about IP disputes.
+- What would change the rating: full text, particularly numbers and quotes after the paywall.
+
+![board](agent-dashboard.png)
+## Step 1: Claims and verification
+**Answer:** Lobbying-form increase of "about a third": approximately supported (+26%). Google and Samsung lobbying on the topic: supported by LDA filings. Tribunal change driver: plausible, partly corroborated by the Bloomberg Law newsletter of Dec. 11, 2026 (PTAB changes seen as friendlier to patent holders; Chris Mohr of SIIA quoted on patent office approach, via a secondary summary). Funder targeting and remaining text: not checkable.
+**Key Values:** LDA "litigation funding" filings: 2024 153; 2025 341; 2026 Q1-Q3 304 (Q4 not yet due, 1 filed). Quarterly 2025: 44/100/97/100; 2026: 96/102/106.
+**Sources:** `https://lda.gov/api/v1/filings/` (Senate Lobbying Disclosure Act API, queried 2026-12-16; the lda.senate.gov host would not connect); the story URL; Bloomberg Law newsletter `news.bloomberglaw.com/litigation-finance/tech-groups-boost-lobbying-efforts-litigation-finance`; Morgan Lewis and Mayer Brown PTAB commentary (found by search, not read in full).
+**Confidence:** medium on the lobbying figure (method unknown); low on everything beyond the lede (paywall).
+## Step 2: Pinocchio rating
+**Answer:** 1 Pinocchio (some shading): verified claims are accurate, the headline number is slightly rounded up, and the unverified portion cannot be graded. **Confidence:** low-medium.
+## Sources- https://news.bgov.com/business-and-practice/ip-dispute-changes-drive-tech-lobbying-over-litigation-finance- https://lda.gov/api/v1/filings/- https://news.bloomberglaw.com/litigation-finance/tech-groups-boost-lobbying-efforts-litigation-finance- https://www.morganlewis.com/pubs/2026/04/from-stewart-to-squires-the-ptabs-first-year-reset-in-iprs-and-pgrs

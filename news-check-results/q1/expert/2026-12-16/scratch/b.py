@@ -1,0 +1,10 @@
+import matplotlib; matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+fig,ax=plt.subplots(1,3,figsize=(15,6)); fig.suptitle("Governing/oregonlive homelessness piece: claim check",fontsize=15)
+ax[0].bar(["Verified/\nconsistent","Partly/\nnot confirmed","Contradicted","Not checkable"],[4,5,0,3],color=["#2a7","#e9a","#c33","#999"])
+ax[0].set_ylim(0,6);ax[0].set_title("Claims by verdict (n=12 headline claims)")
+ax[1].bar(["Article: ~20,000+","ODE 2024-25: 21,122"],[20000,21122],color=["#58a","#2a7"]);ax[1].set_ylim(0,25000);ax[1].set_title("Homeless Oregon children/students")
+ax[2].bar(["Article: 63%","ODE cohort: 61.3%"],[63,61.3],color=["#58a","#2a7"]);ax[2].set_ylim(0,100);ax[2].set_title("Homeless student grad rate (%)")
+fig.text(.5,.01,"Sources: ODE 2024-25 report card (via legislative doc), PSU 2025 homelessness report, OPB, HUD PIT via NAEH. Rank/PIT/eviction figures not confirmed. Pinocchio: 1.",ha="center",fontsize=9)
+fig.text(.5,.93,"Stat tiles: 21,122 ODE students | 61.3% vs 63% grad | 3.9% of students | Rating: 1 Pinocchio",ha="center",fontsize=11,weight="bold")
+plt.savefig("agent-dashboard.png",dpi=100,bbox_inches="tight")
