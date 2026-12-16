@@ -490,13 +490,14 @@ jobs:
       # Anchore's download actions, not the projects' install.sh: that script unpacks the Windows
       # release, a zip, with an `unzip` the runner image's `sh` does not have. The actions use the
       # runner's own extractor and return the binary's full path, which each step below runs.
+      # Pinned to a release: the actions' major tags trail it, and carry older tools.
       - name: Download Syft
         id: syft
-        uses: anchore/sbom-action/download-syft@v0
+        uses: anchore/sbom-action/download-syft@v0.24.4
 
       - name: Download Grype
         id: grype
-        uses: anchore/scan-action/download-grype@v7
+        uses: anchore/scan-action/download-grype@v7.4.3
 
       - name: Generate SBOM (CycloneDX)
         env:
