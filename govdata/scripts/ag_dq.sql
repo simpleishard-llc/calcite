@@ -1072,7 +1072,7 @@ SELECT 'ag', 'ams_il_fertilizer_prices', 'T7_anhydrous_2020_06_04',
 FROM (SELECT MAX(price_avg_usd_per_short_ton) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ams_il_fertilizer_prices', allow_moved_paths := true) WHERE report_date = '2020-06-04' AND product = 'Anhydrous ammonia');
 INSERT INTO dq_results
 SELECT 'ag', 'ams_il_fertilizer_prices', 'T7_release_count',
-  CASE WHEN v >= 171 THEN 'pass' ELSE 'fail' END, v, 171, 'Distinct report dates (170 archived plus the current one)'
+  CASE WHEN v >= 175 THEN 'pass' ELSE 'fail' END, v, 175, 'Distinct report dates (174 archived plus the current one)'
 FROM (SELECT COUNT(DISTINCT report_date) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ams_il_fertilizer_prices', allow_moved_paths := true));
 
 -- ------------------------------------------------------------
