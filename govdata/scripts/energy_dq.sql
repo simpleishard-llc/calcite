@@ -2678,8 +2678,8 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_co2_emissions', allow_mo
 INSERT INTO dq_results
 SELECT
   'energy', 'eia_co2_emissions', 'T2_row_count',
-  CASE WHEN COUNT(*) >= 10000 THEN 'pass' ELSE 'fail' END,
-  COUNT(*), 10000, 'expected >= 10000 rows (78 series x 12 months x years from 2010)'
+  CASE WHEN COUNT(*) >= 3744 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 3744, 'expected >= 3744 rows (78 series x 12 months x 4 complete years; DQ window starts current-4)'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_co2_emissions', allow_moved_paths := true);
 
 -- T3: sample
