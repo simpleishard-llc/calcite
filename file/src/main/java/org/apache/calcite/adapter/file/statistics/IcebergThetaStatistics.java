@@ -23,12 +23,18 @@ import org.apache.iceberg.io.OutputFile;
 import org.apache.iceberg.io.PositionOutputStream;
 import org.apache.iceberg.puffin.Blob;
 import org.apache.iceberg.puffin.Puffin;
+import org.apache.iceberg.puffin.PuffinCompressionCodec;
 import org.apache.iceberg.puffin.PuffinWriter;
 import org.apache.iceberg.puffin.StandardBlobTypes;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -72,7 +78,15 @@ public final class IcebergThetaStatistics {
   private final Map<String, Map<String, UpdateSketch>> byPartition =
       new LinkedHashMap<String, Map<String, UpdateSketch>>();
 
-  /** Property naming the partition a blob describes, so untouched ones can be carried forward. */
+  /**
+   * Blob type holding every partition's sketches in one payload, so untouched partitions can be
+   * carried forward. Table metadata repeats the description of every blob in a statistics file, so
+   * one blob per partition and column would make each {@code metadata.json} grow with the partition
+   * count.
+   */
+  static final String PARTITION_SKETCHES_BLOB_TYPE = "calcite-partition-theta-v1";
+
+  /** Property naming the partition of a theta blob in files that hold one blob per partition. */
   private static final String PARTITION_PROPERTY = "calcite.partition";
 
   /**
@@ -149,66 +163,53 @@ public final class IcebergThetaStatistics {
     }
     try {
       // Carry forward sketches for partitions this run did not touch. A run normally writes a
-      // slice, so most of the table's cardinality lives in blobs written by earlier runs; dropping
-      // them would report the slice as the whole table. Partitions this run DID write are
+      // slice, so most of the table's cardinality lives in sketches written by earlier runs;
+      // dropping them would report the slice as the whole table. Partitions this run DID write are
       // superseded rather than merged — overwritePartitions replaces the data, and a theta union
       // cannot subtract the values that went away.
-      List<Carried> carried = readCarryForward(table, byPartition.keySet());
+      Map<String, Map<Integer, byte[]>> sketches = readCarryForward(table, byPartition.keySet());
+      int carried = sketches.size();
+      for (Map.Entry<String, Map<String, UpdateSketch>> part : byPartition.entrySet()) {
+        Map<Integer, byte[]> perField = new LinkedHashMap<Integer, byte[]>();
+        for (Map.Entry<String, UpdateSketch> e : part.getValue().entrySet()) {
+          org.apache.iceberg.types.Types.NestedField field =
+              table.schema().findField(e.getKey().toLowerCase(Locale.ROOT));
+          if (field != null) {
+            perField.put(field.fieldId(), e.getValue().compact().toByteArray());
+          }
+        }
+        if (!perField.isEmpty()) {
+          sketches.put(part.getKey(), perField);
+        }
+      }
+      if (sketches.isEmpty()) {
+        return;
+      }
+
+      // Roll the per-partition sketches up and publish the answer as a plain number, so the READ
+      // path never has to deserialize a sketch. Reading otherwise pulls in datasketches-memory,
+      // whose static initializer rejects any JDK past 21 with an ExceptionInInitializerError — an
+      // Error, not an Exception, so it would escape the read-path guards and surface during query
+      // planning on a client we do not control. The sketches stay on disk purely so the NEXT write
+      // can merge with them; queries only need the total.
+      Map<Integer, org.apache.datasketches.theta.Union> rollup =
+          new LinkedHashMap<Integer, org.apache.datasketches.theta.Union>();
+      for (Map<Integer, byte[]> perField : sketches.values()) {
+        for (Map.Entry<Integer, byte[]> e : perField.entrySet()) {
+          unionInto(rollup, e.getKey(), e.getValue());
+        }
+      }
 
       OutputFile out = table.io().newOutputFile(statisticsPath);
       List<BlobMetadata> written = new ArrayList<BlobMetadata>();
       long fileSize;
       long footerSize;
       try (PuffinWriter writer = Puffin.write(out).createdBy("calcite-file-adapter").build()) {
-        for (Carried c : carried) {
-          writer.add(new Blob(c.type, c.fields, snapshot.snapshotId(), snapshot.sequenceNumber(),
-              c.payload, null, c.properties));
-        }
-        for (Map.Entry<String, Map<String, UpdateSketch>> part : byPartition.entrySet()) {
-          for (Map.Entry<String, UpdateSketch> e : part.getValue().entrySet()) {
-            org.apache.iceberg.types.Types.NestedField field =
-                table.schema().findField(e.getKey().toLowerCase(Locale.ROOT));
-            if (field == null) {
-              continue;
-            }
-            CompactSketch compact = e.getValue().compact();
-            Map<String, String> props = new LinkedHashMap<String, String>();
-            props.put(NDV_PROPERTY, Long.toString((long) compact.getEstimate()));
-            props.put(PARTITION_PROPERTY, part.getKey());
-            writer.add(
-                new Blob(StandardBlobTypes.APACHE_DATASKETCHES_THETA_V1,
-                    Collections.singletonList(field.fieldId()),
-                    snapshot.snapshotId(), snapshot.sequenceNumber(),
-                    ByteBuffer.wrap(compact.toByteArray()), null, props));
-          }
-        }
-        // Roll the per-partition sketches up and publish the answer as a plain number, so the
-        // READ path never has to deserialize a sketch. Reading otherwise pulls in
-        // datasketches-memory, whose static initializer rejects any JDK past 21 with an
-        // ExceptionInInitializerError — an Error, not an Exception, so it would escape the
-        // read-path guards and surface during query planning on a client we do not control. The
-        // sketches stay on disk purely so the NEXT write can merge with them; queries only need
-        // the total.
-        Map<Integer, org.apache.datasketches.theta.Union> rollup =
-            new LinkedHashMap<Integer, org.apache.datasketches.theta.Union>();
-        for (Carried c : carried) {
-          if (!StandardBlobTypes.APACHE_DATASKETCHES_THETA_V1.equals(c.type)
-              || c.fields.size() != 1 || c.payload.remaining() == 0) {
-            continue;
-          }
-          byte[] bytes = new byte[c.payload.remaining()];
-          c.payload.duplicate().get(bytes);
-          unionInto(rollup, c.fields.get(0), bytes);
-        }
-        for (Map.Entry<String, Map<String, UpdateSketch>> part : byPartition.entrySet()) {
-          for (Map.Entry<String, UpdateSketch> e : part.getValue().entrySet()) {
-            org.apache.iceberg.types.Types.NestedField field =
-                table.schema().findField(e.getKey().toLowerCase(Locale.ROOT));
-            if (field != null) {
-              unionInto(rollup, field.fieldId(), e.getValue().compact().toByteArray());
-            }
-          }
-        }
+        writer.add(
+            new Blob(PARTITION_SKETCHES_BLOB_TYPE, new ArrayList<Integer>(rollup.keySet()),
+                snapshot.snapshotId(), snapshot.sequenceNumber(),
+                ByteBuffer.wrap(encode(sketches)), PuffinCompressionCodec.ZSTD,
+                Collections.<String, String>emptyMap()));
         for (Map.Entry<Integer, org.apache.datasketches.theta.Union> e : rollup.entrySet()) {
           Map<String, String> props = new LinkedHashMap<String, String>();
           props.put(NDV_PROPERTY, Long.toString((long) e.getValue().getResult().getEstimate()));
@@ -246,8 +247,8 @@ public final class IcebergThetaStatistics {
       // interleaving CrossProcessCommitLock exists to prevent.
       org.apache.calcite.adapter.file.iceberg.CrossProcessCommitLock.runExclusive(
           table.location(), update::commit);
-      LOGGER.info("Published column statistics: {} blobs ({} carried forward, {} partitions "
-          + "written) for snapshot {}", written.size(), carried.size(), byPartition.size(),
+      LOGGER.info("Published column statistics: {} partitions ({} carried forward, {} written) "
+          + "for snapshot {}", sketches.size(), carried, byPartition.size(),
           snapshot.snapshotId());
     } catch (Exception e) {
       LOGGER.warn("Could not publish Iceberg column statistics", e);
@@ -265,30 +266,22 @@ public final class IcebergThetaStatistics {
         org.apache.datasketches.memory.Memory.wrap(sketchBytes)));
   }
 
-  /** A blob copied unchanged from the previous statistics file. */
-  private static final class Carried {
-    String type;
-    List<Integer> fields;
-    ByteBuffer payload;
-    Map<String, String> properties;
-  }
-
   /**
-   * Reads back blobs describing partitions this run did not write.
+   * Reads back the sketches of partitions this run did not write, keyed by partition then field id.
    *
    * <p>Payloads must be physically re-read: a Puffin file is immutable, so the new one has to
-   * contain every blob that should survive.
+   * contain every sketch that should survive. A read failure propagates so that nothing is
+   * published: statistics built without the earlier partitions would report a slice as the whole
+   * table and replace the file that still describes it.
    */
-  private static List<Carried> readCarryForward(Table table, java.util.Set<String> superseded) {
-    List<Carried> out = new ArrayList<Carried>();
-    if (table.currentSnapshot() == null) {
-      return out;
-    }
+  private static Map<String, Map<Integer, byte[]>> readCarryForward(Table table,
+      java.util.Set<String> superseded) throws IOException {
+    Map<String, Map<Integer, byte[]>> out = new LinkedHashMap<String, Map<Integer, byte[]>>();
     // Every statistics file this class writes is already a complete carry-forward of every file
-    // before it (see commit() below), so only the most recent one can hold anything not already
+    // before it (see commit() above), so only the most recent one can hold anything not already
     // superseded. Reading every historical file here re-reads that same carried-forward data once
     // per file it was ever copied into - a table with N statistics files re-reads O(N) redundant
-    // copies of the same blobs, which is what exhausted the heap on a table with many commits.
+    // copies of the same sketches, which is what exhausted the heap on a table with many commits.
     StatisticsFile latest = null;
     long latestSeq = Long.MIN_VALUE;
     for (StatisticsFile sf : table.statisticsFiles()) {
@@ -310,10 +303,11 @@ public final class IcebergThetaStatistics {
       List<org.apache.iceberg.puffin.BlobMetadata> wanted =
           new ArrayList<org.apache.iceberg.puffin.BlobMetadata>();
       for (org.apache.iceberg.puffin.BlobMetadata bm : reader.fileMetadata().blobs()) {
+        // A theta blob with no partition property describes the whole table and cannot be
+        // reconciled with per-partition ones; leave it out rather than double-count.
         String pk = bm.properties() == null ? null : bm.properties().get(PARTITION_PROPERTY);
-        // A blob with no partition property describes the whole table (the bootstrap) and cannot
-        // be reconciled with per-partition ones; drop it rather than double-count.
-        if (pk != null && !superseded.contains(pk)) {
+        if (PARTITION_SKETCHES_BLOB_TYPE.equals(bm.type())
+            || (pk != null && !superseded.contains(pk))) {
           wanted.add(bm);
         }
       }
@@ -322,22 +316,66 @@ public final class IcebergThetaStatistics {
       }
       for (org.apache.iceberg.util.Pair<org.apache.iceberg.puffin.BlobMetadata, ByteBuffer> pair
           : reader.readAll(wanted)) {
-        Carried c = new Carried();
-        c.type = pair.first().type();
-        c.fields = pair.first().inputFields();
-        c.properties = pair.first().properties();
-        ByteBuffer src = pair.second();
-        byte[] copy = new byte[src.remaining()];
-        src.duplicate().get(copy);
-        c.payload = ByteBuffer.wrap(copy);
-        out.add(c);
+        org.apache.iceberg.puffin.BlobMetadata bm = pair.first();
+        byte[] payload = new byte[pair.second().remaining()];
+        pair.second().duplicate().get(payload);
+        if (PARTITION_SKETCHES_BLOB_TYPE.equals(bm.type())) {
+          decodeInto(payload, superseded, out);
+        } else {
+          String pk = bm.properties().get(PARTITION_PROPERTY);
+          Map<Integer, byte[]> perField = out.get(pk);
+          if (perField == null) {
+            perField = new LinkedHashMap<Integer, byte[]>();
+            out.put(pk, perField);
+          }
+          perField.put(bm.inputFields().get(0), payload);
+        }
       }
-    } catch (Exception e) {
-      LOGGER.warn("Could not carry forward statistics from {}", latest.path(), e);
     }
     return out;
   }
 
+  /**
+   * Payload layout: partition count, then per partition its key, its column count and, per column,
+   * the field id, sketch length and compact theta sketch.
+   */
+  private static byte[] encode(Map<String, Map<Integer, byte[]>> sketches) throws IOException {
+    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+    try (DataOutputStream out = new DataOutputStream(bytes)) {
+      out.writeInt(sketches.size());
+      for (Map.Entry<String, Map<Integer, byte[]>> part : sketches.entrySet()) {
+        out.writeUTF(part.getKey());
+        out.writeInt(part.getValue().size());
+        for (Map.Entry<Integer, byte[]> e : part.getValue().entrySet()) {
+          out.writeInt(e.getKey());
+          out.writeInt(e.getValue().length);
+          out.write(e.getValue());
+        }
+      }
+    }
+    return bytes.toByteArray();
+  }
+
+  private static void decodeInto(byte[] payload, java.util.Set<String> superseded,
+      Map<String, Map<Integer, byte[]>> target) throws IOException {
+    try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(payload))) {
+      int partitions = in.readInt();
+      for (int p = 0; p < partitions; p++) {
+        String key = in.readUTF();
+        int columns = in.readInt();
+        Map<Integer, byte[]> perField = new LinkedHashMap<Integer, byte[]>();
+        for (int c = 0; c < columns; c++) {
+          int fieldId = in.readInt();
+          byte[] sketch = new byte[in.readInt()];
+          in.readFully(sketch);
+          perField.put(fieldId, sketch);
+        }
+        if (!superseded.contains(key)) {
+          target.put(key, perField);
+        }
+      }
+    }
+  }
 
   /**
    * Blob type for a cardinality measured over the committed table rather than accumulated while
@@ -510,9 +548,10 @@ public final class IcebergThetaStatistics {
         // Only per-partition sketches can be carried forward. A whole-table measurement is a
         // scalar with no partition to attribute it to, so it cannot be reconciled with the
         // partitions a later run rewrites — a table holding only that must be re-measured.
-        if (StandardBlobTypes.APACHE_DATASKETCHES_THETA_V1.equals(bm.type())
-            && bm.properties() != null
-            && bm.properties().get(PARTITION_PROPERTY) != null) {
+        if (PARTITION_SKETCHES_BLOB_TYPE.equals(bm.type())
+            || (StandardBlobTypes.APACHE_DATASKETCHES_THETA_V1.equals(bm.type())
+                && bm.properties() != null
+                && bm.properties().get(PARTITION_PROPERTY) != null)) {
           return true;
         }
       }
