@@ -660,10 +660,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the MTA's published results for the fare-gate pilot stations show fare evasion down about 35% overall and up to about 72% at some stations. False if the published figures are materially different. Cannot be determined if no MTA figure for the pilot is published.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Governor's Oct. 7, 2026 release on the MTA fare-gate pilot reports fare evasion down an average of 35 percent at the 20 pilot stations. It gives the largest decreases as 72 percent at Hoyt St (2/3) and Nostrand Av (A/C), and 65 percent at 3 Av-138 St (6). This matches both parts of the statement; the MTA's own document could not be read (HTTP 403).",
+   "evidence": [
+    {
+     "label": "Governor Hochul release on the subway gate pilot",
+     "url": "https://www.governor.ny.gov/news/governor-hochul-announces-new-subway-gate-pilot-reduced-fare-evasion-35-unveils-next-20"
+    },
+    {
+     "label": "The Guardian, 2026-12-15",
+     "url": "https://www.theguardian.com/us-news/2026/dec/15/new-york-subway-gates-jacky-jie-cai-liang"
+    }
+   ],
+   "check_run": "q202/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -771,10 +780,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if USDA has taken animal-welfare actions it can document as without precedent (new rules, enforcement or policy changes beyond past practice). False if the record shows no new animal-welfare actions or a weakening of them. Cannot be determined if 'unprecedented' cannot be measured against the record.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse has no table covering USDA animal-welfare policy or enforcement. Secondary reports describe new 2026 dog-welfare enforcement measures, but CRS (May 2025) reports a drop in Animal Care staff and a prior Inspector General audit found enforcement gaps. Nothing read benchmarks the actions against past practice, so \"unprecedented\" cannot be measured.",
+   "evidence": [
+    {
+     "label": "CBS News, coyote study story",
+     "url": "https://www.cbsnews.com/news/funding-coyote-grief-study-pulled-usda-national-science-foundation-inhumane-tactics/"
+    },
+    {
+     "label": "CRS In Focus IF13002, Oversight and Enforcement of the Animal Welfare Act (EveryCRSReport copy)",
+     "url": "https://www.everycrsreport.com/reports/IF13002.html"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -839,10 +857,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a record of Brown's Senate Agriculture Committee work (bills enacted or provisions included) exceeds that of every member other than the chair and ranking member of his time. False if another rank-and-file member clearly has a larger record. Cannot be determined if no comparable measure of committee output exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse counts stand-alone enacted bills referred to Senate Agriculture. By that count Brown has 0 of 24 enacted (111th to 118th Congresses), while eight other senators have 1 or 2 each, including rank-and-file members such as Thune, Fischer and Warnock. That measure leaves out farm-bill provisions, which is the usual route for committee work to become law, so it neither confirms nor clearly refutes the claim.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT b.sponsor_full_name, COUNT(*) AS enacted_ssaf_bills, SUM(CASE WHEN b.bill_type='s' THEN 1 ELSE 0 END) AS s_bills FROM law.bills b JOIN law.bill_committees c ON c.congress=b.congress AND c.bill_type=b.bill_type AND c.bill_number=b.bill_number WHERE c.committee_system_code='ssaf00' AND b.law_number IS NOT NULL AND b.origin_chamber='Senate' AND b.congress BETWEEN 111 AND 119 GROUP BY b.sponsor_full_name ORDER BY enacted_ssaf_bills DESC FETCH FIRST 25 ROWS ONLY"
+    },
+    {
+     "label": "law.bill_related_bills (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_related_bills-table",
+     "askamerica": true,
+     "sql": "SELECT b.congress, COUNT(*) AS ssaf_bills, SUM(CASE WHEN b.law_number IS NOT NULL THEN 1 ELSE 0 END) AS enacted, SUM(CASE WHEN EXISTS (SELECT 1 FROM law.bill_related_bills r WHERE r.congress=b.congress AND r.bill_type=b.bill_type AND r.bill_number=b.bill_number AND r.relationship_type IN ('Contained in public law','Public law contains the text')) THEN 1 ELSE 0 END) AS folded_into_law FROM law.bills b JOIN law.bill_committees c ON c.congress=b.congress AND c.bill_type=b.bill_type AND c.bill_number=b.bill_number WHERE c.committee_system_code='ssaf00' AND b.sponsor_full_name LIKE 'Sen. Brown, Sherrod%' GROUP BY b.congress ORDER BY b.congress"
+    },
+    {
+     "label": "CBS News, Sherrod Brown sworn in",
+     "url": "https://www.cbsnews.com/news/sherrod-brown-sworn-in-ohio-senator/"
+    }
+   ],
+   "check_run": "q204/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1157,10 +1192,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Lutnick has publicly denied a conflict of interest regarding USA Rare Earth or Cantor Fitzgerald, in a statement or testimony on record. False if no such denial is on record or he acknowledged a conflict. Cannot be determined if his statements cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "NPR's article (read directly) says \"Lutnick has denied any conflict of interest.\" It adds that in a September CNBC interview he \"denied there was any conflict of interest,\" saying \"I had no idea that Cantor was involved with [USA Rare Earth] at all.\" That is a denial on record about USA Rare Earth and Cantor Fitzgerald, with no acknowledgment of a conflict in the article. The CNBC page itself returned no transcript text, so the quoted words rest on NPR's report and I did not read them in the primary interview.",
+   "evidence": [
+    {
+     "label": "NPR, rare earth Lutnick Commerce mine",
+     "url": "https://www.npr.org/2026/12/16/nx-s1-6050906/rare-earth-lutnick-commerce-mine"
+    }
+   ],
+   "check_run": "q205/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1191,10 +1231,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the most recent full farm bill was enacted about eight years ago (the 2018 farm bill) with only extensions since, and farm bills have historically been passed about every five years. False if a full farm bill was enacted after 2018. Cannot be determined if the record of enactments cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Agriculture Improvement Act of 2018 (P.L. 115-334) was enacted Dec. 20, 2018, about 8 years before the Dec. 14, 2026 speech. The warehouse shows no full farm bill enacted since, and the 2026 successor (H.R. 11270) was still pending in the Senate as of 2026-12-11. The \"about every 5 years\" benchmark is a normative claim that I did not test against a cadence source.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text, law_number FROM law.bills WHERE (title ILIKE '%farm bill%' OR title ILIKE '%Farm, Food, and National Security%' OR title ILIKE '%Agriculture Improvement Act%' OR title ILIKE '%Farm Security%') AND latest_action_text ILIKE '%Public Law%' ORDER BY latest_action_date DESC FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "law.bills (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND (title ILIKE '%farm bill%' OR title ILIKE '%Farm, Food%' OR title ILIKE '%Farm Security%') ORDER BY latest_action_date DESC FETCH FIRST 15 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record, Thune remarks, 2026-12-14",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgS6483-9.htm"
+    },
+    {
+     "label": "Public Law 115-334, Agriculture Improvement Act of 2018",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-115publ334/html/PLAW-115publ334.htm"
+    }
+   ],
+   "check_run": "q206/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1257,10 +1318,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official Treasury or CBO data show federal Medicaid outlays rose about 8.2% in the most recent completed fiscal year. False if the official growth rate is materially different. Cannot be determined if the period meant cannot be matched to published data.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Treasury's MTS Table 5 line \"Grants to States for Medicaid\" shows FY2026 outlays of $722.98B against $668.14B in FY2025, an increase of 8.2% (8.208%). This matches the stated figure and the test's \"about 8.2%\".",
+   "evidence": [
+    {
+     "label": "Treasury Fiscal Data, MTS Table 5, Grants to States for Medicaid, record_date 2026-09-30",
+     "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_5?filter=record_date:eq:2026-09-30,classification_desc:eq:Grants%20to%20States%20for%20Medicaid&page[size]=20"
+    },
+    {
+     "label": "Congressional Record 2026-12-14",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7150.htm"
+    }
+   ],
+   "check_run": "q207/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13420,10 +13490,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official data show net interest outlays rose about 8.4% in FY2026. False if the figure differs materially.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Treasury MTS \"Net Interest\" (line 320) was $1,051.75B for FY2026 against $970.36B for FY2025, an increase of 8.39%, which rounds to 8.4%. The statement's \"last year\" is read as FY2026, as the test specifies.",
+   "evidence": [
+    {
+     "label": "econ.mts_outlays_by_function (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#mts_outlays_by_function-table",
+     "askamerica": true,
+     "sql": "SELECT record_date, line_code_nbr, classification_desc, current_fytd_rcpt_outly_amt, prior_fytd_rcpt_outly_amt, current_fytd_rcpt_outly_amt/prior_fytd_rcpt_outly_amt-1 AS g FROM econ.mts_outlays_by_function WHERE record_date IN ('2026-09-30','2025-09-30','2024-09-30') AND CAST(line_code_nbr AS integer) >= 130 ORDER BY record_date, CAST(line_code_nbr AS integer)"
+    },
+    {
+     "label": "Congressional Record 2026-12-14",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7150.htm"
+    }
+   ],
+   "check_run": "q207/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13452,10 +13533,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official data show Medicare outlays rose about 7.6% in FY2026 and that growth was lower than in prior years. False if the figures differ materially.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The 7.6% part is confirmed: Treasury MTS Medicare outlays were $1,072.63B in FY2026 against $996.72B in FY2025, an increase of 7.62%. The \"improvement over previous years\" part is mixed. Growth was below FY2025 (+14.0%, MTS) and below FY2023 (+12.2%, OMB, before the 2024 base year), but above FY2024 (+3.1% on both MTS and OMB). So \"lower than prior years\" holds for some prior years and not others, and the test's wording \"lower than in prior years\" has no single pass or fail on this data.",
+   "evidence": [
+    {
+     "label": "econ.mts_outlays_by_function (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#mts_outlays_by_function-table",
+     "askamerica": true,
+     "sql": "SELECT record_date, line_code_nbr, classification_desc, current_fytd_rcpt_outly_amt, prior_fytd_rcpt_outly_amt, current_fytd_rcpt_outly_amt/prior_fytd_rcpt_outly_amt-1 AS g FROM econ.mts_outlays_by_function WHERE record_date IN ('2026-09-30','2025-09-30','2024-09-30') AND CAST(line_code_nbr AS integer) >= 130 ORDER BY record_date, CAST(line_code_nbr AS integer)"
+    },
+    {
+     "label": "econ.federal_outlays_by_function (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#federal_outlays_by_function-table",
+     "askamerica": true,
+     "sql": "SELECT year, function_name, outlays_millions, is_estimate FROM econ.federal_outlays_by_function WHERE function_code IN ('570','900','550') AND year BETWEEN 2022 AND 2027 ORDER BY function_code, year"
+    },
+    {
+     "label": "Congressional Record 2026-12-14",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7150.htm"
+    }
+   ],
+   "check_run": "q207/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
