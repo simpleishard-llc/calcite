@@ -2112,12 +2112,20 @@ partitionedTables:
       type: http
       url: "https://waterservices.usgs.gov/nwis/dv/?format=rdb&stateCd={state}&parameterCd=00060,00065&startDT={effective_year}-01-01&endDT={effective_year}-12-31"
       method: GET
+      # A state-year of a large state is over 10 MB of RDB; gzip cuts it about 6x, which shortens
+      # the window in which the connection can drop mid-body.
+      headers:
+        Accept-Encoding: gzip
       response:
         format: text
+        compressed: gzip
       rateLimit:
         requestsPerSecond: 1.0
         retryOn: [429, 500, 503]
-        maxRetries: 3
+        # Mid-body drops and handshake terminations cluster for minutes at a time, so the retries
+        # spread over about 5 minutes (5 s doubling).
+        maxRetries: 6
+        retryBackoffMs: 5000
       rawCache:
         enabled: true
 
