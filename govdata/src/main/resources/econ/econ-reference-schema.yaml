@@ -472,6 +472,206 @@ partitionedTables:
         snapshotRetentionDays: 7
         overwritePartitions: true
 
+  # --- REFERENCE BLS PPI INDUSTRY SERIES CATALOG ---
+  - name: ppi_industry_series
+    # Series list; end_year/end_period move with each monthly release. No period dimension:
+    # hash refetches only changed content.
+    freshness:
+      type: hash
+    pattern: "ppi_industry_series.parquet"
+    comment: >
+      Catalog of BLS Producer Price Index industry series (survey PC): series id, title,
+      base date and first/last period. Search series_title to find the series id to filter
+      econ.ppi_industry on.
+    columns:
+      - name: series
+        type: string
+        nullable: true
+        comment: "BLS series id; join to econ.ppi_industry.series"
+        source: series_id
+      - name: industry_code
+        type: string
+        nullable: true
+        comment: "NAICS-based PPI industry code"
+        source: industry_code
+      - name: product_code
+        type: string
+        nullable: true
+        comment: "Product line code within the industry"
+        source: product_code
+      - name: seasonal
+        type: string
+        nullable: true
+        comment: "S = seasonally adjusted, U = not seasonally adjusted"
+        source: seasonal
+      - name: base_date
+        type: string
+        nullable: true
+        comment: "Index base period as YYYYMM (the month the index equals 100)"
+        source: base_date
+      - name: series_title
+        type: string
+        nullable: true
+        comment: "BLS series title, naming the industry, product or commodity"
+        source: series_title
+      - name: begin_year
+        type: integer
+        nullable: true
+        comment: "First year of data in the series"
+        source: begin_year
+      - name: begin_period
+        type: string
+        nullable: true
+        comment: "First period of data (M01-M13)"
+        source: begin_period
+      - name: end_year
+        type: integer
+        nullable: true
+        comment: "Latest year of data; an old year marks a discontinued series"
+        source: end_year
+      - name: end_period
+        type: string
+        nullable: true
+        comment: "Latest period of data (M01-M13)"
+        source: end_period
+
+    source:
+      type: http
+      url: "https://download.bls.gov/pub/time.series/pc/pc.series"
+      method: GET
+      headers:
+        # download.bls.gov answers 403 unless the User-Agent carries a real contact address
+        User-Agent: "${BLS_USER_AGENT}"
+      response:
+        format: tsv
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    dimensions:
+      type:
+        - ppi_industry_series
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: []
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        overwritePartitions: true
+
+  # --- REFERENCE BLS PPI COMMODITY SERIES CATALOG ---
+  - name: ppi_commodity_series
+    # Series list; end_year/end_period move with each monthly release. No period dimension:
+    # hash refetches only changed content.
+    freshness:
+      type: hash
+    pattern: "ppi_commodity_series.parquet"
+    comment: >
+      Catalog of BLS Producer Price Index commodity series (survey WP): series id, title,
+      base date and first/last period. Search series_title to find the series id to filter
+      econ.ppi_commodity on.
+    columns:
+      - name: series
+        type: string
+        nullable: true
+        comment: "BLS series id; join to econ.ppi_commodity.series"
+        source: series_id
+      - name: group_code
+        type: string
+        nullable: true
+        comment: "PPI commodity group code"
+        source: group_code
+      - name: item_code
+        type: string
+        nullable: true
+        comment: "Commodity item code within the group"
+        source: item_code
+      - name: seasonal
+        type: string
+        nullable: true
+        comment: "S = seasonally adjusted, U = not seasonally adjusted"
+        source: seasonal
+      - name: base_date
+        type: string
+        nullable: true
+        comment: "Index base period as YYYYMM (the month the index equals 100)"
+        source: base_date
+      - name: series_title
+        type: string
+        nullable: true
+        comment: "BLS series title, naming the industry, product or commodity"
+        source: series_title
+      - name: begin_year
+        type: integer
+        nullable: true
+        comment: "First year of data in the series"
+        source: begin_year
+      - name: begin_period
+        type: string
+        nullable: true
+        comment: "First period of data (M01-M13)"
+        source: begin_period
+      - name: end_year
+        type: integer
+        nullable: true
+        comment: "Latest year of data; an old year marks a discontinued series"
+        source: end_year
+      - name: end_period
+        type: string
+        nullable: true
+        comment: "Latest period of data (M01-M13)"
+        source: end_period
+
+    source:
+      type: http
+      url: "https://download.bls.gov/pub/time.series/wp/wp.series"
+      method: GET
+      headers:
+        # download.bls.gov answers 403 unless the User-Agent carries a real contact address
+        User-Agent: "${BLS_USER_AGENT}"
+      response:
+        format: tsv
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    dimensions:
+      type:
+        - ppi_commodity_series
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: []
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        overwritePartitions: true
+
   # --- REFERENCE OEWS OCCUPATIONS ---
   - name: oe_occupations
     freshness:
