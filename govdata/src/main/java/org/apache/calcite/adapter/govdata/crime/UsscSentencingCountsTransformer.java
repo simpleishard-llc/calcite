@@ -44,7 +44,8 @@ import java.util.zip.ZipInputStream;
  * client with an F5 rejection page). Offense type is OFFTYPE2 up to FY2017 and OFFGUIDE from
  * FY2018, the two categorisations the Commission itself switched between; the scheme is a
  * column. A code the codebook does not list, a missing required column or a non-numeric value
- * fails the run. The only row-free outcome is the newest fiscal year before USSC has posted it
+ * fails the run; a blank PRISDUM (prison status not recorded, as in FY2012) is counted in
+ * unknown_prison_cases. The only row-free outcome is the newest fiscal year before USSC has posted it
  * (the zip answers 404).
  */
 public class UsscSentencingCountsTransformer implements StreamingResponseTransformer {
@@ -176,7 +177,7 @@ public class UsscSentencingCountsTransformer implements StreamingResponseTransfo
       String k = offense + '|' + drug + '|' + cit + '|' + district;
       long[] c = counts.get(k);
       if (c == null) {
-        c = new long[2];
+        c = new long[3];
         counts.put(k, c);
         months.put(k, new double[1]);
         timed.put(k, new long[1]);
@@ -192,6 +193,8 @@ public class UsscSentencingCountsTransformer implements StreamingResponseTransfo
               LIFE_MONTHS);
           timed.get(k)[0]++;
         }
+      } else if (prison.isEmpty()) {
+        c[2]++;
       } else if (!prison.equals("0")) {
         throw new IllegalStateException(TABLE + ": " + url + " record " + records
             + " has PRISDUM '" + prison + "'");
@@ -215,6 +218,7 @@ public class UsscSentencingCountsTransformer implements StreamingResponseTransfo
       putCoded(row, "district", "DISTRICT", k[3]);
       row.put("cases", c[0]);
       row.put("prison_cases", c[1]);
+      row.put("unknown_prison_cases", c[2]);
       long withTerm = timed.get(e.getKey())[0];
       row.put("mean_prison_months",
           withTerm == 0 ? null : (Object) (Math.round(months.get(e.getKey())[0] / withTerm

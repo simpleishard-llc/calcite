@@ -105,4 +105,13 @@ class UsscSentencingCountsTransformerTest {
     assertEquals(2L, row.get("prison_cases"));
     assertEquals(60.0, row.get("mean_prison_months"));
   }
+
+  @Test void blankPrisonStatusIsCountedAsUnknown() throws IOException {
+    Map<String, Object> row =
+        run(HEADER + "\"1\",1,42,19,10,10,,60,x\n\"1\",1,42,19,10,10,1,60,x\n", 2024).get(0);
+    assertEquals(2L, row.get("cases"));
+    assertEquals(1L, row.get("prison_cases"));
+    assertEquals(1L, row.get("unknown_prison_cases"));
+    assertEquals(60.0, row.get("mean_prison_months"));
+  }
 }
