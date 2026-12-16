@@ -51,6 +51,7 @@ INSERT INTO dq_existence_counts SELECT 'f33_district_finance',      COUNT(*) FRO
 INSERT INTO dq_existence_counts SELECT 'district_special_ed_counts', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/district_special_ed_counts', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'district_el_enrollment',   COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/district_el_enrollment', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'edfacts_chronic_absenteeism', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/edfacts_chronic_absenteeism', allow_moved_paths=true) LIMIT 1);
+INSERT INTO dq_existence_counts SELECT 'homeless_students', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/homeless_students', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'district_assessments',      COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/district_assessments',    allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'fsa_pslf_discharge_summary', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_pslf_discharge_summary', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'fsa_loan_portfolio_status', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_loan_portfolio_status', allow_moved_paths=true) LIMIT 1);
@@ -105,6 +106,7 @@ INSERT INTO dq_row_count_counts SELECT 'f33_district_finance',                 C
 INSERT INTO dq_row_count_counts SELECT 'district_special_ed_counts',           COUNT(*),  5000       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/district_special_ed_counts', allow_moved_paths=true);  -- ~16,000-18,500 LEAs/year verified 2020-2024
 INSERT INTO dq_row_count_counts SELECT 'district_el_enrollment',              COUNT(*),  5000       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/district_el_enrollment', allow_moved_paths=true);  -- ~17,700 LEAs/collection verified 2020-21 and 2021-22
 INSERT INTO dq_row_count_counts SELECT 'edfacts_chronic_absenteeism',          COUNT(*), 100000       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/edfacts_chronic_absenteeism', allow_moved_paths=true);  -- ~390,000-475,000 rows per year (state + ~17,900 LEAs x subgroup x sex), 2020-2022
+INSERT INTO dq_row_count_counts SELECT 'homeless_students',                    COUNT(*), 100000       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/homeless_students', allow_moved_paths=true);  -- ~70,000-230,000 rows per year
 INSERT INTO dq_row_count_counts SELECT 'district_assessments',                 COUNT(*),   500       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/district_assessments',    allow_moved_paths=true);  -- dqRowLimit=2000/(year,grade)
 INSERT INTO dq_row_count_counts SELECT 'fsa_pslf_discharge_summary',            COUNT(*),    30       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_pslf_discharge_summary', allow_moved_paths=true);  -- ~44 rows verified live 2026-09-27
 INSERT INTO dq_row_count_counts SELECT 'fsa_loan_portfolio_status',            COUNT(*),   500       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_loan_portfolio_status', allow_moved_paths=true);  -- 4 portfolios x ~50 quarters x 7-8 statuses
@@ -148,6 +150,7 @@ SELECT 'f33_district_finance'     AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ
 SELECT 'district_special_ed_counts' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/district_special_ed_counts', allow_moved_paths=true) LIMIT 1;
 SELECT 'district_el_enrollment'  AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/district_el_enrollment', allow_moved_paths=true) LIMIT 1;
 SELECT 'edfacts_chronic_absenteeism' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/edfacts_chronic_absenteeism', allow_moved_paths=true) LIMIT 1;
+SELECT 'homeless_students' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/homeless_students', allow_moved_paths=true) LIMIT 1;
 SELECT 'district_assessments'     AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/district_assessments',    allow_moved_paths=true) LIMIT 1;
 SELECT 'state_college_going_rates' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/state_college_going_rates', allow_moved_paths=true) LIMIT 1;
 SELECT 'immediate_college_enrollment' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/immediate_college_enrollment', allow_moved_paths=true) LIMIT 1;
@@ -1675,6 +1678,63 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/edfacts_chronic_absenteeism', a
 WHERE year = 2022 AND sex = 'all'
   AND ((geo_level = 'national' AND enrolled = 48268200 AND percent_numerator = 13406900 AND rate_pct = 27.8)
     OR (geo_level = 'state' AND state_name = 'OREGON' AND subgroup_code = 'ALLSEA' AND rate_pct = 43.8));
+
+-- homeless_students: PK year, geo_level, state_name, leaid (district rows), category_type, category
+INSERT INTO dq_results
+SELECT 'edu', 'homeless_students', 'all_null_cols',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', COALESCE(STRING_AGG(column_name, ', '), '')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/homeless_students', allow_moved_paths=true))
+WHERE null_percentage = 100.0 AND column_name <> 'type';
+
+INSERT INTO dq_results
+SELECT 'edu', 'homeless_students', 'all_same_value',
+  CASE WHEN n > 0 THEN 'warn' ELSE 'pass' END,
+  CAST(n AS VARCHAR), '0', NULL
+FROM (
+  SELECT (COUNT(DISTINCT year) < 2)::INT + (COUNT(DISTINCT geo_level) < 2)::INT
+    + (COUNT(DISTINCT category_type) < 2)::INT + (COUNT(DISTINCT student_count) < 2)::INT AS n
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/homeless_students', allow_moved_paths=true)
+);
+
+INSERT INTO dq_results
+SELECT 'edu', 'homeless_students', 'pk_nulls',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', NULL
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/homeless_students', allow_moved_paths=true)
+WHERE year IS NULL OR geo_level IS NULL OR state_name IS NULL OR category_type IS NULL
+  OR category IS NULL OR (geo_level = 'district') <> (leaid IS NOT NULL);
+
+INSERT INTO dq_results
+SELECT 'edu', 'homeless_students', 'pk_duplicates',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', NULL
+FROM (
+  SELECT year, geo_level, state_name, leaid, category_type, category
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/homeless_students', allow_moved_paths=true)
+  GROUP BY year, geo_level, state_name, leaid, category_type, category HAVING COUNT(*) > 1
+);
+
+INSERT INTO dq_results
+SELECT 'edu', 'homeless_students', 'value_ranges',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', NULL
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/homeless_students', allow_moved_paths=true)
+WHERE student_count < 0 OR length(leaid) <> 7
+  OR (geo_level <> 'district' AND student_count IS NULL);
+
+-- homeless_students: figures published by ED Data Express (verified live 2026-12-16)
+INSERT INTO dq_results
+SELECT 'edu', 'homeless_students', 'known_values',
+  CASE WHEN COUNT(*) = 4 THEN 'pass' ELSE 'fail' END,
+  CAST(COUNT(*) AS VARCHAR), '4', NULL
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/homeless_students', allow_moved_paths=true)
+WHERE (geo_level = 'national' AND year = 2022 AND category = 'all' AND student_count = 1374537)
+  OR (geo_level = 'national' AND year = 2022 AND category = 'unsheltered' AND student_count = 62751)
+  OR (geo_level = 'state' AND state_name = 'OREGON' AND year = 2023
+    AND category = 'all' AND student_count = 22881)
+  OR (geo_level = 'state' AND state_name = 'OREGON' AND year = 2023
+    AND category = 'unsheltered' AND student_count = 3051);
 
 -- college_scorecard_latest: latest-snapshot table, PK id
 INSERT INTO dq_results
