@@ -10240,10 +10240,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if an industry estimate (e.g. YouMail) shows about 4.2 billion U.S. robocalls in November 2026. False if the estimate differs materially. Cannot be determined if no estimate for the month is published.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "YouMail's Robocall Index, released Dec. 8, 2026, reports \"more than 4.2 billion\" U.S. robocalls in November 2026 (141.2 million per day). That matches the test's \"about 4.2 billion\", and it is an app-based extrapolation, which is the kind of estimate the test names.",
+   "evidence": [
+    {
+     "label": "YouMail Robocall Index November 2026 release (PR Newswire text via Webull)",
+     "url": "https://www.webull.com/news/16058382231700480"
+    },
+    {
+     "label": "Congressional Record, Dec. 14, 2026, H7067",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7067.htm"
+    }
+   ],
+   "check_run": "q275/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10272,10 +10281,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if S. 2666 or its House counterpart was reported by Energy and Commerce by unanimous vote. False if it was not.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "S. 2666 was reported by the Senate Commerce Committee, not E&C. Its House companion, H.R. 6152, was referred to E&C and ordered to be reported by the Yeas and Nays on 2026-09-16, 37-0 with no recorded nays, after a subcommittee voice vote on 2026-09-01. That matches the test's House-counterpart branch. The record shows \"ordered to be reported\", not a filed report, and the 37 is the number voting, not the full committee membership.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_text, latest_action_date FROM law.bills WHERE congress=119 AND title ILIKE '%Foreign Robocall Elimination%'"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=6152 ORDER BY action_seq"
+    },
+    {
+     "label": "law.bill_committee_activities (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_committee_activities-table",
+     "askamerica": true,
+     "sql": "SELECT committee_system_code, activity_name, activity_date FROM law.bill_committee_activities WHERE congress=119 AND bill_type='hr' AND bill_number=6152"
+    },
+    {
+     "label": "Congressional Record, Dec. 14, 2026, H7067 (Guthrie's statement and companion reference)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7067.htm"
+    }
+   ],
+   "check_run": "q275/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10304,10 +10336,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if FCC or FTC findings say a significant share of illegal robocalls originate abroad. False if official sources say otherwise.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The FCC's NPRM FCC 26-16, which I read, states that \"Many scam calls made to U.S. consumers originate from foreign countries\" and that foreign-originated scam calls cost consumers millions of dollars. It gives no numeric share, so \"a significant amount\" is consistent with it and nothing I read contradicts it.",
+   "evidence": [
+    {
+     "label": "FCC NPRM FCC 26-16 (Scam Calls Originating Abroad)",
+     "url": "https://docs.fcc.gov/public/attachments/FCC-26-16A1.txt"
+    }
+   ],
+   "check_run": "q276/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10336,10 +10373,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official sources say robocalls increasingly originate overseas and cost Americans billions of dollars a year. False if official data say otherwise.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Search snippets of FTC and FCC pages say a significant share, possibly the majority, of illegal robocalls originate overseas, but I could not read those pages. The bill's own text (§2(d)(2)(A)-(C)) directs a taskforce to estimate foreign versus domestic volume and the dollar losses, so the official figures are not yet established. No official source I read confirms \"increasingly\" or \"billions of dollars every year\" for overseas-origin calls specifically.",
+   "evidence": [
+    {
+     "label": "S. 2666 engrossed text, govinfo",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s2666es/html/BILLS-119s2666es.htm"
+    },
+    {
+     "label": "Congressional Record H7067, 2026-12-14",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7067.htm"
+    }
+   ],
+   "check_run": "q277/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10368,10 +10414,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if S. 2666 imposes financial penalties on providers that continue to carry these scam calls. False if the bill text has no such penalties.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "S. 2666 as passed by the Senate creates no new fine on providers. Section 4 lets the FCC publish a list of providers that transmit substantial unlawful robocalls and 'take enforcement action' on it, and Section 5 has the FCC require a bond of up to $100,000 before some providers can file in the Robocall Mitigation Database. Whether that amounts to imposing financial penalties depends on how the bill is read.",
+   "evidence": [
+    {
+     "label": "S. 2666 engrossed text, govinfo",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s2666es/html/BILLS-119s2666es.htm"
+    },
+    {
+     "label": "Congressional Record H7067, 2026-12-14",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7067.htm"
+    }
+   ],
+   "check_run": "q277/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10432,10 +10487,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if estimates show more than 50 billion U.S. robocalls in 2025. False if estimates are materially lower.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The only 2025 total I found is YouMail's estimate of 52.5 billion U.S. robocalls in 2025 (52.8 billion in 2024), above the 50 billion threshold. I read that figure in SecureWorld's account of YouMail's release, because the release itself returned 404. I found no government count.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7067",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7067.htm"
+    },
+    {
+     "label": "SecureWorld on YouMail 2025 total",
+     "url": "https://www.secureworld.io/industry-news/robocalls-epidemic-cybersecurity"
+    },
+    {
+     "label": "YouMail Nov 2026 release via Yahoo Finance (context only, no 2025 total)",
+     "url": "https://finance.yahoo.com/technology/articles/u-robocalls-rise-more-4-140000745.html"
+    }
+   ],
+   "check_run": "q278/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10464,10 +10532,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if FTC Consumer Sentinel data show reported losses above $1 billion in 2025 for frauds that began with a phone call. False if the FTC figure is materially lower.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Experian's table of FTC 2025 Consumer Sentinel data shows phone-call-initiated fraud at $1,108 million across 290,427 reports, above $1 billion. The FTC's own pages did not load, so this rests on that secondary table, whose social media row ($2,053 million) matches the roughly $2.1 billion social-media figure in search results attributed to the FTC.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7067",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7067.htm"
+    },
+    {
+     "label": "Experian table of FTC 2025 contact-method data",
+     "url": "https://www.experian.com/blogs/ask-experian/identity-theft-statistics/"
+    }
+   ],
+   "check_run": "q278/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10496,10 +10573,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the CHIPS and Science Act did not bar funded projects from buying Chinese semiconductor manufacturing equipment. False if the Act contains such a bar.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The enacted Division A (CHIPS Act of 2022) has a China guardrail on materially expanding semiconductor manufacturing capacity there, and it bars using funds to build or improve facilities outside the U.S. I found no provision barring funded projects from buying Chinese-made manufacturing equipment, so the test's \"did not bar\" branch fits. I read 25 of 54 \"equipment\" hits, and whether this counts as a \"loophole\" is the speaker's characterization.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-14, H7070",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7070.htm"
+    },
+    {
+     "label": "Public Law 117-167 (CHIPS and Science Act)",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-117publ167/html/PLAW-117publ167.htm"
+    }
+   ],
+   "check_run": "q279/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10528,10 +10614,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the CHIPS and Science Act of 2022 provided tens of billions of dollars for domestic chip manufacturing. False if it did not.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Section 102 of Division A of P.L. 117-167 appropriates $24,000,000,000 for fiscal year 2022 to the CHIPS for America Fund. Of that, $19,000,000,000 is for section 9902 of P.L. 116-283 (manufacturing incentives) and $2,000,000,000 is for the mature-node program. That is tens of billions of dollars in total, and the speaker's wording matches the Congressional Record.",
+   "evidence": [
+    {
+     "label": "Public Law 117-167 (CHIPS and Science Act)",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-117publ167/html/PLAW-117publ167.htm"
+    },
+    {
+     "label": "Congressional Record 2026-12-14, H7070",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7070.htm"
+    }
+   ],
+   "check_run": "q279/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10592,10 +10687,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if China has made large government-backed investments in its domestic semiconductor industry and Chinese equipment makers are gaining market share against U.S. firms. False if official or industry data show otherwise.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "CSET (Sept 2026) shows Chinese toolmakers' global share rising in 2025 in deposition (about 7% to nearly 10%), etch and clean (under 8.5% to 10%) and ion implanters (about 1% to nearly 4%), with segments where China lost share or is negligible (assembly, test and packaging; lithography at 0.2%). CSIA data relayed by TrendForce put domestic tools at 35% of China's equipment use in 2025, up from 25%. TrendForce also reports the Big Fund, a possible RMB 500 billion subsidy program, and a 50% local-sourcing requirement, relayed secondhand from Commercial Times.",
+   "evidence": [
+    {
+     "label": "Congressional Record H.R. 6207 debate, 2026-12-14",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7070.htm"
+    },
+    {
+     "label": "CSET, Inside Beijing's Chipmaking Offensive, One Year On",
+     "url": "https://cset.georgetown.edu/article/inside-beijings-chipmaking-offensive-one-year-on/"
+    },
+    {
+     "label": "TrendForce News, China domestic chip equipment adoption 35%",
+     "url": "https://www.trendforce.com/news/2026/01/12/news-chinas-domestic-chip-equipment-adoption-beats-2025-target-at-35-led-by-naura-amec/"
+    }
+   ],
+   "check_run": "q280/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10656,10 +10764,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if U.S.-headquartered firms held close to half the global semiconductor manufacturing equipment market in 2025. False if their share is materially different.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The quote is in the Record. I found no published figure for U.S.-headquartered firms' share of the 2025 equipment market. TechInsights gives the 2025 total ($136.2B) and names Applied Materials, Lam and KLA among the top five suppliers, with no share percentages. A search snippet put Applied, Lam and KLA at roughly 37% of wafer fab equipment, which was my own sum from a source I did not read directly, so \"almost half\" is neither confirmed nor ruled out.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7070",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7070.htm"
+    },
+    {
+     "label": "TechInsights top IC equipment suppliers 2025",
+     "url": "https://techinsights.com/blog/top-ic-manufacturing-equipment-suppliers-2025"
+    },
+    {
+     "label": "CSET, Inside Beijing's Chipmaking Offensive",
+     "url": "https://cset.georgetown.edu/article/inside-beijings-chipmaking-offensive/"
+    }
+   ],
+   "check_run": "q281/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10688,10 +10809,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if China has restricted U.S. chip tools from its market and heavily subsidized its domestic equipment industry. False if no such restrictions or subsidies exist.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The subsidy half is supported. The Select Committee report says the Chinese state's \"Big Fund\" has invested at least another $48B in its domestic chip industry, especially equipment, and that SiCarrier has the \"full weight of the PRC state\" behind it. The \"restricted U.S. tools\" half is not shown by anything I read. The committee report says China spent $38B on the five toolmakers (including Applied, Lam and KLA) in FY2024, and TechInsights attributes foreign suppliers' reduced China presence to U.S.-led export restrictions. A reported unwritten rule requiring 50% domestic tools in new capacity, seen only in search results, is a quota rather than a ban.",
+   "evidence": [
+    {
+     "label": "Select Committee report",
+     "url": "https://selectcommitteeontheccp.house.gov/sites/evo-subsites/selectcommitteeontheccp.house.gov/files/evo-media-document/selling-the-forges-of-the-future.pdf"
+    },
+    {
+     "label": "TechInsights",
+     "url": "https://techinsights.com/blog/top-ic-manufacturing-equipment-suppliers-2025"
+    },
+    {
+     "label": "Congressional Record H7070",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7070.htm"
+    }
+   ],
+   "check_run": "q281/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10720,10 +10854,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the House select committee on China has reported that American chipmakers have begun buying Chinese equipment for their fabs. False if no such finding exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The Select Committee on the CCP's October 2025 report 'Selling the Forges of the Future', read in full, does not say American chipmakers are buying Chinese equipment; it recommends that the Commerce Department restrict PRC equipment in fabs outside China and investigate its import into the U.S. The search covered that report, the Congressional Record and a web search for committee releases; an unpublished investigation would not have been found.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7070",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7070.htm"
+    },
+    {
+     "label": "Select Committee report",
+     "url": "https://selectcommitteeontheccp.house.gov/sites/evo-subsites/selectcommitteeontheccp.house.gov/files/evo-media-document/selling-the-forges-of-the-future.pdf"
+    }
+   ],
+   "check_run": "q281/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10786,10 +10929,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the health care package delays Medicaid DSH cuts and permanently fixes Tennessee's DSH allotment. False if the text differs.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Section 103 of the resolution amends the Social Security Act to delay DSH reductions. Section 108 fixes Tennessee's DSH allotment for FY2028 and each succeeding fiscal year, with no end date.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-14, H. Res. 1697 text and floor remarks",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7072.htm"
+    }
+   ],
+   "check_run": "q282/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10850,10 +10998,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the package contains provisions restricting pill presses used to make controlled substances such as xylazine. False if it has no such provisions.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Section 801 regulates tableting and encapsulating machines and their critical parts through serial-number and recordkeeping requirements, and prohibits distributing them for illicit drug manufacture. Section 802 places xylazine in Schedule III.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-14, H. Res. 1697 Sections 801 and 802",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7072.htm"
+    }
+   ],
+   "check_run": "q282/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10920,10 +11073,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the package provides more than $5 billion for community health centers, about 11% above current funding. False if the amounts differ materially.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sections 401 and 405 of H. Res. 1697 keep the Community Health Center Fund at $4.6 billion a year and add enhanced health-center funding for behavioral health and other services at a rate of $500 million a year from January 2027 ($280.5 million and $93.5 million for January–September 2027), about $5.1 billion a year in total, 11% above the $4.6 billion provided for fiscal 2026 in Public Law 119-75. Read directly in the resolution text and the 2026 act.",
+   "evidence": [
+    {
+     "label": "Congressional Record H.Res.1697 debate and text",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7072.htm"
+    },
+    {
+     "label": "H.R. 7148 enrolled, sec. 6401",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7148enr/html/BILLS-119hr7148enr.htm"
+    },
+    {
+     "label": "AAF summary of the 2026 act",
+     "url": "https://www.americanactionforum.org/insight/health-care-extenders-key-provisions-in-the-consolidated-appropriations-act-2026/"
+    }
+   ],
+   "check_run": "q283/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10952,10 +11118,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the package increases National Health Service Corps funding by about 28%. False if the increase differs materially.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "H. Res. 1697 gives the National Health Service Corps $113.4 million for October–December 2027, an annual rate of $450 million, against the $350 million provided for fiscal 2026 in Public Law 119-75, an increase of about 28.6%. The fiscal 2027 total of $424.8 million is lower because the new rate starts in January 2027. Read directly in both texts.",
+   "evidence": [
+    {
+     "label": "Congressional Record H.Res.1697 text",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7072.htm"
+    },
+    {
+     "label": "H.R. 7148 enrolled, sec. 6401(b)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7148enr/html/BILLS-119hr7148enr.htm"
+    }
+   ],
+   "check_run": "q283/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10984,10 +11159,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if HRSA data show the NHSC supports more than 17,000 primary care providers serving about 18.5 million people. False if HRSA's figures differ materially.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The HRSA FY2025 fact sheet says more than 18,500 NHSC clinicians (medical, dental, and mental and behavioral health) served in shortage areas, which exceeds 17,000. CRS reports an estimated 19.3 million patients in 2023 and field strength of 18,335 at 9/30/2023. I could not read an HRSA page giving \"17,000 primary care providers\" or \"18.5 million\" patients. The HRSA 2024 infographic, which search summaries describe as showing about 17,000 providers and 18 million patients, returned 403.",
+   "evidence": [
+    {
+     "label": "HRSA FY2025 Nation Fact Sheet",
+     "url": "https://data.hrsa.gov/api/factsheet/1/00/2025"
+    },
+    {
+     "label": "CRS R44970, The National Health Service Corps",
+     "url": "https://www.everycrsreport.com/reports/R44970.html"
+    },
+    {
+     "label": "Congressional Record H.Res.1697 debate",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7072.htm"
+    }
+   ],
+   "check_run": "q283/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11016,10 +11204,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Ways and Means held hearings in 2026 with the CEOs of the five largest health insurers and four large hospital systems. False if no such hearings occurred.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse lists Ways and Means hearings on Jan 22, 2026 (five insurer CEOs: Cigna, CVS, Ascendiun, UnitedHealth, Elevance) and Apr 28, 2026 (four hospital system CEOs: New-York Presbyterian, ECU Health, HCA, CommonSpirit). The counts match the test; \"largest\" is not tested by the data.",
+   "evidence": [
+    {
+     "label": "law.committee_meetings (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#committee_meetings-table",
+     "askamerica": true,
+     "sql": "SELECT m.event_id, m.meeting_date, m.title, m.meeting_type FROM law.committee_meetings m JOIN law.committee_meeting_committees c ON c.congress=m.congress AND c.chamber=m.chamber AND c.event_id=m.event_id WHERE c.committee_system_code='hswm00' AND m.meeting_date >= '2026-01-01' ORDER BY m.meeting_date"
+    },
+    {
+     "label": "law.committee_meeting_witnesses (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#committee_meeting_witnesses-table",
+     "askamerica": true,
+     "sql": "SELECT event_id, witness_name, position, organization FROM law.committee_meeting_witnesses WHERE event_id IN ('118887','119239') ORDER BY event_id, witness_name"
+    },
+    {
+     "label": "Congressional Record H7072",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7072.htm"
+    },
+    {
+     "label": "Ways and Means release Dec 14, 2026",
+     "url": "https://waysandmeans.house.gov/2026/12/14/house-passes-solutions-to-expand-access-to-care-and-hold-health-care-empires-accountable/"
+    }
+   ],
+   "check_run": "q284/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11050,10 +11259,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the package changes graduate medical education rules to stop urban hospitals from qualifying as rural for training slots. False if it has no such provision.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 225 of the package amends the GME residency-slot rules and sets a rural-hospital minimum distribution using the statutory rural definition (1886(d)(2)(D)). The Ways and Means release says the bill \"closes the loophole that large urban hospitals have used to take medical residency slots meant for rural hospitals\" (the \"treated as rural\" loophole). I read only part of the section text, not the clause excluding reclassified urban hospitals, so the closing of the loophole rests on the committee's own description.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7072 (Sec. 225)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7072.htm"
+    },
+    {
+     "label": "Ways and Means release Dec 14, 2026",
+     "url": "https://waysandmeans.house.gov/2026/12/14/house-passes-solutions-to-expand-access-to-care-and-hold-health-care-empires-accountable/"
+    }
+   ],
+   "check_run": "q284/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11082,10 +11300,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the package includes 11 health bills marked up by Ways and Means. False if the count differs.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Record quotes the \"11 different healthcare bills\" sentence, but I found no source that gives the count. The committee release names 9 Ways and Means bills (H.R. 9645, 3164, 8235, 9468, 5343, 8163, 3514, 9644, 5439) and says the legislation has \"more than a dozen policies\" from three committees. The count of 11 is neither confirmed nor ruled out.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7072",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7072.htm"
+    },
+    {
+     "label": "Ways and Means release Dec 14, 2026",
+     "url": "https://waysandmeans.house.gov/2026/12/14/house-passes-solutions-to-expand-access-to-care-and-hold-health-care-empires-accountable/"
+    },
+    {
+     "label": "Ways and Means July 2026 markup release",
+     "url": "https://waysandmeans.house.gov/2026/07/16/ways-means-committee-approves-legislation-to-expand-access-to-care-for-rural-patients-seniors-improve-health-care-price-transparency-hold-health-care-empires-accountable/"
+    }
+   ],
+   "check_run": "q284/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
