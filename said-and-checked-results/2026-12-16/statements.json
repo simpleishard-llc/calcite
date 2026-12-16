@@ -6706,10 +6706,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Venezuela's government officially announced it would release more than 1,000 political prisoners. False if the announced number is materially lower or no announcement exists. Cannot be determined if only Trump's account exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Rodríguez's government announced on 2026-12-15 a pardon for more than 1,000 people (about 1,200 per one report) charged or convicted over political \"destabilization\", but NPR says only more than 300 of them are detained, and Foro Penal counted about 319 jailed political prisoners beforehand. The statement is supported if \"release\" means pardoning more than 1,000 people, and not supported if it means freeing more than 1,000 people currently imprisoned.",
+   "evidence": [
+    {
+     "label": "Fox News G20 article",
+     "url": "https://www.foxnews.com/politics/trump-declares-america-undisputed-leader-world-g20-summit-concludes"
+    },
+    {
+     "label": "NPR, Venezuela's interim president announces a pardon for more than 1,000 people",
+     "url": "https://www.npr.org/2026/12/15/nx-s1-6079677/venezuelas-interim-president-announces-a-pardon-for-more-than-1-000-people"
+    },
+    {
+     "label": "Latin America Reports, largest pardon in history",
+     "url": "https://latinamericareports.com/venezuela-releases-political-prisoners-after-largest-pardon-in-history/15829/"
+    }
+   ],
+   "check_run": "q245/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6738,10 +6751,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official U.S. assessments state Iran's nuclear capability was knocked out by U.S. strikes. False if official intelligence assessments say it was not. Cannot be determined if assessments conflict or are not public. 'Essentially won' is not assessed.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "No official U.S. intelligence assessment could be read directly (the ODNI threat assessment and CRS pages refused the fetch), and the Fox article itself notes the IAEA cannot verify Iran's current stockpile or enrichment. Iran International reports the IAEA chief saying the 2026 war did little to set the program back, which is not a U.S. assessment, so the claim is not settled.",
+   "evidence": [
+    {
+     "label": "Fox News article (statement wording and IAEA caveat)",
+     "url": "https://www.foxnews.com/politics/trumps-g20-victory-lap-mixes-ambitious-promises-blunt-warnings-allies-adversaries"
+    },
+    {
+     "label": "Iran International on IAEA chief Grossi (IAEA view, not a U.S. assessment)",
+     "url": "https://www.iranintl.com/en/202612116150"
+    }
+   ],
+   "check_run": "q246/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6770,10 +6792,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Nvidia has announced or is near two new chip platforms beyond Blackwell. Cannot be determined because 'look obsolete' is a judgment; False only if Nvidia has no successor chips in development.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Fox News carries the reported sentence. Nvidia's roadmap, as reported by Tom's Hardware, lists Rubin (2026), Rubin Ultra (2027) and Feynman (2028) beyond Blackwell, so successor chips exist, which meets the true branch. Whether they make Blackwell \"look obsolete\" is a judgment and was not decided, and the \"exactly two chips\" count and \"close to\" timing are unverified.",
+   "evidence": [
+    {
+     "label": "Fox News G20 article",
+     "url": "https://www.foxnews.com/politics/trumps-g20-victory-lap-mixes-ambitious-promises-blunt-warnings-allies-adversaries"
+    },
+    {
+     "label": "Tom's Hardware Nvidia roadmap",
+     "url": "https://www.tomshardware.com/tech-industry/semiconductors/nvidia-enterprise-roadmap-rubin-rubin-ultra-feynman-and-silicon-photonics"
+    }
+   ],
+   "check_run": "q247/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7105,10 +7136,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Trump has publicly said he received no confirmation the woman was a spy while also saying Congress should keep investigating Huang. False if his statements show otherwise. Cannot be determined if his statements cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Trump said \"I don't know that she's a Chinese spy. We'll determine that.\" (Newsweek, Nov. 9–10) and, asked about lawmakers questioning Huang, said \"they're going to talk to him about everything... it's all open stuff\" (RedState, Dec. 1). Those match Fox's paraphrase of \"no confirmation\" and \"suggested\" continued investigation. Trump did not use those exact words, and he never said Congress \"should\" keep investigating.",
+   "evidence": [
+    {
+     "label": "Fox News article",
+     "url": "https://www.foxnews.com/politics/conservative-group-urges-house-leaders-reauthorize-select-committee-china-wake-nvidia-scandal"
+    },
+    {
+     "label": "Newsweek, Trump questions spy allegations",
+     "url": "https://www.newsweek.com/trump-nvidia-jensen-huang-china-spy-xi-talks-12721302"
+    },
+    {
+     "label": "RedState, Trump on Huang testimony",
+     "url": "https://redstate.com/terichristoph/2026/12/01/trump-weighs-in-on-jensen-huangs-congressional-testimony-n2210005"
+    }
+   ],
+   "check_run": "q248/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7137,10 +7181,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Trump signed an executive order on ending federal censorship that bars officials from suppressing protected speech (EO 14149, Jan. 20, 2025). False if no such order exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The order \"Restoring Freedom of Speech and Ending Federal Censorship\" was signed on January 20, 2025. Sec. 3(a) says no Federal department, agency, officer, employee or agent may act or use Federal resources contrary to the policy of ensuring that no one abridges the constitutionally protected speech of American citizens. The order's number (EO 14149) was not shown on the pages I read.",
+   "evidence": [
+    {
+     "label": "Federal Register presidential documents: censorship and Religious Liberty Commission orders (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT d.document_number, d.title, d.signing_date, d.publication_date FROM fedregister.fr_documents d WHERE d.doc_type='PRESDOC' AND (d.title ILIKE '%Censorship%' OR d.title ILIKE '%Religious Liberty Commission%') ORDER BY d.signing_date"
+    },
+    {
+     "label": "Federal Register documents 2025-01902 and 2025-08134 (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, title, signing_date FROM fedregister.fr_documents WHERE document_number IN ('2025-01902','2025-08134')"
+    },
+    {
+     "label": "White House EO text",
+     "url": "https://www.whitehouse.gov/presidential-actions/2025/01/restoring-freedom-of-speech-and-ending-federal-censorship/"
+    },
+    {
+     "label": "White House Bill of Rights Day message",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/presidential-message-on-bill-of-rights-day/"
+    }
+   ],
+   "check_run": "q249/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7169,10 +7234,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Trump established a Religious Liberty Commission by executive order. False if no such commission was established.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Executive Order 14291, \"Establishment of the Religious Liberty Commission,\" was signed on May 1, 2025. Section 2(a) establishes the Commission, and the order contemplates members from religious communities. The Commission's term ends July 4, 2026 unless the President extends it.",
+   "evidence": [
+    {
+     "label": "Federal Register presidential documents: censorship and Religious Liberty Commission orders (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT d.document_number, d.title, d.signing_date, d.publication_date FROM fedregister.fr_documents d WHERE d.doc_type='PRESDOC' AND (d.title ILIKE '%Censorship%' OR d.title ILIKE '%Religious Liberty Commission%') ORDER BY d.signing_date"
+    },
+    {
+     "label": "Federal Register documents 2025-01902 and 2025-08134 (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, title, signing_date FROM fedregister.fr_documents WHERE document_number IN ('2025-01902','2025-08134')"
+    },
+    {
+     "label": "White House EO 14291 text",
+     "url": "https://www.whitehouse.gov/presidential-actions/2025/05/establishment-of-the-religious-liberty-commission/"
+    },
+    {
+     "label": "White House Bill of Rights Day message",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/presidential-message-on-bill-of-rights-day/"
+    }
+   ],
+   "check_run": "q249/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7282,10 +7368,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if James Madison introduced proposed amendments to the First Congress in 1789 that became the Bill of Rights. False if the date or person is wrong.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The National Archives says James Madison introduced a list of amendments to the First Congress on June 8, 1789. The House passed a resolution based on his proposal, and the ratified amendments are now called the Bill of Rights.",
+   "evidence": [
+    {
+     "label": "National Archives, How Did it Happen",
+     "url": "https://www.archives.gov/founding-docs/bill-of-rights/how-did-it-happen"
+    },
+    {
+     "label": "White House Bill of Rights Day message",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/presidential-message-on-bill-of-rights-day/"
+    }
+   ],
+   "check_run": "q249/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7314,10 +7409,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Bill of Rights was ratified on Dec. 15, 1791, after more than two years of consideration from Madison's 1789 proposal. False if the date is wrong.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The National Archives says that by December 15, 1791, three-fourths of the states had ratified 10 of the 12 amendments Congress sent out, now known as the Bill of Rights. Madison's proposal came on June 8, 1789, so the span is about 2.5 years, which is more than two.",
+   "evidence": [
+    {
+     "label": "National Archives, How Did it Happen",
+     "url": "https://www.archives.gov/founding-docs/bill-of-rights/how-did-it-happen"
+    },
+    {
+     "label": "White House Bill of Rights Day message",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/presidential-message-on-bill-of-rights-day/"
+    }
+   ],
+   "check_run": "q249/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7418,10 +7522,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if declassified records show the CIA ran MKUltra programs that studied hypnosis and behavioral control on human subjects. False if the records show no such work.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The 1977 Senate MKULTRA hearing record, which I read directly, lists 8 hypnosis subprojects (2 combined with drugs), tests on human volunteers and on unwitting subjects, and a 1953 CIA memo on hypnosis experiments. That matches the test's true branch. Fox quotes Luna's sentence verbatim.",
+   "evidence": [
+    {
+     "label": "1977 Senate Hearing on MKULTRA (CIA reading-room mirror, 238 pp.)",
+     "url": "https://www.cia.gov/library/abbottabad-compound/9D/9D9A27BD7241E2074EAF81C7FC2C86CF_MK.Ultra_Senate.Hearings.pdf"
+    },
+    {
+     "label": "Fox News report of the hearing",
+     "url": "https://www.foxnews.com/politics/house-panel-examines-project-mkultra-links-second-gun-claims-rfk-assassination"
+    }
+   ],
+   "check_run": "q250/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7452,10 +7565,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Luna has publicly accused the LAPD and California of obstructing the task force on Sirhan's testimony and bullet forensics. Cannot be determined whether obstruction occurred; this test checks only what the record shows of the dispute (denial or refusal by the state or LAPD).",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Fox reports that Luna accused the LAPD and California of obstructing Sirhan's testimony and independent bullet forensic tests. It also records the state's denial: the corrections department said there was no subpoena, and that Sirhan could submit written testimony or appear through counsel. The LAPD had not responded. This rests on Fox's report, not a transcript or video of Luna's remarks, and whether obstruction occurred is not determined.",
+   "evidence": [
+    {
+     "label": "Fox News report of the hearing",
+     "url": "https://www.foxnews.com/politics/house-panel-examines-project-mkultra-links-second-gun-claims-rfk-assassination"
+    }
+   ],
+   "check_run": "q250/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7531,10 +7649,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Alito's dissent states that having the girl compete against transgender athletes very likely violates Title IX. False if the dissent says otherwise.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Alito's dissent (joined by Thomas) in K.M.K. v. WIAA, No. 26A458, says forcing K.M.K. to wrestle biological males \"subjects her to serious risk because of her sex and thus very likely violates Title IX.\" AP's \"transgender athletes\" paraphrases the opinion's \"biological males\", and the \"very likely\" quote and the Title IX conclusion match the opinion.",
+   "evidence": [
+    {
+     "label": "Alito dissent, K.M.K. v. WIAA (12/15/2026)",
+     "url": "https://www.supremecourt.gov/opinions/26pdf/26a458_4gd5.pdf"
+    },
+    {
+     "label": "Docket 26A458",
+     "url": "https://www.supremecourt.gov/docket/docketfiles/html/public/26a458.html"
+    },
+    {
+     "label": "PBS NewsHour",
+     "url": "https://www.pbs.org/newshour/politics/supreme-court-wont-intervene-in-lawsuit-over-washington-states-trans-athlete-rules"
+    }
+   ],
+   "check_run": "q251/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7601,10 +7732,41 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the college hockey or other sports provisions were added to the college sports bill at the last minute without committee consideration. Cannot be determined if the bill's legislative history cannot be read; False if those provisions were in the bill from committee markup.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The 20% international-athlete cap does not appear in the committee-reported or Senate-passed S. 4668 text or in H.R. 11170 as introduced, and the Dec. 9 House rule was closed to amendments, so it was added after committee stages (the Guardian says after the failed Dec. 10 vote). The revised House text and the House action adding it are not in the warehouse and I did not read them, and \"zero discussion\" is a loose quantifier I could not test.",
+   "evidence": [
+    {
+     "label": "Congress bill actions, S. 4668 (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_seq, action_date, source_system, text FROM law.bill_actions WHERE congress=119 AND bill_type='s' AND bill_number=4668 ORDER BY action_seq"
+    },
+    {
+     "label": "Congress bill actions, H. Res. 1692 (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_seq, action_date, text FROM law.bill_actions WHERE congress=119 AND bill_type='hres' AND bill_number=1692 ORDER BY action_seq"
+    },
+    {
+     "label": "Congress bill actions, H.R. 11170 (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_seq, action_date, text FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=11170 ORDER BY action_seq"
+    },
+    {
+     "label": "The Guardian 2026-12-15",
+     "url": "https://www.theguardian.com/sport/2026/dec/15/us-house-passes-sweeping-overhaul-college-sports"
+    },
+    {
+     "label": "S. 4668 engrossed text (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4668es/html/BILLS-119s4668es.htm"
+    },
+    {
+     "label": "H.R. 11170 as introduced (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11170ih/html/BILLS-119hr11170ih.htm"
+    }
+   ],
+   "check_run": "q252/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7633,10 +7795,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Blanche has publicly said DOJ had no evidence Huang or Nvidia committed a crime while investigations into other companies continue. False if his statements show otherwise. Cannot be determined if the statement cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Fox News (2026-12-15) carries the sentence as written. TheNextWeb's report of Blanche's December 6 ABC \"This Week\" interview has him saying DOJ has no evidence of a crime by Nvidia or Huang and that it is investigating Megaspeed and other companies over possible chip diversion to China. I did not read the ABC transcript itself, so the quoted wording is unconfirmed.",
+   "evidence": [
+    {
+     "label": "Fox News article",
+     "url": "https://www.foxnews.com/politics/conservative-group-urges-house-leaders-reauthorize-select-committee-china-wake-nvidia-scandal"
+    },
+    {
+     "label": "TheNextWeb on Blanche on ABC",
+     "url": "https://thenextweb.com/news/blanche-nvidia-huang-no-evidence-crime-abc-this-week"
+    }
+   ],
+   "check_run": "q253/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7835,10 +8006,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Cotton told the Wall Street Journal that Lutnick and his deputies repeatedly failed to heed warnings about companies suspected of diverting AI chips. Cannot be determined whether the warnings were ignored; this test checks the statement's record.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "CBS News, in the article read directly, states Cotton told the WSJ that Lutnick and his deputies repeatedly failed to heed warnings about companies suspected of diverting chips to China, including Megaspeed. AI Weekly's summary of the WSJ story carries a Cotton quote about Lutnick not responding to \"my many letters warning about these Chinese Communist front companies\". The WSJ text was refused (HTTP 401), so I did not read Cotton's words in the WSJ itself, and whether the warnings were in fact ignored is not decided here.",
+   "evidence": [
+    {
+     "label": "CBS News article",
+     "url": "https://www.cbsnews.com/news/senate-intelligence-tech-chip-diversion-china/"
+    },
+    {
+     "label": "AI Weekly summary of the WSJ report",
+     "url": "https://aiweekly.co/alerts/cotton-says-lutnick-ignored-warnings-on-china-ai-chip-diversion"
+    }
+   ],
+   "check_run": "q254/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7867,10 +8047,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a letter from Cotton to Lutnick about the company dated October 2025 or earlier is on record. False if his first letter is later. Cannot be determined if the letter is not public.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Cotton's own letter to Lutnick, dated October 13, 2025 and posted on his Senate site, asks Commerce to investigate Megaspeed. That is October 2025, so it meets the \"October 2025 or earlier\" branch. The CBS wording (\"as early as October 2025\") is consistent with it, though I did not search for an earlier letter.",
+   "evidence": [
+    {
+     "label": "Cotton letter to Lutnick, Oct 13, 2025",
+     "url": "https://www.cotton.senate.gov/imo/media/doc/101325lutnickletter.pdf"
+    },
+    {
+     "label": "CBS News article",
+     "url": "https://www.cbsnews.com/news/senate-intelligence-tech-chip-diversion-china/"
+    }
+   ],
+   "check_run": "q254/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7901,10 +8090,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a documented case shows the administration recently told a Virginia constituent of Subramanyam's that she has an unknown legal status, affecting her Medicare. Cannot be determined if the individual case is not public; False only if the record shows otherwise.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Congressional Record confirms Rep. Subramanyam said this about a constituent named Sylvia, who he says is a citizen born to a servicemember stationed in England and now has cancer. No independent document, such as an agency notice, case record or news report, was found to confirm that the administration told her she has an unknown legal status, so the case cannot be verified or ruled out.",
+   "evidence": [
+    {
+     "label": "Congressional Record, House, 2026-12-14, \"Medicare Is a Promise\" (H7051-H7052)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7051-4.htm"
+    }
+   ],
+   "check_run": "q255/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7975,10 +8169,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Virginia closed public schools rather than integrate them under Massive Resistance (e.g. Prince Edward County 1959-64). False if no school closures occurred.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Encyclopedia Virginia records that Governor Almond closed public schools in Warren County, Charlottesville and Norfolk in autumn 1958 under Massive Resistance, locking out nearly 13,000 students. Prince Edward County then closed all its public schools in September 1959, and they stayed closed until the 1964 Supreme Court ruling. The Congressional Record confirms the speaker's wording.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7051-H7052, Dec 14 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7051-4.htm"
+    },
+    {
+     "label": "Encyclopedia Virginia, Massive Resistance",
+     "url": "https://encyclopediavirginia.org/entries/massive-resistance/"
+    },
+    {
+     "label": "Encyclopedia Virginia, Moton School Strike and Prince Edward County School Closings",
+     "url": "https://encyclopediavirginia.org/entries/moton-school-strike-and-prince-edward-county-school-closings/"
+    }
+   ],
+   "check_run": "q256/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8009,10 +8216,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Barbara Johns was 16 when she led the 1951 student strike at Moton High School in Farmville, Virginia. False if her age, the year or place differs.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Encyclopedia Virginia calls her \"Sixteen-year-old Barbara Rose Johns\" and dates the Moton High School walkout in Farmville, Prince Edward County, to April 23, 1951. The Congressional Record confirms the speaker's wording. The age, year and place all match the test.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7051-H7052, Dec 14 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7051-4.htm"
+    },
+    {
+     "label": "Encyclopedia Virginia, Moton School Strike and Prince Edward County School Closings",
+     "url": "https://encyclopediavirginia.org/entries/moton-school-strike-and-prince-edward-county-school-closings/"
+    },
+    {
+     "label": "Encyclopedia Virginia, Massive Resistance (timeline entry for April 23, 1951)",
+     "url": "https://encyclopediavirginia.org/entries/massive-resistance/"
+    }
+   ],
+   "check_run": "q256/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8075,10 +8295,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official figures show more than 800,000 foreign nationals naturalized through military service since World War I. False if the official figure is materially lower.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "CRS report R48163 (updated May 13, 2026) states that approximately 818,000 foreign nationals have naturalized through military service since the end of World War I, which exceeds 800,000.",
+   "evidence": [
+    {
+     "label": "CRS R48163 Foreign Nationals in the U.S. Armed Forces (May 13, 2026)",
+     "url": "https://www.everycrsreport.com/files/2026-05-13_R48163_90f281c734b9c817ad35aca22bdf5d68d8ffbc4d.pdf"
+    }
+   ],
+   "check_run": "q257/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8107,10 +8332,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official figures show nearly 50,000 noncitizens currently serving in the active and reserve forces. False if the official figure is materially different. Cannot be determined if no current official count is published.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "CRS R48163 states that, per DOD data (Defense Manpower Data Center data provided to CRS on May 4, 2026), nearly 50,000 foreign nationals were serving in active and reserve components as of February 2026. That matches the statement's figure.",
+   "evidence": [
+    {
+     "label": "CRS R48163 Foreign Nationals in the U.S. Armed Forces (May 13, 2026)",
+     "url": "https://www.everycrsreport.com/files/2026-05-13_R48163_90f281c734b9c817ad35aca22bdf5d68d8ffbc4d.pdf"
+    }
+   ],
+   "check_run": "q257/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8139,10 +8369,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if S. 1759 as passed requires the FAA to issue a final rule within two years of enactment establishing a noise-based certification standard. False if the text says otherwise.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Section 2(a) of S. 1759 as passed by the Senate says \"Not later than 2 years after the date of enactment ... the Administrator of the Federal Aviation Administration ... shall issue a final rule to create a noise-based certification standard for the operation of civil supersonic aircraft.\" The text read into the House record is identical.",
+   "evidence": [
+    {
+     "label": "Congress bill text versions, S. 1759 (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+     "askamerica": true,
+     "sql": "SELECT version_type, version_date, url FROM law.bill_text_versions WHERE congress=119 AND bill_type='s' AND bill_number=1759"
+    },
+    {
+     "label": "S. 1759 engrossed in Senate (GovInfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1759es/html/BILLS-119s1759es.htm"
+    },
+    {
+     "label": "Congressional Record 2026-12-14 H7057",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7057.htm"
+    }
+   ],
+   "check_run": "q258/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8203,10 +8448,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if current FAA rules (14 CFR 91.817) prohibit civil supersonic flight over the U.S. without special FAA authorization. False if no such prohibition exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "14 CFR 91.817(a) bars operating a civil aircraft in the U.S. above Mach 1 unless it complies with an FAA authorization issued under 91.818. The current eCFR text matches the 2024 CFR text, and the July 2026 NPRM is only proposed.",
+   "evidence": [
+    {
+     "label": "Federal Register documents on supersonic flight, 2025–2026 (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT title, publication_date, doc_type, action FROM fedregister.fr_documents WHERE (title ILIKE '%supersonic%' OR title ILIKE '%sonic boom%') AND publication_date >= '2025-01-01' ORDER BY publication_date DESC FETCH FIRST 15 ROWS ONLY"
+    },
+    {
+     "label": "eCFR current 14 CFR 91.817",
+     "url": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-14?part=91&section=91.817"
+    },
+    {
+     "label": "GovInfo CFR 2024 14 CFR 91.817",
+     "url": "https://www.govinfo.gov/content/pkg/CFR-2024-title14-vol2/xml/CFR-2024-title14-vol2-sec91-817.xml"
+    }
+   ],
+   "check_run": "q259/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8235,10 +8495,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the FAA published a notice of proposed rulemaking in summer 2026 to enable supersonic flight over land. False if no such notice was published then.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse holds Federal Register document 2026-13440, a Proposed Rule titled \"Enabling Supersonic Overland Flight,\" published 2026-07-02, within summer 2026. The Federal Register API lists the Federal Aviation Administration as the agency. The abstract says it would repeal the ban on civil supersonic flight over land.",
+   "evidence": [
+    {
+     "label": "Federal Register documents on supersonic flight, 2026 (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, doc_type, publication_date, title FROM fedregister.fr_documents WHERE \"year\"=2026 AND (title ILIKE '%supersonic%' OR title ILIKE '%sonic boom%') ORDER BY publication_date"
+    },
+    {
+     "label": "Congressional Record H7057",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7057.htm"
+    },
+    {
+     "label": "Federal Register API doc 2026-13440",
+     "url": "https://www.federalregister.gov/api/v1/documents/2026-13440.json"
+    }
+   ],
+   "check_run": "q260/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8267,10 +8542,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the House-passed version of the SAM Act was held at the Senate desk for about nine months. False if the interval differs materially.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "H.R. 3410, the House version of the SAM Act, passed the House on 2026-03-24 and was received in the Senate and referred to Commerce Committee on 2026-03-25. The speech was on 2026-12-14, so the interval is about 8.7 months, which matches \"about nine months.\" The bill was referred to committee rather than literally held at the desk, so \"on the desk\" is figurative. The Senate passed its own S. 1759 on 2026-12-10.",
+   "evidence": [
+    {
+     "label": "Congress bill actions, H.R. 3410 and S. 1759 (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, action_seq, action_date, source_system, text FROM law.bill_actions WHERE congress=119 AND ((bill_type='hr' AND bill_number=3410) OR (bill_type='s' AND bill_number=1759)) ORDER BY bill_type, action_seq"
+    },
+    {
+     "label": "Congressional Record H7057",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7057.htm"
+    }
+   ],
+   "check_run": "q260/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8331,10 +8617,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if glyphosate's EPA registration review has been under way for about 17 years (since about 2009). False if the review began materially later.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "EPA's glyphosate page says \"2009: EPA initiated glyphosate's registration review,\" with docket EPA-HQ-OPP-2009-0361. The review is still open, with EPA actions listed through fall 2026, so about 17 years (2009 to December 2026) fits.",
+   "evidence": [
+    {
+     "label": "EPA glyphosate page (regulatory history, registration review docket)",
+     "url": "https://www.epa.gov/ingredients-used-pesticide-products/glyphosate"
+    }
+   ],
+   "check_run": "q261/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8395,10 +8686,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if EPA has publicly stated its glyphosate review is on track to finish within the next year. False if EPA's stated timeline is different.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "EPA's Sept 23, 2026 release says completion of the updated human health risk assessment and carcinogenicity evaluation is \"anticipated in early 2027\". I found no EPA statement that the whole registration review is on track to finish within a year. EPA's earlier target of finishing in 2026 has slipped, and H.R. 11333 itself sets Dec 31, 2027.",
+   "evidence": [
+    {
+     "label": "EPA and HHS glyphosate partnership release",
+     "url": "https://www.epa.gov/newsreleases/epa-and-hhs-announce-new-scientific-partnership-strengthen-glyphosate-review"
+    },
+    {
+     "label": "Food Safety Magazine, Sept 23, 2026",
+     "url": "https://www.food-safety.com/articles/11862-epa-announces-glyphosate-safety-review-efforts-decision-expected-by-early-2027-experts-question-scientific-rigor"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7059-2.htm"
+    }
+   ],
+   "check_run": "q262/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8427,10 +8731,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official reports show EPA has completed about 57% of interim registration-review decisions and FWS/NMFS about 23% of required ESA consultations. False if the published shares differ materially.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "EPA's registration review page says EPA has \"issued interim decisions for 57% of total number of cases\", which matches the first half of the statement. I found no official source giving about 23% for FWS/NMFS Endangered Species Act consultations. EPA's pages say only that such consultation is required before a final decision.",
+   "evidence": [
+    {
+     "label": "EPA registration review status page (node 281886)",
+     "url": "https://www.epa.gov/node/281886"
+    },
+    {
+     "label": "EPA ESA/registration review page (node 278441)",
+     "url": "https://www.epa.gov/node/278441"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7059-2.htm"
+    }
+   ],
+   "check_run": "q262/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8459,10 +8776,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official data show staffing cuts of about 36% at FWS and 25% at NMFS under this administration. False if official staffing figures differ materially. Cannot be determined if staffing data for the period are not published.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "OPM headcount (officials.federal_workforce_by_agency) puts FWS at 8,742 in Jan 2025 and 6,024 in Oct 2026, a 31.1% drop. The largest drop from any month in 2024-2026 is 33.9% (9,115 in Jun 2024 to 6,027 in Mar 2026), so no window reaches 36%. The table has only NOAA as a whole, which fell 12,407 to 9,879 (20.4%) over the same span. It cannot isolate NMFS, so the 25% figure is untested; OPM data may differ from the speaker's source (for example by occupation or by counting only permanent staff).",
+   "evidence": [
+    {
+     "label": "OPM federal workforce headcount, Fish and Wildlife Service and NOAA, 2024–2026 (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#federal_workforce_by_agency-table",
+     "askamerica": true,
+     "sql": "SELECT snapshot_month, agency_subelement, SUM(headcount) hc FROM officials.federal_workforce_by_agency WHERE agency_subelement IN ('U.S. FISH AND WILDLIFE SERVICE','NATIONAL OCEANIC AND ATMOSPHERIC ADMINISTRATION') AND year IN (2024,2025,2026) GROUP BY snapshot_month, agency_subelement ORDER BY 2,1"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7059-2.htm"
+    }
+   ],
+   "check_run": "q262/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8491,10 +8819,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if about 160 public laws have been enacted in the 119th Congress. False if the count differs materially.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "law.bills holds 163 Public Laws and 2 Private Laws for the 119th Congress, with the latest enactment on 2026-12-10. That matches \"about 160\", and the Congress is not yet finished.",
+   "evidence": [
+    {
+     "label": "Congress public and private laws enacted, 119th Congress (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT law_type, COUNT(*) n, MAX(latest_action_date) mx FROM law.bills WHERE congress=119 AND law_number IS NOT NULL GROUP BY law_type"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7059-2.htm"
+    }
+   ],
+   "check_run": "q262/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8555,10 +8894,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if glyphosate is among the most extensively studied pesticides, per regulatory reviews. Cannot be determined because 'one of the most well-studied' is a comparative judgment without a standard measure.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Congressional Record confirms Thompson said this. I found no source that measures or ranks how heavily glyphosate has been studied against other pesticides, so the comparative phrase cannot be decided. The test also swaps \"crop protection tool\" for \"pesticide\".",
+   "evidence": [
+    {
+     "label": "Congressional Record H7059, Dec. 14, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7059-2.htm"
+    },
+    {
+     "label": "EPA glyphosate page",
+     "url": "https://www.epa.gov/ingredients-used-pesticide-products/glyphosate"
+    }
+   ],
+   "check_run": "q263/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8587,10 +8935,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if regulators in Canada, Australia, Japan, Korea and the EU have concluded glyphosate is safe when used per label. False if any of them concluded otherwise.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "EPA's page says its \"not likely to be carcinogenic\" classification is consistent with conclusions from Canada's PRD, Australia's APVMA, EFSA, ECHA and Japan's FSCJ. EPA itself says glyphosate \"is safe when used according to the label\". The page gives no Korean regulator conclusion and does not state a label-use safety finding for the other regulators. Nothing I read contradicts any of the five.",
+   "evidence": [
+    {
+     "label": "EPA glyphosate page",
+     "url": "https://www.epa.gov/ingredients-used-pesticide-products/glyphosate"
+    },
+    {
+     "label": "Congressional Record H7059, Dec. 14, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7059-2.htm"
+    }
+   ],
+   "check_run": "q263/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8619,10 +8976,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the House passed a negotiated farm bill on Friday, Dec. 11, 2026, that includes funding for EPA's pesticide review backlog. False if the bill was not passed then or has no such funding.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The OPB/AP and AgWeb/Reuters articles confirm the House passed the negotiated farm bill 376-43 on Friday, Dec. 11, 2026. I read no farm bill text or report showing it funds EPA's pesticide review backlog, so the funding branch of the test is undecided.",
+   "evidence": [
+    {
+     "label": "OPB/AP, House passes 5-year farm bill",
+     "url": "https://www.opb.org/article/2026/12/11/the-house-passes-a-5-year-farm-bill-with-rare-buy-in-from-both-parties-senate-action-awaits/"
+    },
+    {
+     "label": "AgWeb/Reuters, House passes farm bill",
+     "url": "https://www.agweb.com/news/policy/house-passes-long-awaited-farm-bill-pleasing-ranchers-and-delaying-snap-cuts"
+    },
+    {
+     "label": "Congressional Record H7059, Dec. 14, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7059-2.htm"
+    }
+   ],
+   "check_run": "q263/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8689,10 +9059,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the House companion to the Guidance Out of Darkness Act, sponsored by Rep. Comer, passed the House by voice vote on March 23, 2025. False if the date, sponsor or vote differ.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "H.R. 1515, sponsored by Rep. Comer, passed the House by voice vote on March 3, 2025, per the warehouse's House floor actions and the engrossed bill text (\"Passed the House of Representatives March 3, 2025\"), not on March 23, 2025. The sponsor and the voice vote match; the date does not.",
+   "evidence": [
+    {
+     "label": "Congress bill actions, H.R. 1515 (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT a.action_seq, a.action_date, a.source_system, a.text FROM law.bill_actions a WHERE a.congress=119 AND a.bill_type='hr' AND a.bill_number=1515 ORDER BY a.action_seq"
+    },
+    {
+     "label": "Congress bill record, H.R. 1515 (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, sponsor_bioguide_id, introduced_date, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=1515"
+    },
+    {
+     "label": "Congressional Record 2026-12-14 H7060 (statement text as spoken)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7060.htm"
+    },
+    {
+     "label": "H.R. 1515 as passed by the House (govinfo): \"Passed the House of Representatives March 3, 2025.\"",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1515eh/html/BILLS-119hr1515eh.htm"
+    }
+   ],
+   "check_run": "q264/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8721,10 +9112,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if, before 2017, federal agencies did not consistently post guidance documents online. Cannot be determined if no systematic record of posting practice exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "EO 13891 (2019) ordered agencies to establish or maintain guidance databases, and a 2020 CEI review found portals still being set up. I found no systematic record of how agencies posted guidance before 2017, so neither branch of the test is decided.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-14 H7060",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7060.htm"
+    },
+    {
+     "label": "EO 13891, 84 FR 55235",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2019-10-15/html/2019-22623.htm"
+    },
+    {
+     "label": "CEI on the EO 13891 portals",
+     "url": "https://cei.org/blog/the-e-o-13891-guidance-document-portal-an-exercise-in-utility/"
+    }
+   ],
+   "check_run": "q264/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8753,10 +9157,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Biden administration rescinded Executive Order 13891. False if it did not.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "EO 13992 (Jan 20, 2021, President Biden) revoked EO 13891, as stated in CEQ's April 2021 Federal Register notice, which I read.",
+   "evidence": [
+    {
+     "label": "CEQ rescission, 86 FR 19149",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2021-04-13/html/2021-07398.htm"
+    },
+    {
+     "label": "GW Regulatory Studies Center commentary",
+     "url": "https://regulatorystudies.columbian.gwu.edu/node/3431"
+    },
+    {
+     "label": "Congressional Record 2026-12-14 H7060",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7060.htm"
+    }
+   ],
+   "check_run": "q264/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8785,10 +9202,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if agencies took down guidance webpages after EO 13891 was rescinded. False if the pages remained. Cannot be determined if no record of the removals exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "After EO 13992, agencies rescinded their EO 13891 guidance regulations, which GW counted at 16 of 31 by July 2021. CEQ said it would keep posting guidance on its websites, and one agency notice said its guidance website would stay active with references to EO 13891 removed. I found no record of agencies pulling their guidance pages down, so neither branch of the test is decided.",
+   "evidence": [
+    {
+     "label": "CEQ rescission, 86 FR 19149",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2021-04-13/html/2021-07398.htm"
+    },
+    {
+     "label": "GW Regulatory Studies Center commentary",
+     "url": "https://regulatorystudies.columbian.gwu.edu/node/3431"
+    }
+   ],
+   "check_run": "q264/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8857,10 +9283,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Walkinshaw's district (Virginia's 11th) is home to thousands of federal workers. False if it is not.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The quote is confirmed in the Congressional Record, but no source read gives a federal-employee count for Virginia's 11th District; the warehouse's OPM workforce data is by duty-station state, not district, so the \"thousands\" figure is undecided.",
+   "evidence": [
+    {
+     "label": "OPM federal workforce headcount stationed in Virginia, latest month (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#federal_workforce_by_agency-table",
+     "askamerica": true,
+     "sql": "SELECT snapshot_month, SUM(headcount) AS hc FROM officials.federal_workforce_by_agency WHERE state_abbr='VA' AND snapshot_month = (SELECT MAX(snapshot_month) FROM officials.federal_workforce_by_agency) GROUP BY snapshot_month"
+    },
+    {
+     "label": "Congressional Record H7060, 2026-12-14",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7060.htm"
+    },
+    {
+     "label": "Census Reporter VA-11 profile (no class-of-worker text)",
+     "url": "https://censusreporter.org/profiles/50000US5111-congressional-district-11-va/"
+    }
+   ],
+   "check_run": "q265/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8923,10 +9364,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if USPS has stated support for the CIPZIP Act's reforms. False if USPS opposes them. Cannot be determined if no USPS position is public.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Congressional Record confirms Rep. Timmons said USPS supports the bill's reforms, but it cites no USPS statement. The only USPS-side evidence is a FreightWaves report that Postmaster General Steiner favored committee-passed separate legislation creating a ZIP code modification pilot program with feasibility criteria, which resembles S. 3175 but is not tied to it by name. No USPS statement naming S. 3175 or the CIPZIP Act was found, so support is plausible and not confirmed, and opposition is not shown.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7061, 2026-12-14",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7061.htm"
+    },
+    {
+     "label": "FreightWaves, Senate ZIP code changes would cause \"irreparable harm,\" postal chief says",
+     "url": "https://freightwaves.com/news/senate-zip-code-changes-would-cause-irreparable-harm-postal-chief-says"
+    }
+   ],
+   "check_run": "q266/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8987,10 +9437,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Civil Rights Cold Case Records Collection Act of 2018 (enacted in 2019) created the review board to establish a public records collection. False if the year or purpose differ.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Section 5(a) of P.L. 115-426 (S. 3191, enacted Jan. 8, 2019) established the Review Board, so the year and creation are correct. The Collection is established by the Archivist (sec. 3(a)(1)), while the board's charge is to ensure and facilitate review, transmission to the Archivist, and public disclosure (secs. 5(b)(1), 5(h)), so \"charged with establishing and maintaining a collection\" matches only loosely.",
+   "evidence": [
+    {
+     "label": "Congress bill record, S. 3191 (115th Congress) (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_text, latest_action_date, law_type, law_number FROM law.bills WHERE congress=115 AND bill_type='s' AND bill_number=3191"
+    },
+    {
+     "label": "Public Law 115-426 full text, govinfo",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-115publ426/html/PLAW-115publ426.htm"
+    }
+   ],
+   "check_run": "q267/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9021,10 +9482,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Hattie DeBardelaben, 46, was beaten to death by law enforcement officers in Alabama in 1945. False if the record shows different facts.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Review Board's October 30, 2024 release and the National Archives press release both describe Hattie DeBardelaben as a 46-year-old Black mother and grandmother killed in 1945. The Review Board's release says she was beaten to death by law enforcement authorities, and places the killing in Autauga County, Alabama, on March 23, 1945.",
+   "evidence": [
+    {
+     "label": "Review Board release",
+     "url": "https://www.coldcaserecords.gov/content/blog/2024-10-28-hastening-historys-judgment/"
+    },
+    {
+     "label": "National Archives press release",
+     "url": "https://www.archives.gov/press/press-releases/2025/nr25-01"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7063.htm"
+    }
+   ],
+   "check_run": "q268/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9055,10 +9529,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Cold Case Records Review Board released 69 pages of FBI and DOJ records on DeBardelaben's killing in 2024. False if the year or count differ.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Review Board's October 30, 2024 release says the records are FBI and Department of Justice records surrounding the 1945 death and \"comprise 69 pages\". That matches the year and the page count in the statement.",
+   "evidence": [
+    {
+     "label": "Review Board release",
+     "url": "https://www.coldcaserecords.gov/content/blog/2024-10-28-hastening-historys-judgment/"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7063.htm"
+    }
+   ],
+   "check_run": "q268/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9087,10 +9570,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if S. 1510 extends the review board's authorization by four years and strengthens its ability to obtain state and local records. False if the bill text differs.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The engrossed text of S. 1510 changes the board's tenure in section 5(n)(1) of the 2018 Act from \"7 years\" to \"11 years\", an extension of four years. It also strikes the exception for State or local governments in section 3(a)(2)(A)(i), and adds full reimbursement of their copying and mailing costs and a presumption of release.",
+   "evidence": [
+    {
+     "label": "S. 1510 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1510es/html/BILLS-119s1510es.htm"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7063.htm"
+    }
+   ],
+   "check_run": "q268/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9121,10 +9613,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the 2018 law began as a class project by AP government students at Hightstown High School, New Jersey. False if it originated elsewhere.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Review Board's May 22, 2025 article says students in Stu Wexler's Advanced Placement Government class in Hightstown, New Jersey, researched civil rights cold cases and then built the effort that became the Civil Rights Cold Case Records Collection Act, signed in 2019. The article's title calls it \"a class project\". The Act was passed in December 2018, so the test's \"2018 law\" fits.",
+   "evidence": [
+    {
+     "label": "Review Board article",
+     "url": "https://www.coldcaserecords.gov/content/blog/2025-05-22-a-class-project-that-took-years-and-ended-up-on-the-presidents-desk/"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7063.htm"
+    }
+   ],
+   "check_run": "q268/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9185,10 +9686,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if FMLA (29 U.S.C. 2612(f)) lets an employer limit married spouses employed by it to 12 combined weeks for some leave reasons, while spouses at different employers each get 12. False if the law does not allow this.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "29 U.S.C. 2612(f)(1) says that when a husband and wife are employed by the same employer, their combined leave \"may be limited to 12 workweeks\" in a 12-month period. This applies to birth or placement leave and to care for a sick parent. It does not apply to the spouse's own serious health condition or to caring for a sick spouse or child. The 12-week entitlement under 2612(a)(1) is individual, so spouses at different employers each get 12. S. 3321 repeals 2612(f).",
+   "evidence": [
+    {
+     "label": "U.S. Code, 29 U.S.C. 2612 (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT citation, section_text FROM law.usc_sections WHERE title_number='29' AND citation LIKE '%2612%' FETCH FIRST 2 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record 2026-12-14 H7064",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7064.htm"
+    },
+    {
+     "label": "S. 3321 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s3321es/html/BILLS-119s3321es.htm"
+    }
+   ],
+   "check_run": "q269/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9217,10 +9733,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if data show military families are disproportionately affected because military spouses often work for DoD or its contractors. Cannot be determined if no data on affected couples exist.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "No data on couples affected by the FMLA same-employer cap, or on military spouses employed by DoD or its contractors, was found. Search scope: the AskAmerica warehouse catalog, the Congressional Record page and the S. 3321 text, which assert the claim without data; no wider web search was made.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-14 H7064",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7064.htm"
+    },
+    {
+     "label": "S. 3321 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s3321es/html/BILLS-119s3321es.htm"
+    }
+   ],
+   "check_run": "q269/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9281,10 +9806,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if current FMLA law lets employers require married couples at the same employer to share one 12-week period. False if it does not.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "29 U.S.C. 2612(f)(1) says that when a husband and wife entitled to leave work for the same employer, their combined leave \"may be limited to 12 workweeks\", so employers may require sharing. The cap covers only certain leave types (new child, parent care), a limit the statement omits and the Congressional Record debate describes.",
+   "evidence": [
+    {
+     "label": "29 U.S.C. 2612 (govinfo USCODE-2023 title 29)",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title29/html/USCODE-2023-title29-chap28-subchapI-sec2612.htm"
+    },
+    {
+     "label": "Congressional Record 2026-12-14 H7064",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7064.htm"
+    }
+   ],
+   "check_run": "q270/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9345,10 +9879,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if S. 3321 passed the Senate before the House vote. False if it had not.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse shows S. 3321 \"Passed Senate without amendment by Voice Vote\" on 2026-11-19, and it was received in the House on 2026-11-20. That is before the House vote on 2026-12-14. The sentence appears in the Congressional Record. The \"President's desk\" part is a forward-looking statement that follows from the same-text passage.",
+   "evidence": [
+    {
+     "label": "Congress bill actions, S. 3321 (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_seq, action_date, \"text\" FROM law.bill_actions WHERE congress=119 AND bill_type='s' AND bill_number=3321 ORDER BY action_seq"
+    },
+    {
+     "label": "Congressional Record 2026-12-14 H7064",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7064.htm"
+    }
+   ],
+   "check_run": "q271/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9377,10 +9922,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if, under current FMLA, married couples at the same employer can be limited to 12 combined weeks for the birth of a child or care of a seriously ill parent. False if the law does not allow this.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "29 U.S.C. 2612(f)(1) says that when a husband and wife entitled to leave work for the same employer, the aggregate leave for both \"may be limited to 12 workweeks\" in a 12-month period. This applies to leave for the birth, adoption or placement of a child (2612(a)(1)(A)-(B)) and to care for a sick parent (2612(a)(1)(C)). The limit is permissive, so \"can be forced\" matches. It does not cover a spouse's own illness or care of a spouse.",
+   "evidence": [
+    {
+     "label": "29 U.S.C. 2612 (govinfo U.S. Code 2023)",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title29/html/USCODE-2023-title29-chap28-subchapI-sec2612.htm"
+    },
+    {
+     "label": "Congressional Record 2026-12-14 H7064",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7064.htm"
+    }
+   ],
+   "check_run": "q271/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9441,10 +9995,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if GAO has reported at least 130 federal broadband programs across 15 agencies. False if GAO's counts differ materially.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "GAO's May 2023 testimony (read as a copy hosted on the House E&C Democrats' site) says it identified \"at least 133 funding programs—administered across 15 agencies\" that can support broadband access. 133 is at least 130, and the agency count matches. GAO's July 2026 testimony (GAO-26-109297) uses the looser \"over 100 programs administered by 15 agencies\", which does not conflict.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7064 (statement as spoken)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7064.htm"
+    },
+    {
+     "label": "GAO testimony May 2023 (Von Ah), copy on E&C Democrats site",
+     "url": "https://democrats-energycommerce.house.gov/sites/evo-subsites/democrats-energycommerce.house.gov/files/documents/Testimony_OI_Von%20Ah_2023.05.10.pdf"
+    },
+    {
+     "label": "GAO-26-109297 testimony, July 2026",
+     "url": "https://files.gao.gov/reports/GAO-26-109297/index.html"
+    }
+   ],
+   "check_run": "q272/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9473,10 +10040,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if H.R. 2805 was reported by Energy and Commerce by a unanimous vote. False if the vote was not unanimous.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse's bill actions for H.R. 2805 (119th Congress) record on 2026-09-16: \"Committee Consideration and Mark-up Session Held\" and \"Ordered to be Reported by the Yeas and Nays: 34 - 0.\" A 34-0 vote has no dissent. The earlier subcommittee step was a voice vote, and the committee-level 34-0 is what the statement describes.",
+   "evidence": [
+    {
+     "label": "Congress bill actions, H.R. 2805 (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_date, text FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=2805 ORDER BY action_seq"
+    },
+    {
+     "label": "Congress committee activities, H.R. 2805 (queried Dec. 16, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_committee_activities-table",
+     "askamerica": true,
+     "sql": "SELECT activity_name, activity_date, committee_system_code FROM law.bill_committee_activities WHERE congress=119 AND bill_type='hr' AND bill_number=2805"
+    },
+    {
+     "label": "Congressional Record H7064 (statement as spoken)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7064.htm"
+    }
+   ],
+   "check_run": "q272/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9537,10 +10121,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if federal data (FCC) show millions of rural Americans with few or no broadband providers. False if the data show otherwise.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The FCC's 2024 Section 706 Report (Dec. 2022 data) finds about 28% of people in rural areas lack 100/20 Mbps fixed broadband, which is millions of people. It also finds fewer than 24% of rural households have two or more providers at that speed. The \"lack of private investment\" cause is not something this data tests.",
+   "evidence": [
+    {
+     "label": "FCC 24-27 Section 706 Report (text)",
+     "url": "https://docs.fcc.gov/public/attachments/FCC-24-27A1_Rcd.txt"
+    },
+    {
+     "label": "FCC 26-33 BDC order (text)",
+     "url": "https://docs.fcc.gov/public/attachments/FCC-26-33A1.txt"
+    }
+   ],
+   "check_run": "q273/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9569,10 +10162,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if federal survey data (NTIA) show cost as the single largest reason households do not subscribe. False if another reason ranks first.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "NTIA's Internet Use Survey (2021 data, October 2022 analysis) says 58% of offline households cite no need or interest as their main reason. Cost ranks second at 18%, and NTIA says no need or interest has been the top reason for 20 years. NTIA also says many households citing other reasons may still struggle with cost, and the later 2023 survey release was not read, so the test's \"another reason ranks first\" branch is met on the 2021 data only.",
+   "evidence": [
+    {
+     "label": "NTIA, Switched Off: Why Are One in Five U.S. Households Not Online?",
+     "url": "https://ntia.gov/blog/2022/switched-why-are-one-five-us-households-not-online"
+    }
+   ],
+   "check_run": "q273/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9601,10 +10199,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a 2022 GAO report found federal broadband programs fragmented and overlapping. False if no such finding exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "GAO-22-104611 (May 2022), \"Broadband: National Strategy Needed to Guide Federal Efforts to Reduce Digital Divide\", is described in NTIA's own report, with a page citation, as characterizing federal broadband funding as a \"fragmented, overlapping patchwork.\" The report's text was not read directly because GAO returned 403. The words \"duplicative,\" \"inefficiency\" and \"needless delays\" were not verified in GAO's wording.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7064, 2026-12-14",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7064.htm"
+    },
+    {
+     "label": "NTIA, Proposals to Improve Broadband Program Alignment (responding to GAO-22-104611)",
+     "url": "https://www.ntia.gov/report/2024/proposals-improve-broadband-program-alignment-report"
+    }
+   ],
+   "check_run": "q274/askamerica/2026-12-16",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
