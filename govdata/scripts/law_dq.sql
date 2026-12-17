@@ -5936,6 +5936,260 @@ SELECT 'law', 'fara_registrant_documents', 'T7_orphan_rows',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_registrant_documents', allow_moved_paths := true) c
       WHERE NOT EXISTS (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_registrants', allow_moved_paths := true) r WHERE r.registration_number = c.registration_number));
 
+-- ── state_bills ──
+INSERT INTO dq_results
+SELECT 'law', 'state_bills', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_bills', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'law', 'state_bills', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 500000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 500000, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_bills', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'law', 'state_bills', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'fail' END,
+  cnt, 0, CASE WHEN cnt = 0 THEN 'No all-null columns' ELSE 'All-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_bills', allow_moved_paths := true))
+  WHERE null_percentage = 100.0 AND column_name NOT IN ('type')
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'state_bills', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0, CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_bills', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type')
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'state_bills', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL bill_id or state_postal rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_bills', allow_moved_paths := true)
+      WHERE bill_id IS NULL OR state_postal IS NULL);
+
+INSERT INTO dq_results
+SELECT 'law', 'state_bills', 'T7_states',
+  CASE WHEN n >= 45 AND n <= 52 THEN 'pass' ELSE 'fail' END,
+  n, 45, 'Legislatures present'
+FROM (SELECT COUNT(DISTINCT state_postal) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_bills', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'state_bills', 'T7_year_range',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows with a year before 2019 or after the current year'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_bills', allow_moved_paths := true) WHERE year < 2019 OR year > YEAR(CURRENT_DATE) + 1);
+
+INSERT INTO dq_results
+SELECT 'law', 'state_bills', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate bill_id keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT bill_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_bills', allow_moved_paths := true) GROUP BY 1 HAVING COUNT(*) > 1));
+
+-- ── state_bill_sponsors ──
+INSERT INTO dq_results
+SELECT 'law', 'state_bill_sponsors', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_bill_sponsors', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'law', 'state_bill_sponsors', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 100000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 100000, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_bill_sponsors', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'law', 'state_bill_sponsors', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'fail' END,
+  cnt, 0, CASE WHEN cnt = 0 THEN 'No all-null columns' ELSE 'All-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_bill_sponsors', allow_moved_paths := true))
+  WHERE null_percentage = 100.0 AND column_name NOT IN ('type')
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'state_bill_sponsors', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0, CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_bill_sponsors', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type')
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'state_bill_sponsors', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL sponsorship_id or state_postal rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_bill_sponsors', allow_moved_paths := true)
+      WHERE sponsorship_id IS NULL OR state_postal IS NULL);
+
+INSERT INTO dq_results
+SELECT 'law', 'state_bill_sponsors', 'T7_states',
+  CASE WHEN n >= 45 AND n <= 52 THEN 'pass' ELSE 'fail' END,
+  n, 45, 'Legislatures present'
+FROM (SELECT COUNT(DISTINCT state_postal) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_bill_sponsors', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'state_bill_sponsors', 'T7_year_range',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows with a year before 2019 or after the current year'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_bill_sponsors', allow_moved_paths := true) WHERE year < 2019 OR year > YEAR(CURRENT_DATE) + 1);
+
+INSERT INTO dq_results
+SELECT 'law', 'state_bill_sponsors', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate sponsorship_id keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT sponsorship_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_bill_sponsors', allow_moved_paths := true) GROUP BY 1 HAVING COUNT(*) > 1));
+
+-- ── state_roll_call_votes ──
+INSERT INTO dq_results
+SELECT 'law', 'state_roll_call_votes', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_roll_call_votes', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'law', 'state_roll_call_votes', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 100000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 100000, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_roll_call_votes', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'law', 'state_roll_call_votes', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'fail' END,
+  cnt, 0, CASE WHEN cnt = 0 THEN 'No all-null columns' ELSE 'All-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_roll_call_votes', allow_moved_paths := true))
+  WHERE null_percentage = 100.0 AND column_name NOT IN ('type')
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'state_roll_call_votes', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0, CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_roll_call_votes', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type')
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'state_roll_call_votes', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL vote_event_id or state_postal rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_roll_call_votes', allow_moved_paths := true)
+      WHERE vote_event_id IS NULL OR state_postal IS NULL);
+
+INSERT INTO dq_results
+SELECT 'law', 'state_roll_call_votes', 'T7_states',
+  CASE WHEN n >= 45 AND n <= 52 THEN 'pass' ELSE 'fail' END,
+  n, 45, 'Legislatures present'
+FROM (SELECT COUNT(DISTINCT state_postal) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_roll_call_votes', allow_moved_paths := true));
+
+-- The source records a few vote dates years before the bill's session (mostly Tennessee and
+-- Oklahoma); they are published as recorded. A future year is never legitimate.
+INSERT INTO dq_results
+SELECT 'law', 'state_roll_call_votes', 'T7_year_range',
+  CASE WHEN early <= 600 AND future = 0 THEN 'pass' ELSE 'fail' END,
+  early + future, 600, 'Rows dated before 2019 (source date errors) or after next year'
+FROM (SELECT COUNT(*) FILTER (WHERE year < 2019) AS early,
+             COUNT(*) FILTER (WHERE year > YEAR(CURRENT_DATE) + 1) AS future FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_roll_call_votes', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'state_roll_call_votes', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate vote_event_id keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT vote_event_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_roll_call_votes', allow_moved_paths := true) GROUP BY 1 HAVING COUNT(*) > 1));
+
+-- ── state_legislator_votes ──
+INSERT INTO dq_results
+SELECT 'law', 'state_legislator_votes', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_legislator_votes', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'law', 'state_legislator_votes', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 100000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 100000, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_legislator_votes', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'law', 'state_legislator_votes', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'fail' END,
+  cnt, 0, CASE WHEN cnt = 0 THEN 'No all-null columns' ELSE 'All-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_legislator_votes', allow_moved_paths := true))
+  WHERE null_percentage = 100.0 AND column_name NOT IN ('type')
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'state_legislator_votes', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0, CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_legislator_votes', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type')
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'state_legislator_votes', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL legislator_vote_id or state_postal rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_legislator_votes', allow_moved_paths := true)
+      WHERE legislator_vote_id IS NULL OR state_postal IS NULL);
+
+INSERT INTO dq_results
+SELECT 'law', 'state_legislator_votes', 'T7_states',
+  CASE WHEN n >= 30 AND n <= 52 THEN 'pass' ELSE 'fail' END,
+  n, 30, 'Legislatures present in the DQ sample (dqRowLimit)'
+FROM (SELECT COUNT(DISTINCT state_postal) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_legislator_votes', allow_moved_paths := true));
+
+-- The source records a few vote dates years before the bill's session (mostly Tennessee and
+-- Oklahoma); they are published as recorded. A future year is never legitimate.
+INSERT INTO dq_results
+SELECT 'law', 'state_legislator_votes', 'T7_year_range',
+  CASE WHEN early <= 5000 AND future = 0 THEN 'pass' ELSE 'fail' END,
+  early + future, 5000, 'Rows dated before 2019 (source date errors) or after next year'
+FROM (SELECT COUNT(*) FILTER (WHERE year < 2019) AS early,
+             COUNT(*) FILTER (WHERE year > YEAR(CURRENT_DATE) + 1) AS future FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_legislator_votes', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'state_legislator_votes', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate legislator_vote_id keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT legislator_vote_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_legislator_votes', allow_moved_paths := true) GROUP BY 1 HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'law', 'state_roll_call_votes', 'T7_orphan_bills',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Votes whose bill_id is not in state_bills'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_roll_call_votes', allow_moved_paths := true) v
+      WHERE NOT EXISTS (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_bills', allow_moved_paths := true) b WHERE b.bill_id = v.bill_id));
+
+INSERT INTO dq_results
+SELECT 'law', 'state_roll_call_votes', 'T7_indiana_hea1004_2025',
+  CASE WHEN n = 2 THEN 'pass' ELSE 'fail' END,
+  n, 2, 'Chambers with the Indiana HB 1004 (2025) concurrence margins, House 68-23 and Senate 37-13'
+FROM (SELECT COUNT(DISTINCT v.chamber) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_roll_call_votes', allow_moved_paths := true) v JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/state_bills', allow_moved_paths := true) b ON b.bill_id = v.bill_id
+      WHERE b.state_postal = 'IN' AND b.bill_identifier = 'HB 1004' AND b.year = 2025
+        AND ((v.chamber = 'lower' AND v.yes_count = 68 AND v.no_count = 23)
+          OR (v.chamber = 'upper' AND v.yes_count = 37 AND v.no_count = 13)));
+
 -- ─────────────────────────────────────────────────────────────
 -- Final results
 -- ─────────────────────────────────────────────────────────────

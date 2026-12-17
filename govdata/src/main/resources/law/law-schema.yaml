@@ -65,6 +65,8 @@ efdDebugPort: "${EFD_DEBUG_PORT:9222}"
 efdProfileDir: "${EFD_PROFILE_DIR:}"
 efdBrowserScript: "${EFD_BROWSER_SCRIPT:}"
 efdNodeCommand: "${EFD_NODE_COMMAND:node}"
+# PostgreSQL client used to read the Open States dump (state_bills and the other state_ tables).
+pgRestoreCommand: "${PG_RESTORE_COMMAND:pg_restore}"
 
 comment: >
   The legal corpus, one source per group of tables. It currently holds the United States Code
@@ -110,7 +112,9 @@ comment: >
   (FARA) data from the Department of Justice is in `fara_registrants` (US agents of foreign
   principals), `fara_foreign_principals` (the foreign governments and other principals they
   represent, by country), `fara_short_form_registrants` (the individuals working on those
-  accounts) and `fara_registrant_documents` (filed statements and exhibits, with PDF links).
+  accounts) and `fara_registrant_documents` (filed statements and exhibits, with PDF links). State legislatures (the 50 states, DC and
+  Puerto Rico, 2019 onward, from Open States) are in `state_bills`, `state_bill_sponsors`,
+  `state_roll_call_votes` and `state_legislator_votes`.
 
 # ============================================================================
 # COLUMN TEMPLATES
@@ -7820,6 +7824,396 @@ partitionedTables:
 # VIEWS
 # ============================================================================
 
+  - name: state_bills
+    pattern: "type=state_bills/year=*/*.parquet"
+    partitions: *scotus_year_partitions
+    comment: >
+      State legislature bills and resolutions: what was introduced in each statehouse, its title,
+      subject, chamber of origin, latest action and passage date, such as a state's hospital price,
+      rent or school funding law. One row per bill per legislative session.
+      Covers the 50 state legislatures, DC and Puerto Rico, for bills first acted on in 2019 or
+      later; Congress is in bills and member_roll_call_votes.
+      year is the year of the bill's first action (the session start year where no action date is
+      recorded). bill_identifier is the state's own number (e.g. HB 1004) and repeats across states
+      and sessions. Sponsors are in state_bill_sponsors, floor and committee votes in
+      state_roll_call_votes. Source: the monthly Open States public database dump (data.openstates.org, CC0), a civic-data
+      project that scrapes official state legislature websites; it is not a government system of
+      record, and completeness varies by state and session.
+
+    dimensions:
+      type:
+        - state_bills
+      # The newest monthly dump is the change signal: each state_ table is rebuilt once per
+      # dump_month and skipped by the completion tracker until a newer month is published. No
+      # dataset_type: snapshot or freshness gate: an already-loaded month is a successful skip.
+      dump_month:
+        type: custom
+
+    columns:
+      - <<: *partition_year
+      - name: bill_id
+        type: string
+        nullable: false
+        comment: "Open States bill id (ocd-bill/...); joins state_bills"
+      - name: state_postal
+        type: string
+        nullable: false
+        comment: "2-letter postal code of the legislature: the 50 states, DC or PR"
+      - name: state_fips
+        type: string
+        nullable: false
+        comment: "2-digit state FIPS code (FK to geo.state_ref.state_fips)"
+      - name: session_identifier
+        type: string
+        nullable: false
+        comment: "The legislature's session code as Open States records it (e.g. 2025)"
+      - name: session_name
+        type: string
+        nullable: false
+        comment: "Session name (e.g. 2025 Regular Session)"
+      - name: bill_identifier
+        type: string
+        nullable: false
+        comment: "Bill number as the state prints it (e.g. HB 1004, SB 12)"
+      - name: title
+        type: string
+        nullable: true
+        comment: "Bill title"
+      - name: bill_classification
+        type: string
+        nullable: true
+        comment: "Kind of measure (bill, resolution, joint resolution, ...); several are separated by \"; \""
+      - name: subjects
+        type: string
+        nullable: true
+        comment: "Subject terms the state assigns, separated by \"; \"; many states assign none"
+      - name: chamber
+        type: string
+        nullable: true
+        comment: "Originating chamber: upper, lower or legislature (unicameral)"
+      - name: first_action_date
+        type: string
+        nullable: true
+        comment: "Date of the first recorded action (YYYY-MM-DD)"
+      - name: latest_action_date
+        type: string
+        nullable: true
+        comment: "Date of the latest recorded action (YYYY-MM-DD)"
+      - name: latest_action_description
+        type: string
+        nullable: true
+        comment: "Text of the latest action, as the state words it"
+      - name: latest_passage_date
+        type: string
+        nullable: true
+        comment: "Date of the latest passage action (YYYY-MM-DD); null when no passage is recorded"
+
+    source:
+      type: http
+      url: "https://data.openstates.org/postgres/monthly/{dump_month}-public.pgdump"
+      method: GET
+      response:
+        format: json
+
+    hooks:
+      dimensionResolver: "org.apache.calcite.adapter.govdata.law.OpenStatesDumpMonthResolver"
+      dataProvider: "org.apache.calcite.adapter.govdata.law.OpenStatesDumpProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=state_bills/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/law"
+        tableName: state_bills
+        batchPartitionColumns: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  - name: state_bill_sponsors
+    pattern: "type=state_bill_sponsors/year=*/*.parquet"
+    dqRowLimit: 500000
+    partitions: *scotus_year_partitions
+    comment: >
+      Who sponsored or authored each state legislature bill: one row per bill per sponsor, with the
+      sponsor's name, role (primary author, cosponsor) and party, for counting sponsors by party and
+      judging bipartisan sponsorship of state bills.
+      Covers the 50 state legislatures, DC and Puerto Rico, for bills first acted on in 2019 or
+      later; Congress is in bills and member_roll_call_votes.
+      party is the legislator's current or last recorded party, not necessarily the party held when
+      the bill was filed; it and person_id are null where Open States could not match the printed
+      name to a person, or the sponsor is a committee or other body. Source: the monthly Open States public database dump (data.openstates.org, CC0), a civic-data
+      project that scrapes official state legislature websites; it is not a government system of
+      record, and completeness varies by state and session.
+
+    dimensions:
+      type:
+        - state_bill_sponsors
+      dump_month:
+        type: custom
+
+    columns:
+      - <<: *partition_year
+      - name: sponsorship_id
+        type: string
+        nullable: false
+        comment: "Open States id of the sponsorship record; PK"
+      - name: bill_id
+        type: string
+        nullable: false
+        comment: "Open States bill id (ocd-bill/...); joins state_bills"
+      - name: state_postal
+        type: string
+        nullable: false
+        comment: "2-letter postal code of the legislature: the 50 states, DC or PR"
+      - name: sponsor_name
+        type: string
+        nullable: false
+        comment: "Sponsor name as the state prints it"
+      - name: entity_type
+        type: string
+        nullable: true
+        comment: "person or organization, where Open States records it"
+      - name: sponsor_role
+        type: string
+        nullable: true
+        comment: "The state's own sponsorship label (e.g. primary, cosponsor, author)"
+      - name: is_primary
+        type: boolean
+        nullable: false
+        comment: "True for a primary sponsor"
+      - name: person_id
+        type: string
+        nullable: true
+        comment: "Open States person id (ocd-person/...)"
+      - name: party
+        type: string
+        nullable: true
+        comment: "Current or last recorded party (Democratic, Republican, ...)"
+
+    source:
+      type: http
+      url: "https://data.openstates.org/postgres/monthly/{dump_month}-public.pgdump"
+      method: GET
+      response:
+        format: json
+
+    hooks:
+      dimensionResolver: "org.apache.calcite.adapter.govdata.law.OpenStatesDumpMonthResolver"
+      dataProvider: "org.apache.calcite.adapter.govdata.law.OpenStatesDumpProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=state_bill_sponsors/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/law"
+        tableName: state_bill_sponsors
+        batchPartitionColumns: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  - name: state_roll_call_votes
+    pattern: "type=state_roll_call_votes/year=*/*.parquet"
+    partitions: *scotus_year_partitions
+    comment: >
+      State legislature roll-call votes and their margins: how many voted yes and no on a state bill's
+      passage or other motion in the state house, senate or assembly, and whether it passed
+      or failed. One row per vote.
+      Covers the 50 state legislatures, DC and Puerto Rico, for bills first acted on in 2019 or
+      later; Congress is in bills and member_roll_call_votes.
+      year is the calendar year of the vote. A bill usually has several votes (committee, second and
+      third reading, concurrence, veto override): select by motion_classification (passage,
+      reading-3, veto-override, ...) and motion_text, and by chamber. Each member's position is in
+      state_legislator_votes; not every state publishes member positions.
+      Committee votes are included where a state publishes them (see motion_text). yes_count and
+      no_count are 0 or null where the source records only the outcome. A few hundred votes carry
+      source date errors, with a vote_date and year before 2019. Source: the monthly Open States public database dump (data.openstates.org, CC0), a civic-data
+      project that scrapes official state legislature websites; it is not a government system of
+      record, and completeness varies by state and session.
+
+    dimensions:
+      type:
+        - state_roll_call_votes
+      dump_month:
+        type: custom
+
+    columns:
+      - <<: *partition_year
+      - name: vote_event_id
+        type: string
+        nullable: false
+        comment: "Open States vote id (ocd-vote/...); PK"
+      - name: bill_id
+        type: string
+        nullable: false
+        comment: "Open States bill id (ocd-bill/...); joins state_bills"
+      - name: state_postal
+        type: string
+        nullable: false
+        comment: "2-letter postal code of the legislature: the 50 states, DC or PR"
+      - name: state_fips
+        type: string
+        nullable: false
+        comment: "2-digit state FIPS code (FK to geo.state_ref.state_fips)"
+      - name: chamber
+        type: string
+        nullable: true
+        comment: "Chamber that voted: upper, lower, legislature (unicameral) or, rarely, executive; committee votes carry their chamber"
+      - name: body_name
+        type: string
+        nullable: true
+        comment: "Name of the voting body as Open States records it (e.g. Senate, House)"
+      - name: vote_date
+        type: string
+        nullable: false
+        comment: "Date of the vote (YYYY-MM-DD)"
+      - name: motion_text
+        type: string
+        nullable: true
+        comment: "What was voted on, as the state words it"
+      - name: motion_classification
+        type: string
+        nullable: true
+        comment: "Open States motion classes (passage, reading-3, amendment, ...), separated by \"; \""
+      - name: result
+        type: string
+        nullable: false
+        comment: "pass or fail"
+      - name: yes_count
+        type: integer
+        nullable: true
+        comment: "Members voting yes, as the source totals them"
+      - name: no_count
+        type: integer
+        nullable: true
+        comment: "Members voting no"
+      - name: other_count
+        type: integer
+        nullable: true
+        comment: "Members absent, excused, not voting or otherwise recorded"
+
+    source:
+      type: http
+      url: "https://data.openstates.org/postgres/monthly/{dump_month}-public.pgdump"
+      method: GET
+      response:
+        format: json
+
+    hooks:
+      dimensionResolver: "org.apache.calcite.adapter.govdata.law.OpenStatesDumpMonthResolver"
+      dataProvider: "org.apache.calcite.adapter.govdata.law.OpenStatesDumpProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=state_roll_call_votes/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/law"
+        tableName: state_roll_call_votes
+        batchPartitionColumns: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  - name: state_legislator_votes
+    pattern: "type=state_legislator_votes/year=*/*.parquet"
+    dqRowLimit: 500000
+    partitions: *scotus_year_partitions
+    comment: >
+      How each state legislator voted on each state roll call: one row per member per vote, with the
+      member's position and party, for party-line versus bipartisan breakdowns of state bill votes.
+      Covers the 50 state legislatures, DC and Puerto Rico, for bills first acted on in 2019 or
+      later; Congress is in bills and member_roll_call_votes.
+      Join vote_event_id to state_roll_call_votes and bill_id to state_bills. party is the
+      legislator's current or last recorded party, not necessarily the party at the time of the vote;
+      person_id and party are null where Open States could not match the printed name to a person.
+      person_id is the Open States person id used by state legislator rosters. Source: the monthly Open States public database dump (data.openstates.org, CC0), a civic-data
+      project that scrapes official state legislature websites; it is not a government system of
+      record, and completeness varies by state and session.
+
+    dimensions:
+      type:
+        - state_legislator_votes
+      dump_month:
+        type: custom
+
+    columns:
+      - <<: *partition_year
+      - name: legislator_vote_id
+        type: string
+        nullable: false
+        comment: "Open States id of the member vote record; PK"
+      - name: vote_event_id
+        type: string
+        nullable: false
+        comment: "Joins state_roll_call_votes"
+      - name: bill_id
+        type: string
+        nullable: false
+        comment: "Open States bill id (ocd-bill/...); joins state_bills"
+      - name: state_postal
+        type: string
+        nullable: false
+        comment: "2-letter postal code of the legislature: the 50 states, DC or PR"
+      - name: person_id
+        type: string
+        nullable: true
+        comment: "Open States person id (ocd-person/...)"
+      - name: voter_name
+        type: string
+        nullable: false
+        comment: "Member name as the roll call prints it"
+      - name: party
+        type: string
+        nullable: true
+        comment: "Current or last recorded party (Democratic, Republican, ...)"
+      - name: vote_cast
+        type: string
+        nullable: false
+        comment: "yes, no, absent, excused, not voting, abstain, paired or other"
+
+    source:
+      type: http
+      url: "https://data.openstates.org/postgres/monthly/{dump_month}-public.pgdump"
+      method: GET
+      response:
+        format: json
+
+    hooks:
+      dimensionResolver: "org.apache.calcite.adapter.govdata.law.OpenStatesDumpMonthResolver"
+      dataProvider: "org.apache.calcite.adapter.govdata.law.OpenStatesDumpProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=state_legislator_votes/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/law"
+        tableName: state_legislator_votes
+        batchPartitionColumns: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
 views:
 
   - name: scotus_cases
@@ -7873,6 +8267,30 @@ views:
 # Cross-schema targets use the ${..._SCHEMA_NAME:default} form so a renamed schema still resolves.
 
 constraints:
+
+  state_bills:
+    primaryKey: [bill_id]
+
+  state_bill_sponsors:
+    primaryKey: [sponsorship_id]
+    foreignKeys:
+      - columns: [bill_id]
+        targetTable: state_bills
+        targetColumns: [bill_id]
+
+  state_roll_call_votes:
+    primaryKey: [vote_event_id]
+    foreignKeys:
+      - columns: [bill_id]
+        targetTable: state_bills
+        targetColumns: [bill_id]
+
+  state_legislator_votes:
+    primaryKey: [legislator_vote_id]
+    foreignKeys:
+      - columns: [vote_event_id]
+        targetTable: state_roll_call_votes
+        targetColumns: [vote_event_id]
 
   state_regdata:
     primaryKey: [state_abbr, snapshot_year, source_type]
