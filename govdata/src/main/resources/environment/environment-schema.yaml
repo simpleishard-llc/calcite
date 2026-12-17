@@ -222,6 +222,24 @@ dimension_values:
              "21NJDEP1","CT_DEP01","21FL303D","21GUAM","21HI","MDE_EASP","MDNR","MA_DEP","21AQ",
              "21NDHDWQ","21PA"]
 
+  # EPA CAMPD quarterly unit emissions run from Q1 1995; the newest quarter is published about
+  # two months after quarter end, and an unpublished quarter is answered HTTP 400 (skipOn).
+  campd_year_range: &campd_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2015}"
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    minYear: 1995
+    dataLag: 0
+    descending: true
+
+  campd_partitions: &campd_partitions
+    style: hive
+    columnDefinitions:
+      - *partition_type
+      - *partition_year
+      - name: quarter
+        type: INTEGER
+
   attains_partitions: &attains_partitions
     style: hive
     columnDefinitions:
@@ -3548,6 +3566,152 @@ partitionedTables:
         compactionMinFiles: 3
         batchPartitionColumns: [year]
         incrementalKeys: [year]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # EPA CAMPD — unit-level quarterly emissions from continuous emission monitors
+  # ---------------------------------------------------------------------------
+  - name: campd_facility_emissions_quarterly
+    pattern: "type=campd_facility_emissions_quarterly/year=*/quarter=*/*.parquet"
+    partitions: *campd_partitions
+    comment: >
+      EPA Clean Air Markets Program Data (CAMPD): measured SO2, NOx and CO2 mass, heat input and
+      gross load for every fossil-fuel unit (about 4,000 units at 25 MW and above, plus
+      Acid Rain, CSAPR and state-program sources) reporting under 40 CFR Part 75 continuous
+      emission monitoring. One row per (year, quarter, facility_id, unit_id), 1995 onward;
+      the newest quarter appears about two months after quarter end. Mass columns are short
+      tons (so2_tons, nox_tons, co2_tons), heat_input_mmbtu is million Btu and gross_load_mwh is
+      electric output (null for units that report steam load or none). Sum over unit_id for a
+      plant total and over states for a national total; facility_id is the ORIS code and
+      unit_id is unique only within a facility. This is the quarterly, current-year companion to
+      the annual, lagged egrid_emission_rates and epa_emissions_trends tables, and the source
+      for claims such as "coal-plant NOx in Q3" or "the highest-emitting plant this quarter"
+      (restrict primary_fuel to Coal for coal plants). Keyed api.epa.gov/easey
+      streaming-services quarterly apportioned emissions (api.data.gov key, public domain).
+      Units that did not operate carry zero or null mass.
+    dqRowLimit: 20000
+
+    dimensions:
+      type:
+        - campd_facility_emissions_quarterly
+      year: *campd_year_range
+      quarter:
+        type: list
+        values: [1, 2, 3, 4]
+
+    columns:
+      - name: facility_id
+        type: integer
+        nullable: false
+        comment: CAMPD facility id (ORIS/plant code); joins egrid and EIA plant codes
+      - name: unit_id
+        type: string
+        nullable: false
+        comment: Unit id within the facility (boiler, turbine or common-stack label); unique only with facility_id
+      - name: facility_name
+        type: string
+        nullable: true
+        comment: Plant name as registered with CAMPD (e.g. Belews Creek)
+      - name: state
+        type: string
+        nullable: true
+        comment: USPS state code of the facility (joins geo.state_ref)
+      - name: quarter
+        type: integer
+        nullable: false
+        comment: Calendar quarter 1-4
+      - name: primary_fuel
+        type: string
+        nullable: true
+        comment: Primary fuel of the unit (Coal, Pipeline Natural Gas, Diesel Oil, ...); filter to Coal for coal plants
+      - name: secondary_fuel
+        type: string
+        nullable: true
+        comment: Secondary fuel, null when none
+      - name: unit_type
+        type: string
+        nullable: true
+        comment: Unit type (Dry bottom wall-fired boiler, Combined cycle, Combustion turbine, Cell burner boiler, ...)
+      - name: so2_controls
+        type: string
+        nullable: true
+        comment: SO2 control equipment, pipe-delimited (e.g. Wet Limestone)
+      - name: nox_controls
+        type: string
+        nullable: true
+        comment: NOx control equipment, pipe-delimited (e.g. Selective Catalytic Reduction)
+      - name: programs
+        type: string
+        nullable: true
+        comment: Cap-and-trade or regulatory programs the unit reports under (ARP, CSNOX, CSSO2G1, MATS, ...)
+      - name: operating_hours_count
+        type: integer
+        nullable: true
+        comment: Count of operating hours in the quarter
+      - name: operating_hours
+        type: double
+        nullable: true
+        comment: Sum of fractional operating time in hours
+      - name: gross_load_mwh
+        type: double
+        nullable: true
+        comment: Gross electric output in MWh
+      - name: so2_tons
+        type: double
+        nullable: true
+        comment: SO2 mass in short tons
+      - name: nox_tons
+        type: double
+        nullable: true
+        comment: NOx mass in short tons (as NO2)
+      - name: co2_tons
+        type: double
+        nullable: true
+        comment: CO2 mass in short tons; null for units that do not monitor CO2 directly
+      - name: heat_input_mmbtu
+        type: double
+        nullable: true
+        comment: Heat input in million Btu
+
+    source:
+      type: http
+      url: "https://api.epa.gov/easey/streaming-services/emissions/apportioned/quarterly"
+      method: GET
+      parameters:
+        year: "{year}"
+        quarter: "{quarter}"
+        api_key: "${API_DATA_GOV}"
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 0.5
+        retryOn: [429, 500, 503]
+        skipOn: [400]
+        maxRetries: 4
+        readTimeoutMs: 300000
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.environment.CampdQuarterlyEmissionsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=campd_facility_emissions_quarterly/year=*/quarter=*/"
+      partition:
+        columns: [type, year, quarter]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/environment"
+        tableName: campd_facility_emissions_quarterly
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [year]
+        incrementalKeys: [year, quarter]
         overwritePartitions: true
 
   - name: attains_state_use_summary

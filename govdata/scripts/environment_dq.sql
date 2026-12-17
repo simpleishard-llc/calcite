@@ -1375,3 +1375,51 @@ INSERT INTO dq_results
 SELECT 'environment', 'colorado_river_consumptive_use', 'T7_year_span',
   CASE WHEN lo = 1971 AND hi >= 2024 THEN 'pass' ELSE 'fail' END, hi, 2024, 'Year span starts 1971 and reaches >=2024'
 FROM (SELECT MIN(year) AS lo, MAX(year) AS hi FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/colorado_river_consumptive_use', allow_moved_paths := true));
+
+-- ------------------------------------------------------------
+-- TABLE: campd_facility_emissions_quarterly (partition cols: type, year, quarter)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'environment', 'campd_facility_emissions_quarterly', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/campd_facility_emissions_quarterly', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'environment', 'campd_facility_emissions_quarterly', 'T2_row_count',
+  CASE WHEN n >= 3000 THEN 'pass' ELSE 'fail' END, n, 3000, 'Expected >=3000 rows (about 4,000 units per quarter, DQ-sampled where capped)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/campd_facility_emissions_quarterly', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/campd_facility_emissions_quarterly', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'environment', 'campd_facility_emissions_quarterly', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/campd_facility_emissions_quarterly', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year', 'quarter')));
+INSERT INTO dq_results
+SELECT 'environment', 'campd_facility_emissions_quarterly', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/campd_facility_emissions_quarterly', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'quarter')));
+INSERT INTO dq_results
+SELECT 'environment', 'campd_facility_emissions_quarterly', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL PK rows (facility_id, unit_id, year, quarter)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/campd_facility_emissions_quarterly', allow_moved_paths := true) WHERE facility_id IS NULL OR unit_id IS NULL OR year IS NULL OR quarter IS NULL);
+INSERT INTO dq_results
+SELECT 'environment', 'campd_facility_emissions_quarterly', 'T7_value_ranges',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'quarter outside 1-4, negative mass/load/heat input, or year before 1995'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/campd_facility_emissions_quarterly', allow_moved_paths := true)
+  WHERE quarter NOT BETWEEN 1 AND 4 OR year < 1995 OR so2_tons < 0 OR nox_tons < 0 OR co2_tons < 0 OR heat_input_mmbtu < 0 OR gross_load_mwh < 0);
+-- Belews Creek (NC, ORIS 8042) Q3 2026 NOx: 4,194 tons per the Reuters/Impakter report (unit 1 alone is ~1,962).
+INSERT INTO dq_results
+SELECT 'environment', 'campd_facility_emissions_quarterly', 'T7_belews_creek_2026q3_nox',
+  CASE WHEN v BETWEEN 4000 AND 4400 THEN 'pass' ELSE 'fail' END, v, 4194, 'Belews Creek 2026 Q3 NOx tons (all units)'
+FROM (SELECT SUM(nox_tons) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/campd_facility_emissions_quarterly', allow_moved_paths := true) WHERE facility_id = 8042 AND year = 2026 AND quarter = 3);
+INSERT INTO dq_results
+SELECT 'environment', 'campd_facility_emissions_quarterly', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (facility_id, unit_id, year, quarter) rows'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/campd_facility_emissions_quarterly', allow_moved_paths := true)
+  GROUP BY facility_id, unit_id, year, quarter HAVING COUNT(*) > 1));
