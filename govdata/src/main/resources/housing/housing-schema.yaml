@@ -1989,6 +1989,111 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # NAIC HOMEOWNERS PREMIUMS AND LOSSES BY STATE — Market Share Report, line 04 state totals
+  # ---------------------------------------------------------------------------
+  - name: naic_homeowners_by_state
+    timeColumn: data_year
+    # NAIC overwrites the latest edition at this address every summer, so a size probe on it
+    # detects a new edition; the 2021 edition has its own address and never changes.
+    freshness:
+      type: size
+    pattern: "type=naic_homeowners_by_state/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      Homeowners multiple peril (annual statement line 04) direct premiums written, direct
+      premiums earned, direct loss ratio and direct losses incurred for every state, the
+      District of Columbia, the territories, Canada and "Aggregate Other Alien", one row per
+      area and data year, from the NAIC Market Share Reports for Property/Casualty Groups and
+      Companies (all insurers writing the line, not a sample). Answers "how much homeowners
+      premium was written in Florida in 2025", "what was the homeowners loss ratio in Texas in
+      2021" and "which states paid out more than they collected". Dollar columns are whole
+      dollars (the report prints thousands). direct_loss_ratio is percent of earned premium as
+      printed (calendar-year incurred losses, not a measure of profitability);
+      direct_losses_incurred is not printed by NAIC and is derived as earned premium times
+      that ratio, so it carries the ratio's two-decimal rounding; both are null where NAIC
+      prints N/A (areas with almost no premium). Coverage: data years 2021 and 2025 only. NAIC
+      keeps just the latest edition at a stable address, plus the 2021 edition, so 2016-2020
+      and 2022-2024 are not reachable; each new edition adds a year. Sources:
+      content.naic.org/sites/default/files/publication-msr-pb-property-casualty.pdf and
+      content.naic.org/sites/default/files/MSR-PB%202021.pdf. NAIC reserves reproduction
+      rights over the report.
+
+    dimensions:
+      type:
+        - naic_homeowners_by_state
+
+    columns:
+      - name: data_year
+        type: integer
+        nullable: false
+        comment: Calendar year the edition reports (2021 or 2025); part of the primary key with area_name
+      - name: geo_level
+        type: string
+        nullable: false
+        comment: "'state' (50 states and DC), 'territory' (Puerto Rico, Guam, Virgin Islands, American Samoa, Northern Mariana Islands) or 'other' (Canada, Aggregate Other Alien)"
+      - <<: *state_fips_column
+        comment: 2-digit FIPS code (FK to geo.state_ref); null for Canada and Aggregate Other Alien
+      - name: state_abbr
+        type: string
+        nullable: true
+        comment: 2-letter USPS code (FK to geo.state_ref); null for Canada and Aggregate Other Alien
+      - name: area_name
+        type: string
+        nullable: false
+        comment: Area name as NAIC prints it, normalised (District Of Columbia, Aggregate Other Alien)
+      - name: direct_premiums_written
+        type: double
+        nullable: false
+        comment: Direct premiums written in dollars, all insurers
+      - name: direct_premiums_earned
+        type: double
+        nullable: false
+        comment: Direct premiums earned in dollars; can be negative or tiny for areas with almost no business
+      - name: direct_loss_ratio
+        type: double
+        nullable: true
+        comment: Direct loss ratio in percent of earned premium as printed; null where NAIC prints N/A
+      - name: direct_losses_incurred
+        type: double
+        nullable: true
+        comment: Derived direct losses incurred in dollars, earned premium times loss ratio; null where the ratio is null
+      - name: source_url
+        type: string
+        nullable: false
+        comment: The edition (PDF) the row was read from
+
+    source:
+      type: http
+      # Documentary URL: the provider reads this edition and the 2021 edition (PDF).
+      url: "https://content.naic.org/sites/default/files/publication-msr-pb-property-casualty.pdf"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 0.5
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.housing.NaicHomeownersByStateProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=naic_homeowners_by_state/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/housing"
+        tableName: naic_homeowners_by_state
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # FHFA ZIP5 HOUSE PRICE INDEX — annual all-transactions file (snapshot)
   # ---------------------------------------------------------------------------
   - name: zip_house_price_index
