@@ -2371,12 +2371,12 @@ SELECT
   COUNT(*), 1, 'row count'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_small_scale_solar_capacity', allow_moved_paths := true);
 
--- T2: row_count (2016-2023 year-end x 4 sectors = 32, plus 2024+ monthly)
+-- T2: row_count (DQ window 2022+: 2 year-end years x 4 + 33 months x 4 = 140; prod adds 2016-2021)
 INSERT INTO dq_results
 SELECT
   'energy', 'eia_small_scale_solar_capacity', 'T2_row_count',
-  CASE WHEN COUNT(*) >= 150 THEN 'pass' ELSE 'fail' END,
-  COUNT(*), 150, 'expected >= 150 sector-month rows'
+  CASE WHEN COUNT(*) >= 100 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 100, 'expected >= 100 sector-month rows'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_small_scale_solar_capacity', allow_moved_paths := true);
 
 -- T3: sample
