@@ -30,7 +30,6 @@ import org.apache.iceberg.puffin.StandardBlobTypes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
@@ -70,6 +69,15 @@ import java.util.Map;
 public final class IcebergThetaStatistics {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(IcebergThetaStatistics.class);
+
+  /**
+   * Nominal entries of every stored sketch (about 3% relative error). Each partition keeps one
+   * sketch per column, so the statistics file holds partitions x columns of them; at the library
+   * default of 4096 entries a table partitioned to the day reaches a payload of gigabytes that has
+   * to sit in the heap whole, several times over, while it is rewritten. A planner estimate does
+   * not need better than this.
+   */
+  private static final int SKETCH_NOMINAL_ENTRIES = 1024;
 
   /** Spec property name a reader consults for the cardinality without parsing the payload. */
   private static final String NDV_PROPERTY = "ndv";
@@ -112,7 +120,7 @@ public final class IcebergThetaStatistics {
       }
       UpdateSketch s = sketches.get(e.getKey());
       if (s == null) {
-        s = UpdateSketch.builder().build();
+        s = UpdateSketch.builder().setNominalEntries(SKETCH_NOMINAL_ENTRIES).build();
         sketches.put(e.getKey(), s);
       }
       // Hash the rendered value so every column type funnels through one update path. Distinctness
@@ -208,7 +216,7 @@ public final class IcebergThetaStatistics {
         writer.add(
             new Blob(PARTITION_SKETCHES_BLOB_TYPE, new ArrayList<Integer>(rollup.keySet()),
                 snapshot.snapshotId(), snapshot.sequenceNumber(),
-                ByteBuffer.wrap(encode(sketches)), PuffinCompressionCodec.ZSTD,
+                encode(sketches), PuffinCompressionCodec.ZSTD,
                 Collections.<String, String>emptyMap()));
         for (Map.Entry<Integer, org.apache.datasketches.theta.Union> e : rollup.entrySet()) {
           Map<String, String> props = new LinkedHashMap<String, String>();
@@ -317,18 +325,18 @@ public final class IcebergThetaStatistics {
       for (org.apache.iceberg.util.Pair<org.apache.iceberg.puffin.BlobMetadata, ByteBuffer> pair
           : reader.readAll(wanted)) {
         org.apache.iceberg.puffin.BlobMetadata bm = pair.first();
-        byte[] payload = new byte[pair.second().remaining()];
-        pair.second().duplicate().get(payload);
         if (PARTITION_SKETCHES_BLOB_TYPE.equals(bm.type())) {
-          decodeInto(payload, superseded, out);
+          decodeInto(pair.second(), superseded, out);
         } else {
+          byte[] payload = new byte[pair.second().remaining()];
+          pair.second().duplicate().get(payload);
           String pk = bm.properties().get(PARTITION_PROPERTY);
           Map<Integer, byte[]> perField = out.get(pk);
           if (perField == null) {
             perField = new LinkedHashMap<Integer, byte[]>();
             out.put(pk, perField);
           }
-          perField.put(bm.inputFields().get(0), payload);
+          perField.put(bm.inputFields().get(0), shrink(payload));
         }
       }
     }
@@ -339,8 +347,18 @@ public final class IcebergThetaStatistics {
    * Payload layout: partition count, then per partition its key, its column count and, per column,
    * the field id, sketch length and compact theta sketch.
    */
-  private static byte[] encode(Map<String, Map<Integer, byte[]>> sketches) throws IOException {
-    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+  private static ByteBuffer encode(Map<String, Map<Integer, byte[]>> sketches)
+      throws IOException {
+    long size = 4;
+    for (Map.Entry<String, Map<Integer, byte[]>> part : sketches.entrySet()) {
+      size += 2 + 3L * part.getKey().length() + 4;
+      for (byte[] sketch : part.getValue().values()) {
+        size += 8 + sketch.length;
+      }
+    }
+    // Sized up front and handed to Puffin as a view of the buffer's own array: growing a stream by
+    // doubling and then copying it out with toByteArray() held up to three copies of the payload.
+    ExactBytes bytes = new ExactBytes((int) Math.min(size, Integer.MAX_VALUE - 8));
     try (DataOutputStream out = new DataOutputStream(bytes)) {
       out.writeInt(sketches.size());
       for (Map.Entry<String, Map<Integer, byte[]>> part : sketches.entrySet()) {
@@ -353,12 +371,61 @@ public final class IcebergThetaStatistics {
         }
       }
     }
-    return bytes.toByteArray();
+    return bytes.view();
   }
 
-  private static void decodeInto(byte[] payload, java.util.Set<String> superseded,
+  /** Byte sink whose written range is exposed without copying. */
+  private static final class ExactBytes extends ByteArrayOutputStream {
+    ExactBytes(int capacity) {
+      super(capacity);
+    }
+
+    ByteBuffer view() {
+      return ByteBuffer.wrap(buf, 0, count);
+    }
+  }
+
+  /** Reads a buffer's remaining bytes in place, without first copying them to an array. */
+  private static final class BufferInput extends java.io.InputStream {
+    private final ByteBuffer buffer;
+
+    BufferInput(ByteBuffer buffer) {
+      this.buffer = buffer.duplicate();
+    }
+
+    @Override public int read() {
+      return buffer.hasRemaining() ? buffer.get() & 0xff : -1;
+    }
+
+    @Override public int read(byte[] dst, int off, int len) {
+      if (!buffer.hasRemaining()) {
+        return -1;
+      }
+      int n = Math.min(len, buffer.remaining());
+      buffer.get(dst, off, n);
+      return n;
+    }
+  }
+
+  /**
+   * Cuts a stored sketch down to {@link #SKETCH_NOMINAL_ENTRIES} entries. A sketch already within
+   * the limit is returned as is, so a file written at the new size is not rebuilt.
+   */
+  private static byte[] shrink(byte[] sketchBytes) {
+    CompactSketch sketch = org.apache.datasketches.theta.Sketches.wrapCompactSketch(
+        org.apache.datasketches.memory.Memory.wrap(sketchBytes));
+    if (sketch.getRetainedEntries(true) <= SKETCH_NOMINAL_ENTRIES) {
+      return sketchBytes;
+    }
+    org.apache.datasketches.theta.Union union = org.apache.datasketches.theta.SetOperation
+        .builder().setNominalEntries(SKETCH_NOMINAL_ENTRIES).buildUnion();
+    union.union(sketch);
+    return union.getResult().toByteArray();
+  }
+
+  private static void decodeInto(ByteBuffer payload, java.util.Set<String> superseded,
       Map<String, Map<Integer, byte[]>> target) throws IOException {
-    try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(payload))) {
+    try (DataInputStream in = new DataInputStream(new BufferInput(payload))) {
       int partitions = in.readInt();
       for (int p = 0; p < partitions; p++) {
         String key = in.readUTF();
@@ -368,7 +435,7 @@ public final class IcebergThetaStatistics {
           int fieldId = in.readInt();
           byte[] sketch = new byte[in.readInt()];
           in.readFully(sketch);
-          perField.put(fieldId, sketch);
+          perField.put(fieldId, shrink(sketch));
         }
         if (!superseded.contains(key)) {
           target.put(key, perField);

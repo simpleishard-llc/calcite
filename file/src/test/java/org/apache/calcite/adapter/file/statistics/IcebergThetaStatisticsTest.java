@@ -66,6 +66,25 @@ class IcebergThetaStatisticsTest {
     assertTrue(IcebergThetaStatistics.hasCarryForwardStatistics(table));
   }
 
+  @Test void highCardinalityPartitionStaysWithinSketchLimitAndKeepsEstimate() {
+    Table table = newTable();
+    IcebergThetaStatistics stats = new IcebergThetaStatistics();
+    for (int i = 0; i < 50000; i++) {
+      stats.addRow("part=a", row("a", "v" + i));
+    }
+    stats.commit(table, statsPath(table));
+
+    long ndv = IcebergThetaStatistics.readNdv(table).get("val");
+    assertTrue(Math.abs(ndv - 50000) < 50000 * 0.15, "estimate " + ndv);
+
+    // A second run that leaves part=a untouched carries it forward through decode and shrink.
+    IcebergThetaStatistics next = new IcebergThetaStatistics();
+    next.addRow("part=b", row("b", "x"));
+    next.commit(table, statsPath(table));
+    long carried = IcebergThetaStatistics.readNdv(table).get("val");
+    assertTrue(Math.abs(carried - 50001) < 50001 * 0.15, "estimate " + carried);
+  }
+
   @Test void carriesUntouchedPartitionsAndReplacesRewrittenOnes() {
     Table table = newTable();
     IcebergThetaStatistics first = new IcebergThetaStatistics();
