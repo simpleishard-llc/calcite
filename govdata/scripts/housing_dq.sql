@@ -937,6 +937,73 @@ FROM (SELECT COUNT(*) AS n FROM (
   GROUP BY zip, data_year HAVING COUNT(*) > 1));
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: naic_homeowners_by_state (NAIC Market Share Report line 04 state totals; partition col: type)
+-- Data years 2021 and 2025; 57 areas each (50 states, DC, 5 territories, Canada, Aggregate Other Alien).
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'housing', 'naic_homeowners_by_state', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/naic_homeowners_by_state', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'housing', 'naic_homeowners_by_state', 'T2_row_count',
+  CASE WHEN n >= 114 THEN 'pass' ELSE 'fail' END, n, 114, 'Expected 57 areas x 2 editions'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/naic_homeowners_by_state', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/naic_homeowners_by_state', allow_moved_paths := true) ORDER BY data_year, area_name LIMIT 5;
+
+INSERT INTO dq_results
+SELECT 'housing', 'naic_homeowners_by_state', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/naic_homeowners_by_state', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+
+-- source_url holds one value per edition, so a two-edition table has no single-value column.
+INSERT INTO dq_results
+SELECT 'housing', 'naic_homeowners_by_state', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/naic_homeowners_by_state', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')));
+
+INSERT INTO dq_results
+SELECT 'housing', 'naic_homeowners_by_state', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL key or premium rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/naic_homeowners_by_state', allow_moved_paths := true) WHERE data_year IS NULL OR area_name IS NULL OR geo_level IS NULL OR direct_premiums_written IS NULL OR direct_premiums_earned IS NULL);
+
+INSERT INTO dq_results
+SELECT 'housing', 'naic_homeowners_by_state', 'T7_value_ranges',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows outside year, level, premium or ratio domains'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/naic_homeowners_by_state', allow_moved_paths := true) WHERE data_year NOT IN (2021, 2025) OR geo_level NOT IN ('state', 'territory', 'other') OR (geo_level = 'state' AND (direct_premiums_written <= 0 OR direct_loss_ratio IS NULL OR direct_loss_ratio NOT BETWEEN 0 AND 1000)) OR (geo_level = 'state' AND (state_abbr IS NULL OR NOT regexp_full_match(state_fips, '[0-9]{2}'))));
+
+INSERT INTO dq_results
+SELECT 'housing', 'naic_homeowners_by_state', 'T7_derived_losses',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'direct_losses_incurred differs from earned x ratio'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/naic_homeowners_by_state', allow_moved_paths := true) WHERE direct_loss_ratio IS NOT NULL AND abs(direct_losses_incurred - direct_premiums_earned * direct_loss_ratio / 100.0) > 1.0);
+
+-- The report's own countrywide homeowners total is 181,352.5 million earned (2025) and 114,037.9 million (2021).
+INSERT INTO dq_results
+SELECT 'housing', 'naic_homeowners_by_state', 'T7_countrywide_total',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Editions whose area sum is >0.5% off the printed countrywide total'
+FROM (SELECT COUNT(*) AS n FROM (SELECT data_year, SUM(direct_premiums_earned) AS e FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/naic_homeowners_by_state', allow_moved_paths := true) GROUP BY data_year) WHERE (data_year = 2025 AND abs(e / 181352500000.0 - 1) > 0.005) OR (data_year = 2021 AND abs(e / 114037900000.0 - 1) > 0.005));
+
+-- Winter Storm Uri: Texas homeowners direct loss ratio was above 100 in 2021 and well below in 2025.
+INSERT INTO dq_results
+SELECT 'housing', 'naic_homeowners_by_state', 'T7_texas_uri',
+  CASE WHEN n = 2 THEN 'pass' ELSE 'fail' END, n, 2, 'Texas 2021 and 2025 ratios on the expected side'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/naic_homeowners_by_state', allow_moved_paths := true) WHERE state_abbr = 'TX' AND ((data_year = 2021 AND direct_loss_ratio > 100) OR (data_year = 2025 AND direct_loss_ratio < 60)));
+
+INSERT INTO dq_results
+SELECT 'housing', 'naic_homeowners_by_state', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (data_year, area_name) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT data_year, area_name FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/naic_homeowners_by_state', allow_moved_paths := true) GROUP BY data_year, area_name HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
 -- TABLE: soc_new_single_family_houses (Census Survey of Construction microdata)
 -- One row per sampled house; ~25,000 rows per data year (up to ~37,000 before 2008).
 -- ─────────────────────────────────────────────────────────────
