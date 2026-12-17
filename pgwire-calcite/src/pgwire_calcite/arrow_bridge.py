@@ -26,6 +26,7 @@ pooling); correctness first.
 from __future__ import annotations
 
 import logging
+import re
 from typing import Iterator, List, Tuple
 
 from pgwire_calcite import normalize
@@ -61,6 +62,10 @@ class _ArrowClasses:
                 "ByteArrayOutputStream": jpype.JClass("java.io.ByteArrayOutputStream"),
                 "Channels": jpype.JClass("java.nio.channels.Channels"),
                 "RoundingMode": jpype.JClass("java.math.RoundingMode"),
+                "SqlTypes": jpype.JClass("java.sql.Types"),
+                "JdbcFieldInfo": jpype.JClass("org.apache.arrow.adapter.jdbc.JdbcFieldInfo"),
+                "Integer": jpype.JClass("java.lang.Integer"),
+                "HashMap": jpype.JClass("java.util.HashMap"),
             }
         return cls._cache
 
@@ -106,6 +111,41 @@ def _closer(source):
     return close if close is not None else (lambda: None)
 
 
+def _element_writer(data):
+    """A ``write(vector, index, value)`` for the elements of a list vector whose child is ``data``.
+
+    Text, integer, floating-point and boolean elements are written; any other element type
+    fails the statement naming it, as no writer for it exists here.
+    """
+    import jpype
+
+    type_id = str(data.getField().getType().getTypeID())
+    if type_id == "Utf8":
+        put = lambda v, i, x: v.setSafe(i, jpype.JString(str(x)).getBytes("UTF-8"))  # noqa: E731
+    elif type_id == "Int":
+        if int(data.getField().getType().getBitWidth()) == 64:
+            put = lambda v, i, x: v.setSafe(i, jpype.JLong(int(x)))  # noqa: E731
+        else:
+            put = lambda v, i, x: v.setSafe(i, jpype.JInt(int(x)))  # noqa: E731
+    elif type_id == "FloatingPoint":
+        if str(data.getField().getType().getPrecision()) == "SINGLE":
+            put = lambda v, i, x: v.setSafe(i, jpype.JFloat(float(x)))  # noqa: E731
+        else:
+            put = lambda v, i, x: v.setSafe(i, jpype.JDouble(float(x)))  # noqa: E731
+    elif type_id == "Bool":
+        put = lambda v, i, x: v.setSafe(i, 1 if bool(x) else 0)  # noqa: E731
+    else:
+        raise ValueError(f"an array of Arrow type {type_id} has no writer in the Arrow bridge")
+
+    def write(v, i, x):
+        if x is None:
+            v.setNull(i)
+        else:
+            put(v, i, x)
+
+    return write
+
+
 def _consumer_factory(C):
     """A JdbcConsumerFactory that reads binary columns with ``ResultSet.getBytes``.
 
@@ -148,12 +188,55 @@ def _consumer_factory(C):
         def close(self):
             self._vector.close()
 
+    @jpype.JImplements("org.apache.arrow.adapter.jdbc.consumer.JdbcConsumer")
+    class _ArrayConsumer:
+        """Consume one ARRAY column into a list vector, reading the elements with
+        ``Array.getArray``.
+
+        arrow-jdbc's stock ArrayConsumer walks ``Array.getResultSet`` and reads the element from
+        column 2, the shape of a driver whose array result set is (index, value). Calcite's
+        Avatica array result set has the value column alone, so the stock consumer failed with
+        "invalid column ordinal: 2".
+        """
+
+        def __init__(self, column: int, vector):
+            self._column = column
+            self._vector = vector
+            self._index = 0
+            self._write = _element_writer(vector.getDataVector())
+
+        @jpype.JOverride
+        def consume(self, rs):
+            array = rs.getArray(self._column)
+            if bool(rs.wasNull()):
+                self._vector.setNull(self._index)
+            else:
+                values = array.getArray()
+                data = self._vector.getDataVector()
+                start = int(self._vector.startNewValue(self._index))
+                for offset, value in enumerate(values):
+                    self._write(data, start + offset, value)
+                self._vector.endValue(self._index, len(values))
+            self._index += 1
+
+        @jpype.JOverride
+        def resetValueVector(self, vector):
+            self._vector = vector
+            self._index = 0
+            self._write = _element_writer(vector.getDataVector())
+
+        @jpype.JOverride
+        def close(self):
+            self._vector.close()
+
     @jpype.JImplements("org.apache.arrow.adapter.jdbc.JdbcToArrowConfig$JdbcConsumerFactory")
     class _Factory:
         @jpype.JOverride
         def apply(self, arrow_type, column_index, nullable, vector, config):
             if str(arrow_type.getTypeID()) in _BINARY_TYPE_IDS:
                 return _BytesConsumer(int(column_index), vector)
+            if str(arrow_type.getTypeID()) == "List":
+                return _ArrayConsumer(int(column_index), vector)
             # Every column is read as nullable, whatever the adapter declares. ``nullable`` is
             # the adapter's claim about the column, and arrow-jdbc's consumer for a column
             # claimed NOT NULL does not check for null: one null value in such a column
@@ -164,6 +247,36 @@ def _consumer_factory(C):
 
     _FACTORY_CACHE = _Factory()
     return _FACTORY_CACHE
+
+
+_ARRAY_SUFFIX_RE = re.compile(r"\s+ARRAY$", re.IGNORECASE)
+
+
+def _array_sub_types(C, rs) -> dict:
+    """``{1-based column index: JdbcFieldInfo}`` for each ARRAY column of ``rs``.
+
+    arrow-jdbc builds a list vector only when the config names the array's element type, and
+    ResultSetMetaData carries it only inside the type name ("VARCHAR ARRAY", "INTEGER ARRAY").
+    The element name is looked up in ``java.sql.Types``; a name that is not there fails the
+    statement naming the column, as the type then has no Arrow form.
+    """
+    md = rs.getMetaData()
+    sql_types = C["SqlTypes"]
+    result = {}
+    for i in range(1, int(md.getColumnCount()) + 1):
+        if int(md.getColumnType(i)) != int(sql_types.ARRAY):
+            continue
+        type_name = str(md.getColumnTypeName(i))
+        element = _ARRAY_SUFFIX_RE.sub("", normalize.strip_type_name(type_name))
+        try:
+            jdbc_type = int(sql_types.class_.getField(element.replace(" ", "_")).getInt(None))
+        except Exception as exc:
+            raise ValueError(
+                f"column {i} is the array type {type_name!r}, whose element type "
+                f"{element!r} has no JDBC type to read it as"
+            ) from exc
+        result[i] = C["JdbcFieldInfo"](jdbc_type, 0, 0)
+    return result
 
 
 def _columns_from_metadata(rs) -> Tuple[List[str], List[str], List[int]]:
@@ -227,6 +340,10 @@ def stream_ipc_batches(
             raise
         names, labels, typmods = _columns_from_metadata(rs)
 
+        array_sub_types = C["HashMap"]()
+        for column, info in _array_sub_types(C, rs).items():
+            array_sub_types.put(C["Integer"](column), info)
+
         allocator = C["RootAllocator"]()
         config = (
             C["ConfigBuilder"]()
@@ -234,6 +351,7 @@ def stream_ipc_batches(
             .setCalendar(C["JdbcToArrowUtils"].getUtcCalendar())
             .setTargetBatchSize(int(batch_size))
             .setJdbcConsumerGetter(_consumer_factory(C))
+            .setArraySubTypeByColumnIndexMap(array_sub_types)
             # A DECIMAL value arrives at the scale its source wrote it (Salesforce's 500000 in
             # a DECIMAL(19,2) column is scale 0), and the decimal vector takes only its own
             # scale. Each value is rescaled exactly; one that would lose digits fails.

@@ -142,6 +142,9 @@ def _strip_type(sql_type: str) -> str:
     return t
 
 
+strip_type_name = _strip_type
+
+
 def type_mapping(sql_type: str) -> TypeMapping:
     """Map a Calcite/JDBC SQL type name to its canonical PG-OID/duckdb mapping."""
     return _TYPE_TABLE.get(_strip_type(sql_type), _DEFAULT_MAPPING)
@@ -164,8 +167,24 @@ def is_opaque(sql_type: str) -> bool:
     return _strip_type(sql_type) in OPAQUE_SQL_TYPES
 
 
+_INTEGER_ELEMENTS = frozenset({"INTEGER", "SMALLINT", "TINYINT"})
+_TEXT_ELEMENTS = frozenset({"CHAR", "VARCHAR", "TEXT"})
+
+
 def stream_type_label(sql_type: str) -> str:
-    """Type label for a streamed column: "" when metadata is insufficient."""
+    """Type label for a streamed column: "" when metadata is insufficient.
+
+    An array of integers or of text has its own wire label; any other array is read off the
+    data like an opaque column, since the wire has no label for its element type.
+    """
+    stripped = _strip_type(sql_type)
+    if stripped.endswith(" ARRAY"):
+        element = stripped[: -len(" ARRAY")].strip()
+        if element in _INTEGER_ELEMENTS:
+            return "INTEGER[]"
+        if element in _TEXT_ELEMENTS:
+            return "VARCHAR[]"
+        return ""
     return "" if is_opaque(sql_type) else duckdb_label(sql_type)
 
 
