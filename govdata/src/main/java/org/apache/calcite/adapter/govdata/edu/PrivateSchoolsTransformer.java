@@ -148,11 +148,18 @@ public class PrivateSchoolsTransformer implements ResponseTransformer {
     putStr(row, "zip_code", col(h, v, "PZIP", false));
     String stateFips = col(h, v, "PSTANSI", false);
     String cnty = col(h, v, "PCNTY", false);
-    putStr(row, "county_fips", stateFips != null && cnty != null ? stateFips + cnty : null);
+    // Some vintages (2015-16) carry unpadded FIPS parts ("1" for Alabama), so pad to 2 + 3.
+    putStr(row, "county_fips", stateFips != null && cnty != null
+        ? zeroPad(stateFips, 2) + zeroPad(cnty, 3) : null);
     putStr(row, "county_name", col(h, v, "PCNTNM", false));
     putInt(row, "locale_code", col(h, v, "ULOCALE", true));
     putDouble(row, "latitude", col(h, v, "LATITUDE", true));
-    putDouble(row, "longitude", col(h, v, "LONGITUDE", true));
+    String lon = col(h, v, "LONGITUDE", true);
+    if (lon == null) {
+      row.putNull("longitude");
+    } else {
+      row.put("longitude", Double.parseDouble(lon));  // negative (western hemisphere) is real
+    }
     putInt(row, "lowest_grade_code", col(h, v, "LOGR", true));
     putInt(row, "highest_grade_code", col(h, v, "HIGR", true));
     putInt(row, "typology_code", col(h, v, "TYPOLOGY", false));
@@ -192,6 +199,14 @@ public class PrivateSchoolsTransformer implements ResponseTransformer {
       }
     }
     throw new IllegalStateException("PSS file has no column " + name + (prefix ? "*" : ""));
+  }
+
+  private static String zeroPad(String s, int width) {
+    StringBuilder sb = new StringBuilder();
+    for (int i = s.length(); i < width; i++) {
+      sb.append('0');
+    }
+    return sb.append(s).toString();
   }
 
   private static void putStr(ObjectNode row, String k, String s) {
