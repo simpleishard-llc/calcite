@@ -3312,6 +3312,209 @@ partitionedTables:
         runCompaction: true
 
   # ==========================================================================
+  # PRIVATE SCHOOLS — NCES Private School Universe Survey (PSS), biennial
+  # ==========================================================================
+  - name: private_schools
+    pattern: "year=*"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+
+    comment: >
+      NCES Private School Universe Survey (PSS) public-use file — one row per private K-12
+      school per biennial survey (survey year = school year ending in it: 2014, 2016, ...,
+      2024). Private-school enrollment, teachers and student demographics by school, with
+      state, county and lat/long, religious affiliation (RELIG: Catholic, other religious,
+      nonsectarian), school level (elementary/secondary/combined), size and lowest/highest
+      grade offered. enrollment (NUMSTUDS) is total students enrolled in the school; the
+      public-use file carries no per-grade counts, so enrollment by grade level is available
+      only through level_code and the grade-span codes. This is the private counterpart to
+      the public-school ccd_schools/ccd_districts tables. Survey years are every second year
+      (no 2015, 2017, ...) — odd years are not published and are not requested. Negative PSS
+      codes (missing / not applicable) are null. Source: nces.ed.gov/surveys/pss/pssdata.asp.
+    dqRowLimit: 30000
+
+    columns:
+      - name: year
+        type: int
+        nullable: false
+        comment: "Survey year = the school year ending in it (2022 = 2021-22) — PK component"
+      - name: pin
+        type: string
+        nullable: false
+        comment: "PPIN, NCES private-school ID (8 digits) — PK component"
+      - name: school_name
+        type: string
+        nullable: true
+        comment: "PINST"
+      - name: address
+        type: string
+        nullable: true
+        comment: "PADDRS, physical street address"
+      - name: city
+        type: string
+        nullable: true
+        comment: "PCITY"
+      - name: state
+        type: string
+        nullable: true
+        comment: "PSTABB, 2-letter USPS state code (FK to geo.state_ref)"
+      - name: zip_code
+        type: string
+        nullable: true
+        comment: "PZIP"
+      - name: county_fips
+        type: string
+        nullable: true
+        comment: "5-digit county FIPS = PSTANSI (state) + PCNTY (county) (FK to geo.counties)"
+      - name: county_name
+        type: string
+        nullable: true
+        comment: "PCNTNM"
+      - name: locale_code
+        type: int
+        nullable: true
+        comment: "ULOCALE{yy}, NCES urban-centric locale (11-13 city, 21-23 suburb, 31-33 town, 41-43 rural)"
+      - name: latitude
+        type: double
+        nullable: true
+        comment: "LATITUDE{yy}"
+      - name: longitude
+        type: double
+        nullable: true
+        comment: "LONGITUDE{yy}"
+      - name: lowest_grade_code
+        type: int
+        nullable: true
+        comment: "LOGR{yyyy}, NCES grade code of the lowest grade offered (PSS codebook)"
+      - name: highest_grade_code
+        type: int
+        nullable: true
+        comment: "HIGR{yyyy}, NCES grade code of the highest grade offered (PSS codebook)"
+      - name: typology_code
+        type: int
+        nullable: true
+        comment: "TYPOLOGY, NCES school-type classification (PSS codebook)"
+      - name: religious_affiliation_code
+        type: int
+        nullable: true
+        comment: "RELIG: 1=Catholic, 2=Other religious, 3=Nonsectarian"
+      - name: religious_orientation_code
+        type: int
+        nullable: true
+        comment: "ORIENT, detailed religious orientation (PSS codebook)"
+      - name: diocese
+        type: string
+        nullable: true
+        comment: "DIOCESE, Catholic diocese code where applicable"
+      - name: level_code
+        type: int
+        nullable: true
+        comment: "LEVEL: 1=Elementary, 2=Secondary, 3=Combined"
+      - name: enrollment
+        type: long
+        nullable: true
+        comment: "NUMSTUDS, total students enrolled (PreK-12) — the private K-12 enrollment measure"
+      - name: size_code
+        type: int
+        nullable: true
+        comment: "SIZE, enrollment size category (PSS codebook)"
+      - name: teachers_fte
+        type: double
+        nullable: true
+        comment: "NUMTEACH, full-time-equivalent teachers"
+      - name: community_type_code
+        type: int
+        nullable: true
+        comment: "UCOMMTYP, community type (PSS codebook)"
+      - name: male_students
+        type: long
+        nullable: true
+        comment: "MALES"
+      - name: kindergarten_students
+        type: long
+        nullable: true
+        comment: "S_KG, kindergarten enrollment"
+      - name: pct_american_indian
+        type: double
+        nullable: true
+        comment: "P_INDIAN, percent of students (0-100)"
+      - name: pct_asian
+        type: double
+        nullable: true
+        comment: "P_ASIAN, percent of students (0-100)"
+      - name: pct_pacific_islander
+        type: double
+        nullable: true
+        comment: "P_PACIFIC, percent of students (0-100)"
+      - name: pct_hispanic
+        type: double
+        nullable: true
+        comment: "P_HISP, percent of students (0-100)"
+      - name: pct_white
+        type: double
+        nullable: true
+        comment: "P_WHITE, percent of students (0-100)"
+      - name: pct_black
+        type: double
+        nullable: true
+        comment: "P_BLACK, percent of students (0-100)"
+      - name: pct_two_or_more_races
+        type: double
+        nullable: true
+        comment: "P_TR, percent of students (0-100)"
+      - name: student_teacher_ratio
+        type: double
+        nullable: true
+        comment: "STTCH_RT, students per FTE teacher"
+
+    source:
+      type: http
+      # Landing page listing every vintage's ZIP; PrivateSchoolsTransformer picks the
+      # pss{YY-1}{YY}_pu_csv.zip link for the year, downloads it and parses the CSV.
+      url: "https://nces.ed.gov/surveys/pss/pssdata.asp"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 0.5
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.edu.PrivateSchoolsTransformer"
+
+    dimensions:
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2014
+        maxYear: 2024         # latest published PSS (2023-24); bump when the next survey publishes
+        excludeYears: [2015, 2017, 2019, 2021, 2023]  # PSS is biennial (even survey-end years only)
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "year=*/"
+      partition:
+        columns: [year]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  # ==========================================================================
   # F-33 DISTRICT FINANCE — Census Bureau Annual Survey of School System
   # Finances, individual-unit file. One row per LEA per fiscal year.
   # ~14,000 LEAs per year; real dollar revenue/expenditure figures (the only
