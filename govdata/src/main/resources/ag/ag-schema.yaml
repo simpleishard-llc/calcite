@@ -35,7 +35,8 @@ comment: >
   product definition; plus USGS estimated agricultural
   pesticide use by county (NAWQA Pesticide National Synthesis Project); U.S. beef,
   pork, poultry and egg supply and disappearance (ERS) and USDA's monthly WASDE
-  projections of them. County-
+  projections of them; and fertilizer prices (ERS annual U.S. $/ton to 2014, AMS
+  Illinois bi-weekly retail $/ton, NASS national prices-paid index). County-
   and state-level, joinable to geo.counties / geo.state_ref via state_fips_code +
   county_code, to disasters (drought/storm) for yield-impact analysis, and to
   econ.fred_indicators for commodity-price context.
@@ -3742,6 +3743,240 @@ partitionedTables:
         <<: *nass_iceberg
         overwritePartitions: true
 
+  # ---------------------------------------------------------------------------
+  # ERS_FERTILIZER_PRICES — annual U.S. farm prices by product, 1960-2014
+  # ---------------------------------------------------------------------------
+  # One static workbook, one fetch. NASS ended the prices-paid survey behind it in April 2014.
+  - name: ers_fertilizer_prices
+    freshness:
+      type: size
+    pattern: "type=ers_fertilizer_prices/year=*/*.parquet"
+    partitions: *nass_partitions
+    comment: >
+      USDA ERS Fertilizer Use and Price, table 7: average U.S. farm price paid per short ton
+      of nine fertilizers (anhydrous ammonia, 30% nitrogen solution, urea, ammonium nitrate,
+      ammonium sulfate, two superphosphates, DAP, potash), one to two survey months a year,
+      1960 through March 2014. The series ENDS IN 2014: NASS stopped publishing fertilizer
+      prices paid. For later prices use ams_il_fertilizer_prices (Illinois retail $/ton, from
+      December 2018) and for the national trend nass_fertilizer_price_index (monthly index).
+      For an annual figure, average the months of a year.
+
+    dimensions:
+      type:
+        - ers_fertilizer_prices
+
+    columns:
+      - name: year
+        type: int
+        source: year
+        nullable: false
+        comment: "Calendar year of the price survey (partition column)"
+      - name: month
+        type: int
+        source: month
+        nullable: false
+        comment: "Survey month, 1-12 (March, April, September or October in most years)"
+      - name: product
+        type: string
+        source: product
+        nullable: false
+        comment: "Fertilizer, e.g. Anhydrous ammonia, Urea (44-46% N), DAP (18-46-0), Potash (potassium chloride 60% K2O)"
+      - name: price_usd_per_short_ton
+        type: double
+        source: price_usd_per_short_ton
+        nullable: false
+        comment: "Average U.S. farm price, nominal dollars per short ton of material"
+
+    source:
+      type: http
+      url: "https://www.ers.usda.gov/media/5291/all-fertilizer-use-and-price-tables-in-a-single-workbook.xls"
+      method: GET
+      headers:
+        User-Agent: "Mozilla/5.0 (compatible; govdata-etl/1.0)"
+      rawCache:
+        enabled: true
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.ag.ErsFertilizerPriceProvider"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=ers_fertilizer_prices/year=*/"
+      partition:
+        columns: [type, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        <<: *nass_iceberg
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # AMS_IL_FERTILIZER_PRICES — Illinois retail fertilizer prices, bi-weekly
+  # ---------------------------------------------------------------------------
+  # AMS report 3195 (formerly GX_GR210). Partitioned by report date: a release newer than the
+  # archive's last is served only while it is the current one, so earlier runs' partitions
+  # must survive later runs.
+  - name: ams_il_fertilizer_prices
+    freshness:
+      type: version
+      probe_url: "https://marsapi.ams.usda.gov/services/v3.1/public/listPublishedReport/3195?format=json"
+      version_field: "reports[0].publishedDate"
+    pattern: "type=ams_il_fertilizer_prices/year=*/report_date=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+        - name: report_date
+          type: VARCHAR
+    comment: >
+      USDA AMS Illinois Production Cost Report (bi-weekly, AMS 3195, formerly GX_GR210): retail
+      fertilizer prices in dollars per short ton at Illinois distributors — anhydrous ammonia,
+      urea, 28% and 32% liquid nitrogen, DAP, MAP, potash and ammonium thiosulfate — with the
+      low and high offer and the average, from December 2018. ILLINOIS ONLY, not a U.S.
+      average. Releases between 2025-09-19 and December 2026 are not in the table: USDA's
+      public archive stops at 2025-09-19. Not every product is in every release (32% nitrogen
+      replaces 28% in part of 2022). Example: the anhydrous ammonia average by report_date
+      shows the 2021-2022 spike. Annual U.S. prices before 2015 are in ers_fertilizer_prices.
+
+    dimensions:
+      type:
+        - ams_il_fertilizer_prices
+
+    columns:
+      - name: year
+        type: int
+        source: year
+        nullable: false
+        comment: "Calendar year of the report (partition column)"
+      - name: report_date
+        type: string
+        source: report_date
+        nullable: false
+        comment: "Report date, yyyy-MM-dd (partition column)"
+      - name: product
+        type: string
+        source: product
+        nullable: false
+        comment: "Anhydrous ammonia, Urea (46-0-0), Liquid nitrogen (28% N), Liquid nitrogen (32% N), DAP (18-46-0), MAP (monoammonium phosphate), Potash, Ammonium thiosulfate"
+      - name: price_low_usd_per_short_ton
+        type: double
+        source: price_low_usd_per_short_ton
+        nullable: false
+        comment: "Lowest offer, dollars per short ton"
+      - name: price_high_usd_per_short_ton
+        type: double
+        source: price_high_usd_per_short_ton
+        nullable: false
+        comment: "Highest offer, dollars per short ton"
+      - name: price_avg_usd_per_short_ton
+        type: double
+        source: price_avg_usd_per_short_ton
+        nullable: false
+        comment: "Average offer, dollars per short ton"
+      - name: freight_basis
+        type: string
+        source: freight_basis
+        nullable: false
+        comment: "FOB (at the distributor) or delivered (delivered and applied, some 28% nitrogen quotes)"
+
+    source:
+      type: http
+      url: "https://www.ams.usda.gov/mnreports/ams_3195.pdf"
+      method: GET
+      headers:
+        User-Agent: "Mozilla/5.0 (compatible; govdata-etl/1.0)"
+      # Archived releases are read through this cache keyed on their own URLs; the archive
+      # listing and the current report are not cached.
+      rawCache:
+        enabled: true
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.ag.AmsFertilizerPriceProvider"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=ams_il_fertilizer_prices/year=*/"
+      partition:
+        columns: [type, year, report_date]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        <<: *nass_iceberg
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # NASS_FERTILIZER_PRICE_INDEX — national prices-paid index, 2011=100
+  # ---------------------------------------------------------------------------
+  # One request for the whole series (about 2,000 rows since 2010, under the 50,000-row cap).
+  # Quick Stats ORs a repeated parameter, so the commodities ride in the url.
+  - name: nass_fertilizer_price_index
+    freshness:
+      type: hash
+    pattern: "type=nass_fertilizer_price_index/year=*/*.parquet"
+    partitions: *nass_partitions
+    comment: >
+      USDA NASS Agricultural Prices: U.S. index of prices paid by farmers for fertilizer,
+      2011=100, monthly and annual, from 1990 through the latest release. An INDEX, not
+      dollars per ton. commodity_desc is NITROGEN, POTASH & PHOSPHATE, FERTILIZER, MIXED or
+      FERTILIZER TOTALS. ALWAYS filter freq_desc: 'MONTHLY' rows have reference_period_desc
+      JAN-DEC, 'ANNUAL' rows 'YEAR'. Example: NITROGEN by month through 2021 shows the price
+      surge. Dollar prices are in ams_il_fertilizer_prices and ers_fertilizer_prices.
+
+    dimensions:
+      type:
+        - nass_fertilizer_price_index
+
+    columns: *nass_columns
+
+    source:
+      type: http
+      url: "https://quickstats.nass.usda.gov/api/api_GET/?commodity_desc=NITROGEN&commodity_desc=POTASH%20%26%20PHOSPHATE&commodity_desc=FERTILIZER%2C%20MIXED&commodity_desc=FERTILIZER%20TOTALS"
+      method: GET
+      parameters:
+        key: "${AGR_NASS_API_KEY}"
+        format: "JSON"
+        group_desc: "PRICES PAID"
+        statisticcat_desc: "INDEX FOR PRICE PAID, 2011"
+        year__GE: "1990"
+      response:
+        format: json
+      rateLimit:
+        # Same NASS gateway budget as the other NASS tables.
+        requestsPerSecond: 1
+        hostWide: true
+        retryOn: [429, 403, 500, 503]
+        maxRetries: 8
+        retryBackoffMs: 5000
+      rawCache:
+        enabled: true
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.ag.NassQuickStatsTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=nass_fertilizer_price_index/year=*/"
+      partition:
+        columns: [type, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        <<: *nass_iceberg
+        overwritePartitions: true
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -3772,6 +4007,15 @@ constraints:
 
   agricultural_imports:
     primaryKey: [type, year, month, chapter, country_code, hs10]
+
+  ers_fertilizer_prices:
+    primaryKey: [type, year, month, product]
+
+  ams_il_fertilizer_prices:
+    primaryKey: [type, year, report_date, product]
+
+  nass_fertilizer_price_index:
+    primaryKey: [type, year, short_desc, freq_desc, reference_period_desc]
 
   nass_crop_production:
     # Uniqueness = program source x geography (county placeholder rows repeat per asd_code) x

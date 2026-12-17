@@ -34,6 +34,7 @@ import java.util.Set;
  *   <li>{@code ers} — ERS Farm Income and Wealth Statistics, Food Dollar Series and meat
  *       supply and disappearance</li>
  *   <li>{@code wasde} — WASDE animal-product projections, one vintage per monthly report</li>
+ *   <li>{@code ams} — AMS Illinois retail fertilizer prices</li>
  *   <li>{@code fsa} — FSA program/conservation payments</li>
  *   <li>{@code fas} — FAS Export Sales Reporting (weekly export sales) and agricultural
  *       exports/imports by country (Census HS-10, FAS product definition)</li>
@@ -46,7 +47,8 @@ public class AgSchemaFactory implements GovDataSubSchemaFactory {
   private static final Set<String> NASS_TABLES = new HashSet<>(Arrays.asList(
       "nass_crop_production",
       "nass_crop_estimates_current",
-      "nass_livestock_inventory"
+      "nass_livestock_inventory",
+      "nass_fertilizer_price_index"
   ));
 
   private static final Set<String> RMA_TABLES = new HashSet<>(Arrays.asList(
@@ -58,7 +60,12 @@ public class AgSchemaFactory implements GovDataSubSchemaFactory {
       "ers_farm_income_releases",
       "ers_farm_income_forecast_history",
       "food_dollar_series",
-      "ers_meat_supply_disappearance"
+      "ers_meat_supply_disappearance",
+      "ers_fertilizer_prices"
+  ));
+
+  private static final Set<String> AMS_TABLES = new HashSet<>(Arrays.asList(
+      "ams_il_fertilizer_prices"
   ));
 
   private static final Set<String> WASDE_TABLES = new HashSet<>(Arrays.asList(
@@ -101,6 +108,10 @@ public class AgSchemaFactory implements GovDataSubSchemaFactory {
 
     for (final String tableName : ERS_TABLES) {
       builder.isEnabled(tableName, ctx -> isTableEnabled(tableName, "ers", enabledSources));
+    }
+
+    for (final String tableName : AMS_TABLES) {
+      builder.isEnabled(tableName, ctx -> isTableEnabled(tableName, "ams", enabledSources));
     }
 
     for (final String tableName : WASDE_TABLES) {
