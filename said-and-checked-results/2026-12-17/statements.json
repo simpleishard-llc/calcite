@@ -17826,10 +17826,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The Congressional Record confirms she said \"I am told that we have processed more than 200,000 cases since 1997.\" No warehouse table covers Senate casework, and I found no independent count, so the figure rests on her office's own tally and cannot be confirmed or contradicted.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec 15 2026, Senate p. S6523",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6523-2.htm"
+    }
+   ],
+   "check_run": "q322/askamerica/2026-12-17"
   },
   {
    "id": 428,
@@ -17858,10 +17863,29 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "A bipartisan group of 10 senators negotiating the 2021 infrastructure deal is confirmed, and Portman's lead role is supported. The Senate record I read credits \"Senators Sinema and Portman\" with leadership and does not name Manchin as a leader. The \"most significant since Eisenhower\" comparison is a characterization, supported only by Shaheen's \"since the Interstate Highway System back in the 1950s\" remark.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_text, law_number, sponsor_full_name FROM law.bills WHERE congress=117 AND bill_type='hr' AND bill_number=3684"
+    },
+    {
+     "label": "Congressional Record 2026-12-15 (Collins)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6523-2.htm"
+    },
+    {
+     "label": "Congressional Record 2021-08-01 (Shaheen)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2021-08-01/html/CREC-2021-08-01-pt1-PgS5237-3.htm"
+    },
+    {
+     "label": "Wikipedia, Infrastructure Investment and Jobs Act",
+     "url": "https://en.wikipedia.org/wiki/Infrastructure_Investment_and_Jobs_Act"
+    }
+   ],
+   "check_run": "q323/askamerica/2026-12-17"
   },
   {
    "id": 429,
@@ -17890,10 +17914,25 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The enrolled Respect for Marriage Act protects same-sex and interracial marriages under federal law (Secs. 4 and 5) and includes religious-liberty provisions (Sec. 6). The Senate substitute (SA 6487) was sponsored by Baldwin with original cosponsors Collins, Portman, Sinema, Tillis and Lummis, and Romney is not listed. A cosponsor list does not settle who helped write a bill, so his role is not decided by this record.",
+   "evidence": [
+    {
+     "label": "law.bill_amendments (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_amendments-table",
+     "askamerica": true,
+     "sql": "SELECT a.amendment_number, a.sponsor_full_name, a.on_behalf_of_full_name, a.latest_action_text, c.full_name AS cosponsor, c.is_original_cosponsor FROM law.bill_amendments a LEFT JOIN law.bill_amendment_cosponsors c ON c.congress=a.congress AND c.amendment_type=a.amendment_type AND c.amendment_number=a.amendment_number WHERE a.congress=117 AND a.bill_type='hr' AND a.bill_number=8404 AND a.amendment_number IN (6487,6480,6482,6483,6493) ORDER BY a.amendment_number"
+    },
+    {
+     "label": "Congressional Record, Collins farewell remarks",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6523-2.htm"
+    },
+    {
+     "label": "H.R. 8404 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-117hr8404enr/html/BILLS-117hr8404enr.htm"
+    }
+   ],
+   "check_run": "q324/askamerica/2026-12-17"
   },
   {
    "id": 430,
@@ -17922,10 +17961,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "In September 1997, the Senate adopted the Durbin-Collins amendment repealing the roughly $50 billion tobacco-industry credit that had been added to the Balanced Budget Act and Taxpayer Relief Act in conference. McCain's Congressional Record statement names Durbin and Collins as the amendment's sponsors, and the advocacy group's release reports a 95-3 vote.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-15 (Collins farewell speech)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6523-2.htm"
+    },
+    {
+     "label": "Congressional Record 143 S 9300, McCain statement on repeal of tobacco tax credit",
+     "url": "https://www.govinfo.gov/link/crec/143/S/9300"
+    },
+    {
+     "label": "Campaign for Tobacco-Free Kids statement, Sept 10, 1997",
+     "url": "https://tobaccofreekids.org/press-releases/id_0206"
+    }
+   ],
+   "check_run": "q325/askamerica/2026-12-17"
   },
   {
    "id": 431,
@@ -17954,10 +18006,25 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "S. 4573, the Electoral Count Reform and Presidential Transition Improvement Act of 2022, was introduced by Collins with Manchin first among the cosponsors in a bipartisan group of 16 senators. Its Title I, the \"Electoral Count Reform Act of 2022\", amends Title 3 of the U.S. Code, and Collins's sentence appears in the Congressional Record of Dec. 15, 2026. The primary documents show Collins and Manchin led the bill's introduction but do not use the word \"convened\".",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, sponsor_full_name, cosponsor_count, latest_action_text, law_number FROM law.bills WHERE congress=117 AND (title ILIKE '%Electoral Count%' OR title ILIKE '%Presidential Transition Improvement%') FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record, Collins farewell speech, Dec. 15, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6523-2.htm"
+    },
+    {
+     "label": "S. 4573 as introduced (117th Congress)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-117s4573is/html/BILLS-117s4573is.htm"
+    }
+   ],
+   "check_run": "q326/askamerica/2026-12-17"
   },
   {
    "id": 432,
@@ -18018,10 +18085,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The House did pass an amended S. 4631 (engrossed amendment dated December 2, 2026), and Grassley's text calls it the Grassley-Peters bill. Bloomberg Government (headline and lead only; the rest is paywalled) says the House passed it \"by voice vote\". A voice vote records no member tally, so \"unanimously\" can be neither confirmed nor ruled out. No recorded vote was found.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6519",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6519.htm"
+    },
+    {
+     "label": "S. 4631 engrossed amendment House",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4631eah/html/BILLS-119s4631eah.htm"
+    },
+    {
+     "label": "Bloomberg Government",
+     "url": "https://news.bgov.com/bloomberg-government-news/house-passes-new-whistleblower-protections-for-contractors"
+    }
+   ],
+   "check_run": "q327/askamerica/2026-12-17"
   },
   {
    "id": 434,
@@ -18050,10 +18130,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The Senate-passed S. 4631 defines \"protected individual\" to include an element of the intelligence community, at 10 U.S.C. 4701 for DoD and 41 U.S.C. 4712 for civilian contractors. The House amendment of December 2, 2026 drops those intelligence-community clauses in both sections and keeps the State and local government clauses. This matches the speech, which says the House version \"continues to cover nearly all government contractors\".",
+   "evidence": [
+    {
+     "label": "S. 4631 as passed by the Senate",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4631es/html/BILLS-119s4631es.htm"
+    },
+    {
+     "label": "S. 4631 engrossed amendment House",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4631eah/html/BILLS-119s4631eah.htm"
+    },
+    {
+     "label": "Congressional Record S6519",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6519.htm"
+    }
+   ],
+   "check_run": "q327/askamerica/2026-12-17"
   },
   {
    "id": 435,
@@ -18082,10 +18175,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The speech itself says \"Reportedly\". The National Whistleblower Center's July 20, 2026 release, about the House companion bill H.R. 5578, says \"More than 200 organizations across political affiliations have endorsed these reforms\". That is an advocacy group's own count, and I found no independent list of endorsers. It is not a count of endorsements of the amended House version of S. 4631.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6519",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6519.htm"
+    },
+    {
+     "label": "National Whistleblower Center",
+     "url": "https://www.whistleblowers.org/news/house-passes-strong-whistleblower-protections-for-government-contractors/"
+    }
+   ],
+   "check_run": "q327/askamerica/2026-12-17"
   },
   {
    "id": 436,
@@ -18190,10 +18292,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The Congressional Record page confirms he said \"I have sent over 300 investigative letters\" this Congress. I found no office tally or independent count of 119th Congress letters to check it against, and the 600-plus figure on his office's page is for the 118th Congress.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-15, S6520",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6520-3.htm"
+    },
+    {
+     "label": "Grassley floor remarks on oversight achievements (118th Congress count)",
+     "url": "https://www.grassley.senate.gov/news/remarks/grassley-highlights-oversight-achievements-on-senate-floor"
+    }
+   ],
+   "check_run": "q328/askamerica/2026-12-17"
   },
   {
    "id": 439,
@@ -18222,10 +18333,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The Senate Judiciary Committee, which Grassley chairs, did release over 4,000 pages of National Archives records on December 15, 2026, and Just the News reported the release. The description of what the records show, Gmail and other personal addresses used for national-security matters, comes from the committee's own release, and the records themselves were not read.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Senate, Dec. 15, 2026, pp. S6520-S6523",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6520-3.htm"
+    },
+    {
+     "label": "Senate Judiciary Committee release, Dec. 15, 2026",
+     "url": "https://www.judiciary.senate.gov/press/rep/releases/grassley-johnson-expose-bidens-extensive-use-of-personal-unsecured-email-for-official-government-business-while-vice-president"
+    },
+    {
+     "label": "Just the News (Dec. 15, 2026)",
+     "url": "https://justthenews.com/government/congress/senate-judiciary-drops-trove-docs-showing-bidens-use-personal-email-official-vp"
+    }
+   ],
+   "check_run": "q329/askamerica/2026-12-17"
   },
   {
    "id": 440,
@@ -18254,10 +18378,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The 639,000 figure comes from the Senate Judiciary Committee's own October 14, 2026 release, issued by Grassley as chairman, describing subpoena returns that whistleblowers gave the committee. The release attributes the collection to the Special Counsel's Office and the Justice Department, not the FBI, and no independent record of the count was read.",
+   "evidence": [
+    {
+     "label": "Congressional Record 12/15/2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6520-3.htm"
+    },
+    {
+     "label": "Judiciary Committee release 10/14/2026",
+     "url": "https://www.judiciary.senate.gov/press/rep/releases/grassley-shares-explosive-arctic-frost-update-revealing-jack-smith-obtained-treasure-trove-of-data-for-over-half-a-million-republican-supporters"
+    }
+   ],
+   "check_run": "q330/askamerica/2026-12-17"
   },
   {
    "id": 441,
@@ -18286,10 +18419,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The committee's own September 29, 2026 release reports 4,782 donor checks from all 50 states, DC and Puerto Rico, and Smith testified that day that his office acquired financial information. Smith's testimony does not give a count, so the nearly 5,000 figure rests on the speaker's own committee.",
+   "evidence": [
+    {
+     "label": "Judiciary Committee release 9/29/2026",
+     "url": "https://www.judiciary.senate.gov/press/rep/releases/breaking-jack-smiths-team-collected-checks-from-nearly-5000-americans-in-all-50-states"
+    },
+    {
+     "label": "Hearing exchange transcript",
+     "url": "https://www.judiciary.senate.gov/press/rep/releases/grassley-questions-jack-smith-at-senate-judiciary-oversight-hearing"
+    },
+    {
+     "label": "Congressional Record 12/15/2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6520-3.htm"
+    }
+   ],
+   "check_run": "q330/askamerica/2026-12-17"
   },
   {
    "id": 442,
@@ -18318,10 +18464,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The committee's own July 14, 2026 release says, citing a Justice Department cover letter, that Smith's team accessed the content of texts to and from 44 members of Congress. The Justice Department letter itself was not read, so the count rests on the speaker's own committee.",
+   "evidence": [
+    {
+     "label": "Judiciary Committee release 7/14/2026",
+     "url": "https://www.judiciary.senate.gov/press/rep/releases/news-jack-smiths-investigative-team-secretly-obtained-text-messages-from-44-members-of-congress-amid-trump-probe"
+    },
+    {
+     "label": "Hearing transcript, Grassley's statement",
+     "url": "https://www.judiciary.senate.gov/press/rep/releases/grassley-questions-jack-smith-at-senate-judiciary-oversight-hearing"
+    },
+    {
+     "label": "Smith counsel letter 10/21/2025 (toll records only, not these texts)",
+     "url": "https://www.grassley.senate.gov/download/jack-smith-to-grassley_-arctic-frost"
+    }
+   ],
+   "check_run": "q330/askamerica/2026-12-17"
   },
   {
    "id": 443,
@@ -18350,10 +18509,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Smith appeared before the Judiciary Committee on September 29, 2026 and answered Grassley's questions in part. He said \"Yes, we acquired financial information\" and gave a substantive answer on Speech or Debate. For other questions he said he could not recite every subpoena or could not speak to FBI facilities. Smith's counsel also answered Grassley in writing on October 21, 2025. \"Refuses to answer my questions\" is a characterization of those partial and evasive answers. I did not find a transcript showing a flat refusal, and I could not tell which questions Grassley means.",
+   "evidence": [
+    {
+     "label": "Hearing exchange transcript",
+     "url": "https://www.judiciary.senate.gov/press/rep/releases/grassley-questions-jack-smith-at-senate-judiciary-oversight-hearing"
+    },
+    {
+     "label": "Smith counsel letter 10/21/2025",
+     "url": "https://www.grassley.senate.gov/download/jack-smith-to-grassley_-arctic-frost"
+    },
+    {
+     "label": "Congressional Record 12/15/2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6520-3.htm"
+    }
+   ],
+   "check_run": "q330/askamerica/2026-12-17"
   },
   {
    "id": 444,
@@ -18446,10 +18618,27 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Grassley's Judiciary Committee release and the Crawford–Grassley letter say the Clinton annex shows the FBI held thumb drives and intelligence reports it never searched or investigated, and the letter quotes FBI memos calling that material necessary for a \"thorough and complete investigation\". The annex PDF has no text layer, so I could not read it, and I found no source independent of Grassley's office.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-15 S6520-3",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6520-3.htm"
+    },
+    {
+     "label": "Senate Judiciary release 2025-07-21",
+     "url": "https://www.judiciary.senate.gov/press/rep/releases/newly-declassified-doj-watchdog-report-shows-fbi-cut-corners-in-clinton-email-investigation"
+    },
+    {
+     "label": "House Intelligence Committee release 2025-07-29",
+     "url": "https://intelligence.house.gov/2025/07/29/crawford-grassley-call-on-director-patel-to-review-untapped-information-ignored-by-fbi-in-clinton-email-investigation/"
+    },
+    {
+     "label": "Fox News report",
+     "url": "https://www.foxnews.com/politics/fbi-botched-investigation-hillary-clintons-emails-declassified-documents-allege"
+    }
+   ],
+   "check_run": "q331/askamerica/2026-12-17"
   },
   {
    "id": 447,
@@ -18478,10 +18667,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The Judiciary release quotes the Durham annex as saying the FBI \"appears to have dismissed\" the Clinton-campaign-plan intelligence \"without any investigative steps actually having been taken\", which fits the test's True branch. The annex PDF is image-only, so I could not check the quote, and the \"Russian collusion hoax\" wording is Grassley's framing rather than the annex's.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-15 S6520-3",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6520-3.htm"
+    },
+    {
+     "label": "Senate Judiciary release 2025-07-31",
+     "url": "https://www.judiciary.senate.gov/press/rep/releases/newly-declassified-appendix-to-durham-report-sheds-additional-light-on-clinton-campaign-plan-to-falsely-tie-trump-to-russia-and-fbis-failure-to-investigate"
+    }
+   ],
+   "check_run": "q331/askamerica/2026-12-17"
   },
   {
    "id": 448,
@@ -18510,10 +18708,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The records Grassley released show Obama-era FBI leadership (Deputy Director McCabe) blocking investigative steps in the Clinton Foundation case. The DNC and Fusion GPS records are from 2019 and show a Public Integrity Section and U.S. Attorney's Office declination under the Trump administration, with only \"appear to show\" language on stopped steps. The Clinton Foundation part is documented but the DNC and Fusion GPS part is not.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec 15 2026 (S6520)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6520-3.htm"
+    },
+    {
+     "label": "Senate Judiciary release on Clinton Foundation records, 12.15.2025",
+     "url": "https://www.judiciary.senate.gov/press/rep/releases/new-records-reveal-dojs-yearslong-efforts-to-shut-down-investigation-into-clinton-foundation"
+    },
+    {
+     "label": "Grassley letter and emails on DNC and Fusion GPS matter, Nov 13 2025",
+     "url": "https://www.grassley.senate.gov/imo/media/doc/grassley_to_doj_fbi_-_pilger-cooney_emails.pdf"
+    }
+   ],
+   "check_run": "q332/askamerica/2026-12-17"
   },
   {
    "id": 449,
@@ -18542,10 +18753,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The Senate Judiciary Committee's own March 2025 release, issued by Grassley as chairman, quotes unclassified FBI emails saying arrest efforts against high-level Iranian targets were \"severely hampered\" by the Obama-era State Department. The emails and staff report themselves were not read, so the finding rests on the speaker's own committee.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec 15 2026 (S6520)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6520-3.htm"
+    },
+    {
+     "label": "Senate Judiciary release on Iran obstruction report, 03.04.2025",
+     "url": "https://www.judiciary.senate.gov/press/rep/releases/grassley-report-reveals-obama-biden-state-departments-refusal-to-exact-justice-against-iranian-terrorists"
+    }
+   ],
+   "check_run": "q332/askamerica/2026-12-17"
   },
   {
    "id": 450,
@@ -18574,10 +18794,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "HHS OIG's September 2026 audits found unsupported high-risk diagnosis codes at two UnitedHealthcare contracts, with estimated overpayments of at least $46.9 million (Wisconsin) and $24.4 million (Texas) for 2020-2021, and UnitedHealthcare disputed some findings. The audits cover two contracts and measure unsupported codes, not intent, so whether the company is gaming the system is not decided.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6520, Dec 15 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6520-3.htm"
+    },
+    {
+     "label": "OIG A-07-24-01214 highlights (UnitedHealthcare of Wisconsin)",
+     "url": "https://oig.hhs.gov/documents/audit/11891/A-07-24-01214-highlights.pdf"
+    },
+    {
+     "label": "OIG A-07-24-01215 highlights (UnitedHealthcare Benefits of Texas)",
+     "url": "https://oig.hhs.gov/documents/audit/11918/A-07-24-01215-highlights.pdf"
+    }
+   ],
+   "check_run": "q333/askamerica/2026-12-17"
   },
   {
    "id": 451,
@@ -18606,10 +18839,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "DHS OIG report OIG-22-64 (Sept 2022) says \"CBP also admitted or paroled evacuees who were not fully vetted into the United States\" and that CBP \"did not always have critical data to properly screen, vet, or inspect\" evacuees. DHS disputed this, but the inspector general did not find vetting complete. Grassley's speech (read directly) contains the quoted sentence.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Grassley floor speech, 2026-12-15",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6520-3.htm"
+    },
+    {
+     "label": "DHS OIG-22-64 (Sept 2022, redacted)",
+     "url": "https://www.oversight.gov/sites/default/files/oig-reports/DHS/OIG-22-64-Sep22-Redacted.pdf"
+    }
+   ],
+   "check_run": "q334/askamerica/2026-12-17"
   },
   {
    "id": 452,
@@ -18638,10 +18880,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The Congressional Record page (S6520-S6523) has Grassley saying \"At least 20 whistleblowers across multiple law enforcement agencies obtained relief\". It describes the count as the work of his oversight team and gives one example, an ATF whistleblower. I found no independent record or list of the 20 cases, and part of that work is described as non-public.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6520-S6523",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6520-3.htm"
+    }
+   ],
+   "check_run": "q327/askamerica/2026-12-17"
   },
   {
    "id": 453,
@@ -18670,10 +18917,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "DOJ's January 16, 2026 release says False Claims Act settlements and judgments exceeded $6.8 billion in the fiscal year ending Sept. 30, 2025. It also says settlements and judgments since 1986 now total more than $85 billion. The Congressional Record text carries the quoted sentence.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec. 15, 2026, S6520",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6520-3.htm"
+    },
+    {
+     "label": "DOJ press release, False Claims Act Settlements and Judgments Exceed $6.8B in Fiscal Year 2025",
+     "url": "https://www.justice.gov/opa/pr/false-claims-act-settlements-and-judgments-exceed-68b-fiscal-year-2025"
+    }
+   ],
+   "check_run": "q335/askamerica/2026-12-17"
   },
   {
    "id": 454,
@@ -18702,10 +18958,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The Congressional Record page confirms the statement, which compares this Congress with his earlier ones (\"more government records across investigations than I have done ever before\"). No source I could read gives his records-released totals by Congress, so the comparison cannot be checked beyond his own say-so.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-15, S6520",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6520-3.htm"
+    },
+    {
+     "label": "Grassley news releases index (no match for \"letters\")",
+     "url": "https://www.grassley.senate.gov/news/news-releases"
+    }
+   ],
+   "check_run": "q328/askamerica/2026-12-17"
   },
   {
    "id": 455,
@@ -18772,10 +19037,31 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Reason (2024) reports an Open the Books estimate of $400 million in royalties to NIH scientists over a decade, but the figure could not be found on Open the Books' own page. WJLA (2022) relayed $350 million over 10 years and an NIH-reported $134 million for 2009-2014. NIH's 2022 letter says the royalties are paid by NIH under a statutory formula rather than directly by companies, so no official total confirms the $400 million.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6516-S6518",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6516-3.htm"
+    },
+    {
+     "label": "Reason, March 2024",
+     "url": "https://reason.com/2024/03/07/rand-pauls-bill-would-require-nih-scientists-to-disclose-royalties-they-receive-from-drug-companies/"
+    },
+    {
+     "label": "WJLA, May 2022",
+     "url": "https://wjla.com/news/nation-world/nih-slow-walks-disclosure-of-hundreds-of-millions-in-royalties-given-to-agency-scientists-natinoal-institute-health-adam-andrzejewski-anthony-fauci-open-the-books"
+    },
+    {
+     "label": "Open the Books page (no literal match for \"400 million\")",
+     "url": "https://www.openthebooks.com/open-the-books-on-nih-royalty-payments"
+    },
+    {
+     "label": "NIH letter to Sen. Paul, 12/29/2022",
+     "url": "https://www.hsgac.senate.gov/wp-content/uploads/Response-to-Sen.-Paul-re-Royalties_FINAL.signed.pdf"
+    }
+   ],
+   "check_run": "q336/askamerica/2026-12-17"
   },
   {
    "id": 457,
@@ -18804,10 +19090,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The Congressional Record text has Paul saying Fauci invoked the Fifth Amendment 111 times under subpoena before the Homeland Security Committee. Fox 13 reports the same count of 111 for the July 29, 2026 hearing, and Al Jazeera/AP confirms the subpoena and the committee. The 111 tally comes only from Fox-affiliated reporting. I did not find an official transcript count or a second outlet's count.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6516",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6516-3.htm"
+    },
+    {
+     "label": "Fox 13",
+     "url": "https://www.fox13news.com/news/dr-anthony-fauci-could-face-criminal-prosecution"
+    },
+    {
+     "label": "Al Jazeera/AP",
+     "url": "https://www.aljazeera.com/news/2026/7/29/why-did-anthony-fauci-invoke-the-fifth-amendment-senate-hearing-explained"
+    }
+   ],
+   "check_run": "q337/askamerica/2026-12-17"
   },
   {
    "id": 458,
@@ -18836,10 +19135,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "S. 855 as reported amends 5 U.S.C. 13104(a)(1) to add reporting of the \"original source and amount or value\" of royalties. It does so \"notwithstanding\" 15 U.S.C. 3710a(c) and 35 U.S.C. 209, which implies those provisions currently stand in the way. NIH's December 2022 letter says inventor royalties are treated as income from the federal government and are not required on public Ethics in Government Act disclosures. NIH also says information on individual royalties is withheld under 15 U.S.C. 3710a(c) and 35 U.S.C. 209(f).",
+   "evidence": [
+    {
+     "label": "S. 855 reported in Senate",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s855rs/html/BILLS-119s855rs.htm"
+    },
+    {
+     "label": "NIH letter to Sen. Paul, 12/29/2022",
+     "url": "https://www.hsgac.senate.gov/wp-content/uploads/Response-to-Sen.-Paul-re-Royalties_FINAL.signed.pdf"
+    },
+    {
+     "label": "Congressional Record S6516-S6518",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6516-3.htm"
+    }
+   ],
+   "check_run": "q336/askamerica/2026-12-17"
   },
   {
    "id": 459,
@@ -18868,10 +19180,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "In a Senate hearing, Fauci said \"according to the regulations, people who receive royalties are not required to divulge them even on their financial statement according to the Bayh Dole Act.\" FactCheck.org also reports he was told his royalties did not have to go on his federal financial disclosure. The Record text confirms Paul made the statement. \"Infamously\" is Paul's characterization, and I did not test it.",
+   "evidence": [
+    {
+     "label": "Newsweek",
+     "url": "https://www.newsweek.com/rand-paul-fauci-spar-over-vaccine-money-1716661?amp=1"
+    },
+    {
+     "label": "FactCheck.org",
+     "url": "https://www.factcheck.org/2022/05/scicheck-some-posts-about-nih-royalties-omit-that-fauci-said-he-donates-his-payments"
+    },
+    {
+     "label": "Congressional Record S6516",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6516-3.htm"
+    }
+   ],
+   "check_run": "q337/askamerica/2026-12-17"
   },
   {
    "id": 460,
@@ -18900,10 +19225,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The 2005 CBS/AP report says Fauci and H. Clifford Lane helped invent the experimental interleukin-2 AIDS treatment. It says the NIH division they oversee \"has been spending $36 million to test interleukin-2 on patients,\" and that each had received $45,072.82 in royalties since 1997. The report says both doctors acknowledged the appearance of a conflict of interest. The report calls the spending ongoing, not a completed total.",
+   "evidence": [
+    {
+     "label": "CBS News/AP 2005",
+     "url": "https://www.cbsnews.com/news/profit-motive-hidden-from-patients"
+    },
+    {
+     "label": "Congressional Record S6516",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6516-3.htm"
+    }
+   ],
+   "check_run": "q337/askamerica/2026-12-17"
   },
   {
    "id": 461,
@@ -18932,10 +19266,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "WHO's Scientific Advisory Group report of June 2025 says the weight of available evidence suggests zoonotic spillover, but that much of the information needed to evaluate every origin hypothesis has not been provided. That leaves open whether U.S.-funded research abroad led to the pandemic, so the causal claim is not decided.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6516",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6516-3.htm"
+    },
+    {
+     "label": "WHO SAGO report release 27 June 2025",
+     "url": "https://www.who.int/news/item/27-06-2025-who-scientific-advisory-group-issues-report-on-origins-of-covid-19"
+    }
+   ],
+   "check_run": "q338/askamerica/2026-12-17"
   },
   {
    "id": 462,
@@ -18964,10 +19307,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The Homeland Security and Governmental Affairs Committee record for the July 30, 2025 markup says S. 855, Royalty Transparency Act, was \"Ordered reported favorably by roll call vote (13 Yeas, 0 Nays)\". The bill was reported September 17, 2025 as Calendar No. 165.",
+   "evidence": [
+    {
+     "label": "HSGAC Committee Record, 2025-07-30",
+     "url": "https://www.hsgac.senate.gov/wp-content/uploads/Committee-Record-1-2025-07-30.pdf"
+    },
+    {
+     "label": "S. 855 reported in Senate",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s855rs/html/BILLS-119s855rs.htm"
+    },
+    {
+     "label": "Congressional Record S6516-S6518",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6516-3.htm"
+    }
+   ],
+   "check_run": "q336/askamerica/2026-12-17"
   },
   {
    "id": 463,
@@ -19092,10 +19448,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The Record shows Moreno saying no one came to his team. In the same exchange Paul says he worked for a year to clear objections, offered repeatedly to compromise, and that Moreno's side sent only \"some summary without legislative language.\" That is a conflicting account, but no record shows who contacted whom, so it cannot be decided beyond the two senators' accounts.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6516-S6519, Dec. 15, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6516-3.htm"
+    }
+   ],
+   "check_run": "q339/askamerica/2026-12-17"
   },
   {
    "id": 467,
@@ -19124,10 +19485,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsupported",
+   "finding": "No attendance record for the Wisconsin senator's hearings was found in the warehouse or elsewhere, and the published hearing transcripts list no attendees. The statement rests on Moreno's own account.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6516-S6519, Dec. 15, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6516-3.htm"
+    }
+   ],
+   "check_run": "q339/askamerica/2026-12-17"
   },
   {
    "id": 468,
@@ -19156,10 +19522,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The reported S. 855 text confirms part of the statement. It requires disclosure of royalties from inventions made in government employment and adds royalty review to conflict-of-interest checks, and it has no provision on other payments from regulated industries. But \"government intervention royalties\" is not a term in the bill. \"Gigantic loopholes\" is a characterization, and Paul's substitute amendment text, which was the pending request, was not read.",
+   "evidence": [
+    {
+     "label": "S. 855 Reported in Senate, govinfo",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s855rs/html/BILLS-119s855rs.htm"
+    },
+    {
+     "label": "Congressional Record S6516-S6519, Dec. 15, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6516-3.htm"
+    }
+   ],
+   "check_run": "q339/askamerica/2026-12-17"
   },
   {
    "id": 469,
@@ -19188,10 +19563,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsupported",
+   "finding": "No text of Moreno's amendment was found. On the floor Paul said he was \"still trying to find the text\" and that Moreno's side had sent only a summary without legislative language. So whether it includes restriction, recusal, a public database and penalties cannot be checked. The only source is Moreno's own description.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6516-S6519, Dec. 15, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6516-3.htm"
+    }
+   ],
+   "check_run": "q339/askamerica/2026-12-17"
   },
   {
    "id": 470,
@@ -19222,10 +19602,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The enrolled Florida HB 1013 (2018) is the \"Sunshine Protection Act,\" and Fox 13 reports Governor Scott signed it among 74 bills on March 23, 2018. The act applies only if Congress amends 15 U.S.C. 260a. The governor's own release 404'd, so the signing rests on a news report plus the enrolled text.",
+   "evidence": [
+    {
+     "label": "Florida HB 1013 enrolled text",
+     "url": "https://flsenate.gov/Session/Bill/2018/1013/BillText/er/PDF"
+    },
+    {
+     "label": "Fox 13, Gov. Scott signs 74 new bills",
+     "url": "https://www.fox13news.com/news/gov-scott-signs-74-new-bills"
+    },
+    {
+     "label": "Congressional Record S6520-S6523",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6520-3.htm"
+    }
+   ],
+   "check_run": "q340/askamerica/2026-12-17"
   },
   {
    "id": 471,
@@ -19256,10 +19649,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "15 U.S.C. 260a(a) lets a state exempt itself from daylight saving time only by observing standard time, and 260a(b) supersedes state laws setting different changeover dates. Florida's own act is conditioned on Congress amending 260a, so a state cannot adopt year-round daylight saving time without congressional action.",
+   "evidence": [
+    {
+     "label": "15 U.S.C. 260a (2023 ed.)",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title15/html/USCODE-2023-title15-chap6-subchapIX-sec260a.htm"
+    },
+    {
+     "label": "Florida HB 1013 enrolled text",
+     "url": "https://flsenate.gov/Session/Bill/2018/1013/BillText/er/PDF"
+    }
+   ],
+   "check_run": "q340/askamerica/2026-12-17"
   },
   {
    "id": 472,
@@ -19288,10 +19690,25 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The House passed H.R. 139 on July 14, 2026 by 308-117 (Roll no. 238), per the warehouse bill actions. CBS News reports Trump said in May he would sign it and called its passage \"Great News for America!\" (CBS also notes his position has changed over the years). I did not open the Truth Social posts.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_actions WHERE congress=119 AND (bill_number='139' OR bill_number=139) AND lower(bill_type)='hr' ORDER BY action_seq"
+    },
+    {
+     "label": "CBS News, House passes bill to make daylight saving time permanent",
+     "url": "https://www.cbsnews.com/news/daylight-saving-time-permanent-house-vote/"
+    },
+    {
+     "label": "Congressional Record S6520-S6523",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6520-3.htm"
+    }
+   ],
+   "check_run": "q340/askamerica/2026-12-17"
   },
   {
    "id": 473,
@@ -19320,10 +19737,25 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The warehouse action record for H.R. 139 reads \"Passed/agreed to in House: On passage Passed by the Yeas and Nays: 308 - 117 (Roll no. 238)\" on 2026-07-14. CBS News reports the same count.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_actions WHERE congress=119 AND (bill_number='139' OR bill_number=139) AND lower(bill_type)='hr' ORDER BY action_seq"
+    },
+    {
+     "label": "CBS News",
+     "url": "https://www.cbsnews.com/news/daylight-saving-time-permanent-house-vote/"
+    },
+    {
+     "label": "Congressional Record S6520-S6523",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6520-3.htm"
+    }
+   ],
+   "check_run": "q340/askamerica/2026-12-17"
   },
   {
    "id": 474,
@@ -19354,10 +19786,27 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "News Service of Florida reports put Scott's signed bills at about 254 in 2014 (255 passed, one vetoed) and 193 in 2018, consistent with roughly 200 a year. The claim that it was his most popular bill could not be tested.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec. 15, 2026, Scott remarks",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6520-3.htm"
+    },
+    {
+     "label": "CBS Miami/News Service of Florida on 2014 vetoes",
+     "url": "https://www.cbsnews.com/miami/news/scott-rarely-wielded-veto-pen-in-2014"
+    },
+    {
+     "label": "WUSF/News Service of Florida on 2018 bills",
+     "url": "https://www.wusf.org/2018-04-09/scott-vetoes-aquifer-bill-signs-17-others"
+    },
+    {
+     "label": "Florida Politics on 2018 bill signings",
+     "url": "https://floridapolitics.com/archives/260692-clearing-the-desk-rick-scott"
+    }
+   ],
+   "check_run": "q341/askamerica/2026-12-17"
   },
   {
    "id": 475,
@@ -19386,10 +19835,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The DOE found extended DST cut electricity use about 0.03% in 2007, and CRS reports other studies finding no savings, an increase in demand (Indiana), or \"contradictory\" results. No official study read says permanent DST grows the economy, so the test's mixed-evidence branch applies.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec. 15, 2026, Scott remarks",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6520-3.htm"
+    },
+    {
+     "label": "DOE Report to Congress on Extended DST (OSTI)",
+     "url": "https://www.osti.gov/biblio/949762"
+    },
+    {
+     "label": "CRS R45208, Daylight Saving Time (July 24, 2026 update)",
+     "url": "https://www.everycrsreport.com/files/2026-07-24_R45208_2c46a2e2fc7687373b49dc1527498a8ef1caebb1.pdf"
+    }
+   ],
+   "check_run": "q341/askamerica/2026-12-17"
   },
   {
    "id": 476,
@@ -19490,10 +19952,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The USNO calculator, set to the permanent-DST offset (UTC-5), gives a Bentonville sunrise of 8:25 a.m. on Dec 21, 2026 and 8:29 a.m. on Jan 5, 2027. Both are about 8:30.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-15",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6520-3.htm"
+    },
+    {
+     "label": "USNO Bentonville Dec 21",
+     "url": "https://aa.usno.navy.mil/api/rstt/oneday?date=2026-12-21&coords=36.3729,-94.2088&tz=-5"
+    },
+    {
+     "label": "USNO Bentonville Jan 5",
+     "url": "https://aa.usno.navy.mil/api/rstt/oneday?date=2027-01-05&coords=36.3729,-94.2088&tz=-5"
+    }
+   ],
+   "check_run": "q342/askamerica/2026-12-17"
   },
   {
    "id": 479,
@@ -19524,10 +19999,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The USNO calculator, set to UTC-5 for Pierre, gives sunrise at 9:14 a.m. on Dec 21, 2026 and 9:17 a.m. on Jan 3, 2027. That is within a few minutes of the quoted 9:20.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-15",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6520-3.htm"
+    },
+    {
+     "label": "USNO Pierre Dec 21",
+     "url": "https://aa.usno.navy.mil/api/rstt/oneday?date=2026-12-21&coords=44.3683,-100.3510&tz=-5"
+    },
+    {
+     "label": "USNO Pierre Jan 3",
+     "url": "https://aa.usno.navy.mil/api/rstt/oneday?date=2027-01-03&coords=44.3683,-100.3510&tz=-5"
+    }
+   ],
+   "check_run": "q342/askamerica/2026-12-17"
   },
   {
    "id": 480,
@@ -19558,10 +20046,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The USNO calculator, set to the permanent-DST offset (UTC-8) for Anchorage, gives sunrise at 11:14 a.m. on Dec 21, 2026. That is one minute from the quoted 11:13.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-15",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6520-3.htm"
+    },
+    {
+     "label": "USNO Anchorage Dec 21",
+     "url": "https://aa.usno.navy.mil/api/rstt/oneday?date=2026-12-21&coords=61.2181,-149.9003&tz=-8"
+    }
+   ],
+   "check_run": "q342/askamerica/2026-12-17"
   },
   {
    "id": 481,
@@ -19590,10 +20087,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Public Law 93-434 (Oct. 5, 1974), read directly, did not repeal the 1973 Emergency Daylight Saving Time Energy Conservation Act; it amended it to exempt the period from the last Sunday in October 1974 through the last Sunday in February 1975, so year-round daylight time ended for that winter about ten months after it began. Whether that counts as Congress 'repealing it' is a matter of reading, and the vote margins were not checked.",
+   "evidence": [
+    {
+     "label": "Pub. L. 93-434, 88 Stat. 1209",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-88/pdf/STATUTE-88-Pg1209.pdf"
+    },
+    {
+     "label": "Wikipedia, Daylight saving time in the United States",
+     "url": "https://en.wikipedia.org/wiki/Daylight_saving_time_in_the_United_States"
+    },
+    {
+     "label": "Congressional Record 2026-12-15",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6520-3.htm"
+    }
+   ],
+   "check_run": "q342/askamerica/2026-12-17"
   },
   {
    "id": 482,
