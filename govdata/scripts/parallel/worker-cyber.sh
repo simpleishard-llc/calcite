@@ -183,7 +183,7 @@ case "$MODE" in
     # end year must be the current year: an earlier end would rewrite years past it.
     if [ "$MODE" != "historical" ]; then
       _slot_end="${MODE#*-}"
-      if [ "$_slot_end" -ne "$(date +%Y)" ]; then
+      if should_run "cyber_vuln" && [ "$_slot_end" -ne "$(date +%Y)" ]; then
         echo "Cannot run mode $MODE: cyber_vuln history has no end bound and always runs through the current year ($(date +%Y)); use an end year of $(date +%Y)." >&2
         exit 1
       fi
@@ -196,10 +196,27 @@ case "$MODE" in
     # backfill — the catalog/IOC/ATT&CK tables would just re-pull the current dump (redundant
     # with daily), and threat_pulses' historical `replace` would clobber the version history
     # daily accumulates via `append`. So historical scopes cyber_vuln to those four tables and
-    # skips cyber_threat entirely (it is daily-only).
+    # skips cyber_threat when a combined run is requested (it is daily-only).
     if should_run "cyber_vuln"; then
       run_cyber_model "cyber_vuln" "vuln-$MODE" \
         "advisories,vulnerabilities,vulnerability_cwes,vulnerability_cpes"
+    fi
+    # A run that names cyber_threat explicitly must never end as a silent no-op. A range
+    # reprocess of cyber_threat (force-reprocess --schema cyber_threat --tables ...) runs
+    # exactly the tables it names, with the replace write mode. It needs --tables: without one
+    # there is no table set that is safe to replace. threat_pulses is excluded because a replace
+    # would clobber the version history the daily append accumulates.
+    if [ "$SCHEMA_FILTER" = "cyber_threat" ]; then
+      if [ -z "${GOVDATA_TABLES:-}" ]; then
+        echo "Cannot run mode $MODE for cyber_threat without --tables: cyber_threat has no default historical table set (daily-only). Name the tables to reprocess." >&2
+        exit 1
+      fi
+      case ",${GOVDATA_TABLES// /}," in
+        *,threat_pulses,*)
+          echo "Cannot run mode $MODE for cyber_threat threat_pulses: a replace would clobber the append version history. Use daily mode." >&2
+          exit 1 ;;
+      esac
+      run_cyber_model "cyber_threat" "threat-$MODE" ''
     fi
     ;;
 
