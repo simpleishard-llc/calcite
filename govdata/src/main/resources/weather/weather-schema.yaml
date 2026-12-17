@@ -288,10 +288,11 @@ dimension_values:
     start: "${GOVDATA_START_YEAR:2010}"
     end: "${GOVDATA_END_YEAR:current}"
 
-  # Drought Monitor year range (data available from 2000)
+  # Drought Monitor year range. USDM county statistics begin 2000-01-04. The start is literal,
+  # not GOVDATA_START_YEAR, so the pool's 2010 history floor does not cut off 2000-2009.
   drought_year_range: &drought_year_range
     type: yearRange
-    start: "${GOVDATA_START_YEAR:2010}"
+    start: "2000"
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 0
 
