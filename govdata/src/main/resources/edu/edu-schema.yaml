@@ -4037,6 +4037,132 @@ partitionedTables:
         snapshotRetentionDays: 7
         runCompaction: true
 
+  - name: homeless_students
+    pattern: "year={year}"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+
+    comment: >
+      Homeless students enrolled in public schools (McKinney-Vento counts, EDFacts file spec FS118 /
+      data group DG655, published by ED Data Express) by state and school district, school year and
+      primary nighttime residence (doubled-up, sheltered, unsheltered, hotels/motels), with
+      unaccompanied youth, English learner, disability, migratory, race/ethnicity and grade
+      breakdowns. One row per geography x category_type x category; filter category_type before
+      summing. State and national rows cover school years 2019-20 through 2023-24 (year 2019-2023);
+      district rows cover 2018-19 through 2023-24. There are no state or national rows for 2018-19
+      (year 2018), because ED lists no state file for it, and district rows do not sum to state
+      figures (small cells are suppressed). Race/ethnicity and grade rows do not exist for every
+      year and level (race/ethnicity starts 2019-20; district grade rows only 2022-23). These
+      are school-enrollment counts under the Education definition of homelessness, which includes
+      doubled-up families; they are not comparable with HUD point-in-time counts in the housing
+      schema. A rate needs an enrollment denominator, e.g. ccd_districts.enrollment joined on leaid
+      and year. Later years are added when ED publishes them (2024-25 is not yet listed). Verified
+      2026-12-16: national 1,374,537 for 2022-23 (62,751 unsheltered); Oregon 22,881 for 2023-24
+      (3,051 unsheltered). Source: one zip per school year and level from
+      https://eddataexpress.ed.gov/download/data-library.
+
+    columns:
+      - name: year
+        type: int
+        nullable: false
+        comment: >
+          School year's starting calendar year (2023 = school year 2023-24) — PK component. Same convention as ccd_districts.year.
+
+      - name: geo_level
+        type: string
+        nullable: false
+        comment: >
+          'national', 'state' or 'district' — PK component.
+
+      - name: state_name
+        type: string
+        nullable: false
+        comment: >
+          State name in capitals as ED prints it ('OREGON'); 'UNITED STATES' on national rows; includes DISTRICT OF COLUMBIA, PUERTO RICO and BUREAU OF INDIAN EDUCATION — PK component.
+
+      - name: leaid
+        type: string
+        nullable: true
+        comment: >
+          NCES LEA ID (7-digit string) on district rows, joins ccd_districts.leaid. Null on state and national rows — PK component.
+
+      - name: lea_name
+        type: string
+        nullable: true
+        comment: >
+          District name as reported to EDFacts. Null on state and national rows.
+
+      - name: category_type
+        type: string
+        nullable: false
+        comment: >
+          Which breakdown the row belongs to: 'total', 'nighttime_residence', 'student_group', 'race_ethnicity' or 'grade'. Never add counts across category types — PK component.
+
+      - name: category
+        type: string
+        nullable: false
+        comment: >
+          total: 'all'. nighttime_residence: 'doubled_up', 'sheltered' (shelters and transitional housing), 'unsheltered', 'hotels_motels'. student_group: 'children_with_disabilities', 'english_learner', 'migratory', 'unaccompanied_youth'. race_ethnicity: 'american_indian_or_alaska_native', 'asian', 'black', 'hispanic', 'native_hawaiian_or_pacific_islander', 'two_or_more_races', 'white'. grade: 'age_3_to_5_not_kindergarten', 'kindergarten', 'grade_1' through 'grade_13', 'ungraded' — PK component.
+
+      - name: grade_span
+        type: string
+        nullable: true
+        comment: >
+          Grades the count covers as the source labels it: 'pk_12' or 'k_12'. Null where the source file gives no label (all state and national rows, grade rows, 2018-19 and 2022-23 district rows).
+
+      - name: student_count
+        type: long
+        nullable: true
+        comment: >
+          Homeless students enrolled in public schools at any time during the school year. Null when ED suppressed the cell (district rows only).
+
+    source:
+      type: http
+      # Nominal source; HomelessStudentsProvider reads the fixed per-year SEA / LEA zip addresses.
+      url: "https://eddataexpress.ed.gov/download/data-library"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 0.5
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.edu.HomelessStudentsProvider"
+
+    dimensions:
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2018}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2018
+        maxYear: 2023         # latest school year ED Data Express lists (2023-24). Adding a year means adding its file ids in HomelessStudentsProvider and bumping this.
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "year=*/"
+      partition:
+        columns: [year]
+        valueSource:
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        overwritePartitions: true  # one fetch per year partition: a rewrite replaces that year
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
   # ==========================================================================
   # DISTRICT ASSESSMENTS — NCES EDFacts state-assessment proficiency, district grain
   # Urban Institute API: school-districts/edfacts/assessments/{year}/{grade}/

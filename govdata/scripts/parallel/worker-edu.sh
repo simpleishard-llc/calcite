@@ -144,6 +144,7 @@ run_ungrouped_edu_tables() {
     "idea|district_special_ed_counts" \
     "crdc-el|district_el_enrollment" \
     "edfacts-ca|edfacts_chronic_absenteeism" \
+    "homeless|homeless_students" \
     "scorecard|college_scorecard,college_scorecard_programs,college_scorecard_latest" \
     "fsa|fsa_pslf_discharge_summary,fsa_loan_portfolio_status,fsa_loan_delinquency" \
     "sevis|sevis_student_counts" \
@@ -194,6 +195,8 @@ run_historical_cadence() {
     '"district_el_enrollment"' "$START" "$END"
   run_edu_model "edu-initial-edfacts-ca" \
     '"edfacts_chronic_absenteeism"' "$START" "$END"
+  run_edu_model "edu-initial-homeless" \
+    '"homeless_students"' "$START" "$END"
 
   if [ -n "${API_DATA_GOV:-}" ]; then
     run_edu_model "edu-initial-scorecard" \
@@ -282,6 +285,11 @@ run_annual_cadence() {
   if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "edfacts_chronic_absenteeism"; then
     run_edu_model "edu-annual-edfacts-ca" \
       '"edfacts_chronic_absenteeism"' "$START"
+  fi
+
+  if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "homeless_students"; then
+    run_edu_model "edu-annual-homeless" \
+      '"homeless_students"' "$START"
   fi
 
   # fsa_pslf_discharge_summary: no releaseWindow (freshness: etag skips the re-fetch itself
