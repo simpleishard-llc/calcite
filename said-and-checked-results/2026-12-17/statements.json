@@ -5481,10 +5481,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official accounts (ODNI, DOJ, FISC) say restarting Section 702 collection after a lapse would require new certifications or time-consuming steps. False if collection could resume immediately. Cannot be determined if no official account addresses it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The DNI's own op-ed says that once collection passes mid-March the surveillance court must approve new certifications, with weeks of drafting and at least two months of court review. The signed letter, as CBS reports it, says the judicial review takes several months. Both fit a restart that is not immediate. The Brennan Center and a bipartisan House group dispute when the deadline falls, not whether a restart takes time (their account was read second-hand, via Captain Compliance).",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT section_number, section_seq, status FROM law.usc_sections WHERE title_number = '50' AND section_number = '1881a'"
+    },
+    {
+     "label": "CBS News, House renews Section 702",
+     "url": "https://www.cbsnews.com/news/house-fisa-section-702-reauthorization-vote-surveillance-warrant-senate/"
+    },
+    {
+     "label": "Fox News, DNI Jay Clayton op-ed",
+     "url": "https://www.foxnews.com/opinion/jay-clayton-dni-warning-congress-dont-let-top-anti-terror-tool-go-dark"
+    },
+    {
+     "label": "Captain Compliance, Section 702 Renewal Push (relays the Clayton/Blanche statement and the Brennan Center argument)",
+     "url": "https://captaincompliance.com/news/fisa-section-702-renewal-deadline-dispute-clayton-blanche/"
+    },
+    {
+     "label": "NPR, A key U.S. spy tool has lapsed",
+     "url": "https://www.npr.org/2026/06/12/nx-s1-5856291/fisa-702-surveillance-expiration-bill-pulte"
+    }
+   ],
+   "check_run": "q231/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5545,10 +5568,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the published reports Lutnick disputes cite no named or credible sources. False if they cite named sources or documents. Cannot be determined if the reports cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The CBS report attributes its account to a June 2026 State Department cable that CBS says it reviewed, to four former Commerce officials it does not name, and to a statement from a named Commerce spokesperson. So the report does name its sources. Whether they are credible is a judgment that depends on a cable that has not been published and was not read here.",
+   "evidence": [
+    {
+     "label": "CBS News, State Dept. cable story",
+     "url": "https://www.cbsnews.com/news/state-department-warning-nvidia-chips-industrial-scale-diversion/"
+    },
+    {
+     "label": "Lutnick X post",
+     "url": "https://x.com/howardlutnick/status/2133042053911130466"
+    }
+   ],
+   "check_run": "q232/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5583,10 +5615,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official BIS or DOJ figures show 2025 export-control penalties about 20 times 2024, 162 indictments versus 112, and increased inspections. False if official figures differ materially. Cannot be determined if official figures are not published.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The BIS FY2025 Annual Report gives calendar-year figures. 2025 administrative penalties were $108M against $10M in 2024, and criminal fines, forfeitures and restitution were $216M against $6M. That totals $324M against $16M, about 20 times (20.25x). Indictments were 162 against 112. BIS completed 1,840 end-use checks in FY25. A prior-year count was not read in a primary source: a search snippet cites about 1,440 for 2024, but the Year in Review page was not opened, so \"increased inspections\" and the 40% record claim are not independently confirmed. The 20x figure holds only on the combined civil-plus-criminal total, since the administrative penalties alone are about 11 times higher. The figures come from BIS's own report, not independent DOJ data.",
+   "evidence": [
+    {
+     "label": "BIS FY2025 Annual Report",
+     "url": "https://www.bis.gov/media/documents/fy2025-bis-annual-report.pdf"
+    },
+    {
+     "label": "CBS live updates",
+     "url": "https://www.cbsnews.com/live-updates/howard-lutnick-senate-hearing-nvidia-chips-jensen-huang/"
+    },
+    {
+     "label": "Lutnick X post",
+     "url": "https://x.com/howardlutnick/status/2133042053911130466"
+    }
+   ],
+   "check_run": "q232/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5626,10 +5671,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Nvidia sold chips to China without a license under Biden and Raimondo while license requirements applied. False if Biden-era rules required licenses for those chips and none were sold without one. Cannot be determined if the record does not decide it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Nvidia's FY2025 10-K says the controlled products it lists (A100, H100 and similar) required licenses for China and that \"we have not received licenses to ship these restricted products to China\". The H20 is not on that list. TechCrunch (secondary) reports that Nvidia's April 2025 8-K said a license would now be required for the H20, and calls the H20 the most advanced chip Nvidia could export to China under current and previous rules. That is consistent with licence-free H20 sales to China before April 2025. The primary 8-K could not be read (403), and \"chips\" and \"allowed\" are loose terms, so a primary record does not settle the claim.",
+   "evidence": [
+    {
+     "label": "CBS News, State Dept. cable story",
+     "url": "https://www.cbsnews.com/news/state-department-warning-nvidia-chips-industrial-scale-diversion/"
+    },
+    {
+     "label": "Nvidia FY2025 10-K",
+     "url": "https://fortune.com/company-assets/1936/quartr/annual-report-10-k-508e6-2025-02-26-09-50-50.pdf"
+    },
+    {
+     "label": "TechCrunch, H20 license requirement",
+     "url": "https://www.techcrunch.com/2025/04/15/nvidia-h20-chip-exports-hit-with-license-requirement-by-us-government"
+    }
+   ],
+   "check_run": "q232/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5669,10 +5727,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if BIS export enforcement agents work to stop illegal diversion of advanced chips, as BIS records show. False if no such enforcement work is recorded.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The BIS FY2025 Annual Report records enforcement work aimed at diversion. It reports 1,840 end-use checks in 73 countries, 705 detentions and 232 seizures. It describes BIS as co-lead investigator in the Super Micro diversion indictment and lists BIS guidance on preventing diversion of advanced computing ICs. This is BIS's own account of its work, and it does not measure how effective that work was.",
+   "evidence": [
+    {
+     "label": "BIS FY2025 Annual Report",
+     "url": "https://www.bis.gov/media/documents/fy2025-bis-annual-report.pdf"
+    },
+    {
+     "label": "CBS live updates",
+     "url": "https://www.cbsnews.com/live-updates/howard-lutnick-senate-hearing-nvidia-chips-jensen-huang/"
+    }
+   ],
+   "check_run": "q232/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5707,10 +5774,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if BIS enforcement staff grew about 50% over 2024 to 2026 according to budget or staffing records. False if records show much smaller growth or a cut. Cannot be determined if staffing records are not published.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "CBS carries the quote, but I found no published BIS enforcement headcount for 2024 and 2026 that would let the 50% figure be computed. The pieces I did find do not line up. A March 2024 Nextgov quote says BIS law enforcement \"employs only 150 agents\". Kessler's July 2026 testimony says the enforcement unit has 299 positions in FY26. These two figures are not like-for-like, since agents differ from unit positions, so no growth percentage can be derived from them.",
+   "evidence": [
+    {
+     "label": "CBS News live updates",
+     "url": "https://www.cbsnews.com/live-updates/howard-lutnick-senate-hearing-nvidia-chips-jensen-huang/"
+    },
+    {
+     "label": "Kessler House testimony 2026-07-14",
+     "url": "https://docs.house.gov/meetings/FA/FA00/20260714/119444/HHRG-119-FA00-Wstate-KesslerJ-20260714.pdf"
+    },
+    {
+     "label": "Nextgov 2024-03",
+     "url": "https://nextgov.com/digital-government/2024/03/export-control-agency-lacks-funding-and-tech-manage-its-workload-official-says/395132"
+    },
+    {
+     "label": "STR Trade Report",
+     "url": "https://www.strtrade.com/trade-news-resources/str-trade-report/april/bis-looks-to-significantly-expand-enforcement-in-fy-2027"
+    }
+   ],
+   "check_run": "q233/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5739,10 +5823,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show BIS opened a Megaspeed investigation in the second half of 2024. False if records show a different start date. Cannot be determined if no record states the date.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The joint Commerce–DOJ statement of 2026-11-17 says Commerce \"initiated an investigation into Megaspeed in 2024\", so the year is confirmed. It gives no month or half-year, and a search found no record that does. The \"latter part of 2024\" detail is therefore neither confirmed nor contradicted.",
+   "evidence": [
+    {
+     "label": "Joint Statement on Megaspeed Investigation (DOJ)",
+     "url": "https://www.justice.gov/opa/pr/joint-statement-department-commerce-and-department-justice-megaspeed-investigation"
+    },
+    {
+     "label": "CBS News live updates",
+     "url": "https://www.cbsnews.com/live-updates/howard-lutnick-senate-hearing-nvidia-chips-jensen-huang/"
+    },
+    {
+     "label": "Epoch Times",
+     "url": "https://www.theepochtimes.com/us/nvidia-discloses-2025-federal-grand-jury-subpoena-over-megaspeed-6135624"
+    }
+   ],
+   "check_run": "q233/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5771,10 +5868,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show BIS conducted an on-site end-use check on Megaspeed in 2025. False if records show otherwise. Cannot be determined if no record addresses it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The joint statement says BIS agents, with Singaporean law enforcement, \"conducted an on-site, in-person, end-use check at Megaspeed in June 2025\" and interviewed CEO Alice Huang. That is within 2025.",
+   "evidence": [
+    {
+     "label": "Joint Statement on Megaspeed Investigation (DOJ)",
+     "url": "https://www.justice.gov/opa/pr/joint-statement-department-commerce-and-department-justice-megaspeed-investigation"
+    },
+    {
+     "label": "CBS News live updates",
+     "url": "https://www.cbsnews.com/live-updates/howard-lutnick-senate-hearing-nvidia-chips-jensen-huang/"
+    }
+   ],
+   "check_run": "q233/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5803,10 +5909,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show BIS asked Nvidia for financial information about Megaspeed in May 2025. False if records show otherwise. Cannot be determined if no record addresses it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The joint statement says \"In May 2025, Department of Commerce investigators requested records from Nvidia concerning direct or indirect sales to Megaspeed.\" Lutnick's post calls this \"financial information\", which is a looser description of a sales-records request. Some secondary outlets date the request to June instead; the primary statement says May.",
+   "evidence": [
+    {
+     "label": "Joint Statement on Megaspeed Investigation (DOJ)",
+     "url": "https://www.justice.gov/opa/pr/joint-statement-department-commerce-and-department-justice-megaspeed-investigation"
+    },
+    {
+     "label": "Epoch Times",
+     "url": "https://www.theepochtimes.com/us/nvidia-discloses-2025-federal-grand-jury-subpoena-over-megaspeed-6135624"
+    },
+    {
+     "label": "CBS News live updates",
+     "url": "https://www.cbsnews.com/live-updates/howard-lutnick-senate-hearing-nvidia-chips-jensen-huang/"
+    }
+   ],
+   "check_run": "q233/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5835,10 +5954,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Nvidia put Megaspeed on a no-sale list in June 2025. False if records show otherwise. Cannot be determined if no record addresses it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The CBS page carries the quote, but I found no Nvidia or government record that states the listing date. Bloomberg's report of Nvidia general counsel Teter's released testimony says Nvidia put Megaspeed on its no-sell list in October 2025, while a search summary attributes June 2025 to AP, which I did not read. Because the dates conflict and no primary record settles it, the June 2025 timing is open.",
+   "evidence": [
+    {
+     "label": "CBS News live updates",
+     "url": "https://www.cbsnews.com/live-updates/howard-lutnick-senate-hearing-nvidia-chips-jensen-huang/"
+    },
+    {
+     "label": "News Tribune (Bloomberg)",
+     "url": "https://www.newstribune.com/news/2026/dec/09/us-says-chinese-ceo-acted-on-megaspeed-behalf-to/"
+    }
+   ],
+   "check_run": "q234/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5867,10 +5995,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if DOJ indictments have resulted from the Megaspeed case after a BIS referral. False if no indictments exist. Cannot be determined if records do not link indictments to the case.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "DOJ's press release (December 2026) says the Department of Commerce's BIS investigation of Megaspeed and others led to charges. These are a superseding indictment against Shuwei Shao and an indictment of Super Micro co-founder Yih-Shyan Liaw and another defendant, and a third person, Willy Sun, has pleaded guilty. This is more than one indictment arising from the BIS-linked case. Megaspeed itself is not charged.",
+   "evidence": [
+    {
+     "label": "DOJ press release",
+     "url": "https://www.justice.gov/opa/pr/three-defendants-charged-superseding-indictment-conspiring-divert-us-technology-china"
+    },
+    {
+     "label": "News Tribune (Bloomberg)",
+     "url": "https://www.newstribune.com/news/2026/dec/09/us-says-chinese-ceo-acted-on-megaspeed-behalf-to/"
+    },
+    {
+     "label": "BankInfoSecurity",
+     "url": "https://www.bankinfosecurity.com/doj-indicts-megaspeed-executive-in-nvidia-chip-scheme-a-33650"
+    }
+   ],
+   "check_run": "q234/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5899,10 +6040,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Commerce ended or restricted unlicensed H20 sales to China in 2025 (for example, the April 2025 license requirement). False if H20 sales continued without a license requirement. Cannot be determined if records do not address it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "TechCrunch's report of Nvidia's April 2025 8-K says the U.S. government told Nvidia that H20 exports to China would need a license, indefinitely. CBS reports Lutnick's wording as the Commerce Department \"shut down limitless unlicensed NVIDIA H20 chip sales\", which matches that license requirement. I did not read the 8-K itself, and I did not test whether the requirement was later eased.",
+   "evidence": [
+    {
+     "label": "TechCrunch, April 15, 2025",
+     "url": "https://techcrunch.com/2025/04/15/us-government-imposes-license-requirement-on-nvidia-h20-exports"
+    },
+    {
+     "label": "CBS News live updates",
+     "url": "https://www.cbsnews.com/live-updates/howard-lutnick-senate-hearing-nvidia-chips-jensen-huang/"
+    }
+   ],
+   "check_run": "q234/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6001,10 +6151,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Senate Banking Committee authorized a subpoena for Lutnick's testimony. False if no subpoena was authorized. Cannot be determined if committee records do not show it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Reports from NBC News and WLT Report (citing Axios and the AP) say the Senate Banking Committee authorized a subpoena for Lutnick by voice vote on Dec. 3, 2026, on Sen. Thom Tillis's motion, to be used only if he skipped the Dec. 17 hearing. That matches the substance of the test, but I read no committee record or Rounds statement, and nothing I read ties the statement to Rounds.",
+   "evidence": [
+    {
+     "label": "Guardian story",
+     "url": "https://www.theguardian.com/us-news/2026/dec/17/howard-lutnick-senate-questioning-family-ties-nvidia"
+    },
+    {
+     "label": "NBC News live blog",
+     "url": "https://www.nbcnews.com/politics/trump-administration/live-blog/trump-howard-lutnick-senate-nvidia-huang-china-epstein-live-updates-rcna615075"
+    },
+    {
+     "label": "WLT Report",
+     "url": "https://wltreport.com/2026/12/03/senate-republicans-authorize-subpoena-howard-lutnick/"
+    },
+    {
+     "label": "Senate Banking Committee page",
+     "url": "https://www.banking.senate.gov/newsroom/minority/ahead-of-public-testimony-bipartisan-banking-committee-members-call-on-lutnick-to-take-action-to-prevent-diversion-of-advanced-ai-chips/"
+    },
+    {
+     "label": "CBS News live updates",
+     "url": "https://www.cbsnews.com/live-updates/howard-lutnick-senate-hearing-nvidia-chips-jensen-huang/"
+    }
+   ],
+   "check_run": "q235/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6161,10 +6332,53 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the House has failed to pass a defense bill carrying a troop pay raise three times. False if the record shows fewer failures. Cannot be determined if votes cannot be identified.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Three House floor votes on the FY2027 NDAA (H.R. 11244) failed, two on rules (Dec. 10, 197-224; Dec. 15, 212-216) and one on passage under suspension (Dec. 16, 205-216), and the bill's Sec. 601 authorizes a presidential 2027 basic-pay increase of up to 5.0% or 6.0%. Only one of the three was a failure to pass the bill, so the stated test gives one failure, while the speaker's looser sense of \"blocked\" fits three.",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT vote_chamber, vote_congress, roll_number, action_date, action_text, url FROM law.bill_recorded_votes WHERE vote_congress=119 AND action_date >= '2026-12-01' ORDER BY action_date FETCH FIRST 30 ROWS ONLY"
+    },
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT vote_date, roll_number, session_number, SUM(CASE WHEN vote_cast IN ('Yea','Aye') THEN 1 ELSE 0 END) y, SUM(CASE WHEN vote_cast IN ('Nay','No') THEN 1 ELSE 0 END) n FROM law.member_roll_call_votes WHERE chamber='House' AND congress=119 AND vote_date >= '2026-12-08' GROUP BY vote_date, roll_number, session_number ORDER BY vote_date, roll_number"
+    },
+    {
+     "label": "law.bills (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, title, latest_action_text, latest_action_date FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=11244"
+    },
+    {
+     "label": "Roll Call story",
+     "url": "https://rollcall.com/2026/12/17/ndaa-is-knocked-down-again-in-the-house"
+    },
+    {
+     "label": "House roll 351 (Dec 10, H.Res. 1691 failed 197-224)",
+     "url": "https://clerk.house.gov/evs/2026/roll351.xml"
+    },
+    {
+     "label": "House roll 359 (Dec 15, H.Res. 1699 failed 212-216)",
+     "url": "https://clerk.house.gov/evs/2026/roll359.xml"
+    },
+    {
+     "label": "House roll 366 (Dec 16, H.R. 11244 suspension failed 205-216)",
+     "url": "https://clerk.house.gov/evs/2026/roll366.xml"
+    },
+    {
+     "label": "H.R. 11244 as introduced, Sec. 601",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
+    },
+    {
+     "label": "House roll 350",
+     "url": "https://clerk.house.gov/evs/2026/roll350.xml"
+    }
+   ],
+   "check_run": "q236/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6263,10 +6477,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if documented records (GAO, committee letters) show the Pentagon has not provided Congress information it requested for oversight. False if records show requests were met. Cannot be determined if no record addresses it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "No record I read directly shows the Pentagon met or refused a request. The HASC Democrats' March 27, 2026 letter, led by Smith, says questions on costs \"remain unanswered.\" The August 12, 2026 Warren/Norcross letter says DoD \"has not provided\" justification and a mandated analysis for the DOT&E reorganization, citing GAO-26-108859. Those are members' own statements, and the GAO PDF returned HTTP 403, so no neutral finding was read. The Roll Call article carries the claim only as a paraphrase of Smith's remarks.",
+   "evidence": [
+    {
+     "label": "Roll Call, NDAA is knocked down again in the House",
+     "url": "https://rollcall.com/2026/12/17/ndaa-is-knocked-down-again-in-the-house"
+    },
+    {
+     "label": "HASC Democrats press release on March 27, 2026 letter",
+     "url": "https://democrats-armedservices.house.gov/2026/3/house-armed-services-committe-democrats-call-for-public-hearing-on-iran-war"
+    },
+    {
+     "label": "Warren/Norcross letter to Hegseth on GAO review of DOT&E, Aug. 12, 2026",
+     "url": "https://www.warren.senate.gov/wp-content/uploads/2026/08/Final-Letter-on-GAO-review-of-DOTE.pdf"
+    }
+   ],
+   "check_run": "q237/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6295,10 +6522,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if negotiations on the supplemental ended, as recorded. Cannot be determined if no record beyond her own remark exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Roll Call (2026-12-17) quotes Murray saying the supplemental negotiations are over. The only other record is the reporter's hedge that the talks \"appeared to be doomed\" and Kaine's remark that a deal \"does not look that likely\", which do not record an ended negotiation. I found no second source and no warehouse record that the talks ended.",
+   "evidence": [
+    {
+     "label": "Roll Call, NDAA is knocked down again in the House",
+     "url": "https://rollcall.com/2026/12/17/ndaa-is-knocked-down-again-in-the-house"
+    }
+   ],
+   "check_run": "q238/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6520,10 +6752,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Johnson told members they are on 72-hour notice to return before Jan. 3. Cannot be determined if no record of the notice exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Roll Call, the outlet that reported the remark, is the only account of the 72-hour notice. No House notice, leadership announcement or second outlet records it, so the notice itself was not confirmed.",
+   "evidence": [
+    {
+     "label": "Roll Call, NDAA is knocked down again in the House",
+     "url": "https://rollcall.com/2026/12/17/ndaa-is-knocked-down-again-in-the-house"
+    }
+   ],
+   "check_run": "q239/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6584,10 +6821,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Amazon and Microsoft signed the White House AI accord. False if they did not. Cannot be determined if the accord's signatories cannot be confirmed.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Trump's Truth Social post does say he \"agreed to allow\" Amazon and Microsoft to sign, and The Guardian says it was unclear whether they had signed. A report from October 1 says neither signed the September accord, and I found no later report of a signing, so whether they signed cannot be confirmed.",
+   "evidence": [
+    {
+     "label": "Guardian live blog 2026-12-16",
+     "url": "https://www.theguardian.com/us-news/live/2026/dec/16/g20-trump-putin-zelenskyy-ai-china-republicans-democrats-congress-politics-latest-news-updates"
+    },
+    {
+     "label": "Trump Truth Social post",
+     "url": "https://truthsocial.com/@realDonaldTrump/posts/117798663181191821"
+    },
+    {
+     "label": "The Next Web, Oct 1 2026",
+     "url": "https://thenextweb.com/news/trump-ai-accord-zuckerberg-microsoft-amazon-didnt-sign"
+    }
+   ],
+   "check_run": "q240/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6708,10 +6958,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if DOJ has stated it released every Epstein document it may lawfully release. False if DOJ or a court has found permissible documents withheld. Cannot be determined if the record is disputed or pending.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The veto message itself attributes the claim to \"the Department's professionals\". DOJ's Jan. 30, 2026 release says everything not produced falls into four categories: duplicates, privilege, the Act's violence exception, or unrelated material. The record is disputed. NYT (read via a tbsnews.net copy) reported missing FBI interview records that did not appear to fall under the exemptions, and DOJ later posted three missing FBI interview memos after a CNN analysis. I found no court finding that permissible documents were withheld, and no DOJ statement in those exact words, so neither branch of the test is met.",
+   "evidence": [
+    {
+     "label": "White House veto message",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-185-vetoed/"
+    },
+    {
+     "label": "DOJ press release, Jan. 30, 2026",
+     "url": "https://www.justice.gov/opa/pr/department-justice-publishes-35-million-responsive-pages-compliance-epstein-files"
+    },
+    {
+     "label": "NPR story",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6070704/donald-trump-veto-jeffrey-epstein"
+    },
+    {
+     "label": "Guardian story",
+     "url": "https://www.theguardian.com/us-news/2026/dec/16/epstein-files-transparency-act-ii-deadline-trump-veto"
+    },
+    {
+     "label": "TBS report on NYT review",
+     "url": "https://www.tbsnews.net/worldbiz/usa/epstein-files-nyt-identifies-missing-fbi-records-trump-related-documents-1629861"
+    },
+    {
+     "label": "CNN via Yahoo on the posted FBI memos",
+     "url": "https://www.yahoo.com/news/articles/justice-department-posts-fbi-interviews-222648910.html"
+    }
+   ],
+   "check_run": "q241/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6746,10 +7021,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official DOJ or FBI records say Trump was never a subject of the Epstein investigation. False if records show he was a subject. Cannot be determined if records do not address it. ('Exonerated' is not a legal finding and is not tested.)",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The veto message does contain the quoted words, but no DOJ or FBI record I read says Trump was or was not a \"subject\" of the Epstein investigation. The DOJ release calls the Trump-related claims in the files \"unfounded and false\". The FBI 302 memos DOJ later posted record interviews with a woman who accused Trump of abuse, and the case's status is unclear. A search of the July 2025 DOJ/FBI memo coverage found no wording naming Trump either way, and I did not read the memo itself. The test's \"records do not address it\" branch fits better than either true or false.",
+   "evidence": [
+    {
+     "label": "White House veto message",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-185-vetoed/"
+    },
+    {
+     "label": "DOJ press release, Jan. 30, 2026",
+     "url": "https://www.justice.gov/opa/pr/department-justice-publishes-35-million-responsive-pages-compliance-epstein-files"
+    },
+    {
+     "label": "CNN via Yahoo on the FBI interview memos",
+     "url": "https://www.yahoo.com/news/articles/justice-department-posts-fbi-interviews-222648910.html"
+    },
+    {
+     "label": "Guardian story",
+     "url": "https://www.theguardian.com/us-news/2026/dec/16/epstein-files-transparency-act-ii-deadline-trump-veto"
+    }
+   ],
+   "check_run": "q241/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6778,10 +7070,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if DOJ has released about three million or more pages of Epstein documents by Dec. 10. False if far fewer were released. Cannot be determined if DOJ release totals are not published.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "DOJ's own Jan. 30, 2026 press release says the total production was \"nearly 3.5 million pages\", and the veto message says \"more than 3.5 million pages\". That is above three million well before the Dec. 10 remark. The NPR story carries the Dec. 10 quote.",
+   "evidence": [
+    {
+     "label": "DOJ press release, Jan. 30, 2026",
+     "url": "https://www.justice.gov/opa/pr/department-justice-publishes-35-million-responsive-pages-compliance-epstein-files"
+    },
+    {
+     "label": "White House veto message",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-185-vetoed/"
+    },
+    {
+     "label": "NPR story",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6070704/donald-trump-veto-jeffrey-epstein"
+    }
+   ],
+   "check_run": "q241/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6810,10 +7115,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if DOJ has released millions of Epstein documents since the first Epstein bill was signed in 2025. False if far fewer were released.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Act was signed on Nov. 19, 2025. DOJ's Jan. 30, 2026 release says it published nearly 3.5 million pages under it, and the veto message says more than 3.5 million pages. Both count pages, not documents. No document count was found, so whether millions of documents were released is not settled.",
+   "evidence": [
+    {
+     "label": "DOJ press release, Jan. 30, 2026",
+     "url": "https://www.justice.gov/opa/pr/department-justice-publishes-35-million-responsive-pages-compliance-epstein-files"
+    },
+    {
+     "label": "NPR story",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6070704/donald-trump-veto-jeffrey-epstein"
+    },
+    {
+     "label": "White House veto message",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-185-vetoed/"
+    }
+   ],
+   "check_run": "q241/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7038,10 +7356,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a motion to override was scheduled for Thursday at 9am ET. Cannot be determined if the House schedule does not show it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Majority Leader's daily schedule for Thursday, December 17 says the House meets at 9:00 a.m. and lists the \"Veto Message to Accompany H.R. 185 – Epstein Files Transparency Act II\" as legislation that may be considered. Votes are expected at 10:15 a.m. The schedule doesn't show the time zone or the word \"motion\". Massie's claim that Johnson scheduled the override is consistent with it, and NPR separately says the House is due to take up a potential override vote Thursday.",
+   "evidence": [
+    {
+     "label": "Majority Leader daily schedule",
+     "url": "https://www.majorityleader.gov/schedule/"
+    },
+    {
+     "label": "Guardian article",
+     "url": "https://www.theguardian.com/us-news/2026/dec/16/epstein-files-transparency-act-ii-deadline-trump-veto"
+    },
+    {
+     "label": "NPR article",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6070704/donald-trump-veto-jeffrey-epstein"
+    }
+   ],
+   "check_run": "q245/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7076,10 +7407,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if no additional Republicans have publicly joined the Epstein investigation push. Cannot be determined since this turns on what Massie has seen.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "NPR's text matches the statement: Massie \"said he hasn't seen any new Republicans step up to take on the mantle,\" and told NPR \"We're all gone.\" That confirms he said it. No source I read shows whether other Republicans have publicly joined the effort. NPR itself notes Sen. Tom Cotton and one other Republican's posts after the veto, but the excerpt I read doesn't say what those posts said.",
+   "evidence": [
+    {
+     "label": "NPR article",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6070704/donald-trump-veto-jeffrey-epstein"
+    }
+   ],
+   "check_run": "q245/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7189,10 +7525,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the original Epstein Files Transparency Act passed the Senate unanimously and the House 419-4 (or the same for H.R. 185). False if the recorded votes differ.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Cotton's statement is about Epstein Files Transparency Act II (H.R. 185), whose House passage was 419-4 (Roll 333, 2026-12-01) and whose Senate passage on 2026-12-02 was by unanimous consent. The original Act (H.R. 4405) passed the House 427-1, so the test's \"original Act\" branch does not fit the bill Cotton cited.",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, vote_chamber, action_date, action_text, url FROM law.bill_recorded_votes WHERE congress=119 AND ((bill_type='hr' AND bill_number IN (9694,4405,185)) OR (bill_type='s' AND bill_number IN (2431,2640))) ORDER BY bill_number, action_date"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_number, action_date, text FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number IN (185,4405) AND action_date>='2025-11-17' ORDER BY bill_number, action_seq"
+    },
+    {
+     "label": "House Clerk Roll 333 XML (H.R. 185, 419 yeas, 4 nays)",
+     "url": "https://clerk.house.gov/evs/2026/roll333.xml"
+    },
+    {
+     "label": "Guardian, Trump vetoes bill requiring release of more Epstein files (quotes Cotton)",
+     "url": "https://www.theguardian.com/us-news/2026/dec/16/epstein-files-transparency-act-ii-deadline-trump-veto"
+    }
+   ],
+   "check_run": "q246/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7425,10 +7782,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a court or official record finds DOJ unlawfully withheld millions of Epstein records. False if records show DOJ complied. Cannot be determined if compliance is disputed and no ruling exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Judge Sullivan found at the preliminary-injunction stage that DOJ likely violated the Epstein Files Transparency Act by withholding records, but the case is pending and DOJ maintains it complied. No court or official record read here finds that millions of records were unlawfully withheld; the millions figure appears only in DOJ's acknowledgment of pages it withholds as irrelevant and in an NYT report that NPR did not confirm.",
+   "evidence": [
+    {
+     "label": "NPR, Trump vetoes Epstein transparency bill",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6070704/donald-trump-veto-jeffrey-epstein"
+    },
+    {
+     "label": "ABC News, Judge orders DOJ to turn over some unredacted Epstein files",
+     "url": "https://abcnews.com/Politics/judge-orders-doj-turn-unredacted-epstein-files/story?id=134228532"
+    },
+    {
+     "label": "MeidasTouch via Yahoo, Judge Orders Trump DOJ to Release Explosive Epstein FBI Notes",
+     "url": "https://www.yahoo.com/news/politics/articles/judge-orders-trump-doj-release-221500198.html"
+    },
+    {
+     "label": "MeidasTouch via Yahoo, Trump's DOJ Begs Judge To Kill Epstein Files Case",
+     "url": "https://www.yahoo.com/news/politics/articles/trump-doj-begs-judge-kill-195109693.html"
+    },
+    {
+     "label": "H.R. 9694 as introduced (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr9694ih/html/BILLS-119hr9694ih.htm"
+    }
+   ],
+   "check_run": "q247/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7553,10 +7931,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if DOJ records show hundreds of staff reviewing millions of pages of Epstein documents over two years. False if records show a much smaller effort. Cannot be determined if staffing figures are not published.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "DOJ's January 30, 2026 letter to Congress says more than 500 attorneys and reviewers took part and that more than 6 million pages were collected as potentially responsive, which fits \"hundreds\" and \"many millions\". It dates the effort from the Act's signing on November 19, 2025 to its January 30, 2026 completion, so \"over the past two years\" is not borne out. The letter does not say whether the time \"should have been spent fighting crime\".",
+   "evidence": [
+    {
+     "label": "DOJ press release, Jan 30 2026",
+     "url": "https://www.justice.gov/opa/pr/department-justice-publishes-35-million-responsive-pages-compliance-epstein-files"
+    },
+    {
+     "label": "DOJ letter to Congress, Jan 30 2026",
+     "url": "https://www.justice.gov/letter-to-congress.pdf"
+    },
+    {
+     "label": "White House veto message",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-185-vetoed/"
+    }
+   ],
+   "check_run": "q242/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7585,10 +7976,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if DOJ's Epstein library shows more than 3.5 million pages released. False if far fewer are posted. Cannot be determined if the total cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "DOJ's own release and letter say the total production is \"nearly 3.5 million pages\", not \"more than\". I could not read the DOJ library page (justice.gov/epstein returned empty), so I could not count the posted pages. CBS News reported a recount of about 2.7 million public pages, but only through a search summary: the CBS page did not load, and DOJ calls the analysis flawed.",
+   "evidence": [
+    {
+     "label": "DOJ press release, Jan 30 2026",
+     "url": "https://www.justice.gov/opa/pr/department-justice-publishes-35-million-responsive-pages-compliance-epstein-files"
+    },
+    {
+     "label": "DOJ letter to Congress",
+     "url": "https://www.justice.gov/letter-to-congress.pdf"
+    }
+   ],
+   "check_run": "q242/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7617,10 +8017,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show alleged victims were invited in April 2026 to a public congressional hearing and declined. False if records show otherwise. Cannot be determined if no record addresses it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "I found no record of a formal April 2026 invitation to a public congressional hearing, or of survivors declining one. NPR (April 10) and Fox News report that Melania Trump called for a survivors' hearing on April 9. Fox reports Comer said \"we will have hearings\" and that \"most victims aren't\" willing to come in. Fifteen survivors issued a statement calling the request a \"deflection\". Rep. Garcia asked Comer to schedule a hearing, and attorney Gloria Allred said she had not heard of specific plans. None of this shows an invitation extended and declined. Survivor Danielle Bensky called the claim \"false\" (IBTimes), which does not settle whether an invitation existed.",
+   "evidence": [
+    {
+     "label": "NPR, Apr 10 2026",
+     "url": "https://www.npr.org/2026/04/10/nx-s1-5780858/melania-trump-jeffrey-epstein"
+    },
+    {
+     "label": "Fox News",
+     "url": "https://www.foxnews.com/politics/epstein-survivors-push-back-melania-trump-hearing-call-comer-vows-hearings"
+    },
+    {
+     "label": "IBTimes UK",
+     "url": "https://ibtimes.co.uk/epstein-survivor-challenges-trump-over-records-bill-veto-1839349"
+    },
+    {
+     "label": "AP via Boston Herald",
+     "url": "https://www.bostonherald.com/2026/12/17/trump-epstein-files-bill-veto/"
+    }
+   ],
+   "check_run": "q242/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7649,10 +8066,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Biden administration's Justice Department held and reviewed the Epstein files for its four years without releasing them or publicly raising them. False if it released or publicly addressed them during 2021-2025. Cannot be determined if the record does not speak to it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "I did not read any primary document describing how the Biden-era DOJ handled Epstein material in 2021-2025. A search summary points to a Maxwell sentencing release (June 2022) and a 2023 inspector-general report on Epstein's death. The DOJ page for the sentencing loaded empty and the inspector-general URL returned 404. \"Studied for years\" and \"no one brought it up\" are loose and I could not test them.",
+   "evidence": [
+    {
+     "label": "White House veto message",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-185-vetoed/"
+    }
+   ],
+   "check_run": "q242/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7681,10 +8103,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Epstein's recorded political registration or donations were predominantly Democratic over his life. False if records show him registered or giving mainly to other parties. Cannot be determined if records are mixed or missing.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Good Morning America, citing FEC filings, reports that Epstein gave to Democrats in the 1990s and early 2000s, including to Hillary Clinton's joint committee, Bill Clinton, committees linked to Schumer and the DCCC in 2018 (that gift was returned). It also reports a donation to Republican Rick Lazio. No party registration record and no lifetime split by party were read, so whether he was a lifelong Democrat is not settled.",
+   "evidence": [
+    {
+     "label": "White House veto message",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-185-vetoed/"
+    },
+    {
+     "label": "Good Morning America, Epstein donations",
+     "url": "https://www.goodmorningamerica.com/news/story/jeffrey-epstein-donated-democrats-1990s-early-2000s-64255485"
+    }
+   ],
+   "check_run": "q243/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7713,10 +8144,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of H.R. 185 requires DOJ to disclose information about victims without a consent requirement. False if the text protects victim information or requires consent. Cannot be determined if the text is ambiguous.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Enrolled H.R. 185 adds Sec. 4(c)(1) to the Epstein Files Transparency Act. It requires DOJ to give state attorneys general, district attorneys and other state officers \"full, unredacted access\" to material otherwise redacted, with no consent requirement. A search of the whole enrolled bill finds no \"consent\" or \"objection\" language. Sec. 4(b) gives victims unredacted records only about themselves. The bill requires disclosure to state officials, not to the public: Sec. 4(c)(2) and (c)(3) refer to protective orders and filing under seal. The statement says \"disclose\" without saying to whom, so that remains an ordinary-reading point.",
+   "evidence": [
+    {
+     "label": "H.R. 185 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185enr/html/BILLS-119hr185enr.htm"
+    },
+    {
+     "label": "White House veto message",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-185-vetoed/"
+    }
+   ],
+   "check_run": "q243/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7745,10 +8185,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if H.R. 185's text gives state attorneys general and local district attorneys a right to sue or access the files. False if the text does not. Cannot be determined if the text cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 4(a)(1) of the enrolled bill says \"the attorney general of a State, a district attorney, or other authorized State officer may bring an action\" against the U.S. Attorney General. Sec. 4(c) and 4(d) give the same officers access to unredacted and classified records.",
+   "evidence": [
+    {
+     "label": "H.R. 185 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185enr/html/BILLS-119hr185enr.htm"
+    }
+   ],
+   "check_run": "q243/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7777,10 +8222,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if no earlier federal law gave state attorneys general and local prosecutors such access or standing. False if an earlier law did. Cannot be determined if the comparison cannot be established.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Clean Air Act Sec. 304 (42 U.S.C. 7604(a)(2)) lets \"any person\" sue the EPA Administrator for failing to perform a non-discretionary duty. Sec. 302(e) (42 U.S.C. 7602(e)) defines \"person\" to include a \"State\" and a \"municipality, political subdivision of a State\". An earlier federal law therefore appears to give states standing to sue a federal official over compliance, which cuts against \"never before\". But that law does not name state attorneys general or district attorneys, and the \"thousands of district attorneys\" part is not covered. I read no cases and no other statutes, so I cannot say whether the statement's wording survives; I did not use the contradicted label because the text I read does not name AGs or DAs.",
+   "evidence": [
+    {
+     "label": "42 U.S.C. 7604",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap85-subchapIII-sec7604.htm"
+    },
+    {
+     "label": "42 U.S.C. 7602",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap85-subchapIII-sec7602.htm"
+    },
+    {
+     "label": "H.R. 185 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185enr/html/BILLS-119hr185enr.htm"
+    }
+   ],
+   "check_run": "q243/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7809,10 +8267,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a court has held H.R. 185 unconstitutional. False if a court has upheld it. Cannot be determined (unsettled) if, as a legal reading, no court has ruled.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse's last recorded action on H.R. 185 is \"Presented to President\" on 2026-12-04, and the White House page shows the veto on 2026-12-16. The bill never became law and no court ruling appears in any source I read. That puts it in the test's \"no court has ruled\" branch.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=185 ORDER BY action_seq DESC FETCH FIRST 6 ROWS ONLY"
+    },
+    {
+     "label": "White House veto message",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-185-vetoed/"
+    },
+    {
+     "label": "govinfo H.R. 185 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185enr/html/BILLS-119hr185enr.htm"
+    }
+   ],
+   "check_run": "q244/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7841,10 +8314,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if settled case law denies state and local officials standing to sue in federal court in such cases. False if case law recognizes such standing. Cannot be determined if it turns on a legal reading not yet decided.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Sec. 4(a)(3) of the enrolled text deems a State or local law enforcement agency \"harmed\" by non-compliance, which is the provision the veto message targets. No case I read decides whether state or local officials have standing to compel federal records disclosure under such a statute. I read no standing case law, so the claim that settled case law denies this standing is not established, and the question turns on a contested legal reading.",
+   "evidence": [
+    {
+     "label": "White House veto message",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-185-vetoed/"
+    },
+    {
+     "label": "govinfo H.R. 185 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185enr/html/BILLS-119hr185enr.htm"
+    }
+   ],
+   "check_run": "q244/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7873,10 +8355,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if settled case law holds Congress cannot require the executive to share classified material with uncleared persons. False if case law holds it can. Cannot be determined if it turns on a contested legal reading.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Sec. 4(d) of the enrolled text requires access to classified records \"in a secure facility and under procedures approved by the court\", and bars the Attorney General from refusing on classification grounds alone. I found no settled case holding that Congress cannot require such disclosure, and none holding that it can. The question turns on a contested legal reading of Article II.",
+   "evidence": [
+    {
+     "label": "govinfo H.R. 185 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185enr/html/BILLS-119hr185enr.htm"
+    },
+    {
+     "label": "White House veto message",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-185-vetoed/"
+    }
+   ],
+   "check_run": "q244/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7909,10 +8400,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official investigations of large-scale corruption or fraud are under way in Minnesota, Maine and California. False if none is recorded in one or more of them. Cannot be determined if records are incomplete.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Minnesota is confirmed. The IRS Criminal Investigation release of Oct. 30, 2026 says DOJ and the U.S. Attorney's Office charged, convicted or sentenced 13 defendants (about $83 million in intended losses) and issued over 1,000 subpoenas this year. California is confirmed at state level only: the Attorney General's release of April 9, 2026 describes a $267 million Medi-Cal hospice fraud scheme with 21 charged, and I did not read the federal pages. For Maine, the Bangor Daily News reports an announced audit of MaineCare and no federal criminal healthcare fraud case since 2019, and I did not read the October 2026 Maine indictment reported in search results, so Maine is unconfirmed.",
+   "evidence": [
+    {
+     "label": "IRS CI release on Minnesota fraud enforcement",
+     "url": "https://www.irs.gov/compliance/criminal-investigation/dojs-fraud-division-and-the-united-states-attorneys-office-for-the-district-minnesota-uncover-nearly-30-million-in-benefits-fraud-in-enforcement-surge"
+    },
+    {
+     "label": "California AG release",
+     "url": "https://oag.ca.gov/news/press-releases/attorney-general-bonta-dismantles-los-angeles-hospice-fraud-ring-responsible-267"
+    },
+    {
+     "label": "Bangor Daily News on Maine",
+     "url": "https://www.bangordailynews.com/?p=3728557"
+    }
+   ],
+   "check_run": "q244/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
