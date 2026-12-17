@@ -12164,10 +12164,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the House has held no floor vote on any amendment for over four months. False if any amendment vote was recorded in that time.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The last House roll call on agreeing to an amendment was roll 276 on 2026-07-22 (H.R. 8800). Rolls 277 through 364 (July 22 to December 15, 2026) contain no amendment votes, a gap of about 4 months 23 days. Voice-vote amendments are not captured in this data.",
+   "evidence": [
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT roll_number, vote_date, vote_question, legis_num, vote_result FROM law.member_roll_call_votes WHERE chamber='House' AND congress=119 AND session_number=2 AND vote_date >= '2026-07-15' AND bioguide_id = (SELECT min(bioguide_id) FROM law.member_roll_call_votes WHERE chamber='House' AND congress=119 AND session_number=2 AND member_last_name='McGovern') ORDER BY roll_number"
+    },
+    {
+     "label": "Congressional Record H7193, December 15, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7193.htm"
+    }
+   ],
+   "check_run": "q281/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12196,10 +12207,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the 119th Congress has the most closed rules or fewest amendment votes of any Congress on record. False if another Congress had more closed rules. Cannot be determined if comparable records are not found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "House Rules Committee Democratic staff count 95 closed rules in the 119th Congress through Dec. 29, 2025, against 115 in the 118th, which they call the prior record. That is a partisan count taken mid-Congress, and no complete record of closed rules across Congresses was found. House roll calls show 90 amendment votes so far in the 119th, the fewest of any Congress since the 104th, but the 119th Congress has not ended.",
+   "evidence": [
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT congress, count(distinct session_number*10000+roll_number) amdt_rolls FROM law.member_roll_call_votes WHERE chamber='House' AND vote_question LIKE 'On Agreeing to the Amendment%' AND congress>=104 AND bioguide_id IS NOT NULL OR (chamber='House' AND vote_question LIKE 'On Agreeing to the Amendment%' AND congress>=104) GROUP BY congress ORDER BY congress"
+    },
+    {
+     "label": "Congressional Record H7193, December 15, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7193.htm"
+    },
+    {
+     "label": "House Rules Committee Democratic staff report, December 2025",
+     "url": "https://democrats-rules.house.gov/sites/evo-subsites/democrats-rules.house.gov/files/documents/committee-on-rules-democratic-staff-report-part-i-december-2025_1.pdf"
+    }
+   ],
+   "check_run": "q281/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12234,10 +12260,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a photo of Lavrov in a tuxedo laughing with Vance and Rubio was published that night. False if no such photo exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Russia's Foreign Ministry spokeswoman Maria Zakharova and the Russian embassy in Kenya posted photos late on Dec. 14, 2026 showing Lavrov at the Mar-a-Lago G20 dinner with Vance and Rubio. Coverage describes Vance smiling at Lavrov with Rubio beside him and the dinner as black-tie. Newsweek and Raw Story report Vance grinning or smiling; \"laughing\" is the speaker's loose wording.",
+   "evidence": [
+    {
+     "label": "Newsweek on Lavrov G20 photos",
+     "url": "https://newsweek.com/marco-rubio-jd-vance-criticized-g20-photos-lavrov-12826002"
+    },
+    {
+     "label": "Raw Story on Mar-a-Lago photos",
+     "url": "https://www.rawstory.com/mar-a-lago-2678737382/"
+    },
+    {
+     "label": "Arab News PK on Russia posting the photos",
+     "url": "https://www.arabnews.pk/world/russia-pointedly-posts-pictures-of-lavrov-mingling-with-rubio-vance-3010057"
+    },
+    {
+     "label": "Congressional Record, Dec. 15, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7193.htm"
+    }
+   ],
+   "check_run": "q282/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12336,10 +12379,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Capitol Police offers free background checks to House offices at onboarding. False if it does not.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Roll Call (9/29) says members \"can opt to run checks\" on their staff and that Capitol Police declined to give numbers. The Record has Cammack calling the checks voluntary and \"not the standard operating procedure.\" No page I read says the Capitol Police checks are free to offices. Under the resolution, each office would pay for its checks, which fits his \"takes that away\" framing but does not establish that the service is free today.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7198-H7200",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7198-2.htm"
+    },
+    {
+     "label": "Roll Call 2026-09-29",
+     "url": "https://rollcall.com/2026/09/29/background-checks-hill-staff-cammack/"
+    },
+    {
+     "label": "Roll Call 2026-12-15",
+     "url": "https://rollcall.com/2026/12/15/house-rejects-background-check-staff-mandate"
+    }
+   ],
+   "check_run": "q283/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12368,10 +12424,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the resolution text limits a member to telling one staffer the results. False if the text does not.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Clause 9(b) of H. Res. 1696 says the head of the office \"may disclose the results or the information in the results only to one other individual in the office and to obtain legal advice from duly qualified counsel.\" That is a one-person limit within the office, plus a legal-counsel exception that he did not mention.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7198-H7200 (resolution text)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7198-2.htm"
+    }
+   ],
+   "check_run": "q283/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12400,10 +12461,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the resolution covers the Speaker's office but not other Republican leadership offices next Congress. False if the text covers them.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Covered offices are Member, Delegate and Resident Commissioner offices, standing and select committees, and \"the office of an officer of the House who is also a Member\" (clause 9(g)(1)). Whether the Speaker's office counts under the officer clause, and whether the Majority Leader's and Whip's offices fall outside it, is a reading of House rules. The text does not list leadership offices either way. Roll Call repeats his point as his suggestion, not as a finding. The effective date is January 1, 2028, so \"next Congress\" is loose.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7198-H7200",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7198-2.htm"
+    },
+    {
+     "label": "Roll Call 2026-12-15",
+     "url": "https://rollcall.com/2026/12/15/house-rejects-background-check-staff-mandate"
+    }
+   ],
+   "check_run": "q283/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12432,10 +12502,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the Rules Committee received the text on the Friday before. Cannot be determined beyond his account.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse shows H. Res. 1696 referred to the Rules Committee on 2026-12-11, a Friday. That fits his account, but referral is not proof that his minority Rules staff received the text then. The text in the Record is the version \"as amended,\" so the Friday text may differ. Receipt by his team is known only from his own statement.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_text, latest_action_date FROM law.bills WHERE congress=119 AND bill_type='hres' AND bill_number IN (1696,500)"
+    },
+    {
+     "label": "Congressional Record H7198-H7200",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7198-2.htm"
+    },
+    {
+     "label": "Roll Call 2026-12-15",
+     "url": "https://rollcall.com/2026/12/15/house-rejects-background-check-staff-mandate"
+    }
+   ],
+   "check_run": "q283/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12464,10 +12549,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if members of both parties opposed the suspension, as shown by the vote. False if opposition was from one party only.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The motion to suspend the rules and agree to H. Res. 1696, as amended (roll call 362, December 15, 2026), failed. Nay votes came from both parties: 197 Democrats and 5 Republicans. The other cast votes were 204 Republicans, 15 Democrats and 1 independent for the motion.",
+   "evidence": [
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT roll_number, legis_num, vote_question, vote_result, party, vote_cast, count(*) n FROM law.member_roll_call_votes WHERE chamber='House' AND \"year\"=2026 AND vote_date >= '2026-12-15' AND (legis_num ILIKE '%1696%') GROUP BY roll_number, legis_num, vote_question, vote_result, party, vote_cast ORDER BY party, vote_cast"
+    },
+    {
+     "label": "Congressional Record, H. Res. 1696 debate, 2026-12-15",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7198-2.htm"
+    }
+   ],
+   "check_run": "q284/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12566,10 +12662,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Iran war has cost over $3 trillion and about 7,000 Americans have died. False if official figures are far lower. Cannot be determined if he refers to a different set of wars (e.g., post-9/11 wars, where 7,000 deaths and multiple trillions are documented).",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "In the Record the figures describe 25 years of Middle East wars (the post-9/11 wars), not the Iran war. Costs of War reports about $5.8 trillion in spending and an estimated $8 trillion including veterans' care. Its Iraq/Syria and Afghanistan/Pakistan figures are $2.058 trillion and $2.313 trillion through FY2022. It also reports \"over 7,053 U.S. service members died in the post-9/11 wars\". Both figures hold on that reading. The Iran-war reading is not what the speaker said, so the test's \"Iran war\" branch does not apply.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7193, 2026-12-15",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7193.htm"
+    },
+    {
+     "label": "Costs of War, Budgetary Costs",
+     "url": "https://watson.brown.edu/costsofwar/figures/2021/BudgetaryCosts"
+    },
+    {
+     "label": "Costs of War, U.S. Military human costs",
+     "url": "https://watson.brown.edu/costsofwar/costs/human/military"
+    }
+   ],
+   "check_run": "q285/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12598,10 +12707,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Taliban control Afghanistan's government. False if they do not.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Taliban captured Kabul on 15 August 2021, dissolved the Islamic Republic and restored the Islamic Emirate, and they remain the governing authority. The source is a Wikipedia article, not an official record. The CFR page I tried for corroboration failed with HTTP 308.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7193",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7193.htm"
+    },
+    {
+     "label": "Wikipedia, Islamic Emirate of Afghanistan",
+     "url": "https://en.wikipedia.org/wiki/Islamic_Emirate_of_Afghanistan"
+    }
+   ],
+   "check_run": "q285/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12630,10 +12748,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if ISIS seized large parts of Iraq after the 2011 U.S. withdrawal. False if it did not.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The pages I read support the sequence but not the wording. The withdrawal page lists \"ISI resurgence as ISIL\" as a result of the 2011 U.S. withdrawal. The ISIL page says the group expanded when U.S. troops withdrew and declared its caliphate in June 2014. Its footnotes cite reporting on the June 2014 capture of Mosul and the later seizure of three towns from the Kurds. I did not read those articles, so the \"large parts of Iraq\" territorial extent rests on secondary pages. \"Took over in Iraq\" is a loose quantifier, and the causal link to the withdrawal is not tested.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7193",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7193.htm"
+    },
+    {
+     "label": "Wikipedia, ISIL",
+     "url": "https://en.wikipedia.org/wiki/Islamic_State_of_Iraq_and_the_Levant"
+    },
+    {
+     "label": "Wikipedia, Withdrawal of U.S. troops from Iraq",
+     "url": "https://en.wikipedia.org/wiki/Withdrawal_of_United_States_troops_from_Iraq_(2007%E2%80%932011)"
+    }
+   ],
+   "check_run": "q285/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12700,10 +12831,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the House has no requirement for background checks on staff. False if a House rule or policy requires them. Cannot be determined if policy is unclear.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Partly right. Roll Call reports Members can have Capitol Police check their aides but are not required to, and the floor debate described those checks as available and voluntary. The one House requirement found is narrow: the Committee on House Administration's November 2025 shared-employee manual says an employee of three or more offices must get a Capitol Police background check. That rule does not reach ordinary Member-office hiring, which is what Cammack was describing, so whether the statement holds depends on how broadly it is read.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7198",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7198-2.htm"
+    },
+    {
+     "label": "Roll Call, House rejects background check staff mandate",
+     "url": "https://rollcall.com/2026/12/15/house-rejects-background-check-staff-mandate"
+    },
+    {
+     "label": "Committee on House Administration Shared Employee Manual, Nov 2025",
+     "url": "https://democrats-cha.house.gov/sites/evo-subsites/democrats-cha.house.gov/files/evo-media-document/shared-employee-manual-november-2025.pdf"
+    }
+   ],
+   "check_run": "q286/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12734,10 +12878,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Massachusetts law requires a criminal background check for ice cream truck vendors. False if it does not.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Cambridge ice-cream-truck permit application says the permitting authority \"shall only issue permits after conducting a criminal background investigation into the criminal history of an applicant\" and requires fingerprints. That matches M.G.L. c.270 §25 and 520 CMR 15.00, which I could not open directly. I read only the municipal form, not the statute or regulation.",
+   "evidence": [
+    {
+     "label": "Cambridge ice cream truck permit application",
+     "url": "https://www.cambridgema.gov/-/media/Files/licensecommission/Applications/icecreamtruckapplication.pdf"
+    },
+    {
+     "label": "Congressional Record H7198",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7198-2.htm"
+    }
+   ],
+   "check_run": "q286/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12768,10 +12921,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Illinois law requires a background check to operate amusement rides such as a Tilt-A-Whirl. False if it does not.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Illinois Department of Labor FAQ says anyone who owns or operates a carnival or fair \"must conduct a criminal history records check and perform a check of the Sex Offender Registry for carnival workers at the time they are hired and annually thereafter\". The same FAQ has an \"operator requirements\" section and a separate question on volunteer operators. A Tilt-A-Whirl operator is a carnival worker under that rule.",
+   "evidence": [
+    {
+     "label": "Illinois Department of Labor, Carnival licensing FAQ",
+     "url": "https://labor.illinois.gov/faqs/carnival-licensing-faq.html"
+    },
+    {
+     "label": "Congressional Record H7198",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7198-2.htm"
+    }
+   ],
+   "check_run": "q286/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12800,10 +12962,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if USDA requires background checks for volunteers doing such work. False if it does not. Cannot be determined if USDA policy cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Forest Service volunteer desk guide says Homeland Security Presidential Directive 12 (HSPD-12) mandates background investigations for volunteers \"who require unmonitored access to Forest Service facilities and information systems\". The same page also says \"Until Forest Service policy requires a background check\", coordinators should ask for references. That shows checks apply to some USDA volunteers, not that every volunteer pulling weeds needs one. I found no USDA-wide rule on that task, and the guide is an older publication.",
+   "evidence": [
+    {
+     "label": "USDA Forest Service, Volunteers desk guide (Background Checks)",
+     "url": "https://www.fs.usda.gov/eng/pubs/htmlpubs/htm09672814/page12.htm"
+    },
+    {
+     "label": "Congressional Record H7198",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7198-2.htm"
+    }
+   ],
+   "check_run": "q286/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12843,10 +13014,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if more than 120 new members of Congress take office on Jan. 3, 2027. False if the number of new members is materially smaller.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Newsweek reports 102 House freshmen, the largest class since 1992, and a Senate class whose 17 incoming senators it names (including returning former senator Sherrod Brown). That makes about 119 across both chambers, or 102 if \"Members\" means House only. Both readings are near or below 120, so the data neither confirms \"over 120\" nor shows it materially smaller. The warehouse's officials.members table stops at the 119th Congress, so it cannot count the incoming class.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7198 (Cammack remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7198-2.htm"
+    },
+    {
+     "label": "Newsweek, Congress Gets Younger",
+     "url": "https://www.newsweek.com/congress-gets-younger-how-the-average-age-will-change-in-new-term-12818386"
+    },
+    {
+     "label": "AP via SFGate, 110 House members and 19 senators will not return",
+     "url": "https://www.sfgate.com/news/politics/article/110-house-members-and-19-senators-will-not-return-22565063.php"
+    },
+    {
+     "label": "AP via AJC, newly elected members learn their way around",
+     "url": "https://www.ajc.com/news/2026/11/dreams-desks-and-selfies-newly-elected-members-of-congress-learn-their-way-around/"
+    }
+   ],
+   "check_run": "q287/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12875,10 +13063,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the House new-member orientation does not cover background checks. Cannot be determined if the orientation agenda is not public.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "I found no published House new-member orientation agenda, so I cannot say whether it covers background checks. The Congressional Record and Roll Call show only that background checks are voluntary for House offices and that Rep. McGovern said Capitol Police already offer them during onboarding. Neither source describes the orientation program itself.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7198",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7198-2.htm"
+    },
+    {
+     "label": "Roll Call, Background checks for Hill staff rejected by the House",
+     "url": "https://rollcall.com/2026/12/15/house-rejects-background-check-staff-mandate"
+    }
+   ],
+   "check_run": "q287/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12977,10 +13174,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if over 40 Division I Olympic sports programs were cut or announced cut in July 2025. False if far fewer. Cannot be determined if no count is found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Bloomberg Law reports roughly 41 Division I Olympic sports programs cut since the May 2024 settlement announcement, with the 41 attributed to a coaches' association CEO. That is a cumulative count, not a July 2025 count. No July 2025 monthly count was found.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7204",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7204.htm"
+    },
+    {
+     "label": "Bloomberg Law",
+     "url": "https://news.bloomberglaw.com/antitrust/ncaa-settlement-forcing-cuts-to-college-teams-in-olympic-sports"
+    },
+    {
+     "label": "Front Office Sports",
+     "url": "https://frontofficesports.com/article/dozens-of-olympic-sports-have-been-cut-in-wake-of-house-v-ncaa-settlement/"
+    }
+   ],
+   "check_run": "q288/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13011,10 +13221,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Utah Tech announced the Friday before Dec. 15, 2026 that it was dropping men's soccer after 19 seasons. False if the announcement or details differ.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "No report or Utah Tech announcement of a men's soccer cut was found. The search covered web results for Utah Tech men's soccer and the Utah Tech athletics news page, which returned HTTP 404.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7204",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7204.htm"
+    }
+   ],
+   "check_run": "q288/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13043,10 +13258,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if S. 4668 expressly preserves Title IX and generally requires schools to keep 2024-25 roster and scholarship totals in nonrevenue sports. False if the text does not.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The printed bill has a Title IX savings clause (Sec. 127). Sec. 125 and the Title II provision require covered institutions to offer and maintain at least their academic year 2024-2025 grant-in-aid opportunities and roster spots for non-revenue sports, including women's and Olympic sports. This is subject to waivers, exemptions and expiry, which fits \"generally\".",
+   "evidence": [
+    {
+     "label": "Congressional Record H7204 (printed House-amended text)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7204.htm"
+    }
+   ],
+   "check_run": "q288/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13075,10 +13295,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a credible count puts coaches' buyout obligations across major college sports above $1 billion. False if counts are far lower. Cannot be determined if no count is found (his staff's calculation is not public).",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Reported figures are $228 million in contracted buyouts for 15 fired football head coaches in 2025, and more than $1.1 billion paid to fired coaches cumulatively since 2004. Neither is a count of current buyout obligations across major college sports, and his staff's calculation is not public.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7204",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7204.htm"
+    },
+    {
+     "label": "Hawaii News Now (InvestigateTV)",
+     "url": "https://www.hawaiinewsnow.com/2026/01/12/college-football-buyouts-reach-record-228-million-2025-fans-demand-reform/"
+    }
+   ],
+   "check_run": "q288/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
