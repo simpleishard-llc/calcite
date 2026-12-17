@@ -7523,6 +7523,108 @@ partitionedTables:
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 5
 
+  # ---------------------------------------------------------------------------
+  # SAIPE SCHOOL DISTRICT POVERTY - School-district poverty estimates (ages 5-17)
+  # ---------------------------------------------------------------------------
+  - name: saipe_school_district_poverty
+    pattern: "type=saipe_schdist/year=*/geography=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Census SAIPE school-district estimates, one row per school district per year: total
+      population, relevant children ages 5-17, and relevant children ages 5-17 in families in
+      poverty, with the poverty ratio. Covers every district Census models (unified, elementary
+      and secondary; geography = district type), not just those reporting free/reduced-price
+      lunch, so it is a poverty control for districts where FRPL is null or 100% (Community
+      Eligibility Provision states). leaid is the 7-digit NCES LEAID (state FIPS + 5-digit
+      district code) and joins to edu.ccd_districts.leaid and edu.f33_district_finance.leaid.
+      year is the publication year: the Census estimate year plus 1 (dataLag 1, the same
+      convention as saipe_poverty), so year 2026 holds the 2025 estimates. ccd_districts.year
+      is the school-year start, so choose the offset explicitly when joining. County and state
+      poverty is in saipe_poverty.
+
+    dimensions:
+      type:
+        - saipe_schdist
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:current}"
+        dataLag: 1
+        descending: true
+      geography:
+        - unified
+        - elementary
+        - secondary
+
+    columns:
+      - name: geo_name
+        type: string
+        nullable: true
+        expression: 'src."SD_NAME"'
+        comment: School district name
+      - *state_column
+      - name: leaid
+        type: string
+        nullable: true
+        expression: 'src."GEOID"'
+        comment: NCES LEA ID (7 digits, state FIPS + district code); joins to edu.ccd_districts.leaid
+      - name: grade_range
+        type: string
+        nullable: true
+        expression: 'src."GRADE"'
+        comment: Grade range served by the district (e.g. KG-12)
+      - name: total_population
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."SAEPOVALL_PT" AS BIGINT)'
+        comment: Total population of the district (estimate)
+      - name: children_5_17_population
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."SAEPOV5_17V_PT" AS BIGINT)'
+        comment: Relevant children ages 5-17 (related children in the district)
+      - name: children_5_17_in_poverty
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."SAEPOV5_17RV_PT" AS BIGINT)'
+        comment: Relevant children ages 5-17 in families in poverty
+      - name: children_5_17_poverty_rate
+        type: double
+        nullable: true
+        expression: 'TRY_CAST(src."SAEPOVRAT5_17RV_PT" AS DOUBLE)'
+        comment: Poverty rate of relevant children ages 5-17, in percent
+
+    source:
+      type: http
+      url: "https://api.census.gov/data/timeseries/poverty/saipe/schdist?get=SD_NAME,GRADE,GEOID,SAEPOVALL_PT,SAEPOV5_17V_PT,SAEPOV5_17RV_PT,SAEPOVRAT5_17RV_PT&for=school%20district%20({geography}):*&in=state:*&YEAR={effective_year}&key={env:CENSUS_API_KEY}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.geo.CensusResponseTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=saipe_schdist/year=*/geography=*/"
+      partition:
+        columns: [type, year, geography]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: saipe_school_district_poverty
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
 # ============================================================================
 # SAHIE - SMALL AREA HEALTH INSURANCE ESTIMATES
 # County-level health insurance coverage statistics
@@ -10687,6 +10789,14 @@ constraints:
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
         targetTable: counties
         targetColumns: [county_fips]
+
+  saipe_school_district_poverty:
+    primaryKey: [year, leaid]
+    foreignKeys:
+      - columns: [state]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
 
   sahie_insurance:
     primaryKey: [year, geography, state, county]
