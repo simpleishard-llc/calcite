@@ -899,10 +899,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if no record shows Trump personally involved in the Vietnam trade deal or its timing. False if an official record shows Trump negotiated or signed that deal. Cannot be determined if records do not speak to his role.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The test is mis-specified, because \"that\" in the PBS context most plausibly refers to the Hanoi Trump Tower approval and the conflict-of-interest question, not the trade deal. Reuters reports Trump signed a joint statement with Vietnam's President To Lam on Dec 14, 2026, so he was involved in the deal. No record I read addresses his role in the Tower approval or its timing.",
+   "evidence": [
+    {
+     "label": "PBS NewsHour G20 takeaways",
+     "url": "https://www.pbs.org/newshour/world/4-takeaways-from-g20-hosted-by-trump"
+    },
+    {
+     "label": "Reuters via Virginia Business",
+     "url": "https://virginiabusiness.com/trump-and-vietnamese-president-lam-sign-trade-deal-at-g20-summit/"
+    }
+   ],
+   "check_run": "q202/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -931,10 +940,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Trump has donated or declined his presidential salary in his current term. False if records show he has kept it. Cannot be determined if no record of his current-term salary is found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The American Presidency Project's White House digest of 2025-08-06 records Trump announcing he donated his first second-term paycheck to the White House Historical Association. A secondary report dated 2026-12-02 says the donations continue, but I found no primary record for the rest of 2026. The literal wording \"don't accept\" differs from donating the salary after receiving it, but the test branch (donated or declined) is met.",
+   "evidence": [
+    {
+     "label": "American Presidency Project, White House digest 2025-08-06",
+     "url": "https://www.presidency.ucsb.edu/node/384911"
+    },
+    {
+     "label": "Unusual Whales on continued salary donation",
+     "url": "https://unusualwhales.com/news/trump-donate-presidential-salary-400000-white-house-renovations"
+    },
+    {
+     "label": "PBS NewsHour G20 takeaways",
+     "url": "https://www.pbs.org/newshour/world/4-takeaways-from-g20-hosted-by-trump"
+    }
+   ],
+   "check_run": "q202/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1043,10 +1065,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a record of the Trump-Xi conversation shows Xi said Huang leads anyone in chips. False if a record shows otherwise. Cannot be determined if no record of the private conversation exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "Fox News (2026-12-16) reproduces the sentence, so Trump's account of what Xi said is accurately relayed. Searched the warehouse catalog and the web for a transcript, readout or Xi statement of the private conversation; none was found.",
+   "evidence": [
+    {
+     "label": "Fox News, China says Trump told Xi US willing to export more chips",
+     "url": "https://www.foxnews.com/politics/china-says-trump-told-xi-us-willing-export-more-chips"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1141,10 +1168,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Brown's record of bills or provisions enacted from the Agriculture Committee during his earlier tenure exceeds every member other than chairs and ranking members. False if records show other rank-and-file members passed more. Cannot be determined if no comparable count exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "No dataset or document was found that counts bills or provisions enacted from the Agriculture Committee by member, so the claim cannot be compared. Searched the warehouse catalog, the Senate committee roster and news reports; Roll Call reports the line only as Brown's own pitch.",
+   "evidence": [
+    {
+     "label": "Roll Call, Brown plows over Bennet to grab Ag gavel",
+     "url": "https://rollcall.com/2026/12/16/brown-plows-over-bennet-to-grab-ag-gavel"
+    },
+    {
+     "label": "Senate Agriculture Committee current membership list",
+     "url": "https://www.senate.gov/general/committee_membership/committee_memberships_SSAF.htm"
+    }
+   ],
+   "check_run": "q204/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1175,10 +1211,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Brown served about 18 years on the Senate Agriculture Committee or on agriculture issues in Congress. False if his committee service was clearly shorter or longer. Cannot be determined if his service record cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Roll Call states that Brown served on the Agriculture Committee throughout his previous Senate tenure from 2007 to 2025, which is 18 years. The warehouse lists him as a senator from Ohio in the 111th through 119th Congresses (2009 to 2025), consistent with that span.",
+   "evidence": [
+    {
+     "label": "officials.members (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#members-table",
+     "askamerica": true,
+     "sql": "SELECT congress, state_name, party_name FROM officials.members WHERE bioguide_id = 'B000944' ORDER BY congress"
+    },
+    {
+     "label": "Roll Call, Brown plows over Bennet to grab Ag gavel",
+     "url": "https://rollcall.com/2026/12/16/brown-plows-over-bennet-to-grab-ag-gavel"
+    },
+    {
+     "label": "Wikipedia, Sherrod Brown (118th Congress committee assignments include Agriculture)",
+     "url": "https://en.wikipedia.org/wiki/Sherrod_Brown"
+    }
+   ],
+   "check_run": "q204/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1254,10 +1305,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records of Brown's campaign show he heard voters' complaints about tariffs. Cannot be determined otherwise; this is a personal account.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Roll Call article (read directly) carries Brown saying he heard in rural Ohio \"how upset people were about tariffs\", and ties it to soybean markets and food costs. No campaign records or warehouse table address what voters told him, so his account is not independently checkable. The test's \"campaign records\" branch does not apply, and the statement falls in its \"personal account, cannot be determined\" branch.",
+   "evidence": [
+    {
+     "label": "Roll Call, \"Brown plows over Bennet to grab ag gavel\"",
+     "url": "https://rollcall.com/2026/12/16/brown-plows-over-bennet-to-grab-ag-gavel"
+    }
+   ],
+   "check_run": "q205/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1390,10 +1446,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the case record (lower-court filings or the application) describes K.M.K. as a high school wrestler who was injured in a match against a transgender competitor during the 2025-26 year as described. False if the record describes the events differently. Cannot be determined if the record is not available.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The dissent on the Supreme Court's own site contains the sentence word for word. The application and the August 23, 2026 district court order, both read in the record, describe K.M.K. as a Rogers High School wrestler. The record has a December 6, 2025 tournament match in which her opponent allegedly digitally penetrated her, causing great pain, and a second incident in which the opponent grabbed her pelvic region without penetration. Two limits remain. \"Injured\" in the test is a looser fit than the alleged assault, and \"sexual assault\" is the application's and the dissent's characterization. The Pierce County prosecutor declined to file charges, and the district court order notes that the school coach said the contact happens in wrestling. The allegations and record narrative match the statement; the district court order (which the WIAA's response and the Ninth Circuit proceedings also rest on) has not found those facts.",
+   "evidence": [
+    {
+     "label": "Alito dissent, 26A458",
+     "url": "https://www.supremecourt.gov/opinions/26pdf/26a458_4gd5.pdf"
+    },
+    {
+     "label": "Docket 26A458",
+     "url": "https://www.supremecourt.gov/docket/docketfiles/html/public/26a458.html"
+    },
+    {
+     "label": "Application with appendix (including the district court order)",
+     "url": "https://www.supremecourt.gov/DocketPDF/26/26A458/428369/20261002172555997_KMK%20v%20WIAA%20SCOTUS%20Application%20with%20Appendix.pdf"
+    },
+    {
+     "label": "Fox News article",
+     "url": "https://www.foxnews.com/politics/alito-thomas-rip-supreme-court-over-refusal-protect-girl-who-alleges-assault-trans-wrestler"
+    }
+   ],
+   "check_run": "q206/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1424,10 +1497,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Washington's interscholastic policy lets a student compete in girls' sports on the basis of gender identity without a requirement on puberty or hormone treatment. False if the policy imposes such conditions. Cannot be determined if the policy text cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The quoted sentence appears in the dissent. WIAA Rule 18.16.0 says athletes \"will participate in programs consistent with their gender identity or the gender most consistently expressed,\" and the application states that no cross-sex hormone, puberty blocker or physical element is required to invoke it. The WIAA's opposition brief calls the rule one under which students \"may participate 'consistent with their gender identity,'\" and I found no hormone or testosterone condition in it. I did not read the rule's own text, only the briefs and district court order that quote it. The test says \"Washington's interscholastic policy\" and the false branch refers to a policy imposing \"such conditions,\" so I read the test as asking about Rule 18.16.0 and the state's statutes. A school grants eligibility, but the briefs say schools may not ask for proof of gender. The dissent describes the policy as it stood when K.M.K. was assaulted. A state court has since enjoined a November 2026 voter initiative, so the policy in the dissent stays in effect.",
+   "evidence": [
+    {
+     "label": "Alito dissent",
+     "url": "https://www.supremecourt.gov/opinions/26pdf/26a458_4gd5.pdf"
+    },
+    {
+     "label": "Application with appendix (WIAA Rule 18.16.0 quoted, plus the district court order)",
+     "url": "https://www.supremecourt.gov/DocketPDF/26/26A458/428369/20261002172555997_KMK%20v%20WIAA%20SCOTUS%20Application%20with%20Appendix.pdf"
+    },
+    {
+     "label": "WIAA opposition to the application",
+     "url": "https://www.supremecourt.gov/DocketPDF/26/26A458/429373/20261013160205109_Opposition%20of%20Respondent%20WIAA%20to%20Emergency%20Application%20for%20an%20Injunction%20Pending%20Appeal.pdf"
+    }
+   ],
+   "check_run": "q206/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1503,10 +1589,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if every state except California has repaid its pandemic-era Title XII unemployment insurance loan. False if any other state still has an outstanding Title XII balance. Cannot be determined if current balances cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "DOL's notice says California, Connecticut, New York and the U.S. Virgin Islands were the only jurisdictions with advances outstanding on Jan 1, 2025. Connecticut and New York repaid before Nov 10, 2025, so only California and the Virgin Islands remained. The Virgin Islands is a territory, and its roughly $29.9M balance comes from borrowing that began in 2009, so it is not a pandemic-era loan. KCRA (Dec 13, 2026) also reports California as the only state not to have repaid.",
+   "evidence": [
+    {
+     "label": "DOL FUTA credit reduction notice 2025 (Federal Register 2026-00342)",
+     "url": "https://public-inspection.federalregister.gov/2026-00342.pdf"
+    },
+    {
+     "label": "EY Tax News on 2025 FUTA credit reduction",
+     "url": "https://taxnews.ey.com/news/2025-2281-a-futa-credit-reduction-to-apply-in-two-jurisdictions-in-2025"
+    },
+    {
+     "label": "KCRA, Dec 13 2026",
+     "url": "https://www.kcra.com/article/california-businesses-face-rising-costs-from-states-unpaid-covid-19-unemployment-loan-ca-politics-360/74583594"
+    },
+    {
+     "label": "Fox News (read with web_fetch; Kiley's quote confirmed)",
+     "url": "https://www.foxnews.com/politics/nearly-7-years-after-covid-hit-california-stands-alone-20b-debt-businesses-paying-price"
+    }
+   ],
+   "check_run": "q207/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1537,10 +1640,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if California borrowed about $20 billion in Title XII loans and has not repaid them. False if the borrowed amount was materially different or it has repaid. Cannot be determined if Treasury loan records cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "EDD reports a California federal loan balance of $17.8B at the end of 2020, $21.6B in 2024 and $21.7B in 2025, projected at $22.0B for 2026. EY lists $20.93B owed as of Nov 6, 2025. Apart from a $250M principal paydown in 2022, the loan is unrepaid, so \"about $20 billion borrowed, not repaid\" holds. \"Refused\" is a characterization that no document tests. KCRA reports lawmakers chose not to use available federal relief funds on the loan.",
+   "evidence": [
+    {
+     "label": "EDD May 2026 UI Fund forecast",
+     "url": "https://edd.ca.gov/siteassets/files/unemployment/pdf/2026-may-ui-fund-forecast.pdf"
+    },
+    {
+     "label": "EY Tax News",
+     "url": "https://taxnews.ey.com/news/2025-2281-a-futa-credit-reduction-to-apply-in-two-jurisdictions-in-2025"
+    },
+    {
+     "label": "KCRA, Dec 13 2026",
+     "url": "https://www.kcra.com/article/california-businesses-face-rising-costs-from-states-unpaid-covid-19-unemployment-loan-ca-politics-360/74583594"
+    },
+    {
+     "label": "Fox News (read with web_fetch)",
+     "url": "https://www.foxnews.com/politics/nearly-7-years-after-covid-hit-california-stands-alone-20b-debt-businesses-paying-price"
+    }
+   ],
+   "check_run": "q207/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1571,10 +1691,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if California employers face a FUTA credit reduction (an automatic federal tax increase) because of the unpaid loan. False if no credit reduction applies. Cannot be determined if Labor Department credit reduction records cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "DOL's notice says California employers are subject to a 1.2 percent FUTA credit reduction for 2025 because advances remained outstanding on Nov 10, 2025. EY says this raises California's net FUTA rate from 0.6% to 1.8%. The reduction is applied automatically by statute. \"Default\" is Kiley's characterization.",
+   "evidence": [
+    {
+     "label": "DOL FUTA credit reduction notice 2025 (Federal Register 2026-00342)",
+     "url": "https://public-inspection.federalregister.gov/2026-00342.pdf"
+    },
+    {
+     "label": "EY Tax News",
+     "url": "https://taxnews.ey.com/news/2025-2281-a-futa-credit-reduction-to-apply-in-two-jurisdictions-in-2025"
+    },
+    {
+     "label": "EDD May 2026 UI Fund forecast",
+     "url": "https://edd.ca.gov/siteassets/files/unemployment/pdf/2026-may-ui-fund-forecast.pdf"
+    }
+   ],
+   "check_run": "q207/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1671,10 +1804,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if DHS's notice terminating Sudan's TPS says the secretary determined Sudan no longer meets the statutory conditions after review and consultation. False if the notice says otherwise or no termination was issued. Cannot be determined if the notice cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "DHS's Federal Register notice 2026-25758, published 2026-12-17, terminates Sudan's TPS. It says the Secretary, after reviewing country conditions and consulting with appropriate U.S. Government agencies, determined Sudan no longer continues to meet the conditions for designation. The statement's wording differs slightly from the notice's, but the substance matches. The Fox page read through `web_fetch` carries the statement verbatim.",
+   "evidence": [
+    {
+     "label": "Federal Register notice 2026-25758 (govinfo PDF)",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-12-17/pdf/2026-25758.pdf"
+    },
+    {
+     "label": "Federal Register API search result",
+     "url": "https://www.federalregister.gov/api/v1/documents.json?conditions[term]=%22Sudan%22+%22Temporary+Protected+Status%22&conditions[publication_date][gte]=2026-11-01&order=newest"
+    },
+    {
+     "label": "Fox News article (read with connector web_fetch)",
+     "url": "https://www.foxnews.com/politics/dhs-end-temporary-protected-status-sudan-29-years"
+    }
+   ],
+   "check_run": "q208/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1746,10 +1892,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the FY2027 NDAA text (or a bill it carries) contains about $56 billion for the International Monetary Fund. False if the bill contains no IMF funding of that size. Cannot be determined if the bill text cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 10232 of H.R. 11244 as introduced adds Sec. 75 to the Bretton Woods Agreements Act, authorizing consent to a U.S. IMF quota increase of 41,497,100,000 SDR, about $56 billion at roughly $1.35 per SDR (my own assumed rate). It is a quota-increase authority subject to appropriations, not a direct appropriation, and I did not read the reported or engrossed versions.",
+   "evidence": [
+    {
+     "label": "H.R. 11244 as introduced (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
+    },
+    {
+     "label": "Fox News article",
+     "url": "https://www.foxnews.com/politics/republicans-buck-iran-funding-troop-pay-raise-christmas-recess-risks-65-year-defense-bill-streak"
+    }
+   ],
+   "check_run": "q209/askamerica/2026-12-17",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
