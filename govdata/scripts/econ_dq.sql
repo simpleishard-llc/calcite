@@ -69,6 +69,7 @@ INSERT INTO dq_existence_counts SELECT 'medicare_part_b_premiums', (SELECT COUNT
 INSERT INTO dq_existence_counts SELECT 'commerce_control_list', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'household_wealth_distribution', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_wealth_distribution', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'childcare_prices', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/childcare_prices', allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_existence_counts SELECT 'family_employment_characteristics', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/family_employment_characteristics', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'treasury_foreign_holdings', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/treasury_foreign_holdings', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'international_interest_rates', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/international_interest_rates', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'social_security_trustees_projections', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_trustees_projections', allow_moved_paths := true) LIMIT 1) t);
@@ -145,6 +146,7 @@ INSERT INTO dq_row_count_counts SELECT 'medicare_part_b_premiums',  (SELECT COUN
 INSERT INTO dq_row_count_counts SELECT 'commerce_control_list', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true)), 600;  -- ~637 ECCN entries in Supplement No. 1 to Part 774
 INSERT INTO dq_row_count_counts SELECT 'household_wealth_distribution', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_wealth_distribution', allow_moved_paths := true)), 123876;  -- 27 groups x 31 items x 148 quarters (1989Q3-2026Q2)
 INSERT INTO dq_row_count_counts SELECT 'childcare_prices', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/childcare_prices', allow_moved_paths := true)), 980000;  -- NDCP 2008-2022 release: 984,982 priced (county, year, provider, age) rows
+INSERT INTO dq_row_count_counts SELECT 'family_employment_characteristics', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/family_employment_characteristics', allow_moved_paths := true)), 38000;  -- full FM database, 1994-2025: 38,450 rows
 INSERT INTO dq_row_count_counts SELECT 'treasury_foreign_holdings',  (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/treasury_foreign_holdings', allow_moved_paths := true)), 7500;  -- monthly from 2012-01, 25-50 holders per month (about 7,900 through 2026-10)
 INSERT INTO dq_row_count_counts SELECT 'international_interest_rates', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/international_interest_rates', allow_moved_paths := true)), 60000;  -- 64,919 rows on 2026-12-08, grows ~130 a month
 INSERT INTO dq_row_count_counts SELECT 'social_security_trustees_projections',  (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_trustees_projections', allow_moved_paths := true)), 30;  -- 3 funds x reports 2016-2026
@@ -228,6 +230,7 @@ SELECT 'medicare_part_b_premiums'   AS tbl, * FROM iceberg_scan('s3://${GOVDATA_
 SELECT 'commerce_control_list' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true) LIMIT 1;
 SELECT 'household_wealth_distribution' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_wealth_distribution', allow_moved_paths := true) LIMIT 1;
 SELECT 'childcare_prices' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/childcare_prices', allow_moved_paths := true) LIMIT 1;
+SELECT 'family_employment_characteristics' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/family_employment_characteristics', allow_moved_paths := true) LIMIT 1;
 SELECT 'treasury_foreign_holdings' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/treasury_foreign_holdings', allow_moved_paths := true) LIMIT 1;
 SELECT 'international_interest_rates' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/international_interest_rates', allow_moved_paths := true) LIMIT 1;
 SELECT 'social_security_trustees_projections'   AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_trustees_projections', allow_moved_paths := true) LIMIT 1;
@@ -4269,6 +4272,47 @@ WHERE year = 2022 AND provider_type = 'center' AND age_group = 'infant'
 HAVING COALESCE(ROUND(MAX(median_weekly_price) FILTER (WHERE county_fips = '11001'), 2), -1) <> 490
     OR COALESCE(ROUND(MAX(median_weekly_price) FILTER (WHERE county_fips = '25025'), 2), -1) <> 590
     OR COALESCE(ROUND(MAX(median_weekly_price) FILTER (WHERE county_fips = '01001'), 2), -1) <> 145.8;
+
+-- family_employment_characteristics
+INSERT INTO dq_results
+SELECT 'econ', 'family_employment_characteristics', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/family_employment_characteristics', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'family_employment_characteristics', 'pk_duplicates', 'fail', 'year, series_id', '0 duplicates',
+  CAST(COUNT(*) AS VARCHAR) || ' duplicated keys'
+FROM (SELECT year, series_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/family_employment_characteristics', allow_moved_paths := true) GROUP BY 1, 2 HAVING COUNT(*) > 1)
+HAVING COUNT(*) > 0;
+
+-- the decoded dimensions must tell the series apart, or a filtered query mixes series
+INSERT INTO dq_results
+SELECT 'econ', 'family_employment_characteristics', 'ambiguous_dimensions', 'fail', 'year + all dimensions', '1 series each',
+  CAST(COUNT(*) AS VARCHAR) || ' dimension combinations shared by several series'
+FROM (SELECT year, series_group, unit, family_type, own_children, labor_force_measure, sex, marital_status, race, ethnicity,
+        mother_wife_status, father_husband_status, householder_status, spouse_combination, other_employment_combination,
+        members_employed, members_unemployed, usual_hours
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/family_employment_characteristics', allow_moved_paths := true) GROUP BY ALL HAVING COUNT(*) > 1)
+HAVING COUNT(*) > 0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'family_employment_characteristics', 'value_range', 'fail', 'value / unit / year', 'percent 0-100, thousands 0-300000, 1994 on',
+  CAST(COUNT(*) AS VARCHAR) || ' bad rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/family_employment_characteristics', allow_moved_paths := true)
+WHERE value IS NULL OR value < 0 OR (unit = 'percent' AND value > 100) OR value > 300000 OR year < 1994
+  OR unit NOT IN ('percent', 'thousands')
+HAVING COUNT(*) > 0;
+
+-- values read from fm.data.1.AllData: married couples with children under 18, 2024
+INSERT INTO dq_results
+SELECT 'econ', 'family_employment_characteristics', 'known_value', 'fail', '2024 FMUF02129 / FMUF02130', '4.9 / 26.1',
+  'got ' || COALESCE(CAST(MAX(value) FILTER (WHERE series_id = 'FMUF02129') AS VARCHAR), 'no row') || ' / '
+  || COALESCE(CAST(MAX(value) FILTER (WHERE series_id = 'FMUF02130') AS VARCHAR), 'no row')
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/family_employment_characteristics', allow_moved_paths := true)
+WHERE year = 2024
+HAVING COALESCE(ROUND(MAX(value) FILTER (WHERE series_id = 'FMUF02129'), 1), -1) <> 4.9
+    OR COALESCE(ROUND(MAX(value) FILTER (WHERE series_id = 'FMUF02130'), 1), -1) <> 26.1;
 
 -- household_wealth_distribution
 INSERT INTO dq_results

@@ -15274,6 +15274,205 @@ partitionedTables:
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 5
 
+  - name: family_employment_characteristics
+    # BLS Marital and Family Labor Force Statistics (FM database), one full-history flat file plus
+    # its series catalog and code files, restated once a year with the Employment Characteristics
+    # of Families release (files stamped 23 Apr 2026). download.bls.gov answers 403 to non-browser
+    # clients, so FamilyEmploymentProvider reads every file through a headed browser session.
+    # The hash of the rows skips the write when nothing changed.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=family_employment_characteristics/year=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+        - name: year
+          type: INTEGER
+    comment: >
+      Employment of mothers and fathers, and of families by which members work: BLS Marital and
+      Family Labor Force Statistics (Current Population Survey annual averages), the series behind
+      the BLS release Employment Characteristics of Families. Use it for stay-at-home fathers or
+      mothers proxies (father employed and mother not, mother employed and father not), dual-earner
+      and single-earner married couples, labor force participation and employment of mothers and
+      fathers by age of youngest child and marital status, and families with no one employed. Long
+      format, one row per (series_id, year); value is in thousands or percent (unit column).
+      series_group = 'family' counts families, 'person' counts men and women; pick one series_id or
+      filter every dimension, because the rows overlap (totals and their subgroups are both
+      present). A NULL dimension means the series is not restricted on it. Person series start in
+      1994; family series start in 2009 or 2015 (opposite-sex married-couple series). Figures for
+      2012 on use improved methods for identifying mothers and fathers and earlier years are not
+      strictly comparable; 2025 averages exclude October. National only. These are employment
+      states, not reasons: BLS does not publish here why a parent is out of work, so a figure such
+      as fathers at home to care for family is not in this table.
+    dimensions:
+      type:
+        - family_employment_characteristics
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: >
+          Calendar year of the CPS annual average; partition column. PK.
+      - name: series_id
+        type: string
+        nullable: false
+        comment: >
+          BLS series identifier (FMUF = family series, FMUP = person series). PK.
+      - name: series_title
+        type: string
+        nullable: false
+        comment: >
+          BLS title of the series, the authoritative statement of what value measures.
+      - name: series_group
+        type: string
+        nullable: false
+        comment: >
+          family (counts and shares of FAMILIES by which members are employed) or person (labor
+          force status of MEN and WOMEN by presence and age of own children). Never add across
+          the two.
+      - name: unit
+        type: string
+        nullable: false
+        comment: >
+          thousands (of families or persons) or percent. Filter to one before comparing or
+          aggregating.
+      - name: family_type
+        type: string
+        nullable: true
+        comment: >
+          Family series: Total families, Total married-couple families, Opposite-sex
+          married-couple families, Families maintained by women, Families maintained by men. NULL
+          on person series.
+      - name: own_children
+        type: string
+        nullable: true
+        comment: >
+          Presence and age of own children, e.g. With own children under 18, With own children
+          under 6, With no own children under 18, With own child under 1 year old. NULL when the
+          series does not restrict by children.
+      - name: labor_force_measure
+        type: string
+        nullable: true
+        comment: >
+          Person series: Civilian noninstitutional population, Civilian labor force, Civilian
+          labor force participation rate, Employed, Employment-population ratio, Employed full
+          time, Employed part time, Unemployed, Unemployment rate, Not in labor force. NULL on
+          family series.
+      - name: sex
+        type: string
+        nullable: true
+        comment: >
+          Men or Women on person series; NULL means both sexes, or a family series.
+      - name: marital_status
+        type: string
+        nullable: true
+        comment: >
+          Married, spouse present, or Other marital status; NULL means all marital statuses.
+      - name: race
+        type: string
+        nullable: true
+        comment: >
+          White, Black or African American, or Asian; NULL means all races.
+      - name: ethnicity
+        type: string
+        nullable: true
+        comment: >
+          Hispanic or Latino; NULL means all ethnicities. Hispanic people may be of any race.
+      - name: mother_wife_status
+        type: string
+        nullable: true
+        comment: >
+          Labor force status of the mother or wife that the series is restricted to (Employed,
+          Unemployed or NILF, etc.; NILF = not in the labor force). NULL means not restricted.
+      - name: father_husband_status
+        type: string
+        nullable: true
+        comment: >
+          The same for the father or husband. Father employed, mother not is
+          father_husband_status = 'Employed' with mother_wife_status = 'Unemployed or NILF'.
+      - name: householder_status
+        type: string
+        nullable: true
+        comment: >
+          The same for the householder of a family maintained by one person.
+      - name: spouse_combination
+        type: string
+        nullable: true
+        comment: >
+          Restriction on the couple as a whole, e.g. With only 1 spouse employed.
+      - name: other_employment_combination
+        type: string
+        nullable: true
+        comment: >
+          Set on the residual category of employment combinations.
+      - name: members_employed
+        type: string
+        nullable: true
+        comment: >
+          Restriction on the number of family members employed, e.g. With no one employed.
+      - name: members_unemployed
+        type: string
+        nullable: true
+        comment: >
+          Restriction to families with an unemployed member.
+      - name: usual_hours
+        type: string
+        nullable: true
+        comment: >
+          Restriction on whether family members usually work full or part time.
+      - name: value
+        type: double
+        nullable: true
+        comment: >
+          Annual average, in the unit column: thousands or percent.
+      - name: footnote
+        type: string
+        nullable: true
+        comment: >
+          BLS footnote text: the 2012 change in method for mothers and fathers, and the 11-month
+          2025 average (no October 2025 data).
+    source:
+      type: http
+      url: "https://download.bls.gov/pub/time.series/fm/fm.data.1.AllData"
+      method: GET
+      parameters:
+        browserScript: "${SSA_BROWSER_SCRIPT:}"
+        browserNodeCommand: "${SSA_NODE_COMMAND:node}"
+        browserChromeExecutable: "${SSA_CHROME_EXECUTABLE:}"
+        browserRequestDelayMs: "${SSA_REQUEST_DELAY_MS:4000}"
+        browserEntryPageUrl: "https://download.bls.gov/pub/time.series/fm/"
+      response:
+        format: json  # ignored: FamilyEmploymentProvider downloads and parses the files itself
+      rawCache:
+        enabled: true
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.econ.FamilyEmploymentProvider"
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=family_employment_characteristics/year=*/"
+      partition:
+        columns: [type, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        batchPartitionColumns: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -15285,6 +15484,8 @@ partitionedTables:
 # ============================================================================
 
 constraints:
+  family_employment_characteristics:
+    primaryKey: [year, series_id]
   childcare_prices:
     primaryKey: [year, county_fips, provider_type, age_group]
     foreignKeys:
