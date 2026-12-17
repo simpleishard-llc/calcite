@@ -46,7 +46,8 @@ public class AgSchemaFactory implements GovDataSubSchemaFactory {
   private static final Set<String> NASS_TABLES = new HashSet<>(Arrays.asList(
       "nass_crop_production",
       "nass_crop_estimates_current",
-      "nass_livestock_inventory"
+      "nass_livestock_inventory",
+      "census_district_rankings"
   ));
 
   private static final Set<String> RMA_TABLES = new HashSet<>(Arrays.asList(

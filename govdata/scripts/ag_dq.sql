@@ -886,6 +886,60 @@ FROM (SELECT MAX(value) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/foo
     AND category_name = 'Farm share' AND unit = 'Cents per domestic food dollar');
 
 -- ------------------------------------------------------------
+-- TABLE: census_district_rankings (partition cols: type, year; PK: year, table_no, cd_fips)
+-- Cross-check: Table 19 (cropland harvested) ranks North Dakota At Large first at 21,824,571 acres.
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'census_district_rankings', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/census_district_rankings', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'census_district_rankings', 'T2_row_count',
+  CASE WHEN n >= 20000 THEN 'pass' ELSE 'fail' END, n, 20000, 'Expected >=20000 rows (65 tables x up to 435 districts)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/census_district_rankings', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/census_district_rankings', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'ag', 'census_district_rankings', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/census_district_rankings', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+INSERT INTO dq_results
+SELECT 'ag', 'census_district_rankings', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/census_district_rankings', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')));
+INSERT INTO dq_results
+SELECT 'ag', 'census_district_rankings', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL key rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/census_district_rankings', allow_moved_paths := true)
+  WHERE table_no IS NULL OR cd_fips IS NULL OR value_label IS NULL OR (rank IS NULL AND value_flag IS NULL));
+INSERT INTO dq_results
+SELECT 'ag', 'census_district_rankings', 'T6_pk_dupes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (year,table_no,cd_fips) keys'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT year, table_no, cd_fips, COUNT(*) AS c FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/census_district_rankings', allow_moved_paths := true)
+  GROUP BY 1,2,3 HAVING COUNT(*) > 1));
+INSERT INTO dq_results
+SELECT 'ag', 'census_district_rankings', 'T7_all_65_tables',
+  CASE WHEN n = 65 THEN 'pass' ELSE 'fail' END, n, 65, 'Distinct table_no values'
+FROM (SELECT COUNT(DISTINCT table_no) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/census_district_rankings', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'census_district_rankings', 'T7_harvested_cropland_top',
+  CASE WHEN v = 21824571 AND d = 'At Large' THEN 'pass' ELSE 'fail' END, v, 21824571, 'Table 19 rank 1 acres (North Dakota At Large, published 21,824,571)'
+FROM (SELECT MAX(value) AS v, MAX(congressional_district) AS d FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/census_district_rankings', allow_moved_paths := true)
+  WHERE table_no = 19 AND rank = 1 AND state_name = 'North Dakota');
+INSERT INTO dq_results
+SELECT 'ag', 'census_district_rankings', 'T7_rank_starts_at_one',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Tables whose best rank is not 1'
+FROM (SELECT COUNT(*) AS n FROM (SELECT table_no FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/census_district_rankings', allow_moved_paths := true) GROUP BY table_no HAVING MIN(rank) <> 1));
+
+-- ------------------------------------------------------------
 -- TABLE: agricultural_exports (partition cols: type, year, month, chapter; PK: country_code, hs10, year, month)
 -- Monthly Census HS-10 exports filtered to USDA FAS agricultural codes.
 -- ------------------------------------------------------------

@@ -2932,6 +2932,141 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # CENSUS_DISTRICT_RANKINGS — Census of Agriculture by congressional district
+  # ---------------------------------------------------------------------------
+  # Live-verified 2026-12-12: QuickStats has no CONGRESSIONAL DISTRICT agg_level_desc
+  # (get_param_values lists none; get_counts for CENSUS 2022 returns 0). NASS publishes the
+  # district tabulations as the "Ranking of Congressional Districts (118th Congress)" report
+  # AC-22-S-2; CDRANK.txt is its machine-readable form (65 tables, ~25,000 district rows).
+  # Cross-check: Table 19 harvested cropland ranks North Dakota At Large first (21,824,571 acres).
+  - name: census_district_rankings
+    freshness:
+      type: last_modified
+    pattern: "type=census_district_rankings/year=*/*.parquet"
+    partitions: *nass_partitions
+    comment: >
+      USDA NASS 2022 Census of Agriculture statistics by U.S. House district (118th Congress),
+      from the Ranking of Congressional Districts report. Tall: one row per table x district,
+      for 65 tables (table_no / table_title): producers by sex, race and occupation; farms by
+      tenure and legal status; government payments; land in farms (acres); cropland harvested
+      (acres, Table 19); market value of sales by commodity group; livestock inventories; and
+      harvested acres of individual crops (corn, soybeans, wheat, cotton, hay, orchards ...).
+      Districts are assigned by the operation's location, so they are not comparable with 2017
+      where redistricting occurred. value is in value_unit (acres, USD thousands, or count);
+      farms is the number of farms reporting. Districts with too few operations show
+      value_flag D (withheld) instead of a number. Only districts that report an item appear in
+      that item's table, so the row count per table varies (e.g. 429 for land in farms, far
+      fewer for sugarcane). Total cropland (all land-use cropland, not just harvested) is
+      published only in the per-district profile PDFs and is not in this table. Single
+      vintage: the Census runs every five years (next 2027). Joins to
+      geo.congressional_districts on cd_fips (match the boundary vintage to the 118th
+      Congress) and geo.state_ref on state_fips; county-level equivalents are in the
+      ag.nass_* tables.
+
+    dimensions:
+      type:
+        - census_district_rankings
+
+    columns:
+      - name: year
+        type: int
+        source: year
+        nullable: false
+        comment: "Census of Agriculture year (2022); partition column"
+      - name: table_no
+        type: int
+        source: table_no
+        nullable: false
+        comment: "Table number within the NASS Ranking of Congressional Districts report (1-65)"
+      - name: table_title
+        type: string
+        source: table_title
+        nullable: false
+        comment: "Table title, e.g. Cropland Harvested, Land in Farms, Corn for Grain"
+      - name: ranking_basis
+        type: string
+        source: ranking_basis
+        nullable: true
+        comment: "What the table ranks by (Acres Harvested, Value of Sales, Inventory, ...); NULL for the producer and farm-count tables 2-16"
+      - name: state_name
+        type: string
+        source: state_name
+        nullable: false
+        comment: Full state name
+      - name: state_fips
+        type: string
+        source: state_fips
+        nullable: false
+        comment: "2-digit state FIPS; FK to geo.state_ref.state_fips"
+      - name: congressional_district
+        type: string
+        source: congressional_district
+        nullable: false
+        comment: "District number as published, or At Large for single-district states"
+      - name: cd_fips
+        type: string
+        source: cd_fips
+        nullable: false
+        comment: "4-digit state+district code, 00 for At Large; joins to geo.congressional_districts.cd_fips (118th Congress boundaries)"
+      - name: rank
+        type: int
+        source: rank
+        nullable: true
+        comment: "National rank of the district within the table (1 = largest); NULL for a district whose value is withheld (value_flag D)"
+      - name: value_label
+        type: string
+        source: value_label
+        nullable: false
+        comment: "Header of the ranked value column, e.g. Acres, Value ($1,000), Number, Number sold, Farms, Total farm producers"
+      - name: value_unit
+        type: string
+        source: value_unit
+        nullable: false
+        comment: "acres, USD thousands, or count"
+      - name: value
+        type: double
+        source: value
+        nullable: true
+        comment: "Ranked value in value_unit; NULL when value_flag is set"
+      - name: value_flag
+        type: string
+        source: value_flag
+        nullable: true
+        comment: "D = withheld to avoid disclosing individual operations, Z = less than half the unit shown; NULL when value is published"
+      - name: farms
+        type: int
+        source: farms
+        nullable: true
+        comment: "Number of farms reporting the item; NULL for tables that rank farm counts themselves (value holds them)"
+
+    source:
+      type: http
+      url: "https://www.nass.usda.gov/sites/default/files/publications/agcensus/2022/Online_Resources/Congressional_District_Rankings/CDRANK.txt"
+      method: GET
+      headers:
+        User-Agent: "Mozilla/5.0 (compatible; govdata-etl/1.0)"
+      rawCache:
+        enabled: true
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.ag.CensusDistrictRankingsProvider"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=census_district_rankings/year=*/"
+      partition:
+        columns: [type, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        # Whole-file source re-fetched every run: replace the year partition.
+        <<: *nass_iceberg
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # PESTICIDE_USE_BY_COUNTY — USGS NAWQA county-level agricultural pesticide use
   # ---------------------------------------------------------------------------
   # Live-verified 2026-08-02 against water.usgs.gov/nawqa/pnsp/usage/maps/county-level/:
