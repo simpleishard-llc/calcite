@@ -2940,8 +2940,8 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/t
 -- ─────────────────────────────────────────────────────────────
 INSERT INTO dq_results
 SELECT 'fiscal', 'state_ui_title_xii_advances', 'T1_row_count',
-  CASE WHEN n >= 20000 THEN 'pass' ELSE 'fail' END, n, 20000,
-  'Fiscal Data holds 25,658 rows from 2016-10-03 to 2026-12'
+  CASE WHEN n >= 2500 THEN 'pass' ELSE 'fail' END, n, 2500,
+  'DQ scope is the current and previous two years: about 3,200 rows (856 in 2026, 2,354 in 2024-25)'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_ui_title_xii_advances', allow_moved_paths := true));
 
 INSERT INTO dq_results
