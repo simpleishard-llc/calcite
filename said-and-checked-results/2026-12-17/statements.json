@@ -20132,10 +20132,41 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "No law or vote last week closed the hemp loophole: the redefinition came from the November 2025 law, and the enrolled H.R. 1520 signed December 12 contains no hemp text. The ban's effective date arrived December 11 because the stopgap carried no delay, so 'closing' holds only if it means letting the ban take effect.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND (title ILIKE '%hemp%' OR title ILIKE '%cannabinoid%') ORDER BY latest_action_date DESC"
+    },
+    {
+     "label": "law.bills (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND latest_action_date >= '2026-12-01' AND (latest_action_text ILIKE '%hemp%' OR title ILIKE '%hemp%' OR title ILIKE '%THC%' OR title ILIKE '%continuing%' OR title ILIKE '%farm%')"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=1520 AND action_date>='2026-11-01' ORDER BY action_date"
+    },
+    {
+     "label": "Congressional Record, Dec 15, 2026, S6520-S6523",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6520-3.htm"
+    },
+    {
+     "label": "Enrolled H.R. 1520 text (searched for hemp, cannabinoid, tetrahydrocannabinol, none found)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm"
+    },
+    {
+     "label": "Hemp Law Group, federal hemp ban status",
+     "url": "https://www.hemplawgroup.com/news/federal-hemp-ban-2026-where-things-stand"
+    }
+   ],
+   "check_run": "q343/askamerica/2026-12-17"
   },
   {
    "id": 483,
@@ -20164,10 +20195,27 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Sen. Cotton is the sponsor of S. 1705 (119th Congress), a bill requiring Commerce to issue chip security standards for integrated circuit products. Sen. Rick Scott is a cosponsor, added 2026-06-23. The bill has not passed: its latest action is referral to Senate Banking on 2025-05-08, so the claim is met through sponsorship and cosponsorship, not enactment.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "select b.congress, b.bill_type, b.bill_number, b.title, b.sponsor_full_name, b.cosponsor_count, b.latest_action_text, b.latest_action_date from law.bills b where b.congress=119 and b.sponsor_state in ('AR','FL') and b.origin_chamber='Senate' and (b.sponsor_full_name ilike '%Cotton%' or b.sponsor_full_name ilike '%Scott%') and (b.title ilike '%chip%' or b.title ilike '%export%' or b.title ilike '%semiconductor%' or b.title ilike '%GAIN%') order by b.bill_number"
+    },
+    {
+     "label": "law.bill_cosponsors (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
+     "askamerica": true,
+     "sql": "select * from law.bill_cosponsors where congress=119 and bill_type='s' and bill_number=1705 and (full_name ilike '%Scott%' or full_name ilike '%Cotton%')"
+    },
+    {
+     "label": "Congressional Record 2026-12-15 (Cotton remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6520-3.htm"
+    }
+   ],
+   "check_run": "q344/askamerica/2026-12-17"
   },
   {
    "id": 484,
@@ -20196,10 +20244,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsupported",
+   "finding": "The Congressional Record for Dec 15, 2026 shows Cotton saying \"Just this morning, Senator Scott called China's communist dictator a thug,\" and Scott did not dispute it in the exchange. I found no transcript, press release or report of Scott's own morning remarks, so I could not confirm or refute that he said it.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6520-S6523, Dec 15, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6520-3.htm"
+    },
+    {
+     "label": "Congressional Record S6519 (no \"thug\" match)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6519.htm"
+    },
+    {
+     "label": "Sen. Rick Scott press releases index (no \"thug\" or \"Xi\" match)",
+     "url": "https://www.rickscott.senate.gov/press-releases"
+    }
+   ],
+   "check_run": "q345/askamerica/2026-12-17"
   },
   {
    "id": 485,
@@ -20304,10 +20365,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The Senate record confirms the wording. NPR reported the strikes were launched without congressional authorization. It also reported the Gang of Eight were notified shortly before the strikes, and that Rubio gave them an hour-long briefing the Tuesday before. Whether that counts as \"consulting\" is a legal reading, and I found no source stating the administration refused to consult.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6540, Dec 15 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6540-4.htm"
+    },
+    {
+     "label": "NPR, Feb 28 2026",
+     "url": "https://www.npr.org/2026/02/28/nx-s1-5730203/president-trump-launched-strikes-without-congresss-approval-lawmakers-are-responding/"
+    }
+   ],
+   "check_run": "q346/askamerica/2026-12-17"
   },
   {
    "id": 488,
@@ -20336,10 +20406,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "AP reported that two attendees said congressional staff briefings did not show clear evidence of an imminent Iranian attack and that US intelligence did not suggest a preemptive Iranian strike. A third attendee said officials stressed an imminent threat from Iranian missiles and proxy forces. Trump's strike announcement said the aim was \"eliminating imminent threats\". What counts as evidence of imminence is disputed, and the briefings were classified.",
+   "evidence": [
+    {
+     "label": "AP via WSMV, Mar 1 2026",
+     "url": "https://www.wsmv.com/2026/03/01/iran-suggests-its-open-us-talks-white-house-official-says-trump-is-eventually-willing/"
+    },
+    {
+     "label": "Congressional Record S6540, Dec 15 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6540-4.htm"
+    }
+   ],
+   "check_run": "q346/askamerica/2026-12-17"
   },
   {
    "id": 489,
@@ -20368,10 +20447,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The Washington Post (via the Anchorage Daily News) reported the Pentagon's DCAS count at 21 on October 10, 2026. Stars and Stripes reported on October 29 that DCAS had been revised to 23 (15 under Operation Epic Fury, 8 under overseas operations). I could not read DCAS itself, so I did not mark the 21 contradicted, and I found no December DCAS figure.",
+   "evidence": [
+    {
+     "label": "Stars and Stripes, Oct 29 2026",
+     "url": "https://www.stripes.com/theaters/middle_east/2026-10-29/pentagon-iran-war-troops-deaths-23299434.html"
+    },
+    {
+     "label": "Washington Post via ADN, Oct 10 2026",
+     "url": "https://www.adn.com/nation-world/2026/10/10/pentagon-raises-official-toll-of-troops-who-died-during-war-with-iran-to-21/"
+    },
+    {
+     "label": "Congressional Record S6540, Dec 15 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6540-4.htm"
+    }
+   ],
+   "check_run": "q346/askamerica/2026-12-17"
   },
   {
    "id": 490,
@@ -20400,10 +20492,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "AP's six-month review (August 27) said the US \"has had tactical success\" degrading Iran's military. It also said other key objectives remain unfulfilled or have shifted. NPR's April review said the stated goals looked \"mostly unmet\". The objectives changed over time, so \"not a single objective\" depends on how each is defined, and I found no December assessment.",
+   "evidence": [
+    {
+     "label": "AP via ADN, Aug 27 2026",
+     "url": "https://www.adn.com/nation-world/2026/08/27/us-goals-have-shifted-after-6-months-of-iran-war-strait-of-hormuz-is-now-a-top-concern/"
+    },
+    {
+     "label": "NPR, Apr 8 2026",
+     "url": "https://www.npr.org/2026/04/08/nx-s1-5771492/iran-war-goals-unmet-ceasefire-strait-hormuz-trump"
+    },
+    {
+     "label": "Congressional Record S6540, Dec 15 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6540-4.htm"
+    }
+   ],
+   "check_run": "q346/askamerica/2026-12-17"
   },
   {
    "id": 491,
@@ -20496,10 +20601,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "contradicted",
+   "finding": "10 U.S.C. 2802(a), read directly, lets the Secretaries carry out military construction projects 'as are authorized by law', and 2802(e) sets notification rules for projects 'carried out pursuant to a provision of law other than a Military Construction Authorization Act', so laws other than the NDAA can authorize military construction.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Reed remarks, Dec 15 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6540-4.htm"
+    },
+    {
+     "label": "10 U.S.C. 2802 (2023 ed.)",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title10/html/USCODE-2023-title10-subtitleA-partIV-chap169-subchapI-sec2802.htm"
+    }
+   ],
+   "check_run": "q347/askamerica/2026-12-17"
   },
   {
    "id": 494,
@@ -20528,10 +20642,25 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "H.R. 11244 Sec. 602 extends 13 listed authorities from December 31, 2026 to December 31, 2027. Those are one reserve income-replacement authority, two title 10 health-professional authorities, the title 37 section 333 nuclear-officer authority, and nine title 37 authorities. This is well under 30, but the bill may not capture every expiring pay and \"types\" is a loose count, so the text neither confirms nor rules out \"over 30\".",
+   "evidence": [
+    {
+     "label": "law.bill_text_versions (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, version_type, version_date, url FROM law.bill_text_versions WHERE congress=119 AND ((bill_type='hr' AND bill_number IN (11244,8800)) OR (bill_type='s' AND bill_number=4784)) ORDER BY bill_number, version_date"
+    },
+    {
+     "label": "Congressional Record, Reed remarks",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6540-4.htm"
+    },
+    {
+     "label": "H.R. 11244 as introduced, Sec. 602",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
+    }
+   ],
+   "check_run": "q347/askamerica/2026-12-17"
   },
   {
    "id": 495,
@@ -20560,10 +20689,25 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Sec. 575 of H.R. 11244 makes $50,000,000 available for impact aid under 20 U.S.C. 7703b. It also adds $10,000,000 under section 363 of the FY2001 NDAA and a further $10,000,000 for children with severe disabilities, which is $20,000,000 for those children. The total is $70,000,000. The funding table shows +50,000 for impact aid and +20,000 for impact aid for students with disabilities.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND (title ILIKE '%National Defense Authorization Act for Fiscal Year 2027%') ORDER BY latest_action_date DESC"
+    },
+    {
+     "label": "Congressional Record, Reed remarks",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6540-4.htm"
+    },
+    {
+     "label": "H.R. 11244 as introduced, Sec. 575 and funding table",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
+    }
+   ],
+   "check_run": "q347/askamerica/2026-12-17"
   },
   {
    "id": 496,
@@ -20592,10 +20736,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Sec. 601 of H.R. 11244 does not set raises of 6 and 5 percent; it lets the President increase basic pay by \"not more than\" 5.0 percent for officers at O-4 and above and \"not more than\" 6.0 percent for all other members. The funding table notes a basic pay adjustment \"reflecting 6% increase for O-3 and below and 5% increase for O-4 and above\". The speaker's \"junior enlisted and junior officers\" matches \"other members plus O-3 and below\", but the statute sets a cap and not a mandated raise, and \"senior officers\" is read as O-4 and above.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Reed remarks",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6540-4.htm"
+    },
+    {
+     "label": "H.R. 11244 as introduced, Sec. 601 and funding table",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
+    }
+   ],
+   "check_run": "q347/askamerica/2026-12-17"
   },
   {
    "id": 497,
@@ -20624,10 +20777,25 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The introduced text of H.R. 11244 bars using funds to reduce forces in the U.S. European Command area below 76,000 (for longer than a 45-day period) or to relinquish the Commander of U.S. European Command's role as Supreme Allied Commander Europe. The subsection that follows requires a written certification, so the provision lines up with the statement. Two things remain open: the text I read is the introduced version, not any later or conference version, and I did not confirm the exact \"certified assessment\" wording or the statute's mechanics beyond the certification subsection.",
+   "evidence": [
+    {
+     "label": "law.bill_text_versions (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+     "askamerica": true,
+     "sql": "SELECT version_type, version_date, url FROM law.bill_text_versions WHERE congress=119 AND bill_type='hr' AND bill_number=11244 ORDER BY version_date"
+    },
+    {
+     "label": "Congressional Record, Dec 15 2026 (Reed remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6540-4.htm"
+    },
+    {
+     "label": "H.R. 11244 as introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
+    }
+   ],
+   "check_run": "q349/askamerica/2026-12-17"
   },
   {
    "id": 498,
@@ -20656,10 +20824,25 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Sec. 1236 of H.R. 11244 as introduced bars use of FY2027 funds to reduce U.S. forces in Korea below 28,500, or to complete the OPCON transition, until 60 days after the Secretary of Defense's certification and the applicable assessment. The statement matches this provision. The same open point applies: I read only the introduced version.",
+   "evidence": [
+    {
+     "label": "law.bill_text_versions (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+     "askamerica": true,
+     "sql": "SELECT version_type, version_date, url FROM law.bill_text_versions WHERE congress=119 AND bill_type='hr' AND bill_number=11244 ORDER BY version_date"
+    },
+    {
+     "label": "Congressional Record, Dec 15 2026 (Reed remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6540-4.htm"
+    },
+    {
+     "label": "H.R. 11244 as introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
+    }
+   ],
+   "check_run": "q349/askamerica/2026-12-17"
   },
   {
    "id": 499,
@@ -20688,10 +20871,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The Record text matches the quoted statement. Al Jazeera, on Dec 13, reports Zelenskyy was not invited and Trump saying Putin would join the G20 via Zoom, with Putin having declined an in-person invitation. Moscow had not confirmed, and \"went out of his way\" is characterization the sources neither confirm nor contradict.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-15 S6540",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6540-4.htm"
+    },
+    {
+     "label": "Al Jazeera, Trump says Putin to join G20 via video",
+     "url": "https://aljazeera.com/news/2026/12/13/trumps-g20-to-feature-putin-on-zoom-dinner-with-xi-amid-global-tensions"
+    }
+   ],
+   "check_run": "q350/askamerica/2026-12-17"
   },
   {
    "id": 500,
@@ -20912,10 +21104,25 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "H.R. 11244 as introduced has no wind-specific text. Sec. 375 sets Clearinghouse review timelines for DoD, for example 180 days for projects with an adverse impact, and states it is only procedural and does not change DoD's substantive standards or authorities. Whether that \"prevents the administration from blocking\" wind projects is a legal reading the text does not settle.",
+   "evidence": [
+    {
+     "label": "law.bill_text_versions (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+     "askamerica": true,
+     "sql": "SELECT version_type, version_date, format_type, url FROM law.bill_text_versions WHERE congress=119 AND bill_type='hr' AND bill_number=11244"
+    },
+    {
+     "label": "Congressional Record S6540-42, Dec 15 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6540-4.htm"
+    },
+    {
+     "label": "H.R. 11244 (ih)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
+    }
+   ],
+   "check_run": "q348/askamerica/2026-12-17"
   },
   {
    "id": 507,
@@ -20946,10 +21153,25 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Sec. 3118 bars FY2027 DOE funds from being used to apply the 84 Fed. Reg. 26835 high-level waste reinterpretation to waste in Washington State. The text never says \"Hanford\" or \"grout\". It is a one-year funding limit rather than an express ban on grouting, so Reed's wording goes beyond the text.",
+   "evidence": [
+    {
+     "label": "law.bill_text_versions (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+     "askamerica": true,
+     "sql": "SELECT version_type, version_date, format_type, url FROM law.bill_text_versions WHERE congress=119 AND bill_type='hr' AND bill_number=11244"
+    },
+    {
+     "label": "Congressional Record S6540-42",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6540-4.htm"
+    },
+    {
+     "label": "H.R. 11244 (ih)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
+    }
+   ],
+   "check_run": "q348/askamerica/2026-12-17"
   },
   {
    "id": 508,
@@ -20978,10 +21200,25 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsupported",
+   "finding": "The introduced text of H.R. 11244 contains no prohibition on DoD leasing space control weapons. It has no mention of SpaceX or \"space control weapon\". Sec. 1602 amends 10 U.S.C. 2275d only to add \"hold title to\" and to change the \"space warfighting and control\" wording, and Sec. 1603 and Sec. 1604 concern launch support services.",
+   "evidence": [
+    {
+     "label": "law.bill_text_versions (queried Dec. 17, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+     "askamerica": true,
+     "sql": "SELECT version_type, version_date, format_type, url FROM law.bill_text_versions WHERE congress=119 AND bill_type='hr' AND bill_number=11244"
+    },
+    {
+     "label": "Congressional Record S6540-42",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6540-4.htm"
+    },
+    {
+     "label": "H.R. 11244 (ih)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
+    }
+   ],
+   "check_run": "q348/askamerica/2026-12-17"
   },
   {
    "id": 509,
