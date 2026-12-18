@@ -2964,17 +2964,20 @@ partitionedTables:
 
     source:
       type: http
-      url: "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets=*:{state_abbr}:SNTL&elements=WTEQ,SNWD,PREC&duration=DAILY&beginDate={year}-01-01&endDate={year}-12-31&centralTendencyType=MEDIAN"
+      url: "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets=*:{state_abbr}:SNTL&elements=WTEQ,SNWD,PREC&duration=DAILY&beginDate={windowStart}&endDate={windowEnd}&centralTendencyType=MEDIAN"
       method: GET
       response:
         format: json
-      # NRCS computes the 1991-2020 medians per request: a Utah year (141 stations) takes
-      # 125-200 s before the first byte, over the 120 s default, so allow 10 minutes.
+      # NRCS computes the 1991-2020 medians per request, at a cost that grows with the date range,
+      # and its gateway answers 504 at 300 s. A state-year is therefore requested a quarter at a
+      # time; the read timeout sits just above the gateway's, past which no response is coming.
+      dateWindows:
+        months: 3
       rateLimit:
         requestsPerSecond: 1.0
         retryOn: [429, 503]
         maxRetries: 3
-        readTimeoutMs: 600000
+        readTimeoutMs: 320000
       rawCache:
         enabled: true
 

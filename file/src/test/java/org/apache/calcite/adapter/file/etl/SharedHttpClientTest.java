@@ -22,6 +22,7 @@ import io.netty.bootstrap.ServerBootstrap;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.Channel;
+import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelInboundHandlerAdapter;
@@ -77,6 +78,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.zip.GZIPOutputStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -132,10 +134,18 @@ class SharedHttpClientTest {
     nettyGroup.shutdownGracefully(0, 1, java.util.concurrent.TimeUnit.SECONDS).sync();
   }
 
-  /** Answers every h2 stream with 200 and a fixed body. */
-  private static final class H2Stream extends ChannelInboundHandlerAdapter {
+  /** Connections that have carried an h2 stream, in the order the streams arrived. */
+  private final List<Channel> h2Connections = Collections.synchronizedList(new ArrayList<>());
+
+  /** Answers every h2 stream with 200 and a fixed body, except "/hang", which is never answered. */
+  @ChannelHandler.Sharable
+  private final class H2Stream extends ChannelInboundHandlerAdapter {
     @Override public void channelRead(ChannelHandlerContext ctx, Object msg) {
       if (msg instanceof Http2HeadersFrame) {
+        h2Connections.add(ctx.channel().parent());
+        if ("/hang".contentEquals(((Http2HeadersFrame) msg).headers().path())) {
+          return;
+        }
         if ("/short".contentEquals(((Http2HeadersFrame) msg).headers().path())) {
           ctx.write(new DefaultHttp2HeadersFrame(
               new DefaultHttp2Headers().status("200").set("content-length", "100"), false));
@@ -370,7 +380,7 @@ class SharedHttpClientTest {
     HttpResponse<InputStream> answered = SharedHttpClient.client(false).send(
         HttpRequest.newBuilder(URI.create(http11Url + "/stall")).build(),
         HttpResponse.BodyHandlers.ofInputStream());
-    SharedHttpClient.Response r = new SharedHttpClient.Response(answered, 500);
+    SharedHttpClient.Response r = new SharedHttpClient.Response(answered, 500, SharedHttpClient.client(false));
     InputStream in = r.getInputStream();
     byte[] buf = new byte[4];
     assertEquals(4, in.read(buf));
@@ -399,7 +409,7 @@ class SharedHttpClientTest {
     HttpResponse<InputStream> answered = SharedHttpClient.client(false).send(
         HttpRequest.newBuilder(URI.create(http11Url + "/slow")).build(),
         HttpResponse.BodyHandlers.ofInputStream());
-    try (SharedHttpClient.Response r = new SharedHttpClient.Response(answered, 1_000)) {
+    try (SharedHttpClient.Response r = new SharedHttpClient.Response(answered, 1_000, SharedHttpClient.client(false))) {
       assertEquals("c0c1c2c3c4", readAll(r.getInputStream()));
     }
   }
@@ -415,6 +425,19 @@ class SharedHttpClientTest {
     });
     assertThrows(SocketTimeoutException.class, () -> SharedHttpClient.execute(
         new SharedHttpClient.Request("GET", http11Url + "/hang").setReadTimeoutMs(300)));
+  }
+
+  @Test void requestAfterAHeaderTimeoutOpensANewH2Connection() throws Exception {
+    readAll(SharedHttpClient.execute(
+        new SharedHttpClient.Request("GET", h2Url + "/ok")).getInputStream());
+    assertThrows(SocketTimeoutException.class, () -> SharedHttpClient.execute(
+        new SharedHttpClient.Request("GET", h2Url + "/hang").setReadTimeoutMs(2_000)));
+    readAll(SharedHttpClient.execute(
+        new SharedHttpClient.Request("GET", h2Url + "/ok")).getInputStream());
+
+    assertEquals(3, h2Connections.size());
+    assertSame(h2Connections.get(0), h2Connections.get(1));
+    assertNotSame(h2Connections.get(1), h2Connections.get(2));
   }
 
   @Test void headerTimeoutMessageHidesTheKey() {
