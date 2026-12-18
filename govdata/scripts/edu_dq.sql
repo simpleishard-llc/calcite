@@ -48,6 +48,7 @@ INSERT INTO dq_existence_counts SELECT 'college_scorecard_programs', COUNT(*) FR
 INSERT INTO dq_existence_counts SELECT 'college_scorecard_latest', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/college_scorecard_latest', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'naep_achievement_levels',   COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/naep_achievement_levels',   allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'library_outlets',           COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/library_outlets',          allow_moved_paths=true) LIMIT 1);
+INSERT INTO dq_existence_counts SELECT 'private_schools',           COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/private_schools', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'f33_district_finance',      COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/f33_district_finance',     allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'district_special_ed_counts', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/district_special_ed_counts', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'district_el_enrollment',   COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/district_el_enrollment', allow_moved_paths=true) LIMIT 1);
@@ -103,6 +104,7 @@ INSERT INTO dq_row_count_counts SELECT 'college_scorecard_programs',           C
 INSERT INTO dq_row_count_counts SELECT 'college_scorecard_latest',             COUNT(*),  5500       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/college_scorecard_latest', allow_moved_paths=true);  -- 6,272 institutions served 2026-11-25
 INSERT INTO dq_row_count_counts SELECT 'naep_achievement_levels',              COUNT(*),    10       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/naep_achievement_levels',   allow_moved_paths=true);
 INSERT INTO dq_row_count_counts SELECT 'library_outlets',                      COUNT(*),   100       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/library_outlets',          allow_moved_paths=true);  -- dqRowLimit=50000/year
+INSERT INTO dq_row_count_counts SELECT 'private_schools',                     COUNT(*),  5000       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/private_schools', allow_moved_paths=true);  -- ~22,000 schools per survey year verified 2018-2024
 INSERT INTO dq_row_count_counts SELECT 'f33_district_finance',                 COUNT(*),  5000       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/f33_district_finance',     allow_moved_paths=true);  -- ~14,088 LEAs/year verified FY2023
 INSERT INTO dq_row_count_counts SELECT 'district_special_ed_counts',           COUNT(*),  5000       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/district_special_ed_counts', allow_moved_paths=true);  -- ~16,000-18,500 LEAs/year verified 2020-2024
 INSERT INTO dq_row_count_counts SELECT 'district_el_enrollment',              COUNT(*),  5000       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/district_el_enrollment', allow_moved_paths=true);  -- ~17,700 LEAs/collection verified 2020-21 and 2021-22
@@ -147,6 +149,7 @@ SELECT 'college_scorecard_programs' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_
 SELECT 'college_scorecard_latest' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/college_scorecard_latest', allow_moved_paths=true) LIMIT 1;
 SELECT 'naep_achievement_levels'   AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/naep_achievement_levels',   allow_moved_paths=true) LIMIT 1;
 SELECT 'library_outlets'          AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/library_outlets',          allow_moved_paths=true) LIMIT 1;
+SELECT 'private_schools'          AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/private_schools', allow_moved_paths=true) LIMIT 1;
 SELECT 'f33_district_finance'     AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/f33_district_finance',     allow_moved_paths=true) LIMIT 1;
 SELECT 'district_special_ed_counts' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/district_special_ed_counts', allow_moved_paths=true) LIMIT 1;
 SELECT 'district_el_enrollment'  AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/district_el_enrollment', allow_moved_paths=true) LIMIT 1;
@@ -301,6 +304,15 @@ WHERE null_percentage = 100.0
   -- square_feet/latitude/longitude legitimately null for some outlets (sentinel-code or
   -- unreported source rows); library_id excluded from PK but never itself all-null.
   AND column_name NOT IN ('type', 'year');
+
+-- Optional PSS fields (grade-span codes, diocese, locale, coordinates) are not reported by every school.
+INSERT INTO dq_results
+SELECT 'edu', 'private_schools', 'all_null_cols',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', COALESCE(STRING_AGG(column_name, ', '), '')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/private_schools', allow_moved_paths=true))
+WHERE null_percentage = 100.0
+  AND column_name NOT IN ('year');
 
 INSERT INTO dq_results
 SELECT 'edu', 'f33_district_finance', 'all_null_cols',
@@ -461,6 +473,14 @@ SELECT 'edu', 'library_outlets', 'all_same_value',
 FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/library_outlets', allow_moved_paths=true))
 WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type'
   AND column_name NOT IN ('type', 'year');
+
+INSERT INTO dq_results
+SELECT 'edu', 'private_schools', 'all_same_value',
+  CASE WHEN COUNT(*) > 0 THEN 'warn' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', COALESCE(STRING_AGG(column_name, ', '), '')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/private_schools', allow_moved_paths=true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('year');
 
 -- early_childhood_missing / school_age_missing exist only in the 2020-21..2022-23 source files; a
 -- run covering 2023 onward has them entirely null by design.
@@ -914,6 +934,54 @@ FROM (
     SUM(CASE WHEN year IS NULL OR state IS NULL
                       OR fscs_key IS NULL OR fscs_seq IS NULL THEN 1 ELSE 0 END) AS total
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/library_outlets', allow_moved_paths=true)
+);
+
+-- private_schools PK: year, pin
+INSERT INTO dq_results
+SELECT 'edu', 'private_schools', 'pk_nulls',
+  CASE WHEN total > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(total AS VARCHAR), '0', 'Null year or pin'
+FROM (
+  SELECT SUM(CASE WHEN year IS NULL OR pin IS NULL THEN 1 ELSE 0 END) AS total
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/private_schools', allow_moved_paths=true)
+);
+
+INSERT INTO dq_results
+SELECT 'edu', 'private_schools', 'pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '0', 'Duplicate (year, pin) rows'
+FROM (
+  SELECT COUNT(*) AS n FROM (
+    SELECT year, pin, COUNT(*) AS c
+    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/private_schools', allow_moved_paths=true)
+    GROUP BY year, pin HAVING COUNT(*) > 1
+  )
+);
+
+-- private_schools: RELIG is 1/2/3, enrollment positive, a 5-digit county FIPS, percentages 0-100
+INSERT INTO dq_results
+SELECT 'edu', 'private_schools', 'value_ranges',
+  CASE WHEN bad > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(bad AS VARCHAR), '0', 'religious_affiliation_code not in 1-3, enrollment <= 0, pct_white outside 0-100, malformed county_fips'
+FROM (
+  SELECT COUNT(*) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/private_schools', allow_moved_paths=true)
+  WHERE religious_affiliation_code NOT IN (1, 2, 3)
+     OR enrollment <= 0
+     OR pct_white NOT BETWEEN 0 AND 100
+     OR (county_fips IS NOT NULL AND length(county_fips) <> 5)
+);
+
+-- private_schools: WEIGHTED national enrollment per survey year (NCES publishes 4.7-5.8 million);
+-- unweighted sums cover responding schools only
+INSERT INTO dq_results
+SELECT 'edu', 'private_schools', 'national_enrollment_range',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(COUNT(*) AS VARCHAR), '0', COALESCE(STRING_AGG(CAST(year AS VARCHAR), ', '), '')
+FROM (
+  SELECT year, SUM(enrollment * school_weight) AS e
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/private_schools', allow_moved_paths=true)
+  GROUP BY year HAVING e IS NULL OR e NOT BETWEEN 4200000 AND 6200000
 );
 
 -- library_outlets PK duplicate check (regression guard for the library_id-collision fix —

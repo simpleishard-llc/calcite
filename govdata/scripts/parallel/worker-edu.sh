@@ -140,6 +140,7 @@ run_ungrouped_edu_tables() {
     "assessments|naep_scores,naep_achievement_levels,crdc_schools,district_assessments" \
     "ipeds|ipeds_institutions,ipeds_completions,ipeds_financials,ipeds_financial_aid,ipeds_tuition,ipeds_fall_enrollment,ipeds_retention,ipeds_admissions" \
     "libraries|library_outlets" \
+    "pss|private_schools" \
     "f33|f33_district_finance" \
     "idea|district_special_ed_counts" \
     "crdc-el|district_el_enrollment" \
@@ -184,6 +185,9 @@ run_historical_cadence() {
 
   run_edu_model "edu-initial-libraries" \
     '"library_outlets"' "$START" "$END"
+
+  run_edu_model "edu-initial-pss" \
+    '"private_schools"' "$START" "$END"
 
   run_edu_model "edu-initial-f33" \
     '"f33_district_finance"' "$START" "$END"
@@ -336,6 +340,13 @@ run_biennial_cadence() {
   if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "state_college_going_rates"; then
     run_edu_model "edu-biennial-college-going" \
       '"state_college_going_rates", "immediate_college_enrollment"' "$BIENNIAL_START"
+  fi
+
+  # private_schools: PSS is biennial (yearRange capped at maxYear:2024 in edu-schema.yaml;
+  # bump the cap when the next survey publishes).
+  if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "private_schools"; then
+    run_edu_model "edu-biennial-pss" \
+      '"private_schools"' "$BIENNIAL_START"
   fi
 
   if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "crdc_schools"; then
