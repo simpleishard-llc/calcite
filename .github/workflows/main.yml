@@ -77,6 +77,7 @@ jobs:
     #        full       anything else (core/, file/, linq4j/, build scripts, .github/ ...): build
     # A job skipped here reports as skipped, which the merge gate counts as passing.
     name: 'Change scope'
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -328,6 +329,7 @@ jobs:
     needs: changes
     if: github.event.action != 'labeled' && needs.changes.outputs.full_matrix == 'true'
     name: 'Linux (JDK 11, oldest Guava, America/New_York Timezone)'
+    timeout-minutes: 75
     runs-on: ubuntu-latest
     env:
       TZ: 'America/New_York' # flips between −05:00 and −04:00
@@ -353,6 +355,7 @@ jobs:
     needs: changes
     if: github.event.action != 'labeled' && needs.changes.outputs.full_matrix == 'true'
     name: 'Linux (JDK 11, latest Guava, America/New_York Timezone)'
+    timeout-minutes: 75
     runs-on: ubuntu-latest
     env:
       TZ: 'America/New_York' # flips between −05:00 and −04:00
@@ -378,6 +381,7 @@ jobs:
     needs: changes
     if: github.event.action != 'labeled' && needs.changes.outputs.full_matrix == 'true'
     name: 'Linux (JDK 11, Pacific/Chatham Timezone)'
+    timeout-minutes: 75
     runs-on: ubuntu-latest
     env:
       TZ: 'Pacific/Chatham' # flips between +12:45 and +13:45
@@ -403,6 +407,7 @@ jobs:
     needs: changes
     if: github.event.action != 'labeled' && needs.changes.outputs.full_matrix == 'true'
     name: 'Linux (JDK 17)'
+    timeout-minutes: 75
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -426,6 +431,7 @@ jobs:
     needs: changes
     if: github.event.action != 'labeled' && needs.changes.outputs.scope != 'none'
     name: 'Linux (JDK 21)'
+    timeout-minutes: 75
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -449,6 +455,7 @@ jobs:
     needs: changes
     if: github.event.action != 'labeled' && needs.changes.outputs.full_matrix == 'true'
     name: 'macOS (JDK 21)'
+    timeout-minutes: 85
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v5
@@ -481,6 +488,7 @@ jobs:
     needs: changes
     if: github.event.action != 'labeled' && needs.changes.outputs.scope != 'none'
     name: 'ErrorProne (JDK 11, latest Guava)'
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -505,6 +513,7 @@ jobs:
     needs: changes
     if: (needs.changes.outputs.full_matrix == 'true' || needs.changes.outputs.scope == 'full')
     name: 'CheckerFramework (JDK 11)'
+    timeout-minutes: 40
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -528,6 +537,7 @@ jobs:
     needs: changes
     if: (needs.changes.outputs.full_matrix == 'true' || needs.changes.outputs.scope == 'full')
     name: 'CheckerFramework (JDK 11, oldest Guava)'
+    timeout-minutes: 40
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -552,6 +562,7 @@ jobs:
     # appropriate label in the PR
     if: github.ref == 'refs/heads/main' || contains(github.event.pull_request.labels.*.name, 'slow-tests-needed')
     name: 'Linux (JDK 11) Slow Tests'
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -575,6 +586,7 @@ jobs:
     needs: changes
     if: github.event.action != 'labeled' && (needs.changes.outputs.full_matrix == 'true' || needs.changes.outputs.scope == 'full')
     name: 'Druid Tests'
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v5
@@ -644,6 +656,7 @@ jobs:
     needs: changes
     if: github.event.action != 'labeled' && (needs.changes.outputs.full_matrix == 'true' || needs.changes.outputs.scope == 'full')
     name: 'Splunk Tests'
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v5
