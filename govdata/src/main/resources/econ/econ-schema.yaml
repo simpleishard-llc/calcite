@@ -389,6 +389,15 @@ dimension_values:
     - "T10Y3M"
     - "T10YIE"
     - "BAMLC0A0CM"
+    # Money markets, time deposits, short-term funding
+    - "SOFR"            # Secured Overnight Financing Rate (NY Fed), daily, percent, from April 2018
+    - "DTB6"            # 6-month Treasury bill secondary market rate, discount basis, daily, percent
+    - "TB6MS"           # 6-month Treasury bill secondary market rate, discount basis, monthly average, percent
+    - "MMMFFAQ027S"     # money market funds total financial assets (Fed Z.1), quarterly, millions of dollars
+    - "WRMFNS"          # retail money market fund balances (Fed H.6), weekly, billions of dollars
+    - "WIMFNS"          # institutional money market fund balances (Fed H.6), weekly, billions of dollars, discontinued
+    - "STDSL"           # small-denomination time deposits, under $100,000 (retail CDs, Fed H.6), monthly, billions
+    - "LTDACBW027SBOG"  # large time deposits at all commercial banks (large CDs, Fed H.8), weekly, billions
     # Monetary aggregates & Fed balance sheet
     - "M1SL"
     - "M2SL"
@@ -10508,6 +10517,9 @@ partitionedTables:
       Federal Reserve Economic Data (FRED) time series raw observations. For metadata (series name, units, frequency, etc.), JOIN with reference_fred_curated_series or use fred_indicators_enriched view.
       U.S. stock market: index levels at daily close (SP500 S&P 500, DJIA Dow Jones Industrial Average,
       NASDAQCOM NASDAQ Composite) and total stock market value (BOGZ1LM883164115Q, quarterly Fed Z.1).
+      Money markets and short-term funding: SOFR, 6-month Treasury bill rate (DTB6, TB6MS),
+      money market fund assets (MMMFFAQ027S, WRMFNS, WIMFNS) and time deposits / CDs (STDSL,
+      LTDACBW027SBOG).
       Credit card interest rates (Fed G.19, quarterly) come as two different series: TERMCBCCALLNS is
       the stated APR averaged across all accounts, TERMCBCCINTNS is the rate actually charged on
       accounts assessed interest (finance charges over the balances charged), which runs higher.
@@ -10529,7 +10541,20 @@ partitionedTables:
           2-year Treasury yield spread (yield curve inversion), daily, percentage points; T10Y3M =
           10-year minus 3-month Treasury yield spread (yield curve inversion), daily, percentage points; T10YIE =
           10-year breakeven inflation rate (market inflation expectations), daily, percent; BAMLC0A0CM
-          = investment-grade corporate bond spread, daily, percent; M1SL = M1 money supply, monthly,
+          = investment-grade corporate bond spread, daily, percent; SOFR = Secured Overnight
+          Financing Rate (overnight repo rate, the LIBOR replacement), daily, percent, from April
+          2018; DTB6 = 6-month Treasury bill secondary market rate, discount basis, daily, percent;
+          TB6MS = 6-month Treasury bill secondary market rate, discount basis, monthly average,
+          percent; MMMFFAQ027S = money market funds total financial assets (money-market fund
+          assets, Fed Z.1 Financial Accounts), quarterly, millions of dollars, level at the END of
+          the quarter that `date` begins, not seasonally adjusted; WRMFNS = retail money market
+          fund balances (Fed H.6), weekly, billions of dollars, not seasonally adjusted; WIMFNS =
+          institutional money market fund balances (Fed H.6), weekly, billions of dollars, not
+          seasonally adjusted, discontinued with last observation February 2021 (use MMMFFAQ027S
+          for later money fund totals); STDSL = small-denomination time deposits, under $100,000
+          (retail CDs, Fed H.6), monthly, billions of dollars, seasonally adjusted; LTDACBW027SBOG
+          = large time deposits at all commercial banks (large CDs, Fed H.8), weekly, billions of
+          dollars, seasonally adjusted; M1SL = M1 money supply, monthly,
           billions of dollars, seasonally adjusted; M2SL = M2 money supply, monthly, billions of
           dollars, seasonally adjusted; BOGMBASE = monetary base, monthly, millions of dollars; WALCL
           = Federal Reserve balance sheet total assets, weekly, millions of dollars; GDP = nominal
@@ -10684,6 +10709,15 @@ partitionedTables:
         - "T10Y3M"       # 10Y-3M yield spread
         - "T10YIE"       # 10-year breakeven inflation rate
         - "BAMLC0A0CM"   # Investment-grade corporate bond spread
+        # Money markets, time deposits, short-term funding
+        - "SOFR"            # Secured Overnight Financing Rate (NY Fed), daily, percent, from April 2018
+        - "DTB6"            # 6-month Treasury bill secondary market rate, discount basis, daily, percent
+        - "TB6MS"           # 6-month Treasury bill secondary market rate, discount basis, monthly average, percent
+        - "MMMFFAQ027S"     # money market funds total financial assets (Fed Z.1), quarterly, millions of dollars
+        - "WRMFNS"          # retail money market fund balances (Fed H.6), weekly, billions of dollars
+        - "WIMFNS"          # institutional money market fund balances (Fed H.6), weekly, billions of dollars, discontinued
+        - "STDSL"           # small-denomination time deposits, under $100,000 (retail CDs, Fed H.6), monthly, billions
+        - "LTDACBW027SBOG"  # large time deposits at all commercial banks (large CDs, Fed H.8), weekly, billions
         # Monetary aggregates & Fed balance sheet
         - "M1SL"         # M1 money supply
         - "M2SL"         # M2 money supply
