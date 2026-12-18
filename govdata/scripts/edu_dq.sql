@@ -972,16 +972,16 @@ FROM (
      OR (county_fips IS NOT NULL AND length(county_fips) <> 5)
 );
 
--- private_schools: national enrollment per survey year should be in the 3-4.5 million range
--- (verified: 2018 3.65M, 2022 3.60M, 2024 3.82M)
+-- private_schools: WEIGHTED national enrollment per survey year (NCES publishes 4.7-5.8 million);
+-- unweighted sums cover responding schools only
 INSERT INTO dq_results
 SELECT 'edu', 'private_schools', 'national_enrollment_range',
   CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
   CAST(COUNT(*) AS VARCHAR), '0', COALESCE(STRING_AGG(CAST(year AS VARCHAR), ', '), '')
 FROM (
-  SELECT year, SUM(enrollment) AS e
+  SELECT year, SUM(enrollment * school_weight) AS e
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/private_schools', allow_moved_paths=true)
-  GROUP BY year HAVING SUM(enrollment) NOT BETWEEN 3000000 AND 4500000
+  GROUP BY year HAVING e IS NULL OR e NOT BETWEEN 4200000 AND 6200000
 );
 
 -- library_outlets PK duplicate check (regression guard for the library_id-collision fix —

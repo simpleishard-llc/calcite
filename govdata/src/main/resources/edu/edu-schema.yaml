@@ -3335,6 +3335,10 @@ partitionedTables:
       the public-school ccd_schools/ccd_districts tables. Survey years are every second year
       (no 2015, 2017, ...) — odd years are not published and are not requested. Negative PSS
       codes (missing / not applicable) are null. Source: nces.ed.gov/surveys/pss/pssdata.asp.
+      Rows are RESPONDING schools only: for national or state estimates weight every total by
+      school_weight — SUM(school_weight) is the number of schools, SUM(enrollment *
+      school_weight) the students (4.7M in 2022), SUM(teachers_fte * school_weight) the
+      teachers. An unweighted SUM(enrollment) understates private enrollment by about a quarter.
     dqRowLimit: 30000
 
     columns:
@@ -3346,6 +3350,10 @@ partitionedTables:
         type: string
         nullable: false
         comment: "PPIN, NCES private-school ID (8 digits) — PK component"
+      - name: school_weight
+        type: double
+        nullable: true
+        comment: "PFNLWT, final interview weight (adjusts for nonresponse); multiply counts by it before summing to get NCES published estimates"
       - name: school_name
         type: string
         nullable: true
