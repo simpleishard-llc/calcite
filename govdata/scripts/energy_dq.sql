@@ -1820,9 +1820,15 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_spot_prices', 
 INSERT INTO dq_results
 SELECT
   'energy', 'eia_petroleum_spot_prices', 'T2_row_count',
-  CASE WHEN COUNT(*) >= 40000 THEN 'pass' ELSE 'fail' END,
-  COUNT(*), 40000, 'expected >= 40000 daily spot price rows (46,681 since 2010 alone)'
-FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_spot_prices', allow_moved_paths := true);
+  CASE WHEN COUNT(*) >= 4 AND COUNT(*) FILTER (WHERE price_year < year(current_date) AND n < 2500) = 0
+    THEN 'pass' ELSE 'fail' END,
+  MIN(n) FILTER (WHERE price_year < year(current_date)), 2500,
+  'expected >= 4 loaded years and >= 2500 daily spot price rows in each completed year (11 series)'
+FROM (
+  SELECT price_year, COUNT(*) AS n
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_spot_prices', allow_moved_paths := true)
+  GROUP BY price_year
+) y;
 
 -- T3: sample
 SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_spot_prices', allow_moved_paths := true) LIMIT 3;

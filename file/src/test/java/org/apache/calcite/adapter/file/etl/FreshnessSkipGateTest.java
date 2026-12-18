@@ -199,8 +199,8 @@ class FreshnessSkipGateTest {
     dims.put("year", DimensionConfig.builder()
         .name("year")
         .type(DimensionType.RANGE)
-        .start(2024)
-        .end(2024)
+        .start(PipelineClock.currentYear())
+        .end(PipelineClock.currentYear())
         .build());
 
     EtlPipelineConfig.Builder b = EtlPipelineConfig.builder()
@@ -504,7 +504,7 @@ class FreshnessSkipGateTest {
         "DataProvider.fetch() must not be called when token is unchanged");
     assertEquals(0, writer.writeCount.get(),
         "DataWriter.write() must not be called when token is unchanged");
-    // The skip means 1 combination was skipped (year=2024)
+    // The skip means 1 combination was skipped (the current year)
     assertEquals(1, result.getSkippedBatches());
   }
 
