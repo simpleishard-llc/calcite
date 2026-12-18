@@ -2795,9 +2795,11 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/c
 
 INSERT INTO dq_results
 SELECT 'fiscal', 'continuing_resolutions', 'T7_post_crs_expiration',
-  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Congress.gov-sourced acts with no expiration_date'
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Congress.gov-sourced acts with no expiration_date although the Public Law summary is published'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/continuing_resolutions', allow_moved_paths := true)
-  WHERE crs_report_version LIKE 'congress.gov:%' AND expiration_date IS NULL);
+  WHERE crs_report_version LIKE 'congress.gov:%' AND expiration_date IS NULL
+    AND (source_cell_note IS NULL
+      OR source_cell_note NOT LIKE 'Congress.gov has not yet published the Public Law summary;%'));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: appropriations_timeliness_by_fy (CRS report table; partition col: type)
