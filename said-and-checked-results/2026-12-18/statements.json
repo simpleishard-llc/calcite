@@ -807,10 +807,37 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Epstein survivors or their representatives are on record as having worked with the sponsors on the Epstein Files Transparency Act II. False if survivors are on record saying they had no role. Cannot be determined if no record speaks to their role.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Roll Call reports the claim only as Massie's argument, and no page I read quotes a survivor or representative describing a role in creating the bill. NPR shows survivors appearing with Massie at a Dec. 2 press conference calling for passage, and Massie says \"I am not satisfied until the survivors are satisfied.\" That is advocacy alongside the sponsors, not a record of survivors working on the bill's creation, and no survivor is on record denying a role.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND (title ILIKE '%Epstein%') FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "Roll Call",
+     "url": "https://rollcall.com/2026/12/17/veto-override-epstein-trump"
+    },
+    {
+     "label": "NPR veto override story",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6070704/donald-trump-veto-jeffrey-epstein"
+    },
+    {
+     "label": "Massie press release",
+     "url": "https://massie.house.gov/news/documentsingle.aspx?DocumentID=395849"
+    },
+    {
+     "label": "Khanna press release",
+     "url": "https://khanna.house.gov/media/press-releases/khanna-massie-leger-fernandez-merkley-lujan-introduce-epstein-files"
+    },
+    {
+     "label": "NPR/KUOW House passage",
+     "url": "https://www.kuow.org/npr-news/2026-12-01/bill-allowing-epstein-survivors-to-sue-the-justice-department-passes-in-the-house"
+    }
+   ],
+   "check_run": "q201/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -839,10 +866,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a court, inspector general or official record shows the Justice Department withheld or improperly redacted files required by the first Epstein files law. False if an official review found full compliance. Cannot be determined if the evidence is only competing assertions.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "In Phang v. Blanche (D.D.C., Sept. 16, 2026), Judge Sullivan rejected DOJ's reasons for not publishing the underlying FBI interview notes and for not reviewing foreign-language materials. He ordered DOJ to submit the notes for in camera review and to begin the foreign-language review. This is a withholding finding under the first law; the order comes after a June preliminary injunction, DOJ has appealed, and the court did not find improper redaction of co-conspirator names, since it accepted DOJ's showing that those redactions were victims. Whether the withheld material bears on Epstein's associates is not shown by the order.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND (title ILIKE '%Epstein%') FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "Phang v. Blanche opinion",
+     "url": "https://storage.courtlistener.com/recap/gov.uscourts.dcd.291779/gov.uscourts.dcd.291779.43.0.pdf"
+    },
+    {
+     "label": "McGee v. DOJ complaint",
+     "url": "https://www.democracydefendersfund.org/wp-content/uploads/2026/12/McGee-v-DOJ_121726_EFTA.pdf"
+    },
+    {
+     "label": "CBS News",
+     "url": "https://www.cbsnews.com/news/epstein-bill-house-overrides-trump-veto/"
+    },
+    {
+     "label": "NPR/KUOW (DOJ says it complied)",
+     "url": "https://www.kuow.org/npr-news/2026-12-01/bill-allowing-epstein-survivors-to-sue-the-justice-department-passes-in-the-house"
+    }
+   ],
+   "check_run": "q201/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -877,10 +927,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Department of Justice was created by an act of Congress. False if it was created by executive action alone. Cannot be determined if the founding record is unclear.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Act of June 22, 1870 (ch. 150, 16 Stat. 162), enacted by \"the Senate and House of Representatives ... in Congress assembled,\" says \"there shall be, and is hereby, established an executive department ... to be called the Department of Justice.\" Congress created the Department by statute, so the test lands on \"True.\"",
+   "evidence": [
+    {
+     "label": "Fox News story with the Massie quote",
+     "url": "https://www.foxnews.com/politics/house-votes-override-trump-veto-epstein-files-bill-sends-measure-senate"
+    },
+    {
+     "label": "16 Stat. 162, An Act to establish the Department of Justice",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-16/pdf/STATUTE-16-Pg162.pdf"
+    },
+    {
+     "label": "DOJ Attorney General office page, which refers to the 1870 Act that established the Department",
+     "url": "https://www.justice.gov/ag/about-office"
+    }
+   ],
+   "check_run": "q202/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -909,10 +972,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the FBI was created by an act of Congress. False if it was created by executive action (such as an attorney general's order) without an act of Congress creating it. Cannot be determined if the record is ambiguous.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The National Archives guide to FBI records says the FBI was established in the Justice Department by an act of Congress of March 22, 1935 (49 Stat. 77), but that its predecessor, the Bureau of Investigation, began as an investigative unit set up by an attorney general's departmental order of July 26, 1908. Whether the FBI was 'created' by Congress depends on which of these is taken as its origin.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, heading, source_credit FROM law.usc_sections WHERE title_number IN ('28') AND section_number IN ('501','531','533') FETCH FIRST 5 ROWS ONLY"
+    },
+    {
+     "label": "Fox News story with the Massie quote",
+     "url": "https://www.foxnews.com/politics/house-votes-override-trump-veto-epstein-files-bill-sends-measure-senate"
+    },
+    {
+     "label": "NARA Guide to Federal Records, Record Group 65 (FBI)",
+     "url": "https://www.archives.gov/research/guide-fed-records/groups/065.html"
+    }
+   ],
+   "check_run": "q202/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1115,10 +1193,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the veto was transmitted or announced late at night. False if the record shows it was issued during the day. Cannot be determined if the time is not on record.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The House action log records the Chair announcing the President's H.R. 185 veto objections and message at 23:38:42 on December 16, 2026, which meets the \"announced late at night\" branch of the test. The time the President signed or sent the message is not on record, so only the announcement branch is decided.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_seq, action_date, action_time, text, action_type FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=185 ORDER BY action_seq DESC FETCH FIRST 15 ROWS ONLY"
+    },
+    {
+     "label": "Roll Call, Rebuking Trump, Congress overrides Epstein veto",
+     "url": "https://rollcall.com/2026/12/17/veto-override-epstein-trump"
+    },
+    {
+     "label": "White House, Congressional Bill H.R. 185 Vetoed (dated December 16, 2026)",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-185-vetoed/"
+    },
+    {
+     "label": "H.R. 185 veto message PDF (signed, undated beyond December 16)",
+     "url": "https://www.whitehouse.gov/wp-content/uploads/2026/12/2026HR185Veto.msg_.signedwebsite.pdf"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1273,10 +1370,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if no man publicly identified as a powerful associate of Epstein is in jail for crimes connected to the Epstein operation. False if any such person is currently imprisoned for those crimes. Cannot be determined if 'powerful man of the Epstein class' cannot be pinned down.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Roll Call confirms Merkley said it on the House floor. Sources read through April 2026 (AFP via Gulf News, NPR) show only Maxwell, a woman, imprisoned in the US, and UK arrests of Mandelson and Andrew Mountbatten-Windsor on suspicion of misconduct in public office, with no charges. \"Powerful man of the Epstein class\" is not defined, and I found no primary custody record or December 2026 source, so no branch of the test is fully decided.",
+   "evidence": [
+    {
+     "label": "Roll Call, veto override story",
+     "url": "https://rollcall.com/2026/12/17/veto-override-epstein-trump"
+    },
+    {
+     "label": "Gulf News/AFP, Feb 20 2026",
+     "url": "https://gulfnews.com/world/americas/epstein-reckoning-europe-acts-as-us-accountability-lags-1.500449679"
+    },
+    {
+     "label": "NPR, Apr 3 2026",
+     "url": "https://npr.org/2026/04/03/nx-s1-5766260/epstein-files-arrests-doj-prosecutors"
+    }
+   ],
+   "check_run": "q204/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1336,11 +1446,16 @@
    },
    "kind": "factual",
    "premise": null,
-   "test": "True if House Oversight Democrats and Senate Democrats are on record coordinating on the Epstein inquiry. False if records show no such contact. Cannot be determined if there is no record either way.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "test": "True if House Oversight Democrats and Senate Democrats are on record coordinating on oversight and investigations. False if records show no such contact. Cannot be determined if there is no record either way.",
+   "result": "unsettled",
+   "finding": "Roll Call quotes Garcia saying it at a Dec. 16 press conference about coordination with Senate Democrats on oversight and investigations, and reports that Sen. Whitehouse has said he coordinates with Rep. Raskin. No record of the contacts beyond the members' own statements was found.",
+   "evidence": [
+    {
+     "label": "Roll Call, Senate Democrats could make subpoenas easier",
+     "url": "https://rollcall.com/2026/12/17/senate-democrats-could-make-subpoenas-easier"
+    }
+   ],
+   "check_run": "q205/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1667,10 +1782,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the bill text gives enforcement or disclosure authority to state attorneys general and local prosecutors rather than only the U.S. attorney general. False if the text keeps that authority with one federal official. Cannot be determined if the text cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The enrolled text of H.R. 185 (Epstein Files Transparency Act II) adds Sec. 4, which lets a state attorney general, district attorney or other authorized State officer sue the U.S. Attorney General over withholding or redaction, and requires unredacted and classified records to be made available to them. The bill gives those officials access and enforcement rights, not the decision on what is redacted; that part of \"delegates that discretion\" is a loose reading.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_text FROM law.bills WHERE congress=119 AND (title ILIKE '%Epstein%') FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "law.bill_text_versions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+     "askamerica": true,
+     "sql": "SELECT version_type, format_type, url FROM law.bill_text_versions WHERE congress=119 AND bill_type='hr' AND bill_number=185"
+    },
+    {
+     "label": "H.R. 185 enrolled bill text, govinfo.gov",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185enr/html/BILLS-119hr185enr.htm"
+    },
+    {
+     "label": "Fox News, House votes to override Trump veto",
+     "url": "https://www.foxnews.com/politics/house-votes-override-trump-veto-epstein-files-bill-sends-measure-senate"
+    }
+   ],
+   "check_run": "q206/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1945,10 +2081,37 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the official record shows the bill passed the Senate unanimously and the House 419-4. False if either recorded vote differs. Cannot be determined if the vote records cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The House passed H.R. 185 (Epstein Files Transparency Act II) 419-4 on 2026-12-01, Roll no. 333. The Clerk's page shows Republicans 208-4, Democrats 210-0, Independent 1-0, with 10 not voting. The Senate passed it without amendment by Unanimous Consent on 2026-12-02 (CR S5902-5904), so it was unanimous but without a counted roll call. The bill was vetoed on 2026-12-16.",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT action_date, action_text, url FROM law.bill_recorded_votes WHERE congress=119 AND bill_type='hr' AND bill_number=185 ORDER BY action_date"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_seq, action_date, text FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=185 ORDER BY action_seq"
+    },
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=185"
+    },
+    {
+     "label": "House Clerk Roll 333",
+     "url": "https://clerk.house.gov/evs/2026/roll333.xml"
+    },
+    {
+     "label": "Roll Call article quoting Cotton",
+     "url": "https://rollcall.com/2026/12/17/congress-nears-finish-line-in-an-open-revolt-as-intraparty-tensions-boil-over"
+    }
+   ],
+   "check_run": "q207/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1983,10 +2146,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the official record shows a unanimous Senate vote and about 400 House votes in favor. False if the Senate vote was not unanimous or the House tally was far from 400. Cannot be determined if the vote records cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "H.R. 185 (Epstein Files Transparency Act II) passed the House 419-4 on 2026-12-01 (Roll 333) and passed the Senate by unanimous consent on 2026-12-02 with no recorded roll call. 419 yeas is about 400 and the Senate passage was unanimous, so both branches of the test are met.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_date, text, source_system FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=185 AND action_date>='2025-11-01' ORDER BY action_seq"
+    },
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT action_date, action_text, vote_chamber, roll_number, url FROM law.bill_recorded_votes WHERE vote_congress=119 AND bill_type='hr' AND bill_number=185 ORDER BY action_date"
+    },
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT vote_cast, party, count(*) n FROM law.member_roll_call_votes WHERE chamber='House' AND year=2026 AND roll_number=333 AND congress=119 GROUP BY vote_cast, party ORDER BY 1,2"
+    },
+    {
+     "label": "Roll Call story with Tillis quote and Cotton's 419-4 figure",
+     "url": "https://rollcall.com/2026/12/17/congress-nears-finish-line-in-an-open-revolt-as-intraparty-tensions-boil-over"
+    }
+   ],
+   "check_run": "q208/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2149,10 +2335,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official records (an indictment, charging document or Commerce action) show the Megaspeed executive was charged with or found to be illegally moving billions of dollars of Nvidia chips to China, and the affair is on record. False if records show no such diversion. Cannot be determined if only press reports exist.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Per BankInfoSecurity's report of the Dec. 8 DOJ indictment, Shuwei \"Sam\" Shao is charged with diverting Nvidia chips to China on Megaspeed's behalf; Megaspeed and Alice Huang are not charged in it. The $2.5 billion figure in that report is the Super Micro case. Roll Call reports Huang's affair with Alice Huang as admitted, and says Lutnick expects her to be indicted, so the charge against Alice Huang herself is not on record.",
+   "evidence": [
+    {
+     "label": "Roll Call, Lutnick hearing story",
+     "url": "https://rollcall.com/2026/12/17/senators-drill-in-on-lutnick-over-nvidia-chip-smuggling"
+    },
+    {
+     "label": "Roll Call, Banks quote story",
+     "url": "https://rollcall.com/2026/12/17/congress-nears-finish-line-in-an-open-revolt-as-intraparty-tensions-boil-over"
+    },
+    {
+     "label": "BankInfoSecurity, DOJ indicts Megaspeed executive",
+     "url": "https://www.bankinfosecurity.com/doj-indicts-megaspeed-executive-in-nvidia-chip-scheme-a-33650"
+    },
+    {
+     "label": "CTV/AP indictment story (the fetch returned only the page header, no article text)",
+     "url": "https://www.ctvnews.ca/business/article/chinese-ceo-working-on-behalf-of-megaspeed-diverted-nvidia-ai-chips-to-china-us-indictment-alleges/"
+    }
+   ],
+   "check_run": "q209/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2187,10 +2390,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a record shows the Commerce Department opposed Banks's export license certification bill saying it had the matter under control. False if Commerce supported the bill or took no position. Cannot be determined if the department's position is not on record.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The bill is most likely the GAIN AI Act, introduced Nov. 6, 2025 with a certification and right-of-first-refusal design. I found the White House asking Congress to reject it, but no record of the Commerce Department opposing it or saying it \"has this under control\". The quote comes from Banks's account of a private exchange.",
+   "evidence": [
+    {
+     "label": "Roll Call, Banks quote",
+     "url": "https://rollcall.com/2026/12/17/senators-drill-in-on-lutnick-over-nvidia-chip-smuggling"
+    },
+    {
+     "label": "Banks press release, GAIN AI Act",
+     "url": "https://www.banks.senate.gov/news/press-releases/senator-banks-introduces-gain-ai-act/"
+    }
+   ],
+   "check_run": "q209/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2323,10 +2535,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show California issued the commercial driver's license held by an Indian national without legal status who was charged in a fatal crash in Ohio in September 2026 that killed a 50-year-old woman. False if another state issued it or the facts differ. Cannot be determined if no official record is found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Every account I read agrees on the crash and the charge: Brenda Watson, 50, died Sept. 2, 2026 in Brown County, Ohio, and driver Manjit Singh of Fresno, California, is charged with aggravated vehicular homicide. The only source that says California issued his CDL is DHS, as quoted by Daily Wire and the Streamline mirror. No state licensing record or DHS page was read. The same coverage says he received work authorization in August 2024, so \"illegal immigrant\" is DHS's characterization and rests on how his status is read.",
+   "evidence": [
+    {
+     "label": "Fox News story (Banks quote)",
+     "url": "https://www.foxnews.com/politics/senate-democrats-block-dalilah-law-aimed-revoking-illegal-immigrant-cdls"
+    },
+    {
+     "label": "FOX19 crash report",
+     "url": "https://www.fox19.com/2026/09/03/50-year-old-woman-killed-when-semi-passing-vehicle-crashes-head-on-into-her-troopers/"
+    },
+    {
+     "label": "Daily Wire quoting DHS",
+     "url": "https://www.dailywire.com/news/biden-released-illegal-immigrant-trucker-with-california-license-kills-mother"
+    },
+    {
+     "label": "Streamline mirror of DHS statement",
+     "url": "https://streamlinefeed.co.ke/news/ohio-trucker-charged-in-fatal-crash"
+    }
+   ],
+   "check_run": "q211/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2363,10 +2592,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if federal crash data show the group Schiff described has a lower rate of fatal crashes than others. False if the data show a higher rate. Cannot be determined if no data separate that group.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The warehouse's fatal-crash vehicle table carries CDL status and license state but no citizenship, visa or non-domiciled field, so it cannot separate immigrant drivers. No federal crash-rate comparison for that group was found or read.",
+   "evidence": [
+    {
+     "label": "transport.fatal_crash_vehicles (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/transport/#fatal_crash_vehicles-table",
+     "askamerica": true,
+     "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN cdl_status_code=6 THEN 1 ELSE 0 END) AS valid_cdl FROM transport.fatal_crash_vehicles WHERE year=2024 AND is_large_truck"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/senate-democrats-block-dalilah-law-aimed-revoking-illegal-immigrant-cdls"
+    }
+   ],
+   "check_run": "q216/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2482,10 +2722,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Nvidia's no-sell list is an internal company policy not published or enforced by the government. False if it is public or government-enforced. Cannot be determined if its nature is not documented.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Roll Call quotes Scott calling the no-sell list \"an internal, non-public, non-enforceable corporate policy\". Roll Call, NPR and CSMonitor all describe it as Nvidia's own internal list, added in June 2025. Commerce's Entity List is the public government listing, and Megaspeed was listed on it 2026-11-25. No source shows the government publishes or enforces the no-sell list. \"Non-enforceable\" is not tested against any legal document.",
+   "evidence": [
+    {
+     "label": "econ.export_control_restricted_parties (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+     "askamerica": true,
+     "sql": "SELECT source_list, name, start_date, federal_register_notice FROM econ.export_control_restricted_parties WHERE name ILIKE '%megaspeed%' FETCH FIRST 5 ROWS ONLY"
+    },
+    {
+     "label": "Roll Call",
+     "url": "https://rollcall.com/2026/12/17/senators-drill-in-on-lutnick-over-nvidia-chip-smuggling"
+    },
+    {
+     "label": "NPR",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6078568/takeaways-lutnick-commerce-senate-nvidia"
+    },
+    {
+     "label": "CSMonitor",
+     "url": "https://www.csmonitor.com/USA/Politics/2026/1217/lutnick-commerce-nvidia-chips-china-hearing?icid=rss"
+    }
+   ],
+   "check_run": "q219/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2600,10 +2859,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if public filings or reporting show Cantor Fitzgerald clients with large holdings in overseas data centers selling access to Chinese customers. False if records show no such holdings. Cannot be determined if only unsourced claims exist.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The New York Times (Inquirer reprint) reports Cantor client Bitdeer is building the A201 data center in Malaysia, expected to supply Nvidia compute to a Chinese tech giant, likely Tencent. It also reports Cantor financing ties to other Southeast Asian data-center firms serving Chinese clients and billions in financing arranged for data-center and crypto firms. The Times found no evidence Cantor's dealings influenced Lutnick. The \"billions\" figure is Warren's \"reportedly\" and is not tallied in the reporting.",
+   "evidence": [
+    {
+     "label": "Inquirer/NYT, Lutnick pushed to weaken chip rules",
+     "url": "https://www.inquirer.com/news/nation-world/howard-lutnick-commerce-secretary-rules-data-centers-nvidia-chips-china-southeast-asia-cantor-fitzgerald-20261115.html"
+    },
+    {
+     "label": "Roll Call, Senators drill in on Lutnick",
+     "url": "https://rollcall.com/2026/12/17/senators-drill-in-on-lutnick-over-nvidia-chip-smuggling"
+    }
+   ],
+   "check_run": "q220/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2632,10 +2900,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Commerce delayed the rule until Rubio and Bessent pressed it. False if the record shows Commerce finalized it without such pressure. Cannot be determined if the internal process is not documented.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "BIS's Nov. 16, 2026 press release says the remote-access rule was \"written by and at the direction of the Department of Treasury and the National Security Council,\" and the Washington Post reports Bessent publicly blamed Commerce for delay. Lutnick called the allegation \"fake news\" (Roll Call). No document read shows Rubio and Bessent \"forced\" finalization or that Lutnick \"refused\" to finalize, so the internal process is undocumented in what I read.",
+   "evidence": [
+    {
+     "label": "BIS press release",
+     "url": "https://www.bis.gov/press-release/bis-issues-rule-addressing-remote-access-american-super-intelligence-technology"
+    },
+    {
+     "label": "Washington Post via Anchorage Daily News",
+     "url": "https://www.adn.com/nation-world/2026/11/16/trump-administration-orders-commerce-to-close-chip-loophole-at-the-heart-of-nvidia-scandal/"
+    },
+    {
+     "label": "Roll Call, Senators drill in on Lutnick",
+     "url": "https://rollcall.com/2026/12/17/senators-drill-in-on-lutnick-over-nvidia-chip-smuggling"
+    },
+    {
+     "label": "Nextgov, Commerce moves to close AI chip loophole",
+     "url": "https://www.nextgov.com/artificial-intelligence/2026/11/commerce-department-moves-close-ai-chip-loophole/417255/"
+    }
+   ],
+   "check_run": "q220/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2664,10 +2949,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of the rescinded AI diffusion rule required a license for transfers of these chips to an entity like Megaspeed or its affiliates. False if the rule's text did not cover such transfers. Cannot be determined if the rule text cannot be read or turns on legal interpretation.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The January 2025 rule (90 FR 4544) did impose a worldwide license requirement for 3A090.a and 4A090.a chips in new §742.6(a)(6)(iii)(A), and it required licenses for D:5-headquartered parties. The same rule created exceptions (LPP up to 26.9M TPP per consignee per year, ACA, AIA, NAC, and data-center validated end-user pathways), and the text never names Megaspeed. Whether Nvidia needed a license for these chips and this recipient depends on the chip class, quantities, exceptions and Megaspeed's headquarters or parent, so the rule text alone does not settle it. It was also never enforced: the compliance date was May 15, 2025, and BIS announced rescission on May 13, 2025.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, publication_date, doc_type, title FROM fedregister.fr_documents WHERE \"year\" >= 2025 AND LOWER(title) LIKE '%diffusion%' ORDER BY publication_date"
+    },
+    {
+     "label": "Framework for AI Diffusion, 90 FR 4544 (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2025-01-15/html/2025-00636.htm"
+    },
+    {
+     "label": "Roll Call story",
+     "url": "https://rollcall.com/2026/12/17/senators-drill-in-on-lutnick-over-nvidia-chip-smuggling"
+    },
+    {
+     "label": "BIS press release",
+     "url": "https://www.bis.gov/press-release/department-commerce-announces-rescission-biden-era-artificial-intelligence-diffusion-rule-strengthens"
+    }
+   ],
+   "check_run": "q223/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2696,10 +3000,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Commerce rescinded or withdrew the rule Van Hollen named. False if the rule remains in force. Cannot be determined if its status is unclear.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Commerce announced rescission of the AI Diffusion Rule on May 13, 2025, and told BIS enforcement not to enforce it. BIS then formally rescinded the rule's regulations in an interim final rule effective Nov. 19, 2026 (FR 2026-23529). The rule is no longer in force. The rule was never enforced, so \"left a gap\" is characterization, but the test turns only on rescission.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, publication_date, doc_type, title FROM fedregister.fr_documents WHERE \"year\" >= 2025 AND LOWER(title) LIKE '%diffusion%' ORDER BY publication_date"
+    },
+    {
+     "label": "BIS rescission press release",
+     "url": "https://www.bis.gov/press-release/department-commerce-announces-rescission-biden-era-artificial-intelligence-diffusion-rule-strengthens"
+    },
+    {
+     "label": "FR 2026-23529 (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-11-19/html/2026-23529.htm"
+    },
+    {
+     "label": "Roll Call story",
+     "url": "https://rollcall.com/2026/12/17/senators-drill-in-on-lutnick-over-nvidia-chip-smuggling"
+    }
+   ],
+   "check_run": "q223/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2766,10 +3089,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Commerce imposed license requirements on Nvidia chip sales and Huang is on record complaining of about $40 billion in lost sales. False if records show no such licenses or the figure differs widely. Cannot be determined if the text message cannot be verified.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "Roll Call and Time both quote Lutnick saying he received a Huang text reading \"$40 billion of sales gone because of your licenses\". I found no Huang statement or published text of the message, so the figure rests on Lutnick's testimony alone.",
+   "evidence": [
+    {
+     "label": "Roll Call, Senators drill in on Lutnick",
+     "url": "https://rollcall.com/2026/12/17/senators-drill-in-on-lutnick-over-nvidia-chip-smuggling"
+    },
+    {
+     "label": "TIME, Lutnick Senate testimony",
+     "url": "https://time.com/article/2026/12/17/howard-lutnick-senate-testimony-nvidia-chip-diversions-to-china/"
+    }
+   ],
+   "check_run": "q225/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2836,10 +3168,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Bessent and Greer are on record as members of the team that negotiated the China deal that suspended the affiliates rule for a year. False if records show they were not. Cannot be determined if the negotiating team is not documented.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Skadden alert I read confirms a one-year suspension that followed \"a series of negotiations\" with China and was formalized Nov. 10, 2025, but it names no negotiators. Pages that might name Bessent and Greer (Reuters on Inc.com, the AOL copy) did not load, and Time carries only Lutnick's own claim that they run China trade policy.",
+   "evidence": [
+    {
+     "label": "Skadden, BIS Suspends Affiliates Rule",
+     "url": "https://www.skadden.com/insights/publications/2025/11/bis-suspends-affiliates-rule-for-one-year-as-part-of-the-us-china-trade-deal"
+    },
+    {
+     "label": "Roll Call",
+     "url": "https://rollcall.com/2026/12/17/senators-drill-in-on-lutnick-over-nvidia-chip-smuggling"
+    },
+    {
+     "label": "TIME",
+     "url": "https://time.com/article/2026/12/17/howard-lutnick-senate-testimony-nvidia-chip-diversions-to-china/"
+    }
+   ],
+   "check_run": "q225/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2868,10 +3213,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Nvidia's no-sell list legally bars all U.S. suppliers from selling to Megaspeed as the Entity List does. False if it binds only Nvidia while the Entity List binds every U.S. supplier. Cannot be determined if the scope of the no-sell list is unknown.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "The Entity List rows for the three Megaspeed entities carry a license requirement for all items subject to the EAR with a presumption of denial, which binds every exporter. At the hearing, Chairman Scott called Nvidia's no-sell list an internal, non-public, non-enforceable corporate policy, and Sen. Britt said it applies only to that company. I read no Nvidia document, so the no-sell list's scope rests on those senators' statements.",
+   "evidence": [
+    {
+     "label": "econ.export_control_restricted_parties (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+     "askamerica": true,
+     "sql": "SELECT name, source_list, license_requirement, license_policy, federal_register_notice, start_date FROM econ.export_control_restricted_parties WHERE name ILIKE '%megaspeed%'"
+    },
+    {
+     "label": "Roll Call",
+     "url": "https://rollcall.com/2026/12/17/senators-drill-in-on-lutnick-over-nvidia-chip-smuggling"
+    },
+    {
+     "label": "TIME",
+     "url": "https://time.com/article/2026/12/17/howard-lutnick-senate-testimony-nvidia-chip-diversions-to-china/"
+    },
+    {
+     "label": "The Hill, Megaspeed added to Entity List",
+     "url": "https://thehill.com/policy/technology/6238594-commerce-blacklists-megaspeed-nvidia/amp/"
+    }
+   ],
+   "check_run": "q225/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2900,10 +3264,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the published rule shows Commerce issued text drafted by other agencies to speed its release. False if the record shows otherwise. Cannot be determined if the drafting history is not public.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The BIS release (Nov. 16, 2026) says the remote access rule was \"written by and at the direction of the Department of Treasury and the National Security Council\", which supports the part about Commerce publishing other agencies' text. No source I read says the text was published to speed its release, and the Federal Register public-inspection page I read returned no match for \"Treasury\", \"National Security Council\" or \"drafted\".",
+   "evidence": [
+    {
+     "label": "BIS press release",
+     "url": "https://www.bis.gov/press-release/bis-issues-rule-addressing-remote-access-american-super-intelligence-technology"
+    },
+    {
+     "label": "Federal Register public inspection 2026-23529",
+     "url": "https://www.federalregister.gov/public-inspection/2026-23529/addressing-remote-access-to-advanced-semiconductors"
+    },
+    {
+     "label": "Roll Call",
+     "url": "https://rollcall.com/2026/12/17/senators-drill-in-on-lutnick-over-nvidia-chip-smuggling"
+    }
+   ],
+   "check_run": "q225/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2932,10 +3309,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the AI diffusion rule placed Poland in a restricted tier and Commerce issued a remote-access rule last month. False if Poland was in the least-restricted tier or no such rule was issued. Cannot be determined if the rule texts cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The diffusion rule's Federal Register text names 19 Tier 1 destinations (the unrestricted list) and Poland is not one of them. Poland therefore fell in the capped second tier, as Polish Radio, Notes from Poland and PISM reported (read only as search summaries; the page text was not fetched). BIS's interim final rule \"Addressing Remote Access to Advanced Semiconductors\" was published on Nov. 19, 2026, effective that day, which is the month before the Dec. 17 hearing. \"Too strict\" is Lutnick's opinion and is not tested.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, publication_date, doc_type, title FROM fedregister.fr_documents WHERE \"year\" IN (2025,2026) AND (title ILIKE '%artificial intelligence diffusion%' OR title ILIKE '%remote access%' OR title ILIKE '%Megaspeed%') ORDER BY publication_date"
+    },
+    {
+     "label": "Framework for AI Diffusion, 90 FR 4544 (full text, lists Tier 1 destinations)",
+     "url": "https://www.federalregister.gov/documents/full_text/text/2025/01/15/2025-00636.txt"
+    },
+    {
+     "label": "Remote access IFR 2026-23529, 91 FR 74970",
+     "url": "https://www.federalregister.gov/api/v1/documents/2026-23529.json"
+    },
+    {
+     "label": "Roll Call story",
+     "url": "https://rollcall.com/2026/12/17/senators-drill-in-on-lutnick-over-nvidia-chip-smuggling"
+    }
+   ],
+   "check_run": "q226/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2964,10 +3360,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Commerce shared the Nvidia licenses with the Defense, Energy and State departments and sharing licenses with affected end users is a documented practice. False if records show otherwise. Cannot be determined if the practice is not documented.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "Roll Call carries Lutnick's own testimony that Commerce shared the licenses with Defense, Energy and State. I found no record, in a primary source I read, that the licenses went to those three departments or that sharing licenses with affected end users is a documented practice. The BIS press release was read but never mentions Defense, Energy, State or any interagency step. The eCFR 750.4 page loaded but returned no match for those departments. A search summary (not fetched) reports the House Foreign Affairs summary says Nvidia's counsel relayed Chinese firms' edits to BIS on an interagency call. That does not speak to what was shared with the three departments.",
+   "evidence": [
+    {
+     "label": "Roll Call story",
+     "url": "https://rollcall.com/2026/12/17/senators-drill-in-on-lutnick-over-nvidia-chip-smuggling"
+    },
+    {
+     "label": "BIS H200 license-policy press release",
+     "url": "https://bis.gov/press-release/department-commerce-revises-license-review-policy-semiconductors-exported-china"
+    },
+    {
+     "label": "eCFR 15 CFR 750.4",
+     "url": "https://www.ecfr.gov/current/title-15/subtitle-B/chapter-VII/subchapter-C/part-750/section-750.4"
+    }
+   ],
+   "check_run": "q226/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3276,10 +3685,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Justice Department has released millions of pages of Epstein documents. False if releases total far fewer. Cannot be determined if release totals are not published. (The constitutional argument is not assessed.)",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The DOJ released more than 3 million pages, plus about 2,000 videos and 180,000 images, on Jan. 30, 2026, per NPR. The DOJ also told Fox it released \"millions of pages of records responsive to the Act.\" NPR's Up First line is a summary of Trump's argument, and the constitutional half was not assessed.",
+   "evidence": [
+    {
+     "label": "NPR Up First newsletter, 2026-12-17",
+     "url": "https://www.npr.org/2026/12/17/g-s1-159899/up-first-newsletter-jeffrey-epstein-transparency-bill-trump-e-jean-carroll-howard-lutnick"
+    },
+    {
+     "label": "NPR, DOJ releases tranche of Epstein files, 2026-01-30",
+     "url": "https://www.npr.org/2026/01/30/nx-s1-5693904/epstein-files-doj-trump"
+    },
+    {
+     "label": "Fox News, Senate passes Epstein Files Act II",
+     "url": "https://www.foxnews.com/politics/congress-passes-epstein-files-bill-federal-officials-risk-criminal-prosecution"
+    }
+   ],
+   "check_run": "q232/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4576,10 +4998,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official records show the Commerce Bureau of Industry and Security found and pursued the Megaspeed matter that led to indictments. False if another agency originated the case and BIS had no role. Cannot be determined if the case origin is not documented.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Nov. 16, 2026 Commerce–Justice joint statement says Commerce opened the Megaspeed investigation in 2024 after its own proactive monitoring. It also says BIS agents did an end-use check at Megaspeed in June 2025 with Singaporean officials. DOJ then took the lead on the criminal case, and a December indictment in the Southern District of New York (SDNY) charged Shuwei Shao over work with Megaspeed. That indictment does not charge Alice Huang. \"They are leading it to indictments\" is only partly accurate, because DOJ holds the lead on the criminal probe.",
+   "evidence": [
+    {
+     "label": "DOC–DOJ joint statement, Nov. 16, 2026 (justice.gov copy)",
+     "url": "https://www.justice.gov/opa/media/1472536/dl"
+    },
+    {
+     "label": "CBS, Shao indictment",
+     "url": "https://www.cbsnews.com/news/chinese-executive-indictment-megaspeed-diverting-chips-china/"
+    },
+    {
+     "label": "CBS, Lutnick-Alice Huang story",
+     "url": "https://www.cbsnews.com/news/howard-lutnick-alice-huang-indictment-todd-blanche/"
+    }
+   ],
+   "check_run": "q226/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4608,10 +5043,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Justice Department confirms it cleared Lutnick's statement. False if DOJ says it did not. Cannot be determined if no record speaks to it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "CBS reports Lutnick said he \"cleared my sentence\" with DOJ but did not say who approved it. Attorney General Blanche said \"I don't authorize or not authorize Cabinet members to say things\" and that he has no knowledge of imminent charges. That neither confirms nor denies a DOJ clearance. I found no DOJ record that speaks to the point.",
+   "evidence": [
+    {
+     "label": "CBS, Lutnick-Alice Huang story",
+     "url": "https://www.cbsnews.com/news/howard-lutnick-alice-huang-indictment-todd-blanche/"
+    },
+    {
+     "label": "CBS, breakdown of Lutnick's claims",
+     "url": "https://www.cbsnews.com/news/breaking-down-lutnicks-claims-during-his-congressional-testimony-on-nvidia-chip-scandal/"
+    },
+    {
+     "label": "DOC–DOJ joint statement",
+     "url": "https://www.justice.gov/opa/media/1472536/dl"
+    }
+   ],
+   "check_run": "q226/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4646,10 +5094,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a New York Times report of October 2025 first reported a BIS investigation of Megaspeed. False if the investigation was public earlier or the report has a different date. Cannot be determined if what Lutnick knew cannot be checked; only the report date is tested.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "CSMonitor carries the quoted sentence. Tom's Hardware cites a New York Times investigation at nytimes.com/2025/10/09 and says Commerce officials were \"reportedly\" looking into Megaspeed. I found no earlier public report of a BIS probe; the Singapore probe (Feb 2025, per Stock Titan) was separate. I did not read the NYT article itself, and what Lutnick knew was not tested.",
+   "evidence": [
+    {
+     "label": "CSMonitor, Senators promise Nvidia probe will continue",
+     "url": "https://www.csmonitor.com/USA/Politics/2026/1217/lutnick-commerce-nvidia-chips-china-hearing"
+    },
+    {
+     "label": "Tom's Hardware on the NYT Megaspeed report",
+     "url": "https://www.tomshardware.com/tech-industry/artificial-intelligence/singapore-company-alleged-to-have-helped-china-get-usd2-billion-worth-of-nvidia-ai-processors-report-claims-nvidia-denies-that-the-accused-has-any-china-ties-but-a-u-s-investigation-is-underway"
+    },
+    {
+     "label": "Stock Titan timeline",
+     "url": "https://www.stocktitan.net/articles/nvidia-megaspeed-investigation-no-sell-list-2026"
+    }
+   ],
+   "check_run": "q227/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4678,10 +5139,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Nvidia is on record as adding Megaspeed to its no-sell list in June 2025. False if records give a different date. Cannot be determined if no record of the date exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Stock Titan reports the Nov. 16, 2026 Commerce and DOJ joint statement as saying Nvidia placed Megaspeed on its \"no sell\" list in June 2025, after Commerce asked Nvidia for records in May 2025. NPR and CSMonitor carry Lutnick's same date. The primary PDF returned 403, and press accounts say Nvidia's own officials have given different dates (June or October 2025). Searches also returned Nvidia's own Dec. 10-Q coverage, which I did not read.",
+   "evidence": [
+    {
+     "label": "Stock Titan on the Commerce/DOJ joint statement",
+     "url": "https://www.stocktitan.net/articles/nvidia-megaspeed-investigation-no-sell-list-2026"
+    },
+    {
+     "label": "NPR, 5 takeaways from Lutnick's testimony",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6078568/takeaways-lutnick-commerce-senate-nvidia"
+    },
+    {
+     "label": "CSMonitor",
+     "url": "https://www.csmonitor.com/USA/Politics/2026/1217/lutnick-commerce-nvidia-chips-china-hearing"
+    }
+   ],
+   "check_run": "q227/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4710,10 +5184,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the interagency trade team made the decisions on the export actions at issue. False if Commerce alone made them. Cannot be determined if the decision process is not documented.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "NPR confirms the quote, said in answer to Sen. Tillis. The test needs records showing the trade team made the decisions, and none were read. Lutnick says documents exist. PBS reports him saying the End-User Review Committee and the trade team decided. CSMonitor says the Entity List decision falls to a committee that includes other agencies. Bessent has said Commerce \"has the pen\" (per PBS). The record I read is testimony only.",
+   "evidence": [
+    {
+     "label": "NPR, 5 takeaways from Lutnick's testimony",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6078568/takeaways-lutnick-commerce-senate-nvidia"
+    },
+    {
+     "label": "PBS NewsHour, 4 key takeaways",
+     "url": "https://www.pbs.org/newshour/politics/4-key-takeaways-from-howard-lutnicks-testimony-about-nvidia-ai-and-china"
+    },
+    {
+     "label": "CSMonitor",
+     "url": "https://www.csmonitor.com/USA/Politics/2026/1217/lutnick-commerce-nvidia-chips-china-hearing"
+    }
+   ],
+   "check_run": "q227/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4748,10 +5235,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Commerce was not the agency that delayed the Megaspeed listing. False if records show Commerce held it up. Cannot be determined if the internal process is not documented.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "PBS confirms Lutnick said Bessent's statement was \"completely wrong\" and that he was \"not the holdup\". He also said the first request to list Megaspeed came in September 2026 and was processed swiftly. Bessent said in November that Commerce \"has the pen\". The Federal Register shows the listing took effect Nov. 25, 2026, but I read no internal Commerce or interagency records on where the delay arose.",
+   "evidence": [
+    {
+     "label": "PBS NewsHour, 4 key takeaways",
+     "url": "https://www.pbs.org/newshour/politics/4-key-takeaways-from-howard-lutnicks-testimony-about-nvidia-ai-and-china"
+    },
+    {
+     "label": "Federal Register, Additions to the Entity List (Nov. 25, 2026)",
+     "url": "https://www.federalregister.gov/documents/2026/11/25/2026-23999/additions-to-the-entity-list"
+    }
+   ],
+   "check_run": "q227/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4780,10 +5276,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the first formal request to list Megaspeed came in September 2026 and the listing followed quickly. False if records show an earlier request. Cannot be determined if the request history is not public.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "PBS reports Lutnick said the first request was in September 2026 and was \"processed swiftly\". The warehouse shows the Megaspeed entries on the Entity List effective 2026-11-25, about two months after September. The Commerce and DOJ joint statement dates the investigation to 2024 and Nvidia's no-sell listing to June 2025, but gives no date for any Entity List request, so the request history is not public in anything I read and \"swiftly\" has no stated yardstick.",
+   "evidence": [
+    {
+     "label": "econ.export_control_restricted_parties (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+     "askamerica": true,
+     "sql": "SELECT name, source_list, start_date, federal_register_notice FROM econ.export_control_restricted_parties WHERE name ILIKE '%megaspeed%'"
+    },
+    {
+     "label": "PBS NewsHour takeaways",
+     "url": "https://www.pbs.org/newshour/politics/4-key-takeaways-from-howard-lutnicks-testimony-about-nvidia-ai-and-china"
+    },
+    {
+     "label": "DOJ/Commerce joint statement on Megaspeed",
+     "url": "https://www.justice.gov/opa/pr/joint-statement-department-commerce-and-department-justice-megaspeed-investigation"
+    },
+    {
+     "label": "Unite.ai on the Entity List rule",
+     "url": "https://www.unite.ai/?p=531353"
+    },
+    {
+     "label": "TechCrunch hearing live story",
+     "url": "https://techcrunch.com/2026/12/17/lutnick-testifies-on-megaspeed-delay-as-senators-ask-who-knew-what-and-when/"
+    }
+   ],
+   "check_run": "q228/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4812,10 +5331,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Commerce has proposed or announced a rule requiring chips to carry disabling software for diversion to China. False if no such rule is in the works. Cannot be determined if only the testimony speaks to it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "NPR, TechCrunch and Unite.ai all report Lutnick testifying that Commerce is \"working on a rule\" requiring chipmakers' software to shut chips down if they go to China, expected \"over the next month\". I found no proposed or published rule; the only support is the testimony itself, and Unite.ai says the rule \"remains in development\", so nothing outside the testimony shows a rule proposed or announced.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, publication_date, title FROM fedregister.fr_documents WHERE publication_date >= '2026-11-15' AND (title ILIKE '%chip%' OR title ILIKE '%advanced computing%' OR title ILIKE '%location%') FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "NPR takeaways",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6078568/takeaways-lutnick-commerce-senate-nvidia"
+    },
+    {
+     "label": "TechCrunch on the \"brick\" rule",
+     "url": "https://techcrunch.com/2026/12/17/lutnick-says-he-will-require-tech-to-brick-chips-and-gpus-smuggled-into-china/"
+    },
+    {
+     "label": "Unite.ai on the rule",
+     "url": "https://www.unite.ai/lutnick-proposes-rule-to-disable-ai-chips-smuggled-into-china/"
+    }
+   ],
+   "check_run": "q228/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4844,10 +5382,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Lutnick's sons gained no benefit and he did not discuss Commerce business with them. False if records show such discussions or benefits. Cannot be determined if no record speaks to it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "NPR reports the testimony as stated, and Cantor's fact sheet says Lutnick \"holds no ownership stake in Cantor and is fully divested\". I found no record that speaks to whether he discussed Commerce business with his sons or whether they benefited. His prepared testimony has no mention of his sons.",
+   "evidence": [
+    {
+     "label": "NPR takeaways",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6078568/takeaways-lutnick-commerce-senate-nvidia"
+    },
+    {
+     "label": "Lutnick prepared testimony (PDF)",
+     "url": "https://www.banking.senate.gov/wp-content/uploads/meetings/637c9382-a7ce-4c99-91e9-bb59a37d4491/Lutnick-Testimony-12-17-26_673b2038-195c-48cc-b5cb-d68d830fa1f0.pdf"
+    }
+   ],
+   "check_run": "q228/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4876,10 +5423,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Cantor Fitzgerald's filings contradict Warnock's figures. False if filings support them. Cannot be determined if filings do not show the holdings.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The check reported Cantor Fitzgerald 13F filings in the warehouse showing its Nvidia common stock falling from about 3.49 million shares (Sept. 30, 2025) to 1.78 million (March 31, 2026), which would match Warnock's held-then-sold account, but the filing could not be read directly to confirm it. Cantor says its 13F positions reflect client swap hedges, and the timing relative to any briefing is not in the filings.",
+   "evidence": [
+    {
+     "label": "sec.institutional_holdings (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/sec/#institutional_holdings-table",
+     "askamerica": true,
+     "sql": "SELECT manager_name, report_period, issuer_name, put_call, shares_or_principal, value_thousands, accession_number FROM sec.institutional_holdings WHERE manager_name ILIKE '%cantor fitzgerald%' AND issuer_name ILIKE '%nvidia%' AND year >= 2025 ORDER BY report_period DESC, put_call FETCH FIRST 40 ROWS ONLY"
+    },
+    {
+     "label": "PBS NewsHour takeaways",
+     "url": "https://www.pbs.org/newshour/politics/4-key-takeaways-from-howard-lutnicks-testimony-about-nvidia-ai-and-china"
+    },
+    {
+     "label": "NPR takeaways",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6078568/takeaways-lutnick-commerce-senate-nvidia"
+    }
+   ],
+   "check_run": "q228/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4908,10 +5470,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official records show advanced U.S. chips worth billions reached China's military during Lutnick's tenure. False if records show they did not. Cannot be determined if only allegations exist.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "I read no official record showing billions of dollars of chips reached China's military. The only official record found is the Dec. 8 superseding indictment, which I saw only through news reports: about $2.5 billion in Nvidia servers allegedly diverted and a defendant described as \"affiliated with Megaspeed and the Chinese military.\" Megaspeed denies wrongdoing, the charges are unproven, and the amount reaching military users was not specified in what I found.",
+   "evidence": [
+    {
+     "label": "NPR, 5 takeaways",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6078568/takeaways-lutnick-commerce-senate-nvidia"
+    },
+    {
+     "label": "Roll Call, Senators drill in on Lutnick",
+     "url": "https://rollcall.com/2026/12/17/senators-drill-in-on-lutnick-over-nvidia-chip-smuggling"
+    }
+   ],
+   "check_run": "q220/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4940,10 +5511,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if BIS loosened export controls on Nvidia advanced chips (e.g. allowing H20 or similar sales to China). False if BIS tightened or kept them. Cannot be determined if the rule changes are ambiguous.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Federal Register final rule (91 FR 1684, effective Jan. 15, 2026) changed license review for the Nvidia H200 and equivalent chips to China and Macau from a presumption of denial to case-by-case review, with certification conditions including third-party testing. Roll Call confirms Warren's wording. Conditions remain and a presumption of denial stays for D:5-headquartered entities, so \"rolled back\" is loose, but BIS did loosen the controls.",
+   "evidence": [
+    {
+     "label": "Federal Register, Revision to License Review Policy for Advanced Computing Commodities",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00789.htm"
+    },
+    {
+     "label": "Roll Call, Additional Nvidia, Commerce officials summoned",
+     "url": "https://rollcall.com/2026/12/17/additional-nvidia-commerce-officials-summoned-for-hearings"
+    }
+   ],
+   "check_run": "q220/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4972,10 +5552,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Nvidia's lawyer drafted or edited text of Commerce export rules. False if records show no such role. Cannot be determined if the drafting history is not public.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Roll Call's hearing story says Warren \"framed\" Nvidia's counsel Tim Teter's account as Lutnick and Kessler inviting Nvidia \"to rewrite government rules\". The account is that Nvidia gathered comments from Chinese firms on H200 license terms and sent them to Kessler at BIS. Lutnick said sharing licenses with affected end users is \"common\". No record read shows Nvidia's lawyer drafting or editing the text of an export rule, and none rules it out.",
+   "evidence": [
+    {
+     "label": "Roll Call, Senators drill in on Lutnick",
+     "url": "https://rollcall.com/2026/12/17/senators-drill-in-on-lutnick-over-nvidia-chip-smuggling"
+    },
+    {
+     "label": "Roll Call, Additional Nvidia, Commerce officials summoned",
+     "url": "https://rollcall.com/2026/12/17/additional-nvidia-commerce-officials-summoned-for-hearings"
+    }
+   ],
+   "check_run": "q221/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5004,10 +5593,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show BIS approved chip exports to companies tied to China's military and let the company edit rules. False if records show otherwise. Cannot be determined if only allegations exist.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Roll Call attributes the \"green lit\" and \"edit rules\" assertions to Warren as assertions. Nothing read shows that BIS approved exports to firms tied to China's military or let Nvidia edit rule text. Lutnick said the licenses did not allow military use of the chips. The only support is allegation and a description of Nvidia sending comments to BIS on H200 license terms. Warren's Dec. 14 letter cites a New York Times report on how Nvidia chips ended up within reach of China's military, and asks Commerce to determine whether chips were diverted to military end users. That is a request, not a finding.",
+   "evidence": [
+    {
+     "label": "Roll Call, Additional Nvidia, Commerce officials summoned",
+     "url": "https://rollcall.com/2026/12/17/additional-nvidia-commerce-officials-summoned-for-hearings"
+    },
+    {
+     "label": "Roll Call, Senators drill in on Lutnick",
+     "url": "https://rollcall.com/2026/12/17/senators-drill-in-on-lutnick-over-nvidia-chip-smuggling"
+    },
+    {
+     "label": "Warren et al. letter to Lutnick, Dec. 14, 2026",
+     "url": "https://www.banking.senate.gov/wp-content/uploads/2026/12/2026.12.14-Letter-to-Commerce-re-Export-Control-Actions.pdf"
+    }
+   ],
+   "check_run": "q221/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5036,10 +5638,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if filings show Cantor Fitzgerald holds Nvidia stock or has business tied to Nvidia. False if it has no such interests. Cannot be determined if filings do not show its holdings.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Cantor Fitzgerald, L.P. and Cantor Fitzgerald Investment Advisors L.P. each reported Nvidia positions in 13F filings through 2026-09-30. Cantor Fitzgerald, L.P. held 6,676,062 shares (about $1.34 billion) at 2026-06-30, and the Investment Advisors entity held 156,846 shares (about $35.8 million) at 2026-09-30. NPR also reports Lutnick's sons run the firm, which holds Nvidia stock. The filings settle the test, which asks only whether the firm holds Nvidia stock or has Nvidia-related business. The \"multiple ways\" wording is Warren's characterization and was not tested.",
+   "evidence": [
+    {
+     "label": "sec.institutional_holdings (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/sec/#institutional_holdings-table",
+     "askamerica": true,
+     "sql": "SELECT manager_name, report_period, SUM(shares_or_principal) AS sh, SUM(value_thousands) AS v FROM sec.institutional_holdings WHERE year >= 2025 AND manager_name ILIKE '%cantor fitzgerald%' AND (issuer_name ILIKE '%nvidia%' OR cusip = '67066G104') GROUP BY manager_name, report_period ORDER BY report_period DESC FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "Warehouse sec.institutional_holdings (13F-HR)",
+     "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&type=13F-HR"
+    },
+    {
+     "label": "NPR, 5 takeaways from Lutnick's Senate testimony",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6078568/takeaways-lutnick-commerce-senate-nvidia"
+    }
+   ],
+   "check_run": "q221/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5068,10 +5685,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the hearing record shows Lutnick attributed responsibility to the president, Bessent, Rubio, Hegseth and Greer. False if he did not name them. Cannot be determined if the transcript is unavailable.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "NPR reports Lutnick blamed Bessent and Greer, saying they \"ran the trading relationship with China\" on behalf of President Trump. Roll Call reports he pointed to Bessent and Greer on the affiliates rule. NPR separately notes that Bessent and Rubio are more hawkish toward China than Lutnick, and Warren's quote is NPR's only source for the claim that he blamed Rubio and Hegseth. Neither fetched story shows Lutnick naming Rubio or Hegseth, and the full transcript was not read, so the statement is partly confirmed (Bessent, Greer, the president in effect) and partly unverified (Rubio, Hegseth).",
+   "evidence": [
+    {
+     "label": "NPR, 5 takeaways",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6078568/takeaways-lutnick-commerce-senate-nvidia"
+    },
+    {
+     "label": "Roll Call, Senators drill in on Lutnick",
+     "url": "https://rollcall.com/2026/12/17/senators-drill-in-on-lutnick-over-nvidia-chip-smuggling"
+    }
+   ],
+   "check_run": "q221/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5111,10 +5737,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Export Control Reform Act names Commerce as the lead agency for dual-use export controls. False if it names another agency. Cannot be determined if the statute's wording leaves it open.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Under 50 U.S.C. 4801(10) \"the Secretary\" means the Secretary of Commerce. Section 4813(a) gives that Secretary the control-list, licensing and enforcement authorities, in consultation with State, Defense and Energy. No other agency is named as the lead, though the statute never uses the word \"primary\". PBS reports Warren saying the law makes Commerce the primary agency.",
+   "evidence": [
+    {
+     "label": "50 USC 4801 definitions",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title50/html/USCODE-2023-title50-chap58-sec4801.htm"
+    },
+    {
+     "label": "50 USC 4812 authority of the President",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title50/html/USCODE-2023-title50-chap58-subchapI-sec4812.htm"
+    },
+    {
+     "label": "50 USC 4813 additional authorities",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title50/html/USCODE-2023-title50-chap58-subchapI-sec4813.htm"
+    },
+    {
+     "label": "PBS NewsHour, Warren slams Lutnick",
+     "url": "https://www.pbs.org/newshour/politics/watch-do-you-just-sit-at-the-kiddie-table-warren-slams-lutnick-for-deflecting-blame-in-hearing"
+    }
+   ],
+   "check_run": "q222/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5282,10 +5925,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Entity List is a government-enforced public ban and Nvidia's no-sell list is a private unenforced policy. False if either description is wrong. Cannot be determined if the no-sell list's nature is unknown.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "NPR's reported wording matches Scott's quote in Roll Call, apart from \"non-enforced\" in place of \"non-enforceable\". The Entity List is a public, government-enforced listing. Roll Call quotes Scott describing a license requirement with a presumption of denial, and the warehouse shows Megaspeed listed with a Federal Register citation. The no-sell list is described as Nvidia's voluntary internal policy, which NPR attributes to Warner.",
+   "evidence": [
+    {
+     "label": "econ.export_control_restricted_parties (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+     "askamerica": true,
+     "sql": "SELECT source_list, name, start_date, federal_register_notice FROM econ.export_control_restricted_parties WHERE name ILIKE '%megaspeed%' FETCH FIRST 5 ROWS ONLY"
+    },
+    {
+     "label": "NPR",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6078568/takeaways-lutnick-commerce-senate-nvidia"
+    },
+    {
+     "label": "Roll Call",
+     "url": "https://rollcall.com/2026/12/17/senators-drill-in-on-lutnick-over-nvidia-chip-smuggling"
+    }
+   ],
+   "check_run": "q219/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5314,10 +5972,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Commerce banned exports of one advanced chip to China while permitting exports of a more powerful one. False if the permitted chip was less powerful. Cannot be determined if the chips' specifications cannot be compared.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "CSMonitor reports Scott saying Commerce banned exports on one advanced chip but allowed another \"multiple times more powerful\". Neither Scott nor CSMonitor names the banned chip. The BIS rule of 2026-01-15 moves Nvidia H200 exports to China to case-by-case review, so \"allowed\" fits the H200. I read no document comparing the specifications of the two chips.",
+   "evidence": [
+    {
+     "label": "econ.commerce_control_list (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#commerce_control_list-table",
+     "askamerica": true,
+     "sql": "SELECT eccn, heading, substr(items_controlled,1,600) AS t FROM econ.commerce_control_list WHERE eccn IN ('3A090','4A090') FETCH FIRST 2 ROWS ONLY"
+    },
+    {
+     "label": "CSMonitor",
+     "url": "https://www.csmonitor.com/USA/Politics/2026/1217/lutnick-commerce-nvidia-chips-china-hearing?icid=rss"
+    },
+    {
+     "label": "Federal Register API record of rule 2026-00789",
+     "url": "https://www.federalregister.gov/api/v1/documents.json?conditions[term]=H200+advanced+computing+license+review+policy&conditions[agencies][]=industry-and-security-bureau&order=newest&per_page=5"
+    }
+   ],
+   "check_run": "q219/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5756,10 +6429,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show more than 100 companies identified for the Entity List that Commerce did not add, and Commerce repealed the Biden-era rule. False if either point is wrong. Cannot be determined if the company count is not documented.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The repeal half is confirmed: Commerce formally rescinded the Biden-era AI Diffusion Rule (FR 2026-23529, effective Nov. 19, 2026). Nothing I read documents a count of more than 100 companies identified for the Entity List and not added. The Senate Banking minority letter says only that additions stopped after Oct. 9, 2025, and CSM relays the figure as Van Hollen's.",
+   "evidence": [
+    {
+     "label": "Christian Science Monitor story",
+     "url": "https://www.csmonitor.com/USA/Politics/2026/1217/lutnick-commerce-nvidia-chips-china-hearing?icid=rss"
+    },
+    {
+     "label": "FR 2026-23529 (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-11-19/html/2026-23529.htm"
+    },
+    {
+     "label": "Senate Banking minority letter notice",
+     "url": "https://www.banking.senate.gov/newsroom/minority/warren-presses-trump-administration-over-failure-to-protect-us-economic-and-national-security"
+    }
+   ],
+   "check_run": "q223/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5788,10 +6474,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Federal Register data show Entity List additions dropped sharply in the past year under Trump. False if additions held steady or rose. Cannot be determined if the counts cannot be compiled.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Entity List addition rules in the Federal Register fall sharply. The warehouse shows about 10 addition rules in 2024, about 6 in 2025 (the last on Oct. 9, 2025), and one in the past year (Nov. 25, 2026, FR 2026-23999). The Consolidated Screening List shows Entity List rows by effective year of 510 in 2024, 181 in 2025 and 7 in 2026, though start_date is populated for only part of the rows. The Senate Banking letter also states no additions between Oct. 9, 2025 and its July 2026 date. The chart itself was not seen, but its described drop-off matches the data.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, publication_date, title FROM fedregister.fr_documents WHERE doc_type='RULE' AND LOWER(title) LIKE '%entity list%' AND publication_date >= '2023-01-01' ORDER BY publication_date"
+    },
+    {
+     "label": "econ.export_control_restricted_parties (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+     "askamerica": true,
+     "sql": "SELECT EXTRACT(YEAR FROM start_date) AS yr, COUNT(*) AS n FROM econ.export_control_restricted_parties WHERE source_list='EL' AND start_date IS NOT NULL AND start_date >= DATE '2016-01-01' GROUP BY EXTRACT(YEAR FROM start_date) ORDER BY yr"
+    },
+    {
+     "label": "PBS NewsHour story",
+     "url": "https://www.pbs.org/newshour/politics/4-key-takeaways-from-howard-lutnicks-testimony-about-nvidia-ai-and-china"
+    },
+    {
+     "label": "Senate Banking minority letter notice",
+     "url": "https://www.banking.senate.gov/newsroom/minority/warren-presses-trump-administration-over-failure-to-protect-us-economic-and-national-security"
+    },
+    {
+     "label": "FR 2026-23999 page",
+     "url": "https://www.federalregister.gov/documents/2026/11/25/2026-23999/additions-to-the-entity-list"
+    }
+   ],
+   "check_run": "q223/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6169,10 +6880,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the bill text authorizes state and local prosecutors or officials to prosecute federal officials. False if it does not. Cannot be determined if the text turns on legal interpretation.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The introduced text of H.R. 9694 lets state AGs, DAs and other state officers, and victims, sue the U.S. Attorney General in federal court. It lets them obtain unredacted records and use them in \"any investigation, enforcement action, prosecution\". Section (f) sets federal criminal penalties (18 U.S.C. 1001, 1505, 1519, 2071) for DOJ and FBI personnel who conceal or falsify records. I found no provision that expressly authorizes state or local prosecution of federal officials, so whether the bill does so depends on how state and federal law are read. I did not read the version Congress passed.",
+   "evidence": [
+    {
+     "label": "H.R. 9694 as introduced, govinfo",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr9694ih/html/BILLS-119hr9694ih.htm"
+    },
+    {
+     "label": "Fox News, Trump advocates for Epstein Victims Bill of Rights",
+     "url": "https://www.foxnews.com/politics/trump-advocates-epstein-victims-bill-rights-controversial-veto"
+    }
+   ],
+   "check_run": "q232/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6207,10 +6927,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if no prior federal law has allowed state or local prosecution of federal officials for official acts. False if such prosecutions have been allowed before. Cannot be determined if it turns on legal interpretation.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The introduced bill has no provision that expressly authorizes state prosecution of federal officials. Whether a prior federal law has allowed that is a legal and historical question, and I found no source on it.",
+   "evidence": [
+    {
+     "label": "H.R. 9694 as introduced, govinfo",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr9694ih/html/BILLS-119hr9694ih.htm"
+    },
+    {
+     "label": "Fox News, Trump advocates for Epstein Victims Bill of Rights",
+     "url": "https://www.foxnews.com/politics/trump-advocates-epstein-victims-bill-rights-controversial-veto"
+    }
+   ],
+   "check_run": "q232/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6239,10 +6968,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Justice Department under Trump released millions of pages of Epstein documents and the Biden administration released none. False if the Biden DOJ released Epstein documents or Trump-era releases total far fewer. Cannot be determined if release records are incomplete.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Trump-side half is confirmed. The DOJ released more than 3 million pages on Jan. 30, 2026, with about 500,000 pages released earlier, per search coverage. The Biden-side half (\"not by the Biden Administration\") is not decided. I found no primary source on whether the Biden DOJ released Epstein documents. The search coverage also notes congressional Democrats say the 2026 release was about half the files collected.",
+   "evidence": [
+    {
+     "label": "NPR, DOJ releases tranche of Epstein files, 2026-01-30",
+     "url": "https://www.npr.org/2026/01/30/nx-s1-5693904/epstein-files-doj-trump"
+    },
+    {
+     "label": "Fox News, Trump advocates for Epstein Victims Bill of Rights",
+     "url": "https://www.foxnews.com/politics/trump-advocates-epstein-victims-bill-rights-controversial-veto"
+    }
+   ],
+   "check_run": "q232/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6277,10 +7015,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if an official record shows DOJ has released every Epstein document it may lawfully release. False if a court or DOJ record shows releasable documents withheld. Cannot be determined if it rests only on DOJ's own assertion.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The veto message says DOJ's \"professionals\" concluded \"we have already released every permissible Epstein document\" (3.5 million pages), which is DOJ's own assertion. Contrary claims are from interested parties, not a court or DOJ record: survivor Bensky says about 3 million of roughly 6 million files are out, and the NM AG's suit alleging withheld files was read only as NPR's report because the state page returned 403. No court finding or DOJ record I read shows releasable documents withheld, so neither branch of the test is met.",
+   "evidence": [
+    {
+     "label": "White House veto message",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-185-vetoed/"
+    },
+    {
+     "label": "NPR, Congress overrides veto",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6083878/donald-trump-jeffrey-epstein-transparency"
+    },
+    {
+     "label": "NPR Bensky interview",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6082670/epstein-survivor-reacts-to-trumps-veto-of-epstein-transparency-legislation"
+    },
+    {
+     "label": "PBS/AP",
+     "url": "https://www.pbs.org/newshour/politics/epstein-files-bill-becomes-law-after-senate-and-house-swiftly-override-trumps-veto"
+    }
+   ],
+   "check_run": "q233/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6325,10 +7080,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Constitution bars a second veto of a bill passed over a veto. False if a second veto is possible. Cannot be determined if the situation is legally ambiguous. (Only Trump's statements as reported are the subject; the reporter's legal note is context.)",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Article I, Section 7 says a vetoed bill repassed by two-thirds of each House \"shall become a Law\", and it provides no further presidential action. So a second veto of the same bill is not possible after an override. Trump's wording as NPR printed it is conditional (\"I will VETO again and again if it is resubmitted\"), so he threatened a veto of a resubmitted bill, not of the already-overridden one, and the test's premise is slightly off. I did not read the \"nothing\" Biden remark in the post itself.",
+   "evidence": [
+    {
+     "label": "Constitution transcript (archives.gov)",
+     "url": "https://www.archives.gov/founding-docs/constitution-transcript"
+    },
+    {
+     "label": "Fox News",
+     "url": "https://www.foxnews.com/politics/senate-overrides-trumps-epstein-files-veto-tuberville-casts-lone-no-vote"
+    },
+    {
+     "label": "NPR",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6083878/donald-trump-jeffrey-epstein-transparency"
+    }
+   ],
+   "check_run": "q233/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6357,10 +7125,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if survivors were invited to testify under oath and refused. False if survivors testified under oath (for example at a congressional hearing). Cannot be determined if no record speaks to it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Trump's veto message says the victims were \"invited in April 2026 to hold a public hearing in Congress, but decided against\" and \"refused to testify under oath\". Survivor Dani Bensky told NPR she \"did testify under oath\" at Blanche's hearing, citing a photo of her being sworn in. The Senate Judiciary posted her written testimony for July 16, and PBS covers her opening statement. Neither source I read mentions an oath, and I found no record of the April invitation. The statement is also broader than the test, since it concerns one hearing Trump wanted. It is neither confirmed nor ruled out.",
+   "evidence": [
+    {
+     "label": "White House veto message",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-185-vetoed/"
+    },
+    {
+     "label": "NPR Bensky interview",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6082670/epstein-survivor-reacts-to-trumps-veto-of-epstein-transparency-legislation"
+    },
+    {
+     "label": "Senate Judiciary Bensky testimony",
+     "url": "https://www.judiciary.senate.gov/download/2026-07-16_testimony_benskypdf"
+    },
+    {
+     "label": "PBS Bensky opening statement",
+     "url": "https://www.pbs.org/newshour/politics/watch-epstein-survivor-dani-bensky-says-blanche-has-never-responded-to-them-in-opening-statement"
+    },
+    {
+     "label": "NPR Bensky profile",
+     "url": "https://www.npr.org/2026/07/15/nx-s1-5850397/jeffrey-epstein-todd-blanche-dani-bensky-survivor-victims-sexual-abuse-trafficking"
+    },
+    {
+     "label": "Fox News",
+     "url": "https://www.foxnews.com/politics/senate-overrides-trumps-epstein-files-veto-tuberville-casts-lone-no-vote"
+    }
+   ],
+   "check_run": "q233/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6395,10 +7188,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Trump was not a friend of Epstein. False if records (photos, Trump's own past statements) show a friendship. Cannot be determined if 'friend' cannot be pinned down.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "PBS/AP confirms the quote as printed and says Trump and Epstein \"were friends for years\". Trump's 2002 New York magazine words, as Snopes reproduces them, are \"I've known Jeff for fifteen years. Terrific guy... He's a lot of fun to be with.\" In 2019 he said \"I knew him like everybody in Palm Beach knew him\" and \"I had a falling out\". Those are records of a long, warm acquaintance, but none uses \"friend\". Because \"friend\" has no fixed meaning, they do not rule out every ordinary reading.",
+   "evidence": [
+    {
+     "label": "PBS/AP",
+     "url": "https://www.pbs.org/newshour/politics/epstein-files-bill-becomes-law-after-senate-and-house-swiftly-override-trumps-veto"
+    },
+    {
+     "label": "Snopes (2002 quote, 2019 reply)",
+     "url": "https://www.snopes.com/fact-check/trump-epstein-terrific-guy/"
+    },
+    {
+     "label": "NPR Bensky interview",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6082670/epstein-survivor-reacts-to-trumps-veto-of-epstein-transparency-legislation"
+    }
+   ],
+   "check_run": "q233/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7411,10 +8217,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Entity List and a company's no-sell list are legally distinct instruments. False if they are the same. Cannot be determined if the no-sell list's nature is unknown.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Entity List is a Commerce BIS regulatory list (15 CFR 744 Supp. 4) that requires licenses with a presumption of denial. Nvidia's no-sell list is an internal corporate policy. Roll Call reports Sen. Scott describing it as \"internal, non-public, non-enforceable\". Lutnick equated the two.",
+   "evidence": [
+    {
+     "label": "econ.export_control_restricted_parties (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+     "askamerica": true,
+     "sql": "SELECT name, source_list, start_date, federal_register_notice, country FROM econ.export_control_restricted_parties WHERE name ILIKE '%megaspeed%' OR name ILIKE '%alice%huang%'"
+    },
+    {
+     "label": "Roll Call, Lutnick hearing story",
+     "url": "https://rollcall.com/2026/12/17/senators-drill-in-on-lutnick-over-nvidia-chip-smuggling"
+    },
+    {
+     "label": "PBS NewsHour interview",
+     "url": "https://www.pbs.org/newshour/show/u-s-can-no-longer-trust-corporations-to-keep-ai-chips-out-of-china-gop-sen-banks-says"
+    }
+   ],
+   "check_run": "q209/askamerica/2026-12-18",
    "counter_statements": [
     189
    ],
@@ -7445,10 +8266,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Megaspeed was added to the Entity List about three weeks before Dec. 17, 2026. False if it was added at a markedly different time. Cannot be determined if the listing date cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse shows three Megaspeed entities (Singapore, Malaysia, Thailand) on the Entity List with effective date 2026-11-25, citing 91 FR 76149. That is 22 days before Dec. 17, about three weeks. Roll Call also reports BIS listed Megaspeed \"late last month\".",
+   "evidence": [
+    {
+     "label": "econ.export_control_restricted_parties (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+     "askamerica": true,
+     "sql": "SELECT name, source_list, start_date, federal_register_notice, country FROM econ.export_control_restricted_parties WHERE name ILIKE '%megaspeed%' OR name ILIKE '%alice%huang%'"
+    },
+    {
+     "label": "Roll Call, Lutnick hearing story",
+     "url": "https://rollcall.com/2026/12/17/senators-drill-in-on-lutnick-over-nvidia-chip-smuggling"
+    },
+    {
+     "label": "PBS NewsHour interview",
+     "url": "https://www.pbs.org/newshour/show/u-s-can-no-longer-trust-corporations-to-keep-ai-chips-out-of-china-gop-sen-banks-says"
+    }
+   ],
+   "check_run": "q209/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7477,10 +8313,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Bessent and Rubio urged Lutnick months earlier to list Megaspeed. False if they did not. Cannot be determined if only conflicting accounts exist.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Bessent's CNBC remarks, read via Bloomberg Government, say Treasury, Defense, USTR and State favored listing Megaspeed for months, but not that he personally told Lutnick. The only Rubio-to-Lutnick account is an anonymously sourced Axios report of a memo, seen only in a search summary, and Lutnick told senators Bessent and Greer did not agree until November, so the accounts conflict.",
+   "evidence": [
+    {
+     "label": "econ.export_control_restricted_parties (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+     "askamerica": true,
+     "sql": "SELECT name, source_list, start_date, federal_register_notice FROM econ.export_control_restricted_parties WHERE name ILIKE '%megaspeed%'"
+    },
+    {
+     "label": "PBS NewsHour interview with Sen. Banks",
+     "url": "https://www.pbs.org/newshour/show/u-s-can-no-longer-trust-corporations-to-keep-ai-chips-out-of-china-gop-sen-banks-says"
+    },
+    {
+     "label": "Bloomberg Government, Bessent on CNBC",
+     "url": "https://news.bgov.com/artificial-intelligence/treasury-wanted-to-blacklist-megaspeed-for-months-bessent-says"
+    },
+    {
+     "label": "Winbuzzer, Lutnick testimony",
+     "url": "https://winbuzzer.com/2026/12/17/us-cabinet-secretaries-clash-over-delay-in-blacklisting-nvidia-chip-buyer-xcxwbn/"
+    }
+   ],
+   "check_run": "q210/askamerica/2026-12-18",
    "counter_statements": [
     192
    ],
@@ -7587,10 +8442,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Entity List and a private no-sell list have the same legal effect on all U.S. suppliers. False if the Entity List binds all U.S. suppliers and the no-sell list binds only Nvidia. Cannot be determined if the no-sell list's scope is unknown.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "Part 744 as codified in the 2024 CFR makes Entity List additions an ERC decision, implemented by BIS as a license requirement for items subject to the EAR. CBS reports that violating the Entity List can bring criminal charges, civil fines and loss of export rights, while Nvidia's no-sell list is voluntary company policy with no legal penalties; the CBS no-sell story also reports that Lutnick himself testified Nvidia has separate legal duties under federal \"know-your-customer\" rules. Neither list is a single legal regime that binds both the same way, so the \"same effect\" statement is not supported on the legal-effect test. The Entity List binds all U.S. suppliers and Nvidia's list binds no one legally, which is close to the test's \"False\" branch.",
+   "evidence": [
+    {
+     "label": "econ.export_control_restricted_parties (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+     "askamerica": true,
+     "sql": "SELECT name, source_list, start_date, federal_register_notice FROM econ.export_control_restricted_parties WHERE name ILIKE '%megaspeed%' OR name ILIKE '%alice huang%' OR name ILIKE '%kang wei%'"
+    },
+    {
+     "label": "PBS NewsHour",
+     "url": "https://www.pbs.org/newshour/show/lutnick-defiant-as-bipartisan-scrutiny-grows-over-nvidia-chips-reaching-china"
+    },
+    {
+     "label": "CBS no-sell list story",
+     "url": "https://www.cbsnews.com/news/lutnick-nvidia-no-sell-list-entity-list-megaspeed/"
+    },
+    {
+     "label": "CBS breaking down",
+     "url": "https://www.cbsnews.com/news/breaking-down-lutnicks-claims-during-his-congressional-testimony-on-nvidia-chip-scandal/"
+    },
+    {
+     "label": "15 CFR part 744 (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/CFR-2024-title15-vol2/xml/CFR-2024-title15-vol2-part744.xml"
+    }
+   ],
+   "check_run": "q229/askamerica/2026-12-18",
    "counter_statements": [
     140,
     184
@@ -7628,10 +8506,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the China price premium for these chips rose from about three times to six times. False if records show otherwise. Cannot be determined if no price data are found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "I found no record of a three-times or six-times China price premium for these chips. The hearing statement does not name the chip. A web search returned secondary reports of premiums of roughly 50% to nearly 100% (B200 racks, H200 servers, B300 servers), none showing three times or six times. I did not read those pages with web_fetch, so the premiums are not confirmed here.",
+   "evidence": [
+    {
+     "label": "PBS NewsHour (quote confirmed, no data)",
+     "url": "https://www.pbs.org/newshour/show/lutnick-defiant-as-bipartisan-scrutiny-grows-over-nvidia-chips-reaching-china"
+    }
+   ],
+   "check_run": "q229/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7660,10 +8543,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Alice Huang and Kang Wei have been charged with diverting chips to China. False if no charges exist. Cannot be determined if charges are pending and not public.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "CBS reports the December superseding indictment charges Shuwei Shao and refers to an unnamed 'Owner-1' matching Alice Huang, who is not charged in it; Kang Wei is not named as charged in what was read. The indictment itself could not be read directly, and a sealed or later charge cannot be ruled out; in the same testimony Lutnick said he expected the two to be indicted soon.",
+   "evidence": [
+    {
+     "label": "CBS Alice Huang indictment story",
+     "url": "https://www.cbsnews.com/news/howard-lutnick-alice-huang-indictment-todd-blanche/"
+    },
+    {
+     "label": "CBS breaking down",
+     "url": "https://www.cbsnews.com/news/breaking-down-lutnicks-claims-during-his-congressional-testimony-on-nvidia-chip-scandal/"
+    }
+   ],
+   "check_run": "q229/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7692,10 +8584,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if law or regulation makes Treasury and USTR responsible for Entity List additions. False if the End-User Review Committee chaired by Commerce makes them. Cannot be determined if it turns on interpretation of the process.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "15 CFR 744.16(d) and Supplement No. 5 to Part 744 say the End-User Review Committee makes the Entity List decisions. It is composed of Commerce (Chair), State, Defense, Energy and, \"where appropriate, the Treasury.\" USTR is not named, and the regulation does not make Treasury or USTR responsible for additions. The regulation does not rule out the policy influence Lutnick describes.",
+   "evidence": [
+    {
+     "label": "15 CFR part 744 (govinfo, 2024 edition)",
+     "url": "https://www.govinfo.gov/content/pkg/CFR-2024-title15-vol2/xml/CFR-2024-title15-vol2-part744.xml"
+    },
+    {
+     "label": "CBS breaking down",
+     "url": "https://www.cbsnews.com/news/breaking-down-lutnicks-claims-during-his-congressional-testimony-on-nvidia-chip-scandal/"
+    }
+   ],
+   "check_run": "q229/askamerica/2026-12-18",
    "counter_statements": [
     186,
     193
@@ -7761,10 +8662,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if regulations assign Entity List additions to a body other than the Commerce secretary. False if Commerce (via the End-User Review Committee it chairs) makes them. Cannot be determined if it turns on interpretation.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "15 CFR 744.16(d) says the End-User Review Committee, with Commerce as Chair and State, Defense, Energy and, where appropriate, Treasury as members, \"generally makes decisions regarding additions\" to the Entity List. So the regulation assigns additions to an interagency committee, not to the Secretary personally. The test's false branch (\"Commerce, via the ERC it chairs, makes them\") describes the same facts, so the test cannot separate the two readings. The text I read does not say whether the Secretary sets the committee's agenda or can direct the Commerce vote. Bessent's reported remark that \"Commerce has the pen\" is a secondary source and only points to Commerce's role.",
+   "evidence": [
+    {
+     "label": "eCFR 15 CFR 744.16",
+     "url": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-15?part=744&section=744.16"
+    },
+    {
+     "label": "CBS News breakdown",
+     "url": "https://www.cbsnews.com/news/breaking-down-lutnicks-claims-during-his-congressional-testimony-on-nvidia-chip-scandal/"
+    }
+   ],
+   "check_run": "q230/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7793,10 +8703,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show BIS uncovered Megaspeed and Alice Huang. False if another agency did. Cannot be determined if the case origin is not documented.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Per the Commerce–DOJ joint statement as quoted by the NY Post, Commerce opened a Megaspeed investigation in 2024 \"after identifying suspicious activity through proactive monitoring.\" The statement also says BIS agents, with Singaporean law enforcement, made a June 2025 on-site check and interviewed CEO Alice Huang. That is Commerce's own account, and I did not read the statement itself. It does not say BIS was the first to identify Alice Huang. A web search summary (NYT via Taiwan News, not opened) mentions Taiwan tracking her trips \"at Washington's suggestion\". I could not check that and it does not name the agency.",
+   "evidence": [
+    {
+     "label": "NY Post on the Commerce/DOJ statement",
+     "url": "https://nypost.com/2026/11/17/us-news/commerce-department-reveals-megaspeed-chip-smuggling-probe-was-launched-in-2024/"
+    },
+    {
+     "label": "CBS News breakdown",
+     "url": "https://www.cbsnews.com/news/breaking-down-lutnicks-claims-during-his-congressional-testimony-on-nvidia-chip-scandal/"
+    }
+   ],
+   "check_run": "q230/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7825,10 +8744,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if no record shows Lutnick discussed Commerce business with his sons since confirmation. False if a record shows he did. Cannot be determined since it concerns private conversations.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The statement concerns private conversations, and I found no record that decides it. Vanity Fair reports messages in which Brandon Lutnick wrote \"Talking to my dad about CZ tonight\" in early February 2025, before confirmation. It also says Brandon \"stayed in touch with his father throughout\" the following months, and that Lutnick wrote CZ discussions should be kept confidential \"before I'm confirmed\" and \"Even after.\" Cantor says Brandon \"never discussed anything related to CZ\" after Lutnick joined the administration, and Commerce says the Secretary does not discuss Cantor business decisions. None of these records shows a specific Commerce-business conversation after February 18, 2025, and none rules one out. The test's \"true if no record shows\" branch would be met by the absence of evidence, so it settles nothing here.",
+   "evidence": [
+    {
+     "label": "Vanity Fair",
+     "url": "https://www.vanityfair.com/story/howard-lutnick-cz-cantor-fitzgerald"
+    },
+    {
+     "label": "Raw Story relay",
+     "url": "https://www.rawstory.com/howard-lutnick-2678753942/"
+    },
+    {
+     "label": "CBS News breakdown",
+     "url": "https://www.cbsnews.com/news/breaking-down-lutnicks-claims-during-his-congressional-testimony-on-nvidia-chip-scandal/"
+    }
+   ],
+   "check_run": "q230/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7857,10 +8789,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the texts reported by Vanity Fair predate Lutnick's confirmation. False if any postdate it. Cannot be determined if the texts' dates are unknown.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The father-son text Vanity Fair quotes was sent in the first week of February 2025, before the February 18, 2025 confirmation (the date is from a web search summary only). Vanity Fair also reports that Brandon Lutnick told an associate in April 2025 that \"careful\" and \"good progress\" were being made on the business discussions, and that the deal was announced in August 2025. Those later messages are between Brandon and an associate, not between Brandon and his father. The test's \"any postdate\" branch turns on whether \"the texts\" means only the father-son text or all the messages Vanity Fair reviewed, and the statement does not say which. The father-son text itself predates confirmation, so that part of the statement holds. Whether the April 2025 messages count is a reading question. The article's own wording is that Brandon \"stayed in touch with his father throughout, messages reviewed by Vanity Fair show,\" across the months that followed, and it does not date those father-son messages. I did not read the rest of the article.",
+   "evidence": [
+    {
+     "label": "Vanity Fair",
+     "url": "https://www.vanityfair.com/story/howard-lutnick-cz-cantor-fitzgerald"
+    },
+    {
+     "label": "Raw Story relay",
+     "url": "https://www.rawstory.com/howard-lutnick-2678753942/"
+    },
+    {
+     "label": "CBS News breakdown",
+     "url": "https://www.cbsnews.com/news/breaking-down-lutnicks-claims-during-his-congressional-testimony-on-nvidia-chip-scandal/"
+    }
+   ],
+   "check_run": "q230/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7889,10 +8834,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if DOJ or Commerce records show 18 people charged in six chip-smuggling investigations including Super Micro. False if the records show different figures. Cannot be determined if records are incomplete. ('More than any prior administration' is tested only against counts found.)",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The BIS FY2025 annual report calls the three-defendant Super Micro indictment \"the largest semiconductor smuggling case ever\", which supports that part. I found no DOJ or Commerce record of \"18 people charged across six investigations\". The \"more than any prior administration\" comparison has no counts to test against. The second CBS story reports Super Micro began as a BIS export enforcement case.",
+   "evidence": [
+    {
+     "label": "BIS FY2025 Annual Report",
+     "url": "https://www.bis.gov/media/documents/fy2025-bis-annual-report.pdf"
+    },
+    {
+     "label": "CBS News story",
+     "url": "https://www.cbsnews.com/news/breaking-down-lutnicks-claims-during-his-congressional-testimony-on-nvidia-chip-scandal/"
+    },
+    {
+     "label": "CBS News story on BIS probes",
+     "url": "https://www.cbsnews.com/news/lutnick-commerce-nvidia-chip-smuggling-cases-fbi/"
+    }
+   ],
+   "check_run": "q231/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7921,10 +8879,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if BIS records show a 20-fold rise in export control penalties in 2025 over 2024, 50 more indictments and 40% more inspections. False if the records show different figures. Cannot be determined if records are unavailable.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "The BIS FY2025 annual report puts calendar-2025 penalties at about $324M against about $16M in 2024, which it calls an \"18-fold\" increase, not 20-fold. Indictments were 162 in 2025 and 112 in 2024, a rise of 50, which matches. The report has no \"40%\" or \"inspections\" figure. It reports 1,840 end-use checks in FY25 and gives no year-over-year comparison for them.",
+   "evidence": [
+    {
+     "label": "BIS FY2025 Annual Report, pages 3, 8-10",
+     "url": "https://www.bis.gov/media/documents/fy2025-bis-annual-report.pdf"
+    },
+    {
+     "label": "CBS News story",
+     "url": "https://www.cbsnews.com/news/breaking-down-lutnicks-claims-during-his-congressional-testimony-on-nvidia-chip-scandal/"
+    }
+   ],
+   "check_run": "q231/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7953,10 +8920,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show no one in the administration raised Megaspeed's listing with Lutnick before November 2026. False if records show earlier contacts. Cannot be determined if internal communications are not public.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The CBS story confirms Lutnick answered \"Of course not\" to Sen. Cortez Masto's question. It also reports that Bessent challenged him in the Situation Room on Nov. 5, citing Axios and CNN. No primary record of private contacts is public.",
+   "evidence": [
+    {
+     "label": "CBS News story",
+     "url": "https://www.cbsnews.com/news/breaking-down-lutnicks-claims-during-his-congressional-testimony-on-nvidia-chip-scandal/"
+    }
+   ],
+   "check_run": "q231/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7985,10 +8957,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the delay came from the interagency End-User Review Committee needing agreement from Defense, State and others. False if records show Commerce caused the delay. Cannot be determined if the process is not documented.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "PBS carries Lutnick's testimony that the delay came from several agencies, from DOD to State, having to agree. CBS reports he named the End-User Review Committee (Commerce, Defense, State, Energy and occasionally Treasury). It also reports Bessent saying on CNBC that other agencies favored listing for months but \"Commerce has the pen\". I read no primary ERC record, so the test's branches are not decided.",
+   "evidence": [
+    {
+     "label": "PBS NewsHour story",
+     "url": "https://www.pbs.org/newshour/show/lutnick-defiant-as-bipartisan-scrutiny-grows-over-nvidia-chips-reaching-china"
+    },
+    {
+     "label": "CBS News story",
+     "url": "https://www.cbsnews.com/news/breaking-down-lutnicks-claims-during-his-congressional-testimony-on-nvidia-chip-scandal/"
+    }
+   ],
+   "check_run": "q231/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8145,10 +9126,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official records show large-scale diversion of advanced chips to China. False if records show only minor diversion. Cannot be determined if 'industrial-scale' cannot be pinned down.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "PBS's transcript has Warren saying \"industrial-scale advanced chip diversion to China\" when asking about Lutnick's responsibility. The records I read show real diversion: a DOJ indictment alleging about $510 million in Nvidia-chip servers exported to China via shell companies, and a Megaspeed investigation. The CFR piece (Dec. 15) says the number of chips is \"unknown\". No official count or definition of \"industrial-scale\" exists to place the claim above or below the test's threshold, and the test's \"minor diversion\" branch is ruled out only if the DOJ allegations hold.",
+   "evidence": [
+    {
+     "label": "PBS NewsHour, Lutnick defiant (transcript)",
+     "url": "https://www.pbs.org/newshour/show/lutnick-defiant-as-bipartisan-scrutiny-grows-over-nvidia-chips-reaching-china"
+    },
+    {
+     "label": "Senate Banking, Banks and Warren letter on the Supermicro indictment",
+     "url": "https://www.banking.senate.gov/newsroom/minority/senators-banks-and-warren-urge-commerce-secretary-lutnick-to-suspend-or-reconsider-nvidia-export-licenses-amid-supermicro-chip-diversion-indictment"
+    },
+    {
+     "label": "CFR, Five Things Congress Needs to Know From Lutnick",
+     "url": "https://www.cfr.org/articles/five-things-congress-needs-to-know-from-lutnick"
+    }
+   ],
+   "check_run": "q222/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8177,10 +9171,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Federal Register data show over 440 Entity List additions per year in 2022-2024, 183 in 2025 and seven in 2026. False if the data differ substantially. Cannot be determined if the counts cannot be compiled.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Consolidated Screening List in the warehouse shows 518 (2022), 447 (2023), 510 (2024), 181 (2025) and 7 (2026) Entity List entries by earliest effective date. That matches \"over 440\" each year in 2022-2024, 183 in 2025 (the snapshot is two lower, and it omits delisted parties) and seven in 2026. This is a count of currently listed entries, not of Federal Register additions; I did not read the Federal Register rules or the hearing chart.",
+   "evidence": [
+    {
+     "label": "econ.export_control_restricted_parties (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+     "askamerica": true,
+     "sql": "SELECT substr(CAST(start_date AS VARCHAR),1,4) y, COUNT(*) n FROM econ.export_control_restricted_parties WHERE source_list='EL' GROUP BY substr(CAST(start_date AS VARCHAR),1,4) ORDER BY y"
+    },
+    {
+     "label": "CBS News story (reports the chart as stated)",
+     "url": "https://www.cbsnews.com/news/breaking-down-lutnicks-claims-during-his-congressional-testimony-on-nvidia-chip-scandal/"
+    }
+   ],
+   "check_run": "q224/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8209,10 +9214,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the bill text requires DOJ to disclose sensitive information identifying survivors. False if it protects survivors' identities. Cannot be determined if it turns on legal interpretation.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "H.R. 185 Sec. 4(c)(1) requires DOJ to give state attorneys general, district attorneys and other authorized state officers full unredacted access to records that may be redacted for victim identifying information. Sec. 4(b)(1) gives a victim unredacted records about herself on request. The same text limits further use by protective orders and sealing (4(c)(2)-(3)) and lets DOJ redact other victims' information when answering a victim's request (4(b)(2)). It sets no consent requirement, but it also does not order public release of victim identities. Which branch the test lands on depends on how \"disclose\" and the safeguards are read, so it is a legal reading. The Trump quote also appears in the PBS piece as he said it.",
+   "evidence": [
+    {
+     "label": "Congressional Record veto message, Dec 16 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7516-2.htm"
+    },
+    {
+     "label": "H.R. 185 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185eh/html/BILLS-119hr185eh.htm"
+    },
+    {
+     "label": "PBS NewsHour",
+     "url": "https://www.pbs.org/newshour/show/congress-pushes-back-against-trump-overriding-his-epstein-files-veto"
+    }
+   ],
+   "check_run": "q234/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8241,10 +9259,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if an official finding cleared Trump in the Epstein investigation. False if no such finding exists. Cannot be determined if 'exonerated' cannot be tied to a record.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "I found no official finding, DOJ record or court ruling clearing Trump in the Epstein investigation. The veto message and PBS carry only the assertion itself. A PBS/PolitiFact explainer says there is no publicly documented evidence tying him to Epstein's crimes, which is the absence of a finding rather than a clearance. My search-based summary that fact-checkers call \"exonerated\" a mischaracterization is secondary and not relied on. The veto message wording is \"I've been fully exonerated, and was never even a subject of the Epstein Investigation\".",
+   "evidence": [
+    {
+     "label": "Congressional Record veto message",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7516-2.htm"
+    },
+    {
+     "label": "PBS NewsHour",
+     "url": "https://www.pbs.org/newshour/show/congress-pushes-back-against-trump-overriding-his-epstein-files-veto"
+    },
+    {
+     "label": "PBS/PolitiFact on the DOJ memo",
+     "url": "https://www.pbs.org/newshour/politics/what-to-know-about-the-dismissal-of-the-epstein-files-by-trumps-justice-department"
+    }
+   ],
+   "check_run": "q234/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8273,10 +9304,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if an official record shows DOJ released every file it may legally release. False if records show releasable files withheld. Cannot be determined if it rests only on DOJ's assertion.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The veto message says \"According to the Department's professionals, we have already released every permissible Epstein document\", so the claim rests on DOJ's own assertion. CBS reports DOJ identified about 6 million pages and withheld about 3 million for duplication, privilege or irrelevance. PBS says only about half were released. Lawmakers dispute that DOJ complied. No independent record settles whether any releasable file is still withheld. The bill's survivor-identity and \"attack federal officials\" points are the same as in S208.",
+   "evidence": [
+    {
+     "label": "Congressional Record veto message",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7516-2.htm"
+    },
+    {
+     "label": "CBS News",
+     "url": "https://www.cbsnews.com/news/epstein-bill-house-overrides-trump-veto/"
+    },
+    {
+     "label": "PBS NewsHour",
+     "url": "https://www.pbs.org/newshour/show/congress-pushes-back-against-trump-overriding-his-epstein-files-veto"
+    }
+   ],
+   "check_run": "q234/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8305,10 +9349,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official records name unindicted co-conspirators of Epstein who remain uncharged. False if all named co-conspirators were charged. Cannot be determined if the records are sealed.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The 2007 non-prosecution agreement, an official record, says the U.S. will not charge \"any potential co-conspirators of Epstein, including but not limited to Sarah Kellen, Adriana Ross, Lesley Groff, or Nadia Marcinkova.\" That names co-conspirators who were granted immunity. I read no document confirming that none has since been charged. A web search found no report of charges against any of the four, but those results were secondary and some conflicted. The agreement says \"potential,\" not \"unindicted,\" and the \"walk free\" phrasing is a characterization.",
+   "evidence": [
+    {
+     "label": "Non-prosecution agreement (14 pp.)",
+     "url": "https://reason.com/wp-content/uploads/2021/08/Non-Prosecution-Agreement-1433.pdf"
+    },
+    {
+     "label": "CBS News (quote in context)",
+     "url": "https://www.cbsnews.com/news/epstein-bill-house-overrides-trump-veto/"
+    },
+    {
+     "label": "NPR/KUOW (Maxwell the only associate convicted)",
+     "url": "https://www.kuow.org/npr-news/2026-12-01/bill-allowing-epstein-survivors-to-sue-the-justice-department-passes-in-the-house"
+    }
+   ],
+   "check_run": "q201/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8433,10 +9490,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the veto was issued late at night on Dec. 16. False if it was issued during the day. Cannot be determined if the time is not on record.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "CBS reports Trump's veto message reached the House clerk \"late Wednesday\" (Dec. 16), \"just minutes before a midnight deadline\" (12:01 a.m. Dec. 17), and the CBS override story quotes Merkley's line. The test's \"late at night on Dec. 16\" branch fits, though CBS gives no exact clock time. \"Dark of night\" is a figurative phrase and I did not test it separately.",
+   "evidence": [
+    {
+     "label": "CBS News, Trump vetoes Epstein bill ahead of midnight deadline",
+     "url": "https://www.cbsnews.com/news/trump-vetoes-epstein-bill-ahead-of-midnight-deadline/"
+    },
+    {
+     "label": "CBS News, House overrides veto",
+     "url": "https://www.cbsnews.com/news/epstein-bill-house-overrides-trump-veto/"
+    }
+   ],
+   "check_run": "q204/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -32616,10 +33682,31 @@
    "kind": "factual",
    "test": "True if Congress passed and Trump signed the Epstein Files Transparency Act last year requiring release of DOJ files. False if it was not signed. Cannot be determined if the record cannot be found. (The description of Epstein's politics is not assessed.)",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse shows H.R. 4405, the Epstein Files Transparency Act, \"Signed by President\" on 2025-11-19 and \"Became Public Law No: 119-38\". Public Law 119-38, approved Nov. 19, 2025, requires the Attorney General to publicly release unclassified DOJ records on Epstein within 30 days, subject to its listed withholdings. The veto message wording appears in the Congressional Record as read. The test as written is met.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=4405 ORDER BY action_seq DESC FETCH FIRST 5 ROWS ONLY"
+    },
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text, law_number FROM law.bills WHERE congress=119 AND ((bill_type='hr' AND bill_number IN (4405,185)) OR title ILIKE '%Epstein%')"
+    },
+    {
+     "label": "Public Law 119-38",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ38/html/PLAW-119publ38.htm"
+    },
+    {
+     "label": "Congressional Record veto message",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7516-2.htm"
+    }
+   ],
+   "check_run": "q234/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -32648,10 +33735,19 @@
    "kind": "factual",
    "test": "True if DOJ records show hundreds of staff reviewing millions of pages over two years. False if records differ. Cannot be determined if DOJ has not published the figures.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "DOJ's press release says \"more than 500 attorneys and reviewers from the Department contributed\", which fits \"hundreds of public servants\", and the release totals nearly 3.5 million pages. It gives no figure for time or resources spent, for the two-year duration, or for \"many millions of pages reviewed\". The test needs hundreds of staff reviewing millions of pages over two years, and the staff and page counts fit but the duration and the pages reviewed are not published.",
+   "evidence": [
+    {
+     "label": "DOJ press release, Jan 30, 2026",
+     "url": "https://www.justice.gov/opa/pr/department-justice-publishes-35-million-responsive-pages-compliance-epstein-files"
+    },
+    {
+     "label": "Congressional Record veto message, Dec 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7516-2.htm"
+    }
+   ],
+   "check_run": "q235/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -32680,10 +33776,15 @@
    "kind": "factual",
    "test": "True if DOJ's website hosts more than 3.5 million pages of Epstein documents. False if far fewer. Cannot be determined if the total is not published.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "DOJ's Jan. 30, 2026 release, headlined '3.5 Million Responsive Pages', puts the combined production at 'nearly 3.5 million pages'. The statement says 'more than 3.5 million'; the current page count on DOJ's Epstein website was not read, so whether later releases pushed the total past 3.5 million is open.",
+   "evidence": [
+    {
+     "label": "DOJ press release, Jan 30, 2026",
+     "url": "https://www.justice.gov/opa/pr/department-justice-publishes-35-million-responsive-pages-compliance-epstein-files"
+    }
+   ],
+   "check_run": "q235/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -32712,10 +33813,19 @@
    "kind": "factual",
    "test": "True if this is the largest disclosure about a single case in U.S. history. Cannot be determined if no objective comparison exists. False if a larger single-case disclosure is on record.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "No source I read ranks single-case disclosures, so no published comparison supports or rules out \"largest in history\". DOJ describes the release as nearly 3.5 million pages, more than 2,000 videos and 180,000 images, but I found no record of a larger single-case disclosure.",
+   "evidence": [
+    {
+     "label": "DOJ press release, Jan 30, 2026",
+     "url": "https://www.justice.gov/opa/pr/department-justice-publishes-35-million-responsive-pages-compliance-epstein-files"
+    },
+    {
+     "label": "Congressional Record veto message, Dec 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7516-2.htm"
+    }
+   ],
+   "check_run": "q235/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -32744,10 +33854,19 @@
    "kind": "factual",
    "test": "True if the Biden DOJ reviewed the Epstein matter and released nothing in four years. False if it released documents or took public action. Cannot be determined if records are incomplete.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "A DOJ Inspector General report on the Bureau of Prisons' custody of Epstein, released during the Biden administration, led to charges against two jail employees, so there was public Justice Department action on Epstein in those years. That report concerns his custody and death, not the DOJ's Epstein case files, and no record read settles whether the Biden DOJ studied or released those files.",
+   "evidence": [
+    {
+     "label": "DOJ OIG press release, June 27, 2023",
+     "url": "https://oig.justice.gov/news/doj-oig-releases-report-bops-custody-care-and-supervision-jeffrey-epstein-metropolitan"
+    },
+    {
+     "label": "Congressional Record veto message, Dec 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7516-2.htm"
+    }
+   ],
+   "check_run": "q235/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -32776,10 +33895,23 @@
    "kind": "factual",
    "test": "True if records show the victims were invited in April 2026 to a public hearing and declined. False if they accepted or no invitation exists. Cannot be determined if records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Melania Trump called on Congress on April 9, 2026 for hearings with survivors. On April 10 Chairman Comer said \"we will have hearings\" and that \"some victims who are willing to come in, [but] most victims aren't.\" The same day 15 survivors issued a joint statement opposing the call. I found no record that a formal invitation to a public hearing was issued in April and declined. A May 12, 2026 Democratic-led field hearing in West Palm Beach did hear survivors' representatives and one victim.",
+   "evidence": [
+    {
+     "label": "Fox News, survivors push back on Melania Trump hearing call",
+     "url": "https://www.foxnews.com/politics/epstein-survivors-push-back-melania-trump-hearing-call-comer-vows-hearings.print"
+    },
+    {
+     "label": "WLRN, May 12 West Palm Beach field hearing",
+     "url": "https://www.wlrn.org/light/law-justice/2026-05-12/survivors-jeffrey-epstein-congressional-hearing-west-palm-beach"
+    },
+    {
+     "label": "Congressional Record, veto message",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7516-2.htm"
+    }
+   ],
+   "check_run": "q236/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -32808,10 +33940,27 @@
    "kind": "factual",
    "test": "True if an official finding cleared Trump and records show he was never a subject of the investigation. False if records show he was a subject. Cannot be determined if 'exonerated' cannot be tied to a record.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "I found no official finding clearing Trump. The July 2025 DOJ/FBI memo, as reported by CBS, says only that investigators found no evidence to predicate an investigation of uncharged third parties and does not name him. AP reports he \"has not been accused of wrongdoing\" but that his name appears repeatedly in the released documents. I found no record either way on whether he was ever a \"subject\" of the investigation.",
+   "evidence": [
+    {
+     "label": "AP via PBS, override of the veto",
+     "url": "https://www.pbs.org/newshour/politics/epstein-files-bill-becomes-law-after-senate-and-house-swiftly-override-trumps-veto"
+    },
+    {
+     "label": "CBS News on the DOJ/FBI memo",
+     "url": "https://www.cbsnews.com/news/jeffrey-epstein-client-list-died-by-suicide-justice-department-review/"
+    },
+    {
+     "label": "PolitiFact, Epstein falsehoods and Trump",
+     "url": "https://politifact.com/article/2025/dec/17/fact-check-jeffrey-epstein-trump-clinton-files/"
+    },
+    {
+     "label": "Congressional Record, veto message",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7516-2.htm"
+    }
+   ],
+   "check_run": "q236/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -32851,10 +34000,33 @@
    "kind": "factual",
    "test": "True if all releasable material is already public so the bill would release nothing more. False if the bill would compel additional releases. Cannot be determined if it turns on prediction.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "H.R. 185 amends section 2(c)(1) of the Epstein Files Transparency Act by striking permitted-withholding subparagraph (E), the classified-information exemption. It also adds a clarification to the prohibited-withholdings provision in section 2(b). It gives victims, state officers and Members of Congress enforceable access to unredacted records. CNN reports about 2.5 million of the 3.5 million pages released are still not public. Whether the bill would in fact yield more public release depends on DOJ compliance, which DOJ disputes, so only the compelled-release reading is ruled out.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT title, introduced_date, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=185"
+    },
+    {
+     "label": "H.R. 185 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185eh/html/BILLS-119hr185eh.htm"
+    },
+    {
+     "label": "H.R. 4405 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr4405enr/html/BILLS-119hr4405enr.htm"
+    },
+    {
+     "label": "CNN on Senate passage",
+     "url": "https://www.cnn.com/2026/12/02/politics/senate-epstein-files-bill-trump"
+    },
+    {
+     "label": "Congressional Record, veto message",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7516-2.htm"
+    }
+   ],
+   "check_run": "q236/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -32883,10 +34055,23 @@
    "kind": "factual",
    "test": "True if the bill text would publicize victims' identities and locations. False if it protects them. Cannot be determined if it turns on legal interpretation.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The bill text does not itself publicize victims' identities or locations. It leaves the PII exemption in 2(c)(1)(A) intact, lets DOJ redact other victims' PII in 4(b)(2), and requires sealing or protective orders for court filings under 4(c)(3). But 4(c)(2) lets state officers \"disclose such records as necessary\" for proceedings, subject only to protective orders, so the harm claim turns on legal interpretation. The \"refused to testify under oath\" clause is not established by any record I found (see S952).",
+   "evidence": [
+    {
+     "label": "H.R. 185 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185eh/html/BILLS-119hr185eh.htm"
+    },
+    {
+     "label": "CNN on Senate passage (DOJ's objection that the bill would require unredacting victims' names, and its description of the victim-PII redaction provision)",
+     "url": "https://www.cnn.com/2026/12/02/politics/senate-epstein-files-bill-trump"
+    },
+    {
+     "label": "Congressional Record, veto message",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7516-2.htm"
+    }
+   ],
+   "check_run": "q236/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -32915,10 +34100,33 @@
    "kind": "factual",
    "test": "True if no prior law let state or local officials sue federal officers in federal court for official acts. False if such laws exist. Cannot be determined if it turns on legal interpretation.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "42 U.S.C. §7604(a)(2) lets \"any person\" sue the EPA Administrator in district court for a failure to perform a non-discretionary duty, and §7602(e) defines \"person\" to include a State, a municipality and a political subdivision of a State. This is an earlier law letting State and local governments sue a federal officer in federal court. Still open: whether suits by a State as an entity count as \"State, and even local, officials\" attacking officers \"for simply doing their jobs.\" I left it at \"contradicted\" and not \"false\" for that reason.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT title, latest_action_text, latest_action_date FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=185"
+    },
+    {
+     "label": "42 U.S.C. 7604 Citizen suits",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap85-subchapIII-sec7604.htm"
+    },
+    {
+     "label": "42 U.S.C. 7602 Definitions",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap85-subchapIII-sec7602.htm"
+    },
+    {
+     "label": "H.R. 185 enrolled bill",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185enr/html/BILLS-119hr185enr.htm"
+    },
+    {
+     "label": "Congressional Record veto message",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7516-2.htm"
+    }
+   ],
+   "check_run": "q237/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -32947,10 +34155,29 @@
    "kind": "factual",
    "test": "True if the bill requires disclosure of victims' information without consent. False if it requires consent or redaction. Cannot be determined if it turns on legal interpretation.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "New Sec. 4(c)(1) says the Attorney General \"shall make available for full, unredacted access to, and copies of\" records that may be withheld or redacted under Sec. 2(c)(1), which includes victims' personally identifiable information. This applies whenever a State attorney general, district attorney or other authorized State officer requests it. The bill has no victim-consent requirement. The disclosure is to State officers, not the public, and is subject to court protective orders and sealing.",
+   "evidence": [
+    {
+     "label": "law.bill_text_versions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+     "askamerica": true,
+     "sql": "SELECT version_type, version_date, url FROM law.bill_text_versions WHERE congress=119 AND bill_type='hr' AND bill_number=185"
+    },
+    {
+     "label": "H.R. 185 enrolled bill",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185enr/html/BILLS-119hr185enr.htm"
+    },
+    {
+     "label": "Public Law 119-38",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ38/html/PLAW-119publ38.htm"
+    },
+    {
+     "label": "Congressional Record veto message",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7516-2.htm"
+    }
+   ],
+   "check_run": "q237/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -32979,10 +34206,23 @@
    "kind": "factual",
    "test": "True if the bill would require undoing DOJ's redactions. False if it preserves them. Cannot be determined if it turns on interpretation.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "H.R. 185 leaves Sec. 2(c)(1)(A) intact, so the Attorney General may still redact victim PII from public release. It requires sealing of protected portions in court filings (4(c)(3)) and says nothing that orders public redactions undone. It does require unredacted access for State officers (4(c)), for a victim to records about herself (4(b)) and for Members of Congress (4(e)), and it bars common-law privileges (2(b)(2)). Still open: whether that non-public access \"reverses\" the DOJ's work; the text does not support \"all of\" it.",
+   "evidence": [
+    {
+     "label": "H.R. 185 enrolled bill",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185enr/html/BILLS-119hr185enr.htm"
+    },
+    {
+     "label": "Public Law 119-38",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ38/html/PLAW-119publ38.htm"
+    },
+    {
+     "label": "Congressional Record veto message",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7516-2.htm"
+    }
+   ],
+   "check_run": "q237/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -33011,10 +34251,19 @@
    "kind": "factual",
    "test": "True if the bill gives victims no right to block disclosure to state and local officials. False if it does. Cannot be determined if it turns on interpretation.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 4(c) obliges the Attorney General to give unredacted records to any requesting State attorney general, district attorney or other authorized State officer. No provision gives victims a right to consent, object or block that production. The only limits are court-entered protective orders and sealing, which are discretionary and not victim rights. Whether a victim could intervene under general court rules is a legal reading the bill does not address.",
+   "evidence": [
+    {
+     "label": "H.R. 185 enrolled bill",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185enr/html/BILLS-119hr185enr.htm"
+    },
+    {
+     "label": "Congressional Record veto message",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7516-2.htm"
+    }
+   ],
+   "check_run": "q237/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -33043,10 +34292,19 @@
    "kind": "factual",
    "test": "True if the bill lacks protections for witnesses' identifying information. False if it includes them. Cannot be determined if 'sufficiently' cannot be measured.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The enrolled H.R. 185 text has no \"witness\" provision, and its PII protections cover victims only (sec. 4(b)(2), 4(c)). Whether that is \"sufficient\" cannot be measured.",
+   "evidence": [
+    {
+     "label": "Congressional Record veto message, Dec 16 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7516-2.htm"
+    },
+    {
+     "label": "H.R. 185 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185enr/html/BILLS-119hr185enr.htm"
+    }
+   ],
+   "check_run": "q238/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -33075,10 +34333,25 @@
    "kind": "factual",
    "test": "True if a court has held the bill unconstitutional. Cannot be determined since no court has ruled and it turns on legal interpretation. False if a court upheld it.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Trump vetoed H.R. 185 on Dec. 16, 2026, and Congress overrode the veto on Dec. 17; no court has ruled on the bill's constitutionality, so the claim rests on legal interpretation.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_seq, action_date, action_type, text FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=185 ORDER BY action_seq DESC FETCH FIRST 8 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record veto message",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7516-2.htm"
+    },
+    {
+     "label": "H.R. 185 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185enr/html/BILLS-119hr185enr.htm"
+    }
+   ],
+   "check_run": "q238/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -33107,10 +34380,19 @@
    "kind": "factual",
    "test": "True if Supreme Court precedent bars Congress from requiring disclosure of executive branch information in these circumstances. Cannot be determined if it turns on unsettled legal interpretation. False if precedent permits it.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The bill compels disclosure of classified and investigative records to state officers (sec. 4(c), 4(d)). Whether Supreme Court precedent bars that is an open separation-of-powers question. Nixon recognized executive privilege but not as absolute, and Mazars left questions open. I read both only through Wikipedia.",
+   "evidence": [
+    {
+     "label": "H.R. 185 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185enr/html/BILLS-119hr185enr.htm"
+    },
+    {
+     "label": "Wikipedia, Executive privilege",
+     "url": "https://en.wikipedia.org/wiki/Executive_privilege"
+    }
+   ],
+   "check_run": "q238/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -33139,10 +34421,19 @@
    "kind": "factual",
    "test": "True if the executive branch has controlled law enforcement information since Washington's administration. Cannot be determined if it turns on historical interpretation. False if Congress historically controlled it.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Wikipedia, quoting Dorf, reports that Washington withheld Jay Treaty documents from the House in 1796, which fits part of the claim. That the Constitution assigns the executive exclusive control of law-enforcement information since Washington is a historical and legal interpretation.",
+   "evidence": [
+    {
+     "label": "Wikipedia, Executive privilege",
+     "url": "https://en.wikipedia.org/wiki/Executive_privilege"
+    },
+    {
+     "label": "Congressional Record veto message",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7516-2.htm"
+    }
+   ],
+   "check_run": "q238/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -35479,11 +36770,20 @@
    },
    "kind": "factual",
    "test": "True if S. 3917 bars state CDLs for illegal immigrants, revokes existing ones and requires English-only CDL testing. False if the text differs. Cannot be determined if the text cannot be read.",
-   "result": "not_checked",
-   "finding": null,
+   "result": "supported",
+   "finding": "The introduced text of S. 3917 limits CDLs to citizens, lawful permanent residents and holders of certain work visas. It requires states to recertify existing license holders within 180 days and revoke those who fail, and it withholds funding from any state that gives CDL tests in a language other than English. The Congressional Record shows Banks stating these three points. Two parts are looser than his wording: revocation runs through recertification, and English-only testing is enforced by withholding funds rather than a direct ban.",
    "premise": null,
-   "evidence": [],
-   "check_run": null,
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6575-3.htm"
+    },
+    {
+     "label": "S. 3917 as introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s3917is/html/BILLS-119s3917is.htm"
+    }
+   ],
+   "check_run": "q211/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -35511,11 +36811,20 @@
    },
    "kind": "factual",
    "test": "True if FMCSA or NHTSA data show an 18-wheeler at 65 mph needs close to 600 feet to stop. False if the distance is far shorter. Cannot be determined if no official figure is found.",
-   "result": "not_checked",
-   "finding": null,
+   "result": "unsettled",
+   "finding": "Banks's words are in the Congressional Record. I found no FMCSA or NHTSA figure at 65 mph. Utah DOT says a loaded 80,000-lb tractor-trailer needs 525 feet at 65 mph in ideal conditions, which it calls \"almost the length of two football fields.\" That is about 75 feet short of the roughly 600 feet in the test, and it comes from a state agency, not a federal one.",
    "premise": null,
-   "evidence": [],
-   "check_run": null,
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6575-3.htm"
+    },
+    {
+     "label": "Utah DOT Truck Smart stopping distances",
+     "url": "https://trucksmart.udot.utah.gov/stopping-distances/"
+    }
+   ],
+   "check_run": "q211/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -35543,11 +36852,20 @@
    },
    "kind": "factual",
    "test": "True if official data show truck stopping distance at 65 mph almost twice a car's. False if the ratio differs substantially. Cannot be determined if no official figure is found.",
-   "result": "not_checked",
-   "finding": null,
+   "result": "unsettled",
+   "finding": "Utah DOT puts a 4,000-lb car at 316 feet and a loaded tractor-trailer at 525 feet at 65 mph, a ratio of about 1.66. Whether that counts as \"almost twice\" is a judgment call. The source is a state agency, not the official federal figure the test names, and no FMCSA or NHTSA ratio at 65 mph was read.",
    "premise": null,
-   "evidence": [],
-   "check_run": null,
+   "evidence": [
+    {
+     "label": "Utah DOT Truck Smart stopping distances",
+     "url": "https://trucksmart.udot.utah.gov/stopping-distances/"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6575-3.htm"
+    }
+   ],
+   "check_run": "q211/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -35578,11 +36896,20 @@
    },
    "kind": "factual",
    "test": "True if records show a mother and two sons killed last month near Kansas City in a crash involving a semitruck driven by a Ukrainian without legal status. False if records differ. Cannot be determined if records cannot be found.",
-   "result": "not_checked",
-   "finding": null,
+   "result": "unsettled",
+   "finding": "The Congressional Record text matches the statement. Fox reports that Eldar Skander, 39, a Ukrainian national, is charged with three counts of first-degree involuntary manslaughter. The victims are a mother and her two sons, killed in a Nov. 9, 2026 crash on U.S. 71 in Kansas City. ICE says he is in the U.S. illegally, but his attorney, Matthew Brown, told Fox that claim is \"flat out incorrect\", so the \"without legal status\" part is contested. The rest is confirmed by news reports, not by a court record I read.",
    "premise": null,
-   "evidence": [],
-   "check_run": null,
+   "evidence": [
+    {
+     "label": "Congressional Record S6575",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6575-3.htm"
+    },
+    {
+     "label": "Fox News",
+     "url": "https://www.foxnews.com/us/illegal-immigrant-trucker-charged-crash-killed-mom-2-young-sons-heading-airport"
+    }
+   ],
+   "check_run": "q212/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -35612,11 +36939,20 @@
    },
    "kind": "factual",
    "test": "True if records show Illinois issued the driver's CDL. False if another state did. Cannot be determined if records cannot be found.",
-   "result": "not_checked",
-   "finding": null,
+   "result": "supported",
+   "finding": "Fox reports that Transportation Secretary Duffy said Skander's non-domiciled CDL was issued by Illinois in March 2025. FMCSA is investigating how Illinois issued it, so that inquiry remains open. I read this in Fox's report of Duffy's X post, not in a DOT document.",
    "premise": null,
-   "evidence": [],
-   "check_run": null,
+   "evidence": [
+    {
+     "label": "Fox News",
+     "url": "https://www.foxnews.com/us/illegal-immigrant-trucker-charged-crash-killed-mom-2-young-sons-heading-airport"
+    },
+    {
+     "label": "Congressional Record S6575",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6575-3.htm"
+    }
+   ],
+   "check_run": "q212/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -35648,11 +36984,24 @@
    },
    "kind": "factual",
    "test": "True if DOT records show Pennsylvania, New York and California issued non-domiciled CDLs improperly. False if they did not. Cannot be determined if 'part of the problem' cannot be measured.",
-   "result": "not_checked",
-   "finding": null,
+   "result": "supported",
+   "finding": "FreightWaves reports an FMCSA audit found 53% of New York's more than 32,000 non-domiciled CDLs, close to 17,000 licenses, failed to comply with federal law. WJLA reports federal officials faulted Pennsylvania for CDLs with expiration dates past the holder's approved stay and for issuing without proof of lawful presence. The California findings are covered under S1039. In Pennsylvania, DOT's own finding was a preliminary determination of noncompliance (per a search result, not read); I did not read how it ended up. \"Part of the problem\" is a loose phrase, but DOT's reported findings cover all three states.",
    "premise": null,
-   "evidence": [],
-   "check_run": null,
+   "evidence": [
+    {
+     "label": "FreightWaves on New York",
+     "url": "https://www.freightwaves.com/news/feds-call-out-new-york-as-worst-offender-of-illegal-cdls"
+    },
+    {
+     "label": "WJLA on Pennsylvania",
+     "url": "https://wjla.com/news/nation-world/federal-officials-fault-pennsylvania-for-improperly-issuing-cdls-to-non-citizens"
+    },
+    {
+     "label": "FreightWaves on California",
+     "url": "https://www.freightwaves.com/news/california-cancels-17000-cdls-following-federal-audit"
+    }
+   ],
+   "check_run": "q212/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -35682,11 +37031,20 @@
    },
    "kind": "factual",
    "test": "True if DOT announced last year California had issued about 17,000 non-domiciled CDLs. False if the figure differs. Cannot be determined if the announcement cannot be found. ('Dangerous' is not assessed.)",
-   "result": "not_checked",
-   "finding": null,
+   "result": "supported",
+   "finding": "FreightWaves, citing DOT, reports that California's DMV cancelled 17,000 non-domiciled CDLs after a federal audit; DOT's Nov. 12, 2025 announcement (via search results, not read directly) gave that figure. That announcement said the licenses were revoked, not \"issued\". It also said more than 20,000 active non-domiciled CDLs were issued in violation, and California disputes that they were illegally issued. The 17,000 figure matches the test, and \"dangerous\" was not assessed.",
    "premise": null,
-   "evidence": [],
-   "check_run": null,
+   "evidence": [
+    {
+     "label": "FreightWaves on California",
+     "url": "https://www.freightwaves.com/news/california-cancels-17000-cdls-following-federal-audit"
+    },
+    {
+     "label": "Congressional Record S6575",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6575-3.htm"
+    }
+   ],
+   "check_run": "q212/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -35716,11 +37074,24 @@
    },
    "kind": "factual",
    "test": "True if records show Dalilah Coleman was injured at 5 in a California crash involving a semitruck driver without legal status. False if records differ. Cannot be determined if records cannot be found.",
-   "result": "not_checked",
-   "finding": null,
+   "result": "unsettled",
+   "finding": "KTLA confirms a 5-year-old Dalilah Coleman was seriously injured on June 20, 2024, in a six-vehicle crash involving a semi-truck in Adelanto, San Bernardino County, California. The driver's status as an illegal immigrant rests only on KOMO/TNND's \"authorities said\"; KTLA, the primary report, says nothing about immigration status and said fault was undetermined. A web-search summary of a Fox piece says the driver had a work permit renewed after the crash, which I could not read.",
    "premise": null,
-   "evidence": [],
-   "check_run": null,
+   "evidence": [
+    {
+     "label": "KTLA, girl 5 fighting to recover",
+     "url": "https://ktla.com/news/local-news/girl-5-fighting-to-recover-after-big-rig-crash-in-southern-california/amp/"
+    },
+    {
+     "label": "KOMO/TNND on Dalilah's Law",
+     "url": "https://komonews.com/news/nation-world/coleman-family-advocates-for-states-to-pass-dalilahs-law-after-tragic-accident-president-donald-trump-state-union-truck-driver-cdl"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6575-3.htm"
+    }
+   ],
+   "check_run": "q213/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -35750,11 +37121,24 @@
    },
    "kind": "factual",
    "test": "True if records show five Indiana deaths this year in crashes involving truck drivers without legal status. False if the count differs. Cannot be determined if records cannot be found.",
-   "result": "not_checked",
-   "finding": null,
+   "result": "unsupported",
+   "finding": "The \"5 Hoosiers\" figure appears only in Banks's own speech and his press release. I found no independent tally of 2026 Indiana deaths in crashes with truck drivers lacking legal status. The Indianapolis Star lists only three fatal crashes involving undocumented immigrants across 2025-26: the four Jay County deaths in February, one in November 2025 and one in October 2025.",
    "premise": null,
-   "evidence": [],
-   "check_run": null,
+   "evidence": [
+    {
+     "label": "Banks press release",
+     "url": "https://www.banks.senate.gov/news/press-releases/democrats-object-to-banks-dalilah-law/"
+    },
+    {
+     "label": "Indianapolis Star via Yahoo",
+     "url": "https://www.yahoo.com/news/articles/string-fatal-crashes-indiana-readies-174331108.html"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6575-3.htm"
+    }
+   ],
+   "check_run": "q213/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -35784,11 +37168,24 @@
    },
    "kind": "factual",
    "test": "True if records show a February Jay County crash killed four involving a driver from Kyrgyzstan without legal status. False if records differ. Cannot be determined if records cannot be found.",
-   "result": "not_checked",
-   "finding": null,
+   "result": "unsettled",
+   "finding": "Fox19 (Gray News) and Fox News confirm a Feb. 3, 2026 crash on S.R. 67 in Jay County that killed four: Henry, Menno and Paul Eicher and Simon Girod. Fox19 calls Girod a family friend, but whether the other three were a father and his two sons is not stated in the pages I read. The driver, Bekzhan Beishekeev, is a Kyrgyzstani national. DHS says he entered via CBP One and was paroled, and Pennsylvania says he had legal status when licensed in July 2025, so \"illegal\" is DHS's characterization and not settled by those pages.",
    "premise": null,
-   "evidence": [],
-   "check_run": null,
+   "evidence": [
+    {
+     "label": "Fox19/Gray News",
+     "url": "https://www.fox19.com/2026/02/06/semitruck-driver-taken-into-ice-custody-after-crash-that-left-4-people-dead/"
+    },
+    {
+     "label": "Fox News",
+     "url": "https://www.foxnews.com/us/semi-truck-driver-held-ice-detainer-after-4-killed-head-on-crash"
+    },
+    {
+     "label": "Indianapolis Star via Yahoo",
+     "url": "https://www.yahoo.com/news/articles/string-fatal-crashes-indiana-readies-174331108.html"
+    }
+   ],
+   "check_run": "q213/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -35818,11 +37215,20 @@
    },
    "kind": "factual",
    "test": "True if records show Terry Schultz, 64, of Carmel was killed about two weeks later by an Indian national without legal status. False if records differ. Cannot be determined if records cannot be found.",
-   "result": "not_checked",
-   "finding": null,
+   "result": "unsettled",
+   "finding": "WRTV confirms Terry Schultz, 64, of Carmel died Feb. 18, 2026 in a Hendricks County crash, 15 days after the Feb. 3 Jay County crash. ICE told WRTV the semi driver is a 24-year-old \"criminal illegal alien from India.\" Those details match, but the driver's status is ICE's own statement, and WRTV notes no charges had been filed when it published. A search summary says he was later charged with reckless homicide, but I did not read that page.",
    "premise": null,
-   "evidence": [],
-   "check_run": null,
+   "evidence": [
+    {
+     "label": "WRTV",
+     "url": "https://www.wrtv.com/news/wrtv-investigates/ice-semi-truck-driver-connected-to-hendricks-co-deadly-crash-was-in-country-illegally"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6575-3.htm"
+    }
+   ],
+   "check_run": "q213/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -35850,11 +37256,20 @@
    },
    "kind": "factual",
    "test": "True if Trump's 2026 State of the Union called for passage of the Dalilah Law. False if it did not. Cannot be determined if the transcript cannot be read.",
-   "result": "not_checked",
-   "finding": null,
+   "result": "supported",
+   "finding": "The official text of Trump's Feb. 24, 2026 State of the Union reads \"tonight I'm calling on Congress to pass what we will call the Dalilah Law, barring any State from granting commercial driver's licenses to illegal aliens.\" Banks's statement was made in the Dec. 16, 2026 floor remarks, and \"this year's\" matches that Feb. 24, 2026 address.",
    "premise": null,
-   "evidence": [],
-   "check_run": null,
+   "evidence": [
+    {
+     "label": "Congressional Record Dec. 16, 2026, Banks remarks",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6575-3.htm"
+    },
+    {
+     "label": "DCPD-202600136, 2026 State of the Union text",
+     "url": "https://www.govinfo.gov/content/pkg/DCPD-202600136/pdf/DCPD-202600136.pdf"
+    }
+   ],
+   "check_run": "q214/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -35882,11 +37297,22 @@
    },
    "kind": "factual",
    "test": "True if official data (DOT out-of-service orders) show many such drivers failing English proficiency. False if data show otherwise. Cannot be determined if 'many' cannot be measured.",
-   "result": "not_checked",
-   "finding": null,
+   "result": "unsettled",
+   "finding": "Warehouse inspection data show about 32,700 violations of 391.11(b)(2) (English-proficiency requirement) marked out-of-service. About 28,800 of those are under code 391.11B2-Q. That total includes about 160 under the -Z code, which I did not confirm is an English-proficiency code. Counts are for inspections from Dec. 2023 on. The data record no immigration status, so they cannot show how many of these drivers are in the country illegally. \"Many\" is also a loose quantifier. The same Trump text says \"Many, if not most, illegal aliens do not speak English\", which is a claim, not a measurement.",
    "premise": null,
-   "evidence": [],
-   "check_run": null,
+   "evidence": [
+    {
+     "label": "transport.fmcsa_inspection_violations (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/transport/#fmcsa_inspection_violations-table",
+     "askamerica": true,
+     "sql": "SELECT viol_code, out_of_service_indicator, COUNT(*) n FROM transport.fmcsa_inspection_violations WHERE viol_code LIKE '391.11B2%' OR viol_code LIKE '391.11(B)(2)%' OR viol_desc ILIKE '%English%' GROUP BY viol_code, out_of_service_indicator"
+    },
+    {
+     "label": "Congressional Record Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6575-3.htm"
+    }
+   ],
+   "check_run": "q214/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -35920,11 +37346,16 @@
    },
    "kind": "factual",
    "test": "True if records document deaths in crashes involving such drivers. Cannot be determined if 'too many' cannot be measured. False if no deaths are documented.",
-   "result": "not_checked",
-   "finding": null,
+   "result": "unsettled",
+   "finding": "Banks's remarks cite specific deaths, such as a Feb. 2026 crash in Jay County, Indiana, and the death of Terry Schultz, but that is his own account, not an independent record. The warehouse's FARS crash tables (2008-2024) have no immigration-status field, so deaths involving drivers in the country illegally cannot be counted. \"Too many\" cannot be measured. I did not read any independent crash or court record, so the test's \"False if no deaths are documented\" branch is not reached.",
    "premise": null,
-   "evidence": [],
-   "check_run": null,
+   "evidence": [
+    {
+     "label": "Congressional Record Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6575-3.htm"
+    }
+   ],
+   "check_run": "q214/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -35952,11 +37383,28 @@
    },
    "kind": "factual",
    "test": "True if Banks's legislative record shows actions on the bill through 2026. Cannot be determined if records are incomplete. False if he took no action.",
-   "result": "not_checked",
-   "finding": null,
+   "result": "supported",
+   "finding": "Banks is the sponsor of S. 3917, \"The Dalilah Law\", introduced Feb. 25, 2026 and referred to the Senate Commerce Committee, with 8 cosponsors. On Dec. 16, 2026 he asked for unanimous consent to pass it, and Sen. Schiff objected. That is bill action in February and December of 2026. The warehouse lists only two recorded actions, both on Feb. 25. The Dec. 16 floor request appears in the Congressional Record and not in the actions table.",
    "premise": null,
-   "evidence": [],
-   "check_run": null,
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bills WHERE congress=119 AND bill_type='s' AND bill_number=3917"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_seq, action_date, text FROM law.bill_actions WHERE congress=119 AND bill_type='s' AND bill_number=3917 ORDER BY action_seq"
+    },
+    {
+     "label": "Congressional Record Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6575-3.htm"
+    }
+   ],
+   "check_run": "q214/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -35984,11 +37432,16 @@
    },
    "kind": "factual",
    "test": "True if records show Banks's brother holds a CDL. Cannot be determined since this is personal information not on record. False if records show otherwise.",
-   "result": "not_checked",
-   "finding": null,
+   "result": "unsupported",
+   "finding": "The Congressional Record confirms Banks said it. No warehouse table or other source I found lists any named individual's CDL status or identifies his brother as a CDL holder, so nothing I read confirms or refutes the claim.",
    "premise": null,
-   "evidence": [],
-   "check_run": null,
+   "evidence": [
+    {
+     "label": "Congressional Record, Senate, Dec. 16, 2026 (govinfo.gov, read with web_fetch)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6575-3.htm"
+    }
+   ],
+   "check_run": "q215/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -36018,11 +37471,24 @@
    },
    "kind": "factual",
    "test": "True if records show thousands of drivers losing licenses under the non-domiciled CDL rule. False if far fewer are affected. Cannot be determined if counts are unavailable.",
-   "result": "not_checked",
-   "finding": null,
+   "result": "supported",
+   "finding": "The final rule estimates about 200,000 non-domiciled CDL holders who lose eligibility at renewal if not H-2A, H-2B or E-2. Fox reports DOT ordered 17,000 California licenses canceled. A count of drivers who have already lost licenses is not published in what I read.",
    "premise": null,
-   "evidence": [],
-   "check_run": null,
+   "evidence": [
+    {
+     "label": "Congressional Record, Schiff remarks",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6575-3.htm"
+    },
+    {
+     "label": "Federal Register final rule, 91 FR 2026-02965",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-02-13/html/2026-02965.htm"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/senate-democrats-block-dalilah-law-aimed-revoking-illegal-immigrant-cdls"
+    }
+   ],
+   "check_run": "q216/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -36050,11 +37516,20 @@
    },
    "kind": "factual",
    "test": "True if the administration's rule bars lawful, work-authorized immigrants from CDLs. False if it allows them. Cannot be determined if it turns on which visa categories are covered.",
-   "result": "not_checked",
-   "finding": null,
+   "result": "supported",
+   "finding": "The final rule, effective March 16, 2026, restricts foreign-domiciled CDL eligibility to H-2A, H-2B and E-2 holders. It declines to extend eligibility to DACA recipients and asylum seekers, and the preamble discusses TPS and other employment-authorization-document holders as excluded. It allows only some work-authorized categories, so the test's \"turns on visa categories\" clause could also support unsettled.",
    "premise": null,
-   "evidence": [],
-   "check_run": null,
+   "evidence": [
+    {
+     "label": "Federal Register final rule, 91 FR 2026-02965",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-02-13/html/2026-02965.htm"
+    },
+    {
+     "label": "Congressional Record, Schiff remarks",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6575-3.htm"
+    }
+   ],
+   "check_run": "q216/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -36082,11 +37557,20 @@
    },
    "kind": "factual",
    "test": "True if CDL rules require background checks, training and knowledge and skills tests. False if any is not required. Cannot be determined if it turns on interpretation.",
-   "result": "not_checked",
-   "finding": null,
+   "result": "unsettled",
+   "finding": "The Federal Register preamble confirms that knowledge and skills tests are required and discusses entry-level driver training oversight. I could not read the eCFR text of 49 CFR 383.73 (the page returned no text). Whether a standard CDL requires \"background checks\" depends on how that term is read, so I did not decide it.",
    "premise": null,
-   "evidence": [],
-   "check_run": null,
+   "evidence": [
+    {
+     "label": "Federal Register final rule, 91 FR 2026-02965",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-02-13/html/2026-02965.htm"
+    },
+    {
+     "label": "Congressional Record, Schiff remarks",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6575-3.htm"
+    }
+   ],
+   "check_run": "q216/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -36114,11 +37598,24 @@
    },
    "kind": "factual",
    "test": "True if DOT data show non-domiciled CDL holders have a lower fatal crash rate than other truckers. False if their rate is higher. Cannot be determined if DOT data do not separate the group.",
-   "result": "not_checked",
-   "finding": null,
+   "result": "unsettled",
+   "finding": "The FMCSA final rule (Feb. 13, 2026) says neither MCMIS, FARS nor CDLIS lets FMCSA tell whether a driver held a non-domiciled CDL, and it describes \"extraordinary limitations in obtaining exhaustive crash data\" for the group. DOT therefore publishes no fatal crash rate comparing non-domiciled CDL holders with other truckers. The rule cites only counts of crashes FMCSA chose to review (17 fatal crashes in 2025, 30 deaths), not a rate. FreightWaves likewise reports that federal data cannot say whether these drivers are safer or more dangerous.",
    "premise": null,
-   "evidence": [],
-   "check_run": null,
+   "evidence": [
+    {
+     "label": "FMCSA final rule, Federal Register 2026-02965 (govinfo PDF, pages 22, 56)",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-02-13/pdf/2026-02965.pdf"
+    },
+    {
+     "label": "FreightWaves, Non-Domiciled CDL Drivers and Highway Safety",
+     "url": "https://www.freightwaves.com/news/non-domiciled-cdl-drivers-and-highway-safety-what-the-numbers-say-what-they-dont-and-how-social-media-fills-the-gaps"
+    },
+    {
+     "label": "Congressional Record S6575",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6575-3.htm"
+    }
+   ],
+   "check_run": "q217/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -36146,11 +37643,20 @@
    },
    "kind": "factual",
    "test": "True if DOT estimates the rule would remove over 190,000 drivers. False if the estimate differs substantially. Cannot be determined if no estimate is found.",
-   "result": "not_checked",
-   "finding": null,
+   "result": "supported",
+   "finding": "FMCSA's final rule says only about 6,000 non-domiciled CDLs per year would still be issued and \"the remaining roughly 194,000 current non-domiciled CDL holders will exit the freight market\". That is above 190,000. The rule also calls 194,000 an \"extreme upper bound\" on affected motor carriers, so the figure is DOT's own maximum estimate. The words \"qualified, experienced, lawful\" are Schiff's characterization, not part of the DOT figure.",
    "premise": null,
-   "evidence": [],
-   "check_run": null,
+   "evidence": [
+    {
+     "label": "FMCSA final rule, Federal Register 2026-02965 (govinfo PDF, pages 53, 57)",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-02-13/pdf/2026-02965.pdf"
+    },
+    {
+     "label": "Congressional Record S6575",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6575-3.htm"
+    }
+   ],
+   "check_run": "q217/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -36180,11 +37686,24 @@
    },
    "kind": "factual",
    "test": "True if records show the administration withheld highway funds or took action against California over CDLs. False if it did not. Cannot be determined if records cannot be found.",
-   "result": "not_checked",
-   "finding": null,
+   "result": "supported",
+   "finding": "DOT withheld about $40.7 million in motor carrier safety enforcement funds from California in October 2025 over English-proficiency enforcement, and announced about $160 million in highway funds withheld on Jan. 7, 2026 over non-domiciled CDLs. The D.C. Circuit later held the FMCSA determination contrary to law and ordered $31.2 million released. The October 2025 $40.7 million figure comes from a search summary and the FMCSA page returned 403; the $40 million withholding was confirmed in the NBC/AP article.",
    "premise": null,
-   "evidence": [],
-   "check_run": null,
+   "evidence": [
+    {
+     "label": "NBC/AP, California loses $160M",
+     "url": "https://www.nbcnews.com/politics/politics-news/california-loses-160m-delaying-revocation-drivers-licenses-immigrants-rcna252911"
+    },
+    {
+     "label": "Trucking Dive via Yahoo, judges side with California",
+     "url": "https://www.yahoo.com/news/us/articles/judges-side-california-over-funding-165500123.html"
+    },
+    {
+     "label": "Congressional Record S6575",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6575-3.htm"
+    }
+   ],
+   "check_run": "q217/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -36212,11 +37731,24 @@
    },
    "kind": "factual",
    "test": "True if DHS posted a photo depicting a Sikh man with a Transformer. False if no such post exists. Cannot be determined if the post cannot be found.",
-   "result": "not_checked",
-   "finding": null,
+   "result": "supported",
+   "finding": "The Boston Globe reports that DHS posted an image on Sept. 9, 2026 showing a bearded man with a bandanna facing Optimus Prime, a Transformers character, with DHS's seal on his armor. The caption was \"Get off our roads, you don't know how to drive Mr. Singh\". DHS removed it the next morning and said it depicted Harjinder Singh. Schiff's own remarks, including that the post was taken down, are consistent with this. The image was reported as AI-generated by one source and was not a photograph, but the statement says \"a photo posted\" and an ordinary reading fits.",
    "premise": null,
-   "evidence": [],
-   "check_run": null,
+   "evidence": [
+    {
+     "label": "Boston Globe, Homeland Security takes down post",
+     "url": "https://www.bostonglobe.com/2026/09/10/nation/homeland-security-sikh-social-post/"
+    },
+    {
+     "label": "Daily Beast (paywalled, lede only read)",
+     "url": "https://www.thedailybeast.com/trumps-dhs-goons-delete-vile-optimus-prime-transformers-post-after-hasbro-toy-brand-backlash/"
+    },
+    {
+     "label": "Congressional Record S6575",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6575-3.htm"
+    }
+   ],
+   "check_run": "q217/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -36253,11 +37785,28 @@
    },
    "kind": "factual",
    "test": "True if records show Gurvinder Singh of Sacramento was stabbed at a Wyoming I-80 rest stop in September. False if records differ. Cannot be determined if records cannot be found.",
-   "result": "not_checked",
-   "finding": null,
+   "result": "supported",
+   "finding": "KCRA reports that the Jakara Movement identified the stabbing victim as Gurvinder Singh of Sacramento. The sheriff's office put the attack at 3:27 a.m. on Sept. 13 at an I-80 rest area (Bitter Creek, milepost 144), and AP and Cowboy State Daily describe a restroom stabbing there.",
    "premise": null,
-   "evidence": [],
-   "check_run": null,
+   "evidence": [
+    {
+     "label": "Congressional Record CREC-2026-12-16",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6575-3.htm"
+    },
+    {
+     "label": "KCRA Sacramento truck driver stabbing",
+     "url": "https://www.kcra.com/article/sacramento-truck-driver-wyoming-stabbing-sikh-organization/73796419"
+    },
+    {
+     "label": "Cowboy State Daily",
+     "url": "https://cowboystatedaily.com/2026/09/15/truck-driver-accused-of-stabbing-man-17-times-in-i-80-restroom-before-fleeing/"
+    },
+    {
+     "label": "AP via WSMV",
+     "url": "https://www.wsmv.com/2026/09/19/sikh-truck-driver-stabbed-more-than-dozen-times-wyoming-rest-stop-attack/"
+    }
+   ],
+   "check_run": "q218/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -36293,11 +37842,24 @@
    },
    "kind": "factual",
    "test": "True if records show Schiff met Sikh truck drivers in Bakersfield this year. Cannot be determined if the meeting is not documented. False if no meeting occurred. (What leaders told him is not assessed.)",
-   "result": "not_checked",
-   "finding": null,
+   "result": "supported",
+   "finding": "Schiff's own Senate press release says he met Sikh truck drivers, businesses and community members in Bakersfield on Jan. 20, 2026. KERO 23ABC separately reported the meeting.",
    "premise": null,
-   "evidence": [],
-   "check_run": null,
+   "evidence": [
+    {
+     "label": "Congressional Record CREC-2026-12-16",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6575-3.htm"
+    },
+    {
+     "label": "Schiff press release, Jan. 22, 2026",
+     "url": "https://www.schiff.senate.gov/?p=11560"
+    },
+    {
+     "label": "KERO 23ABC",
+     "url": "https://www.turnto23.com/news/in-your-neighborhood/bakersfield/senator-schiff-meets-with-sikh-truck-drivers-in-bakersfield-facing-license-threats"
+    }
+   ],
+   "check_run": "q218/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
