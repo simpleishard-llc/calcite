@@ -171,7 +171,6 @@ public abstract class Eia861ArchiveProvider extends XlsxCellReader implements Ca
     conn.setInstanceFollowRedirects(false);
     conn.setConnectTimeout(30000);
     conn.setReadTimeout(120000);
-    conn.setRequestProperty("User-Agent", "GovData/1.0");
     NetworkOutageWait.connect(conn);
     int status = conn.getResponseCode();
     if (status != 200) {

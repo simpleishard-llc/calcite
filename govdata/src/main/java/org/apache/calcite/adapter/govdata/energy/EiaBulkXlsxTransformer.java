@@ -59,7 +59,6 @@ public abstract class EiaBulkXlsxTransformer extends XlsxCellReader
     HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
     conn.setConnectTimeout(30000);
     conn.setReadTimeout(120000);
-    conn.setRequestProperty("User-Agent", "GovData/1.0");
     NetworkOutageWait.connect(conn);
     int status = conn.getResponseCode();
     if (status != 200) {
