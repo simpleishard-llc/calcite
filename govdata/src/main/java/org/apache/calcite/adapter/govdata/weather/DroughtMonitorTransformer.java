@@ -34,6 +34,11 @@ import java.util.Map;
  * <p>D0-D4 values are cumulative (D0 = area with at least D0 intensity, etc.).
  * Exclusive per-category percentages are derived by subtraction.
  * DSCI = D0 + D1 + D2 + D3 + D4 (sum of cumulative values, range 0-500).
+ *
+ * <p>A request for one calendar year returns every weekly map whose valid period overlaps
+ * that year, which includes the previous year's last map when January 1 is not a Tuesday.
+ * Only maps released in the requested year are emitted, so each map comes from exactly one
+ * request and each request writes only its own year partition.
  */
 public class DroughtMonitorTransformer implements ResponseTransformer {
 
@@ -81,6 +86,11 @@ public class DroughtMonitorTransformer implements ResponseTransformer {
 
     try {
       String stateAbbrDim = context.getDimensionValues().get("state_abbr");
+      String yearDim = context.getDimensionValues().get("year");
+      if (yearDim == null) {
+        throw new IllegalStateException("Drought Monitor: no year dimension in request context");
+      }
+      int requestedYear = Integer.parseInt(yearDim);
       ArrayNode result = MAPPER.createArrayNode();
       String[] lines = response.split("\n");
       boolean firstLine = true;
@@ -120,6 +130,9 @@ public class DroughtMonitorTransformer implements ResponseTransformer {
           String weekDate = mapDateStr.length() == 8 ? mapDateToString(mapDateStr) : mapDateStr;
           int year = weekDate.length() >= 4
               ? Integer.parseInt(weekDate.substring(0, 4)) : 0;
+          if (year != requestedYear) {
+            continue;
+          }
 
           double noneVal = parseDouble(cols[COL_NONE]);
           double d0 = parseDouble(cols[COL_D0]);
