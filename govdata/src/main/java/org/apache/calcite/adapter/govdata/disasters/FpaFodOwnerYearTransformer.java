@@ -58,6 +58,11 @@ public class FpaFodOwnerYearTransformer implements ResponseTransformer {
       throw new RuntimeException("FPA FOD statistics: no groups in response: "
           + response.substring(0, Math.min(200, response.length())));
     }
+    String requested = context.getDimensionValues().get("fire_year");
+    if (requested == null) {
+      throw new RuntimeException("FPA FOD statistics: the request carries no fire_year");
+    }
+    int fireYear = Integer.parseInt(requested);
     Map<String, ObjectNode> rows = new LinkedHashMap<String, ObjectNode>();
     for (JsonNode feature : features) {
       JsonNode a = feature.path("attributes");
@@ -71,6 +76,7 @@ public class FpaFodOwnerYearTransformer implements ResponseTransformer {
       ObjectNode row = rows.get(key);
       if (row == null) {
         row = MAPPER.createObjectNode();
+        row.put("fire_year", fireYear);
         row.put("state_abbr", state);
         row.put("state_fips", fips);
         row.put("owner_descr", owner);
