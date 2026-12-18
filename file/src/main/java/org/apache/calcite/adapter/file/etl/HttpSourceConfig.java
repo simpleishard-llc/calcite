@@ -121,6 +121,7 @@ public class HttpSourceConfig {
   private final boolean bodyWrapArray;
   private final BodyFormat bodyFormat;
   private final BatchConfig batching;
+  private final DateWindowConfig dateWindows;
   private final AuthConfig auth;
   private final ResponseConfig response;
   private final RateLimitConfig rateLimit;
@@ -190,6 +191,7 @@ public class HttpSourceConfig {
     this.bodyWrapArray = builder.bodyWrapArray;
     this.bodyFormat = builder.bodyFormat != null ? builder.bodyFormat : BodyFormat.JSON;
     this.batching = builder.batching;
+    this.dateWindows = builder.dateWindows;
     this.auth = builder.auth != null ? builder.auth : AuthConfig.none();
     this.response = builder.response != null ? builder.response : ResponseConfig.defaults();
     this.rateLimit = builder.rateLimit != null ? builder.rateLimit : RateLimitConfig.defaults();
@@ -213,6 +215,13 @@ public class HttpSourceConfig {
     this.skipResponseBody = builder.skipResponseBody;
     this.followRedirects = builder.followRedirects;
     this.urlResolver = builder.urlResolver;
+    if (dateWindows != null
+        && (hasBatching() || builder.urlResolver != null
+            || response.getFormat() != ResponseFormat.JSON
+            || response.getPagination().getType() != PaginationType.NONE)) {
+      throw new IllegalArgumentException("source.dateWindows requires an unpaginated, unbatched "
+          + "JSON source without a urlResolver");
+    }
   }
 
   private static String determineSourceType(Builder builder) {
@@ -352,6 +361,11 @@ public class HttpSourceConfig {
    */
   public boolean hasBatching() {
     return batching != null && batching.isEnabled();
+  }
+
+  /** Returns the date-window configuration, or null when a partition is one request. */
+  public DateWindowConfig getDateWindows() {
+    return dateWindows;
   }
 
   public AuthConfig getAuth() {
@@ -640,6 +654,11 @@ public class HttpSourceConfig {
       builder.batching(BatchConfig.fromMap((Map<String, Object>) batchingObj));
     }
 
+    Object dateWindowsObj = map.get("dateWindows");
+    if (dateWindowsObj instanceof Map) {
+      builder.dateWindows(DateWindowConfig.fromMap((Map<String, Object>) dateWindowsObj));
+    }
+
     // Parse row filter configuration
     Object rowFilterObj = map.get("rowFilter");
     if (rowFilterObj instanceof Map) {
@@ -741,6 +760,47 @@ public class HttpSourceConfig {
     }
 
     return builder.build();
+  }
+
+  /**
+   * Splits one calendar-year request into consecutive date windows, for APIs that take a date
+   * range and whose response time grows with its length.
+   *
+   * <p>The URL and parameters address a window through {@code {windowStart}} and
+   * {@code {windowEnd}} (ISO dates, both inclusive) within the {@code year} dimension. Each
+   * window is requested with its own retries, every response must be a top-level JSON array, and
+   * the arrays are concatenated into one response, which is cached and transformed as if it had
+   * come from a single request.
+   *
+   * <pre>{@code
+   * source:
+   *   url: "https://api.example.com/data?begin={windowStart}&end={windowEnd}"
+   *   dateWindows:
+   *     months: 3
+   * }</pre>
+   */
+  public static final class DateWindowConfig {
+    private final int months;
+
+    private DateWindowConfig(int months) {
+      if (months < 1 || months > 12 || 12 % months != 0) {
+        throw new IllegalArgumentException(
+            "source.dateWindows.months must divide 12, got " + months);
+      }
+      this.months = months;
+    }
+
+    public static DateWindowConfig fromMap(Map<String, Object> map) {
+      Object months = map.get("months");
+      if (!(months instanceof Number)) {
+        throw new IllegalArgumentException("source.dateWindows.months is required");
+      }
+      return new DateWindowConfig(((Number) months).intValue());
+    }
+
+    public int getMonths() {
+      return months;
+    }
   }
 
   /**
@@ -2788,6 +2848,7 @@ public class HttpSourceConfig {
     private BodyFormat bodyFormat;
     private boolean bodyWrapArray;
     private BatchConfig batching;
+    private DateWindowConfig dateWindows;
     private AuthConfig auth;
     private ResponseConfig response;
     private RateLimitConfig rateLimit;
@@ -2842,6 +2903,11 @@ public class HttpSourceConfig {
 
     public Builder bodyWrapArray(boolean bodyWrapArray) {
       this.bodyWrapArray = bodyWrapArray;
+      return this;
+    }
+
+    public Builder dateWindows(DateWindowConfig dateWindows) {
+      this.dateWindows = dateWindows;
       return this;
     }
 

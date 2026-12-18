@@ -19,6 +19,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 
 import org.apache.commons.compress.archivers.zip.ZipArchiveEntry;
 import org.apache.commons.compress.archivers.zip.ZipArchiveInputStream;
@@ -44,6 +45,7 @@ import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -429,13 +431,18 @@ public class HttpSource implements DataSource {
     variables =
         new LinkedHashMap<String, String>(variables != null ? variables : Collections.<String, String>emptyMap());
 
+    // A date-windowed source addresses the whole year here; each request narrows it. The window
+    // bounds are kept out of 'variables', which keys the raw cache.
+    Map<String, String> urlVariables = config.getDateWindows() == null
+        ? variables : windowVariables(variables, 1, 12);
+
     // Build the URL with variables substituted (check urlRules for year-dependent URLs)
-    String url = substituteVariables(config.getEffectiveUrl(variables), variables);
+    String url = substituteVariables(config.getEffectiveUrl(variables), urlVariables);
 
     // Build query parameters
     Map<String, String> params = new LinkedHashMap<String, String>();
     for (Map.Entry<String, String> e : config.getParameters().entrySet()) {
-      params.put(e.getKey(), substituteVariables(e.getValue(), variables));
+      params.put(e.getKey(), substituteVariables(e.getValue(), urlVariables));
     }
 
     // Apply incremental filter when configured and a bound is active
@@ -559,7 +566,9 @@ public class HttpSource implements DataSource {
     if (pagination.getType() == HttpSourceConfig.PaginationType.NONE) {
       // Single request. With the raw cache enabled the result is the cache path doRequest wrote;
       // with it disabled the result is the response body itself.
-      String cachePath = executeRequest(url, params, variables, rawCacheFilePath);
+      String cachePath = config.getDateWindows() == null
+          ? executeRequest(url, params, variables, rawCacheFilePath)
+          : executeDateWindows(variables, rawCacheFilePath);
 
       // For CSV/TSV without a transformer, stream rows
       HttpSourceConfig.ResponseConfig respConfig = config.getResponse();
@@ -1445,6 +1454,47 @@ public class HttpSource implements DataSource {
     } finally {
       conn.disconnect();
     }
+  }
+
+  /** {@code variables} plus the bounds of the window from {@code firstMonth} of its year. */
+  private static Map<String, String> windowVariables(Map<String, String> variables,
+      int firstMonth, int months) {
+    String year = variables.get("year");
+    if (year == null) {
+      throw new IllegalStateException("source.dateWindows requires a year dimension");
+    }
+    LocalDate start = LocalDate.of(Integer.parseInt(year), firstMonth, 1);
+    Map<String, String> window = new LinkedHashMap<String, String>(variables);
+    window.put("windowStart", start.toString());
+    window.put("windowEnd", start.plusMonths(months).minusDays(1).toString());
+    return window;
+  }
+
+  /**
+   * Requests each date window of the year and concatenates the response arrays. Nothing is cached
+   * until every window has answered.
+   *
+   * @return the raw cache path written, or the merged body when the raw cache is disabled
+   */
+  private String executeDateWindows(Map<String, String> variables, String rawCachePath)
+      throws IOException {
+    int months = config.getDateWindows().getMonths();
+    ArrayNode merged = OBJECT_MAPPER.createArrayNode();
+    for (int first = 1; first <= 12; first += months) {
+      Map<String, String> window = windowVariables(variables, first, months);
+      String url = substituteVariables(config.getEffectiveUrl(variables), window);
+      Map<String, String> params = new LinkedHashMap<String, String>();
+      for (Map.Entry<String, String> e : config.getParameters().entrySet()) {
+        params.put(e.getKey(), substituteVariables(e.getValue(), window));
+      }
+      JsonNode body = OBJECT_MAPPER.readTree(executeRequest(url, params, variables, null));
+      if (body == null || !body.isArray()) {
+        throw new IOException("source.dateWindows expects a JSON array from "
+            + SecretRedaction.redact(url));
+      }
+      merged.addAll((ArrayNode) body);
+    }
+    return cacheResponseString(OBJECT_MAPPER.writeValueAsString(merged), rawCachePath);
   }
 
   /**

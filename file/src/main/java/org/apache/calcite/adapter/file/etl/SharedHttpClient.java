@@ -138,6 +138,21 @@ public final class SharedHttpClient {
     return nonFollowingClient;
   }
 
+  /**
+   * Stops handing out a client whose exchange timed out, so the next request opens a new
+   * connection. Over HTTP/2 a timeout resets only the stream: the connection stays pooled, and if
+   * it was dropped silently on the path every retry and every concurrent request to the origin
+   * hangs on it until TCP gives up, about a quarter of an hour later. Exchanges already running on
+   * the retired client are left to finish.
+   */
+  private static synchronized void retire(HttpClient client) {
+    if (client == followingClient) {
+      followingClient = null;
+    } else if (client == nonFollowingClient) {
+      nonFollowingClient = null;
+    }
+  }
+
   private static HttpClient build(HttpClient.Redirect redirect) {
     HttpClient.Builder builder = HttpClient.newBuilder()
         .version(HttpClient.Version.HTTP_2)
@@ -181,19 +196,22 @@ public final class SharedHttpClient {
         : HttpRequest.BodyPublishers.ofByteArray(request.body));
 
     long deadlineMs = request.readTimeoutMs + DNS_DEADLINE_BUFFER_MS;
+    HttpClient client = client(request.followRedirects);
     CompletableFuture<HttpResponse<InputStream>> future =
-        client(request.followRedirects).sendAsync(builder.build(),
-            HttpResponse.BodyHandlers.ofInputStream());
+        client.sendAsync(builder.build(), HttpResponse.BodyHandlers.ofInputStream());
     try {
-      return new Response(future.get(deadlineMs, TimeUnit.MILLISECONDS), request.readTimeoutMs);
+      return new Response(future.get(deadlineMs, TimeUnit.MILLISECONDS), request.readTimeoutMs,
+          client);
     } catch (TimeoutException e) {
       future.cancel(true);
+      retire(client);
       throw new IOException("Connection deadline exceeded (" + deadlineMs + "ms) for "
           + safeUrl + " - likely a stalled DNS resolution or blackholed connect, neither "
           + "bounded by the response timeout", e);
     } catch (ExecutionException e) {
       Throwable cause = e.getCause();
       if (cause instanceof java.net.http.HttpTimeoutException) {
+        retire(client);
         SocketTimeoutException timeout = new SocketTimeoutException(
             "Timed out waiting for response headers from " + safeUrl);
         timeout.initCause(cause);
@@ -270,10 +288,10 @@ public final class SharedHttpClient {
     private final HttpResponse<InputStream> response;
     private final InputStream body;
 
-    Response(HttpResponse<InputStream> response, long readTimeoutMs) {
+    Response(HttpResponse<InputStream> response, long readTimeoutMs, HttpClient client) {
       this.response = response;
       this.body = new StallGuardInputStream(response.body(), readTimeoutMs, response.uri(),
-          expectedBodyBytes(response));
+          expectedBodyBytes(response), client);
     }
 
     /**
@@ -382,7 +400,11 @@ public final class SharedHttpClient {
     private long bytesRead;
     private long nextProgressBytes = PROGRESS_LOG_BYTES;
 
-    StallGuardInputStream(InputStream delegate, long timeoutMs, URI uri, long expectedBytes) {
+    private final HttpClient client;
+
+    StallGuardInputStream(InputStream delegate, long timeoutMs, URI uri, long expectedBytes,
+        HttpClient client) {
+      this.client = client;
       this.delegate = delegate;
       this.timeoutMs = timeoutMs;
       this.uri = uri;
@@ -413,6 +435,7 @@ public final class SharedHttpClient {
     private ScheduledFuture<?> arm() {
       return WATCHDOG.schedule(() -> {
         timedOut = true;
+        retire(client);
         try {
           delegate.close();
         } catch (IOException e) {
