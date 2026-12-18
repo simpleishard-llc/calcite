@@ -2110,7 +2110,8 @@ FROM (
       AND disposition NOT IN ('Affirmed (includes modified)', 'Reversed', 'Reversed and remanded',
             'Vacated', 'Vacated and remanded', 'Affirmed and reversed (or vacated) in part',
             'Affirmed and reversed (or vacated) in part and remanded',
-            'Petition denied or appeal dismissed', 'Dismissed as improvidently granted')
+            'Petition denied or appeal dismissed', 'Dismissed as improvidently granted',
+            'Stay, petition, or motion granted')
   )
 );
 
