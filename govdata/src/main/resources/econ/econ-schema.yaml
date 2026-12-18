@@ -6264,6 +6264,10 @@ partitionedTables:
       type: http
       url: "https://oui.doleta.gov/unemploy/csv/ar539.csv"
       method: GET
+      # The DOL edge answers 403 to the default client identifiers; it accepts one that names
+      # the runtime after the product token.
+      headers:
+        User-Agent: "govdata-etl/1.0 Java"
       response:
         format: csv
       rateLimit:
