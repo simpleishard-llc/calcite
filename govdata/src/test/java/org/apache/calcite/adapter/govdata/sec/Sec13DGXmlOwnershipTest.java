@@ -14,12 +14,14 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.w3c.dom.Document;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.Map;
 import javax.xml.parsers.DocumentBuilderFactory;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Structured Schedule 13D/G {@code primary_doc.xml} extraction. The fixtures are the real
@@ -82,5 +84,22 @@ public class Sec13DGXmlOwnershipTest {
     assertEquals("19761L805", row.get("cusip"));
     assertEquals("Columbia ETF Trust I", row.get("subject_company"));
     assertEquals(0.1, (Double) row.get("percent_of_class"), 0.0);
+  }
+
+  @Test void endTagMissingItsBracketIsSupplied() throws Exception {
+    String xml = "<edgarSubmission><item3><fundsSource>working capital, $20.</fundsSource\n"
+        + "      </item3>\n<item4><transactionPurpose>investment</transactionPurpose></item4>"
+        + "</edgarSubmission>";
+    Document doc = new XbrlToParquetConverter(null)
+        .parse13DGXml(xml, "primary_doc.xml", "0001213900-25-001739");
+    assertEquals("working capital, $20.",
+        doc.getElementsByTagName("fundsSource").item(0).getTextContent());
+    assertEquals("investment",
+        doc.getElementsByTagName("transactionPurpose").item(0).getTextContent());
+  }
+
+  @Test void otherMalformedDocumentsStillFail() {
+    assertThrows(IOException.class, () -> new XbrlToParquetConverter(null)
+        .parse13DGXml("<edgarSubmission><item3></edgarSubmission>", "primary_doc.xml", "a"));
   }
 }
