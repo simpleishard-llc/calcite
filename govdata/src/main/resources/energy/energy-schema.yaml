@@ -4143,7 +4143,9 @@ partitionedTables:
       - name: padd
         type: string
         nullable: true
-        comment: PADD district description or 'National'
+        comment: >
+          EIA area name: 'U.S.' for national rows, 'PADD 1' to 'PADD 5' for districts, and 'NA' for
+          refining districts, which are identified by eia_area_code and metric_name
       - name: series_id
         type: string
         nullable: true
@@ -4254,7 +4256,9 @@ partitionedTables:
       - name: padd
         type: string
         nullable: true
-        comment: PADD district description or 'National'
+        comment: >
+          EIA area name: 'U.S.' for national rows, 'PADD 1' to 'PADD 5' for districts, and 'NA' for
+          refining districts, which are identified by eia_area_code and metric_name
       - name: series_id
         type: string
         nullable: true
@@ -4287,6 +4291,8 @@ partitionedTables:
       type: http
       url: "https://api.eia.gov/v2/petroleum/pnp/unc/data?frequency=monthly&start={period_start}&end={period_end}&data[]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
       method: GET
+      headers:
+        User-Agent: "Java/${java.specification.version}"
       parameters:
         api_key: "${ENERGY_EIA_API_KEY:}"
         length: "5000"
@@ -4364,7 +4370,9 @@ partitionedTables:
       - name: padd
         type: string
         nullable: true
-        comment: PADD district description or 'National'
+        comment: >
+          EIA area name: 'U.S.' for national rows, 'PADD 1' to 'PADD 5' for districts, and 'NA' for
+          refining districts, which are identified by eia_area_code and metric_name
       - name: series_id
         type: string
         nullable: true
@@ -4397,6 +4405,8 @@ partitionedTables:
       type: http
       url: "https://api.eia.gov/v2/petroleum/pnp/dwns/data?frequency=monthly&start={period_start}&end={period_end}&data[]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
       method: GET
+      headers:
+        User-Agent: "Java/${java.specification.version}"
       parameters:
         api_key: "${ENERGY_EIA_API_KEY:}"
         length: "5000"
