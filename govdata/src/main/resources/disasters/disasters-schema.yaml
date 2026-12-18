@@ -2245,7 +2245,9 @@ partitionedTables:
       reporting and are null or inconsistently coded for many incidents, especially in 2015-2019
       (about a third of 2015 wildfires carry no owner), so owner shares understate completeness
       early in the window; null means not reported. Source values are passed through as reported,
-      including a few stray codes. incident_type_category: WF = wildfire, RX = prescribed burn,
+      including a few stray codes. For owner comparisons before 2020 use
+      wildfire_occurrence_by_owner_year_fpa (USFS FPA FOD, 1992-2024). incident_type_category:
+      WF = wildfire, RX = prescribed burn,
       CX = complex; filter to 'WF' for wildfires. incident_acres is the SUM of reported
       IncidentSize over reporting incidents only; final_acres is the SUM of FinalAcres, populated
       only for incidents with a certified final report, so prefer incident_acres. Sums over
@@ -2337,6 +2339,110 @@ partitionedTables:
         compactionMinFiles: 3
         batchPartitionColumns: [year]
         incrementalKeys: [year]
+        overwritePartitions: true
+
+  - name: wildfire_occurrence_by_owner_year_fpa
+    # A versioned archive (one edition a year at most): reloaded when the service starts
+    # describing a different edition.
+    dataset_type: snapshot
+    freshness:
+      type: version
+      probe_url: "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_FireOccurrenceCurrentEdition_01/MapServer?f=json"
+      version_field: "serviceDescription"
+    timeColumn: fire_year
+    pattern: "type=wildfire_occurrence_by_owner_year_fpa/fire_year=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+        - name: fire_year
+          type: INTEGER
+          storedDigits: 4
+    comment: >
+      Wildfire counts and acres by LAND OWNER at the ignition point, by state and fire year,
+      1992-2024 — one row per (fire_year, state_abbr, owner_descr). Use this table to compare
+      federal, state and private land over a long period or for any year before 2020. Source: the
+      USFS Fire Program Analysis Fire-Occurrence Database (FPA FOD, Short, K.C., 7th edition),
+      which assembles and de-duplicates federal, state and local fire reports. Wildfires only;
+      prescribed burns are not included. owner_descr values: federal owners are USFS, BLM, BIA,
+      NPS, FWS, BOR, OTHER FEDERAL and UNDEFINED FEDERAL; others are PRIVATE, STATE, STATE OR
+      PRIVATE (the report does not say which), COUNTY, MUNICIPAL/LOCAL, TRIBAL and FOREIGN.
+      MISSING/NOT SPECIFIED means no owner was recorded: it is about 56% of fires and 21% of acres
+      in 1992-2000, 41% and 11% in 2001-2014, 48% and 15% in 2015-2019, and 8% and 1% in
+      2020-2024, so report it alongside any owner share and do not read a change in an owner's
+      share across 2020 as a change in fire. fire_size_acres is the whole final size of the fires
+      that STARTED on that ownership, not the acreage burned within it, since a fire spreads
+      across owners. Reporting by state and local agencies is less complete in some states and
+      years, mostly for small fires. Owner classes and compilation differ from
+      wildfire_occurrence_by_owner_year (NIFC WFIGS, 2015 onward, includes the current year); do
+      not add or splice the two. Joins to geo.state_ref via state_fips.
+      Source: EDW_FireOccurrenceCurrentEdition_01/MapServer/0 (USDA Forest Service,
+      apps.fs.usda.gov), keyless.
+
+    dimensions:
+      type:
+        - wildfire_occurrence_by_owner_year_fpa
+      # The edition's coverage. Not named `year`, so the table loads in the :once slot over its
+      # whole range whatever GOVDATA_START_YEAR is.
+      fire_year:
+        type: range
+        start: 1992
+        end: 2024
+
+    columns:
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: 2-letter USPS abbreviation of the state or territory of the fire — PK component
+      - <<: *state_fips_column
+      - name: owner_descr
+        type: string
+        nullable: false
+        comment: Land owner at the ignition point (e.g. USFS, BLM, STATE, PRIVATE, MISSING/NOT SPECIFIED) — PK component
+      - name: fire_count
+        type: integer
+        nullable: false
+        comment: Number of wildfire records for the year, state and owner
+      - name: fire_size_acres
+        type: double
+        nullable: false
+        comment: Sum of final fire size in acres over those fires
+
+    source:
+      type: http
+      # One request per fire year, grouped server-side by state and owner (about 340-500 groups,
+      # under the server's 2,000 limit); the transformer fails on exceededTransferLimit.
+      url: "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_FireOccurrenceCurrentEdition_01/MapServer/0/query?where=fire_year%3D{fire_year}&groupByFieldsForStatistics=state%2Cowner_descr&outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22objectid%22%2C%22outStatisticFieldName%22%3A%22fire_count%22%7D%2C%7B%22statisticType%22%3A%22sum%22%2C%22onStatisticField%22%3A%22fire_size%22%2C%22outStatisticFieldName%22%3A%22fire_size_acres%22%7D%5D&f=json"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.disasters.FpaFodOwnerYearTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=wildfire_occurrence_by_owner_year_fpa/fire_year=*/"
+      partition:
+        columns: [type, fire_year]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/disasters"
+        tableName: wildfire_occurrence_by_owner_year_fpa
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [fire_year]
+        incrementalKeys: [fire_year]
         overwritePartitions: true
 
   - name: wildland_fire_incident_reviews
