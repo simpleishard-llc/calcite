@@ -12,6 +12,7 @@ package org.apache.calcite.adapter.govdata;
 // storage-provider-guard:allow-scheme - storage-dispatch layer: inspecting a URI scheme here is the legitimate job (provider dispatch / S3 path handling / endpoint SSL config), not a consumer branching local-vs-remote.
 
 import org.apache.calcite.jdbc.Driver;
+import org.apache.calcite.rel.type.WideningSumTypeSystem;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -163,6 +164,11 @@ public class GovDataDriver extends Driver {
     // askamerica-engine) calls CONCAT_WS, CONVERT, DATEADD, DATEDIFF, or DATEPART; the only
     // CONCAT_WS usages in govdata/ (edu_dq.sql, weather_dq.sql) are piped straight into the
     // duckdb CLI and never pass through this operator table.
+    // SUM of an INTEGER column returns BIGINT: warehouse dollar totals pass the 32-bit range.
+    if (!govDataInfo.containsKey("typeSystem")) {
+      govDataInfo.setProperty("typeSystem",
+          WideningSumTypeSystem.class.getName() + "#INSTANCE");
+    }
     if (!govDataInfo.containsKey("fun")) {
       govDataInfo.setProperty("fun", "standard,postgresql,spatial,mssql");
       LOGGER.debug("Using default fun=standard,postgresql,spatial,mssql");

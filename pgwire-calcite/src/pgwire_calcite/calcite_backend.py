@@ -50,6 +50,7 @@ from pgwire_calcite.types import QueryResult
 log = logging.getLogger(__name__)
 
 _CALCITE_DRIVER = "org.apache.calcite.jdbc.Driver"
+_SUM_TYPE_SYSTEM = "org.apache.calcite.rel.type.WideningSumTypeSystem#INSTANCE"
 
 
 #: A statement parameter as a client writes it: ``$1``, ``$2``...
@@ -595,6 +596,8 @@ class CalciteBackend:
         props.setProperty("fun", self._fun)
         props.setProperty("caseSensitive", "false")
         props.setProperty("unquotedCasing", "TO_LOWER")
+        # PostgreSQL clients expect sum(int4) to be int8; Calcite's default wraps at 32 bits.
+        props.setProperty("typeSystem", _SUM_TYPE_SYSTEM)
         if self._model_path:
             props.setProperty("model", self._connection_model_path())
         if self._default_schema:
