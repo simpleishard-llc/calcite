@@ -37,7 +37,8 @@ import java.util.Set;
  *   <li><b>USAspending</b> — {@code usaspending_by_agency},
  *       {@code usaspending_account_balances} (account-data download),
  *       {@code usaspending_by_state} (POST-JSON aggregate API)</li>
- *   <li><b>SBA</b> — {@code sba_loan_approvals} (DKAN FOIA CSV)</li>
+ *   <li><b>SBA</b> — {@code sba_loan_approvals} (DKAN FOIA CSV), {@code ppp_loans}
+ *       (Paycheck Protection Program FOIA CSVs)</li>
  * </ul>
  *
  * <p>No source needs a secret. The optional {@code enabledSources} operand
@@ -63,6 +64,7 @@ public class FiscalSchemaFactory implements GovDataSubSchemaFactory {
     m.put("usaspending_account_balances", "usaspending");
     m.put("usaspending_by_state", "usaspending");
     m.put("sba_loan_approvals", "sba");
+    m.put("ppp_loans", "sba");
     m.put("ssa_benefits_by_geography", "ssa");
     m.put("ssa_benefits_by_geography_acs", "ssa");
     m.put("snap_benefits_by_geography", "snap");

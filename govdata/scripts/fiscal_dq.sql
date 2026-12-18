@@ -7,7 +7,7 @@
 --         usaspending_by_state, usaspending_by_district,
 --         usaspending_recipients_by_district,
 --         usaspending_contract_recipients_by_district,
---         entitlement_spending_by_state, sba_loan_approvals,
+--         entitlement_spending_by_state, sba_loan_approvals, ppp_loans,
 --         ssa_benefits_by_geography, ssa_benefits_by_geography_acs,
 --         govt_finance_by_unit, state_minimum_wage_history,
 --         state_corporate_income_tax_collections, state_tax_collections,
@@ -1035,6 +1035,65 @@ INSERT INTO dq_results
 SELECT 'fiscal', 'sba_loan_approvals', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END, n, 0, 'NULL approval fiscal year rows'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/sba_loan_approvals', allow_moved_paths := true) WHERE year IS NULL);
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: ppp_loans (SBA PPP FOIA; partition cols: type, slice)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'fiscal', 'ppp_loans', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/ppp_loans', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'ppp_loans', 'T2_row_count',
+  CASE WHEN n >= 1000 THEN 'pass' ELSE 'fail' END, n, 1000, 'Expected >=1000 loan rows (DQ-sampled)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/ppp_loans', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/ppp_loans', allow_moved_paths := true) LIMIT 3;
+
+-- forgiveness_amount, undisbursed_amount and the *_proceed columns are legitimately null on
+-- most rows but must not be null on every row; only fully-null columns warn.
+INSERT INTO dq_results
+SELECT 'fiscal', 'ppp_loans', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/ppp_loans', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'slice')));
+
+-- undisbursed_amount is 0 on every row and non_profit is 'Y' or blank (the source leaves it
+-- blank for for-profits), so both are constants of the source. Two source loans carry
+-- initial_approval_amount 0 with a positive current amount, hence T7 allows 0.
+-- processing_method is PPP/PPS; year is 2020/2021. A DQ sample from one slice can legitimately
+-- hold one value of a low-cardinality column, so these are checked in T7 by value instead.
+INSERT INTO dq_results
+SELECT 'fiscal', 'ppp_loans', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/ppp_loans', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'slice', 'processing_method', 'year', 'undisbursed_amount', 'non_profit')));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'ppp_loans', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL loan_number or approval year rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/ppp_loans', allow_moved_paths := true)
+  WHERE loan_number IS NULL OR year IS NULL);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'ppp_loans', 'T7_value_ranges',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Rows with approval year outside 2020-2021, processing_method not PPP/PPS, or null/negative initial_approval_amount'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/ppp_loans', allow_moved_paths := true)
+  WHERE year NOT IN (2020, 2021) OR processing_method NOT IN ('PPP', 'PPS')
+     OR initial_approval_amount IS NULL OR initial_approval_amount < 0);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'ppp_loans', 'T8_pk_duplication',
+  CASE WHEN d = 0 THEN 'pass' ELSE 'fail' END, d, 0, 'Duplicate loan_number rows'
+FROM (SELECT COUNT(*) - COUNT(DISTINCT loan_number) AS d FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/ppp_loans', allow_moved_paths := true));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: ssa_benefits_by_geography (SSA OASDI/SSI; partition cols: type, year)

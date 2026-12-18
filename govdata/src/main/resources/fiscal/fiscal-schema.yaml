@@ -91,6 +91,16 @@ column_templates:
     columnDefinitions:
       - *partition_type
 
+  partition_slice: &partition_slice
+    name: slice
+    type: VARCHAR
+
+  slice_partitions: &slice_partitions
+    style: hive
+    columnDefinitions:
+      - *partition_type
+      - *partition_slice
+
   program_partitions: &program_partitions
     style: hive
     columnDefinitions:
@@ -212,6 +222,11 @@ dimension_values:
   sba_programs: &sba_programs
     type: list
     values: ['7a', '504']
+
+  # PPP FOIA publishes 13 CSVs: loans of $150,000 and over, and 12 numbered files of smaller loans.
+  ppp_slices: &ppp_slices
+    type: list
+    values: ['150k_plus', 'up_to_150k_1', 'up_to_150k_2', 'up_to_150k_3', 'up_to_150k_4', 'up_to_150k_5', 'up_to_150k_6', 'up_to_150k_7', 'up_to_150k_8', 'up_to_150k_9', 'up_to_150k_10', 'up_to_150k_11', 'up_to_150k_12']
 
   # SSA statcomps publish a December report year in the second half of the following
   # year, and the provider reads the Wayback-archived workbook: the 2025 oasdi_sc and
@@ -4710,6 +4725,265 @@ partitionedTables:
         compactionMinFiles: 3
         batchPartitionColumns: [program]
         incrementalKeys: [program]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # PAYCHECK PROTECTION PROGRAM LOANS — data.sba.gov PPP FOIA (13 CSVs, one per slice)
+  # ---------------------------------------------------------------------------
+  - name: ppp_loans
+    # Landing-page Last-Modified probe, same shape as sba_loan_approvals; the dataset is a
+    # closed program (no new approvals), reissued by SBA only to correct records.
+    freshness:
+      type: last_modified
+    pattern: "type=ppp_loans/slice=*/*.parquet"
+    partitions: *slice_partitions
+    comment: >
+      Paycheck Protection Program (PPP) loans, one row per loan, from the SBA FOIA release
+      of loan-level data: borrower name, address, ZIP and NAICS industry, originating and
+      servicing lender, initial and current approval amount, loan status, jobs reported,
+      reported use of proceeds, self-reported demographics, and forgiveness amount and
+      date. Covers the first-draw (PPP) and second-draw (PPS) loans approved April 2020
+      through May 2021, about 11.5 million loans. Use it for lending totals by state,
+      congressional district, industry, lender or forgiveness status; sum
+      current_approval_amount for dollars outstanding in the program and forgiveness_amount
+      for dollars forgiven. year is the calendar year of date_approved (2020 or 2021).
+      Each CSV is its own partition (slice): 150k_plus holds loans of $150,000 and over, and
+      up_to_150k_1 through up_to_150k_12 hold the smaller loans, so the file a loan sits in
+      says nothing about its state or lender. Rows are not aggregated, so a count or a sum
+      across all slices is the program total. SBA reissues the files only to correct records,
+      so each slice partition is overwritten whole on a rerun. Joins to geo.state_ref via
+      borrower_state or project_state. Distinct from sba_loan_approvals, which holds the 7(a)
+      and 504 lending programs. Source: data.sba.gov PPP FOIA.
+    dqRowLimit: 100000
+
+    dimensions:
+      type:
+        - ppp_loans
+      slice: *ppp_slices
+
+    columns:
+      - name: loan_number
+        type: string
+        nullable: true
+        comment: SBA PPP loan number (unique per loan)
+      - name: date_approved
+        type: string
+        nullable: true
+        comment: Approval date (MM/DD/YYYY as published)
+      - name: processing_method
+        type: string
+        nullable: true
+        comment: PPP for first-draw loans, PPS for second-draw loans
+      - name: borrower_name
+        type: string
+        nullable: true
+        comment: Borrower business name
+      - name: borrower_address
+        type: string
+        nullable: true
+        comment: Borrower street address
+      - name: borrower_city
+        type: string
+        nullable: true
+        comment: Borrower city
+      - name: borrower_state
+        type: string
+        nullable: true
+        comment: Borrower state (USPS abbr; FK to geo.state_ref); blank on some source rows
+      - name: borrower_zip
+        type: string
+        nullable: true
+        comment: Borrower ZIP
+      - name: loan_status
+        type: string
+        nullable: true
+        comment: Loan status (Paid in Full / Charged Off / Exemption 4 / ...)
+      - name: loan_status_date
+        type: string
+        nullable: true
+        comment: Date the loan status was set
+      - name: term_months
+        type: integer
+        nullable: true
+        comment: Loan term in months
+      - name: initial_approval_amount
+        type: double
+        nullable: true
+        comment: Amount approved at origination (USD)
+      - name: current_approval_amount
+        type: double
+        nullable: true
+        comment: Current approved amount after any modification (USD)
+      - name: undisbursed_amount
+        type: double
+        nullable: true
+        comment: Approved amount not yet disbursed (USD)
+      - name: franchise_name
+        type: string
+        nullable: true
+        comment: Franchise brand when the borrower is a franchisee
+      - name: servicing_lender_name
+        type: string
+        nullable: true
+        comment: Lender currently servicing the loan
+      - name: servicing_lender_state
+        type: string
+        nullable: true
+        comment: Servicing lender state
+      - name: originating_lender
+        type: string
+        nullable: true
+        comment: Lender that originated the loan; resolve identities through the lender name
+      - name: originating_lender_city
+        type: string
+        nullable: true
+        comment: Originating lender city
+      - name: originating_lender_state
+        type: string
+        nullable: true
+        comment: Originating lender state
+      - name: rural_urban_indicator
+        type: string
+        nullable: true
+        comment: R rural / U urban
+      - name: hubzone_indicator
+        type: string
+        nullable: true
+        comment: Y when the project is in a HUBZone
+      - name: lmi_indicator
+        type: string
+        nullable: true
+        comment: Y when the project is in a low-to-moderate-income area
+      - name: business_age
+        type: string
+        nullable: true
+        comment: Business age bracket at application
+      - name: project_city
+        type: string
+        nullable: true
+        comment: Project city
+      - name: project_county
+        type: string
+        nullable: true
+        comment: Project county name
+      - name: project_state
+        type: string
+        nullable: true
+        comment: Project state (USPS abbr; FK to geo.state_ref)
+      - name: project_zip
+        type: string
+        nullable: true
+        comment: Project ZIP
+      - name: congressional_district
+        type: string
+        nullable: true
+        comment: Congressional district of the project (e.g. SC-05)
+      - name: jobs_reported
+        type: integer
+        nullable: true
+        comment: Jobs reported at application
+      - name: naics_code
+        type: string
+        nullable: true
+        comment: Borrower NAICS industry code
+      - name: race
+        type: string
+        nullable: true
+        comment: Borrower race as self-reported (mostly Unanswered)
+      - name: ethnicity
+        type: string
+        nullable: true
+        comment: Borrower ethnicity as self-reported
+      - name: gender
+        type: string
+        nullable: true
+        comment: Borrower gender as self-reported
+      - name: veteran
+        type: string
+        nullable: true
+        comment: Veteran status as self-reported
+      - name: non_profit
+        type: string
+        nullable: true
+        comment: Y for a nonprofit borrower
+      - name: business_type
+        type: string
+        nullable: true
+        comment: Business type (corporation / LLC / sole proprietor / ...)
+      - name: utilities_proceed
+        type: double
+        nullable: true
+        comment: Reported loan proceeds used for utilities (USD)
+      - name: payroll_proceed
+        type: double
+        nullable: true
+        comment: Reported loan proceeds used for payroll (USD)
+      - name: mortgage_interest_proceed
+        type: double
+        nullable: true
+        comment: Reported proceeds used for mortgage interest (USD)
+      - name: rent_proceed
+        type: double
+        nullable: true
+        comment: Reported proceeds used for rent (USD)
+      - name: refinance_eidl_proceed
+        type: double
+        nullable: true
+        comment: Reported proceeds used to refinance an EIDL (USD)
+      - name: health_care_proceed
+        type: double
+        nullable: true
+        comment: Reported proceeds used for health care (USD)
+      - name: debt_interest_proceed
+        type: double
+        nullable: true
+        comment: Reported proceeds used for other debt interest (USD)
+      - name: forgiveness_amount
+        type: double
+        nullable: true
+        comment: Amount forgiven (USD); null when no forgiveness was granted
+      - name: forgiveness_date
+        type: string
+        nullable: true
+        comment: Date forgiveness was granted (MM/DD/YYYY)
+      - name: year
+        type: integer
+        nullable: true
+        comment: Calendar year of the approval date (derived from date_approved)
+
+    source:
+      type: http
+      url: "https://data.sba.gov/dataset/ppp-foia"
+      method: GET
+      response:
+        format: csv
+      rateLimit:
+        requestsPerSecond: 0.5
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.fiscal.PppLoansProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=ppp_loans/slice=*/"
+      partition:
+        columns: [type, slice]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
+        tableName: ppp_loans
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [slice]
+        incrementalKeys: [slice]
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
