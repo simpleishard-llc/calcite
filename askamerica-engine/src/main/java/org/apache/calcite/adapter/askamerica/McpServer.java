@@ -10238,6 +10238,26 @@ public class McpServer {
         return msg.toString();
     }
 
+    /** What a report has to mention to be disclosing {@code predicate}: the quoted literal if
+     *  there is one, else the tested column without its table alias, which prose does not use. */
+    private static String exclusionKeyTerm(String predicate) {
+        java.util.regex.Matcher qm = QUOTED_LITERAL.matcher(predicate);
+        if (qm.find()) {
+            return qm.group(1);
+        }
+        java.util.regex.Matcher im = TESTED_COLUMN.matcher(predicate);
+        if (!im.find()) {
+            return predicate.trim();
+        }
+        String column = im.group(1);
+        return column.substring(column.lastIndexOf('.') + 1);
+    }
+
+    private static final java.util.regex.Pattern QUOTED_LITERAL =
+        java.util.regex.Pattern.compile("'([^']+)'");
+    private static final java.util.regex.Pattern TESTED_COLUMN = java.util.regex.Pattern
+        .compile("(?i)([\\w.]+)\\s*(?:IS\\s+NOT\\s+NULL|IS\\s+NULL|NOT\\s+IN\\b|[<>=!]+)");
+
     private static String enforceExclusionDisclosure(java.util.List<ReportPage.Section> secs) {
         java.util.List<ObjectNode> snapshot = recentCallLogSnapshot();
         java.util.LinkedHashSet<String> predicates = new java.util.LinkedHashSet<>();
@@ -10249,16 +10269,7 @@ public class McpServer {
             for (JsonNode pnode : e.path("exclusions")) {
                 String pred = pnode.asText();
                 predicates.add(pred);
-                java.util.regex.Matcher qm = java.util.regex.Pattern
-                    .compile("'([^']+)'").matcher(pred);
-                if (qm.find()) {
-                    keyTermByPredicate.put(pred, qm.group(1));
-                    continue;
-                }
-                java.util.regex.Matcher im = java.util.regex.Pattern
-                    .compile("([\\w.]+)\\s*(?:IS\\s+NOT\\s+NULL|IS\\s+NULL|[<>=!]+)",
-                        java.util.regex.Pattern.CASE_INSENSITIVE).matcher(pred);
-                keyTermByPredicate.put(pred, im.find() ? im.group(1) : pred.trim());
+                keyTermByPredicate.put(pred, exclusionKeyTerm(pred));
             }
             for (JsonNode u : e.path("dropped_units")) {
                 units.add(u.asText());
