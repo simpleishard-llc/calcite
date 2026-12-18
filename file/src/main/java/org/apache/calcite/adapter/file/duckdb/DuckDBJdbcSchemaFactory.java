@@ -1610,6 +1610,7 @@ public class DuckDBJdbcSchemaFactory {
 
     if (cacheHttpfsLoaded) {
       disableCacheHttpfsOpenFileCaches(conn);
+      setCacheHttpfsBlockSize(conn);
     }
     configureCacheHttpfs(conn, aperioDir);
 
@@ -1618,6 +1619,8 @@ public class DuckDBJdbcSchemaFactory {
 
   /**
    * Configures cache_httpfs with a persistent cache directory that survives process restarts.
+   * Every setting here uses {@code SET GLOBAL}: a plain {@code SET} stays on the connection that
+   * ran it, and queries run on connections opened later.
    * Skipped silently if cache_httpfs was not loaded (network unavailable, test env, etc.).
    *
    * Cache directory priority:
@@ -1661,7 +1664,7 @@ public class DuckDBJdbcSchemaFactory {
     // Apply settings; each fails silently if extension is not loaded
     try {
       conn.createStatement().execute(
-          "SET cache_httpfs_cache_directory='" + cacheDir.replace("'", "''") + "'");
+          "SET GLOBAL cache_httpfs_cache_directory='" + cacheDir.replace("'", "''") + "'");
       LOGGER.info("cache_httpfs persistent cache directory: {}", cacheDir);
     } catch (Exception e) {
       LOGGER.debug("Could not configure cache_httpfs: {}", e.getMessage());
@@ -1675,6 +1678,20 @@ public class DuckDBJdbcSchemaFactory {
   }
 
   /**
+   * Sets the size of cache_httpfs's data blocks, instance-wide. Every read is rounded out to
+   * whole blocks, and a scan of a few columns of a wide table reads one chunk of some tens of KB
+   * per column per row group. With blocks near the size of a row group, such a scan downloads
+   * the whole file; a small block keeps the download close to the columns it asked for.
+   */
+  private static void setCacheHttpfsBlockSize(Connection conn) {
+    try (Statement stmt = conn.createStatement()) {
+      stmt.execute("SET GLOBAL cache_httpfs_cache_block_size = " + CACHE_HTTPFS_BLOCK_SIZE_BYTES);
+    } catch (SQLException e) {
+      throw new IllegalStateException("Could not set the cache_httpfs block size", e);
+    }
+  }
+
+  /**
    * Turns off cache_httpfs's file handle and file metadata caches, instance-wide, leaving its
    * data block cache on. A cached handle signs every later request with the S3 credentials it was
    * opened with, so a replaced secret never reaches a file already read, and each use renews the
@@ -1683,8 +1700,8 @@ public class DuckDBJdbcSchemaFactory {
    */
   private static void disableCacheHttpfsOpenFileCaches(Connection conn) {
     try (Statement stmt = conn.createStatement()) {
-      stmt.execute("SET cache_httpfs_enable_file_handle_cache = false");
-      stmt.execute("SET cache_httpfs_enable_metadata_cache = false");
+      stmt.execute("SET GLOBAL cache_httpfs_enable_file_handle_cache = false");
+      stmt.execute("SET GLOBAL cache_httpfs_enable_metadata_cache = false");
     } catch (SQLException e) {
       throw new IllegalStateException("Could not turn off the cache_httpfs file handle and "
           + "metadata caches; reads would keep using expired credentials", e);
@@ -1711,6 +1728,9 @@ public class DuckDBJdbcSchemaFactory {
       }
     }
   }
+
+  /** Size of one cached data block; see {@link #setCacheHttpfsBlockSize}. */
+  private static final int CACHE_HTTPFS_BLOCK_SIZE_BYTES = 64 * 1024;
 
   /** cache_httpfs directories already purged of stale Iceberg metadata this JVM. */
   private static final Set<String> PURGED_CACHE_DIRS = ConcurrentHashMap.newKeySet();
