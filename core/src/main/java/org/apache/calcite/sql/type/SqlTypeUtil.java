@@ -553,6 +553,26 @@ public abstract class SqlTypeUtil {
     }
   }
 
+  /**
+   * Returns the type in which to do the intermediate arithmetic of an average,
+   * variance or covariance whose result has the given type.
+   *
+   * <p>That is the result type itself, unless the type system gives an integer
+   * {@code SUM} a wider type than its argument; then sums and products of
+   * arguments exceed the result type, and the arithmetic is done in
+   * {@code DOUBLE}.
+   */
+  public static RelDataType aggregateWorkType(RelDataTypeFactory typeFactory,
+      RelDataType resultType) {
+    if (!isIntType(resultType)
+        || typeFactory.getTypeSystem().deriveSumType(typeFactory, resultType)
+            .getSqlTypeName() == resultType.getSqlTypeName()) {
+      return resultType;
+    }
+    return typeFactory.createTypeWithNullability(
+        typeFactory.createSqlType(SqlTypeName.DOUBLE), resultType.isNullable());
+  }
+
   /** Returns whether a type is one of the integer types. */
   public static boolean isIntType(RelDataType type) {
     SqlTypeName typeName = type.getSqlTypeName();

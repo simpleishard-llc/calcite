@@ -1816,7 +1816,11 @@ public class StandardConvertletTable extends ReflectiveConvertletTable {
           SqlStdOperatorTable.SUM.createCall(pos, arg);
       final RexNode sumRex = cx.convertExpression(sum);
       final SqlNode sumCast;
-      sumCast = getCastedSqlNode(sum, avgType, pos, sumRex);
+      // An integer SUM may be wider than the average's type; narrowing it
+      // before the division would overflow.
+      sumCast = SqlTypeUtil.isIntType(avgType) && SqlTypeUtil.isIntType(sumRex.getType())
+          ? sum
+          : getCastedSqlNode(sum, avgType, pos, sumRex);
       final SqlNode count =
           SqlStdOperatorTable.COUNT.createCall(pos, arg);
       return SqlStdOperatorTable.DIVIDE.createCall(
@@ -1840,7 +1844,7 @@ public class StandardConvertletTable extends ReflectiveConvertletTable {
                 type.getScale() * 2,
                 typeFactory.getTypeSystem().getMaxScale(SqlTypeName.DECIMAL)));
       }
-      return type;
+      return SqlTypeUtil.aggregateWorkType(cx.getValidator().getTypeFactory(), type);
     }
 
     private static SqlNode expandVariance(
