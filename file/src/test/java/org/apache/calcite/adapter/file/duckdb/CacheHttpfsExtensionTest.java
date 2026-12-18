@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
+import org.junit.jupiter.api.parallel.Isolated;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -34,6 +35,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Properties;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -43,6 +45,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * not supported there (WSL reports Linux so it is included).
  */
 @Tag("integration")
+@Isolated("sets the JVM-wide duckdb.cache_httpfs.directory property")
 @DisabledOnOs(OS.WINDOWS)
 public class CacheHttpfsExtensionTest {
 
@@ -109,8 +112,33 @@ public class CacheHttpfsExtensionTest {
                stmt.executeQuery("SELECT current_setting('cache_httpfs_cache_directory')")) {
         assertTrue(rs.next(), "cache_httpfs_cache_directory setting should exist");
         String configured = rs.getString(1);
-        assertFalse(configured == null || configured.isEmpty(),
-            "cache_httpfs_cache_directory should be set to a non-empty path");
+        assertEquals(cacheDir.getAbsolutePath(), configured,
+            "a query connection should use the configured cache directory");
+      }
+    }
+  }
+
+  /** A column-pruned scan must not download whole row groups, so data blocks are small. */
+  @SuppressWarnings("deprecation")
+  @Test public void testCacheBlockSizeIsSmall() throws Exception {
+    createCsvFile("items.csv", "id,name\n1,apple\n2,banana\n");
+
+    try (Connection calciteConn = createDuckDBConnection()) {
+      calciteConn.createStatement().executeQuery("SELECT COUNT(*) FROM files.items").close();
+
+      CalciteConnection cc = calciteConn.unwrap(CalciteConnection.class);
+      SchemaPlus filesSchema = cc.getRootSchema().getSubSchema("files");
+      JdbcSchema jdbcSchema = filesSchema.unwrap(JdbcSchema.class);
+      try (Connection duckConn = jdbcSchema.getDataSource().getConnection();
+           Statement stmt = duckConn.createStatement();
+           ResultSet rs = stmt.executeQuery(
+               "SELECT current_setting('cache_httpfs_cache_block_size'), "
+                   + "current_setting('cache_httpfs_enable_file_handle_cache'), "
+                   + "current_setting('cache_httpfs_enable_metadata_cache')")) {
+        assertTrue(rs.next(), "cache_httpfs settings should exist");
+        assertEquals(64 * 1024, rs.getLong(1));
+        assertFalse(rs.getBoolean(2), "file handle cache should be off on query connections");
+        assertFalse(rs.getBoolean(3), "metadata cache should be off on query connections");
       }
     }
   }
