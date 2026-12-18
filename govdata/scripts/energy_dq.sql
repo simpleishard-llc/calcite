@@ -2431,6 +2431,148 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_operations', al
 WHERE value IS NOT NULL AND value < 0;
 
 -- ============================================================
+-- eia_refinery_utilization
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_refinery_utilization', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_utilization', allow_moved_paths := true);
+
+-- T2: row_count
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_refinery_utilization', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 1000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1000, 'expected >= 1000 refinery series rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_utilization', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_utilization', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_refinery_utilization', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_utilization', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'year')
+) t;
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_refinery_utilization', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_utilization', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'year', 'report_year')
+) t;
+
+-- T6: pk_nulls (report_year, report_month NOT NULL)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_refinery_utilization', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'report_year IS NULL OR report_month IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_utilization', allow_moved_paths := true)
+WHERE report_year IS NULL OR report_month IS NULL;
+
+-- T7: expected_values
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_refinery_utilization', 'T7_expected_values',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'unit and value range per process_code'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_utilization', allow_moved_paths := true)
+WHERE (process_code = 'YUP') <> (units = '%') OR value < 0 OR (process_code = 'YUP' AND value > 150);
+
+-- ============================================================
+-- eia_refinery_downstream_processing
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_refinery_downstream_processing', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_downstream_processing', allow_moved_paths := true);
+
+-- T2: row_count
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_refinery_downstream_processing', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 1000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1000, 'expected >= 1000 refinery series rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_downstream_processing', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_downstream_processing', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_refinery_downstream_processing', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_downstream_processing', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'year')
+) t;
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_refinery_downstream_processing', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_downstream_processing', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'year', 'report_year', 'units')
+) t;
+
+-- T6: pk_nulls (report_year, report_month NOT NULL)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_refinery_downstream_processing', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'report_year IS NULL OR report_month IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_downstream_processing', allow_moved_paths := true)
+WHERE report_year IS NULL OR report_month IS NULL;
+
+-- T7: expected_values
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_refinery_downstream_processing', 'T7_expected_values',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'unit and value range per process_code'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_downstream_processing', allow_moved_paths := true)
+WHERE units <> 'MBBL/D' OR value < 0;
+
+-- ============================================================
 -- eia_coal_mines
 -- ============================================================
 
@@ -2963,6 +3105,22 @@ SELECT 'energy', 'eia_refinery_operations', 'T8_worker_coverage',
   printf('MIN=%d MAX=%d | historical: MIN<=2024, daily: MAX>=2024', MIN(report_year), MAX(report_year))
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_operations', allow_moved_paths := true);
 
+-- eia_refinery_utilization (monthly, lag=2 → MAX >= 2024)
+INSERT INTO dq_results
+SELECT 'energy', 'eia_refinery_utilization', 'T8_worker_coverage',
+  CASE WHEN MIN(report_year) <= 2024 AND MAX(report_year) >= 2024 THEN 'pass' ELSE 'fail' END,
+  MAX(report_year), 2024,
+  printf('MIN=%d MAX=%d | historical: MIN<=2024, daily: MAX>=2024', MIN(report_year), MAX(report_year))
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_utilization', allow_moved_paths := true);
+
+-- eia_refinery_downstream_processing (monthly, lag=2 → MAX >= 2024)
+INSERT INTO dq_results
+SELECT 'energy', 'eia_refinery_downstream_processing', 'T8_worker_coverage',
+  CASE WHEN MIN(report_year) <= 2024 AND MAX(report_year) >= 2024 THEN 'pass' ELSE 'fail' END,
+  MAX(report_year), 2024,
+  printf('MIN=%d MAX=%d | historical: MIN<=2024, daily: MAX>=2024', MIN(report_year), MAX(report_year))
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_downstream_processing', allow_moved_paths := true);
+
 -- eia_coal_mines (annual MSHA, lag=1 → MSHA ~12 months after year end → MAX >= 2023)
 INSERT INTO dq_results
 SELECT 'energy', 'eia_coal_mines', 'T8_worker_coverage',
@@ -2997,6 +3155,24 @@ SELECT 'energy', 'eia_electricity_prices_monthly', 'T10_pk_duplicates',
 FROM (
   SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_electricity_prices_monthly', allow_moved_paths := true)
   GROUP BY state_abbr, sector_code, price_year, price_month HAVING COUNT(*) > 1
+) d;
+
+INSERT INTO dq_results
+SELECT 'energy', 'eia_refinery_utilization', 'T10_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (eia_area_code, series_id, report_year, report_month) groups'
+FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_utilization', allow_moved_paths := true)
+  GROUP BY eia_area_code, series_id, report_year, report_month HAVING COUNT(*) > 1
+) d;
+
+INSERT INTO dq_results
+SELECT 'energy', 'eia_refinery_downstream_processing', 'T10_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (eia_area_code, series_id, report_year, report_month) groups'
+FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_downstream_processing', allow_moved_paths := true)
+  GROUP BY eia_area_code, series_id, report_year, report_month HAVING COUNT(*) > 1
 ) d;
 
 INSERT INTO dq_results

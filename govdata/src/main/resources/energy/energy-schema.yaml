@@ -4083,12 +4083,14 @@ partitionedTables:
       checkedAt: "2026-12-18T08:33:30Z"
     partitions: *standard_partitions_monthly
     comment: >
-      EIA API v2 petroleum refinery process data in tall format. One row per EIA area +
-      series (process_code) + year-month. Key series include crude inputs to distillation
-      (CRDISS), operable distillation capacity (CAPACITY), and utilization rate (UTIL).
-      Additional series cover catalytic cracking, coking, reforming, and other secondary
-      processes. Pivoting into wide format is done via the refinery_utilization_summary view.
-      One row per area + series_id + report year-month.
+      EIA monthly refinery and blender net production of petroleum products in tall format,
+      from the EIA API v2 petroleum/pnp/refp route: one row per area + product series +
+      month, nationally, by PADD and by refining district. The only process_code is YPR
+      (net production); product and unit are identified by series_id and metric_name, and
+      each area and product has both a volume series and a per-day series, so filter on
+      units. Refinery capacity, gross inputs and utilization are in eia_refinery_utilization;
+      cracking, hydrocracking, coking and reforming inputs are in
+      eia_refinery_downstream_processing.
 
     dimensions:
       type:
@@ -4117,21 +4119,18 @@ partitionedTables:
         type: string
         nullable: true
         comment: >
-          EIA API v2 series identifier. Encodes area plus refinery process; the process is also
-          available decoded in process_code with its label in metric_name. Key process codes
-          include CRDISS crude inputs to distillation and operable distillation capacity measures.
-          This table is tall format: one row per (eia_area_code, series_id, year-month), so ALWAYS
-          filter on series_id or process_code — units differ per process (see the units column) and
-          national totals coexist with PADD districts. Enumerate with
-          SELECT DISTINCT series_id, process_code, metric_name.
+          EIA API v2 series identifier, encoding area, product and unit. Tall format: one row
+          per (eia_area_code, series_id, year-month), so ALWAYS filter on series_id, and note
+          that national totals coexist with PADD and refining districts. Enumerate with
+          SELECT DISTINCT series_id, metric_name, units.
       - name: process_code
         type: string
         nullable: true
-        comment: EIA refinery process code
+        comment: EIA process code; always YPR (refinery and blender net production)
       - name: metric_name
         type: string
         nullable: true
-        comment: Metric description (e.g., 'Crude Oil Input to Atmospheric Crude Oil Distillation Units')
+        comment: Full series description naming the area, product and unit
       - name: units
         type: string
         nullable: true
@@ -4177,6 +4176,227 @@ partitionedTables:
       iceberg:
         <<: *iceberg_common
         tableName: eia_refinery_operations
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year, month]
+        incrementalKeys: [year, month]
+
+  # ---------------------------------------------------------------------------
+  # EIA REFINERY UTILIZATION AND CAPACITY - monthly (EIA API v2 petroleum/pnp/unc)
+  # ---------------------------------------------------------------------------
+  - name: eia_refinery_utilization
+    # 24 periods = 2 YEARS of monthly data. Petroleum Supply Monthly: revisions affect the current
+    # year and up to two prior years, finalized by the PSA each August; PSA values reflect all PSM
+    # resubmissions. https://www.eia.gov/petroleum/supply/monthly/pdf/psmnotes.pdf
+    lookbackPeriods: 24
+    freshness:
+      type: hash
+    pattern: "type=eia_refinery_util/year=*/month=*/*.parquet"
+    partitions: *standard_partitions_monthly
+    comment: >
+      EIA monthly U.S. refinery utilization and crude oil distillation capacity from the
+      Petroleum Supply Monthly: one row per area + measure + month, nationally, by PADD and by
+      refining district. Measures are operable capacity (process_code YRL), operating capacity
+      (YRO), idle operable capacity (YRI), gross inputs to refineries (YIY) and percent
+      utilization of operable capacity (YUP). Capacity and input values are thousand barrels
+      per day; utilization is percent. Use it for refinery capacity, run rates and outages.
+
+    dimensions:
+      type:
+        - eia_refinery_util
+      year: *eia_refinery_years
+      month: *eia_months
+
+    columns:
+      - name: report_year
+        type: integer
+        nullable: false
+        comment: Calendar year
+      - name: report_month
+        type: integer
+        nullable: false
+        comment: Calendar month (1-12)
+      - name: eia_area_code
+        type: string
+        nullable: true
+        comment: EIA area code (e.g., PADD code or 'USA')
+      - name: padd
+        type: string
+        nullable: true
+        comment: PADD district description or 'National'
+      - name: series_id
+        type: string
+        nullable: true
+        comment: >
+          EIA API v2 series identifier (e.g., MOPUEUS2 U.S. percent utilization of operable
+          capacity, MOCLEUS2 U.S. operable capacity, MGIRIUS2 U.S. gross inputs). Tall format:
+          filter on process_code and eia_area_code; national totals coexist with districts.
+      - name: process_code
+        type: string
+        nullable: true
+        comment: >
+          EIA process code: YRL operable capacity, YRO operating capacity, YRI idle operable
+          capacity, YIY gross inputs, YUP percent utilization of operable capacity
+      - name: metric_name
+        type: string
+        nullable: true
+        comment: Full series description naming the area and measure
+      - name: units
+        type: string
+        nullable: true
+        comment: Units of measure (e.g., 'Thousand Barrels per Day')
+      - name: value
+        type: double
+        nullable: true
+        comment: Metric value
+
+    backfill_period: annual
+
+    source:
+      type: http
+      url: "https://api.eia.gov/v2/petroleum/pnp/unc/data?frequency=monthly&start={period_start}&end={period_end}&data[]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
+      method: GET
+      parameters:
+        api_key: "${ENERGY_EIA_API_KEY:}"
+        length: "5000"
+      response:
+        format: json
+        dataPath: "$.response.data"
+        pagination:
+          type: OFFSET
+          totalPath: "$.response.total"
+          pageSize: 5000
+          limitParam: "length"
+          offsetParam: "offset"
+      rateLimit: *eia_rate_limit
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.EiaRefineryOperationsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eia_refinery_util/year=*/month=*/"
+      partition:
+        columns: [type, year, month]
+        valueSource:
+          year: effective_year
+          month: report_month
+      iceberg:
+        <<: *iceberg_common
+        tableName: eia_refinery_utilization
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year, month]
+        incrementalKeys: [year, month]
+
+  # ---------------------------------------------------------------------------
+  # EIA DOWNSTREAM PROCESSING OF FRESH FEED - monthly (EIA API v2 petroleum/pnp/dwns)
+  # ---------------------------------------------------------------------------
+  - name: eia_refinery_downstream_processing
+    # 24 periods = 2 YEARS of monthly data. Petroleum Supply Monthly: revisions affect the current
+    # year and up to two prior years, finalized by the PSA each August; PSA values reflect all PSM
+    # resubmissions. https://www.eia.gov/petroleum/supply/monthly/pdf/psmnotes.pdf
+    lookbackPeriods: 24
+    freshness:
+      type: hash
+    pattern: "type=eia_refinery_dwns/year=*/month=*/*.parquet"
+    partitions: *standard_partitions_monthly
+    comment: >
+      EIA monthly downstream processing of fresh feed input at U.S. refineries from the
+      Petroleum Supply Monthly: one row per area + processing unit type + month, nationally,
+      by PADD and by refining district, for catalytic cracking (process_code YDC), catalytic
+      hydrocracking (YDD), delayed and fluid coking (YDF) and catalytic reforming (YDR).
+      Values are feed input in thousand barrels per day, not unit capacity.
+
+    dimensions:
+      type:
+        - eia_refinery_dwns
+      year: *eia_refinery_years
+      month: *eia_months
+
+    columns:
+      - name: report_year
+        type: integer
+        nullable: false
+        comment: Calendar year
+      - name: report_month
+        type: integer
+        nullable: false
+        comment: Calendar month (1-12)
+      - name: eia_area_code
+        type: string
+        nullable: true
+        comment: EIA area code (e.g., PADD code or 'USA')
+      - name: padd
+        type: string
+        nullable: true
+        comment: PADD district description or 'National'
+      - name: series_id
+        type: string
+        nullable: true
+        comment: >
+          EIA API v2 series identifier (e.g., MCRCCUS2 U.S. fresh feed input to catalytic
+          cracking units). Tall format: filter on process_code and eia_area_code; national
+          totals coexist with districts.
+      - name: process_code
+        type: string
+        nullable: true
+        comment: >
+          EIA process code: YDC catalytic cracking, YDD catalytic hydrocracking, YDF delayed
+          and fluid coking, YDR catalytic reforming
+      - name: metric_name
+        type: string
+        nullable: true
+        comment: Full series description naming the area and measure
+      - name: units
+        type: string
+        nullable: true
+        comment: Units of measure (e.g., 'Thousand Barrels per Day')
+      - name: value
+        type: double
+        nullable: true
+        comment: Metric value
+
+    backfill_period: annual
+
+    source:
+      type: http
+      url: "https://api.eia.gov/v2/petroleum/pnp/dwns/data?frequency=monthly&start={period_start}&end={period_end}&data[]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
+      method: GET
+      parameters:
+        api_key: "${ENERGY_EIA_API_KEY:}"
+        length: "5000"
+      response:
+        format: json
+        dataPath: "$.response.data"
+        pagination:
+          type: OFFSET
+          totalPath: "$.response.total"
+          pageSize: 5000
+          limitParam: "length"
+          offsetParam: "offset"
+      rateLimit: *eia_rate_limit
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.EiaRefineryOperationsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eia_refinery_dwns/year=*/month=*/"
+      partition:
+        columns: [type, year, month]
+        valueSource:
+          year: effective_year
+          month: report_month
+      iceberg:
+        <<: *iceberg_common
+        tableName: eia_refinery_downstream_processing
         overwritePartitions: true
         runMaintenance: true
         snapshotRetentionDays: 7
@@ -5269,6 +5489,12 @@ constraints:
   eia_refinery_operations:
     primaryKey: [eia_area_code, series_id, report_year, report_month]
 
+  eia_refinery_utilization:
+    primaryKey: [eia_area_code, series_id, report_year, report_month]
+
+  eia_refinery_downstream_processing:
+    primaryKey: [eia_area_code, series_id, report_year, report_month]
+
   eia_coal_mines:
     primaryKey: [mine_id, subunit_code, report_year]
     foreignKeys:
@@ -5767,53 +5993,34 @@ views:
 
   - name: refinery_utilization_summary
     comment: >
-      Refinery utilization summary pivoted from tall eia_refinery_operations data.
-      Uses CASE expressions on process_code/series_id to pivot key series into named
-      columns: crude_input_kbd, operable_capacity_kbd, utilization_rate_pct (all taken
-      directly from the source series), catalytic_cracking_kbd, coking_kbd, and
-      reforming_kbd, plus a locally computed computed_utilization_pct (crude_input_kbd /
-      operable_capacity_kbd). One row per EIA area + PADD + report year + report month.
+      Monthly refinery capacity, utilization and downstream processing pivoted into one row
+      per EIA area + report year + report month: gross inputs, operable, operating and idle
+      crude distillation capacity, EIA's percent utilization, the same ratio computed from
+      gross inputs over operable capacity, and fresh feed input to catalytic cracking,
+      hydrocracking, coking and reforming units. Volumes are thousand barrels per day.
     sql: >
       SELECT
         r.eia_area_code,
-        r.padd,
+        MAX(r.padd)                                                        AS padd,
         r.report_year,
         r.report_month,
-        MAX(CASE
-          WHEN r.process_code = 'CRDISS' OR r.series_id LIKE '%CRDISS%'
-          THEN r.value ELSE NULL
-        END)                                                               AS crude_input_kbd,
-        MAX(CASE
-          WHEN r.process_code = 'CAPACITY' OR r.series_id LIKE '%OPEFWRD%'
-          THEN r.value ELSE NULL
-        END)                                                               AS operable_capacity_kbd,
-        MAX(CASE
-          WHEN r.process_code = 'UTILIZATION' OR r.series_id LIKE '%UTILP%'
-          THEN r.value ELSE NULL
-        END)                                                               AS utilization_rate_pct,
-        MAX(CASE
-          WHEN r.process_code = 'CATCRACK' OR r.series_id LIKE '%CATCRD%'
-          THEN r.value ELSE NULL
-        END)                                                               AS catalytic_cracking_kbd,
-        MAX(CASE
-          WHEN r.process_code = 'COKING' OR r.series_id LIKE '%COKCRD%'
-          THEN r.value ELSE NULL
-        END)                                                               AS coking_kbd,
-        MAX(CASE
-          WHEN r.process_code = 'REFORMING' OR r.series_id LIKE '%REFCRD%'
-          THEN r.value ELSE NULL
-        END)                                                               AS reforming_kbd,
-        CASE
-          WHEN MAX(CASE
-            WHEN r.process_code = 'CAPACITY' OR r.series_id LIKE '%OPEFWRD%'
-            THEN r.value ELSE NULL END) > 0
-          THEN 100.0 * MAX(CASE
-            WHEN r.process_code = 'CRDISS' OR r.series_id LIKE '%CRDISS%'
-            THEN r.value ELSE NULL END)
-            / MAX(CASE
-            WHEN r.process_code = 'CAPACITY' OR r.series_id LIKE '%OPEFWRD%'
-            THEN r.value ELSE NULL END)
-          ELSE NULL
-        END                                                                AS computed_utilization_pct
-      FROM eia_refinery_operations r
-      GROUP BY r.eia_area_code, r.padd, r.report_year, r.report_month
+        MAX(CASE WHEN r.process_code = 'YIY' THEN r.value END)              AS gross_input_kbd,
+        MAX(CASE WHEN r.process_code = 'YRL' THEN r.value END)              AS operable_capacity_kbd,
+        MAX(CASE WHEN r.process_code = 'YRO' THEN r.value END)              AS operating_capacity_kbd,
+        MAX(CASE WHEN r.process_code = 'YRI' THEN r.value END)              AS idle_capacity_kbd,
+        MAX(CASE WHEN r.process_code = 'YUP' THEN r.value END)              AS utilization_rate_pct,
+        MAX(CASE WHEN r.process_code = 'YDC' THEN r.value END)              AS catalytic_cracking_kbd,
+        MAX(CASE WHEN r.process_code = 'YDD' THEN r.value END)              AS hydrocracking_kbd,
+        MAX(CASE WHEN r.process_code = 'YDF' THEN r.value END)              AS coking_kbd,
+        MAX(CASE WHEN r.process_code = 'YDR' THEN r.value END)              AS reforming_kbd,
+        100.0 * MAX(CASE WHEN r.process_code = 'YIY' THEN r.value END)
+          / NULLIF(MAX(CASE WHEN r.process_code = 'YRL' THEN r.value END), 0)
+                                                                           AS computed_utilization_pct
+      FROM (
+        SELECT eia_area_code, padd, report_year, report_month, process_code, value
+        FROM eia_refinery_utilization
+        UNION ALL
+        SELECT eia_area_code, padd, report_year, report_month, process_code, value
+        FROM eia_refinery_downstream_processing
+      ) r
+      GROUP BY r.eia_area_code, r.report_year, r.report_month
