@@ -27,7 +27,9 @@ The schema is served by `EnergySchemaFactory` via `GovDataSchemaFactory` and is 
 | `eia_natural_gas_storage` | Weekly underground natural gas storage by EIA region (working gas, base gas, injections, withdrawals) | EIA API v2 `/v2/natural-gas/stor/wkly` | Weekly |
 | `eia_petroleum_stocks` | Weekly petroleum product stocks by PADD district (crude, gasoline, distillate, jet fuel, etc.) | EIA API v2 `/v2/petroleum/stoc/wstk` | Weekly |
 | `eia_crude_oil_imports` | Monthly crude oil imports: importer, origin country, entry port, PADD, refinery site, API gravity, sulfur content, volume | EIA Form 814 monthly XLSX archive | Monthly |
-| `eia_refinery_operations` | Monthly refinery process data in tall format: crude inputs, distillation capacity, utilization, and secondary processes by PADD | EIA API v2 `/v2/petroleum/pnp/wiup` | Monthly |
+| `eia_refinery_operations` | Monthly refinery and blender net production by product and area | EIA API v2 `/v2/petroleum/pnp/refp` | Monthly |
+| `eia_refinery_utilization` | Monthly operable, operating and idle distillation capacity, gross inputs and percent utilization | EIA API v2 `/v2/petroleum/pnp/unc` | Monthly |
+| `eia_refinery_downstream_processing` | Monthly fresh feed input to cracking, hydrocracking, coking and reforming units | EIA API v2 `/v2/petroleum/pnp/dwns` | Monthly |
 | `eia_coal_mines` | Annual coal mine production and demographics by state, county, and mine type | MSHA MinesProdYearly bulk download | Annual |
 
 ---
@@ -41,7 +43,7 @@ The schema is served by `EnergySchemaFactory` via `GovDataSchemaFactory` and is 
 | `capacity_pipeline` | Net planned capacity additions vs. retirements by state and technology | `eia_capacity_changes` |
 | `weekly_gas_storage_signal` | Year-over-year weekly working gas storage comparison (national total, current vs prior year) | `eia_natural_gas_storage` |
 | `state_energy_burden` | Average retail electricity price (¢/kWh) and MWh per customer by state (residential sector) | `eia_electricity_prices` |
-| `refinery_utilization_summary` | Wide-format refinery utilization by PADD: crude inputs vs. capacity and utilization % | `eia_refinery_operations` |
+| `refinery_utilization_summary` | Wide-format capacity, gross inputs, utilization % and downstream processing by area and month | `eia_refinery_utilization`, `eia_refinery_downstream_processing` |
 
 ---
 
@@ -111,7 +113,7 @@ LIMIT 10;
 
 -- Refinery utilization by PADD district (latest month)
 SELECT padd, report_year, report_month,
-       crude_inputs_kbbl, operable_capacity_kbbl, utilization_pct
+       gross_input_kbd, operable_capacity_kbd, utilization_rate_pct
 FROM energy.refinery_utilization_summary
 WHERE report_year = (SELECT MAX(report_year) FROM energy.refinery_utilization_summary)
 ORDER BY padd;
