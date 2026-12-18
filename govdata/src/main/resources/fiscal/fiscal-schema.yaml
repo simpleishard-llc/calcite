@@ -9750,7 +9750,9 @@ partitionedTables:
       years CRS has not yet added are filled from the Congress.gov API: acts enacted after the
       newest CRS edition whose title contains "Continuing Appropriations" (FY2026 and later) get
       a row with public_law, enactment_date and the expiration date read from the act's
-      Congress.gov summary, but null duration_days and statutes_at_large; an act titled
+      Congress.gov summary, but null duration_days and statutes_at_large. Congress.gov publishes
+      that summary some time after enactment, so a newly enacted CR has a null expiration_date
+      (see source_cell_note) until it appears; an act titled
       otherwise that carries a CR (e.g. a consolidated act) is not found until CRS adds it. The
       table is replaced whole on each run. Acts
       can overlap, so sum duration_days over a year with care; CRS's own per-year total for
@@ -9799,7 +9801,8 @@ partitionedTables:
         comment: >
           Date the act's budget authority expires; for a ladder CR the date covering the most
           activities. Null where CRS prints [n/a] (acts with no single expiration, e.g. P.L.
-          99-591, P.L. 108-185 and P.L. 113-39); see source_cell_note.
+          99-591, P.L. 108-185 and P.L. 113-39), and for acts added from Congress.gov whose
+          summary is unpublished or states no date; see source_cell_note.
       - name: duration_days
         type: integer
         nullable: true
@@ -9824,7 +9827,8 @@ partitionedTables:
         comment: >
           Verbatim CRS expiration and duration cells ("expiration=...; duration=...") when
           either is not a plain date and day count (n/a, dash, parenthesised, ladder,
-          footnoted); null for the clean majority of rows
+          footnoted), or, for acts added from Congress.gov, how the row was derived; null for the
+          clean majority of rows
       - name: crs_report_version
         type: string
         nullable: false

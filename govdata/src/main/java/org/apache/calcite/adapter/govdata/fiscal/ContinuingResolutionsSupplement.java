@@ -18,6 +18,9 @@ import org.apache.calcite.adapter.file.etl.VariableResolver;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDate;
@@ -39,11 +42,14 @@ import java.util.regex.Pattern;
  *
  * <p>Congress.gov does not publish CRS's duration figure or the Statutes at Large citation, so
  * those columns are null for these rows. The expiration date is read from the act's
- * Congress.gov summary ("... through [the earlier of] January 30, 2026 ..."); when the summary
- * states none, expiration_date is null and source_cell_note says so.
+ * Congress.gov "Public Law" summary ("... through [the earlier of] January 30, 2026 ..."); when
+ * that summary states none, or is not yet published, expiration_date is null and
+ * source_cell_note says which.
  */
 final class ContinuingResolutionsSupplement {
 
+  private static final Logger LOGGER =
+      LoggerFactory.getLogger(ContinuingResolutionsSupplement.class);
   private static final ObjectMapper MAPPER = new ObjectMapper();
   private static final String API = "https://api.congress.gov/v3";
   private static final Pattern TITLE_YEAR = Pattern.compile("(\\d{4})\\.?\\s*$");
@@ -147,19 +153,9 @@ final class ContinuingResolutionsSupplement {
       String billPath = b.path("congress").asText() + "/" + b.path("type").asText().toLowerCase(
           Locale.ROOT) + "/" + b.path("number").asText();
       String law = b.path("laws").path(0).path("number").asText();
-      LocalDate expiration = null;
-      String note = null;
-      String summary = publicLawSummary(billPath, headers, source);
-      Matcher m = THROUGH.matcher(summary);
-      if (m.find()) {
-        expiration = LocalDate.parse(m.group(1), LONG_DATE);
-      } else if (THROUGH_ENACTMENT.matcher(summary).find()) {
-        expiration = enacted;
-        note = "expiration is the act's own enactment date (it extends the earlier CR through "
-            + "that date)";
-      } else {
-        note = "expiration not stated in the Congress.gov summary";
-      }
+      Expiration exp = expiration(
+          get(API + "/bill/" + billPath + "/summaries?format=json", headers, source),
+          billPath, enacted);
       Map<String, Object> row = new LinkedHashMap<String, Object>();
       row.put("fiscal_year", fy);
       row.put("act_seq_in_fiscal_year", seq);
@@ -167,11 +163,11 @@ final class ContinuingResolutionsSupplement {
       row.put("public_law", "P.L. " + law);
       row.put("statutes_at_large", null);
       row.put("enactment_date", enacted.toString());
-      row.put("expiration_date", expiration == null ? null : expiration.toString());
+      row.put("expiration_date", exp.date == null ? null : exp.date.toString());
       row.put("duration_days", null);
       row.put("expiration_date_second", null);
       row.put("duration_days_second", null);
-      row.put("source_cell_note", (note == null ? "" : note + "; ")
+      row.put("source_cell_note", (exp.note == null ? "" : exp.note + "; ")
           + "act enacted after the newest CRS R46595 edition; duration and Statutes at Large "
           + "citation not published by Congress.gov");
       row.put("crs_report_version", "congress.gov:v3/bill/" + billPath);
@@ -180,19 +176,50 @@ final class ContinuingResolutionsSupplement {
     return out;
   }
 
-  private static String publicLawSummary(String billPath, Map<String, String> headers,
-      HttpSourceConfig source) throws IOException {
-    JsonNode d = get(API + "/bill/" + billPath + "/summaries?format=json", headers, source);
+  /** An act's expiration date, or why it is null. */
+  static final class Expiration {
+    final LocalDate date;
+    final String note;
+
+    private Expiration(LocalDate date, String note) {
+      this.date = date;
+      this.note = note;
+    }
+  }
+
+  /**
+   * Reads the expiration from a Congress.gov bill summaries response. Only the "Public Law"
+   * summary describes the act as enacted. CRS publishes it some time after enactment; until
+   * then the expiration is null, and the run that first sees the summary fills it in.
+   */
+  static Expiration expiration(JsonNode response, String billPath, LocalDate enacted)
+      throws IOException {
+    JsonNode summaries = response.get("summaries");
+    if (summaries == null || !summaries.isArray()) {
+      throw new IOException("continuing_resolutions: no summaries list for " + billPath);
+    }
     String text = null;
-    for (JsonNode s : d.path("summaries")) {
+    for (JsonNode s : summaries) {
       if ("Public Law".equals(s.path("actionDesc").asText())) {
         text = s.path("text").asText();
       }
     }
     if (text == null) {
-      throw new IOException("continuing_resolutions: no Public Law summary for " + billPath);
+      LOGGER.warn("continuing_resolutions: no Public Law summary yet for {}; "
+          + "expiration_date is null", billPath);
+      return new Expiration(null, "Congress.gov has not yet published the Public Law summary");
     }
-    return text.replaceAll("<[^>]+>", " ").replace("&nbsp;", " ").replaceAll("\\s+", " ");
+    text = text.replaceAll("<[^>]+>", " ").replace("&nbsp;", " ").replaceAll("\\s+", " ");
+    Matcher m = THROUGH.matcher(text);
+    if (m.find()) {
+      return new Expiration(LocalDate.parse(m.group(1), LONG_DATE), null);
+    }
+    if (THROUGH_ENACTMENT.matcher(text).find()) {
+      return new Expiration(enacted,
+          "expiration is the act's own enactment date (it extends the earlier CR through "
+              + "that date)");
+    }
+    return new Expiration(null, "expiration not stated in the Congress.gov summary");
   }
 
   private static JsonNode get(String url, Map<String, String> headers, HttpSourceConfig source)
