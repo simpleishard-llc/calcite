@@ -25569,10 +25569,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if most aircraft broadcast ADS-B Out and far fewer have ADS-B In. False if most have both. Cannot be determined if equipage data are unavailable.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The FAA reports 173,663 aircraft equipped with ADS-B Out as of 1-Oct-2026, against 316,765 rows in the FAA registry (about 55%, a loose proxy since the registry includes inactive aircraft). That fits \"most but not all\" for Out, and the bill itself makes ADS-B In a new requirement. I found no FAA or other primary count of ADS-B In equipage, so \"far fewer have In\" is not measured.",
+   "evidence": [
+    {
+     "label": "transport.faa_aircraft_master (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/transport/#faa_aircraft_master-table",
+     "askamerica": true,
+     "sql": "SELECT COUNT(*) AS n_registered, SUM(CASE WHEN mode_s_code_hex IS NOT NULL THEN 1 ELSE 0 END) AS with_modes FROM transport.faa_aircraft_master"
+    },
+    {
+     "label": "Congressional Record H7308",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7308.htm"
+    },
+    {
+     "label": "FAA Current Equipage Levels",
+     "url": "https://www.faa.gov/air_traffic/technology/equipadsb/installation/current_equipage_levels"
+    }
+   ],
+   "check_run": "q391/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -25601,10 +25616,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the NTSB has called 18 times for an ADS-B In mandate in busy airspace. False if the count differs. Cannot be determined if the NTSB's record cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "FlightGlobal reports that the NTSB \"on 18 occasions over more than two decades\" called for the FAA to mandate ADS-B In, which matches the number in the statement. I could not find the NTSB's own tally, and the other NTSB and Senate pages I read give no count, so the figure rests on one secondary report. The \"busy airspace\" wording is also looser than the NTSB's recommendation, which covers aircraft already required to carry ADS-B Out.",
+   "evidence": [
+    {
+     "label": "FlightGlobal, Congress passes bill requiring ADS-B In",
+     "url": "https://www.flightglobal.com/ops-safety/2026/12/us-congress-passes-sweeping-aviation-safety-bill-requiring-ads-b-in-on-most-aircraft/"
+    },
+    {
+     "label": "Congressional Record H7308",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7308.htm"
+    },
+    {
+     "label": "NTSB Homendy testimony",
+     "url": "https://www.ntsb.gov/news/Testimony/Pages/Homendy-20260212A.aspx"
+    },
+    {
+     "label": "Senate Commerce release",
+     "url": "https://www.commerce.senate.gov/2026/1/wtas-rotor-act-would-enact-ntsb-recommendations"
+    }
+   ],
+   "check_run": "q391/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -25633,10 +25665,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the bill requires military aircraft to broadcast location on routine and training flights and orders helicopter route safety reviews. False if it does not. Cannot be determined if the text cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Senate amendment, which the House concurred in, adds a new Title 10 chapter 158 with ADS-B Out rules for Defense aircraft. It says \"sensitive government mission\" excludes \"a routine flight\" and \"a flight crew proficiency flight\". Section 118 orders FAA safety reviews of helicopter routes, and Section 128 adds a helicopter routes safety study. The \"training flights\" wording is the speaker's paraphrase of \"proficiency flights\".",
+   "evidence": [
+    {
+     "label": "Congressional Record H7308, bill text (chapter 158, Secs. 118 and 128)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7308.htm"
+    },
+    {
+     "label": "AIN, Congress passes safety bill",
+     "url": "https://www.ainonline.com/aviation-news/air-transport/2026-12-17/congress-passes-safety-bill-ads-b-requirement"
+    }
+   ],
+   "check_run": "q391/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -25667,10 +25708,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show a plane cleared to land at Hollywood Burbank last March in a safety incident. False if no such incident is recorded. Cannot be determined if records cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The FAA said that on March 2, 2026 a Beechcraft 99 was cleared to land at Hollywood Burbank while a helicopter flew through its final approach path. The helicopter pilot turned right to avoid it, and the FAA cited the event when it changed its visual-separation procedure (per CBS Los Angeles).",
+   "evidence": [
+    {
+     "label": "CBS Los Angeles, Burbank near collision",
+     "url": "https://www.cbsnews.com/amp/losangeles/news/burbank-near-collision-faa"
+    },
+    {
+     "label": "Congressional Record H7308",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7308.htm"
+    }
+   ],
+   "check_run": "q391/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -25699,10 +25749,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the House version barred government use of flight tracking data for tax enforcement on private aircraft. False if it did not. Cannot be determined if the text cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The House-engrossed H.R. 7613 text bars any person, governmental agency or other entity from using ADS-B data to identify aircraft \"for the purpose of obtaining revenue from the owner or operator of such aircraft, without the consent of such owner or operator.\" It has no tax exception. The Senate amendment's version of the same provision adds \"(except a State or local government for the assessment of taxes and preventing tax evasion)\". That carve-out is what confirms the House wording reached tax collection. The House text never uses the word \"tax,\" so reading \"revenue\" as covering taxes is an inference.",
+   "evidence": [
+    {
+     "label": "H.R. 7613 engrossed in House (eh), full text searched",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7613eh/html/BILLS-119hr7613eh.htm"
+    },
+    {
+     "label": "H.R. 7613 as introduced (ih), searched, no tax-evasion language found",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7613ih/html/BILLS-119hr7613ih.htm"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026, H7308 (Senate amendment text and Friedman remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7308.htm"
+    }
+   ],
+   "check_run": "q393/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -25731,10 +25794,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the final bill preserves state and local use of flight tracking data for tax collection. False if it bars it. Cannot be determined if the text cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 113 of the final Senate amendment says ADS-B data may not be used to identify aircraft for obtaining revenue from owners, \"except a State or local government for the assessment of taxes and preventing tax evasion.\" It also says no Federal, State, local, territorial or Tribal official may do so \"except for the assessment of taxes or the prevention of tax evasion.\" State and local tax use is preserved.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec. 16, 2026, H7308 (Sec. 113 text and Friedman's statement)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7308.htm"
+    }
+   ],
+   "check_run": "q393/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -25763,10 +25831,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Friedman and Beyer recently urged leaders to pass aviation safety legislation. False if no such letter exists. Cannot be determined if records cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Friedman and Beyer both signed a December 11, 2026 letter to Speaker Johnson urging a suspension vote on the ROTOR Act and passage of \"strong safety legislation,\" which meets the test's true branch. The letter is addressed only to the House Speaker and does not say \"before Congress ends,\" and I found no letter to Senate leaders, so \"leaders in both Chambers\" is not confirmed.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7308 (Dec 16, 2026)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7308.htm"
+    },
+    {
+     "label": "Beyer et al. letter to Speaker Johnson, Dec 11, 2026",
+     "url": "https://beyer.house.gov/uploadedfiles/rotor_act_12.11.26.pdf"
+    },
+    {
+     "label": "WJLA report on the letter",
+     "url": "https://wjla.com/news/instagram/ntsb-families-flight-5342-continue-to-push-congress-on-aviation-safety-legislation-dc-midair-collision-rotor-act"
+    }
+   ],
+   "check_run": "q392/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -25863,10 +25944,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the collision occurred the night of Jan. 29, 2025 near Reagan National. False if the date or place differs. Cannot be determined if the record cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Record's findings text puts the collision at about 8:48 p.m. EST on January 29, 2025, near Reagan National Airport. The warehouse lists the NTSB event as 2025-01-30, which is the UTC date for that time.",
+   "evidence": [
+    {
+     "label": "transport.ntsb_aviation_accidents (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/transport/#ntsb_aviation_accidents-table",
+     "askamerica": true,
+     "sql": "SELECT event_id, event_date, event_type, aircraft_n_number, fatal_injuries, probable_cause FROM transport.ntsb_aviation_accidents WHERE event_date = DATE '2025-01-29' OR event_date = DATE '2025-01-30' FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record, Dec 16 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7308.htm"
+    }
+   ],
+   "check_run": "q394/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -25895,10 +25987,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if 67 people died in the collision. False if the toll differs. Cannot be determined if the record cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The NTSB record in the warehouse shows 67 fatal injuries for the PSA Flight 5342 and Army PAT25 collision. The Record's text also states 67 lives lost.",
+   "evidence": [
+    {
+     "label": "transport.ntsb_aviation_accidents (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/transport/#ntsb_aviation_accidents-table",
+     "askamerica": true,
+     "sql": "SELECT event_id, event_date, event_type, aircraft_n_number, fatal_injuries, probable_cause FROM transport.ntsb_aviation_accidents WHERE event_date = DATE '2025-01-29' OR event_date = DATE '2025-01-30' FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record, Dec 16 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7308.htm"
+    }
+   ],
+   "check_run": "q394/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -25927,10 +26030,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the NTSB has repeatedly recommended ADS-B In equipage. False if it has not. Cannot be determined if the NTSB record cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The NTSB's Feb 17, 2026 letter to the FAA includes recommendation A-26-31 to require ADS-B In wherever ADS-B Out is required. The NTSB's probable-cause text cites the FAA's failure to implement previous NTSB recommendations, including ADS-B In. The \"17 times since 2006\" figure was not confirmed in a primary source.",
+   "evidence": [
+    {
+     "label": "transport.ntsb_aviation_accidents (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/transport/#ntsb_aviation_accidents-table",
+     "askamerica": true,
+     "sql": "SELECT event_id, event_date, event_type, aircraft_n_number, fatal_injuries, probable_cause FROM transport.ntsb_aviation_accidents WHERE event_date = DATE '2025-01-29' OR event_date = DATE '2025-01-30' FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "NTSB recommendation letters A-26-008-057",
+     "url": "https://www.ntsb.gov/safety/safety-recs/recletters/A-26-008-057.pdf"
+    },
+    {
+     "label": "Congressional Record, Dec 16 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7308.htm"
+    }
+   ],
+   "check_run": "q394/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -26009,10 +26127,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Spencer and Christine Lane of Barrington, R.I. were among those killed, with 65 others. False if the record differs. Cannot be determined if the victim list cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "CBS News and NPR identify Spencer and Christine Lane of Barrington, R.I., as killed on Flight 5342. The Record's findings count 67 deaths (2 pilots, 2 flight attendants, 60 passengers, 3 helicopter crew), so 65 others.",
+   "evidence": [
+    {
+     "label": "transport.ntsb_aviation_accidents (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/transport/#ntsb_aviation_accidents-table",
+     "askamerica": true,
+     "sql": "SELECT event_id, event_date, aircraft_n_number, fatal_injuries FROM transport.ntsb_aviation_accidents WHERE event_date = DATE '2025-01-29' AND fatal_injuries > 0"
+    },
+    {
+     "label": "Congressional Record H7308",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7308.htm"
+    },
+    {
+     "label": "CBS Boston on Spencer and Christine Lane",
+     "url": "https://www.cbsnews.com/boston/news/spencer-christine-lane-dc-plane-crash-barrington-ri"
+    },
+    {
+     "label": "NPR, a year after the collision",
+     "url": "https://www.npr.org/2026/01/30/nx-s1-5693165/dca-collision-families-aviation-safety-ntsb"
+    }
+   ],
+   "check_run": "q395/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -26041,10 +26178,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the bill requires see-and-avoid technology and FAA-DoD coordination. False if it does not. Cannot be determined if the text cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 101 of the Record text adds 49 U.S.C. 44749, requiring ADS-B In with cockpit traffic displays and aural alerts. Title II (Dept. of Defense matters) adds title 10 chapter 158, which in the introduced H.R. 7613 text requires a Transportation-Defense memorandum of agreement, regular consultation and shared flight data.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7308",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7308.htm"
+    },
+    {
+     "label": "H.R. 7613 as introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7613ih/html/BILLS-119hr7613ih.htm"
+    }
+   ],
+   "check_run": "q395/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -26073,10 +26219,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the families have advocated for the legislation for two years. False if they have not. Cannot be determined if advocacy cannot be documented.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The families did advocate for the legislation. Their own statement says \"nearly two years\" of advocacy, and NPR describes Doug Lane and other families as involved in crafting the ROTOR Act. The 22.5 months from the collision to the debate fits \"nearly 2 years\" but not a literal \"2 years.\"",
+   "evidence": [
+    {
+     "label": "Statement from the Families of Flight 5342",
+     "url": "https://www.commerce.senate.gov/wp-content/uploads/2026/12/ROTOR_Act_Statement_Final.pdf"
+    },
+    {
+     "label": "NPR, a year after the collision",
+     "url": "https://www.npr.org/2026/01/30/nx-s1-5693165/dca-collision-families-aviation-safety-ntsb"
+    },
+    {
+     "label": "Congressional Record H7308",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7308.htm"
+    }
+   ],
+   "check_run": "q395/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -26145,10 +26304,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the collision killed 67 people about two years ago. False if the toll or timing differs. Cannot be determined if the record cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Congressional Record's own ROTOR Act findings say 60 passengers, 2 pilots and 2 flight attendants died on flight 5342 and 3 crew died on the Army helicopter. That is 67 deaths. The collision was on January 29, 2025, so December 16, 2026 is almost two years later. The warehouse's NTSB table has two fatal-injury rows for 2025-01-29 (20 and 3), which cover only part of the 67 (the 3 matches the helicopter crew).",
+   "evidence": [
+    {
+     "label": "transport.ntsb_aviation_accidents (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/transport/#ntsb_aviation_accidents-table",
+     "askamerica": true,
+     "sql": "SELECT event_date, event_id, fatal_injuries, aircraft_n_number FROM transport.ntsb_aviation_accidents WHERE event_date = DATE '2025-01-29' AND fatal_injuries > 0"
+    },
+    {
+     "label": "Congressional Record H7308 (ROTOR Act text and Subramanyam remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7308.htm"
+    },
+    {
+     "label": "FlightGlobal on the 67 deaths",
+     "url": "https://www.flightglobal.com/north-america/2026/02/usas-latest-ads-b-legislation-faces-new-opposition-from-the-ntsb/"
+    }
+   ],
+   "check_run": "q396/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -26177,10 +26351,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the NTSB has called for an ADS-B mandate for about 20 years. False if its first such call was much more recent. Cannot be determined if the NTSB record cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "A Senate Commerce Committee release says that in 2008 the NTSB recommended the FAA mandate ADS-B In. At a September 2025 hearing, NTSB board nominee Michael Graham said the effort is \"20 some years into this.\" That is about 18 years from 2008, which fits \"about 20 years\". It is not a much more recent first call.",
+   "evidence": [
+    {
+     "label": "Senate Commerce release on the 2008 NTSB recommendation",
+     "url": "https://www.commerce.senate.gov/press/dem/release/cantwell-questions-ntsb-nominee-over-faa-failure-to-implement-safety-recommendations-including-ads-b-in-technology/"
+    },
+    {
+     "label": "Congressional Record H7308",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7308.htm"
+    }
+   ],
+   "check_run": "q396/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -26211,10 +26394,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if these named Virginia residents were among the victims. False if the record differs. Cannot be determined if the victim list cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "NBC News reports that Peter and Donna Livingston's daughters Alydia and Everly died in the crash, and that the family was from Ashburn, Virginia. A web search for the Beyers returned snippets saying Justyna Beyer, 42, of Aldie, Virginia, and her daughter Brielle, 12, were on the flight. I could not open the Axios and Northern Virginia Magazine pages that carry that detail, so the Aldie and Beyer part rests on search snippets only.",
+   "evidence": [
+    {
+     "label": "NBC News on the Livingston family",
+     "url": "https://www.nbcnews.com/news/us-news/community-mourns-ice-skating-sisters-potomac-crash-rcna190171"
+    },
+    {
+     "label": "Congressional Record H7308",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7308.htm"
+    }
+   ],
+   "check_run": "q396/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -26245,10 +26437,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the three girls were figure skaters in the Northern Virginia skating community. False if the record differs. Cannot be determined if no record is found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "NBC News describes Alydia and Everly Livingston as figure skaters who trained at the Ashburn Ice House. Search snippets describe Brielle Beyer as a skater with the Skating Club of Northern Virginia. The Congressional Record's own findings also note that championship figure skaters were among the passengers. The Brielle detail rests on search snippets only, because I could not open the pages that carry it.",
+   "evidence": [
+    {
+     "label": "NBC News on the Livingston sisters",
+     "url": "https://www.nbcnews.com/news/us-news/community-mourns-ice-skating-sisters-potomac-crash-rcna190171"
+    },
+    {
+     "label": "Congressional Record H7308",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7308.htm"
+    }
+   ],
+   "check_run": "q396/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -26315,10 +26516,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if families made repeated Capitol visits and held rallies. False if no such advocacy occurred. Cannot be determined if 'countless' cannot be measured.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Repeated Capitol-area advocacy by Flight 5342 families is documented (lawmaker meetings, press events, 22 months of pressing Congress, gallery attendance). The pages I read do not describe a \"rally\" by name, and \"countless\" is a loose quantifier that cannot be counted.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7308 Dec 16 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7308.htm"
+    },
+    {
+     "label": "WJLA Families of Flight 5342 press House",
+     "url": "https://wjla.com/news/local/families-of-flight-5342-house-aviation-potomac-river"
+    },
+    {
+     "label": "Senate Commerce ICYMI Families of Flight 5342",
+     "url": "https://www.commerce.senate.gov/2026/2/icymi-families-of-flight-5342-urge-swift-house-passage-of-rotor-act"
+    },
+    {
+     "label": "WCAX Families push Congress",
+     "url": "https://www.wcax.com/2026/09/16/families-push-congress-pass-rotor-act-after-deadly-crash/?outputType=amp"
+    }
+   ],
+   "check_run": "q397/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -26349,10 +26567,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Elizabeth Keys, a constituent, was among the 67 killed. False if the record differs. Cannot be determined if the victim list cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Record has Landsman's sentence, and the AP story (Yahoo) names Elizabeth Anne Keys, a Cincinnati native, as a Flight 5342 passenger who was heading to her 33rd birthday. NPR says the collision killed 67 people. I did not read a full victim roster; the match rests on the AP profile and the NPR total.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7308",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7308.htm"
+    },
+    {
+     "label": "AP via Yahoo, victim stories",
+     "url": "https://www.yahoo.com/news/dozens-died-over-washington-shared-225434841.html"
+    },
+    {
+     "label": "NPR, NTSB meeting",
+     "url": "https://www.npr.org/2026/01/27/nx-s1-5689091/ntsb-dca-midair-collision-black-hawk-helicopter"
+    }
+   ],
+   "check_run": "q398/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -26383,10 +26614,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Keys was a valedictorian, Georgetown Law graduate, did pro bono work and turned 33 that day. False if the record differs. Cannot be determined if no record is found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Three of the four parts are confirmed. The firm bio lists a Georgetown Law J.D. (2020) and an active pro bono practice recognized on the D.C. Court of Appeals' Capital Pro Bono Honor Roll. AP says she was celebrating her 33rd birthday on the day of the crash. High-school valedictorian is not in any page I read, and the Georgetown Voice page that might carry it returned 403.",
+   "evidence": [
+    {
+     "label": "Wilkinson Stekloff bio",
+     "url": "https://www.wilkinsonstekloff.com/our-team/elizabeth-keys/"
+    },
+    {
+     "label": "AP via Yahoo",
+     "url": "https://www.yahoo.com/news/dozens-died-over-washington-shared-225434841.html"
+    },
+    {
+     "label": "Congressional Record H7308",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7308.htm"
+    }
+   ],
+   "check_run": "q398/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -26415,10 +26659,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the NTSB issued 50 recommendations after the collision. False if the count differs. Cannot be determined if the NTSB report cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Senate amendment's findings in the Record say the NTSB \"adopted 74 findings and issued 50 safety recommendations\" on January 27, 2026. Rep. Larsen and Rep. Hoyle also say 50 in the debate. NPR reported \"nearly 50 new recommendations\". I could not read an NTSB page itself, so the count rests on congressional text and press, not the NTSB's own record.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7308",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7308.htm"
+    },
+    {
+     "label": "NPR",
+     "url": "https://www.npr.org/2026/01/27/nx-s1-5689091/ntsb-dca-midair-collision-black-hawk-helicopter"
+    }
+   ],
+   "check_run": "q398/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -26447,10 +26700,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the bill requires collision-avoidance technology and military-FAA coordination. False if it does not. Cannot be determined if the text cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The ROTOR Act text in the Record has Sec. 101, which requires ADS-B In equipage by December 31, 2031 and integrated ADS-B In for selected aircraft. It also has Sec. 117, an \"Office of FAA-DOD Coordination\", and Title II Defense provisions. Both parts of the statement match. I did not read the enrolled or engrossed version on govinfo.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7308, Senate amendment text",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7308.htm"
+    },
+    {
+     "label": "H.R. 7613 as introduced (ALERT Act, for comparison)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7613ih/html/BILLS-119hr7613ih.htm"
+    }
+   ],
+   "check_run": "q398/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -26522,10 +26784,21 @@
    "kind": "factual",
    "test": "True if the House passed its WRDA bill in September 2026 by 415-9. False if the vote differs. Cannot be determined if the roll call cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse records H.R. 9497, the \"Water Resources Development Act of 2026\", as passed under suspension on 2026-09-16 by yeas and nays, 415 to 9 (Roll no. 313). Graves's floor remarks in the Record also say \"415 yeas to 9 nays.\"",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT action_date, action_text, roll_number, url FROM law.bill_recorded_votes WHERE vote_congress=119 AND bill_type='hr' AND bill_number=9497"
+    },
+    {
+     "label": "Congressional Record H7327 (Dec 16, 2026)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q399/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -26556,10 +26829,15 @@
    "kind": "factual",
    "test": "True if WRDA 2026 authorizes the Lower Missouri Flood Risk and Resiliency System Plan. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 1370 of the bill text in the Record says \"The Secretary may carry out a project for flood risk management in the Lower Missouri River, as identified in...\" the Lower Missouri Flood Risk and Resiliency System Plan. This fits \"authorizes implementation of\" the plan. The search matched the sentence in Graves's remarks, and the plan's definition appears in Sec. 1370. I read only the opening lines of Sec. 1370, not the full section.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7327 (Dec 16, 2026)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q399/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -26590,10 +26868,15 @@
    "kind": "factual",
    "test": "True if the bill authorizes a comprehensive study of the inland and intracoastal waterways. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 1207, \"Report on the inland waterways system\", begins \"The Secretary shall conduct a comprehensive study to evaluate the condition and reliability of water resources development projects\" in the system. The Record text uses \"intercoastal\" in Graves's remarks, and the test says \"intracoastal\". I did not read the rest of Sec. 1207, so I did not confirm whether the section's own wording names the intracoastal waterway.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7327 (Dec 16, 2026)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q399/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -26624,10 +26907,15 @@
    "kind": "factual",
    "test": "True if the bill authorizes a comprehensive Upper Missouri sedimentation study. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 1243, \"Upper Missouri River Basin sedimentation\", states \"The Secretary shall conduct a comprehensive study to identify the core sedimentation issues\" in the Upper Missouri River Basin. The statute text directs the study, which fits \"authorizing\".",
+   "evidence": [
+    {
+     "label": "Congressional Record H7327 (Dec 16, 2026)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q399/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -26658,10 +26946,15 @@
    "kind": "factual",
    "test": "True if the bill gives navigators and levee districts a larger role on the Missouri River Recovery Implementation Committee. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Section 1371 only adds a member-elected Chair and updates the FACA citation. It adds no seat, vote or role for navigators or levee districts. The \"stronger voice\" claim appears only in Graves's remarks.",
+   "evidence": [
+    {
+     "label": "Congressional Record, H.R. 11424, 2026-12-16",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q400/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -26690,10 +26983,21 @@
    "kind": "factual",
    "test": "True if the bill reauthorizes EPA water programs including the Clean Water SRF. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "H.R. 11424 Sec. 2108 adds a new section 607 to the Federal Water Pollution Control Act authorizing $3.5 billion for each of fiscal years 2027 through 2030 for the Clean Water State Revolving Funds. Title II also reauthorizes other EPA programs (Safe Drinking Water Act, WIFIA, geographic programs in Subtitle D).",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_text, latest_action_date FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=11424"
+    },
+    {
+     "label": "Congressional Record 2026-12-16, H.R. 11424 text and floor debate",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q401/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -26722,10 +27026,21 @@
    "kind": "factual",
    "test": "True if the bill includes federal real estate oversight provisions. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The text of H.R. 11424 printed in the Congressional Record contains Title IV, \"Strengthening Oversight of Public Buildings\" (Secs. 4001-4005). Sec. 4003 adds an oversight and accountability provision on agencies' independent office-space leasing authorities, and Sec. 4002 requires a GSA real estate portfolio report.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_text FROM law.bills WHERE congress = 119 AND bill_type = 'hr' AND bill_number = 11424"
+    },
+    {
+     "label": "Congressional Record 2026-12-16, H.R. 11424 text and Graves remarks",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q402/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -26754,10 +27069,31 @@
    "kind": "factual",
    "test": "True if a WRDA was enacted every two years during Graves's tenure on the committee. False if any biennial WRDA was missed. Cannot be determined if the period is unclear.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The enactments I checked are biennial across his ranking-member and chair years (2020, 2022, 2024), with the 2024 Act signed 2025-01-04. The claim does not hold over his full committee service, which began before 2019. The statement does not say which period it covers.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, law_type, law_number, latest_action_date, latest_action_text FROM law.bills WHERE (title ILIKE '%Water Resources Development Act%') AND law_number IS NOT NULL AND congress >= 115 ORDER BY congress"
+    },
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, law_number, latest_action_date FROM law.bills WHERE law_number IN ('116-260','117-263','115-270','114-322','113-121','110-114') ORDER BY congress"
+    },
+    {
+     "label": "Public Law 117-263 text (Division H, WRDA 2022)",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-117publ263/html/PLAW-117publ263.htm"
+    },
+    {
+     "label": "Congressional Record, H.R. 11424, 2026-12-16",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q400/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -26786,10 +27122,21 @@
    "kind": "factual",
    "test": "True if the bill authorizes 20 major infrastructure projects. False if the count differs. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Section 1401 tables in H.R. 11424 as read in the Record list 20 projects: 2 navigation, 5 flood risk, 3 ecosystem restoration, 1 storm damage reduction and 9 modifications. The count matches the stated 20.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=11424"
+    },
+    {
+     "label": "Congressional Record, H.R. 11424, 2026-12-16",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q400/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -26856,10 +27203,19 @@
    "kind": "factual",
    "test": "True if this is the seventh consecutive WRDA since 2014. False if the count differs. Cannot be determined if the history cannot be compiled.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The committee's own Dec 16 release says this \"represents the seventh consecutive Congress that has considered a WRDA bill since 2014\". That matches the biennial run 2014, 2016, 2018, 2020, 2022, 2024, 2026, which is seven. The count comes from the committee's release; I did not pull the enacted public laws.",
+   "evidence": [
+    {
+     "label": "House T&I Committee release, \"House Approves Sam Graves WRDA\"",
+     "url": "https://transportation.house.gov/news/documentsingle.aspx?DocumentID=410373"
+    },
+    {
+     "label": "Congressional Record H7327",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q403/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -26888,10 +27244,23 @@
    "kind": "factual",
    "test": "True if committee records show requests from nearly 300 House members. False if the count differs substantially. Cannot be determined if records are unavailable.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The Record has Larsen saying the bill \"incorporated feedback from nearly 300 House Members\". I found no committee record, press release or news report giving a count of Member requests. The Graves, NACo and committee pages I read do not mention one.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7327",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    },
+    {
+     "label": "Graves committee-approval release",
+     "url": "https://graves.house.gov/media/press-releases/transportation-committee-unanimously-approves-graves-water-resources-bill"
+    },
+    {
+     "label": "NACo, House passes WRDA",
+     "url": "https://www.naco.org/news/us-house-passes-2026-water-resources-development-act"
+    }
+   ],
+   "check_run": "q403/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -26920,10 +27289,19 @@
    "kind": "factual",
    "test": "True if the bill authorizes 24 new and updated projects. False if the count differs. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "I counted 23 authorized projects in the text, not 24. Section 1401 lists 20 Chief's-report projects (2 navigation, 5 flood risk, 3 ecosystem restoration, 1 storm damage, 9 others). Section 1402 appears to add three more, but I read only subsections (a) and (c) directly and inferred (b). The bill states no total, and \"new and updated\" is loose, so another counting convention could give 24. The committee says \"more than 20 projects\".",
+   "evidence": [
+    {
+     "label": "Congressional Record H7327 (Secs. 1401-1402)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    },
+    {
+     "label": "House T&I Committee release",
+     "url": "https://transportation.house.gov/news/documentsingle.aspx?DocumentID=410373"
+    }
+   ],
+   "check_run": "q403/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -26952,10 +27330,23 @@
    "kind": "factual",
    "test": "True if the bill provides over $7 billion in environmental infrastructure authorities. False if the total is lower. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Record repeats \"over $7 billion\" only in the committee's own summary. I read the Sec. 1373 itemized authorizations but did not sum them, and no source I read gives a total. The test is also unclear on whether a modified authority counts at its full new amount or only the increase.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7327 (H.R. 11424, WRDA 2026)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    },
+    {
+     "label": "CRS In Brief R49327 (House version, no dollar total)",
+     "url": "https://www.everycrsreport.com/files/2026-09-01_R49327_569f100fb51f64713f0e7ece6c91e277d9d610d3.html"
+    },
+    {
+     "label": "House Transportation Committee bill PDF (Sec. 307 heading only)",
+     "url": "https://transportation.house.gov/uploadedfiles/ans_to_wrda_2026.pdf"
+    }
+   ],
+   "check_run": "q405/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -26984,10 +27375,19 @@
    "kind": "factual",
    "test": "True if the bill authorizes over 130 new feasibility studies and 34 modification studies. False if counts differ. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 1201(a) authorizes 138 new feasibility studies, numbered (1) through (138), which is over 130. Sec. 1201(b) authorizes 34 project-modification studies, numbered (1) through (34). The count of 34 rests on item (34), Norfolk Harbor, being the last item before the \"Special Rule\" paragraph. The committee's release separately says \"over 170 new feasibility studies\", which is a larger figure than 130 and also over 130.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7327 (Sec. 1201)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    },
+    {
+     "label": "House T&I Committee release",
+     "url": "https://transportation.house.gov/news/documentsingle.aspx?DocumentID=410373"
+    }
+   ],
+   "check_run": "q403/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -27016,10 +27416,15 @@
    "kind": "factual",
    "test": "True if the bill authorizes $14 billion over four years for the Clean Water SRF. False if the figure differs. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 2108(e) rewrites Section 607 to authorize $3,500,000,000 for each of fiscal years 2027 through 2030, totaling $14 billion over four years for the Clean Water State Revolving Fund title.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7327",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q405/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -27048,10 +27453,15 @@
    "kind": "factual",
    "test": "True if the bill doubles the share of Clean Water SRF funds states may use for technical assistance to small and rural communities. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 2108(c) amends Section 603(k) of the Federal Water Pollution Control Act, striking \"2 percent\" and inserting \"4 percent\", which doubles the share. The Record's summary sentence ties it to technical assistance for small and rural communities. I did not read Section 603(k)'s own text.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7327",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q405/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -27080,10 +27490,15 @@
    "kind": "factual",
    "test": "True if the bill authorizes over $1 billion over four years for sewer overflow and stormwater grants. False if the figure is lower. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 2105 amends Section 221(f)(1) to authorize $280,000,000 for each of fiscal years 2027 through 2030, which is $1.12 billion over four years for sewer overflow and stormwater reuse municipal grants. That is over $1 billion.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7327",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q405/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -27112,10 +27527,15 @@
    "kind": "factual",
    "test": "True if the bill reauthorizes WIFIA. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 2303 of H.R. 11424, as printed in the Congressional Record, amends WIFIA section 5033 to add funding for fiscal years 2027 through 2030 and extends subsection (b)(2) from 2026 to 2030. That extends the program's authorization, so the bill reauthorizes WIFIA.",
+   "evidence": [
+    {
+     "label": "Congressional Record, 2026-12-16, H7327 (bill text and Larsen remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q406/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -27144,10 +27564,15 @@
    "kind": "factual",
    "test": "True if the bill extends the Public Buildings Reform Board for two years. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Sec. 4005 of H.R. 11424 extends the Public Buildings Reform Board by amending the Federal Assets Sale and Transfer Act section 10, replacing \"March 19, 2027\" with \"December 31, 2028\". That is an extension of about 21.5 months, not exactly 2 years, and I did not read section 10 itself to confirm it is the termination date. So the extension is confirmed and the \"2 years\" length is only approximate.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec. 16, 2026, H7327 (H.R. 11424 text and Larsen remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q407/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -27178,10 +27603,21 @@
    "kind": "factual",
    "test": "True if official records show major flooding in northwest Washington last year. False if none occurred. Cannot be determined if records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "FEMA declarations EM-3629-WA and DR-4906-WA cover the December 2025 severe storms, flooding, landslides and mudslides, with incidents running December 5 to 19, 2025. Skagit, Whatcom and Snohomish Counties are among the designated areas, and those lie in northwest Washington. The records show declared flooding, but they don't measure how \"devastating\" it was.",
+   "evidence": [
+    {
+     "label": "disasters.disaster_declarations (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#disaster_declarations-table",
+     "askamerica": true,
+     "sql": "SELECT DISTINCT disaster_number, designated_area FROM disasters.disaster_declarations WHERE disaster_number IN (3629,4906) AND county_fips IN ('53073','53057','53061','53055','53029') ORDER BY 1,2"
+    },
+    {
+     "label": "Congressional Record H7327 (remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q404/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -27212,10 +27648,25 @@
    "kind": "factual",
    "test": "True if the bill supports Puget Sound habitat restoration. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The engrossed H.R. 11424 includes Sec. 1358, \"Puget Sound and adjacent waters restoration, Washington\", and Sec. 1359, \"Puget Sound Nearshore Ecosystem Restoration, Washington\". Sec. 1359 covers sites including the Nooksack Estuary of the Northern Puget Sound.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text, law_number FROM law.bills WHERE (title ILIKE '%ROTOR%' OR title ILIKE '%PIPES Act%' OR title ILIKE '%Pipeline Safety%' OR title ILIKE '%Pipeline Improvement%' OR title ILIKE '%FAA Reauthorization Act%' OR title ILIKE '%Water Resources Development Act of 2026%') AND congress IN (118,119) ORDER BY congress, bill_type, bill_number"
+    },
+    {
+     "label": "H.R. 11424 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11424eh/html/BILLS-119hr11424eh.htm"
+    },
+    {
+     "label": "Congressional Record H7327",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q404/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -27244,10 +27695,27 @@
    "kind": "factual",
    "test": "True if the FAA reauthorization passed in 2024 and the ROTOR Act came to the floor under suspension. False if either differs. Cannot be determined if the records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "H.R. 3935, the FAA Reauthorization Act of 2024, became Public Law 118-63 on 2024-05-16. H.R. 7613, the ROTOR Act, was taken up on December 16, 2026 on a motion to suspend the rules and agree to the Senate amendment, which passed 413-9 (Roll no. 367).",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text, law_number FROM law.bills WHERE (title ILIKE '%ROTOR%' OR title ILIKE '%PIPES Act%' OR title ILIKE '%Pipeline Safety%' OR title ILIKE '%Pipeline Improvement%' OR title ILIKE '%FAA Reauthorization Act%' OR title ILIKE '%Water Resources Development Act of 2026%') AND congress IN (118,119) ORDER BY congress, bill_type, bill_number"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_seq, action_date, text FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=7613 ORDER BY action_seq"
+    },
+    {
+     "label": "Congressional Record H7327",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q404/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -27276,10 +27744,21 @@
    "kind": "factual",
    "test": "True if the PIPES Act was not enacted this Congress. False if it was. Cannot be determined if the record is unclear.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "As of the loaded data, no pipeline safety bill has been enacted this Congress. H.R. 5301 (PIPES Act of 2025) was last ordered reported on 2025-09-17, and H.R. 9338 (Pipeline Safety Authorization Act of 2026) was last ordered reported on 2026-07-21. A query for enacted pipeline-safety or PIPES titles in the 119th Congress returned no rows. The test asks about the whole Congress, which has until January 3, 2027, so the record does not fully settle it. The Record page itself shows the speaker saying the House will \"have to get back to that soon enough in the new Congress\".",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, latest_action_date, latest_action_text, law_number FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number IN (5301,9338) "
+    },
+    {
+     "label": "Congressional Record H7327",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q404/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -27385,10 +27864,21 @@
    "kind": "factual",
    "test": "True if the bill authorizes up to $150 million for rural Colorado projects. False if the figure differs. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The bill text amends Section 595 (Western rural water) of the 1999 Water Resources Development Act by adding \"(3) $150,000,000 for Colorado.\" That matches the \"up to $150 million\" for rural Colorado projects.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_text FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number IN (11424, 8461)"
+    },
+    {
+     "label": "Congressional Record H7327, 2026-12-16 (H.R. 11424 text and Hurd remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q408/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -27419,10 +27909,19 @@
    "kind": "factual",
    "test": "True if Colorado was not previously eligible for the Corps environmental infrastructure program this provision opens. False if it was eligible. Cannot be determined if it turns on legal interpretation.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Section 595(b) and (c) of the 1999 Act, as amended through Jan. 2025, list only Arizona, rural Idaho, Montana, rural Nevada, New Mexico, rural Utah and Wyoming. H.R. 11424 inserts \"Colorado, South Dakota,\" into those subsections, so Colorado was not eligible for this program before. \"Never been eligible to access the same resources\" holds for this program only. Colorado already appears in other project-specific Corps authorities in the same bill, such as Section 219(f)(110), which covers Montezuma and La Plata counties.",
+   "evidence": [
+    {
+     "label": "Selected Provisions of WRDA 1999, Sec. 595 (through P.L. 118-272)",
+     "url": "https://www.govinfo.gov/content/pkg/COMPS-10924/pdf/COMPS-10924.pdf"
+    },
+    {
+     "label": "Congressional Record H7327",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q408/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -27453,10 +27952,19 @@
    "kind": "factual",
    "test": "True if the provision authorizes Corps assistance for flood risk, wastewater and drought resilience. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Section 595(c) lists wastewater treatment and related facilities and drought resilience measures, which the bill extends to Colorado. It does not list flood risk management. The bill's Colorado amendments add Colorado and South Dakota to subsections (b) and (c), change the cost share in (e)(3), and change the authorization in (g). Whether flood risk management is covered is not stated in the text I read.",
+   "evidence": [
+    {
+     "label": "Selected Provisions of WRDA 1999, Sec. 595",
+     "url": "https://www.govinfo.gov/content/pkg/COMPS-10924/pdf/COMPS-10924.pdf"
+    },
+    {
+     "label": "Congressional Record H7327",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q408/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -27487,10 +27995,25 @@
    "kind": "factual",
    "test": "True if the bill includes the Western Tribal Water Act prioritizing tribal drinking water funding. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Section 2212 of H.R. 11424 amends the Indian Reservation Drinking Water Program to add a priority category of \"10 eligible projects... within the Upper Colorado River Basin\". That is the same operative provision as Hurd's H.R. 8461, the Western Tribal Water Act of 2026. The section does not use that name, and the authorization is $67.5 million a year for fiscal years 2027 through 2030, where H.R. 8461 had $60 million a year for 2027 and 2028. H.R. 8461 itself was still in committee.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_text FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number IN (11424, 8461)"
+    },
+    {
+     "label": "Congressional Record H7327 (Sec. 2212)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    },
+    {
+     "label": "H.R. 8461 as introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr8461ih/html/BILLS-119hr8461ih.htm"
+    }
+   ],
+   "check_run": "q408/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -27521,10 +28044,37 @@
    "kind": "factual",
    "test": "True if the Ute Mountain Ute and Southern Ute are Colorado's only federally recognized tribes and are in Hurd's district. False if either differs. Cannot be determined if records cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Congressional Record text matches the quote. Colorado's two federally recognized tribes are the Southern Ute and Ute Mountain Ute, and their reservations lie in La Plata, Archuleta and Montezuma counties, which are in Colorado's 3rd district represented by Hurd. The recognition and district points rest on Wikipedia and a search result, because the official CCIA, Lieutenant Governor, BIA Federal Register and Hurd district pages did not return usable text.",
+   "evidence": [
+    {
+     "label": "geo.tribal_areas (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/geo/#tribal_areas-table",
+     "askamerica": true,
+     "sql": "SELECT DISTINCT name, area_type FROM geo.tribal_areas WHERE name ILIKE '%Ute%' AND \"year\" = 2025"
+    },
+    {
+     "label": "Congressional Record 2026-12-16 H.R. 11424 debate",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    },
+    {
+     "label": "Colorado's 3rd congressional district (Wikipedia)",
+     "url": "https://en.wikipedia.org/wiki/Colorado%27s_3rd_congressional_district"
+    },
+    {
+     "label": "Southern Ute Indian Tribe (Wikipedia)",
+     "url": "https://en.wikipedia.org/wiki/Southern_Ute_Indian_Tribe"
+    },
+    {
+     "label": "Ute Mountain Ute Tribe (Wikipedia)",
+     "url": "https://en.wikipedia.org/wiki/Ute_Mountain_Ute_Tribe"
+    },
+    {
+     "label": "Hurd district page (no county text)",
+     "url": "https://hurd.house.gov/about/our-district"
+    }
+   ],
+   "check_run": "q409/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -27585,10 +28135,23 @@
    "kind": "factual",
    "test": "True if the bill reauthorizes Safe Drinking Water Act programs with a higher Drinking Water SRF authorization. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Section 2204 of H.R. 11424 (as introduced) amends SDWA section 1452(m)(1) and sets the Drinking Water State Revolving Fund authorization at $3.75B (FY2027), $4.0B (FY2028), $4.25B (FY2029) and $4.5B (FY2030). Current law (42 U.S.C. 300j-12(m)(1)) authorizes $3.25B for each of FY2025 and FY2026, so the new levels are higher. The bill also reauthorizes other SDWA programs, for example sections 1442(d), 1442(e)(5), 1443, 1454 and 1456 for FY2027–2030.",
+   "evidence": [
+    {
+     "label": "H.R. 11424 as introduced, GovInfo",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11424ih/html/BILLS-119hr11424ih.htm"
+    },
+    {
+     "label": "Congressional Record H7327",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    },
+    {
+     "label": "42 U.S.C. 300j-12 (2023 edition), GovInfo",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap6A-subchapXII-partE-sec300j-12.htm"
+    }
+   ],
+   "check_run": "q410/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -27617,10 +28180,23 @@
    "kind": "factual",
    "test": "True if the Drinking Water SRF is the main federal funding source for drinking water infrastructure. False if another program is larger. Cannot be determined if funding data are unavailable.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The DWSRF is the largest federal program for drinking water capital projects in the sources I read. FY2025 DWSRF appropriations were $1.126B base plus IIJA amounts ($2.603B program, $3.0B lead line replacement, $0.8B emerging contaminants). The next program I found, USDA Rural Utilities Service water and waste disposal (water and wastewater combined), obligated $1.545B in FY2025. The CRS reports do not state \"main source\" in those words, so this is a comparison of the figures.",
+   "evidence": [
+    {
+     "label": "CRS R46471, Federally Supported Projects and Programs for Wastewater, Drinking Water, and Water Supply Infrastructure",
+     "url": "https://www.everycrsreport.com/files/2026-08-12_R46471_7932d06322df4dc87ab1db70f96f9a0ac587a24e.html"
+    },
+    {
+     "label": "CRS IF13177, FY2026 Appropriations for EPA Water Infrastructure Programs",
+     "url": "https://www.everycrsreport.com/reports/IF13177.html"
+    },
+    {
+     "label": "EPA DWSRF page",
+     "url": "https://www.epa.gov/dwsrf"
+    }
+   ],
+   "check_run": "q410/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -27649,10 +28225,19 @@
    "kind": "factual",
    "test": "True if EPA's needs survey estimates $625 billion in drinking water needs over 20 years. False if the EPA figure differs. Cannot be determined if the survey cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "EPA's page for the 7th Drinking Water Infrastructure Needs Survey and Assessment says drinking water systems will need $625 billion over the next 20 years for pipe replacement, treatment upgrades, storage tanks and other assets. The statement's $625 billion over 20 years matches that figure. The \"downpayment\" characterization of the infrastructure law is the speaker's own framing.",
+   "evidence": [
+    {
+     "label": "EPA 7th DWINSA",
+     "url": "https://www.epa.gov/dwsrf/epas-7th-drinking-water-infrastructure-needs-survey-and-assessment"
+    },
+    {
+     "label": "Congressional Record H7327",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q410/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -27681,10 +28266,19 @@
    "kind": "factual",
    "test": "True if the bill raises the SRF authorization to $4.5 billion by 2030. False if the figure differs. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Section 2204 of H.R. 11424 sets the DWSRF authorization at $4,500,000,000 for fiscal year 2030, rising from $3.75B in FY2027. \"$4.5 billion by 2030\" matches that.",
+   "evidence": [
+    {
+     "label": "H.R. 11424 as introduced, GovInfo",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11424ih/html/BILLS-119hr11424ih.htm"
+    },
+    {
+     "label": "Congressional Record H7327",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q410/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -27713,10 +28307,15 @@
    "kind": "factual",
    "test": "True if the bill includes lead pipe removal funding. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "As above. Sec. 2208 raises the SDWA 1459B(e) lead reduction authorization to $100M, $120M, $130M and $150M for FY2027 to FY2030. Sec. 2207 covers lead service line replacement as an eligible use.",
+   "evidence": [
+    {
+     "label": "Congressional Record H.R. 11424, Dec 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q411/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -27745,10 +28344,19 @@
    "kind": "factual",
    "test": "True if the bill includes a Landsman-Pfluger provision on recovering critical minerals from mine and Superfund cleanups. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Sec. 3003 of the bill, \"Environmental Remediation and Critical Material Recovery Program,\" directs EPA to support identifying and recovering critical materials at contaminated sites, and it mentions National Priorities List (Superfund) sites as a funding consideration. The section does not name abandoned mines. The bill text does not name Landsman or Pfluger as sponsors, and the only attribution I read is Pallone's own remark. The substance matches Sec. 3003, but the two named-member and mine details are not confirmed by anything I read.",
+   "evidence": [
+    {
+     "label": "Congressional Record, H.R. 11424 text and Pallone remarks",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    },
+    {
+     "label": "E&C Democrats EMRTAI Authorization Act draft (no sponsors named)",
+     "url": "https://democrats-energycommerce.house.gov/sites/evo-subsites/democrats-energycommerce.house.gov/files/evo-media-document/h.r-environmental-monitoring-and-remediation-technology-assessment-initiative-emrtai-authorization-act-of-2026.pdf"
+    }
+   ],
+   "check_run": "q412/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -27777,10 +28385,15 @@
    "kind": "factual",
    "test": "True if the bill directs EPA to carry out a national critical mineral recovery strategy. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 3004 of the bill adds Solid Waste Disposal Act Sec. 2009, \"National Critical Mineral Recovery Strategy.\" It says the Administrator \"shall... develop and carry out\" the Strategy \"for the purpose of coordinating Federal efforts to recover critical minerals from discarded materials.\" This matches the statement.",
+   "evidence": [
+    {
+     "label": "Congressional Record, H.R. 11424 Sec. 3004",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q412/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -27909,10 +28522,21 @@
    "kind": "factual",
    "test": "True if WRDA 2026 reauthorizes the Great Lakes Restoration Initiative. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 2401 of H.R. 11424 as printed in the Congressional Record amends the GLRI provision (33 U.S.C. 1268(c)(7)(J)), and another member's remarks in the same Record describe it as reauthorizing GLRI for FY2027 through FY2030. The remarks are consistent with the amendment, but I did not read the full inserted clause.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_text, latest_action_date FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=11424"
+    },
+    {
+     "label": "Congressional Record H7327, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q414/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -27943,10 +28567,15 @@
    "kind": "factual",
    "test": "True if the bill authorizes a Muskegon River watershed study and expedites the Muskegon Heights project. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The printed text lists \"Muskegon River Watershed, Michigan\" among the watershed studies and \"Muskegon Heights, Michigan\" among the section 14 streambank erosion and shoreline protection projects. The \"expedites\" wording matches the bill's expedited-completion provisions, though I did not match the Muskegon Heights entry to a specific section.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7327, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q414/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -27977,10 +28606,39 @@
    "kind": "factual",
    "test": "True if the Clean Ports for Commerce Act was introduced by Scholten and is in WRDA 2026. False if either differs. Cannot be determined if records cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Scholten introduced H.R. 9483, the Clean Ports for Commerce Act, on June 25, 2026; it requires the Corps to plan disposal, mitigation and delays before dredging PFAS-contaminated areas. WRDA 2026 does not use that title, but its Sec. 1105 sets up a joint plan with the non-Federal interest for removing contaminated sediment, including the dredged-material disposal method, so whether the Act's substance was folded in is a matter of reading the provisions.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, sponsor_full_name, introduced_date, latest_action_text FROM law.bills WHERE title ILIKE '%Clean Ports%' OR (congress=119 AND bill_type='hr' AND bill_number=11424) FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=11424 ORDER BY action_seq"
+    },
+    {
+     "label": "Congressional Record H7327 (Scholten remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    },
+    {
+     "label": "H.R. 9483 IH text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr9483ih/html/BILLS-119hr9483ih.htm"
+    },
+    {
+     "label": "H.R. 11424 IH text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11424ih/html/BILLS-119hr11424ih.htm"
+    },
+    {
+     "label": "H.R. 11424 EH text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11424eh/html/BILLS-119hr11424eh.htm"
+    }
+   ],
+   "check_run": "q415/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -28009,10 +28667,19 @@
    "kind": "factual",
    "test": "True if official sources document growing water demand from data centers. False if they show none. Cannot be determined if data are unavailable.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Congressional Record confirms the statement. A CRS report (R49057, July 2026) says the increased number and scale of data centers has raised concerns about water use and describes a \"new water demand from data centers\". The warehouse has no data-center water series, so the support comes from this report alone.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7327 (Scholten remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    },
+    {
+     "label": "CRS R49057 Data Centers and Water",
+     "url": "https://www.everycrsreport.com/files/2026-07-31_R49057_900ec8278622b8df6c8ca176b7fec54cdb782237.html"
+    }
+   ],
+   "check_run": "q416/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -28041,10 +28708,31 @@
    "kind": "factual",
    "test": "True if WRDA 2026 includes the Data Center Resource Disclosure Act. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "The introduced, reported and engrossed texts of H.R. 11424 contain no \"data center\" or \"Data Center Resource Disclosure Act\" and no NTIA survey provision. The engrossed text has only a Corps report on new commercial and industrial water users, which matches her separate Water Reservoir Transparency Act; the Senate version remains pending.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7327",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    },
+    {
+     "label": "H.R. 11424 engrossed",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11424eh/html/BILLS-119hr11424eh.htm"
+    },
+    {
+     "label": "H.R. 11424 introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11424ih/html/BILLS-119hr11424ih.htm"
+    },
+    {
+     "label": "H.R. 11424 reported",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11424rh/html/BILLS-119hr11424rh.htm"
+    },
+    {
+     "label": "Scholten press release July 31, 2026",
+     "url": "https://scholten.house.gov/media/press-releases/congresswoman-scholten-introduces-two-data-center-accountability-bills"
+    }
+   ],
+   "check_run": "q416/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -28113,10 +28801,19 @@
    "kind": "factual",
    "test": "True if the 42nd Street Levee protects about 24,000 people and the bill allows continued Corps work. False if the figures differ. Cannot be determined if records cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The bill text in the Congressional Record lists \"(Q) 42nd Street Levee, Springfield, Oregon\" among the projects it covers. A July 2025 Lookout Eugene-Springfield story says the levee \"reduces the risk of flooding from the McKenzie River for 24,000 people\". The \"about 24,000\" figure is a local news report that cites the Corps levee database. I did not read the Corps database entry itself, so the number is not confirmed from a federal record.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7327 (WRDA text and Hoyle remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    },
+    {
+     "label": "Lookout Eugene-Springfield, 42nd Street Levee",
+     "url": "https://lookouteugene-springfield.com/story/springfield/2025/07/27/springfield-receives-federal-assistance-to-address-aging-42nd-street-levee/"
+    }
+   ],
+   "check_run": "q417/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -28147,10 +28844,25 @@
    "kind": "factual",
    "test": "True if the Columbia River Clean-Up Act is in the package. False if it is not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Section 2404 of the package amends section 123(d)(6) of the Federal Water Pollution Control Act, replacing \"2020 and 2021\" with \"2027 through 2030\". H.R. 4675, Hoyle's Columbia River Clean-Up Act as introduced, is a one-section bill that makes the same amendment to the same paragraph, with \"2026 through 2030\". The package never uses the name \"Columbia River Clean-Up Act\" in its text. It carries the bill's substance as Sec. 2404, with a slightly different end-year range (2027 through 2030 instead of 2026 through 2030). The test as written is met in substance but not by name.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, sponsor_full_name, introduced_date, latest_action_text FROM law.bills WHERE title ILIKE '%Columbia River%' AND congress = 119 FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record H7327, Sec. 2404",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    },
+    {
+     "label": "H.R. 4675 as introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr4675ih/html/BILLS-119hr4675ih.htm"
+    }
+   ],
+   "check_run": "q417/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -28221,10 +28933,27 @@
    "kind": "factual",
    "test": "True if FEMA flood data rank Pou's district communities among the most flood-prone. False if they rank low. Cannot be determined if 'most flood-prone' cannot be measured.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "FEMA NFIP data put Bergen County (34003) 34th and Passaic County (34031) 36th of 2,942 counties by cumulative paid claim count. They rank 18th and 22nd of 2,279 counties for repetitive-loss properties, with 454 and 516 severe repetitive-loss properties. These are whole-county figures; I did not isolate the district's own communities.",
+   "evidence": [
+    {
+     "label": "disasters.disasters_nfip_claims_by_county (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#disasters_nfip_claims_by_county-view",
+     "askamerica": true,
+     "sql": "WITH t AS (SELECT county_fips, SUM(claim_count) AS claims, SUM(total_paid) AS paid FROM disasters.disasters_nfip_claims_by_county WHERE county_fips IS NOT NULL GROUP BY county_fips), r AS (SELECT county_fips, claims, paid, RANK() OVER (ORDER BY claims DESC) AS rk_claims, RANK() OVER (ORDER BY paid DESC) AS rk_paid, COUNT(*) OVER () AS n FROM t) SELECT * FROM r WHERE county_fips IN ('34003','34031','34017','34013','34023','34039') ORDER BY rk_paid"
+    },
+    {
+     "label": "disasters.nfip_multiple_loss_properties (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#nfip_multiple_loss_properties-table",
+     "askamerica": true,
+     "sql": "WITH t AS (SELECT county_fips, COUNT(*) AS props, SUM(CASE WHEN nfip_srl THEN 1 ELSE 0 END) AS srl FROM disasters.nfip_multiple_loss_properties GROUP BY county_fips), r AS (SELECT *, RANK() OVER (ORDER BY props DESC) AS rk, COUNT(*) OVER () AS n FROM t) SELECT * FROM r WHERE county_fips IN ('34003','34031')"
+    },
+    {
+     "label": "Congressional Record H7327 (speech text)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q418/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -28255,10 +28984,23 @@
    "kind": "factual",
    "test": "True if records show repeated flood damage in north Jersey and long-delayed protection projects. False if projects were completed. Cannot be determined if 'decades' cannot be documented.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The 12/16 bill text lists Passaic River Basin and Lower Passaic projects, and the Passaic River Basin project dates to WRDA 1990. Pou's office says the Lower Saddle River project was authorized in 1986 and still has not started because of USACE indemnification concerns. The repeated-flood record is the NFIP data under S661. The projects are not completed, and no test \"decades\" cannot be documented. The 1986 and \"stalled\" points rest on Pou's own press releases, which are not independent.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7327 (bill text and speech)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    },
+    {
+     "label": "Pou press release, CLEAN-UP Act introduced",
+     "url": "https://pou.house.gov/media/press-releases/congresswoman-pou-introduces-clean-act"
+    },
+    {
+     "label": "Pou press release, WRDA committee approval",
+     "url": "https://pou.house.gov/media/press-releases/congresswoman-pou-secures-major-north-jersey-flood-protection-wins-water"
+    }
+   ],
+   "check_run": "q418/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -28289,10 +29031,23 @@
    "kind": "factual",
    "test": "True if Pou's CLEAN-UP Act is in the final bill. False if it is not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The text of H.R. 11424 in the Record has Sec. 1105, \"Removal or Remediation of Contaminated Sediment\". It limits the Secretary's CERCLA liability for removals carried out under an EPA-approved joint plan and keeps federal cost recovery. That matches Pou's CLEAN-UP Act as her office describes it, and her office said the bill includes it. The bill text does not name the act, so the match rests on substance. The Record text is the version the House passed under suspension of the rules, and Larsen described it as the final conference agreement.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7327, Sec. 1105 text",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    },
+    {
+     "label": "Pou press release, CLEAN-UP Act introduced",
+     "url": "https://pou.house.gov/media/press-releases/congresswoman-pou-introduces-clean-act"
+    },
+    {
+     "label": "Pou press release, WRDA committee approval",
+     "url": "https://pou.house.gov/media/press-releases/congresswoman-pou-secures-major-north-jersey-flood-protection-wins-water"
+    }
+   ],
+   "check_run": "q418/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -28391,10 +29146,27 @@
    "kind": "factual",
    "test": "True if Hurricane Sandy caused billions in damage on Long Island including NY-4. False if damage was far smaller. Cannot be determined if records cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "In Nassau (36059) and Suffolk (36103) counties, FEMA Public Assistance projects under DR-4085 (the Sandy disaster number) total about $3.34B and $0.22B. NFIP paid about $1.99B and $0.85B on losses dated 10/28 to 11/2/2012. Both counties' figures run well past \"billions\"; the data are county-level, so NY-4 is not isolated, but it sits inside Nassau.",
+   "evidence": [
+    {
+     "label": "disasters.public_assistance_projects (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#public_assistance_projects-table",
+     "askamerica": true,
+     "sql": "SELECT county_fips, SUM(project_amount) AS pa_amount, SUM(federal_share_obligated) AS fed_share FROM disasters.public_assistance_projects WHERE disaster_number = 4085 AND county_fips IN ('36059','36103') GROUP BY county_fips"
+    },
+    {
+     "label": "disasters.nfip_claims (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#nfip_claims-table",
+     "askamerica": true,
+     "sql": "SELECT county_fips, COUNT(*) AS claims, SUM(amount_paid_building)+SUM(amount_paid_contents) AS paid FROM disasters.nfip_claims WHERE date_of_loss BETWEEN DATE '2012-10-28' AND DATE '2012-11-02' AND county_fips IN ('36059','36103') GROUP BY county_fips"
+    },
+    {
+     "label": "Congressional Record H7327",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q419/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -28425,10 +29197,15 @@
    "kind": "factual",
    "test": "True if the bill authorizes $125 million for Long Island water projects. False if the figure differs. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The bill's authorizations for Freeport ($3.3M), Garden City ($11M), Lawrence ($0.13M), Long Beach ($25M), Long Island ($65.57M) and Nassau County ($20M) sum to exactly $125M. Other Long Island items (Brookhaven $20M, Port Jefferson $50M, Suffolk $5M) are outside that sum, so the match holds on the Nassau-focused reading.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-16, H.R. 11424 text and Gillen remarks",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q420/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -28459,10 +29236,15 @@
    "kind": "factual",
    "test": "True if the bill authorizes these specific amounts for Garden City, Long Beach and Freeport. False if any differs. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The bill authorizes $11,000,000 for Garden City, N.Y. (water supply), $25,000,000 for Long Beach, N.Y. (water and wastewater, including water supply) and $3,300,000 for Freeport, N.Y. (water and wastewater, including stormwater management). The amounts match exactly. The bill's wording is general, so her labels (lead pipes, water mains, stormwater pumps) are not stated in it.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-16, H.R. 11424 text items (748), (749), (752)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q420/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -28493,10 +29275,15 @@
    "kind": "factual",
    "test": "True if the bill authorizes these Reynolds Channel, Atlantic Beach and Bannister Bay studies. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Sec. 1201 (new feasibility studies) lists \"(88) Atlantic Beach, New York\" and \"(91) Lawrence, New York ... in the vicinity of Bannister Bay\", so those two are authorized. The bill text never names Reynolds Channel; the word appears only in Gillen's remarks. The Bannister Bay entry covers flood risk, coastal storm risk and navigation, which is broader than dredging.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7327",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q419/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -28527,10 +29314,15 @@
    "kind": "factual",
    "test": "True if the bill directs the Corps to expedite the Nassau County Back Bays project. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 1403(b), \"Other Projects and Activities\", says the Secretary \"shall, to the maximum extent practicable, expedite completion\" of listed items. Item (9) is the \"Project for coastal storm risk management, Nassau County Back Bays, New York\". The qualifier \"to the maximum extent practicable\" applies. I did not check who secured the provision.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7327",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q419/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -28595,10 +29387,21 @@
    "kind": "factual",
    "test": "True if the bill authorizes continuous dredging of Curtis Creek to 27 feet. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 1336 of H.R. 11424 as printed in the Record makes the Secretary responsible for maintenance of the Curtis Creek branch channel to 27 feet mean lower low water. That is conditioned on a Secretary determination of justification (national security and economic benefits). The bill text does not use the word \"continuously\"; that is the speaker's gloss on recurring maintenance.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT title, latest_action_text, latest_action_date FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=11424"
+    },
+    {
+     "label": "Congressional Record H7327",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q421/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -28629,10 +29432,27 @@
    "kind": "factual",
    "test": "True if the Coast Guard Yard in Baltimore builds or services offshore patrol and national security cutters. False if it does not. Cannot be determined if records cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "A House hearing transcript says the Coast Guard Yard's drydock acquisition and dredging \"will equip the yard with the capability to handle the Service's Offshore Patrol Cutters and National Security Cutters\". 14 U.S.C. 1159 requires a drydock able to lift those cutters to be berthed at the Yard in Baltimore. The dock is not yet built (completion targeted for 2030), so the servicing capability is planned, not yet in place; the statement's \"works to deliver\" wording fits that.",
+   "evidence": [
+    {
+     "label": "House T&I hearing CHRG-119hhrg64383",
+     "url": "https://www.govinfo.gov/content/pkg/CHRG-119hhrg64383/pdf/CHRG-119hhrg64383.pdf"
+    },
+    {
+     "label": "14 U.S.C. 1159",
+     "url": "https://uscode.house.gov/us/usc/t14/s1159/"
+    },
+    {
+     "label": "Campbell testimony",
+     "url": "https://armedservices.house.gov/UploadedFiles/2026-04-22_Campbell_Testimony.pdf"
+    },
+    {
+     "label": "Baltimore Fishbowl",
+     "url": "https://baltimorefishbowl.com/stories/funding-for-curtis-bay-coast-guard-facility-upgrade-included-in-defense-bill-senators-say/"
+    }
+   ],
+   "check_run": "q421/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -28663,10 +29483,19 @@
    "kind": "premised_prediction",
    "test": "True if official records show a recent investment of about $500 million in the Coast Guard Yard. False if the figure differs substantially or none occurred. Cannot be determined if records cannot be found. (The prediction is not assessed.)",
    "premise": "The Coast Guard Yard in Baltimore recently received a $500 million investment.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The House hearing transcript states the 2025 reconciliation measure appropriated another $500 million for a floating drydock and necessary dredging at the Coast Guard Yard in Baltimore. The Coast Guard admiral testified the work starts in the fall and finishes by 2030. This matches the roughly $500 million figure and a recent (2025) appropriation. The $500 million is appropriated, not yet spent.",
+   "evidence": [
+    {
+     "label": "House T&I hearing CHRG-119hhrg64383",
+     "url": "https://www.govinfo.gov/content/pkg/CHRG-119hhrg64383/pdf/CHRG-119hhrg64383.pdf"
+    },
+    {
+     "label": "Congressional Record H7327",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q421/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -28731,10 +29560,19 @@
    "kind": "factual",
    "test": "True if Section 1119 incorporates H.R. 10382 on Soo Locks operator pay. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Congressional Record text of H.R. 11424 contains \"SEC. 1119. SOO LOCKS OPERATOR WAGE RATES.\" Its wording matches the single section of H.R. 10382 (Kaptur, introduced September 15, 2026), which sets Soo Locks wage-schedule rates identical to the Detroit District's. The bill's stated purpose is to correct a pay disparity for Corps employees at Sault Sainte Marie.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7327",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    },
+    {
+     "label": "H.R. 10382 IH",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr10382ih/html/BILLS-119hr10382ih.htm"
+    }
+   ],
+   "check_run": "q422/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -28765,10 +29603,19 @@
    "kind": "factual",
    "test": "True if Corps data show about 7,000 vessel transits a year through the Soo Locks. False if the figure differs substantially. Cannot be determined if data are unavailable.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "A Corps Detroit District article says the Soo Locks \"complete more than 7,000 vessel passages a year,\" which fits the \"about 7,000\" test if passages count as transits. A web-search summary I could not open says the Corps counts about 4,500 distinct vessels, with lockages above 7,000. No Corps data table was read, and the \"average of 7,000 ships\" wording turns on whether passages or distinct ships are counted.",
+   "evidence": [
+    {
+     "label": "Corps New Lock at the Soo article (DVIDS)",
+     "url": "https://www.dvidshub.net/news/printable/431739"
+    },
+    {
+     "label": "Congressional Record H7327",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q422/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -28799,10 +29646,23 @@
    "kind": "factual",
    "test": "True if Corps or official data show nearly all domestic iron ore passes the Soo Locks. False if far less does. Cannot be determined if data are unavailable; the dollar and jobs figures are checked if found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "A Michigan EGLE article, which draws on the Corps, says about 95% of all iron ore mined in the U.S. passes through the Soo Locks. A Corps project manager says 95% of domestically produced high-strength steel is made with ore that transits the locks. \"Nearly 100 percent\" against about 95% depends on the loose quantifier. The $5 billion and 123,000 jobs figures appeared in none of the sources I read.",
+   "evidence": [
+    {
+     "label": "Michigan EGLE",
+     "url": "https://www.michigan.gov/egle/newsroom/mi-environment/2024/04/30/a-lock-on-the-future-of-shipping"
+    },
+    {
+     "label": "Corps article (DVIDS)",
+     "url": "https://www.dvidshub.net/news/printable/431739"
+    },
+    {
+     "label": "Congressional Record H7327",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q422/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -28833,10 +29693,19 @@
    "kind": "factual",
    "test": "True if WRDA 2022 authorized Soo Locks upgrades worth over $3 billion. False if the authorization or amount differs. Cannot be determined if records cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "A Corps Detroit District release, republished by Maritime Professional, says the New Lock at the Soo was reauthorized in WRDA 2022 on December 23, 2022 at $3.219 billion. That is over $3 billion. The Corps release does not give the Act's statutory section number.",
+   "evidence": [
+    {
+     "label": "Maritime Professional, republishing the Corps Detroit District release",
+     "url": "https://www.maritimeprofessional.com/news/lock-reauthorized-wrda-2022-billion-381818"
+    },
+    {
+     "label": "Congressional Record H7327",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q422/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -28867,10 +29736,19 @@
    "kind": "factual",
    "test": "True if records show a plan to move Soo Lock operator wages to the Northern Michigan rate, about 19 percent lower than Detroit's. False if no such plan exists. Cannot be determined if records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Record text matches the statement word for word, and it says the reduction already happened (the Corps \"eventually had to reduce\" the wages), not that one is planned. H. Rept. 119-667 confirms a Department of Defense wage scale adjustment cut Soo Locks salaries. I found no document that confirms the Northern Michigan rate or the 19 percent figure apart from Kaptur's own words.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-16 H7327",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    },
+    {
+     "label": "House Report 119-667, p. 89",
+     "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt667/pdf/CRPT-119hrpt667.pdf"
+    }
+   ],
+   "check_run": "q423/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -28901,10 +29779,19 @@
    "kind": "factual",
    "test": "True if DoD and DCPAS have not approved the requests. False if they approved them. Cannot be determined if records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "H. Rept. 119-667 says the Corps was directed to brief the Committee on special salary rates and that the briefing deadline had passed. It does not say whether the Department of Defense or the Defense Civilian Personnel Advisory Service approved or denied any request. The statement's claim of non-approval comes only from the Record text.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-16 H7327",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    },
+    {
+     "label": "House Report 119-667, pp. 89-90",
+     "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt667/pdf/CRPT-119hrpt667.pdf"
+    }
+   ],
+   "check_run": "q423/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -28935,10 +29822,29 @@
    "kind": "factual",
    "test": "True if the April 16, 2026 hearing record shows Kaptur raising the issue. False if it does not. Cannot be determined if the hearing record cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The hearing did take place on April 16, 2026: the House Energy and Water subcommittee heard Assistant Secretary Telle and Lt. Gen. Graham on the Corps' FY2027 budget, and Kaptur is the Ranking Member. I could not read the hearing record, so I found no record showing she raised Soo Lock wages there. The Record text only reports that she says she did.",
+   "evidence": [
+    {
+     "label": "law.committee_hearings (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#committee_hearings-table",
+     "askamerica": true,
+     "sql": "SELECT title, first_held_date, subcommittee_name FROM law.committee_hearings WHERE first_held_date LIKE '2026-04-16%' OR held_dates LIKE '%2026-04-16%' FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record 2026-12-16 H7327",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    },
+    {
+     "label": "docs.house.gov hearing 119147 event page",
+     "url": "https://docs.house.gov/Committee/Calendar/ByEvent.aspx?EventID=119147"
+    },
+    {
+     "label": "Kaptur Corps oversight remarks (2025, different hearing)",
+     "url": "https://democrats-appropriations.house.gov/news/statements/ranking-member-kaptur-remarks-us-army-corps-engineers-civil-works-program-oversight"
+    }
+   ],
+   "check_run": "q423/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29009,10 +29915,19 @@
    "kind": "factual",
    "test": "True if official reports document insufficient Corps dredged material management capacity in Lake Erie and the Ohio River. False if capacity is adequate. Cannot be determined if no report exists.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Kaptur's remarks say this in the Record, but I read no Corps or other official report documenting a capacity shortfall. The Record page loaded, and its text of Section 1380 refers to Toledo Harbor's \"dredging and dredged material placement needs\". A 2025 hearing transcript has a Corps general acknowledging Great Lakes projects slowed by difficulty finding places to put dredged material. Search results (not fetched) say Cleveland's disposal facilities are near capacity, but I found nothing for the Ohio River, and \"lacks sufficient capacity\" is a loose quantifier.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec 16, 2026 (H.R. 11424 debate)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    },
+    {
+     "label": "House Appropriations hearing transcript, Feb 25, 2025",
+     "url": "https://www.govinfo.gov/content/pkg/CHRG-119hhrg62355/html/CHRG-119hhrg62355.htm"
+    }
+   ],
+   "check_run": "q424/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29043,10 +29958,15 @@
    "kind": "factual",
    "test": "True if Section 1120 requires expedited beneficial-use agreements for Ohio harbors. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Section 1120, \"Beneficial use of dredged material from harbors in the State of Ohio\", says \"The Secretary shall expedite the review of a request of a non-Federal interest to enter into a partnership agreement under section 217(c) of the Water Resources Development Act of 1996\" for a facility demonstrating beneficial uses of dredged material from a federally authorized Ohio harbor. Kaptur's wording (\"expedite the completion of agreements\") is looser: the bill text requires expedited review of requests, not completion of agreements.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec 16, 2026 (Section 1120 text and Kaptur remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q424/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29075,10 +29995,19 @@
    "kind": "factual",
    "test": "True if the Corps has publicly committed to beneficially using 70 percent of dredged material by 2030. False if the goal differs. Cannot be determined if the commitment cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Corps' January 2023 Beneficial Use of Dredged Material program placemat reads \"70% Beneficial Use Practices by the year 2030 — Chief of Engineers Target\". 33 U.S.C. 2326g separately sets a statutory goal of at least 70 percent by volume, \"to the greatest extent practicable\", with no 2030 date. The goal is a target and not binding, and Corps estimates put actual beneficial use at roughly 30 to 35 percent, so \"consistent with the commitment\" holds.",
+   "evidence": [
+    {
+     "label": "USACE Beneficial Use of Dredged Material placemat, Jan 2023",
+     "url": "https://planning.erdc.dren.mil/toolbox/library/misc/BUDM_Placemat_January2023.pdf"
+    },
+    {
+     "label": "33 U.S.C. 2326g",
+     "url": "https://uscode.house.gov/us/usc/t33/s2326g/"
+    }
+   ],
+   "check_run": "q424/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29107,10 +30036,27 @@
    "kind": "factual",
    "test": "True if the April 16, 2026 hearing record shows the Chief of Engineers reaffirming the goal. False if it does not. Cannot be determined if the hearing record cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "I could not read the April 16, 2026 hearing record, and Graham's written statement for that hearing does not mention beneficial use. In the May 21, 2025 hearing he answered \"Absolutely\" when Kaptur asked if he shared the 70 percent by 2030 goal, and in the February 25, 2025 hearing he said \"Our goal is to achieve 70 percent beneficial reuse\". Those are earlier hearings, so they do not show what was said on April 16, 2026.",
+   "evidence": [
+    {
+     "label": "House Appropriations hearing transcript, May 21, 2025",
+     "url": "https://www.govinfo.gov/content/pkg/CHRG-119hhrg61989/html/CHRG-119hhrg61989.htm"
+    },
+    {
+     "label": "House Appropriations hearing transcript, Feb 25, 2025",
+     "url": "https://www.govinfo.gov/content/pkg/CHRG-119hhrg62355/html/CHRG-119hhrg62355.htm"
+    },
+    {
+     "label": "Graham written statement, Apr 16, 2026",
+     "url": "https://docs.house.gov/meetings/AP/AP10/20260416/119147/HHRG-119-AP10-Wstate-GrahamW-20260416.pdf"
+    },
+    {
+     "label": "Hearing page, Apr 16, 2026",
+     "url": "https://appropriations.house.gov/schedule/hearings/budget-hearing-army-corps-engineers-and-bureau-reclamation"
+    }
+   ],
+   "check_run": "q424/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29141,10 +30087,25 @@
    "kind": "factual",
    "test": "True if the bill authorizes 100 percent federal cost for Toussaint River dredging. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Section 1345 of the bill text in the Congressional Record sets the Toussaint River O&M cost share \"in accordance with the cost share described in section 101(b)(1) of the Water Resources Development Act of 1986 (33 U.S.C. 2211(b)(1))\". That section sets the Federal share of harbor operation and maintenance at 100 percent, with a 50 percent non-Federal excess only for deep-draft harbors. The Toussaint River is a 4-foot-deep recreational harbor, so the bill is read as 100 percent federal cost. The 100 percent figure comes from the cross-reference, not from words in Section 1345 itself.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.usc_sections WHERE title_number = 33 AND section_number = '2211' FETCH FIRST 3 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record H7327-H7395 (Dec 16, 2026)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    },
+    {
+     "label": "USACE Toussaint River fact sheet",
+     "url": "https://lre-ops.usace.army.mil/OandM/factsheets/ToussaintRiver.pdf"
+    }
+   ],
+   "check_run": "q425/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29175,10 +30136,23 @@
    "kind": "factual",
    "test": "True if Corps policy since 1989 requires a 28 percent non-federal share for such dredging. False if the policy differs. Cannot be determined if the policy cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Corps fact sheet (October 2025) confirms maintenance dredging at Toussaint River is cost shared 72 percent federal and 28 percent local, with Carroll Township as sponsor. No source I read dates that policy to 1989, so that part of the statement is unconfirmed.",
+   "evidence": [
+    {
+     "label": "USACE Toussaint River fact sheet",
+     "url": "https://lre-ops.usace.army.mil/OandM/factsheets/ToussaintRiver.pdf"
+    },
+    {
+     "label": "Congressional Record H7327-H7395",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    },
+    {
+     "label": "Kaptur press release",
+     "url": "https://kaptur.house.gov/media-center/press-releases/northwest-ohio-stands-benefit-water-resources-bills-advance-congress"
+    }
+   ],
+   "check_run": "q425/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29209,10 +30183,15 @@
    "kind": "factual",
    "test": "True if Corps records show the harbor was last dredged in 2004. False if it was dredged later. Cannot be determined if records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Corps fact sheet (October 2025) says \"The harbor was last dredged in 2004 when 24,000 cubic yards were removed\". Its FY24-FY26 table shows $0 appropriated for maintenance dredging in FY24 and FY25 and no FY26 requirement. I found no record of a later dredge as of December 2026, though the fact sheet is about 14 months old.",
+   "evidence": [
+    {
+     "label": "USACE Toussaint River fact sheet",
+     "url": "https://lre-ops.usace.army.mil/OandM/factsheets/ToussaintRiver.pdf"
+    }
+   ],
+   "check_run": "q425/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29243,10 +30222,15 @@
    "kind": "factual",
    "test": "True if Section 1201(a)(104) authorizes a feasibility study with up to 65 percent federal funding. False if the text differs. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Section 1201(a)(104) authorizes a feasibility study for a \"Maumee River, Toledo, Ohio\" flood risk management project near the Glass City Riverwalk. The paragraph does not contain the figure 65 percent. The 65 percent Federal-share figures that do appear in the bill belong to other provisions, so the \"up to 65 percent\" figure is Kaptur's gloss and not in the paragraph. It may reflect the usual 35 percent non-Federal share for flood projects under general law, which I did not read.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7327-H7395",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q425/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29277,10 +30261,15 @@
    "kind": "factual",
    "test": "True if the bill authorizes Corps help for a Kelleys Island sewer system and plant. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "In the Record text, Section 1373(c)(74), \"Kelleys Island, Ohio,\" amends WRDA 1992 section 219(f)(558) by striking \"$1,000,000\" and inserting \"$16,500,000.\" Ms. Kaptur's remarks say this authorizes the Corps to assist the Village in designing and constructing a new sanitary sewer system and treatment plant, so the statement matches the source as reported. The text I read does not itself spell out \"sewer system and plant\"; that wording comes from the speaker's remarks and from the underlying section 219(f)(558) project, whose text I did not read.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7327, Dec 16 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q427/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29311,10 +30300,15 @@
    "kind": "factual",
    "test": "True if Section 1373(c)(78) authorizes an additional $34.5 million for Toledo and Oregon, Ohio. False if the text differs. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Section 1373(c)(78), \"Toledo and Oregon, Ohio,\" amends WRDA 1992 section 219(f)(565) by striking \"$10,500,000\" and inserting \"$45,000,000.\" That is an increase of $34.5 million, and the speech says the total is $45 million. The text also adds stormwater management, water supply, and environmental restoration.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7327, Dec 16 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q427/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29345,10 +30339,19 @@
    "kind": "factual",
    "test": "True if the bill raises the GLFER per-project cap from $10 million to $20 million. False if the text differs. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Sec. 1365 of H.R. 11424 adds a new subsection (g) to WRDA 2000 section 506 capping the total Federal amount per GLFER project at $20,000,000. The U.S. Code text of 42 U.S.C. 1962d-22 (amendments through 2016) contains no per-project cap, so the bill adds a statutory cap rather than amending a $10 million statutory one; whether a $10 million cap existed in Corps program guidance or a later law was not established.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7327, Sec. 1365",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    },
+    {
+     "label": "42 U.S.C. 1962d-22 (govinfo)",
+     "url": "https://www.govinfo.gov/link/uscode/42/1962d-22"
+    }
+   ],
+   "check_run": "q428/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29377,10 +30380,15 @@
    "kind": "factual",
    "test": "True if the bill reauthorizes GLRI for FY2027-2030. False if the years differ. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 2401 amends Federal Water Pollution Control Act §118(c)(7)(J) to authorize $475,000,000 for each of fiscal years 2027 through 2030. That is a four-year GLRI reauthorization, as stated.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7327, Sec. 2401",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q428/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29409,10 +30417,15 @@
    "kind": "factual",
    "test": "True if EPA reports more than 9,200 GLRI projects to date. False if the count differs substantially. Cannot be determined if EPA's figure cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "EPA's GLRI page lists \"9,200+ projects since the start of GLRI\" and \"$4.8B+ in funding\" among its fast facts. That matches \"more than 9,200 projects\".",
+   "evidence": [
+    {
+     "label": "EPA Great Lakes Restoration Initiative page",
+     "url": "https://www.epa.gov/greatlakes/great-lakes-restoration-initiative"
+    }
+   ],
+   "check_run": "q428/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29441,10 +30454,25 @@
    "kind": "factual",
    "test": "True if the Great Lakes are the world's largest freshwater system (by surface area) and the region's economy would rank about third in the world. False if either is wrong. Cannot be determined if the economic ranking basis is unclear.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Confirmed: the eight Great Lakes states' combined 2024 GDP is about $6.02 trillion (BEA, nominal). That is above Germany and Japan, which published rankings put near $4 to $5 trillion, so third place holds. I did not fetch a published country-GDP ranking, so that comparison rests on general figures, not a page I read. Not confirmed: \"world's largest freshwater system\". EPA calls the Great Lakes \"one of the world's largest surface freshwater ecosystems\", about 21% of the world's surface fresh water, and I did not read a surface-area source. The \"third-largest economy\" figure is usually cited for the binational region including Ontario and Quebec, so the eight-state basis is unclear in the speech.",
+   "evidence": [
+    {
+     "label": "econ.state_gdp (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#state_gdp-table",
+     "askamerica": true,
+     "sql": "SELECT year, SUM(data_value) AS gdp_millions, COUNT(*) AS n FROM econ.state_gdp WHERE table_name='SAGDP1' AND line_code='1' AND geo_name IN ('Illinois','Indiana','Michigan','Minnesota','Ohio','Pennsylvania','New York','Wisconsin') AND year IN (2023,2024) AND data_value IS NOT NULL GROUP BY year ORDER BY year"
+    },
+    {
+     "label": "EPA Great Lakes Facts and Figures",
+     "url": "https://www.epa.gov/greatlakes/great-lakes-facts-and-figures"
+    },
+    {
+     "label": "Congressional Record H7327",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q428/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29473,10 +30501,15 @@
    "kind": "premised_prediction",
    "test": "True if Section 2401 of the bill reauthorizes the Great Lakes Restoration Initiative. False if it does not. Cannot be determined if the text cannot be read. (The prediction about its value is not assessed.)",
    "premise": "Section 2401 of the Water Resources Development Act of 2026 would reauthorize the Great Lakes Restoration Initiative.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 2401 of H.R. 11424, as printed in the Congressional Record, amends 33 U.S.C. 1268(c)(7)(J) (Great Lakes Restoration Initiative) to authorize $475,000,000 for each of fiscal years 2027 through 2030. That is a reauthorization of the GLRI, so the premise holds.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-16 H7327 (printed H.R. 11424 text)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q429/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29513,10 +30546,15 @@
    "kind": "factual",
    "test": "True if Section 1303(d) authorizes no-cost conveyance of Grassy Island to Toledo on request. False if the text differs. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 1303(d) of H.R. 11424, as printed in the Congressional Record, says the Secretary \"may convey, without consideration, to the City of Toledo, Ohio\" Grassy Island, for public benefit including parks and recreation, with a reversion clause. The words \"upon request\" and \"at any point in the future\" did not appear in the fragments of the text I read, so those wordings are unverified, but the no-cost authorization to Toledo is confirmed.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-16, H.R. 11424 text and Kaptur remarks",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q430/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29545,10 +30583,43 @@
    "kind": "factual",
    "test": "True if the bill incorporates seven bills Kaptur introduced this year. False if the count differs. Cannot be determined if the text and bill records cannot be compared.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Kaptur's floor remarks list seven bills, H.R. 10382 through 10388, each tied to a section of H.R. 11424. The govinfo text of each shows it was introduced by Ms. Kaptur on September 15, 2026, so there are seven bills from this year. I did not check section-by-section whether each bill's text is actually in H.R. 11424.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-16 H7327",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    },
+    {
+     "label": "H.R. 10382 IH",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr10382ih/html/BILLS-119hr10382ih.htm"
+    },
+    {
+     "label": "H.R. 10383 IH",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr10383ih/html/BILLS-119hr10383ih.htm"
+    },
+    {
+     "label": "H.R. 10384 IH",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr10384ih/html/BILLS-119hr10384ih.htm"
+    },
+    {
+     "label": "H.R. 10385 IH",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr10385ih/html/BILLS-119hr10385ih.htm"
+    },
+    {
+     "label": "H.R. 10386 IH",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr10386ih/html/BILLS-119hr10386ih.htm"
+    },
+    {
+     "label": "H.R. 10387 IH",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr10387ih/html/BILLS-119hr10387ih.htm"
+    },
+    {
+     "label": "H.R. 10388 IH",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr10388ih/html/BILLS-119hr10388ih.htm"
+    }
+   ],
+   "check_run": "q426/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29577,10 +30648,23 @@
    "kind": "factual",
    "test": "True if Artemis II flew astronauts around the Moon in 2026, the first crewed lunar flight since 1972. False if either fact differs. Cannot be determined if NASA records cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "NASA's page records Artemis II as a crewed lunar flyby that launched April 1, 2026 and splashed down April 10, 2026, with four astronauts. NASA's Apollo 17 page gives Apollo 17 (December 1972) as the last Apollo mission to the Moon. Artemis II is therefore the first crewed lunar flight since 1972, and \"around the Moon\" matches a flyby.",
+   "evidence": [
+    {
+     "label": "NASA Artemis II mission page",
+     "url": "https://www.nasa.gov/mission/artemis-ii/"
+    },
+    {
+     "label": "NASA Apollo 17 mission page",
+     "url": "https://www.nasa.gov/mission/apollo-17/"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7407.htm"
+    }
+   ],
+   "check_run": "q431/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29609,10 +30693,19 @@
    "kind": "factual",
    "test": "True if H.R. 7273 authorizes a Moon base and prioritizes initial elements by end of 2030. False if the text differs. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The reported bill text has Sec. 208, \"Moon Base.\" It adds a lunar surface outpost subsection stating the NASA Administrator \"shall prioritize establishing initial elements of such lunar surface outpost on the lunar surface by not later than December 31, 2030.\" The statement matches this text.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec. 16, 2026 (H.R. 7273 text and Babin remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7407.htm"
+    },
+    {
+     "label": "H.R. 7273 as introduced (no Moon base section)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7273ih/html/BILLS-119hr7273ih.htm"
+    }
+   ],
+   "check_run": "q431/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29641,10 +30734,15 @@
    "kind": "factual",
    "test": "True if the bill expands commercial partnerships and encourages commercial lunar landers. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The bill text has Sec. 204 (human-rated lunar landing capabilities) and Sec. 207 (commercial lunar payload services). Sec. 204 directs NASA to obtain lunar landing capabilities from not fewer than two U.S. commercial providers, subject to appropriations. The Record also contains many commercial-partnership provisions, including Sec. 718, \"Role of NASA in commercial space activities,\" and Sec. 322, \"Commercial launch services.\" Babin's own remarks use the same wording as the statement.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7407.htm"
+    }
+   ],
+   "check_run": "q431/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29673,10 +30771,19 @@
    "kind": "factual",
    "test": "True if the bill supports ISS use, the commercial station transition and a U.S. deorbit capability. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The reported bill text has a \"Full Utilization\" provision for the ISS (Sec. 309). It also has Sec. 312, a managed transfer of activities from the ISS to commercial low-Earth orbit platforms, and Sec. 311, \"United States deorbit capabilities,\" which covers deorbit planning, cost estimates and reports. The introduced version also directs NASA to acquire ISS deorbit capabilities from U.S. commercial providers.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7407.htm"
+    },
+    {
+     "label": "H.R. 7273 as introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7273ih/html/BILLS-119hr7273ih.htm"
+    }
+   ],
+   "check_run": "q431/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29705,10 +30812,19 @@
    "kind": "factual",
    "test": "True if the bill covers science, space nuclear power and propulsion, aeronautics research and workforce. False if any is missing. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The H.R. 7273 text read on govinfo covers all four areas. It has a science authorization line ($7.25B) and science sections, Sec. 404 \"Space nuclear capabilities\" (space nuclear power and propulsion), Title V Aeronautics, and workforce provisions (Sec. 704 skilled technical workforce, Sec. 731 workforce and skillset gaps). The Congressional Record text carries the same space nuclear and workforce provisions.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7407 (bill text as considered)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7407.htm"
+    },
+    {
+     "label": "H.R. 7273 reported version",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7273rh/html/BILLS-119hr7273rh.htm"
+    }
+   ],
+   "check_run": "q432/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29737,10 +30853,23 @@
    "kind": "factual",
    "test": "True if official reports document an active Chinese state space program with lunar and other goals. False if no such program exists. Cannot be determined if 'aggressively' cannot be measured.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The USCC 2025 report chapter \"The Final Frontier: China's Ambitions to Dominate Space\" documents a state program. It covers the Chang'e-6 far-side sample return, the Chang'e-7 and Chang'e-8 lunar missions, the International Lunar Research Station (ILRS), a planned crewed lunar landing, and a PLA space buildup. \"Aggressively\" is a characterization with no measure, but the documented scope and pace fit an ordinary reading of it.",
+   "evidence": [
+    {
+     "label": "USCC 2025 Chapter 7 (PDF)",
+     "url": "https://www.uscc.gov/sites/default/files/2025-11/Chapter_7--The_Final_Frontier_Chinas_Ambitions_to_Dominate_Space.pdf"
+    },
+    {
+     "label": "USCC chapter landing page",
+     "url": "https://www.uscc.gov/annual-report/2025/chapter-7-the-final-frontier-chinas-ambitions-to-dominate-space"
+    },
+    {
+     "label": "Congressional Record H7407 (statement)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7407.htm"
+    }
+   ],
+   "check_run": "q432/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29769,10 +30898,31 @@
    "kind": "factual",
    "test": "True if the bill was developed with both parties and both chambers over months. False if it was partisan or rushed. Cannot be determined if the history is not documented.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse shows H.R. 7273 was introduced on 2026-01-30 with original cosponsors from both parties (2 D, 1 R). The House committee ordered it reported 37-0 on 2026-02-04, and the House passed it 413-10 on 2026-12-16. In the Record, the ranking member calls it a \"negotiated final text\" with Senate input and a \"bipartisan effort.\" The bicameral and \"months\" elements rest on floor statements by Babin and Lofgren. I read no independent Senate-side document, and the committee action date was ten months before the House floor vote.",
+   "evidence": [
+    {
+     "label": "law.bill_cosponsors (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
+     "askamerica": true,
+     "sql": "SELECT party, is_original_cosponsor, count(*) n FROM law.bill_cosponsors WHERE congress=119 AND bill_type='hr' AND bill_number=7273 GROUP BY party, is_original_cosponsor"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_date, text FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=7273 ORDER BY action_seq"
+    },
+    {
+     "label": "Congressional Record H7407 (floor remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7407.htm"
+    },
+    {
+     "label": "H.R. 7273 reported version",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7273rh/html/BILLS-119hr7273rh.htm"
+    }
+   ],
+   "check_run": "q432/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29844,10 +30994,15 @@
    "kind": "factual",
    "test": "True if the bill directs a Moon base and supports power, communications and logistics. False if the text differs. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 208 \"Moon Base\" in the Record's bill text has findings on a lunar surface outpost for long-term human presence. It requires NASA to report on a Moon Base architecture, its power and communications attributes, and logistics. The statement is nearly word for word the Record's own summary of the bill: \"It directs the establishment of a Moon base and supports advancement in power, communications, and logistics\". I did not find a separate power or communications section in the text I read.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7407 (Dec 16, 2026)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7407.htm"
+    }
+   ],
+   "check_run": "q433/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29876,10 +31031,15 @@
    "kind": "factual",
    "test": "True if the bill extends ISS utilization by two years to 2032. False if the date differs. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The bill text in the Record changes an ISS date from \"September 30, 2030\" to \"September 30, 2032\". It also sets a sunset on a related subsection of September 30, 2032. The Record's summary says it \"extends the full and productive utilization of the International Space Station by 2 years until 2032\".",
+   "evidence": [
+    {
+     "label": "Congressional Record H7407",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7407.htm"
+    }
+   ],
+   "check_run": "q433/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29908,10 +31068,19 @@
    "kind": "factual",
    "test": "True if NASA released the first Roman Space Telescope images last week. False if images were released at a different time or not at all. Cannot be determined if NASA's record cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "NASA Release 26-101, dated Dec 7, 2026, says the first Roman images were unveiled Monday at the American Geophysical Union meeting. Dec 7 is in the week before the Dec 16 floor debate, which fits \"just last week\".",
+   "evidence": [
+    {
+     "label": "NASA release, \"NASA Releases First Images From Nancy Grace Roman Space Telescope\"",
+     "url": "https://nasa.gov/news-release/nasa-releases-first-images-from-nancy-grace-roman-space-telescope"
+    },
+    {
+     "label": "Congressional Record H7407",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7407.htm"
+    }
+   ],
+   "check_run": "q433/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29940,10 +31109,19 @@
    "kind": "factual",
    "test": "True if the bill directs a Mars sample return mission and a future observatories technology program. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Record's bill text includes a Sec. 608/609-area Mars sample return section and \"Sec. 611. Great Observatories Mission and Technology Maturation Program\". The program section says NASA \"may establish\" a program to mature the mission concepts and technologies for future large space-based observatories. The Mars sample return text in the bill version I read (BILLS-119hr7273rh) says the Administrator \"shall, subject to the availability of appropriations, lead a Mars Sample Return program\". The Record's own summary uses the speaker's wording. The program authorization is permissive (\"may\"), not mandatory, and the Mars return is subject to appropriations. Neither point contradicts \"authorizes\" or \"directs\".",
+   "evidence": [
+    {
+     "label": "Congressional Record H7407",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7407.htm"
+    },
+    {
+     "label": "H.R. 7273 reported version, BILLS-119hr7273rh",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7273rh/html/BILLS-119hr7273rh.htm"
+    }
+   ],
+   "check_run": "q433/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -29972,10 +31150,19 @@
    "kind": "factual",
    "test": "True if the bill arranges a National Academies decadal survey on aeronautics. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Congressional Record text of H.R. 7273 contains Sec. 509, a decadal survey for national aeronautics research. It directs NASA to arrange with the National Academies under 51 U.S.C. 20305 for a civil aeronautics decadal survey; the reported version (rh) has the same provision as Sec. 510.",
+   "evidence": [
+    {
+     "label": "Congressional Record H.R. 7273 text, Dec 16 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7407.htm"
+    },
+    {
+     "label": "H.R. 7273 reported text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7273rh/html/BILLS-119hr7273rh.htm"
+    }
+   ],
+   "check_run": "q434/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -30004,10 +31191,31 @@
    "kind": "factual",
    "test": "True if records show NASA workers offered deferred resignation, losing collective bargaining, equal opportunity cuts and nondisclosure requirements. False if these did not occur. Cannot be determined if records cannot be found. ('Gutting' and 'chill' are not assessed.)",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Deferred resignation (nearly 4,000 NASA employees accepted), loss of collective bargaining (August 28, 2025 executive order) and closure of NASA's DEIA branch are documented. For nondisclosure agreements, OPM's December 2026 policy is an optional form that agencies may adopt, and no NASA-specific requirement was found.",
+   "evidence": [
+    {
+     "label": "Space.com on NASA deferred resignation",
+     "url": "https://www.space.com/space-exploration/nasa-losing-nearly-4-000-employees-to-trump-administrations-deferred-resignation-program"
+    },
+    {
+     "label": "Space.com on the executive order ending collective bargaining",
+     "url": "https://www.space.com/space-exploration/nasa-employees-fear-worsening-conditions-as-new-trump-executive-order-eliminates-their-right-to-unionize"
+    },
+    {
+     "label": "Bloomberg Law on closure of NASA's DEIA branch",
+     "url": "https://news.bloomberglaw.com/daily-labor-report/nasa-to-close-dei-branch-as-part-of-phased-workforce-reduction"
+    },
+    {
+     "label": "Daily Record (Washington Post) on the OPM nondisclosure form",
+     "url": "https://thedailyrecord.com/2026/12/10/trump-administration-scales-back-nda-policy-federal-workers/"
+    },
+    {
+     "label": "Congressional Record, Dec 16 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7407.htm"
+    }
+   ],
+   "check_run": "q434/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -30036,10 +31244,19 @@
    "kind": "factual",
    "test": "True if the bill authorizes over $26 billion for FY2027, about 7 percent above FY2026 enacted. False if the figures differ. Cannot be determined if the text or appropriations data cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 101 authorizes $26,072,336,000 for FY2027. CRS gives the FY2026 enacted total as $24,438 million (P.L. 119-74), so the increase is about 6.7%, which rounds to 7%.",
+   "evidence": [
+    {
+     "label": "Congressional Record H.R. 7273 text, Sec. 101",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7407.htm"
+    },
+    {
+     "label": "CRS R43419 NASA appropriations and authorizations",
+     "url": "https://www.everycrsreport.com/files/2026-04-29_R43419_1b2c3e33791bbd087d55d0f51cfefe91d1eb1c0e.html"
+    }
+   ],
+   "check_run": "q434/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -30068,10 +31285,19 @@
    "kind": "factual",
    "test": "True if the last two budget requests proposed large cuts to NASA. False if they proposed increases. Cannot be determined if the requests cannot be read. ('Visionless, draconian' is not assessed.)",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "CRS tables show the FY2026 request at $18,809 million and the FY2027 request at $18,829 million, against $24,438 million enacted for FY2026. Both requests are about 23 to 24 percent below enacted levels.",
+   "evidence": [
+    {
+     "label": "CRS R43419 NASA appropriations tables",
+     "url": "https://www.everycrsreport.com/files/2026-04-29_R43419_1b2c3e33791bbd087d55d0f51cfefe91d1eb1c0e.html"
+    },
+    {
+     "label": "Congressional Record, Dec 16 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7407.htm"
+    }
+   ],
+   "check_run": "q434/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -30100,10 +31326,15 @@
    "kind": "factual",
    "test": "True if both parties voted to reject the proposed NASA cuts. False if rejection was partisan. Cannot be determined if votes cannot be identified.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Congressional Record confirms Lofgren said Congress \"rejects the administration's last two budget requests that proposed visionless, draconian cuts to core activities of NASA and its centers, and rejection of those cuts has always been bipartisan.\" I found no specific roll-call votes on rejecting the cuts, so I could not check party breakdowns. The warehouse's `law.bills` table went unreadable before I could look for them, so neither \"both parties voted to reject\" nor \"partisan\" can be shown.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7407, Dec 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7407.htm"
+    }
+   ],
+   "check_run": "q435/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -30132,10 +31363,21 @@
    "kind": "factual",
    "test": "True if Lofgren is listed as original cosponsor of H.R. 7273. False if she is not. Cannot be determined if the bill record cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "`law.bill_cosponsors` lists Rep. Zoe Lofgren [D-CA-18] on H.R. 7273 (119th Congress) with `is_original_cosponsor` = true, dated 2026-01-30, and no withdrawal. The same table also lists two other original cosponsors, Haridopolos and Foushee. The Record shows Babin moving the bill, but I did not confirm him as the sponsor from the bill record, because the `law.bills` query failed. The bill text's introduced version was not read.",
+   "evidence": [
+    {
+     "label": "law.bill_cosponsors (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
+     "askamerica": true,
+     "sql": "SELECT full_name, is_original_cosponsor, sponsorship_date, withdrawn_date FROM law.bill_cosponsors WHERE congress=119 AND bill_type='hr' AND bill_number=7273 ORDER BY sponsorship_date"
+    },
+    {
+     "label": "Congressional Record H7407, Dec 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7407.htm"
+    }
+   ],
+   "check_run": "q435/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -30239,10 +31481,19 @@
    "kind": "factual",
    "test": "True if the bill includes a Foushee-authored provision directing a study on AI for space science. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Congressional Record text of H.R. 7273 contains Sec. 630, \"Study on the development, use, and application of artificial intelligence in space science,\" so the bill does include the study provision. The Record does not name an author for that section, and the introduced bill (BILLS-119hr7273ih) has no AI text. That leaves her authorship resting only on her own statement.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7407 (H.R. 7273 text and Foushee remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7407.htm"
+    },
+    {
+     "label": "H.R. 7273 as introduced, no AI text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7273ih/html/BILLS-119hr7273ih.htm"
+    }
+   ],
+   "check_run": "q436/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -30271,10 +31522,15 @@
    "kind": "factual",
    "test": "True if NASA reports the Roman telescope launched this year ahead of schedule and under budget. False if it was late or over budget. Cannot be determined if NASA's record cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "NASA's launch release says Roman was \"Delivered ahead of schedule and on budget\" (Administrator Isaacman) and that launch was accelerated for the telescope's early completion. The launch date was Aug. 30, 2026, per a search-result summary of NASA's release that I did not read in full. The page I read says \"on budget,\" not \"under budget,\" so the early launch is confirmed but \"under budget\" is not.",
+   "evidence": [
+    {
+     "label": "NASA Roman launch release",
+     "url": "https://www.nasa.gov/news-release/nasas-dark-universe-seeking-nancy-grace-roman-space-telescope-launches/"
+    }
+   ],
+   "check_run": "q436/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -30305,10 +31561,19 @@
    "kind": "factual",
    "test": "True if Christina Koch attended high school in Durham and received an NC Space Grant award for the 2001 NASA Academy. False if the record differs. Cannot be determined if records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "NASA's biography says Koch attended the North Carolina School of Science and Math in Durham and took part in the NASA Academy in 2001. The NC Space Grant page says her NC Space Grant undergraduate research scholarship funded her 2001 NASA Academy internship at Goddard. The Space Grant source is the program's own site, not NASA.",
+   "evidence": [
+    {
+     "label": "NASA Koch biography",
+     "url": "https://www.nasa.gov/astronauts/biographies/christina-hammock-koch/biography"
+    },
+    {
+     "label": "NC Space Grant scholar page",
+     "url": "https://ncspacegrant.ncsu.edu/?p=2688"
+    }
+   ],
+   "check_run": "q436/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -30337,10 +31602,15 @@
    "kind": "factual",
    "test": "True if Koch, Glover and Wiseman flew farther from Earth than any humans before on Artemis II. False if the distance record was not set. Cannot be determined if NASA's record cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "NASA states that on April 6, 2026 the Artemis II crew (Wiseman, Glover, Koch and Hansen) reached 248,655 miles from Earth. That passed the farthest distance humans had traveled, previously set by Apollo 13 in 1970.",
+   "evidence": [
+    {
+     "label": "NASA Artemis II Return to Earth",
+     "url": "https://www.nasa.gov/gallery/return-to-earth/"
+    }
+   ],
+   "check_run": "q436/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -30371,10 +31641,15 @@
    "kind": "factual",
    "test": "True if the bill continues support for the National Space Grant program. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "H.R. 7273 (NASA Authorization Act of 2026, as amended and passed by the House on Dec 16, 2026) contains Sec. 701, \"National Space Grant College and Fellowship Program\". It amends 51 U.S.C. 40304 on solicitations and awards to the regional consortia, sets a minimum 85 percent allocation to them, and orders an external review. It finds Space Grant operates in all 50 states, which matches the statement that the bill continues support for the program.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec 16, 2026, H.R. 7273 text and Foushee remarks",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7407.htm"
+    }
+   ],
+   "check_run": "q437/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
