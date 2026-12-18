@@ -179,7 +179,7 @@ public class CongressBillStatusProvider implements StorageAwareDataProvider {
         "latest_action_text", "sponsors/item/bioguideId", "sponsor_bioguide_id",
         "sponsors/item/fullName", "sponsor_full_name", "sponsors/item/party", "sponsor_party",
         "sponsors/item/state", "sponsor_state", "sponsors/item/district", "sponsor_district",
-        "sponsors/item/name", "sponsor_name", "amendedAmendment/number",
+        "sponsors/item/name", "sponsor_committee_name", "amendedAmendment/number",
         "amended_amendment_number", "amendedAmendment/type", "amended_amendment_type",
         "onBehalfOfSponsor/item/bioguideId", "on_behalf_of_bioguide_id",
         "onBehalfOfSponsor/item/fullName", "on_behalf_of_full_name",
@@ -577,7 +577,7 @@ public class CongressBillStatusProvider implements StorageAwareDataProvider {
         row.put("amendment_type", a.get("type"));
         row.put("amendment_number", integer(a.get("number")));
         copy(row, a, "chamber", "chamber", "sponsor_bioguide_id", "sponsor_bioguide_id",
-            "sponsor_full_name", "sponsor_full_name", "sponsor_name", "sponsor_name",
+            "sponsor_full_name", "sponsor_full_name",
             "sponsor_party", "sponsor_party", "sponsor_state", "sponsor_state",
             "sponsor_district", "sponsor_district", "description", "description",
             "purpose", "purpose", "submitted_date", "submitted_date",
@@ -588,6 +588,10 @@ public class CongressBillStatusProvider implements StorageAwareDataProvider {
             "on_behalf_of_bioguide_id", "on_behalf_of_bioguide_id",
             "on_behalf_of_full_name", "on_behalf_of_full_name",
             "on_behalf_of_type", "on_behalf_of_type");
+        // The source gives a member sponsor a fullName and a committee sponsor a name.
+        row.put("sponsor_name",
+            a.get("sponsor_full_name") == null
+                ? a.get("sponsor_committee_name") : a.get("sponsor_full_name"));
         row.put("amended_amendment_number", integer(a.get("amended_amendment_number")));
         row.put("amendments_to_amendment_count",
             integer(a.get("amendments_to_amendment_count")));
