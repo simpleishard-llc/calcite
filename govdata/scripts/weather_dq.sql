@@ -268,6 +268,10 @@ WHERE approx_unique <= 1 AND null_percentage < 50.0
   AND column_name NOT IN ('type', 'year');
 
 INSERT INTO dq_results
+SELECT 'weather', 'drought_monitor_weekly', 'pk_duplicates', CASE WHEN dups > 0 THEN 'fail' ELSE 'pass' END, CAST(dups AS VARCHAR), '0', 'duplicate (county_fips, week_date)'
+FROM (SELECT COUNT(*) AS dups FROM (SELECT county_fips, week_date FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/drought_monitor_weekly', allow_moved_paths=true) GROUP BY county_fips, week_date HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
 SELECT 'weather', 'drought_monitor_weekly', 'all_same_value',
   CASE WHEN COUNT(*) > 0 THEN 'warn' ELSE 'pass' END,
   CAST(COUNT(*) AS VARCHAR), '0', COALESCE(STRING_AGG(column_name, ', '), '')
