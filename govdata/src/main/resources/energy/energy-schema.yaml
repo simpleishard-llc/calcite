@@ -95,6 +95,11 @@ column_templates:
       - *partition_year
       - *partition_month
 
+  # api.eia.gov and www.eia.gov answer 403 to a browser-style User-Agent; name the runtime
+  # that makes the request.
+  eia_headers: &eia_headers
+    User-Agent: "Java/${java.specification.version}"
+
   eia_rate_limit: &eia_rate_limit
     requestsPerSecond: 10.0
     retryOn: [429, 503]
@@ -473,6 +478,7 @@ partitionedTables:
       type: http
       url: "https://api.eia.gov/v2/electricity/electric-power-operational-data/data?frequency=monthly&start={period_start}&end={period_end}&data[]=generation&data[]=total-consumption-btu&data[]=consumption-for-eg-btu&data[]=cost-per-btu&data[]=sulfur-content&data[]=ash-content&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=location&sort[1][direction]=asc&sort[2][column]=sectorid&sort[2][direction]=asc&sort[3][column]=fueltypeid&sort[3][direction]=asc"
       method: GET
+      headers: *eia_headers
       parameters:
         api_key: "${ENERGY_EIA_API_KEY:}"
         length: "5000"
@@ -580,6 +586,7 @@ partitionedTables:
       type: http
       url: "https://api.eia.gov/v2/electricity/retail-sales/data?frequency=annual&start={effective_year}&end={effective_year}&data[]=price&data[]=revenue&data[]=sales&data[]=customers&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=stateid&sort[1][direction]=asc&sort[2][column]=sectorid&sort[2][direction]=asc"
       method: GET
+      headers: *eia_headers
       parameters:
         api_key: "${ENERGY_EIA_API_KEY:}"
         length: "5000"
@@ -692,6 +699,7 @@ partitionedTables:
       type: http
       url: "https://api.eia.gov/v2/electricity/retail-sales/data?frequency=monthly&start={period_start}&end={period_end}&data[]=price&data[]=revenue&data[]=sales&data[]=customers&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=stateid&sort[1][direction]=asc&sort[2][column]=sectorid&sort[2][direction]=asc"
       method: GET
+      headers: *eia_headers
       parameters:
         api_key: "${ENERGY_EIA_API_KEY:}"
         length: "5000"
@@ -886,6 +894,7 @@ partitionedTables:
       # The landing page; the provider reads each year's archive location from its links.
       url: "https://www.eia.gov/electricity/data/eia861/"
       method: GET
+      headers: *eia_headers
       parallel: 1   # bulk-XLSX: rebuilds a POI workbook per fetch — keep sequential (see eia_power_plants)
       rawCache:
         enabled: true
@@ -981,6 +990,7 @@ partitionedTables:
       # The landing page; the provider reads each year's archive location from its links.
       url: "https://www.eia.gov/electricity/data/eia861/"
       method: GET
+      headers: *eia_headers
       parallel: 1   # bulk-XLSX: rebuilds a POI workbook per fetch — keep sequential (see eia_power_plants)
       rawCache:
         enabled: true
@@ -1145,6 +1155,7 @@ partitionedTables:
       # The landing page; the provider reads each year's archive location from its links.
       url: "https://www.eia.gov/electricity/data/eia861/"
       method: GET
+      headers: *eia_headers
       parallel: 1   # bulk-XLSX: rebuilds a POI workbook per fetch — keep sequential (see eia_power_plants)
       rawCache:
         enabled: true
@@ -1381,6 +1392,7 @@ partitionedTables:
       type: http
       url: "https://www.eia.gov/electricity/data/eia860/archive/xls/eia860{effective_year}.zip"
       method: GET
+      headers: *eia_headers
       # Bulk-XLSX pipeline: the transformer rebuilds two full POI workbooks
       # (~24k-row sheets, ~10-20x file size in heap) per fetch. Pin to one fetch
       # at a time so concurrent year-batches can't multiply that footprint and OOM
@@ -1525,6 +1537,7 @@ partitionedTables:
       type: http
       url: "https://www.eia.gov/electricity/data/eia923/archive/xls/f923_{effective_year}.zip"
       method: GET
+      headers: *eia_headers
       # Bulk-XLSX pipeline (~20 MB workbook, streamed): keep one fetch at a time.
       parallel: 1
       response:
@@ -2268,6 +2281,7 @@ partitionedTables:
       type: http
       url: "https://www.eia.gov/electricity/data/eia860m/archive/xls/december_generator{effective_year}.xlsx"
       method: GET
+      headers: *eia_headers
       parallel: 1   # bulk-XLSX: rebuilds a POI workbook per fetch — keep sequential (see eia_power_plants)
       response:
         format: TEXT
@@ -2601,6 +2615,7 @@ partitionedTables:
       type: http
       url: "https://api.eia.gov/v2/petroleum/crd/crpdn/data?frequency=monthly&start={period_start}&end={period_end}&data[]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
       method: GET
+      headers: *eia_headers
       parameters:
         api_key: "${ENERGY_EIA_API_KEY:}"
         length: "5000"
@@ -2710,6 +2725,7 @@ partitionedTables:
       type: http
       url: "https://api.eia.gov/v2/natural-gas/prod/sum/data?frequency=monthly&start={period_start}&end={period_end}&data[]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
       method: GET
+      headers: *eia_headers
       parameters:
         api_key: "${ENERGY_EIA_API_KEY:}"
         length: "5000"
@@ -2834,6 +2850,7 @@ partitionedTables:
       type: http
       url: "https://www.eia.gov/opendata/bulk/SEDS.zip"
       method: GET
+      headers: *eia_headers
       response:
         format: json
       rawCache: *raw_cache_enabled
@@ -2940,6 +2957,7 @@ partitionedTables:
       type: http
       url: "https://www.eia.gov/consumption/residential/data/2020/csv/recs2020_public_v7.csv"
       method: GET
+      headers: *eia_headers
       response:
         format: json
       rawCache: *raw_cache_enabled
@@ -3042,6 +3060,7 @@ partitionedTables:
       type: http
       url: "https://www.eia.gov/opendata/bulk/NG.zip"
       method: GET
+      headers: *eia_headers
       response:
         format: json
       rawCache: *raw_cache_enabled
@@ -3156,6 +3175,7 @@ partitionedTables:
       type: http
       url: "https://api.eia.gov/v2/petroleum/stoc/wstk/data?frequency=weekly&start={year}-01-01&end={year}-12-31&data[]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
       method: GET
+      headers: *eia_headers
       parameters:
         api_key: "${ENERGY_EIA_API_KEY:}"
         length: "5000"
@@ -3278,6 +3298,7 @@ partitionedTables:
       type: http
       url: "https://api.eia.gov/v2/petroleum/pri/gnd/data?frequency=weekly&start={year}-01-01&end={year}-12-31&data[]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
       method: GET
+      headers: *eia_headers
       parameters:
         api_key: "${ENERGY_EIA_API_KEY:}"
         length: "5000"
@@ -3391,6 +3412,7 @@ partitionedTables:
       type: http
       url: "https://api.eia.gov/v2/petroleum/pri/spt/data?frequency=daily&start={year}-01-01&end={year}-12-31&data[]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
       method: GET
+      headers: *eia_headers
       parameters:
         api_key: "${ENERGY_EIA_API_KEY:}"
         length: "5000"
@@ -3520,6 +3542,7 @@ partitionedTables:
       type: http
       url: "https://api.eia.gov/v2/petroleum/pri/wfr/data?frequency=weekly&start={year}-01-01&end={year}-12-31&data[]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
       method: GET
+      headers: *eia_headers
       parameters:
         api_key: "${ENERGY_EIA_API_KEY:}"
         length: "5000"
@@ -3620,6 +3643,7 @@ partitionedTables:
       type: http
       url: "https://api.eia.gov/v2/natural-gas/pri/fut/data/?frequency=daily&data[0]=value&facets[series][]=RNGWHHD&sort[0][column]=period&sort[0][direction]=asc"
       method: GET
+      headers: *eia_headers
       parameters:
         api_key: "${ENERGY_EIA_API_KEY:}"
         length: "5000"
@@ -3755,6 +3779,7 @@ partitionedTables:
       type: http
       url: "https://api.eia.gov/v2/natural-gas/move/{trade_route}/data/?frequency=monthly&data[0]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
       method: GET
+      headers: *eia_headers
       parameters:
         api_key: "${ENERGY_EIA_API_KEY:}"
         length: "5000"
@@ -3901,6 +3926,7 @@ partitionedTables:
       type: http
       url: "https://api.eia.gov/v2/natural-gas/pri/sum/data/?frequency={frequency}&data[0]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
       method: GET
+      headers: *eia_headers
       parameters:
         api_key: "${ENERGY_EIA_API_KEY:}"
         length: "5000"
@@ -4039,6 +4065,7 @@ partitionedTables:
       type: http
       url: "https://www.eia.gov/petroleum/imports/companylevel/"
       method: GET
+      headers: *eia_headers
       parallel: 1   # bulk-XLSX: rebuilds a POI workbook per fetch — keep sequential (see eia_power_plants)
       response:
         format: TEXT
@@ -4147,6 +4174,7 @@ partitionedTables:
       type: http
       url: "https://api.eia.gov/v2/petroleum/pnp/refp/data?frequency=monthly&start={period_start}&end={period_end}&data[]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
       method: GET
+      headers: *eia_headers
       parameters:
         api_key: "${ENERGY_EIA_API_KEY:}"
         length: "5000"
@@ -4282,6 +4310,7 @@ partitionedTables:
       type: http
       url: "https://api.eia.gov/v2/petroleum/cons/wpsup/data?frequency=weekly&start={year}-01-01&end={year}-12-31&data[]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
       method: GET
+      headers: *eia_headers
       parameters:
         api_key: "${ENERGY_EIA_API_KEY:}"
         length: "5000"
@@ -4415,6 +4444,7 @@ partitionedTables:
       type: http
       url: "https://api.eia.gov/v2/petroleum/cons/psup/data?frequency=monthly&start={period_start}&end={period_end}&data[]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
       method: GET
+      headers: *eia_headers
       parameters:
         api_key: "${ENERGY_EIA_API_KEY:}"
         length: "5000"
@@ -4899,6 +4929,7 @@ partitionedTables:
       type: http
       url: "https://api.eia.gov/v2/steo/data/?frequency=monthly&data[0]=value&facets[seriesId][]=RIGSPM&facets[seriesId][]=NWDPM&facets[seriesId][]=NWCPM&facets[seriesId][]=DUCSPM&facets[seriesId][]=RIGSBK&facets[seriesId][]=NWDBK&facets[seriesId][]=NWCBK&facets[seriesId][]=DUCSBK&facets[seriesId][]=RIGSEF&facets[seriesId][]=NWDEF&facets[seriesId][]=NWCEF&facets[seriesId][]=DUCSEF&facets[seriesId][]=RIGSAP&facets[seriesId][]=NWDAP&facets[seriesId][]=NWCAP&facets[seriesId][]=DUCSAP&facets[seriesId][]=RIGSHA&facets[seriesId][]=NWDHA&facets[seriesId][]=NWCHA&facets[seriesId][]=DUCSHA&facets[seriesId][]=RIGSR48&facets[seriesId][]=NWDR48&facets[seriesId][]=NWCR48&facets[seriesId][]=DUCSR48&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=seriesId&sort[1][direction]=asc"
       method: GET
+      headers: *eia_headers
       parameters:
         api_key: "${ENERGY_EIA_API_KEY:}"
         length: "5000"
@@ -4997,6 +5028,7 @@ partitionedTables:
       type: http
       url: "https://api.eia.gov/v2/total-energy/data/?frequency=monthly&start={period_start}&end={period_end}&data[]=value&facets[msn][]=AVACEUS&facets[msn][]=AVTCEUS&facets[msn][]=BDTCEUS&facets[msn][]=BMACEUS&facets[msn][]=BMCCEUS&facets[msn][]=BMEIEUS&facets[msn][]=BMICEUS&facets[msn][]=BMRCEUS&facets[msn][]=BMTCEUS&facets[msn][]=CCNIEUS&facets[msn][]=CKTCEUS&facets[msn][]=CLACEUS&facets[msn][]=CLCCEUS&facets[msn][]=CLEIEUS&facets[msn][]=CLICEUS&facets[msn][]=CLRCEUS&facets[msn][]=DFCCEUS&facets[msn][]=DFICEUS&facets[msn][]=DFRCEUS&facets[msn][]=DKEIEUS&facets[msn][]=DMACEUS&facets[msn][]=DMTCEUS&facets[msn][]=EMTCEUS&facets[msn][]=ESACEUS&facets[msn][]=ESCCEUS&facets[msn][]=ESICEUS&facets[msn][]=ESRCEUS&facets[msn][]=GEEIEUS&facets[msn][]=HLACEUS&facets[msn][]=HLCCEUS&facets[msn][]=HLICEUS&facets[msn][]=HLRCEUS&facets[msn][]=HLTCEUS&facets[msn][]=JFACEUS&facets[msn][]=JFTCEUS&facets[msn][]=KSCCEUS&facets[msn][]=KSICEUS&facets[msn][]=KSRCEUS&facets[msn][]=KSTCEUS&facets[msn][]=LUACEUS&facets[msn][]=LUICEUS&facets[msn][]=LUTCEUS&facets[msn][]=MMACEUS&facets[msn][]=MMCCEUS&facets[msn][]=MMICEUS&facets[msn][]=MMTCEUS&facets[msn][]=NGACEUS&facets[msn][]=NNCCEUS&facets[msn][]=NNEIEUS&facets[msn][]=NNICEUS&facets[msn][]=NNRCEUS&facets[msn][]=NNTCEUS&facets[msn][]=NWEIEUS&facets[msn][]=OPICEUS&facets[msn][]=OPTCEUS&facets[msn][]=PAEIEUS&facets[msn][]=PARCEUS&facets[msn][]=PCCCEUS&facets[msn][]=PCEIEUS&facets[msn][]=PCICEUS&facets[msn][]=PCTCEUS&facets[msn][]=PMACEUS&facets[msn][]=PMCCEUS&facets[msn][]=PMICEUS&facets[msn][]=PMTCEUS&facets[msn][]=RFACEUS&facets[msn][]=RFCCEUS&facets[msn][]=RFEIEUS&facets[msn][]=RFICEUS&facets[msn][]=RFTCEUS&facets[msn][]=TEACEUS&facets[msn][]=TECCEUS&facets[msn][]=TEICEUS&facets[msn][]=TERCEUS&facets[msn][]=TETCEUS&facets[msn][]=TXEIEUS&facets[msn][]=WDTCEUS&facets[msn][]=WSTCEUS&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=msn&sort[1][direction]=asc"
       method: GET
+      headers: *eia_headers
       parameters:
         api_key: "${ENERGY_EIA_API_KEY:}"
         length: "5000"
@@ -5095,6 +5127,7 @@ partitionedTables:
       type: http
       url: "https://api.eia.gov/v2/steo/data/?frequency=monthly&data[0]=value&facets[seriesId][]=TETCCO2&facets[seriesId][]=FFTCCO2&facets[seriesId][]=CXTCCO2&facets[seriesId][]=NGTCCO2&facets[seriesId][]=PATCCO2&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=seriesId&sort[1][direction]=asc"
       method: GET
+      headers: *eia_headers
       parameters:
         api_key: "${ENERGY_EIA_API_KEY:}"
         length: "5000"
