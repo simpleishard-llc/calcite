@@ -192,6 +192,7 @@ class WeatherExtSmokeTest {
         + "2022-01-04,2022-01-10,1";
     Map<String, String> dims = new HashMap<>();
     dims.put("state_abbr", "AL");
+    dims.put("year", "2022");
     RequestContext ctx = RequestContext.builder()
         .url("https://usdmdataservices.unl.edu")
         .dimensionValues(dims)
