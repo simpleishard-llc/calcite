@@ -19,6 +19,7 @@ package org.apache.calcite.adapter.file.etl;
 import com.sun.net.httpserver.HttpServer;
 
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
@@ -46,6 +47,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class NetworkOutageWaitTest {
 
   private HttpServer server;
+
+  /** Most tests model a local outage: the probe reports the network as down. */
+  @BeforeEach void probeReportsNetworkDown() {
+    NetworkOutageWait.configureProbe(() -> false, NetworkOutageWait.HOST_DOWN_MAX_WAIT_MS);
+  }
 
   @AfterEach void cleanUp() {
     NetworkOutageWait.reset();
@@ -167,6 +173,92 @@ class NetworkOutageWaitTest {
         "http://127.0.0.1:" + port + "/").openConnection();
     IOException e = assertThrows(IOException.class, () -> NetworkOutageWait.connect(conn));
     assertTrue(e.getMessage().contains("Network unavailable for"), e.toString());
+  }
+
+  @Test void serverOnlyFailureUsesShortBudgetWhenNetworkIsUp() throws Exception {
+    NetworkOutageWait.configureMillis(30_000L, 100L, 200L);
+    NetworkOutageWait.configureProbe(() -> true, 600L);
+    int port = freePort();
+    long start = System.nanoTime();
+    IOException e = assertThrows(IOException.class, () -> SharedHttpClient.execute(
+        new SharedHttpClient.Request("GET", "http://127.0.0.1:" + port + "/")));
+    long elapsedMs = (System.nanoTime() - start) / 1_000_000L;
+    assertTrue(e.getMessage().contains("Server unreachable (network up) for"), e.toString());
+    assertTrue(e.getMessage().contains("limit 0 s"), e.getMessage());
+    assertTrue(elapsedMs < 5_000L, "should stop near the 0.6 s host-down budget: " + elapsedMs);
+  }
+
+  @Test void serverOnlyFailureStillRecoversWithinShortBudget() throws Exception {
+    NetworkOutageWait.configureMillis(30_000L, 200L, 400L);
+    NetworkOutageWait.configureProbe(() -> true, 10_000L);
+    final int port = freePort();
+    Thread starter = new Thread(() -> {
+      try {
+        Thread.sleep(1_000L);
+        server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
+        server.createContext("/", ex -> {
+          ex.sendResponseHeaders(200, -1);
+          ex.close();
+        });
+        server.start();
+      } catch (Exception e) {
+        throw new IllegalStateException(e);
+      }
+    });
+    starter.start();
+    SharedHttpClient.Response r = SharedHttpClient.execute(
+        new SharedHttpClient.Request("GET", "http://127.0.0.1:" + port + "/"));
+    assertEquals(200, r.getResponseCode());
+    r.disconnect();
+    starter.join();
+  }
+
+  @Test void nameResolutionFailureGetsFullLimitEvenWhenProbeIsUp() {
+    NetworkOutageWait.configureMillis(1_000L, 200L, 400L);
+    final AtomicInteger probes = new AtomicInteger();
+    NetworkOutageWait.configureProbe(() -> {
+      probes.incrementAndGet();
+      return true;
+    }, 1L);
+    final AtomicInteger calls = new AtomicInteger();
+    IOException e = assertThrows(IOException.class, () -> NetworkOutageWait.call("GET x", () -> {
+      calls.incrementAndGet();
+      throw new UnknownHostException("no.such.host");
+    }));
+    assertTrue(e.getMessage().contains("Network unavailable for"), e.toString());
+    assertTrue(e.getMessage().contains("limit 1 s"), e.getMessage());
+    assertTrue(calls.get() > 1, "should have retried: " + calls.get());
+    assertEquals(0, probes.get(), "DNS failures must not consult the IP probe");
+  }
+
+  @Test void probeConnectsToListeningPortAndFailsOnClosedOne() throws Exception {
+    try (ServerSocket listening = new ServerSocket(0)) {
+      assertTrue(NetworkOutageWait.probeNow(java.util.Collections.singletonList(
+          new InetSocketAddress("127.0.0.1", listening.getLocalPort()))));
+    }
+    assertFalse(NetworkOutageWait.probeNow(java.util.Collections.singletonList(
+        new InetSocketAddress("127.0.0.1", freePort()))));
+    assertFalse(NetworkOutageWait.probeNow(java.util.Collections.emptyList()));
+  }
+
+  @Test void probeTargetsParseAndEmptyDisables() {
+    String old = System.getProperty(NetworkOutageWait.PROBE_TARGETS_PROPERTY);
+    try {
+      System.setProperty(NetworkOutageWait.PROBE_TARGETS_PROPERTY,
+          " 1.1.1.1:443, bad, [::1]:8443 ,9.9.9.9:x");
+      assertEquals(2, NetworkOutageWait.probeTargets().size());
+      assertEquals(8443, NetworkOutageWait.probeTargets().get(1).getPort());
+      System.setProperty(NetworkOutageWait.PROBE_TARGETS_PROPERTY, "");
+      assertTrue(NetworkOutageWait.probeTargets().isEmpty());
+      System.clearProperty(NetworkOutageWait.PROBE_TARGETS_PROPERTY);
+      assertEquals(3, NetworkOutageWait.probeTargets().size());
+    } finally {
+      if (old == null) {
+        System.clearProperty(NetworkOutageWait.PROBE_TARGETS_PROPERTY);
+      } else {
+        System.setProperty(NetworkOutageWait.PROBE_TARGETS_PROPERTY, old);
+      }
+    }
   }
 
   @Test void classifiesNameResolutionFailureAsOutage() {
