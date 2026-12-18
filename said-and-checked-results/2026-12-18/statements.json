@@ -28488,10 +28488,21 @@
    "kind": "factual",
    "test": "True if the bill authorizes $115 million for Michigan projects. False if the figure differs. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "The bill text in the Congressional Record lists Michigan-only water and wastewater authorizations of $50M, $20M, $50M, $15M, $15M, $47M and $3M, totaling $200M. A further $20M for the Maumee River Basin (Indiana, Ohio and Michigan) is not Michigan-only, and the bill also amends two existing Michigan authorizations. $115M equals the sum of only the Bay region, Muskegon, Owosso and Westphalia items, and the bill contains no $115M Michigan total.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "select congress, bill_type, bill_number, title, latest_action_text from law.bills where congress=119 and bill_type='hr' and bill_number=11424"
+    },
+    {
+     "label": "Congressional Record H7327, H.R. 11424 text and Scholten remarks, 2026-12-16",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7327-2.htm"
+    }
+   ],
+   "check_run": "q413/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -48656,11 +48667,34 @@
    },
    "kind": "factual",
    "test": "True if the bill has 25 other bipartisan cosponsors. False if the count differs. Cannot be determined if bill records cannot be read.",
-   "result": "not_checked",
-   "finding": null,
+   "result": "supported",
+   "finding": "S. 2511 (119th Congress, College Transparency Act) has 26 cosponsors in the warehouse (21 original, none withdrawn, 12 D and 14 R), including Warren, whom Cassidy names as co-leader. That leaves 25 other cosponsors across both parties, matching the statement.",
    "premise": null,
-   "evidence": [],
-   "check_run": null,
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, cosponsor_count, latest_action_text FROM law.bills WHERE congress=119 AND bill_type='s' AND bill_number=2511"
+    },
+    {
+     "label": "law.bill_cosponsors (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
+     "askamerica": true,
+     "sql": "SELECT count(*) AS n, count(withdrawn_date) AS withdrawn, sum(CASE WHEN is_original_cosponsor THEN 1 ELSE 0 END) AS orig, count(DISTINCT bioguide_id) AS dist FROM law.bill_cosponsors WHERE congress=119 AND bill_type='s' AND bill_number=2511"
+    },
+    {
+     "label": "law.bill_cosponsors (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
+     "askamerica": true,
+     "sql": "SELECT c.full_name, c.party FROM law.bill_cosponsors c WHERE c.congress=119 AND c.bill_type='s' AND c.bill_number=2511 ORDER BY 1"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026, S6588 (Cassidy remarks, S. 2511 called up)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6588-3.htm"
+    }
+   ],
+   "check_run": "q525/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -48732,10 +48766,33 @@
    "kind": "factual",
    "test": "True if NCES data show charter enrollment rising from about 900,000 to nearly 4 million over about two decades. False if the figures differ substantially. Cannot be determined if NCES data cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "NCES CCD data show charter enrollment at 789,479 in 2003-04 and 1,787,091 in 2010-11. Warehouse CCD totals reach 3,854,828 in fall 2023 and 3,957,681 in fall 2024, consistent with \"nearly 4 million\". The \"approximately 900,000\" start point falls between the 2003-04 and 2010-11 values and is inferred, since the 2004-05 row was not read.",
+   "evidence": [
+    {
+     "label": "edu.ccd_schools (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/edu/#ccd_schools-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", SUM(enrollment) AS enr, COUNT(*) AS n FROM edu.ccd_schools WHERE charter=1 AND enrollment>=0 GROUP BY \"year\" ORDER BY \"year\""
+    },
+    {
+     "label": "Congressional Record S6595",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6595-2.htm"
+    },
+    {
+     "label": "NCES Digest 2022 Table 216.90",
+     "url": "https://nces.ed.gov/programs/digest/d22/tables/dt22_216.90.asp"
+    },
+    {
+     "label": "NCES Digest 2015 Table 216.90",
+     "url": "https://nces.ed.gov/programs/digest/d15/tables/dt15_216.90.asp"
+    },
+    {
+     "label": "NCES Condition of Education, Public Charter School Enrollment",
+     "url": "https://nces.ed.gov/programs/coe/indicator/cgb"
+    }
+   ],
+   "check_run": "q526/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -48770,10 +48827,15 @@
    "kind": "factual",
    "test": "True if GAO reports have documented charter school facility challenges. False if GAO has not addressed them. Cannot be determined if the reports cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The GAO report HEHS-00-163, \"Charter Schools: Limited Access to Facility Financing\", which I read on govinfo.gov, documents charter school facility financing difficulties. A search listing also shows later GAO work on charter school facilities (2003, 2013 and 2021's GAO-21-104446); I did not read those directly because gao.gov returned 403.",
+   "evidence": [
+    {
+     "label": "GAO HEHS-00-163",
+     "url": "https://www.govinfo.gov/content/pkg/GAOREPORTS-HEHS-00-163/html/GAOREPORTS-HEHS-00-163.htm"
+    }
+   ],
+   "check_run": "q526/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -48802,10 +48864,15 @@
    "kind": "factual",
    "test": "True if a GAO report found charter schools often lack access to public buildings, local property tax revenue and affordable financing. False if GAO found otherwise. Cannot be determined if the report cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "GAO's 2000 report, which I read, found that municipal bonds, the traditional source of school facilities financing, are generally unavailable to charter schools, and that loans are not easily accessible. It also describes Delaware charter schools having preference in leasing public buildings. The same report notes that school construction is funded through property taxes in school districts. It does not state in so many words that charter schools \"lack local property tax revenue\" or \"access to public buildings\", and the 2021 GAO report was unreadable.",
+   "evidence": [
+    {
+     "label": "GAO HEHS-00-163",
+     "url": "https://www.govinfo.gov/content/pkg/GAOREPORTS-HEHS-00-163/html/GAOREPORTS-HEHS-00-163.htm"
+    }
+   ],
+   "check_run": "q526/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -48834,10 +48901,25 @@
    "kind": "factual",
    "test": "True if federal law (ESEA) defines charter schools as public schools. False if it does not. Cannot be determined if it turns on state law.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "20 U.S.C. 7221i(2), the ESEA charter school program definitions, reads \"The term 'charter school' means a public school that...\". The test is slightly mis-framed: the definition applies only \"In this part\" (Part C), not the whole ESEA. It still decides the point, because Congress itself calls a charter school a public school and the bill amends that federal program.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.usc_sections WHERE title_number=20 AND section_number LIKE '7221i%' FETCH FIRST 3 ROWS ONLY"
+    },
+    {
+     "label": "20 U.S.C. 7221i via warehouse law.usc_sections (release point 119-154)",
+     "url": "https://uscode.house.gov/view.xhtml?req=granted&num=0&edition=prelim&req=20+U.S.C.+7221i"
+    },
+    {
+     "label": "Congressional Record S6595",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6595-2.htm"
+    }
+   ],
+   "check_run": "q526/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -48866,10 +48948,19 @@
    "kind": "factual",
    "test": "True if the bill modifies the federal Charter Schools Program to give states flexibility on facilities. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The introduced text of S. 1723 amends Title IV, Part C of the Elementary and Secondary Education Act (the Charter Schools Program). It adds a State Facilities Aid Program, lets States use funds for facility acquisition, leasing, construction and renovation, and adds a revolving loan fund. It does not use the word \"flexibility\". The facilities-flexibility reading fits, and the substitute amendment's text was not read.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6595",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6595-2.htm"
+    },
+    {
+     "label": "S. 1723 as introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1723is/html/BILLS-119s1723is.htm"
+    }
+   ],
+   "check_run": "q527/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -48898,10 +48989,19 @@
    "kind": "factual",
    "test": "True if the bill authorizes no specific funding increase. False if it does. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "S. 1723 as introduced adds Sec. 4304(k)(5), which authorizes $100 million a year for fiscal years 2026-2030. On the floor, though, Cassidy asked that a 'Cassidy substitute amendment at the desk' be agreed to, and that substitute's text is not printed in the Record and could not be read, so it is open whether the legislation he described still carries that authorization.",
+   "evidence": [
+    {
+     "label": "S. 1723 as introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1723is/html/BILLS-119s1723is.htm"
+    },
+    {
+     "label": "Congressional Record S6595",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6595-2.htm"
+    }
+   ],
+   "check_run": "q527/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -48930,10 +49030,19 @@
    "kind": "factual",
    "test": "True if NCES or NAEP data show lower outcomes in traditional public schools in rural and low-income areas compared with others. False if they show no gap. Cannot be determined if 'well known' and the comparison group are unclear.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "I did not run an NCES or NAEP comparison of \"traditional public schools\" in rural and low-income areas against other schools, because the statement's comparison group is unclear. The test defines its comparison group differently from the statement, which says nothing explicit about who the lower outcomes are measured against. The evidence I read shows Detroit's district reading results are very low, but it does not decide the rural and low-income point.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6595",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6595-2.htm"
+    },
+    {
+     "label": "NCES Detroit TUDA 2024 reading snapshot",
+     "url": "https://nces.ed.gov/nationsreportcard/subject/publications/dst2024/pdf/2024220XR8.pdf"
+    }
+   ],
+   "check_run": "q527/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -48964,10 +49073,29 @@
    "kind": "factual",
    "test": "True if official data (Michigan M-STEP, NAEP TUDA) show about 3 percent of Detroit Public Schools students reading at grade level. False if the share is much higher. Cannot be determined if the measure is unclear.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The NAEP 2024 snapshot for Detroit public schools puts 6 percent of eighth graders at or above Proficient in reading (5 percent in 2022), and reported state M-STEP results for grades 3-8 are higher still. The speaker relayed a figure he was told without naming the grade or measure, and the official figures read cover particular grades and benchmarks, so they do not decide what '3 percent at grade level' refers to.",
+   "evidence": [
+    {
+     "label": "edu.district_assessments (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/edu/#district_assessments-table",
+     "askamerica": true,
+     "sql": "SELECT year, grade, read_test_pct_prof_low, read_test_pct_prof_high, read_test_pct_prof_midpt FROM edu.district_assessments WHERE leaid='2601103' AND year>=2015 ORDER BY year, grade"
+    },
+    {
+     "label": "NCES Detroit TUDA 2024 snapshot",
+     "url": "https://nces.ed.gov/nationsreportcard/subject/publications/dst2024/pdf/2024220XR8.pdf"
+    },
+    {
+     "label": "Chalkbeat on 2024-25 M-STEP",
+     "url": "https://www.chalkbeat.org/detroit/2025/08/27/detroit-school-district-hits-11-year-high-in-third-grade-reading-on-mstep/"
+    },
+    {
+     "label": "Congressional Record S6595",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6595-2.htm"
+    }
+   ],
+   "check_run": "q527/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -48998,10 +49126,27 @@
    "kind": "factual",
    "test": "True if official data show about 75 percent of Detroit charter students reading at grade level. False if the share is much lower. Cannot be determined if only operators' claims exist.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Warehouse state-assessment data for 2021-22 show Wayne County charter districts averaging about 27 percent proficient in reading in grades 3-8, with only 4 of 89 at or above 70 percent. The statement relays what unnamed operators said about their own schools, which those county figures do not identify, so the 75 percent figure could not be read directly against a source.",
+   "evidence": [
+    {
+     "label": "edu.ccd_districts (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/edu/#ccd_districts-table",
+     "askamerica": true,
+     "sql": "SELECT d.lea_name, d.agency_charter_indicator AS ch, SUM(a.read_test_num_valid) AS n, SUM(a.read_test_num_valid*a.read_test_pct_prof_midpt)/SUM(a.read_test_num_valid) AS pct FROM edu.ccd_districts d JOIN edu.district_assessments a ON a.leaid=d.leaid WHERE d.year=2021 AND a.year=2021 AND d.fips=26 AND d.county_code='26163' AND a.grade BETWEEN 3 AND 8 AND a.read_test_num_valid>0 AND a.read_test_pct_prof_midpt>=0 GROUP BY d.lea_name, d.agency_charter_indicator ORDER BY n DESC"
+    },
+    {
+     "label": "edu.ccd_districts (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/edu/#ccd_districts-table",
+     "askamerica": true,
+     "sql": "SELECT COUNT(*) AS leas, SUM(n) AS students, SUM(n*pct)/SUM(n) AS wtd_pct, SUM(CASE WHEN pct>=70 THEN 1 ELSE 0 END) AS leas_70plus FROM (SELECT d.leaid, SUM(a.read_test_num_valid) AS n, SUM(a.read_test_num_valid*a.read_test_pct_prof_midpt)/SUM(a.read_test_num_valid) AS pct FROM edu.ccd_districts d JOIN edu.district_assessments a ON a.leaid=d.leaid WHERE d.year=2021 AND a.year=2021 AND d.county_code='26163' AND d.agency_charter_indicator=1 AND a.grade BETWEEN 3 AND 8 AND a.read_test_num_valid>0 AND a.read_test_pct_prof_midpt>=0 GROUP BY d.leaid) t"
+    },
+    {
+     "label": "Congressional Record S6595",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6595-2.htm"
+    }
+   ],
+   "check_run": "q528/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -49030,10 +49175,15 @@
    "kind": "factual",
    "test": "True if moving districts or paying tuition is how families with means exercise school choice. Cannot be determined if this is a general observation. False is not expected to be decidable.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The quote is in the Record, but it is a general observation. The warehouse has no table on how families of different means use school choice, and I read no independent source on it.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6595",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6595-2.htm"
+    }
+   ],
+   "check_run": "q528/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -49132,10 +49282,19 @@
    "kind": "factual",
    "test": "True if a report shows one in five districts canceled school for facility emergencies in 2024-25. False if the share differs substantially. Cannot be determined if the report cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "GAO-26-107970 estimates that \"one in five school districts (19 percent)\" canceled school because of an emergency facility issue in the 2024-25 school year. The 95% interval is 15 to 24 percent.",
+   "evidence": [
+    {
+     "label": "GAO-26-107970 full report",
+     "url": "https://files.gao.gov/reports/GAO-26-107970/index.html"
+    },
+    {
+     "label": "Congressional Record S6595",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6595-2.htm"
+    }
+   ],
+   "check_run": "q529/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -49164,10 +49323,19 @@
    "kind": "factual",
    "test": "True if the report estimates 3.5 million lost learning days for about 2 million students. False if figures differ. Cannot be determined if the report cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "GAO states the cancellations \"affected an estimated 2 million students, who lost an estimated 3.5 million days of learning.\" Both figures match the statement. The 95% intervals are 1.5 to 2.4 million students and 2.5 to 4.5 million days.",
+   "evidence": [
+    {
+     "label": "GAO-26-107970 full report",
+     "url": "https://files.gao.gov/reports/GAO-26-107970/index.html"
+    },
+    {
+     "label": "Congressional Record S6595",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6595-2.htm"
+    }
+   ],
+   "check_run": "q529/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -49196,10 +49364,19 @@
    "kind": "factual",
    "test": "True if GAO estimated about half of districts need major facility repairs. False if GAO's figure differs substantially. Cannot be determined if the GAO report cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "GAO estimates \"nearly half of U.S. public school districts (47 percent) had chronic facility issues in at least one school in the 2024-25 school year.\" The statement's \"chronic facilities issues that disrupt learning\" matches that wording. The test's phrase \"major facility repairs\" is not GAO's wording, but the 47 percent figure is about half.",
+   "evidence": [
+    {
+     "label": "GAO-26-107970 full report",
+     "url": "https://files.gao.gov/reports/GAO-26-107970/index.html"
+    },
+    {
+     "label": "Congressional Record S6595",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6595-2.htm"
+    }
+   ],
+   "check_run": "q529/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -49228,10 +49405,19 @@
    "kind": "factual",
    "test": "True if the 2025 State of Our Schools report found a gap of nearly $90 billion a year. False if the figure differs. Cannot be determined if the report cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "K-12 Dive, reporting on the 2025 State of Our Schools report (published Jan. 14, 2026), says schools face a shortfall of \"almost $90 billion\". That is $56 billion in capital investment plus $34 billion in maintenance and operations. This matches the statement, but I could not open the report itself, so it rests on a secondary source.",
+   "evidence": [
+    {
+     "label": "K-12 Dive on State of Our Schools",
+     "url": "https://www.k12dive.com/news/k-12-facilities-need-90b-to-close-maintenance-capital-gap/809509/"
+    },
+    {
+     "label": "Congressional Record S6595",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6595-2.htm"
+    }
+   ],
+   "check_run": "q529/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -49260,10 +49446,27 @@
    "kind": "factual",
    "test": "True if NCES data show charters are about 8 percent of public schools and 7 percent of enrollment. False if figures differ substantially. Cannot be determined if data cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Congressional Record text matches the quote. NCES Common Core of Data (CCD) in the warehouse gives charters as 8.1 to 8.2 percent of public schools in 2022–2024, or 8,398 of 102,178 in 2024. Charter share of enrollment (positive counts only) is 7.4 percent in 2021 (3.68M of 49.45M), 7.6 percent in 2022 and 8.0 percent in 2024, so \"7 percent\" fits the earlier years and sits slightly below the 2024 figure. The statement's claim that the bill covers only a small subset of schools is not tested here.",
+   "evidence": [
+    {
+     "label": "edu.ccd_schools (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/edu/#ccd_schools-table",
+     "askamerica": true,
+     "sql": "SELECT year, COUNT(*) AS schools, SUM(CASE WHEN charter=1 THEN 1 ELSE 0 END) AS charter_schools, SUM(CASE WHEN enrollment>0 THEN enrollment ELSE 0 END) AS enr, SUM(CASE WHEN charter=1 AND enrollment>0 THEN enrollment ELSE 0 END) AS charter_enr FROM edu.ccd_schools WHERE year IN (2022,2023,2024) GROUP BY year ORDER BY year"
+    },
+    {
+     "label": "edu.ccd_schools (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/edu/#ccd_schools-table",
+     "askamerica": true,
+     "sql": "SELECT year, COUNT(*) AS schools, SUM(CASE WHEN charter=1 THEN 1 ELSE 0 END) AS cs, SUM(CASE WHEN enrollment>0 THEN enrollment ELSE 0 END) AS enr, SUM(CASE WHEN charter=1 AND enrollment>0 THEN enrollment ELSE 0 END) AS cenr FROM edu.ccd_schools WHERE year IN (2019,2020,2021) GROUP BY year ORDER BY year"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026 (Reed floor remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6595-2.htm"
+    }
+   ],
+   "check_run": "q530/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -49292,10 +49495,37 @@
    "kind": "factual",
    "test": "True if the Rebuild America's Schools Act has Reed plus about 20 Senate cosponsors. False if the count differs. Cannot be determined if bill records cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "S. 3777, the Rebuild America's Schools Act of 2026, is sponsored by Reed and has 20 cosponsors in the warehouse, none withdrawn. The GovInfo text as introduced on Feb. 4, 2026 lists Reed plus 18 cosponsors, and the other two joined by Feb. 10. That matches \"I and 20 of my colleagues\" counting 20 cosponsors besides Reed.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, cosponsor_count, latest_action_text FROM law.bills WHERE LOWER(title) LIKE '%rebuild america%school%' ORDER BY congress DESC"
+    },
+    {
+     "label": "law.bill_cosponsors (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
+     "askamerica": true,
+     "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN withdrawn_date IS NULL THEN 1 ELSE 0 END) AS active, MIN(sponsorship_date) AS first_d, MAX(sponsorship_date) AS last_d FROM law.bill_cosponsors WHERE congress=119 AND bill_type='s' AND bill_number=3777"
+    },
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bills WHERE congress=119 AND bill_type='s' AND bill_number=3777"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026 (Reed floor remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6595-2.htm"
+    },
+    {
+     "label": "S. 3777 as introduced (GovInfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s3777is/html/BILLS-119s3777is.htm"
+    }
+   ],
+   "check_run": "q530/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -49362,10 +49592,29 @@
    "kind": "factual",
    "test": "True if Grassley's statement refers to the longest-serving member in Senate history and the record supports the claim about that person. False if records show otherwise. Cannot be determined if the person referred to is unclear.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "In the Record, Grassley uses these words to describe himself. The check reported that the Senate Historical Office's list of longest-serving senators ranks Robert C. Byrd (1959-2010) first and Grassley sixth as of January 2025, but that list could not be read directly.",
+   "evidence": [
+    {
+     "label": "officials.members (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#members-table",
+     "askamerica": true,
+     "sql": "SELECT name_last_first, bioguide_id, congress, terms_json FROM officials.members WHERE name_last_first LIKE 'Grassley%' OR name_last_first LIKE 'Byrd, Robert%' OR name_last_first LIKE 'Thurmond%' OR name_last_first LIKE 'Inouye%' ORDER BY name_last_first, congress DESC FETCH FIRST 12 ROWS ONLY"
+    },
+    {
+     "label": "Senate Historical Office, Longest-Serving Senators",
+     "url": "https://www.senate.gov/senators/longest_serving_senators.htm"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6598-3.htm"
+    },
+    {
+     "label": "Senate Historical Office, New Seniority Record",
+     "url": "https://www.senate.gov/artandhistory/history/minute/New_Seniority_Record.htm"
+    }
+   ],
+   "check_run": "q531/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -49394,10 +49643,29 @@
    "kind": "factual",
    "test": "True if official sources (FBI, NCMEC) document online networks coercing and threatening children. False if they do not. Cannot be determined if no official source is found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The FBI IC3 2025 report says IC3 received more than 75,000 sextortion submissions in 2025. It also says the FBI is investigating the violent online group \"764\", which coerces children into self-harm. NCMEC reports more than 50,000 financial sextortion reports in 2025.",
+   "evidence": [
+    {
+     "label": "cyber_threat.ic3_crime_type_complaints (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/cyber_threat/#ic3_crime_type_complaints-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM cyber_threat.ic3_crime_type_complaints WHERE LOWER(crime_type) LIKE '%extort%' OR LOWER(crime_type) LIKE '%children%' ORDER BY crime_type, 1"
+    },
+    {
+     "label": "FBI IC3 2025 Annual Report",
+     "url": "https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf"
+    },
+    {
+     "label": "NCMEC CyberTipline Data 2025",
+     "url": "https://www.missingkids.org/cybertiplinedata"
+    },
+    {
+     "label": "NCMEC sextortion data release",
+     "url": "https://us.missingkids.org/blog/2026/ncmec-releases-new-sextortion-data-2025"
+    }
+   ],
+   "check_run": "q531/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -49426,10 +49694,19 @@
    "kind": "factual",
    "test": "True if official sources document child suicides linked to online coercion. False if none are documented. Cannot be determined if no source is found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "NCMEC's 2025 CyberTipline report says it is \"aware of at least three dozen teenage boys in the U.S. who have taken their lives as a result of being victimized\" by financial sextortion. The FBI IC3 report I read gave no suicide count for this crime; the only suicide figure on the pages it returned was an unrelated fraud intervention (38 victims referred for suicide intervention).",
+   "evidence": [
+    {
+     "label": "NCMEC CyberTipline Data 2025",
+     "url": "https://www.missingkids.org/cybertiplinedata"
+    },
+    {
+     "label": "FBI IC3 2025 Annual Report",
+     "url": "https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf"
+    }
+   ],
+   "check_run": "q531/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -49458,10 +49735,29 @@
    "kind": "factual",
    "test": "True if NCMEC or FBI data show such reports rising. False if they are falling. Cannot be determined if data are unavailable.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "NCMEC reports financial sextortion rose to more than 50,000 reports in 2025 from more than 36,000 in 2024, a 37% increase in daily reports. Online enticement reports rose 158%. FBI IC3 complaints with the Crimes Against Children tag were 7,239 in 2025 against 4,472 in 2024, though the 2025 figure is a descriptor and the 2024 figure was a crime type, so they are not strictly comparable. IC3 Extortion complaints rose from 86,415 to 89,129.",
+   "evidence": [
+    {
+     "label": "cyber_threat.ic3_crime_type_complaints (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/cyber_threat/#ic3_crime_type_complaints-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM cyber_threat.ic3_crime_type_complaints WHERE LOWER(crime_type) LIKE '%extort%' OR LOWER(crime_type) LIKE '%children%' ORDER BY crime_type, 1"
+    },
+    {
+     "label": "NCMEC sextortion data release",
+     "url": "https://us.missingkids.org/blog/2026/ncmec-releases-new-sextortion-data-2025"
+    },
+    {
+     "label": "NCMEC CyberTipline Data 2025",
+     "url": "https://www.missingkids.org/cybertiplinedata"
+    },
+    {
+     "label": "FBI IC3 2025 Annual Report",
+     "url": "https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf"
+    }
+   ],
+   "check_run": "q531/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -49490,10 +49786,29 @@
    "kind": "factual",
    "test": "True if no federal statute explicitly bars coercing children to harm themselves or others. False if one does. Cannot be determined if it turns on legal interpretation.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The text Grassley moved (S. 6019, Title II) would add a new 18 U.S.C. 2261C that makes it a crime to coerce a minor to die by suicide, kill, or inflict bodily injury, and the original ECCHO Act (S. 3397) proposed the same new section. The committee press release says \"there is currently no law that explicitly prohibits ... the coercion of children into hurting themselves or others.\" I read no statutory text and ran no search of the U.S. Code that rules out an existing statute, and whether a general threat or extortion statute counts as \"explicit\" is a legal reading.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, introduced_date, title, sponsor_full_name, cosponsor_count, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND (title ILIKE '%James T. Woods%' OR title ILIKE '%Coercion of Children%' OR title ILIKE '%ECCHO%' OR (bill_type='s' AND bill_number=6019) OR title ILIKE '%Sentencing Accountability%')"
+    },
+    {
+     "label": "Congressional Record, S6598-S6601",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6598-3.htm"
+    },
+    {
+     "label": "S. 3397 as introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s3397is/html/BILLS-119s3397is.htm"
+    },
+    {
+     "label": "Judiciary Committee press release, 02.26.2026",
+     "url": "https://www.judiciary.senate.gov/press/rep/releases/senate-judiciary-committee-advances-landmark-online-child-safety-package"
+    }
+   ],
+   "check_run": "q532/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -49522,10 +49837,19 @@
    "kind": "factual",
    "test": "True if federal sentencing statutes can only be changed by Congress. Cannot be determined if it turns on the Sentencing Commission's guideline authority. False if they can be changed otherwise.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The test names the Sentencing Commission's guideline authority as the unsettled branch, and that authority is exactly what the bill deals with. S. 6019 sec. 103 directs the Commission under 28 U.S.C. 994(p) to amend the guidelines, and it repeals several statutory directives (e.g. 28 U.S.C. 994 note). The committee release says the Commission \"is currently prohibited from updating sentencing laws without congressional action.\" Whether the Commission could act on its own turns on legal interpretation, and I read no primary text that settles it.",
+   "evidence": [
+    {
+     "label": "Congressional Record, S6598-S6601",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6598-3.htm"
+    },
+    {
+     "label": "Judiciary Committee press release, 02.26.2026",
+     "url": "https://www.judiciary.senate.gov/press/rep/releases/senate-judiciary-committee-advances-landmark-online-child-safety-package"
+    }
+   ],
+   "check_run": "q532/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -49554,10 +49878,31 @@
    "kind": "factual",
    "test": "True if Grassley and Durbin are lead sponsors. False if they are not. Cannot be determined if bill records cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Grassley is the sponsor of S. 6019, the bill he moved on the floor, and Durbin is an original cosponsor. Grassley is also the sponsor of the component ECCHO Act (S. 3397), where Durbin is an original cosponsor. The Judiciary Committee release describes the package as \"led by Chairman Chuck Grassley (R-Iowa) and Ranking Member Dick Durbin (D-Ill.).\"",
+   "evidence": [
+    {
+     "label": "law.bill_cosponsors (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, full_name, is_original_cosponsor, sponsorship_date FROM law.bill_cosponsors WHERE congress=119 AND ((bill_type='s' AND bill_number IN (6019,3397,5823)) OR (bill_type='hr' AND bill_number=6719)) AND (full_name ILIKE '%Durbin%' OR bill_number IN (6019,6719)) ORDER BY bill_type, bill_number"
+    },
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, introduced_date, title, sponsor_full_name, cosponsor_count, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND (title ILIKE '%James T. Woods%' OR title ILIKE '%Coercion of Children%' OR title ILIKE '%ECCHO%' OR (bill_type='s' AND bill_number=6019) OR title ILIKE '%Sentencing Accountability%')"
+    },
+    {
+     "label": "law.bills and law.bill_cosponsors (warehouse)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s3397is/html/BILLS-119s3397is.htm"
+    },
+    {
+     "label": "Judiciary Committee press release",
+     "url": "https://www.judiciary.senate.gov/press/rep/releases/senate-judiciary-committee-advances-landmark-online-child-safety-package"
+    }
+   ],
+   "check_run": "q532/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -49586,10 +49931,31 @@
    "kind": "factual",
    "test": "True if the Judiciary Committee reported the bill unanimously in February. False if the vote or date differs. Cannot be determined if the markup record cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The date matches: the Senate Judiciary Committee ordered H.R. 6719 reported with an amendment in the nature of a substitute on Feb. 26, 2026, and Grassley reported it on Mar. 2. The only vote description found is \"voice vote,\" which records no tally, so I found nothing that establishes or rules out \"unanimously.\" The Gilmore nomination at the same meeting was a separate 20-2 vote. I did not read the committee's results document for that date.",
+   "evidence": [
+    {
+     "label": "law.bill_committee_activities (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_committee_activities-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, committee_system_code, activity_name, activity_date FROM law.bill_committee_activities WHERE congress=119 AND ((bill_type='s' AND bill_number IN (6019,3397,5823)) OR (bill_type='hr' AND bill_number=6719)) ORDER BY bill_type, bill_number, activity_date"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=6719 ORDER BY 1 FETCH FIRST 40 ROWS ONLY"
+    },
+    {
+     "label": "Judiciary Committee press release, 02.26.2026",
+     "url": "https://www.judiciary.senate.gov/press/rep/releases/senate-judiciary-committee-advances-landmark-online-child-safety-package"
+    },
+    {
+     "label": "Congressional Record, S6598-S6601",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6598-3.htm"
+    }
+   ],
+   "check_run": "q532/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -49618,10 +49984,29 @@
    "kind": "factual",
    "test": "True if the Senate version includes changes requested by Raskin. Cannot be determined if the negotiations are not documented. False if it has no such changes.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The Congressional Record shows Grassley making the statement, and S. 6019 passed by unanimous consent. No document or report I read shows a Raskin request or House-Senate negotiation, and no version text was available to compare against the committee-passed bill. The test's \"cannot be determined\" branch applies.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, sponsor_full_name, latest_action_text, latest_action_date FROM law.bills WHERE congress=119 AND bill_type='s' AND bill_number=6019"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026, S6598",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6598-3.htm"
+    },
+    {
+     "label": "Roll Call, Senate Judiciary advances child online safety measures",
+     "url": "https://rollcall.com/2026/02/26/senate-judiciary-advances-child-online-safety-measures/"
+    },
+    {
+     "label": "Senate Judiciary release, June 25, 2026",
+     "url": "https://www.judiciary.senate.gov/press/rep/releases/the-james-t-woods-act-fights-online-child-exploitation-thats-sweeping-the-nation"
+    }
+   ],
+   "check_run": "q533/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -49650,10 +50035,23 @@
    "kind": "factual",
    "test": "True if James T. Woods died as a result of online sextortion. False if records differ. Cannot be determined if no record is found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Roll Call reports that James T. Woods died by suicide in 2022 after being the victim of online sexual extortion. The Senate Judiciary release describes sextortion threats demanding $300 and about 200 messages before he took his own life.",
+   "evidence": [
+    {
+     "label": "Roll Call, Senate Judiciary advances child online safety measures",
+     "url": "https://rollcall.com/2026/02/26/senate-judiciary-advances-child-online-safety-measures/"
+    },
+    {
+     "label": "Senate Judiciary release, June 25, 2026",
+     "url": "https://www.judiciary.senate.gov/press/rep/releases/the-james-t-woods-act-fights-online-child-exploitation-thats-sweeping-the-nation"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026, S6598",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6598-3.htm"
+    }
+   ],
+   "check_run": "q533/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -49725,10 +50123,25 @@
    "kind": "factual",
    "test": "True if Padilla is Rules ranking member and incoming chair. False if either differs. Cannot be determined if committee records cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse roster lists Padilla as Ranking Member of the Senate Rules Committee (SSRA), and the Congressional Record text contains the quoted sentence. Democracy Docket reports he will chair the committee when the 120th Congress begins in January 2027; that part rests on a news report, not a primary Senate record.",
+   "evidence": [
+    {
+     "label": "officials.committee_membership (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#committee_membership-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM officials.committee_membership m WHERE m.committee_id = 'SSRA' AND m.title IS NOT NULL"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6602-2.htm"
+    },
+    {
+     "label": "Democracy Docket on Padilla as incoming Rules chair",
+     "url": "https://www.democracydocket.com/news-alerts/sen-padilla-plans-to-defend-americans-fundamental-right-to-vote-as-committee-chair/"
+    }
+   ],
+   "check_run": "q534/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -49823,10 +50236,19 @@
    "kind": "factual",
    "test": "True if Judge Varlan attended the University of Tennessee and earned his law degree at Vanderbilt. False if records differ. Cannot be determined if records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The FJC directory row for Thomas A. Varlan (E.D. Tenn.) shows a University of Tennessee B.A. (1978) and a Vanderbilt University Law School J.D. (1981). The Congressional Record text matches the quoted sentence.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Hagerty remarks 2026-12-16",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6603-3.htm"
+    },
+    {
+     "label": "FJC Biographical Directory CSV",
+     "url": "https://www.fjc.gov/sites/default/files/history/judges.csv"
+    }
+   ],
+   "check_run": "q535/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -49857,10 +50279,25 @@
    "kind": "factual",
    "test": "True if Varlan was nominated by George W. Bush and confirmed in 2003. False if records differ. Cannot be determined if the FJC record cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse's FJC-sourced row for Varlan shows appointing president George W. Bush, nomination 2003-01-07 and confirmation 2003-03-13. This matches the statement.",
+   "evidence": [
+    {
+     "label": "officials.federal_judges (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#federal_judges-table",
+     "askamerica": true,
+     "sql": "SELECT last_name, first_name, appointing_president_1, nomination_date_1, confirmation_date_1, commission_date_1, court_name_1 FROM officials.federal_judges WHERE last_name='Varlan'"
+    },
+    {
+     "label": "Congressional Record, Hagerty remarks 2026-12-16",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6603-3.htm"
+    },
+    {
+     "label": "FJC Biographical Directory CSV",
+     "url": "https://www.fjc.gov/sites/default/files/history/judges.csv"
+    }
+   ],
+   "check_run": "q535/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -49891,10 +50328,23 @@
    "kind": "factual",
    "test": "True if Adkisson graduated summa cum laude from Vanderbilt. False if records differ. Cannot be determined if the questionnaire cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The Record confirms Hagerty said it. No source I could read states whether Adkisson graduated summa cum laude from Vanderbilt. The Adkisson SJQ listed on the committee page returned 404 at every URL I tried. Web-search summaries mention summa cum laude, but I could not read any page that states it.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Hagerty remarks 2026-12-16",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6603-3.htm"
+    },
+    {
+     "label": "Senate Judiciary hearing page listing the Adkisson SJQ",
+     "url": "https://www.judiciary.senate.gov/committee-activity/hearings/nominations-11-10-2026"
+    },
+    {
+     "label": "Demand Justice nominee page (no mention of honors)",
+     "url": "https://demandjustice.org/nominees/samuel-adkisson/"
+    }
+   ],
+   "check_run": "q535/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -49925,10 +50375,19 @@
    "kind": "factual",
    "test": "True if Adkisson's questionnaire shows honors in 21 of 22 Yale Law courses. False if records differ. Cannot be determined if records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The Record confirms the sentence was spoken. The SJQ would show his Yale Law grades, but it was not retrievable. No page I read states his Yale grades or an honors count of 21 of 22.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Hagerty remarks 2026-12-16",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6603-3.htm"
+    },
+    {
+     "label": "Senate Judiciary hearing page listing the Adkisson SJQ",
+     "url": "https://www.judiciary.senate.gov/committee-activity/hearings/nominations-11-10-2026"
+    }
+   ],
+   "check_run": "q535/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -49959,10 +50418,29 @@
    "kind": "factual",
    "test": "True if Adkisson serves as special assistant and associate counsel to the president. False if records differ. Cannot be determined if records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Demand Justice's nominee page, which I read, says Adkisson \"is currently Special Assistant to the President & Associate Counsel in the White House Counsel's Office\". The Latin Times (citing Reuters) describes him as a lawyer in the White House Counsel's Office on Dec. 16. The warehouse shows PN1272-1 confirmed 50-46 on 2026-12-16, and the Congressional Record page carries the speech.",
+   "evidence": [
+    {
+     "label": "officials.nominations (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#nominations-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM officials.nominations WHERE description ILIKE '%Adkisson%' FETCH FIRST 5 ROWS ONLY"
+    },
+    {
+     "label": "Demand Justice, Samuel Adkisson",
+     "url": "https://demandjustice.org/nominees/samuel-adkisson/"
+    },
+    {
+     "label": "Latin Times",
+     "url": "https://www.latintimes.com/senate-confirms-three-trump-judges-before-democratic-majority-602981"
+    },
+    {
+     "label": "Congressional Record Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6603-3.htm"
+    }
+   ],
+   "check_run": "q536/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -49993,10 +50471,19 @@
    "kind": "factual",
    "test": "True if Adkisson clerked for the Chief Justice. False if he did not. Cannot be determined if records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Demand Justice states he \"served as a law clerk for Supreme Court Justice Roberts\". The Latin Times, citing Reuters, says he \"clerked for Chief Justice John Roberts\". Both are secondary web sources, and two outlets agree. The primary Judiciary Committee documents were not fetched.",
+   "evidence": [
+    {
+     "label": "Demand Justice, Samuel Adkisson",
+     "url": "https://demandjustice.org/nominees/samuel-adkisson/"
+    },
+    {
+     "label": "Latin Times",
+     "url": "https://www.latintimes.com/senate-confirms-three-trump-judges-before-democratic-majority-602981"
+    }
+   ],
+   "check_run": "q536/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -50027,10 +50514,15 @@
    "kind": "factual",
    "test": "True if Adkisson clerked for Judge Thapar (6th Cir.) and Judge Katsas (D.C. Cir.). False if records differ. Cannot be determined if records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Demand Justice states he \"served as a law clerk for ... Judge Thapar (6th Cir.), and Judge Katsas (D.C. Cir.)\". This is one secondary source that I read directly. Search snippets also point to Senate Judiciary letters from former Thapar and Katsas clerks, but I did not fetch those.",
+   "evidence": [
+    {
+     "label": "Demand Justice, Samuel Adkisson",
+     "url": "https://demandjustice.org/nominees/samuel-adkisson/"
+    }
+   ],
+   "check_run": "q536/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -50061,10 +50553,23 @@
    "kind": "factual",
    "test": "True if Adkisson worked for the Senate Judiciary Committee under Grassley. False if he did not. Cannot be determined if records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Latin Times, citing Reuters, says he \"worked for Sen. Chuck Grassley\". That is a secondary report and does not say the work was for the Judiciary Committee. Demand Justice's page has no Grassley or Judiciary Committee entry in its text. I found no primary record of the role, so the \"Judiciary Committee under Grassley\" wording is not confirmed or contradicted.",
+   "evidence": [
+    {
+     "label": "Latin Times",
+     "url": "https://www.latintimes.com/senate-confirms-three-trump-judges-before-democratic-majority-602981"
+    },
+    {
+     "label": "Demand Justice, Samuel Adkisson",
+     "url": "https://demandjustice.org/nominees/samuel-adkisson/"
+    },
+    {
+     "label": "Congressional Record Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6603-3.htm"
+    }
+   ],
+   "check_run": "q536/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -50095,10 +50600,23 @@
    "kind": "factual",
    "test": "True if Adkisson practiced at Cooper & Kirk, Gibson Dunn and Consovoy McCarthy. False if records differ. Cannot be determined if records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Law360 lists Adkisson as a Cooper & Kirk attorney, and Demand Justice's nominee profile lists prior associate roles at Gibson, Dunn & Crutcher LLP and Consovoy McCarthy PLLC. All three firms are therefore documented, though only by these two secondary pages.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-16 S6603",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6603-3.htm"
+    },
+    {
+     "label": "Demand Justice nominee profile",
+     "url": "https://demandjustice.org/nominees/samuel-adkisson/"
+    },
+    {
+     "label": "Law360 Cooper & Kirk attorney page",
+     "url": "https://www.law360.com/firms/cooper-kirk/attorneys/samuel-d-adkisson"
+    }
+   ],
+   "check_run": "q537/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -50167,10 +50685,23 @@
    "kind": "factual",
    "test": "True if the package includes a modified TAS Act and the TAS Act passed the Senate unanimously in September. False if either differs. Cannot be determined if records cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Congressional Record has Crapo saying the House-passed package includes a modified version of the TAS Act (H.R. 11373, passed by unanimous consent). Thomson Reuters and AICPA report the Senate passed the TAS Act by unanimous consent on September 30, 2026. The \"modified\" point rests on Crapo's own words, and I did not compare the package text to the Senate bill.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6604",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6604-3.htm"
+    },
+    {
+     "label": "Thomson Reuters Checkpoint, Senate passes TAS Act",
+     "url": "https://tax.thomsonreuters.com/news/senate-passes-broad-tax-administration-reform-legislation/"
+    },
+    {
+     "label": "AICPA release, Oct 1 2026",
+     "url": "https://www.aicpa-cima.com/news/article/aicpa-applauds-unanimous-senate-passage-on-taxpayer-assistance-legislation"
+    }
+   ],
+   "check_run": "q538/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -50199,10 +50730,19 @@
    "kind": "factual",
    "test": "True if the TAS Act contains more than 60 provisions on taxpayer service, rights and IRS modernization. False if far fewer. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Thomson Reuters says the TAS Act \"contains 65 bipartisan reforms\", which is more than 60. That count describes the Senate-passed bill, not the modified version in the House package.",
+   "evidence": [
+    {
+     "label": "Thomson Reuters Checkpoint",
+     "url": "https://tax.thomsonreuters.com/news/senate-passes-broad-tax-administration-reform-legislation/"
+    },
+    {
+     "label": "Congressional Record S6604",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6604-3.htm"
+    }
+   ],
+   "check_run": "q538/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -50231,10 +50771,19 @@
    "kind": "factual",
    "test": "True if the National Taxpayer Advocate and tax practitioner groups support the TAS Act. False if the Advocate opposes it. Cannot be determined if no statement is found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Thomson Reuters reports the effort drew support \"including from the National Taxpayer Advocate and the American Institute of CPAs\". The Senate Finance Committee page lists the AICPA, the National Association of Enrolled Agents, Jackson Hewitt and other practitioner groups as supporters. No source I read shows the Advocate opposing the bill. The Advocate's backing comes from Thomson Reuters and from a supporter's quote about the Advocate's input; I did not read an Advocate statement.",
+   "evidence": [
+    {
+     "label": "Thomson Reuters Checkpoint",
+     "url": "https://tax.thomsonreuters.com/news/senate-passes-broad-tax-administration-reform-legislation/"
+    },
+    {
+     "label": "Senate Finance Committee, Support Grows for TAS Act",
+     "url": "https://www.finance.senate.gov/chairmans-news/support-grows-for-taxpayer-assistance-and-service-act"
+    }
+   ],
+   "check_run": "q538/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -50263,10 +50812,19 @@
    "kind": "factual",
    "test": "True if a February DOL OIG report identified more than $900 million in frozen pandemic UI funds. False if the figure differs. Cannot be determined if the report cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "DOL OIG's February 11, 2026 release and alert memo put $912 million at risk. That is $720 million on unused prepaid cards plus $192 million transferred to state unclaimed-property offices. The March 5 testimony, titled \"Funds Frozen by Banks\", repeats the $912 million. \"Frozen\" is the hearing's wording, not the February release's. The figure is \"potentially fraudulently obtained\" funds, which matches \"suspected fraud\".",
+   "evidence": [
+    {
+     "label": "DOL OIG press release, Feb 11 2026",
+     "url": "https://oig.dol.gov/public/Press Releases/OIG-Press-Release-021126.htm"
+    },
+    {
+     "label": "DOL OIG testimony, Mar 5 2026",
+     "url": "https://oig.dol.gov/public/testimony/DOL OIG Ways and Means Hearing March 5 2026_Written Statement_2026_0305.pdf"
+    }
+   ],
+   "check_run": "q538/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -50295,10 +50853,23 @@
    "kind": "factual",
    "test": "True if official reports show hundreds of millions in pandemic UI funds not returned to Treasury. False if funds were returned. Cannot be determined if reports cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The DOL OIG release of Feb. 11, 2026 says $912 million tied to pandemic UI fraud is at risk: $720 million sits on unused prepaid cards and $192 million has gone to state unclaimed-property offices. The release calls it \"fraudulent money [that] remains unrecovered\", and the House Ways and Means one-pager says hundreds of millions may go unrecovered without action. No source I read shows these funds returned since, and I found no reporting later than June 2026.",
+   "evidence": [
+    {
+     "label": "DOL OIG press release 2026-02-11",
+     "url": "https://oig.dol.gov/public/Press%20Releases/OIG-Press-Release-021126.htm"
+    },
+    {
+     "label": "H.R. 8873 one-pager",
+     "url": "https://waysandmeans.house.gov/wp-content/uploads/2026/05/HR-8873-One-Pager.pdf"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6604-3.htm"
+    }
+   ],
+   "check_run": "q539/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -50327,10 +50898,27 @@
    "kind": "factual",
    "test": "True if the bill establishes a federal task force to recover the funds. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Title III of H.R. 11373, as passed by the House, sec. 3002, requires a National Recovery Coordinator to convene the \"Recover Pandemic Unemployment Funds in Banks Task Force\" within 30 days of enactment. Its job is to identify the funds on prepaid cards or in unclaimed property and develop cost-effective recovery processes. The same text appears in H.R. 8873 as reported, and the Senate passed H.R. 11373 on Dec. 16, 2026.",
+   "evidence": [
+    {
+     "label": "H.R. 11373 engrossed in House",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11373eh/html/BILLS-119hr11373eh.htm"
+    },
+    {
+     "label": "H.R. 8873 reported in House",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr8873rh/html/BILLS-119hr8873rh.htm"
+    },
+    {
+     "label": "H.R. 8873 one-pager",
+     "url": "https://waysandmeans.house.gov/wp-content/uploads/2026/05/HR-8873-One-Pager.pdf"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6604-3.htm"
+    }
+   ],
+   "check_run": "q539/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -50359,10 +50947,23 @@
    "kind": "factual",
    "test": "True if the bill extends the statute of limitations for COVID UI fraud to 10 years. False if the period differs. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 3003 of H.R. 11373 adds a statute of limitations of \"not later than 10 years after the date of the violation or conspiracy\" for criminal prosecutions and civil enforcement of PUA, FPUC, MEUC and PEUC claims. The one-pager describes this as an extension from 5 to 10 years. The text excludes actions whose limitations period expired before enactment, and the speech does not mention that exclusion.",
+   "evidence": [
+    {
+     "label": "H.R. 11373 engrossed in House",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11373eh/html/BILLS-119hr11373eh.htm"
+    },
+    {
+     "label": "H.R. 8873 one-pager",
+     "url": "https://waysandmeans.house.gov/wp-content/uploads/2026/05/HR-8873-One-Pager.pdf"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6604-3.htm"
+    }
+   ],
+   "check_run": "q539/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -50391,10 +50992,23 @@
    "kind": "factual",
    "test": "True if parts of the package were developed over months or years with bipartisan support. Cannot be determined if the history is not documented. False if it was partisan and new.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Recover COVID Unemployment Fraud in Banks Act was introduced as H.R. 8873 by Rep. Van Duyne (R) and Rep. Suozzi (D). In the same Record text, Crapo says the Taxpayer Assistance and Service Act passed the Senate unanimously in September. He credits Ranking Member Wyden and Senators Cassidy and Sanders, and House Ways and Means Chairman Smith and Ranking Member Neal, for bipartisan work on the package. The package also corrects the SECURE 2.0 Act of 2022, so parts of it build on years-old law. I did not independently confirm the unanimous Senate vote or the work years earlier on the TAS Act.",
+   "evidence": [
+    {
+     "label": "H.R. 8873 one-pager",
+     "url": "https://waysandmeans.house.gov/wp-content/uploads/2026/05/HR-8873-One-Pager.pdf"
+    },
+    {
+     "label": "H.R. 11373 engrossed in House",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11373eh/html/BILLS-119hr11373eh.htm"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6604-3.htm"
+    }
+   ],
+   "check_run": "q539/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -50461,10 +51075,19 @@
    "kind": "factual",
    "test": "True if a passenger security fee was imposed after September 11. False if no such fee exists. Cannot be determined if the record is unclear.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Public Law 107-71 (the Aviation and Transportation Security Act, Nov. 2001) added 49 U.S.C. 44940, which authorizes a security service fee. The fee is capped at $2.50 per enplanement, so a passenger security fee was imposed after September 11.",
+   "evidence": [
+    {
+     "label": "Public Law 107-71",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-107publ71/html/PLAW-107publ71.htm"
+    },
+    {
+     "label": "Congressional Record Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6605-2.htm"
+    }
+   ],
+   "check_run": "q540/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -50493,10 +51116,21 @@
    "kind": "factual",
    "test": "True if the bill directs more of existing security fee revenue to airport security projects. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Senate substitute amendment to H.R. 8770 directs the first $400M of fee revenue in each of FY2028 to FY2038 into the Aviation Security Capital Fund. It then directs the next $250M into a new Checkpoint Technology Fund. The Fund-source text covers FY2004 to FY2027 at $250M and FY2028 to FY2038 at $400M; the bill sets new funding levels, but how much of that is new money rather than a reallocation of existing fee revenue is not stated in the text read. The revenue is existing fee revenue, and the new funds apply only after the offsetting-receipts requirement ends.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_text, latest_action_date FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=8770"
+    },
+    {
+     "label": "Congressional Record Dec. 16, 2026 (text of amendment No. 7113)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6605-2.htm"
+    }
+   ],
+   "check_run": "q540/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -50525,10 +51159,21 @@
    "kind": "factual",
    "test": "True if the bill dedicates $400 million a year to security capital projects and $250 million a year to checkpoint and exit lane technology through FY2036. False if amounts or dates differ (note the bill text may say 2038). Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "The $400M and $250M annual amounts match the amendment text. The end date does not: the text says \"fiscal years 2028 through 2038\" for both funds, not 2036. The bill was still awaiting House action when the record was written, so the text could still change.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_text, latest_action_date FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=8770"
+    },
+    {
+     "label": "Congressional Record Dec. 16, 2026 (Sec. 2 and Sec. 3 text)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6605-2.htm"
+    }
+   ],
+   "check_run": "q540/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -50557,10 +51202,21 @@
    "kind": "factual",
    "test": "True if the bill requires annual reports and biennial independent audits through FY2036. False if the text differs. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "Sec. 4(b) requires an annual report to Congress each fiscal year after the first one, with no end date stated. Sec. 5 requires Inspector General audits every 2 years \"through fiscal year 2038\", not 2036. The biennial-audit and annual-report structure matches, but the 2036 end date does not.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_text, latest_action_date FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=8770"
+    },
+    {
+     "label": "Congressional Record Dec. 16, 2026 (Sec. 4 and Sec. 5 text)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6605-2.htm"
+    }
+   ],
+   "check_run": "q540/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -50589,10 +51245,31 @@
    "kind": "factual",
    "test": "True if the bill has cosponsors from both parties. False if it does not. Cannot be determined if bill records cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "H.R. 8770 has six cosponsors, one a Democrat (Rep. Kennedy, NY) and five Republicans. S. 2378 has 12 cosponsors, with Democrats Van Hollen, Bennet, Hickenlooper and Rosen alongside Republicans Boozman, Daines, Sheehy, Capito, Hyde-Smith, Crapo, Risch and Young. Both bills therefore have cosponsors from both parties.",
+   "evidence": [
+    {
+     "label": "law.bill_cosponsors (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
+     "askamerica": true,
+     "sql": "SELECT full_name, sponsorship_date, is_original_cosponsor, withdrawn_date FROM law.bill_cosponsors WHERE congress=119 AND bill_type='hr' AND bill_number=8770"
+    },
+    {
+     "label": "law.bill_cosponsors (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
+     "askamerica": true,
+     "sql": "SELECT full_name, sponsorship_date FROM law.bill_cosponsors WHERE congress=119 AND bill_type='s' AND bill_number=2378"
+    },
+    {
+     "label": "Congressional Record, Dec 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6605-2.htm"
+    },
+    {
+     "label": "House Homeland Security release",
+     "url": "https://homeland.house.gov/2026/05/20/safeguards-act-garners-widespread-aviation-industry-support/"
+    }
+   ],
+   "check_run": "q541/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -50621,10 +51298,31 @@
    "kind": "factual",
    "test": "True if Senate Commerce reported the bill and a similar version passed the House by voice vote in July. False if either differs. Cannot be determined if records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Senate Commerce ordered S. 2378 reported on Apr 14, 2026, and reported it on Nov 9, 2026 with written report 119-157. The House passed H.R. 8770, as amended, by voice vote on Jul 13, 2026. Commerce did not itself report H.R. 8770, which it was discharged from by unanimous consent on Dec 16, so \"it\" fits only if read as the Senate companion bill. I treated that loose reading as the ordinary one.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=8770 ORDER BY action_seq"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_seq, action_date, text FROM law.bill_actions WHERE congress=119 AND bill_type='s' AND bill_number=2378 ORDER BY action_seq"
+    },
+    {
+     "label": "Congressional Record, Dec 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6605-2.htm"
+    },
+    {
+     "label": "ACI-NA blog (Senate Commerce voice vote in April, House passage in July)",
+     "url": "https://airportscouncil.org/2026/07/15/airports-support-safeguards-act-to-strengthen-aviation-security/"
+    }
+   ],
+   "check_run": "q541/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -50653,10 +51351,21 @@
    "kind": "factual",
    "test": "True if the Senate adopted nearly identical language by unanimous consent last week. False if it did not. Cannot be determined if records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "S. 2378 passed the Senate with an amendment on Dec 10, 2026, six days before the remarks, and the warehouse records the vote as a voice vote. Moran asked for H.R. 8770 to pass by unanimous consent on Dec 16, and the Record shows it passed that way. I did not read the Dec 10 Record page (the fetch returned page not found), so \"unanimous consent\" for Dec 10 and \"nearly identical\" rest on the warehouse action line and Moran's own description. I did not compare the passed text of S. 2378 with the Dec 16 substitute.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_seq, action_date, text FROM law.bill_actions WHERE congress=119 AND bill_type='s' AND bill_number=2378 ORDER BY action_seq"
+    },
+    {
+     "label": "Congressional Record, Dec 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6605-2.htm"
+    }
+   ],
+   "check_run": "q541/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -50685,10 +51394,19 @@
    "kind": "factual",
    "test": "True if aviation and airline industry groups have endorsed the bill. False if they oppose it. Cannot be determined if endorsements cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Airlines for America, American Airlines, Southwest Airlines, the U.S. Travel Association, ACI-NA and AAAE each issued statements supporting the SAFEGUARDS Act, quoted in the House Homeland Security release of May 20, 2026. ACI-NA's July 2026 post also says A4A, AAAE, ACI-NA and U.S. Travel helped craft and endorsed the bill. I found no opposing aviation industry group.",
+   "evidence": [
+    {
+     "label": "House Homeland Security release, May 20, 2026",
+     "url": "https://homeland.house.gov/2026/05/20/safeguards-act-garners-widespread-aviation-industry-support/"
+    },
+    {
+     "label": "ACI-NA blog, Jul 15, 2026",
+     "url": "https://airportscouncil.org/2026/07/15/airports-support-safeguards-act-to-strengthen-aviation-security/"
+    }
+   ],
+   "check_run": "q541/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -50717,10 +51435,23 @@
    "kind": "factual",
    "test": "True if a poll shows 86 percent of Americans support banning stock trading by members of Congress. False if polls show much lower support. Cannot be determined if the poll cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "A University of Maryland Voice of the People survey (2023) reports 86% favor prohibiting stock trading in individual companies by Members of Congress (Republicans 87%, Democrats 88%, independents 81%). The Record shows Young's \"86 percent\" and the party splits match this survey. A May 2026 Economist/YouGov poll found lower figures (76% say trading should not be allowed, 71% say banned) because it used different wording, and that does not change the matching poll.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6606",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6606-2.htm"
+    },
+    {
+     "label": "UMD DRUM survey record",
+     "url": "https://drum.lib.umd.edu/items/6dbca567-f940-4897-bde1-02610cfb5ef6"
+    },
+    {
+     "label": "Economist/YouGov May 2026",
+     "url": "https://yougov.com/en-us/articles/54851-most-americans-think-congressional-corruption-is-widespread-may-22-26-2026-economist-yougov-poll"
+    }
+   ],
+   "check_run": "q542/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -50749,10 +51480,19 @@
    "kind": "factual",
    "test": "True if current law permits members to trade individual stocks subject to disclosure. False if it bars it. Cannot be determined if it turns on interpretation.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Brennan Center says the 2012 STOCK Act requires members of Congress to disclose stock trades of more than $1,000 within 30 days. It describes disclosure, not a ban, and says the STOCK Act only partially closed the loophole. I did not read the statute text itself.",
+   "evidence": [
+    {
+     "label": "Brennan Center, Congressional Stock Trading Explained",
+     "url": "https://www.brennancenter.org/our-work/research-reports/congressional-stock-trading-explained"
+    },
+    {
+     "label": "Congressional Record S6606",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6606-2.htm"
+    }
+   ],
+   "check_run": "q542/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -50781,10 +51521,19 @@
    "kind": "factual",
    "test": "True if members receive nonpublic information through their duties. Cannot be determined since this is a general description. False if no such access exists.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Brennan Center states that lawmakers often have access to nonpublic information that can move financial markets. Young's wording in the Record is \"we are privy to valuable information that is not available to the general public.\"",
+   "evidence": [
+    {
+     "label": "Brennan Center, Congressional Stock Trading Explained",
+     "url": "https://www.brennancenter.org/our-work/research-reports/congressional-stock-trading-explained"
+    },
+    {
+     "label": "Congressional Record S6606",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6606-2.htm"
+    }
+   ],
+   "check_run": "q542/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -50813,10 +51562,15 @@
    "kind": "factual",
    "test": "True if Naval Academy training teaches avoiding the appearance of impropriety. Cannot be determined since this concerns his own experience. False if records show otherwise.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The Record carries the quote, where Young describes being taught on his first day at the Naval Academy to \"avoid the perception of impropriety.\" I found no Naval Academy document or independent source on this training. I read only the Record text.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6606",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6606-2.htm"
+    }
+   ],
+   "check_run": "q542/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -50845,10 +51599,27 @@
    "kind": "factual",
    "test": "True if Young has a record of supporting a stock trading ban. False if he opposed it. Cannot be determined if records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Young's own March 20, 2026 press release says he cosponsors the Restore Trust in Congress Act and the Stop Insider Trading Act, and quotes him: \"I fully support a ban on stock trading by members of Congress.\" The earliest dated record I found is March 2026, so \"long\" is not independently confirmed beyond that.",
+   "evidence": [
+    {
+     "label": "Young press release, Mar. 20, 2026",
+     "url": "https://www.young.senate.gov/newsroom/press-releases/young-supports-bills-to-ban-stock-trading-by-members-of-congress-help-restore-public-trust/"
+    },
+    {
+     "label": "Quiver summary of the release",
+     "url": "https://www.quiverquant.com/news/Press+Release%3A+Senator+Todd+Young+Supports+Legislation+to+Ban+Stock+Trading+by+Members+of+Congress"
+    },
+    {
+     "label": "WIBC report on Young's earlier floor speech",
+     "url": "https://wibc.com/890453/sen-young-again-calls-for-ban-on-congress-members-trading-stocks/"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6606-2.htm"
+    }
+   ],
+   "check_run": "q543/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -50877,10 +51648,23 @@
    "kind": "factual",
    "test": "True if a poll shows 87 percent of Republicans, 88 percent of Democrats and 81 percent of independents support a ban. False if figures differ. Cannot be determined if the poll cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The University of Maryland Program for Public Consultation survey (July 2023) abstract gives these figures for a ban on Members of Congress: 86% overall, Republicans 87%, Democrats 88%, independents 81%. That matches the statement exactly. It is a 2023 survey, not a current poll. A second summary of the same survey, found only in search results and not opened, gave Democrats at 90% and independents at 82%, but those figures match the separate ban covering the President, Vice President and Supreme Court Justices.",
+   "evidence": [
+    {
+     "label": "UMD DRUM record of the survey",
+     "url": "https://drum.lib.umd.edu/items/6dbca567-f940-4897-bde1-02610cfb5ef6/full"
+    },
+    {
+     "label": "WIBC report of Young citing the UMD study",
+     "url": "https://wibc.com/890453/sen-young-again-calls-for-ban-on-congress-members-trading-stocks/"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6606-2.htm"
+    }
+   ],
+   "check_run": "q543/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -50915,10 +51699,37 @@
    "kind": "factual",
    "test": "True if the House passed stock trading legislation last Wednesday with a large bipartisan vote. False if it did not. Cannot be determined if the roll call cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "On Wednesday, Dec. 9, 2026, the House passed H.R. 11235, the Stop Insider Trading Act, under suspension of the rules, 296-126 (Roll 346). Republicans voted 212-1 and Democrats 83-125, so the vote was bipartisan and cleared the two-thirds threshold. \"Overwhelming\" is a loose word. The 296 yeas match Young's own \"over 290 Members.\"",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT vote_chamber, vote_congress, bill_type, bill_number, action_date, action_text, url FROM law.bill_recorded_votes WHERE vote_chamber='House' AND action_date BETWEEN '2026-12-07' AND '2026-12-12' FETCH FIRST 50 ROWS ONLY"
+    },
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, introduced_date FROM law.bills WHERE (bill_type='hr' AND bill_number IN (11235,11236)) OR (bill_type='s' AND bill_number=6024) FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT party, vote_cast, COUNT(*) n FROM law.member_roll_call_votes WHERE chamber='House' AND year=2026 AND roll_number=346 GROUP BY party, vote_cast ORDER BY party, vote_cast"
+    },
+    {
+     "label": "NY Post, Dec. 9, 2026 (bill name, Wednesday suspension vote)",
+     "url": "https://nypost.com/2026/12/09/business/republicans-try-to-pass-congressional-stock-trading-limits-before-democrats-take-over/"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6606-2.htm"
+    }
+   ],
+   "check_run": "q543/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -50947,10 +51758,25 @@
    "kind": "factual",
    "test": "True if the changes were made at the request of the Ethics Committees and in light of the Supreme Court. Cannot be determined if the feedback is not documented. False if no such feedback exists.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The Congressional Record shows Young making this claim, and he also says staff of both parties in the House Ethics Committee worked on the text. No Ethics Committee statement, letter or Supreme Court document recording that feedback turned up in the warehouse or in any page I read. The text of S. 6024 as introduced was not retrievable. Sen. Merkley said he had not been briefed on why a family-trust provision was removed, so the process is undocumented rather than disproved.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, introduced_date FROM law.bills WHERE (bill_type='hr' AND bill_number IN (11235,11236)) OR (bill_type='s' AND bill_number=6024) FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6606-2.htm"
+    },
+    {
+     "label": "NY Post, Dec. 9, 2026",
+     "url": "https://nypost.com/2026/12/09/business/republicans-try-to-pass-congressional-stock-trading-limits-before-democrats-take-over/"
+    }
+   ],
+   "check_run": "q543/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -50979,10 +51805,15 @@
    "kind": "factual",
    "test": "True if House Ethics staff of both parties worked on the revision. Cannot be determined if not documented. False if they did not.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "In the Congressional Record, Young says he worked with Democrat and Republican staff in the House Ethics Committee, and repeats later that changes had \"Republican and Democrat inputs and consents, in a very workman-like way, through the House Ethics Committee.\" I found no document outside his own statements that records bipartisan Ethics staff involvement.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec. 16, 2026, S6606-S6608",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6606-2.htm"
+    }
+   ],
+   "check_run": "q544/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -51011,10 +51842,25 @@
    "kind": "factual",
    "test": "True if the Senate version is at least as strict as the House-passed bill. False if it weakens any provision. Cannot be determined if the texts cannot be compared.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "In the same Record, Sen. Merkley says the Senate version removed the House language that denied the trust exemption when the trustee is a spouse, child or parent, and he gives no confirmed reason. Young says changes were made but not that they were loosening, and offers an explanation about charitable donations. I could not compare the bill texts, so whether any provision was weakened is not established. Merkley also says the bill covers only the buying of stocks, but I could not check that against either bill's text.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, action_date, \"text\" FROM law.bill_actions WHERE congress=119 AND ((bill_type='s' AND bill_number=6024) OR (bill_type='hr' AND bill_number=11142)) ORDER BY bill_type, action_seq"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026, S6606-S6608",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6606-2.htm"
+    },
+    {
+     "label": "H.R. 11142 as introduced (the introduced text, not the House-passed one)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11142ih/html/BILLS-119hr11142ih.htm"
+    }
+   ],
+   "check_run": "q544/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -51043,10 +51889,21 @@
    "kind": "factual",
    "test": "True if the Senate version covers members, the president, the vice president, justices and their spouses and dependents. False if any is excluded. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse title of S. 6024 names Members of Congress, the President, the Vice President, the Chief Justice and Associate Justices, \"and their spouses and dependents.\" In the Record, Merkley, who objected, confirms the bill covers Members, the President, the Vice President and Supreme Court members. This rests on the title and Merkley's account, since I could not read the bill text.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date FROM law.bills WHERE congress=119 AND (title ILIKE '%stock%' OR title ILIKE '%congressional stock%') ORDER BY latest_action_date DESC FETCH FIRST 15 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026, S6606-S6608",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6606-2.htm"
+    }
+   ],
+   "check_run": "q544/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -51075,10 +51932,15 @@
    "kind": "factual",
    "test": "True if the Senate version keeps reporting requirements and penalties. False if it removes them. Cannot be determined if 'strong' and 'meaningful' cannot be measured.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Merkley says the penalty in S. 6024 \"looks very much like the penalty that I wrote some years ago,\" which indicates penalties are kept. Nothing I read confirms the reporting requirements, and \"strong\" and \"meaningful\" cannot be measured. The part about keeping penalties is partly confirmed. The part about keeping strong reporting requirements is not.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec. 16, 2026, S6606-S6608",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6606-2.htm"
+    }
+   ],
+   "check_run": "q544/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -51107,10 +51969,45 @@
    "kind": "factual",
    "test": "True if a poll shows 86 percent support and over 290 House members voted for the bill. False if either differs. Cannot be determined if records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Both numbers match records. The UMD survey (2023, registered voters) reports 86% support for banning congressional stock trading, and 296 House members voted yea on H.R. 11235 on Dec. 9, 2026 (roll 346, 296-126). Neither record measures belief that this bill is a \"sufficient starting point\", and the House vote was on the House bill, not S. 6024.",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT vote_congress, bill_type, bill_number, roll_number, action_date, action_text, url FROM law.bill_recorded_votes WHERE vote_chamber='House' AND action_date >= '2026-12-07' AND action_date <= '2026-12-16' FETCH FIRST 40 ROWS ONLY"
+    },
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, roll_number, action_date, action_text FROM law.bill_recorded_votes WHERE vote_chamber='House' AND vote_congress=119 AND roll_number IN (337,338,339,346,347,354,355,357) AND action_date >= '2026-12-01'"
+    },
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, title FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number IN (11235,11236)"
+    },
+    {
+     "label": "Congressional Record S6606-S6608, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6606-2.htm"
+    },
+    {
+     "label": "UMD DRUM survey record, 86%/87%/88%/81%",
+     "url": "https://drum.lib.umd.edu/items/6dbca567-f940-4897-bde1-02610cfb5ef6"
+    },
+    {
+     "label": "H.R. 11235 engrossed text, passed House Dec. 9, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11235eh/html/BILLS-119hr11235eh.htm"
+    },
+    {
+     "label": "House Clerk roll no. 346",
+     "url": "https://clerk.house.gov/evs/2026/roll346.xml"
+    }
+   ],
+   "check_run": "q545/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -51214,10 +52111,35 @@
    "kind": "factual",
    "test": "True if Merkley and another senator offered a stock trading ban amendment to the STOCK Act in 2012. False if no such amendment exists. Cannot be determined if records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "S. Amdt. 1481 to S. 2038 (STOCK Act) was proposed by Sen. Brown of Ohio \"for himself and Mr. Merkley\" in January 2012. It prohibited covered Senate members, staff, spouses and dependents from holding, and required them to divest, investments affected by their official actions. Diversified funds were excepted, so it was a conflict-based holdings ban rather than a flat ban on all stock trading.",
+   "evidence": [
+    {
+     "label": "law.bill_amendment_cosponsors (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_amendment_cosponsors-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, amendment_type, amendment_number, bioguide_id, full_name, is_original_cosponsor FROM law.bill_amendment_cosponsors WHERE congress=112 AND amendment_type='SAMDT' AND amendment_number=1481"
+    },
+    {
+     "label": "law.bill_amendments (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_amendments-table",
+     "askamerica": true,
+     "sql": "SELECT a.amendment_number, a.sponsor_name, a.cosponsor_count, a.purpose, a.description FROM law.bill_amendments a WHERE a.congress=112 AND a.amendment_type='SAMDT' AND a.amendment_number IN (1470,1481)"
+    },
+    {
+     "label": "Congressional Record 2026-12-16 (Merkley remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6606-2.htm"
+    },
+    {
+     "label": "Congressional Record 2012-01-31 (SA 1481 submitted)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2012-01-31/html/CREC-2012-01-31-pt1-PgS215-2.htm"
+    },
+    {
+     "label": "Congressional Record 2012-02-01 (amendment text and debate)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2012-02-01/html/CREC-2012-02-01-pt1-PgS238-2.htm"
+    }
+   ],
+   "check_run": "q546/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -51246,10 +52168,35 @@
    "kind": "factual",
    "test": "True if the 2012 amendment received 26 votes. False if the count differs. Cannot be determined if the roll call cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Senate roll call 13 (Feb. 2, 2012) on Brown (OH) Amdt. 1481, the amendment Merkley cosponsored, was 26 yeas to 73 nays (1 not voting), and the amendment was rejected. Merkley's guess that most yeas came from his own side is roughly consistent with the vote: 18 of the 26 yeas were Democrats or independents.",
+   "evidence": [
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT roll_number, vote_date, vote_question, vote_result, COUNT(*) n, SUM(CASE WHEN vote_cast='Yea' THEN 1 ELSE 0 END) yea, SUM(CASE WHEN vote_cast='Nay' THEN 1 ELSE 0 END) nay FROM law.member_roll_call_votes WHERE chamber='Senate' AND congress=112 AND vote_date BETWEEN '2012-01-30' AND '2012-02-10' GROUP BY roll_number, vote_date, vote_question, vote_result ORDER BY roll_number"
+    },
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT roll_number, member_last_name, party, state, vote_cast FROM law.member_roll_call_votes WHERE chamber='Senate' AND congress=112 AND vote_date='2012-02-02' AND roll_number IN (9,13) AND (member_last_name IN ('Merkley','Brown') ) ORDER BY roll_number, member_last_name"
+    },
+    {
+     "label": "Senate roll call 112-2 vote 13",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1122/vote_112_2_00013.htm"
+    },
+    {
+     "label": "Senate roll call 112-2 vote 9 (Inhofe earmark amendment, also 26 yeas)",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1122/vote_112_2_00009.htm"
+    },
+    {
+     "label": "Congressional Record 2026-12-16",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6606-2.htm"
+    }
+   ],
+   "check_run": "q546/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -51278,10 +52225,23 @@
    "kind": "factual",
    "test": "True if Trump's financial disclosures show substantial Dell stock purchases in February 2026. False if they show none. Cannot be determined if disclosures cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "CNBC, reading Trump's OGE filings, lists Dell among the roughly three dozen Q1 2026 purchases valued at $1M to $5M. Yahoo Finance, relaying the filing, dates the Dell buy to Feb. 10, 2026, with smaller March buys. I read neither the OGE form itself nor the People.com report it cites. \"A whole lot\" is a loose quantifier, but a $1M to $5M purchase is substantial.",
+   "evidence": [
+    {
+     "label": "CNBC on Trump OGE filings",
+     "url": "https://www.cnbc.com/2026/05/15/trump-stock-trade-tech-oge.html"
+    },
+    {
+     "label": "Yahoo Finance on Dell purchase",
+     "url": "https://finance.yahoo.com/markets/stocks/articles/president-donald-trump-owns-roughly-184700021.html"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6606-2.htm"
+    }
+   ],
+   "check_run": "q549/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -51310,10 +52270,29 @@
    "kind": "factual",
    "test": "True if federal records show a large contract awarded to Dell a few months after February 2026. False if no such contract exists. Cannot be determined if contract records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Pentagon (Department of War) announced on May 27-28, 2026 a five-year, $9.7B Core Enterprise Technology Agreement with Dell Federal Systems, its largest such agreement to date. That is about three and a half months after the Feb. 10 purchase, which fits \"a couple of months later\" loosely, and the size fits \"massive\". CNBC reports it was competitively awarded; the statement's \"give\" implies favoritism that no source I read establishes.",
+   "evidence": [
+    {
+     "label": "fiscal.usaspending_contracts (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#usaspending_contracts-table",
+     "askamerica": true,
+     "sql": "SELECT award_id_piid, parent_award_id_piid, action_date, recipient_name, awarding_sub_agency_name, federal_action_obligation, potential_total_value_of_award FROM fiscal.usaspending_contracts WHERE \"year\" = 2026 AND recipient_name ILIKE 'DELL FEDERAL%' AND action_date >= '2026-05-15' AND potential_total_value_of_award > 5e9 ORDER BY action_date FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "Pentagon News release (GlobalSecurity mirror)",
+     "url": "https://www.globalsecurity.org/military/library/news/2026/05/mil-260528-dodnews01.htm"
+    },
+    {
+     "label": "CNBC on the Dell DoD deal",
+     "url": "https://www.cnbc.com/2026/05/27/dell-dod-pentagon-software-deal-digital-infrastructure-trump.html"
+    },
+    {
+     "label": "Fortune",
+     "url": "https://fortune.com/2026/07/07/presidents-cannot-pick-winners-white-house-ethics-lawyer-trump-dell/"
+    }
+   ],
+   "check_run": "q549/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -51342,10 +52321,23 @@
    "kind": "factual",
    "test": "True if Trump publicly urged people to buy Dell stock. False if he did not. Cannot be determined if the statement cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Fortune and CNBC quote Trump as saying \"go out and buy a Dell computer\" (July 6 and May 8, also in February). Merkley's words were that Trump said \"I encourage people to buy Dell stock\". The reported remarks urge buying the product, and I found no reported statement urging people to buy the stock. I read these quotes in secondary reports only, not in a transcript or video, so the remarks cannot be shown to differ from the statement.",
+   "evidence": [
+    {
+     "label": "Fortune",
+     "url": "https://fortune.com/2026/07/07/presidents-cannot-pick-winners-white-house-ethics-lawyer-trump-dell/"
+    },
+    {
+     "label": "CNBC on the Dell DoD deal",
+     "url": "https://www.cnbc.com/2026/05/27/dell-dod-pentagon-software-deal-digital-infrastructure-trump.html"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6606-2.htm"
+    }
+   ],
+   "check_run": "q549/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -51374,10 +52366,19 @@
    "kind": "factual",
    "test": "True if records show a Dell contribution arrangement to children's investment accounts announced with the administration. False if none exists. Cannot be determined if records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Michael and Susan Dell announced on Dec. 2, 2025 a $6.25B commitment to seed \"Trump accounts\" for about 25 million children, which are the children's investment accounts. Trump thanked them for it at the July 6, 2026 event. Whether this was a \"deal\" with Trump, or announced jointly with the administration, is not documented beyond the pledge and the thanks.",
+   "evidence": [
+    {
+     "label": "CNBC on the Dell pledge",
+     "url": "https://www.cnbc.com/2025/12/02/michael-susan-dell-trump-accounts.html"
+    },
+    {
+     "label": "Fortune",
+     "url": "https://fortune.com/2026/07/07/presidents-cannot-pick-winners-white-house-ethics-lawyer-trump-dell/"
+    }
+   ],
+   "check_run": "q549/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -51406,10 +52407,25 @@
    "kind": "factual",
    "test": "True if Trump rang the NYSE bell, promoted Dell and Dell stock rose about 7 percent. False if any part is wrong. Cannot be determined if records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The AP report says Trump rang the NYSE and Nasdaq opening bells from the Oval Office on July 6, 2026, not at the New York exchange, so the \"went to the stock exchange in New York\" part is not borne out. The warehouse shows Dell's close up 4.4% on July 6 from July 2 (393.13 to 410.55), against news reports of a gain of about 7% (not independently confirmed).",
+   "evidence": [
+    {
+     "label": "sec.stock_prices (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/sec/#stock_prices-table",
+     "askamerica": true,
+     "sql": "SELECT ticker, \"date\", close FROM sec.stock_prices WHERE ticker='DELL.US' AND \"date\" BETWEEN '2026-07-01' AND '2026-07-09' ORDER BY \"date\""
+    },
+    {
+     "label": "Congressional Record, Merkley remarks",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6606-2.htm"
+    },
+    {
+     "label": "AP via WTOP, Trump rings Wall Street's opening bells",
+     "url": "https://wtop.com/business-finance/2026/07/trump-rings-wall-streets-opening-bells-as-he-ties-his-presidency-to-stock-market-gains/"
+    }
+   ],
+   "check_run": "q550/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -51470,10 +52486,25 @@
    "kind": "factual",
    "test": "True if the Senate bill covers the president, vice president and Supreme Court justices. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The official title of S. 6024 (introduced Dec. 16, 2026) names Members of Congress, the President, the Vice President, the Chief Justice and the Associate Justices of the Supreme Court. The companion House text, H.R. 11236 as introduced, also covers the President, Vice President and judicial officers. I did not read S. 6024's own text.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT b.bill_type, b.bill_number, b.title, b.latest_action_text, b.latest_action_date FROM law.bills b WHERE b.congress=119 AND ((b.bill_type='s' AND b.bill_number=6024) OR b.title ILIKE '%stock%trad%' OR b.title ILIKE '%Restore Trust in Congress%' OR b.title ILIKE '%ETHICS%')  ORDER BY b.latest_action_date DESC FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record 2026-12-16 (Young describes the bill's coverage)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6606-2.htm"
+    },
+    {
+     "label": "H.R. 11236 as introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11236ih/xml/BILLS-119hr11236ih.xml"
+    }
+   ],
+   "check_run": "q546/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -51502,10 +52533,35 @@
    "kind": "factual",
    "test": "True if the bill's penalty resembles one in a Merkley bill. Cannot be determined if the texts cannot be compared. False if they differ substantially.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "I could not read S. 6024's penalty text. Merkley's earlier S. 1171 (118th Congress) sets a civil penalty equal to the greater of monthly pay or 10 percent of the value of the non-divested investment. H.R. 11236 as introduced sets a fine of 10 percent of the investment's value plus disgorgement of profits. So a 10 percent value-based penalty is shared, but the Senate bill's own penalty provision is unread and the House bill differs by adding disgorgement.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT b.congress, b.bill_type, b.bill_number, b.title, b.introduced_date FROM law.bills b WHERE b.sponsor_bioguide_id='M001176' AND (b.title ILIKE '%stock%' OR b.title ILIKE '%ETHICS%' OR b.title ILIKE '%conflict%' OR b.title ILIKE '%Congressional Stocks%') ORDER BY b.congress DESC"
+    },
+    {
+     "label": "law.bill_text_versions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_number, version_type, url FROM law.bill_text_versions WHERE congress=119 AND bill_type='hr' AND bill_number=11236"
+    },
+    {
+     "label": "S. 1171 (118th) as introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-118s1171is/html/BILLS-118s1171is.htm"
+    },
+    {
+     "label": "H.R. 11236 as introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11236ih/xml/BILLS-119hr11236ih.xml"
+    },
+    {
+     "label": "Congressional Record 2026-12-16",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6606-2.htm"
+    }
+   ],
+   "check_run": "q546/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -51534,10 +52590,35 @@
    "kind": "factual",
    "test": "True if the Senate bill restricts only purchases, not holding or selling. False if it covers more. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Record shows Merkley saying this, and Young says the bill \"still prohibits\" purchases while keeping \"strong reporting requirements and meaningful penalties\". The S. 6024 text could not be read to check for any sale or holding restriction. The House bills I read (H.R. 7008 as engrossed, H.R. 11142 as introduced) bar purchases and also require a 7 to 14 day public notice before any sale, so whether S. 6024 drops that notice is open.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_text FROM law.bills WHERE congress=119 AND bill_type='s' AND bill_number=6024"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_seq, action_date, text FROM law.bill_actions WHERE congress=119 AND bill_type='s' AND bill_number=6024 ORDER BY action_seq"
+    },
+    {
+     "label": "Congressional Record S6606-S6608, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6606-2.htm"
+    },
+    {
+     "label": "H.R. 7008 Engrossed in House",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7008eh/html/BILLS-119hr7008eh.htm"
+    },
+    {
+     "label": "H.R. 11142 as introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11142ih/html/BILLS-119hr11142ih.htm"
+    }
+   ],
+   "check_run": "q547/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -51566,10 +52647,21 @@
    "kind": "factual",
    "test": "True if Merkley received the text less than an hour before speaking. Cannot be determined since this concerns his own receipt. False if records show earlier distribution.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The Record has Merkley saying he got the document \"less than an hour ago\". No distribution record or other source I could find speaks to when he received it, and the test says this cannot be determined.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_seq, action_date, text FROM law.bill_actions WHERE congress=119 AND bill_type='s' AND bill_number=6024 ORDER BY action_seq"
+    },
+    {
+     "label": "Congressional Record S6606-S6608, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6606-2.htm"
+    }
+   ],
+   "check_run": "q547/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -51598,10 +52690,29 @@
    "kind": "factual",
    "test": "True if the House bill does not exempt trusts controlled by family members. False if it does. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Both House texts I read (H.R. 7008 as engrossed and H.R. 11142 as introduced) exempt a trust only if no covered individual has authority over the trustee and the trustee is not a spouse, child, parent or sibling. So a trust with a family-member trustee is not exempt. The text lists \"sibling\" as well, which Merkley's description leaves out, and the House-passed December text could not be read.",
+   "evidence": [
+    {
+     "label": "law.bill_text_versions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_number, version_type, version_date, url FROM law.bill_text_versions WHERE congress=119 AND bill_type='hr' AND bill_number IN (7008,11142,6731) ORDER BY bill_number, version_date"
+    },
+    {
+     "label": "H.R. 7008 Engrossed in House",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7008eh/html/BILLS-119hr7008eh.htm"
+    },
+    {
+     "label": "H.R. 11142 as introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11142ih/html/BILLS-119hr11142ih.htm"
+    },
+    {
+     "label": "Congressional Record S6606-S6608",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6606-2.htm"
+    }
+   ],
+   "check_run": "q547/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -51630,10 +52741,19 @@
    "kind": "factual",
    "test": "True if the Senate version removed the family-controlled trust language. False if it kept it. Cannot be determined if the texts cannot be compared.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The S. 6024 text was unavailable, so the Senate and House versions could not be compared. The Record shows Merkley saying the language was removed. Young's reply does not deny it, but Merkley says Young offered a charitable-donation explanation, which does not settle the point.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6606-S6608, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6606-2.htm"
+    },
+    {
+     "label": "H.R. 7008 Engrossed in House",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7008eh/html/BILLS-119hr7008eh.htm"
+    }
+   ],
+   "check_run": "q547/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -51662,10 +52782,15 @@
    "kind": "factual",
    "test": "True if such a story was reported to be circulating. Cannot be determined since it reports rumor. False if no such report exists. (The motive is not assessed.)",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Congressional Record for Dec. 16, 2026 prints Merkley saying \"the story circulating through Capitol Hill is that language was taken out specifically to enable President Trump to continue to have his sons run his trust.\" He adds \"I don't know that that is the reason. There may be another reason.\" The test asks whether such a story was reported to be circulating, and the Record shows he reported it. The test is not wrong. The Record does not independently document the rumor, and the motive is not assessed.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Senate, Dec. 16, 2026 (pt1, pp. S6606-S6608)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6606-2.htm"
+    }
+   ],
+   "check_run": "q548/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -51801,10 +52926,29 @@
    "kind": "factual",
    "test": "True if the Senate passed a series of water bills that night. False if it did not. Cannot be determined if the record cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Congressional Record (Dec. 16, 2026) has Heinrich's unanimous-consent request to take up 14 Energy and Natural Resources bills en bloc, and Rounds then saying they \"just now passed a series of water bills.\" The warehouse records all 14 as \"Passed Senate without amendment by Voice Vote\" on 2026-12-16, including water bills H.R. 331, 831, 9785 and 1729; the package also holds non-water bills, which Heinrich acknowledged (\"water and other legislation\").",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT a.bill_number, b.title, a.action_date, a.text FROM law.bill_actions a JOIN law.bills b ON a.congress=b.congress AND a.bill_type=b.bill_type AND a.bill_number=b.bill_number WHERE a.congress=119 AND a.bill_type='hr' AND a.bill_number IN (1729,1045,4684,831,3286,7031,7254,9785,3922,6365,331,5729,900,2709) AND a.action_date>='2026-12-15' ORDER BY a.bill_number, a.action_seq"
+    },
+    {
+     "label": "Congressional Record S6610 (Rounds/Heinrich remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6610-2.htm"
+    },
+    {
+     "label": "Congressional Record S6609 (en bloc request listing 14 bills)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6609.htm"
+    },
+    {
+     "label": "Congressional Record S6609 (Bolts Ditch Act, H.R. 1729, read third time)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6609-2.htm"
+    }
+   ],
+   "check_run": "q551/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -51873,10 +53017,23 @@
    "kind": "factual",
    "test": "True if official data describe the current Western drought as the longest on record (e.g. the 'megadrought' findings). False if records show longer droughts. Cannot be determined if 'longest in recorded history' depends on definitions.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Drought.gov describes the 22-year Southwest megadrought as the driest in at least 1,200 years, and says past megadroughts occurred repeatedly between 800 and 1600. That ranks the current drought by dryness, not duration, and the page says only that it matches the duration of past megadroughts. The page is a 2022 write-up, so it does not cover 2026, and I did not read any record that rules the claim out or in.",
+   "evidence": [
+    {
+     "label": "Drought.gov, Research Spotlight: Climate-Driven Megadrought",
+     "url": "https://www.drought.gov/research-spotlight-climate-driven-megadrought"
+    },
+    {
+     "label": "Drought.gov, Colorado state page",
+     "url": "https://www.drought.gov/states/colorado"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6610-5.htm"
+    }
+   ],
+   "check_run": "q552/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -51907,10 +53064,19 @@
    "kind": "factual",
    "test": "True if official sources document contaminated groundwater (e.g. radionuclides) in Southeastern Colorado straining supplies. False if they do not. Cannot be determined if sources cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Reclamation says many people in the Arkansas Valley conduit area rely on groundwater that may contain naturally occurring radium and uranium. A 2025 USGS study found uranium above the EPA chronic standard in groundwater across 44% of a 552 km² area of the Lower Arkansas Valley. \"Straining supplies\" is supported by Reclamation's description of costly treatment alternatives, though neither source says \"dangerously\".",
+   "evidence": [
+    {
+     "label": "Reclamation, Arkansas Valley Conduit",
+     "url": "https://www.usbr.gov/gp/ecao/avc/"
+    },
+    {
+     "label": "USGS, uranium pollution in the Lower Arkansas Valley",
+     "url": "https://www.usgs.gov/publications/assessing-nonpoint-source-uranium-pollution-irrigated-stream-aquifer-system"
+    }
+   ],
+   "check_run": "q552/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -51941,10 +53107,19 @@
    "kind": "factual",
    "test": "True if the conduit was authorized in 1962 under Kennedy and remains unbuilt. False if the dates differ. Cannot be determined if records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Reclamation says the Fryingpan-Arkansas Project Act, signed in 1962 by President Kennedy, authorized the conduit. It was not built then because the communities could not afford the full cost. Construction began later, and the page lists funding through 2025 and construction on several reaches, so the full conduit is not yet complete.",
+   "evidence": [
+    {
+     "label": "Reclamation, Arkansas Valley Conduit",
+     "url": "https://www.usbr.gov/gp/ecao/avc/"
+    },
+    {
+     "label": "Reclamation, Fryingpan-Arkansas Project (authorized by P.L. 87-590, Aug. 16, 1962)",
+     "url": "https://www.usbr.gov/projects/index.php?id=460"
+    }
+   ],
+   "check_run": "q552/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -51975,10 +53150,19 @@
    "kind": "factual",
    "test": "True if Reclamation says the conduit will serve over 50,000 people in 39 communities. False if figures differ. Cannot be determined if Reclamation's figures cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "Reclamation's Arkansas Valley Conduit page says the conduit will serve 38 communities and is \"projected to serve up to 50,000 people\", not \"over 50,000 people in 39 communities\". The 50,000 figure is close to Reclamation's. The 39-community count and \"over\" differ from the page I read. A web search snippet attributed 39 communities to a 2022 Reclamation release, which I did not open, so Reclamation's own counts may vary by document.",
+   "evidence": [
+    {
+     "label": "Reclamation, Arkansas Valley Conduit",
+     "url": "https://www.usbr.gov/gp/ecao/avc/"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6610-5.htm"
+    }
+   ],
+   "check_run": "q552/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -52009,10 +53193,27 @@
    "kind": "factual",
    "test": "True if official sources show rising material costs affecting the communities' repayment. False if costs fell. Cannot be determined if sources cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The House Natural Resources report (H. Rept. 119-187) says inflation nearly doubled the project cost from $640 million to $1.3 billion. It says the bill responds by halving interest and lengthening repayment from 50 to 75 years. The 2026-01-07 White House statement also puts total costs at $1.3 billion. The wording \"rising material costs\" appears in Bennet's own March 2026 letter, not in an official source I read. No official source measures the effect on the communities' repayment, so the support is the report's cost-escalation finding plus the stated purpose of the repayment change.",
+   "evidence": [
+    {
+     "label": "House Report 119-187",
+     "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt187/html/CRPT-119hrpt187.htm"
+    },
+    {
+     "label": "OMB Statement of Administration Policy on H.R. 131",
+     "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/SAP-HR131.pdf"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6610-5.htm"
+    },
+    {
+     "label": "Bennet WRDA letter, Mar. 17, 2026",
+     "url": "https://www.bennet.senate.gov/2026/03/17/bennet-hickenlooper-boebert-hurd-push-for-passage-of-the-arkansas-valley-conduit-act/"
+    }
+   ],
+   "check_run": "q553/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -52043,10 +53244,29 @@
    "kind": "factual",
    "test": "True if the bill lowers the interest rate and provides flexible repayment terms. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The engrossed H.R. 131 text sets repayment at up to 75 years with simple interest at 50 percent of the Treasury-determined rate. Introduced S. 296 provides repayment \"without interest\" over 100 years. Both lower the interest rate and set a longer repayment schedule. The speaker says \"cut the conduit's construction costs,\" but the text changes the local repayment terms, not construction cost.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, introduced_date, latest_action_date, latest_action_text, sponsor_full_name, cosponsor_count FROM law.bills WHERE title ILIKE '%Arkansas Valley Conduit%' ORDER BY congress DESC"
+    },
+    {
+     "label": "H.R. 131 Engrossed in House",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr131eh/html/BILLS-119hr131eh.htm"
+    },
+    {
+     "label": "S. 296 as introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s296is/html/BILLS-119s296is.htm"
+    },
+    {
+     "label": "House Report 119-187",
+     "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt187/html/CRPT-119hrpt187.htm"
+    }
+   ],
+   "check_run": "q553/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -52077,10 +53297,43 @@
    "kind": "factual",
    "test": "True if the bill has bipartisan support, CBO scores no cost, and it passed both chambers unanimously. False if any part is wrong. Cannot be determined if CBO's score cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Bipartisan support is confirmed: Boebert (R) and Hurd (R) on the House bill, Bennet (D) and Hickenlooper (D) on the Senate bill. On passage, S. 296 passed the Senate by unanimous consent on 2026-12-16 and was \"Held at the desk\" in the House. The identical-purpose H.R. 131 passed the House by voice vote on 2025-07-21 and the Senate by voice vote on 2025-12-16. President Trump vetoed it on 2025-12-29, and the House override failed 248-177-1 on 2026-01-08. Whether the statement is right depends on which bill \"this bill\" means. S. 296 has not passed the House, and voice votes and unanimous consent are not recorded unanimous tallies. For cost, the committee report says CBO's estimate had not been received. I could not read CBO's own estimate, and the only figure I found is a Colorado Sun report of under $0.5 million, which is not zero. The White House statement opposes the bill as a cost to taxpayers.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, action_date, text FROM law.bill_actions WHERE congress=119 AND ((bill_type='hr' AND bill_number=131) OR (bill_type='s' AND bill_number=296)) ORDER BY bill_type, action_seq"
+    },
+    {
+     "label": "law.bill_cosponsors (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, full_name FROM law.bill_cosponsors WHERE congress=119 AND ((bill_type='hr' AND bill_number=131) OR (bill_type='s' AND bill_number=296))"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6610-5.htm"
+    },
+    {
+     "label": "House Report 119-187",
+     "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt187/html/CRPT-119hrpt187.htm"
+    },
+    {
+     "label": "OMB Statement of Administration Policy on H.R. 131",
+     "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/SAP-HR131.pdf"
+    },
+    {
+     "label": "Colorado Sun on the veto",
+     "url": "https://coloradosun.com/2025/12/31/arkansas-valley-conduit-water-pipeline-funding-vetoed-trump/"
+    },
+    {
+     "label": "Bennet press release, Jan. 8, 2026",
+     "url": "https://www.bennet.senate.gov/?p=16908"
+    }
+   ],
+   "check_run": "q553/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -52111,10 +53364,29 @@
    "kind": "factual",
    "test": "True if records show Boebert secured commitments from House leadership and the White House. Cannot be determined if commitments are not documented. False if records show otherwise.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The Congressional Record shows Bennet saying this, but I found no record documenting any commitment secured by Boebert from House leadership or the White House. The documented record points the other way: the White House opposed H.R. 131 and the President vetoed it on 2025-12-29. The search also found no White House commitment to sign, and no Boebert statement of one.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, action_date, text FROM law.bill_actions WHERE congress=119 AND ((bill_type='hr' AND bill_number=131) OR (bill_type='s' AND bill_number=296)) ORDER BY bill_type, action_seq"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6610-5.htm"
+    },
+    {
+     "label": "OMB Statement of Administration Policy on H.R. 131",
+     "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/SAP-HR131.pdf"
+    },
+    {
+     "label": "Colorado Sun on the veto",
+     "url": "https://coloradosun.com/2025/12/31/arkansas-valley-conduit-water-pipeline-funding-vetoed-trump/"
+    }
+   ],
+   "check_run": "q553/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -52179,10 +53451,23 @@
    "kind": "factual",
    "test": "True if the Senate voted on Lambert's confirmation to D.S.C. that day. False if it did not. Cannot be determined if the record cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Senate held Rollcall Vote No. 314 on the Lambert nomination on Dec. 16, 2026, and the Record shows \"The nomination was confirmed\" by 49 to 41. South Carolina Public Radio and a Yahoo/SC Daily Gazette story also report the 49-41 confirmation.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6610",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6610-5.htm"
+    },
+    {
+     "label": "SC Public Radio",
+     "url": "https://www.southcarolinapublicradio.org/sc-news/2026-12-17/senate-confirms-mcmasters-chief-legal-counsel-as-next-sc-federal-judge"
+    },
+    {
+     "label": "Yahoo/SC Daily Gazette",
+     "url": "https://www.yahoo.com/news/politics/articles/mcmaster-chief-lawyer-bench-senate-030500237.html"
+    }
+   ],
+   "check_run": "q554/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -52213,10 +53498,23 @@
    "kind": "factual",
    "test": "True if Lambert defended the governor's National Guard deployment to D.C. in litigation. False if he did not. Cannot be determined if records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "In his Sept. 15, 2026 argument, Lambert, as the governor's office attorney, defended the legality of McMaster's deployment of South Carolina National Guard troops to Washington, D.C., before the S.C. Supreme Court. The case concerned a deployment made at President Trump's request.",
+   "evidence": [
+    {
+     "label": "Yahoo/Post and Courier on the S.C. Supreme Court hearing",
+     "url": "https://www.yahoo.com/news/politics/articles/aclu-argues-sc-supreme-court-200000993.html"
+    },
+    {
+     "label": "Yahoo/SC Daily Gazette",
+     "url": "https://www.yahoo.com/news/politics/articles/mcmaster-chief-lawyer-bench-senate-030500237.html"
+    },
+    {
+     "label": "News From The States",
+     "url": "https://www.newsfromthestates.com/article/us-senators-consider-gov-mcmasters-chief-attorney-federal-judgeship"
+    }
+   ],
+   "check_run": "q554/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -52247,10 +53545,19 @@
    "kind": "factual",
    "test": "True if Lambert signed a motion supporting South Carolina giving its voter list to DOJ. False if he did not. Cannot be determined if records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Lambert signed (\"s/Wm. Grayson Lambert\") the Sept. 3, 2025 motion to intervene in Crook v. South Carolina Election Commission. The motion asks to defend the suit, which sought to block the Commission from giving the voter list to DOJ, and says it is \"not about the merits\". Its framing, in my reading, backs the state's sharing of the list: it argues the challenge ignores the federal statutes DOJ invoked and asks whether the Commission \"can (or even must)\" provide it. I read pages 1-2 and keyword hits from the rest of the 8-page filing.",
+   "evidence": [
+    {
+     "label": "Governor's motion to intervene (Democracy Docket PDF)",
+     "url": "https://www.democracydocket.com/wp-content/uploads/2025/09/2025-09-03-Governor-McMasters-motion-to-intervene.pdf"
+    },
+    {
+     "label": "News From The States photo caption naming Lambert as McMaster's attorney in the voter-data case",
+     "url": "https://www.newsfromthestates.com/article/us-senators-consider-gov-mcmasters-chief-attorney-federal-judgeship"
+    }
+   ],
+   "check_run": "q554/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -52281,10 +53588,23 @@
    "kind": "factual",
    "test": "True if Lambert defended South Carolina's abortion laws, execution methods and voting laws in court. False if he did not. Cannot be determined if records cannot be found. ('Draconian' and 'disturbing' are not assessed.)",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Lambert was the governor's counsel in the recent six-week abortion ban litigation and in the execution-secrecy shield-law case, and he argued McMaster's D.C. Guard deployment and the voter-data case. News From The States lists both the abortion-ban and execution-secrecy matters among his recent cases, and Yahoo/Post and Courier describes the shield-law case; I could not open the abortion and execution articles themselves because the Gazette returned 403. The sources I read do not show him defending South Carolina \"execution methods\" (the shield-law case concerns secrecy of execution protocols), and none shows him defending \"restrictive voting laws\" (the voter-data matter is not a voting law). \"Repeatedly\" is a loose quantifier, so the abortion part is partly confirmed and the other parts are not.",
+   "evidence": [
+    {
+     "label": "News From The States",
+     "url": "https://www.newsfromthestates.com/article/us-senators-consider-gov-mcmasters-chief-attorney-federal-judgeship"
+    },
+    {
+     "label": "Yahoo/SC Daily Gazette",
+     "url": "https://www.yahoo.com/news/politics/articles/mcmaster-chief-lawyer-bench-senate-030500237.html"
+    },
+    {
+     "label": "SC Public Radio",
+     "url": "https://www.southcarolinapublicradio.org/sc-news/2026-12-17/senate-confirms-mcmasters-chief-legal-counsel-as-next-sc-federal-judge"
+    }
+   ],
+   "check_run": "q554/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -52315,10 +53635,31 @@
    "kind": "factual",
    "test": "True if Lambert filed a Supreme Court amicus brief for Republican House members opposing gun laws. False if he did not. Cannot be determined if records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Wm. Grayson Lambert (Burr & Forman) is listed as counsel for amici on, and signed, the Oct. 25, 2019 \"Brief of Ninety-Four Members of the United States House of Representatives\" in Worman v. Healey, No. 19-404. The brief urges the Supreme Court to grant certiorari against a Massachusetts firearm and magazine ban. The 94 signers are, by name, ones I recognize as Republicans, though the brief has no party labels and Collins's release is the only party label I read (R-Ga.). Lambert was counsel for amici, not counsel of record (E. Travis Ramey).",
+   "evidence": [
+    {
+     "label": "Congressional Record, Durbin remarks on Lambert, Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6610-5.htm"
+    },
+    {
+     "label": "Brief of Ninety-Four Members of the U.S. House, Worman v. Healey, No. 19-404 (filed copy)",
+     "url": "https://www.supremecourt.gov/DocketPDF/19/19-404/120449/20191028141738392_19-404%20Amicus%20Brief.pdf"
+    },
+    {
+     "label": "Same brief (first docketed copy, with appendix of 94 signers)",
+     "url": "https://www.supremecourt.gov/DocketPDF/19/19-404/120280/20191025132527621_19-404%20Amicus%20Brief.pdf"
+    },
+    {
+     "label": "Rep. Doug Collins (R-Ga.) press release on the brief",
+     "url": "https://judiciary.house.gov/media/press-releases/collins-files-amicus-brief-in-second-amendment-case"
+    },
+    {
+     "label": "Nomination Notes on Lambert (no mention of this brief)",
+     "url": "https://nominationnotes.substack.com/p/trump-nominates-grayson-lambert-to"
+    }
+   ],
+   "check_run": "q555/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
