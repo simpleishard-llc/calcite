@@ -22,6 +22,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -203,6 +204,8 @@ class CongressBillStatusProviderTest {
     assertEquals(6832, row.get("amendment_number"));
     assertEquals("Senate", row.get("chamber"));
     assertEquals("R000608", row.get("sponsor_bioguide_id"));
+    assertNotNull(row.get("sponsor_full_name"));
+    assertEquals(row.get("sponsor_full_name"), row.get("sponsor_name"));
     assertTrue(((String) row.get("purpose")).startsWith("To apply the prohibition"));
     assertEquals(3, row.get("action_count"));
     assertEquals(0, row.get("cosponsor_count"));

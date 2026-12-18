@@ -1480,9 +1480,10 @@ partitionedTables:
     comment: >
       Amendments offered to a bill, one row per amendment, from the same GovInfo Bill Status
       XML. `amendment_type` is SAMDT (Senate) or HAMDT (House); `amendment_number` is unique
-      within (congress, amendment_type). Sponsor columns hold a member's bioguide ID and name;
-      when a committee sponsored the amendment (e.g. the Rules Committee) only `sponsor_name`
-      is set. `amended_amendment_*` is set when the amendment amends another amendment.
+      within (congress, amendment_type). `sponsor_name` is the first listed sponsor's name,
+      member or committee (e.g. the Rules Committee); `sponsor_bioguide_id` and
+      `sponsor_full_name` are NULL for a committee sponsor.
+      `amended_amendment_*` is set when the amendment amends another amendment.
       `purpose` and `description` are usually NULL. `action_count` and `cosponsor_count` count
       the amendment's own actions and cosponsors, which are the rows of
       bill_amendment_actions and bill_amendment_cosponsors; roll-call votes on amendment
@@ -1525,7 +1526,9 @@ partitionedTables:
       - name: sponsor_name
         type: string
         nullable: true
-        comment: Sponsor name when a committee sponsored (e.g. "Rules Committee"); NULL for members
+        comment: >
+          Name of the first listed sponsor: the member's display name (same as
+          sponsor_full_name) or the committee name (e.g. "Rules Committee")
       - name: sponsor_party
         type: string
         nullable: true
