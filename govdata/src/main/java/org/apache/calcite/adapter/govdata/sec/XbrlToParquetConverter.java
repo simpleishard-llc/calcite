@@ -8179,16 +8179,7 @@ public class XbrlToParquetConverter implements FileConverter {
       Document xmlDoc = null;
       String fileName = sourceFilePath.substring(sourceFilePath.lastIndexOf('/') + 1).toLowerCase();
       if (fileName.endsWith(".xml")) {
-        try {
-          DocumentBuilder builder = newSafeDocumentBuilder(true);
-          try (InputStream is = sanitizeXmlStream(
-              new ByteArrayInputStream(fileContent.getBytes(StandardCharsets.UTF_8)))) {
-            xmlDoc = builder.parse(is);
-          }
-        } catch (Exception e) {
-          throw new IOException("13D/G primary document " + fileName
-              + " is not parseable XML: " + e.getMessage(), e);
-        }
+        xmlDoc = parse13DGXml(fileContent, fileName, accession);
       }
 
       // Extract structured ownership data
@@ -8261,6 +8252,44 @@ public class XbrlToParquetConverter implements FileConverter {
 
   /** Matches a {@code <CIK>} SGML tag in an EDGAR submission header, e.g. {@code <CIK>0001067983}. */
   private static final Pattern HEADER_CENTRAL_INDEX_KEY = Pattern.compile("<CIK>(\\d+)");
+
+  /** An end tag whose closing {@code >} is missing: the next markup follows the tag name. */
+  private static final Pattern UNCLOSED_END_TAG =
+      Pattern.compile("</([A-Za-z_][A-Za-z0-9_.:-]*)(\\s*)<");
+
+  /**
+   * Parses a 13D/G structured primary document. EDGAR holds documents whose free-text element
+   * ends {@code </name} with no {@code >}. That has one possible reading, so a document that fails
+   * the strict parse and contains such a tag is parsed again with the {@code >} supplied; every
+   * other parse failure is an error.
+   */
+  Document parse13DGXml(String content, String fileName, String accession) throws IOException {
+    try {
+      try {
+        return parseXmlContent(content);
+      } catch (org.xml.sax.SAXParseException e) {
+        Matcher unclosed = UNCLOSED_END_TAG.matcher(content);
+        if (!unclosed.find()) {
+          throw e;
+        }
+        LOGGER.warn("13D/G {} of accession={} has the end tag </{} without '>'; supplying it",
+            fileName, accession, unclosed.group(1));
+        return parseXmlContent(unclosed.replaceAll("</$1>$2<"));
+      }
+    } catch (org.xml.sax.SAXException | ParserConfigurationException e) {
+      throw new IOException("13D/G primary document " + fileName
+          + " is not parseable XML: " + e.getMessage(), e);
+    }
+  }
+
+  private Document parseXmlContent(String content)
+      throws IOException, org.xml.sax.SAXException, ParserConfigurationException {
+    DocumentBuilder builder = newSafeDocumentBuilder(true);
+    try (InputStream is = sanitizeXmlStream(
+        new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8)))) {
+      return builder.parse(is);
+    }
+  }
 
   /**
    * Both CIKs of a Schedule 13D/G, read from the filing's SGML submission header.
