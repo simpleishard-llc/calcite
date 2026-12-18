@@ -579,6 +579,9 @@ public class EtlPipeline {
       int neededCount;
       // Standard mode stores filtered indices here; partitioned mode filters per-partition in Phase 5
       Set<Integer> standardUnprocessedIndices = null;
+      // Combinations of a year before the open ones that the tracker does not record as complete.
+      // Standard mode only.
+      Set<Map<String, String>> unloadedPast = new HashSet<Map<String, String>>();
 
       if (forceReprocessAll || !hasPeriod) {
         // forceReprocessAll, or a non-period table (no completion concept): process every
@@ -633,6 +636,12 @@ public class EtlPipeline {
             lookbackYears);
         completedYears.addAll(
             ClosedYears.yearsWithCompleted(combinations, standardUnprocessedIndices));
+        for (int idx : standardUnprocessedIndices) {
+          Integer year = ClosedYears.yearOf(combinations.get(idx));
+          if (year != null && !ClosedYears.isOpen(year, lookbackYears)) {
+            unloadedPast.add(combinations.get(idx));
+          }
+        }
 
         // Force-reopen the most recently published periods (lookbackPeriods) so their freshness is
         // re-evaluated — e.g. BLS restates 5 years of seasonally adjusted data each February.
@@ -799,6 +808,14 @@ public class EtlPipeline {
       // per-unit probe in processSingleBatch (below) does the real check with the substituted
       // concrete URL for each fetch unit.
       boolean sourceUrlIsTemplated = isUrlTemplated(config.getSource(), freshnessConfig);
+      // An unchanged source says nothing about a past year this table never loaded (a run over a
+      // narrower year range commits the same table-level token), so such a year is fetched.
+      boolean hasUnloadedPast = false;
+      if (standardUnprocessedIndices != null) {
+        for (int idx : standardUnprocessedIndices) {
+          hasUnloadedPast |= unloadedPast.contains(combinations.get(idx));
+        }
+      }
       if (freshnessConfig != null
           && freshnessConfig.getType() != FreshnessConfig.Type.HASH
           && dataSource instanceof HttpSource
@@ -818,7 +835,8 @@ public class EtlPipeline {
           // freshness token would skip forever, leaving the table unscannable (DuckDB
           // "Could not guess Iceberg table version"). We still probe so the token is captured
           // and persisted after the commit, letting the NEXT run skip normally.
-          if (!forceReprocessAll && !FreshnessCheck.changed(previousToken, currentToken)) {
+          boolean fullFetch = forceReprocessAll || hasUnloadedPast;
+          if (!fullFetch && !FreshnessCheck.changed(previousToken, currentToken)) {
             long elapsed = System.currentTimeMillis() - startTime;
             LOGGER.info("Pipeline '{}': freshness check UNCHANGED (token={}) — skipping fetch "
                 + "and commit ({}ms)", pipelineName, currentToken, elapsed);
@@ -830,9 +848,9 @@ public class EtlPipeline {
                 .elapsedMs(elapsed)
                 .build();
           }
-          if (forceReprocessAll && !FreshnessCheck.changed(previousToken, currentToken)) {
+          if (fullFetch && !FreshnessCheck.changed(previousToken, currentToken)) {
             LOGGER.info("Pipeline '{}': freshness token unchanged but reprocessing (no committed "
-                + "data / cleared marker) — proceeding, will re-persist token={}",
+                + "data / cleared marker / unloaded year) — proceeding, will re-persist token={}",
                 pipelineName, currentToken);
           } else {
             LOGGER.info("Pipeline '{}': freshness check CHANGED (prev={}, cur={}) — proceeding",
@@ -846,9 +864,9 @@ public class EtlPipeline {
           // Delta: when the source declares a watermark var, feed the recovered prior token
           // (e.g. the previous max updatedAt) into the fetch as the incremental lower bound so
           // the crawl pulls only records changed since the last commit. Skipped on a cold run
-          // (no prior token) and under forceReprocessAll (full rebuild), which both full-pull.
+          // (no prior token), under forceReprocessAll (full rebuild) and with an unloaded past year.
           String wmVar = freshnessConfig.getWatermarkVar();
-          if (wmVar != null && !wmVar.isEmpty() && previousToken != null && !forceReprocessAll) {
+          if (wmVar != null && !wmVar.isEmpty() && previousToken != null && !fullFetch) {
             deltaBoundVar = wmVar;
             deltaBoundValue = previousToken;
             LOGGER.info("Pipeline '{}': delta bound {}={}", pipelineName, wmVar, previousToken);
