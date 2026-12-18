@@ -22,12 +22,18 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.net.ConnectException;
 import java.net.HttpURLConnection;
+import java.net.InetSocketAddress;
 import java.net.NoRouteToHostException;
+import java.net.Socket;
 import java.net.SocketException;
 import java.net.UnknownHostException;
 import java.nio.channels.UnresolvedAddressException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.BooleanSupplier;
 
 /**
  * Waits out a short loss of the host's network instead of failing the caller in seconds.
@@ -43,6 +49,13 @@ import java.util.concurrent.atomic.AtomicLong;
  * schema is created; 0 disables waiting. Waiting is off until a model sets it:
  * the govdata schema YAMLs set 25 minutes for production runs, so a process that never loads one
  * (a unit test against an unreachable host) fails at once instead of waiting out an outage.
+ *
+ * <p>A failed connect does not by itself show that this host is offline: the server may be down
+ * or not accepting connections. So before a connect failure is waited on, a probe opens a TCP
+ * connection to well-known addresses ({@link #PROBE_TARGETS_PROPERTY}). If the probe gets
+ * through, the network is up and only that server is unreachable, and the retries stop after
+ * {@link #HOST_DOWN_MAX_WAIT_MS} instead of the full limit. A name-resolution failure is always
+ * treated as a local outage, because the probe uses IP addresses and cannot check DNS.
  */
 public final class NetworkOutageWait {
 
@@ -54,9 +67,29 @@ public final class NetworkOutageWait {
   static final long FIRST_BACKOFF_MS = 5_000L;
   static final long MAX_BACKOFF_MS = 60_000L;
 
+  /**
+   * System property (or environment variable {@code CALCITE_NETWORK_PROBE_TARGETS}) listing
+   * {@code ip:port} probe targets, comma-separated; an empty value turns the probe off, so every
+   * connect failure is waited on for the full limit.
+   */
+  static final String PROBE_TARGETS_PROPERTY = "calcite.networkProbeTargets";
+  static final String DEFAULT_PROBE_TARGETS = "1.1.1.1:443,8.8.8.8:443,9.9.9.9:443";
+  static final int PROBE_CONNECT_TIMEOUT_MS = 3_000;
+  /** How long a probe result is reused, so concurrent waiters do not each probe. */
+  static final long PROBE_CACHE_MS = 15_000L;
+  /** Retry budget for a server that is unreachable while the network is up. */
+  static final long HOST_DOWN_MAX_WAIT_MS = 120_000L;
+
   private static final AtomicLong MAX_WAIT_MS = new AtomicLong(DEFAULT_MAX_WAIT_MS);
   private static volatile long firstBackoffMs = FIRST_BACKOFF_MS;
   private static volatile long maxBackoffMs = MAX_BACKOFF_MS;
+  private static volatile long hostDownMaxWaitMs = HOST_DOWN_MAX_WAIT_MS;
+  private static volatile BooleanSupplier networkUpProbe = NetworkOutageWait::probeCached;
+
+  private static final Object PROBE_LOCK = new Object();
+  private static long probeAtNs;
+  private static boolean probeResult;
+  private static boolean probeValid;
 
   private NetworkOutageWait() {
   }
@@ -95,9 +128,19 @@ public final class NetworkOutageWait {
     maxBackoffMs = maxBackoff;
   }
 
+  /** Visible for testing: replaces the network probe and the host-down retry budget. */
+  static void configureProbe(BooleanSupplier probe, long hostDownMaxWait) {
+    networkUpProbe = probe;
+    hostDownMaxWaitMs = hostDownMaxWait;
+  }
+
   /** Visible for testing: restores the defaults. */
   static void reset() {
     configureMillis(DEFAULT_MAX_WAIT_MS, FIRST_BACKOFF_MS, MAX_BACKOFF_MS);
+    configureProbe(NetworkOutageWait::probeCached, HOST_DOWN_MAX_WAIT_MS);
+    synchronized (PROBE_LOCK) {
+      probeValid = false;
+    }
   }
 
   public static long maxWaitMs() {
@@ -128,9 +171,31 @@ public final class NetworkOutageWait {
     return false;
   }
 
+  /** True when {@code e}, or a cause, is a failure to resolve a host name. */
+  static boolean isNameResolutionFailure(Throwable e) {
+    for (Throwable t = e; t != null; t = t.getCause()) {
+      if (t instanceof UnknownHostException || t instanceof UnresolvedAddressException) {
+        return true;
+      }
+      if (t.getCause() == t) {
+        break;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * True when the outage {@code e} is only the server's: the connect failed while the probe
+   * reaches the internet. A name-resolution failure never counts, since the probe cannot test DNS.
+   */
+  static boolean isServerOnlyFailure(Throwable e) {
+    return !isNameResolutionFailure(e) && networkUpProbe.getAsBoolean();
+  }
+
   /**
    * Runs {@code action}; on an outage-type failure keeps retrying until it succeeds, fails for
-   * another reason, or the total wait passes the limit.
+   * another reason, or the total wait passes the limit. If the network is up and only the server
+   * is unreachable, the limit is {@link #HOST_DOWN_MAX_WAIT_MS} at most.
    *
    * @param what a short description of the request, for the log and the failure message
    */
@@ -139,12 +204,14 @@ public final class NetworkOutageWait {
     long startNs = 0L;
     long backoffMs = firstBackoffMs;
     int attempts = 0;
+    Boolean lastServerOnly = null;
     while (true) {
       try {
         T result = action.run();
         if (attempts > 0) {
-          LOGGER.warn("Network is back after {} s ({} retries): {}", elapsedSec(startNs), attempts,
-              what);
+          LOGGER.warn("{} is back after {} s ({} retries): {}",
+              Boolean.TRUE.equals(lastServerOnly) ? "Server" : "Network", elapsedSec(startNs),
+              attempts, what);
         }
         return result;
       } catch (IOException e) {
@@ -153,14 +220,27 @@ public final class NetworkOutageWait {
         }
         if (attempts == 0) {
           startNs = System.nanoTime();
-          LOGGER.warn("Network unavailable, waiting up to {} s for it to return: {}: {}",
-              limitMs / 1000, what, e.toString());
+        }
+        boolean serverOnly = isServerOnlyFailure(e);
+        long effectiveLimitMs = serverOnly ? Math.min(limitMs, hostDownMaxWaitMs) : limitMs;
+        if (lastServerOnly == null || lastServerOnly != serverOnly) {
+          if (serverOnly) {
+            LOGGER.warn("Server unreachable but the network is up, retrying for up to {} s: {}: {}",
+                effectiveLimitMs / 1000, what, e.toString());
+          } else {
+            LOGGER.warn("Network unavailable, waiting up to {} s for it to return: {}: {}",
+                effectiveLimitMs / 1000, what, e.toString());
+          }
+          lastServerOnly = serverOnly;
         }
         long elapsedMs = (System.nanoTime() - startNs) / 1_000_000L;
-        if (elapsedMs + backoffMs > limitMs) {
-          IOException failure = new IOException("Network unavailable for " + elapsedMs / 1000
-              + " s (limit " + limitMs / 1000 + " s), giving up: " + what + ": " + e, e);
-          LOGGER.warn("Network still unavailable after {} s, failing: {}", elapsedMs / 1000, what);
+        if (elapsedMs + backoffMs > effectiveLimitMs) {
+          String reason = serverOnly
+              ? "Server unreachable (network up) for " : "Network unavailable for ";
+          IOException failure = new IOException(reason + elapsedMs / 1000
+              + " s (limit " + effectiveLimitMs / 1000 + " s), giving up: " + what + ": " + e, e);
+          LOGGER.warn("{} still unavailable after {} s, failing: {}",
+              serverOnly ? "Server" : "Network", elapsedMs / 1000, what);
           throw failure;
         }
         attempts++;
@@ -181,6 +261,62 @@ public final class NetworkOutageWait {
       conn.connect();
       return conn;
     });
+  }
+
+  /** Runs the probe at most once per {@link #PROBE_CACHE_MS} across all threads. */
+  private static boolean probeCached() {
+    synchronized (PROBE_LOCK) {
+      long now = System.nanoTime();
+      if (probeValid && (now - probeAtNs) / 1_000_000L < PROBE_CACHE_MS) {
+        return probeResult;
+      }
+      probeResult = probeNow(probeTargets());
+      probeAtNs = System.nanoTime();
+      probeValid = true;
+      return probeResult;
+    }
+  }
+
+  /** True if a TCP connection to any target succeeds; false for an empty list. */
+  static boolean probeNow(List<InetSocketAddress> targets) {
+    for (InetSocketAddress target : targets) {
+      try (Socket s = new Socket()) {
+        s.connect(target, PROBE_CONNECT_TIMEOUT_MS);
+        return true;
+      } catch (IOException ignored) {
+        // try the next target
+      }
+    }
+    return false;
+  }
+
+  /** Parses the configured {@code ip:port} targets; malformed entries are skipped. */
+  static List<InetSocketAddress> probeTargets() {
+    String spec = System.getProperty(PROBE_TARGETS_PROPERTY);
+    if (spec == null) {
+      spec = System.getenv("CALCITE_NETWORK_PROBE_TARGETS");
+    }
+    if (spec == null) {
+      spec = DEFAULT_PROBE_TARGETS;
+    }
+    List<InetSocketAddress> targets = new ArrayList<>();
+    for (String part : spec.split(",")) {
+      String p = part.trim();
+      int colon = p.lastIndexOf(':');
+      if (colon <= 0 || colon == p.length() - 1) {
+        continue;
+      }
+      try {
+        String host = p.substring(0, colon);
+        if (host.startsWith("[") && host.endsWith("]")) {
+          host = host.substring(1, host.length() - 1);
+        }
+        targets.add(new InetSocketAddress(host, Integer.parseInt(p.substring(colon + 1))));
+      } catch (IllegalArgumentException e) {
+        LOGGER.debug("Skipping malformed network probe target '{}'", p);
+      }
+    }
+    return Collections.unmodifiableList(targets);
   }
 
   private static long elapsedSec(long startNs) {
