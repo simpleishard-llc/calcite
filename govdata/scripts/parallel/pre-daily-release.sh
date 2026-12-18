@@ -33,8 +33,8 @@
 #               still queued or in progress is waited for (CI_WAIT_SECS, default 90 min; a head with
 #               no run yet gets CI_NONE_GRACE_SECS, default 5 min). A run that failed only while
 #               resolving a dependency or plugin, or only because jobs never got a runner (cancelled
-#               with no steps), is rerun once (failed jobs) and waited for again, with a fresh
-#               CI_WAIT_SECS. A poll that hits a
+#               with no steps) or were stopped at their timeout-minutes, is rerun once (failed jobs)
+#               and waited for again, with a fresh CI_WAIT_SECS. A poll that hits a
 #               transport error or a GitHub rate limit is retried within the same wait budget (an exhausted
 #               hourly limit is waited out to its reset time). A cancelled, failed or missing
 #               run, a timeout, or a run that cannot be read, is not green: nothing is released or
@@ -361,21 +361,53 @@ ci_setup_failure() {
   grep -qE "could not resolve plugin artifact|Could not resolve [a-zA-Z0-9_.:-]+:[a-zA-Z0-9_.:-]+" <<<"$log"
 }
 
-# ci_never_ran <run-url>: 0 when every job of the run that did not succeed or get skipped was
-# cancelled before its first step (GitHub could not hand it to a runner), so no code under test
-# failed. A job cancelled after it started, or any failed job, makes this non-zero.
-ci_never_ran() {
-  local id="${1##*/}" jobs
+# ci_stalled <run-url> <sha> <run-conclusion>: 0 when no job of the run that did not succeed or get
+# skipped reached a verdict on the code, printing why. Such a job was either cancelled before its
+# first step (GitHub could not hand it to a runner) or was stopped after running for its whole
+# timeout-minutes in <sha>'s workflow (a hung step). A run whose conclusion is not "failure" counts
+# only if a job timed out, so a run cancelled by a person or a newer push is left alone. A job
+# cancelled sooner than its timeout, or any failed job, makes this non-zero.
+ci_stalled() {
+  local id="${1##*/}" jobs workflow
   [[ "$id" =~ ^[0-9]+$ ]] || return 1
   if ! jobs="$(gh run view "$id" --repo "$FORK" --json jobs 2>&1)"; then
-    log "ERROR: CI gate: the jobs of $1 could not be read: ${jobs//$'\n'/ }"
+    log "ERROR: CI gate: the jobs of $1 could not be read: ${jobs//$'\n'/ }" >&2
+    return 1
+  fi
+  if ! workflow="$(git show "$2:.github/workflows/$CI_WORKFLOW" 2>&1)"; then
+    log "ERROR: CI gate: the workflow of $2 could not be read: ${workflow//$'\n'/ }" >&2
     return 1
   fi
   python3 -I -c '
-import json, sys
-bad = [j for j in json.loads(sys.stdin.read())["jobs"] if j["conclusion"] not in ("success", "skipped")]
-sys.exit(0 if bad and all(j["conclusion"] == "cancelled" and not j["steps"] for j in bad) else 1)
-' <<<"$jobs"
+import json, sys, yaml
+from datetime import datetime
+workflow = yaml.load(sys.argv[1], Loader=yaml.BaseLoader)
+limits = {j.get("name", key): int(j["timeout-minutes"]) * 60
+          for key, j in workflow["jobs"].items() if "timeout-minutes" in j}
+def at(stamp):
+    return datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ")
+never, timed_out = [], []
+for job in json.loads(sys.stdin.read())["jobs"]:
+    if job["conclusion"] in ("success", "skipped"):
+        continue
+    if job["conclusion"] not in ("cancelled", "timed_out"):
+        sys.exit(1)
+    if not job["steps"]:
+        never.append(job["name"])
+    elif (job["name"] in limits
+          and (at(job["completedAt"]) - at(job["startedAt"])).total_seconds() >= limits[job["name"]]):
+        timed_out.append(job["name"])
+    else:
+        sys.exit(1)
+if not timed_out and (not never or sys.argv[2] != "failure"):
+    sys.exit(1)
+why = []
+if never:
+    why.append("jobs cancelled before any step ran (no runner)")
+if timed_out:
+    why.append("jobs stopped at their timeout: " + ", ".join(timed_out))
+print("had " + "; ".join(why))
+' "$workflow" "$3" <<<"$jobs"
 }
 
 # ci_query_covering <head>: ci_query over the commits whose run covers <head>: those that differ
@@ -464,14 +496,19 @@ ci_gate() {
           ci_reason="CI rerun for $run_sha (code commit $code_sha) did not start within ${CI_RERUN_START_SECS}s; run still completed/${run_conclusion:-none} $run_url"
           return 1
         fi
-        # A run that failed without any code under test failing (dependency resolution, or jobs
-        # that never got a runner) is rerun once (failed jobs only) and waited for again; any other
-        # failure, or a second one, refuses.
+        # A run that failed without any code under test failing (dependency resolution, jobs that
+        # never got a runner, or jobs stopped at their timeout) is rerun once (failed jobs only) and
+        # waited for again; any other failure, or a second one, refuses.
         rerun_why=""
-        if ! $DRY_RUN && ! $rerun_done && [ "$run_conclusion" = failure ]; then
-          if ci_setup_failure "$run_url"; then rerun_why="failed resolving dependencies (no code compiled)"
-          elif ci_never_ran "$run_url"; then rerun_why="had jobs cancelled before any step ran (no runner)"
-          fi
+        if ! $DRY_RUN && ! $rerun_done; then
+          case "$run_conclusion" in
+            failure|cancelled|timed_out)
+              if [ "$run_conclusion" = failure ] && ci_setup_failure "$run_url"; then
+                rerun_why="failed resolving dependencies (no code compiled)"
+              else
+                rerun_why="$(ci_stalled "$run_url" "$run_sha" "$run_conclusion")" || rerun_why=""
+              fi ;;
+          esac
         fi
         if [ -n "$rerun_why" ]; then
           if gh run rerun "${run_url##*/}" --failed --repo "$FORK" >/dev/null 2>&1; then
