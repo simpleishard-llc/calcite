@@ -183,6 +183,50 @@ class ExclusionProbeTest {
         agg, Collections.<String>emptySet(), s -> agg));
   }
 
+  private static com.fasterxml.jackson.databind.JsonNode exclusionWarning(String sql,
+      ExclusionProbe.SqlRunner runner) {
+    ObjectNode env = QuestionDiagnostics.forQuery(null, sql, rows("Ohio"), 500, runner);
+    for (com.fasterxml.jackson.databind.JsonNode x : env.get("diagnostics").get("warnings")) {
+      if ("explicit_exclusion".equals(x.get("type").asText())) {
+        return x;
+      }
+    }
+    return null;
+  }
+
+  @Test void predicateThatRemovedNothingIsDroppedFromAMixedList() {
+    com.fasterxml.jackson.databind.JsonNode w = exclusionWarning(
+        "SELECT state_name, v FROM t p WHERE p.county_name <> 'Texas' "
+            + "AND p.male_officers IS NOT NULL",
+        // Rows are removed only by the county_name predicate.
+        s -> s.contains("county_name") ? rows("Ohio") : rows("Ohio", "Iowa"));
+    assertEquals(1, w.get("predicates").size());
+    assertEquals("p.county_name <> 'Texas'", w.get("predicates").get(0).asText());
+    assertEquals("high", w.get("severity").asText());
+  }
+
+  @Test void predicatesRemovingTheSameRowsAreNotBothCleared() {
+    com.fasterxml.jackson.databind.JsonNode w = exclusionWarning(
+        "SELECT state_name, v FROM t WHERE a IS NOT NULL AND b IS NOT NULL",
+        s -> s.contains("a IS NOT NULL") || s.contains("b IS NOT NULL")
+            ? rows("Ohio") : rows("Ohio", "Iowa"));
+    assertEquals(1, w.get("predicates").size());
+    assertEquals("b IS NOT NULL", w.get("predicates").get(0).asText());
+  }
+
+  @Test void failedZeroRowCheckKeepsThePredicateAndSaysWhy() {
+    com.fasterxml.jackson.databind.JsonNode w = exclusionWarning(
+        "SELECT state_name, v FROM t WHERE a IS NOT NULL AND b IS NOT NULL",
+        s -> {
+          if (s.endsWith("WHERE 1 = 1")) {
+            return rows("Ohio", "Iowa");
+          }
+          throw new java.sql.SQLException("timed out");
+        });
+    assertEquals(2, w.get("predicates").size());
+    assertTrue(w.get("zero_row_check_unavailable").asText().contains("timed out"));
+  }
+
   /** Issue #961 query shape: a single-row aggregate whose alias contains "county". */
   private static final String ISSUE_961_SQL =
       "WITH cz AS (SELECT c.county_fips, z.cbsa_code, SUM(c.res_ratio*z.res_ratio) AS share "

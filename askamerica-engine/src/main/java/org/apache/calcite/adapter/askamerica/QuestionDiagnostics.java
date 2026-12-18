@@ -1176,6 +1176,38 @@ final class QuestionDiagnostics {
         .compile("(?i)(?:LAG|LEAD)\\s*\\([^)]*\\)\\s*(?:OVER\\s*\\([^)]*\\))?[^,]{0,80}?"
             + "\\bAS\\s+([A-Za-z_][A-Za-z0-9_]*)");
 
+    /** The hand-written exclusion predicates in {@code text}, one entry per occurrence. */
+    static java.util.List<String> exclusionPredicates(String text,
+            java.util.Set<String> diffAliases) {
+        java.util.List<String> predicates = new java.util.ArrayList<>();
+        java.util.regex.Matcher m = NOT_EQUAL_LITERAL.matcher(text);
+        while (m.find()) {
+            predicates.add(m.group(1) + " <> '" + m.group(2) + "'");
+        }
+        m = NOT_IN_LIST.matcher(text);
+        while (m.find()) {
+            predicates.add(m.group(1) + " NOT IN (" + m.group(2).trim() + ")");
+        }
+        m = IS_NOT_NULL.matcher(text);
+        while (m.find()) {
+            String col = m.group(1);
+            String bare = col.substring(col.lastIndexOf('.') + 1);
+            if (!diffAliases.contains(bare.toLowerCase(Locale.ROOT))) {
+                predicates.add(col + " IS NOT NULL");
+            }
+        }
+        return predicates;
+    }
+
+    private static boolean excludesPivotalUnit(String predicate) {
+        java.util.regex.Matcher m = NOT_EQUAL_LITERAL.matcher(predicate);
+        if (m.matches()) {
+            return PIVOTAL_UNIT.matcher(m.group(2)).find();
+        }
+        m = NOT_IN_LIST.matcher(predicate);
+        return m.find() && PIVOTAL_UNIT.matcher(m.group(2)).find();
+    }
+
     /**
      * Caller SQL that removes units by hand — {@code <> 'District of Columbia'},
      * {@code NOT IN (...)}, {@code x IS NOT NULL} on a covariate. Each is a legitimate
@@ -1198,48 +1230,38 @@ final class QuestionDiagnostics {
             // Unparsed SQL cannot be split into clauses; the probe reports the parse failure.
             scan = sql;
         }
-        ArrayNode predicates = MAPPER.createArrayNode();
-        boolean pivotal = false;
-        java.util.regex.Matcher m = NOT_EQUAL_LITERAL.matcher(scan);
-        while (m.find()) {
-            predicates.add(m.group(1) + " <> '" + m.group(2) + "'");
-            pivotal |= PIVOTAL_UNIT.matcher(m.group(2)).find();
-        }
-        m = NOT_IN_LIST.matcher(scan);
-        while (m.find()) {
-            predicates.add(m.group(1) + " NOT IN (" + m.group(2).trim() + ")");
-            pivotal |= PIVOTAL_UNIT.matcher(m.group(2)).find();
-        }
         java.util.Set<String> diffAliases = new java.util.HashSet<>();
         java.util.regex.Matcher da = DIFF_COLUMN_ALIAS.matcher(sql);
         while (da.find()) {
             diffAliases.add(da.group(1).toLowerCase(Locale.ROOT));
         }
-        m = IS_NOT_NULL.matcher(scan);
-        while (m.find()) {
-            String col = m.group(1);
-            String bare = col.contains(".") ? col.substring(col.lastIndexOf('.') + 1) : col;
-            if (diffAliases.contains(bare.toLowerCase(Locale.ROOT))) {
-                continue;
-            }
-            predicates.add(col + " IS NOT NULL");
+        ArrayNode predicates = MAPPER.createArrayNode();
+        for (String p : exclusionPredicates(scan, diffAliases)) {
+            predicates.add(p);
         }
         if (predicates.size() == 0) {
             return;
         }
-        ObjectNode w = warning("explicit_exclusion", pivotal ? HIGH : CAUTION,
+        ObjectNode w = warning("explicit_exclusion", CAUTION,
             "This SQL removes units by hand. Every excluded unit is a modelling decision the "
             + "reader has to be able to see: name the units these predicates removed, report "
             + "the headline statistic with and without them, and say what the exclusion "
             + "changed. Dropping a null-covariate row is still an exclusion — the units with "
-            + "the missing value are not a random subset of the ones you selected."
-            + (pivotal ? " One of the excluded values is a unit questions routinely single "
-                + "out for a with-and-without test; leaving it out silently is the failure "
-                + "that test exists to catch." : ""));
+            + "the missing value are not a random subset of the ones you selected.");
         w.set("predicates", predicates);
         w.put("recipe", "report-what-an-exclusion-changed-not-only-that-you-made-one");
         if (ExclusionProbe.annotate(w, sql, originalRows, diffAliases, runner)) {
             return;
+        }
+        // Judged after the probe, on the predicates that survived it.
+        for (JsonNode p : w.get("predicates")) {
+            if (excludesPivotalUnit(p.asText())) {
+                w.put("severity", HIGH);
+                w.put("note", w.get("note").asText() + " One of the excluded values is a unit "
+                    + "questions routinely single out for a with-and-without test; leaving it "
+                    + "out silently is the failure that test exists to catch.");
+                break;
+            }
         }
         warnings.add(w);
     }

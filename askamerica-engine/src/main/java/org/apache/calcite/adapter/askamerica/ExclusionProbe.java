@@ -29,12 +29,14 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * Names the units a caller's hand-written exclusion predicates removed.
@@ -91,7 +93,8 @@ final class ExclusionProbe {
    *
    * <p>Returns true when the statement without its exclusions returns exactly the rows the
    * caller's statement did, which proves the predicates removed nothing and the warning has
-   * nothing to report.
+   * nothing to report. When only some of the warning's {@code predicates} removed nothing,
+   * those are taken off the list.
    *
    * @param originalRows rows the caller's SQL returned, or null to have the probe run it
    * @param diffAliases  lower-cased aliases of LAG/LEAD-differenced columns, whose null filter is
@@ -106,7 +109,8 @@ final class ExclusionProbe {
       String relaxed = relax(sql, diffAliases);
       ArrayNode original = originalRows != null ? originalRows : runner.run(sql);
       ArrayNode wider = runner.run(relaxed);
-      if (original.equals(wider)) {
+      if (original.equals(wider)
+          || pruneInertPredicates(warning, sql, original, diffAliases, runner)) {
         return true;
       }
       String label = labelColumn(original, wider, OutputShape.of(sql));
@@ -139,11 +143,71 @@ final class ExclusionProbe {
   }
 
   /**
+   * Takes off the warning's {@code predicates} each one whose removal leaves the caller's rows
+   * unchanged, and returns true when none is left. Predicates are removed cumulatively, so two
+   * that only filter the same rows are not both cleared. A predicate that also appears where it
+   * cannot be removed ({@code HAVING}, join {@code ON}, inside {@code OR}) stays listed, as does
+   * one whose check could not be run; the latter is reported in
+   * {@code zero_row_check_unavailable}.
+   */
+  private static boolean pruneInertPredicates(ObjectNode warning, String sql, ArrayNode original,
+      Set<String> diffAliases, SqlRunner runner) throws Exception {
+    JsonNode listed = warning.get("predicates");
+    // A single predicate is what the whole-statement comparison has already tested.
+    if (listed == null || listed.size() < 2) {
+      return false;
+    }
+    List<String> inScan = QuestionDiagnostics.exclusionPredicates(
+        rowRemovingText(sql), diffAliases);
+    List<String> removable = new ArrayList<>();
+    relax(sql, diffAliases, term -> {
+      removable.addAll(QuestionDiagnostics.exclusionPredicates(term, diffAliases));
+      return true;
+    });
+    Set<String> inert = new LinkedHashSet<>();
+    for (JsonNode node : listed) {
+      String predicate = node.asText();
+      if (inert.contains(predicate) || Collections.frequency(removable, predicate)
+          != Collections.frequency(inScan, predicate)) {
+        continue;
+      }
+      Set<String> trial = new LinkedHashSet<>(inert);
+      trial.add(predicate);
+      try {
+        ArrayNode rows = runner.run(relax(sql, diffAliases, term ->
+            !Collections.disjoint(
+                QuestionDiagnostics.exclusionPredicates(term, diffAliases), trial)));
+        // A result at the row cap is only a prefix, so equality would prove nothing.
+        if (rows.size() < RELAXED_ROW_LIMIT && original.equals(rows)) {
+          inert.add(predicate);
+        }
+      } catch (Exception e) {
+        warning.put("zero_row_check_unavailable", predicate + ": " + e.getMessage());
+      }
+    }
+    ArrayNode kept = warning.arrayNode();
+    for (JsonNode node : listed) {
+      if (!inert.contains(node.asText())) {
+        kept.add(node.asText());
+      }
+    }
+    warning.set("predicates", kept);
+    return kept.size() == 0;
+  }
+
+  /**
    * The statement with every exclusion conjunct removed from its {@code WHERE} clauses.
    *
    * @throws Unavailable when the SQL does not parse or contains no removable conjunct
    */
   static String relax(String sql, Set<String> diffAliases) throws Unavailable {
+    return relax(sql, diffAliases, term -> true);
+  }
+
+  /** As {@link #relax(String, Set)}, removing only the exclusion conjuncts whose source text
+   *  {@code remove} accepts. */
+  private static String relax(String sql, Set<String> diffAliases, Predicate<String> remove)
+      throws Unavailable {
     if (sql.indexOf('\t') >= 0) {
       // Parser columns count a tab as several characters, which would misplace the cuts.
       sql = sql.replace('\t', ' ');
@@ -174,7 +238,7 @@ final class ExclusionProbe {
       List<SqlNode> kept = new ArrayList<>();
       int removed = 0;
       for (SqlNode term : terms) {
-        if (isExclusion(term, diffAliases)) {
+        if (isExclusion(term, diffAliases) && remove.test(source(term, lineStarts, text))) {
           removed++;
         } else {
           kept.add(term);
@@ -303,6 +367,11 @@ final class ExclusionProbe {
       out[i] = starts.get(i);
     }
     return out;
+  }
+
+  private static String source(SqlNode node, int[] lineStarts, String text) {
+    int[] span = span(node, lineStarts, text);
+    return text.substring(span[0], span[1]);
   }
 
   /** Half-open character range of a node in the source text. */
