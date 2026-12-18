@@ -123,6 +123,11 @@ public class PrivateSchoolsTransformer implements ResponseTransformer {
       if (headerLine == null) {
         throw new IOException("empty CSV");
       }
+      // The 2017-18 file opens with a UTF-8 byte-order mark, which reads as three ISO-8859-1
+      // characters glued to the first header.
+      if (headerLine.startsWith("\u00EF\u00BB\u00BF")) {
+        headerLine = headerLine.substring(3);
+      }
       List<String> headers = CsvRecordReader.splitFields(headerLine, ',');
       String line;
       while ((line = CsvRecordReader.readRecord(reader)) != null) {
@@ -141,6 +146,7 @@ public class PrivateSchoolsTransformer implements ResponseTransformer {
     ObjectNode row = MAPPER.createObjectNode();
     row.put("year", year);
     putStr(row, "pin", col(h, v, "PPIN", false));
+    putDouble(row, "school_weight", col(h, v, "PFNLWT", false));
     putStr(row, "school_name", col(h, v, "PINST", false));
     putStr(row, "address", col(h, v, "PADDRS", false));
     putStr(row, "city", col(h, v, "PCITY", false));
