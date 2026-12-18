@@ -1342,3 +1342,40 @@ SELECT 'disasters', 'fema_nri_by_county', 'T7_eal_composite_ge_hazard',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/fema_nri_by_county', allow_moved_paths := true)
       WHERE earthquake_eal_total > eal_total + 1 OR hurricane_eal_total > eal_total + 1
          OR wildfire_eal_total > eal_total + 1 OR tornado_eal_total > eal_total + 1);
+
+-- ---------------------------------------------------------------------------
+-- TABLE: wildfire_occurrence_by_owner_year_fpa (USFS FPA FOD by owner, ops#2200)
+-- ---------------------------------------------------------------------------
+
+INSERT INTO dq_results
+SELECT 'disasters', 'wildfire_occurrence_by_owner_year_fpa', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Table has rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildfire_occurrence_by_owner_year_fpa', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'disasters', 'wildfire_occurrence_by_owner_year_fpa', 'T2_row_count',
+  CASE WHEN n = 33 THEN 'pass' ELSE 'fail' END, n, 33, 'Fire years 1992-2024 all loaded'
+FROM (SELECT COUNT(DISTINCT fire_year) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildfire_occurrence_by_owner_year_fpa', allow_moved_paths := true) WHERE fire_year BETWEEN 1992 AND 2024);
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildfire_occurrence_by_owner_year_fpa', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'disasters', 'wildfire_occurrence_by_owner_year_fpa', 'T4_all_null_cols',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'No column is entirely null'
+FROM (SELECT COUNT(*) AS n FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildfire_occurrence_by_owner_year_fpa', allow_moved_paths := true)) WHERE null_percentage = 100);
+
+INSERT INTO dq_results
+SELECT 'disasters', 'wildfire_occurrence_by_owner_year_fpa', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'No null key values'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildfire_occurrence_by_owner_year_fpa', allow_moved_paths := true) WHERE fire_year IS NULL OR state_abbr IS NULL OR owner_descr IS NULL);
+
+INSERT INTO dq_results
+SELECT 'disasters', 'wildfire_occurrence_by_owner_year_fpa', 'T7_expected_range',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Years outside 40k-150k fires or 1.5M-12M acres nationally'
+FROM (SELECT COUNT(*) AS bad FROM (SELECT fire_year, SUM(fire_count) AS f, SUM(fire_size_acres) AS a FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildfire_occurrence_by_owner_year_fpa', allow_moved_paths := true) GROUP BY fire_year) WHERE f NOT BETWEEN 40000 AND 150000 OR a NOT BETWEEN 1500000 AND 12000000);
+
+INSERT INTO dq_results
+SELECT 'disasters', 'wildfire_occurrence_by_owner_year_fpa', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Unique (fire_year, state_abbr, owner_descr)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildfire_occurrence_by_owner_year_fpa', allow_moved_paths := true) GROUP BY fire_year, state_abbr, owner_descr HAVING COUNT(*) > 1));
+
