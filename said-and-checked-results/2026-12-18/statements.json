@@ -3730,10 +3730,39 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Trump's Supreme Court filing in the Carroll case argues he acted in his official capacity and seeks substitution of the United States, and denies the assault. False if the filing does not make these arguments. Cannot be determined if the filing cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Trump's petition in No. 26-141 asks whether the United States should be substituted under the Westfall Act because he acted \"within the scope of his office\" in making the statements from the White House. It also recounts his denials that the assault happened, and the Justice Department's petition (26-142, granted Dec. 16) makes the same substitution argument. The petition argues immunity and substitution rather than the denial in its own voice, so the \"denies the assault\" element rests on the statements the petition quotes.",
+   "evidence": [
+    {
+     "label": "NPR Up First newsletter, Dec. 17 2026",
+     "url": "https://www.npr.org/2026/12/17/g-s1-159899/up-first-newsletter-jeffrey-epstein-transparency-bill-trump-e-jean-carroll-howard-lutnick"
+    },
+    {
+     "label": "NPR Dec. 16 story",
+     "url": "https://www.npr.org/2026/12/16/nx-s1-6081351/e-jean-carroll-trump-defamation-supreme-court"
+    },
+    {
+     "label": "SCOTUSblog case page, United States v. Carroll",
+     "url": "https://www.scotusblog.com/cases/united-states-v-carroll/"
+    },
+    {
+     "label": "SCOTUSblog, Trump asks Supreme Court to hear appeal",
+     "url": "https://www.scotusblog.com/2026/07/trump-asks-supreme-court-to-hear-appeal-of-83-million-defamation-verdict-against-him/"
+    },
+    {
+     "label": "Supreme Court docket 26-141",
+     "url": "https://www.supremecourt.gov/docket/docketfiles/html/public/26-141.html"
+    },
+    {
+     "label": "Trump petition, No. 26-141",
+     "url": "https://www.supremecourt.gov/DocketPDF/26/26-141/417484/20260728152024760_26-%20Petition.pdf"
+    },
+    {
+     "label": "United States petition, No. 26-142",
+     "url": "https://www.supremecourt.gov/DocketPDF/26/26-142/417503/20260730165551636_US%20v.%20Carroll%2026-142%20-%20Cert.%20Pet_2.pdf"
+    }
+   ],
+   "check_run": "q241/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3858,10 +3887,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the NDAA has been enacted for 65 consecutive fiscal years. False if the streak is a different length. Cannot be determined if the count cannot be confirmed.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Roll Call quotes Rogers saying the NDAA has become law for 65 straight fiscal years, and Holland & Knight counts the FY2026 act as the 65th consecutive annual authorization. The FY2027 bill was defeated 205-216 on Dec. 16, so it is not part of the streak.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, title, latest_action_text, latest_action_date FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=11244"
+    },
+    {
+     "label": "Roll Call story",
+     "url": "https://rollcall.com/2026/12/17/gop-chairman-trump-needs-to-accept-iran-restrictions-in-ndaa"
+    },
+    {
+     "label": "Holland & Knight FY2026 NDAA alert",
+     "url": "https://hklaw.com/en/insights/publications/2025/12/fy-2026-national-defense-authorization-act"
+    },
+    {
+     "label": "Congressional Record Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7266-6.htm"
+    }
+   ],
+   "check_run": "q242/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4572,10 +4620,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if HUD rules impose restrictions on religious grant recipients that a court or HUD's own legal analysis has found unconstitutional. False if courts have upheld them. Cannot be determined if the claim turns on an unresolved legal reading.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The test's second branch is met on its face. HUD's own determination, made with DOJ's OLC analysis, is that parts of § 5.109 are unconstitutional, and the statement is that analysis restated. No court has held § 5.109 unconstitutional, and the OLC opinion I read is addressed to HHS programs.",
+   "evidence": [
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/exclusive-trump-hud-chief-takes-aim-federal-funding-restrictions-faith-based-charities"
+    },
+    {
+     "label": "DOJ OLC opinion summary page",
+     "url": "https://www.justice.gov/olc/opinion/constitutionality-religious-restrictions-use-federal-funds"
+    },
+    {
+     "label": "24 CFR 5.109 (4-1-25 ed.)",
+     "url": "https://www.hud.gov/sites/dfiles/Main/documents/CFR-2025-title24-vol1-sec5-109.pdf"
+    }
+   ],
+   "check_run": "q244/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4668,10 +4729,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a court has held that these provisions of 24 C.F.R. 5.109 violate the Free Exercise Clause. False if a court has upheld them. Cannot be determined if it turns on legal interpretation not yet decided.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "No court has held these § 5.109 provisions to violate the Free Exercise Clause, and none has upheld them. Trinity Lutheran (2017) struck down a Missouri status-based exclusion from a state grant program. I read the Trinity Lutheran syllabus only; Carson v. Makin is cited by Fox and by secondary summaries but I did not read it. Applying them to § 5.109's separation and use rules is the executive branch's legal reading, so the test's undecided branch applies.",
+   "evidence": [
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/exclusive-trump-hud-chief-takes-aim-federal-funding-restrictions-faith-based-charities"
+    },
+    {
+     "label": "Trinity Lutheran v. Comer, slip op.",
+     "url": "https://www.supremecourt.gov/opinions/16pdf/15-577_khlp.pdf"
+    },
+    {
+     "label": "24 CFR 5.109",
+     "url": "https://www.hud.gov/sites/dfiles/Main/documents/CFR-2025-title24-vol1-sec5-109.pdf"
+    },
+    {
+     "label": "DOJ OLC summary",
+     "url": "https://www.justice.gov/olc/opinion/constitutionality-religious-restrictions-use-federal-funds"
+    }
+   ],
+   "check_run": "q244/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4700,10 +4778,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Supreme Court has held that funding religious entities on equal terms does not violate the Establishment Clause in a way that covers these provisions. False if precedent requires them. Cannot be determined if it turns on unsettled legal interpretation.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "DOJ's OLC concluded that such restrictions are not required by the Establishment Clause (summary page read). I found no Supreme Court holding that the Clause permits direct funding of explicitly religious activities, which is what § 5.109(d), (e) and (j) restrict. The Establishment Clause claim therefore rests on an unsettled legal reading and the executive branch's own analysis.",
+   "evidence": [
+    {
+     "label": "DOJ OLC opinion summary page",
+     "url": "https://www.justice.gov/olc/opinion/constitutionality-religious-restrictions-use-federal-funds"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/exclusive-trump-hud-chief-takes-aim-federal-funding-restrictions-faith-based-charities"
+    },
+    {
+     "label": "24 CFR 5.109",
+     "url": "https://www.hud.gov/sites/dfiles/Main/documents/CFR-2025-title24-vol1-sec5-109.pdf"
+    }
+   ],
+   "check_run": "q244/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4780,10 +4871,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the NTSB's findings on the January 2025 collision say ADS-B broadcast equipment on both aircraft would have prevented it. False if the NTSB says it would not have. Cannot be determined if the NTSB did not reach that conclusion.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "The NTSB report (AIR-26-02) says ADS-B Out \"would not have improved\" the information the jet crew or the controller received, because the jet lacked ADS-B In. It says ADS-B In would have alerted the jet crew 59 seconds before impact and the helicopter crew 48 seconds before, and that such technology \"could have\" enabled earlier action. It does not find that the collision would have been avoided entirely.",
+   "evidence": [
+    {
+     "label": "NTSB Aviation Investigation Report AIR-26-02, executive summary pp. 22-25, plus find hits on pp. 174-180 and 301",
+     "url": "https://www.ntsb.gov/investigations/AccidentReports/Reports/AIR2602.pdf"
+    },
+    {
+     "label": "Christian Science Monitor, Dec. 17, 2026",
+     "url": "https://www.csmonitor.com/USA/Politics/2026/1217/aviation-safety-bill-rotor-act?icid=rss"
+    }
+   ],
+   "check_run": "q245/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4848,10 +4948,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if court filings by Omar's lawyers say the search was neither justified nor lawful and call the investigation politically motivated. False if no such filing or statement exists. Cannot be determined if the filings cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Omar's lawyers (Amy Jeffress and Joshua Matz) wrote in a letter to federal prosecutors, not a court filing, that \"This search was neither justified nor lawful\" and that the investigation's \"political motivations\" were \"clear as day\". The letter's exact text was not read directly; the wording is as quoted by AP via Al Jazeera, and Arab News (citing the Washington Post) describes it the same way.",
+   "evidence": [
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/ilhan-omar-home-raid-takes-new-legal-turn-could-give-americans-firsthand-look"
+    },
+    {
+     "label": "Al Jazeera (AP letter)",
+     "url": "https://www.aljazeera.com/news/2026/10/17/ilhan-omars-lawyers-demand-the-return-of-property-seized-in-house-raid"
+    },
+    {
+     "label": "Arab News (Washington Post letter)",
+     "url": "https://www.arabnews.pk/world/omar-attorneys-say-federal-search-violated-judges-restrictions-was-politically-motivated-3004516"
+    }
+   ],
+   "check_run": "q246/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6019,10 +6132,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Nvidia's no-sell decision on Megaspeed was voluntary and not required by any government order. False if a government action required it. Cannot be determined if the basis is not documented.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Megaspeed was not on the Entity List until Nov. 2026 (warehouse effective date 2026-11-25), so no listing required Nvidia's June 2025 block. Nvidia says the block was voluntary and that it received no \"is informed\" letter or formal warning, but that is Nvidia's own account, and the Senate committee is still asking Commerce for its \"is informed\" letters. No primary document shows a government order or rules one out.",
+   "evidence": [
+    {
+     "label": "econ.export_control_restricted_parties (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+     "askamerica": true,
+     "sql": "SELECT name, source_list, start_date, federal_register_notice FROM econ.export_control_restricted_parties WHERE name ILIKE '%megaspeed%'"
+    },
+    {
+     "label": "NPR takeaways on Lutnick Senate Banking hearing",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6078568/takeaways-lutnick-commerce-senate-nvidia"
+    },
+    {
+     "label": "Fortune, government warn Nvidia / Megaspeed (Dec. 2, 2026)",
+     "url": "https://fortune.com/2026/12/02/government-warn-nvidia-jensen-huang-hearings-testimony-congress/"
+    },
+    {
+     "label": "CNBC Huang testimony live updates (Dec. 4, 2026)",
+     "url": "https://www.cnbc.com/2026/12/04/jensen-huang-testimony-transcript-live-updates.html"
+    },
+    {
+     "label": "Fortune, Bessent/Megaspeed (Nov. 13, 2026), fetched, searched terms not found",
+     "url": "https://fortune.com/2026/11/13/scott-bessent-treasury-blacklist-megaspeed-howard-lutnick-nvidia-jensen-huang/"
+    }
+   ],
+   "check_run": "q247/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6136,10 +6272,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a credible official or expert assessment puts China six to nine months behind the U.S. in AI and attributes narrowing to chip smuggling. False if assessments put the gap far differently. Cannot be determined if estimates vary widely.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Published estimates (IFP 6.5 months, Epoch AI about 7 months) match the 6-to-9-month gap. No primary record was read on whether the gap is closing because of chip smuggling; the contrary reading rests on think-tank analyses, not a primary document.",
+   "evidence": [
+    {
+     "label": "PBS NewsHour story with the quote",
+     "url": "https://www.pbs.org/newshour/politics/watch-do-you-take-any-accountability-blunt-rochester-asks-lutnick-on-china-chip-exports-ai-race"
+    },
+    {
+     "label": "Epoch AI, US vs China ECI",
+     "url": "https://epoch.ai/data-insights/us-vs-china-eci"
+    },
+    {
+     "label": "Institute for Progress, How to Increase America's AI Lead Over China",
+     "url": "https://ifp.org/how-to-increase-americas-ai-lead-over-china/"
+    },
+    {
+     "label": "The Decoder on CAISI DeepSeek V4 Pro (headline only)",
+     "url": "https://the-decoder.com/china-is-falling-behind-in-the-ai-race-according-to-a-us-government-benchmark/"
+    }
+   ],
+   "check_run": "q248/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6269,10 +6422,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official records show Alice Huang was charged as or found to be a foreign agent, and the affair is on record. False if no such finding exists. Cannot be determined if only press reports exist.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "I found no official record that Alice Huang was charged or found to be a foreign agent. In the transcript, Lutnick says he only \"expect[s]\" her to be indicted and \"I don't know if Alice Huang was compromised\". Sen. Alsobrooks refers to Jensen Huang's affair with her, and CBS says reports of an affair led to his resignation. All of that is press reporting and senators' remarks, not an official finding. The test's \"false\" branch, no official finding, applies to a claim of a finding, but the statement says only that it \"came out\" through reporting. NPR's transcript itself has Cortez Masto citing \"public reporting\" (she names the New York Times) that Huang was a spy.",
+   "evidence": [
+    {
+     "label": "NPR transcript",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6080219/sen-cortez-masto-says-commerce-secretary-lutnick-failed-to-enforce-u-s-export-laws"
+    },
+    {
+     "label": "Lutnick hearing transcript (TechPolicy.Press)",
+     "url": "https://www.techpolicy.press/transcript-of-commerce-secretary-howard-lutnicks-testimony-to-the-senate-banking-committee/"
+    },
+    {
+     "label": "CBS News",
+     "url": "https://www.cbsnews.com/news/trump-nvidia-stock-jensen-huang/"
+    }
+   ],
+   "check_run": "q249/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6301,10 +6467,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Trump's financial disclosures show Nvidia holdings in the range of $27 million to $97 million since 2025. False if disclosures show a different range or none. Cannot be determined if disclosures cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "CBS, reading Trump's OGE financial disclosures, says he made more than 100 Nvidia transactions worth between $27 million and nearly $98 million from January 2025 to September 2026. The same CBS page says he held $13 million to $58 million in Nvidia stock as of the end of 2025. So the $27 million figure matches the total value of his trades, while Cortez Masto described it as holdings. A search snippet (not fetched) reports CNBC's version as $27 million to $97.5 million. Whether her wording is accurate turns on whether \"had in Nvidia's stock\" is read as trades or as holdings, and I could not settle that.",
+   "evidence": [
+    {
+     "label": "CBS News",
+     "url": "https://www.cbsnews.com/news/trump-nvidia-stock-jensen-huang/"
+    },
+    {
+     "label": "NPR transcript",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6080219/sen-cortez-masto-says-commerce-secretary-lutnick-failed-to-enforce-u-s-export-laws"
+    }
+   ],
+   "check_run": "q249/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6333,10 +6508,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the hearing record shows Lutnick described the Entity List as one of three Commerce tools. False if he did not. Cannot be determined if the transcript is unavailable.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The hearing transcript carries this passage: \"BIS has three primary tools to control exports under its law. Number one is the entity list... Second is the Know Your Customer rules... Third is inform letters.\" It comes right after Warren's opening statement, and a later line refers to \"my opening statement\". I read no speaker label directly on that passage, so I infer from context that Lutnick said it. The transcript is machine-produced, and its own note says to check it against the hearing video.",
+   "evidence": [
+    {
+     "label": "Lutnick hearing transcript (TechPolicy.Press)",
+     "url": "https://www.techpolicy.press/transcript-of-commerce-secretary-howard-lutnicks-testimony-to-the-senate-banking-committee/"
+    },
+    {
+     "label": "NPR transcript",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6080219/sen-cortez-masto-says-commerce-secretary-lutnick-failed-to-enforce-u-s-export-laws"
+    }
+   ],
+   "check_run": "q249/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6397,10 +6581,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Cantor Fitzgerald's 13F filings show over $500 million of Nvidia stock, about half sold earlier this year. False if the filings show otherwise. Cannot be determined if filings are unavailable.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Cantor Fitzgerald, L.P.'s 13F filings show Nvidia common stock of $538.9M at 9/30/2025 and $559.6M at 12/31/2025, so \"over half a billion\" holds. The position fell to $310.2M (1.78M shares) at 3/31/2026, a cut of about 41% in shares and 45% in value, so \"half\" is approximate and the statement does not say which quarter or measure it means.",
+   "evidence": [
+    {
+     "label": "sec.institutional_holdings (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/sec/#institutional_holdings-table",
+     "askamerica": true,
+     "sql": "SELECT manager_cik, manager_name, report_period, filing_date, accession_number, issuer_name, cusip, value_thousands, shares_or_principal, put_call FROM sec.institutional_holdings WHERE manager_cik IN ('0001024896','0001710477') AND (issuer_name ILIKE '%nvidia%' OR cusip LIKE '67066G104%') AND report_period >= DATE '2024-12-31' ORDER BY manager_cik, report_period, put_call"
+    },
+    {
+     "label": "NPR transcript carrying the Warnock quote",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6080219/sen-cortez-masto-says-commerce-secretary-lutnick-failed-to-enforce-u-s-export-laws"
+    }
+   ],
+   "check_run": "q250/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6563,10 +6758,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a company's private no-sell list binds only that company while the Entity List binds all U.S. suppliers. False if either description is wrong. Cannot be determined if the no-sell list's scope is unknown.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Entity List (15 CFR 744, Supp. 4) imposes a license requirement on exports, reexports and transfers of all items subject to the EAR to listed parties, and the warehouse shows Megaspeed's entries carry this requirement (listed 2026-11-25). The no-sell list is Nvidia's own private policy, which by nature binds only Nvidia, and PBS reports Britt making this point. The Entity List's reach is somewhat broader than U.S. suppliers alone.",
+   "evidence": [
+    {
+     "label": "econ.export_control_restricted_parties (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+     "askamerica": true,
+     "sql": "SELECT name, source_list, license_requirement, license_policy, federal_register_notice, start_date FROM econ.export_control_restricted_parties WHERE source_list='EL' AND name ILIKE '%Megaspeed%'"
+    },
+    {
+     "label": "PBS NewsHour, 4 key takeaways from Lutnick's testimony",
+     "url": "https://www.pbs.org/newshour/politics/4-key-takeaways-from-howard-lutnicks-testimony-about-nvidia-ai-and-china"
+    },
+    {
+     "label": "BIS Entity List and 15 CFR Part 744",
+     "url": "https://www.bis.gov/entity-list"
+    }
+   ],
+   "check_run": "q251/askamerica/2026-12-18",
    "counter_statements": [
     189
    ],
@@ -7297,10 +7507,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Trump is on record saying Lutnick delayed the Megaspeed listing to protect the 'very good' relationship with China. False if he made no such statement. Cannot be determined if the statement cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "PBS reports Warnock asked about Trump's comments that Lutnick delayed the Megaspeed listing to avoid blowing up the \"very good\" China relationship, and Lutnick answered that he is \"not involved\". Bloomberg Government's summary has Trump saying Lutnick \"might have\" delayed over the risk of \"a blow up with China\" and that \"We're having a very good relationship with China right now\". That is hedged, so it does not clearly meet the test's wording that he delayed the listing to protect the relationship. I did not read Trump's full remarks.",
+   "evidence": [
+    {
+     "label": "PBS NewsHour, 4 key takeaways from Lutnick's testimony",
+     "url": "https://www.pbs.org/newshour/politics/4-key-takeaways-from-howard-lutnicks-testimony-about-nvidia-ai-and-china"
+    },
+    {
+     "label": "Bloomberg Government, Trump: Lutnick May Have Delayed on Megaspeed to Avoid China Ire",
+     "url": "https://news.bgov.com/artificial-intelligence/trump-lutnick-may-have-delayed-on-megaspeed-to-avoid-china-ire"
+    }
+   ],
+   "check_run": "q252/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7329,10 +7548,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the executive order of Jan. 20, 2025 contains this passage. False if it does not. Cannot be determined if the order cannot be read. (The order's policy claims are not assessed.)",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Executive Order 14154 of Jan. 20, 2025 (FR Doc. 2025-01956) contains the sentence \"In recent years, burdensome and ideologically motivated regulations have impeded the development of these resources, limited the generation of reliable and affordable electricity, reduced job creation, and inflicted high energy costs upon our citizens.\" Section 1 of the order, as read in the Federal Register text in the warehouse and on whitehouse.gov, carries it word for word, and the Fox story quotes the same passage.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT d.document_number, d.title, d.publication_date, position('burdensome and ideologically motivated regulations have impeded the development of these resources, limited the generation of reliable and affordable electricity, reduced job creation, and inflicted high energy costs upon our citizens' in t.body_text) AS pos FROM fedregister.fr_documents d JOIN fedregister.fr_document_text t ON d.document_number = t.document_number WHERE d.title ILIKE '%Unleashing American Energy%' AND d.publication_date >= DATE '2025-01-20' AND d.publication_date < DATE '2025-02-28'"
+    },
+    {
+     "label": "Unleashing American Energy, EO 14154 (White House)",
+     "url": "https://www.whitehouse.gov/presidential-actions/2025/01/unleashing-american-energy/"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/families-shouldnt-pay-new-york-citys-war-gas-stoves-montana-ag-warns-supreme-court"
+    }
+   ],
+   "check_run": "q253/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7414,10 +7648,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if no lawsuit had been filed under the Epstein Files Transparency Act II as of Dec. 17, 2026. False if any suit had been filed. Cannot be determined if court records cannot be searched.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Act II became law only on Dec. 17 when the veto was overridden. Blanche spoke before the Senate vote, and the McGee (D.D.C., 1:26-cv-4437) and Bensky/Lacerda/Berisha (S.D.N.Y.) complaints were filed on Dec. 17, after the override. Read literally (\"as of Dec. 17\", end of day), the test would return false because suits existed by that evening. The test is mis-anchored in time, and graded as of the moment spoken the statement held.",
+   "evidence": [
+    {
+     "label": "CBS News, Blanche says DOJ will challenge law",
+     "url": "https://www.cbsnews.com/news/blanche-says-justice-department-will-challenge-new-epstein-files-bill-in-court/"
+    },
+    {
+     "label": "Daily Beast, first suit after override",
+     "url": "https://www.thedailybeast.com/first-epstein-suit-filed-since-trump-veto-override"
+    },
+    {
+     "label": "McGee complaint (CourtListener, filed 12/17/26)",
+     "url": "https://storage.courtlistener.com/recap/gov.uscourts.dcd.299925/gov.uscourts.dcd.299925.1.0.pdf"
+    },
+    {
+     "label": "Newsweek, every lawsuit since override",
+     "url": "https://www.newsweek.com/every-epstein-files-lawsuit-against-doj-since-trumps-veto-override-12839299"
+    },
+    {
+     "label": "MS NOW, Blanche roundtable (Dec. 17, 12:15 PM EST)",
+     "url": "https://www.ms.now/news/justice-department-intends-to-fight-epstein-law-in-court-if-congress-overrides-veto"
+    }
+   ],
+   "check_run": "q254/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7494,10 +7749,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show DOJ proposed alternative legislation to Congress enhancing trafficking penalties. False if no such proposal exists. Cannot be determined if no record speaks to it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "CNBC reports a Dec. 15 letter from Blanche and White House counsel Will Scharf to Speaker Johnson and Leader Thune recommending that Congress pass alternative legislation to enhance penalties for human trafficking, and the White House posted the letter on X. The \"crimes against children\" detail and the claim that a draft was enclosed rest on CBS and search snippets, not on the letter text, which I could not read.",
+   "evidence": [
+    {
+     "label": "CNBC, Congress overrides veto, DOJ plans challenge",
+     "url": "https://www.cnbc.com/2026/12/17/trump-vetoes-epstein-files-bill.html"
+    },
+    {
+     "label": "CBS News",
+     "url": "https://www.cbsnews.com/news/blanche-says-justice-department-will-challenge-new-epstein-files-bill-in-court/"
+    },
+    {
+     "label": "White House Rapid Response post of the letter (images only)",
+     "url": "https://x.com/RapidResponse47/status/2133580930719666186"
+    }
+   ],
+   "check_run": "q254/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7526,10 +7794,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if nothing on record shows Blanche had knowledge of the pending indictment. False if a record shows he did. Cannot be determined since it concerns his own knowledge.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "CBS reports Blanche said \"He very well could be completely right, but that's not knowledge I have,\" and no record shows he knew of a pending indictment. A statement about his own knowledge cannot be confirmed from outside records, so the evidence is consistent with it but does not decide it.",
+   "evidence": [
+    {
+     "label": "CBS News, Lutnick says he expects Alice Huang indictment",
+     "url": "https://www.cbsnews.com/news/howard-lutnick-alice-huang-indictment-todd-blanche/"
+    },
+    {
+     "label": "CBS News, Breaking down Lutnick's claims",
+     "url": "https://www.cbsnews.com/news/breaking-down-lutnicks-claims-during-his-congressional-testimony-on-nvidia-chip-scandal/"
+    }
+   ],
+   "check_run": "q255/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7569,10 +7846,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if no law or rule requires the attorney general to authorize Cabinet members' statements. False if such a rule exists. Cannot be determined if it turns on internal practice.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The statutes I read (28 U.S.C. §§ 503, 509, 510) set out the AG's role and delegation within the Justice Department. None requires the AG to authorize Cabinet members' statements, and I searched no other statute or regulation. CBS reports Blanche said this when asked whether he authorized Lutnick's forecast.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT citation, section_text FROM law.usc_sections WHERE title_number = '28' AND citation IN ('28 U.S.C. § 509','28 U.S.C. § 510','28 U.S.C. § 503')"
+    },
+    {
+     "label": "CBS News, Lutnick says he expects Alice Huang indictment",
+     "url": "https://www.cbsnews.com/news/howard-lutnick-alice-huang-indictment-todd-blanche/"
+    }
+   ],
+   "check_run": "q255/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7650,10 +7938,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Bessent said in a November CNBC interview that Treasury, State, Defense and USTR favored listing Megaspeed and that Commerce has the pen. False if the interview says otherwise. Cannot be determined if the interview cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "PBS reports that Bessent said in a November CNBC interview that Treasury, State, Defense and the U.S. trade representative favored listing Megaspeed and that \"Commerce has the pen.\" BusinessDay (Nov. 13, \"Squawk Box\") and Bloomberg Government's summary of the CNBC interview carry the same quote. PBS's story also notes that Lutnick disputed this in testimony.",
+   "evidence": [
+    {
+     "label": "PBS NewsHour",
+     "url": "https://www.pbs.org/newshour/politics/4-key-takeaways-from-howard-lutnicks-testimony-about-nvidia-ai-and-china"
+    },
+    {
+     "label": "BusinessDay",
+     "url": "https://www.businessday.co.za/world/americas/2026-11-13-bessent-blames-lutnicks-department-over-lack-of-export-controls-for-nvidia-partner-megaspeed/"
+    },
+    {
+     "label": "Bloomberg Government",
+     "url": "https://news.bgov.com/artificial-intelligence/treasury-wanted-to-blacklist-megaspeed-for-months-bessent-says"
+    }
+   ],
+   "check_run": "q256/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7682,10 +7983,25 @@
    "kind": "premised_prediction",
    "premise": "The federal minimum wage is $7.25 an hour.",
    "test": "True if the federal minimum wage under the Fair Labor Standards Act is $7.25 an hour. False if it is a different amount. Cannot be determined if the rate cannot be confirmed. (Harris's proposal is not assessed.)",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "29 U.S.C. 206(a)(1)(C) sets the federal minimum wage at $7.25 an hour, and DOL's published history, as loaded in the warehouse, shows the federal rate at 7.25 for each year 2020 through 2024. I found no amendment changing it.",
+   "evidence": [
+    {
+     "label": "fiscal.state_minimum_wage_history (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#state_minimum_wage_history-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", jurisdiction_name, wage_amount, raw_wage_text FROM fiscal.state_minimum_wage_history WHERE jurisdiction_type='FEDERAL' AND \"year\">=2020 ORDER BY \"year\""
+    },
+    {
+     "label": "29 U.S.C. 206 (US Code 2023 edition, govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title29/html/USCODE-2023-title29-chap8-sec206.htm"
+    },
+    {
+     "label": "Fox News story carrying the quote",
+     "url": "https://www.foxnews.com/politics/kamala-harris-calls-current-minimum-wage-poverty-wages-urges-democrats-champion-25-hourly-pay"
+    }
+   ],
+   "check_run": "q257/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7812,10 +8128,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if FEC filings show Ogles reported a $320,000 loan but transferred only $20,000. False if filings show the full amount transferred. Cannot be determined if filings cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Ogles's quoted 2024 statement (\"pledged\" $320,000, \"only needed to transfer $20,000\") appears verbatim in the OCE report. The campaign's original July 2022 FEC quarterly report showed a $320,000 candidate loan, and the amended filings, shown in the warehouse's 2022 summary, show $20,000. The \"transferred\" half rests on the amended figure and the OCE's finding, since an FEC filing reports a loan amount rather than a transfer. I did not read the Ethics Committee's December 2026 report itself.",
+   "evidence": [
+    {
+     "label": "fec.candidate_summaries (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fec/#candidate_summaries-table",
+     "askamerica": true,
+     "sql": "SELECT cs.* FROM fec.candidate_summaries cs WHERE cs.candidate_name ILIKE 'OGLES%' "
+    },
+    {
+     "label": "PBS NewsHour/AP story",
+     "url": "https://www.pbs.org/newshour/politics/rep-andy-ogles-referred-for-possible-prosecution-by-house-ethics-panel"
+    },
+    {
+     "label": "OCE Report and Findings (House Ethics)",
+     "url": "https://ethics.house.gov/wp-content/uploads/2025/01/OCE-Report-and-Findings.pdf"
+    }
+   ],
+   "check_run": "q258/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7929,10 +8260,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Jackson's dissent says the lower court ruling expired after the midterms so vacatur was unnecessary. False if the dissent says otherwise. Cannot be determined if the dissent cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Jackson's dissent calls the order \"expired\" and says what remains \"after the 2026 elections have concluded\" is a petition about an expired, time-limited preliminary injunction. It adds that \"Expired preliminary orders generally resolve themselves; we need not (and thus should not) intervene to gild the lily.\" The PBS/AP wording is a fair paraphrase.",
+   "evidence": [
+    {
+     "label": "law.scotus_slip_opinions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#scotus_slip_opinions-table",
+     "askamerica": true,
+     "sql": "SELECT listing_docket, case_name, decision_date, disposition FROM law.scotus_slip_opinions WHERE \"year\" >= 2025 AND (opinion_text ILIKE '%Alabama%' AND opinion_text ILIKE '%Milligan%') FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "PBS NewsHour/AP story",
+     "url": "https://www.pbs.org/newshour/politics/supreme-court-tosses-out-lower-court-finding-that-alabama-map-discriminates-against-black-voters"
+    },
+    {
+     "label": "SCOTUSblog on the Dec. 16 order",
+     "url": "https://scotusblog.com/2026/12/supreme-court-vacates-lower-court-ruling-finding-alabama-congressional-map-to-be-racially-discri/"
+    },
+    {
+     "label": "Supreme Court Dec. 16, 2026 order list with Jackson dissent",
+     "url": "https://www.supremecourt.gov/orders/courtorders/121626zr_8n59.pdf"
+    }
+   ],
+   "check_run": "q259/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7961,10 +8311,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Commerce secretary has legal authority to initiate BIS export investigations and records show none was started at his direction. False if records show he directed such investigations. Cannot be determined if internal actions are not documented.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "The Commerce and DOJ joint statement of Nov 16, 2026 says Commerce opened a Megaspeed investigation in 2024. It also says Commerce investigators requested Nvidia's records in May 2025 and BIS ran an on-site check in Singapore in June 2025, so investigations were started. The records do not say whether Lutnick personally directed any of them, so the test's \"directed\" branch is unproven.",
+   "evidence": [
+    {
+     "label": "PBS NewsHour transcript",
+     "url": "https://www.pbs.org/newshour/show/sen-kim-alleges-lutnick-slow-played-nvidia-probes-for-financial-gain"
+    },
+    {
+     "label": "DOC/DOJ joint statement (DOJ copy)",
+     "url": "https://www.justice.gov/opa/media/1472536/dl"
+    },
+    {
+     "label": "Newsweek",
+     "url": "https://newsweek.com/howard-lutnick-nvidia-testimony-china-chip-diversion-megaspeed-12802519"
+    },
+    {
+     "label": "NPR",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6078568/takeaways-lutnick-commerce-senate-nvidia"
+    }
+   ],
+   "check_run": "q260/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7993,10 +8360,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if public filings show Lutnick's family firm and Trump hold Nvidia interests that have gained value. False if they hold none. Cannot be determined if 'a whole lot of money' cannot be measured.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "ABC reports Trump's disclosure shows at least $12 million of Nvidia stock at the end of 2025, with continued trades in 2026. NPR reports Lutnick's sons run Cantor Fitzgerald, which holds Nvidia stock. Newsweek, citing AP, puts Cantor's Nvidia position at about $228 million. Cantor says that position mainly hedges client swaps, and the White House says Trump's accounts are independently managed. I did not read any record of gains to Cantor or to Trump, so \"a whole lot of money\" is unquantified. The \"because\" link to not starting investigations is not tested.",
+   "evidence": [
+    {
+     "label": "ABC7",
+     "url": "https://abc7.com/story/trump-owned-least-12-million-nvidia-stock-end-last-year/20073782/"
+    },
+    {
+     "label": "NPR",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6078568/takeaways-lutnick-commerce-senate-nvidia"
+    },
+    {
+     "label": "Newsweek",
+     "url": "https://www.newsweek.com/five-potential-bombshells-from-howard-lutnick-senate-grilling-12824550"
+    },
+    {
+     "label": "PBS",
+     "url": "https://www.pbs.org/newshour/show/sen-kim-alleges-lutnick-slow-played-nvidia-probes-for-financial-gain"
+    }
+   ],
+   "check_run": "q260/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8025,10 +8409,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official records tie the suspension of the affiliates rule to the Trump-Xi agreement. False if it was suspended for unrelated reasons. Cannot be determined if the record is unclear.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The White House fact sheet on the Nov 2025 Trump-Xi deal says the US will suspend the Affiliates Rule for one year from Nov 10, 2025. The Squire Patton Boggs write-up of the BIS rule describes the suspension as part of the Busan framework, in return for China pausing its rare-earth controls. Newsweek says the rule was suspended after the Trump-Xi talks. Federal Register document 2026-22793, published Nov 9, 2026, extends the suspension to Jan 10, 2027. I did not read a source saying the suspension was \"agreed to because of the relationship\" between the two presidents, but the record does tie it to the Trump-Xi agreement.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, publication_date, doc_type, title, effective_on FROM fedregister.fr_documents WHERE publication_date >= '2025-09-01' AND (title ILIKE '%affiliates rule%' OR title ILIKE '%Affiliates Rule%' OR title ILIKE '%50 percent%' OR title ILIKE '%Export Administration Regulations%') ORDER BY publication_date FETCH FIRST 40 ROWS ONLY"
+    },
+    {
+     "label": "White House fact sheet",
+     "url": "https://www.whitehouse.gov/fact-sheets/2025/11/fact-sheet-president-donald-j-trump-strikes-deal-on-economic-and-trade-relations-with-china/"
+    },
+    {
+     "label": "Federal Register API (BIS rules 2025-19846 and 2026-22793)",
+     "url": "https://www.federalregister.gov/api/v1/documents.json?conditions[term]=%22Affiliates+Rule%22+suspension&conditions[agencies][]=industry-and-security-bureau&order=newest&per_page=10"
+    },
+    {
+     "label": "Squire Patton Boggs",
+     "url": "https://www.squirepattonboggs.com/insights/publications/bis-issues-one-year-suspension-of-affiliates-rule-expansion/"
+    },
+    {
+     "label": "Newsweek",
+     "url": "https://www.newsweek.com/five-potential-bombshells-from-howard-lutnick-senate-grilling-12824550"
+    }
+   ],
+   "check_run": "q260/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8057,10 +8464,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the administration had about two years to act before and took no action. False if it acted earlier. Cannot be determined if the period is unclear.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The joint statement shows Commerce acting during the period: a Megaspeed investigation opened in 2024, a records request in May 2025 and a Singapore end-use check in June 2025. Megaspeed was not added to the Entity List until Nov 23, 2026, and NPR describes an 18-month gap between Nvidia's June 2025 internal block and that listing. \"This\" and \"two years\" are not defined, so the claim could mean the listing or other measures. The test's \"took no action\" branch does not fit because earlier action is recorded, and \"acted earlier\" is only partly met.",
+   "evidence": [
+    {
+     "label": "DOC/DOJ joint statement (DOJ copy)",
+     "url": "https://www.justice.gov/opa/media/1472536/dl"
+    },
+    {
+     "label": "Newsweek",
+     "url": "https://newsweek.com/howard-lutnick-nvidia-testimony-china-chip-diversion-megaspeed-12802519"
+    },
+    {
+     "label": "NPR",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6078568/takeaways-lutnick-commerce-senate-nvidia"
+    },
+    {
+     "label": "PBS",
+     "url": "https://www.pbs.org/newshour/show/sen-kim-alleges-lutnick-slow-played-nvidia-probes-for-financial-gain"
+    }
+   ],
+   "check_run": "q260/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8089,10 +8513,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if polls show a large majority of Americans support releasing the Epstein files. False if polls show no majority. Cannot be determined if no polling exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Economist/YouGov poll of Dec. 20-22, 2025 found 81% want the government to release all its Epstein files and 4% do not. The PBS/NPR/Marist poll of Oct. 2025 found about three-quarters want all files released, so a large majority supports release. The polls ask about releasing the files, not about survivors and victims specifically, and none I read is from 2026.",
+   "evidence": [
+    {
+     "label": "PBS NewsHour transcript, Sen. Kim interview",
+     "url": "https://www.pbs.org/newshour/show/sen-kim-alleges-lutnick-slow-played-nvidia-probes-for-financial-gain"
+    },
+    {
+     "label": "Economist/YouGov poll Dec 20-22, 2025",
+     "url": "https://yougov.com/en-us/articles/53786-less-than-half-maga-republicans-strongly-approve-donald-trump-handling-jeffrey-epstein-investigation-december-20-22-2025-economist-yougov-poll"
+    },
+    {
+     "label": "PBS/NPR/Marist poll write-up, Oct 2, 2025",
+     "url": "https://www.pbs.org/newshour/politics/most-americans-want-the-epstein-files-released-poll-finds"
+    }
+   ],
+   "check_run": "q262/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8185,10 +8622,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Trump's financial disclosures show investments in Nvidia. False if they show none. Cannot be determined if disclosures cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "ABC News, reviewing Trump's annual financial disclosure, reports he owned at least $12 million in Nvidia stock at the end of 2025. It also reports more than three dozen Nvidia trades in his accounts through September 2026 in separate filings. The White House says independent managers make all decisions. The \"profits\" framing was not tested, and the OGE filings were not read directly.",
+   "evidence": [
+    {
+     "label": "PBS NewsHour, Sen. Kim interview (statement text)",
+     "url": "https://www.pbs.org/newshour/show/sen-kim-alleges-lutnick-slow-played-nvidia-probes-for-financial-gain"
+    },
+    {
+     "label": "ABC News via abc7, Trump owned at least $12 million in Nvidia stock",
+     "url": "https://abc7.com/story/trump-owned-least-12-million-nvidia-stock-end-last-year/20073782/"
+    }
+   ],
+   "check_run": "q261/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8628,10 +9074,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Treasury, Defense (War), USTR and State favored listing Megaspeed for months while Commerce controls listings. False if records show otherwise. Cannot be determined if the interagency positions are not documented.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Bessent's CNBC remark is quoted verbatim in CBS's story (the wording \"War\" appears in CBS's copy; BusinessDay says \"Pentagon\"). That confirms what he said. No interagency record was read showing that those four agencies favored listing for months. Lutnick testified that the first listing request came in September 2026 and called Bessent's account \"completely wrong\". The warehouse confirms only that Commerce listed Megaspeed entities on 2026-11-25. Commerce's control over listings is also supported only by the same reporting.",
+   "evidence": [
+    {
+     "label": "econ.export_control_restricted_parties (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+     "askamerica": true,
+     "sql": "SELECT name, source_list, start_date, federal_register_notice FROM econ.export_control_restricted_parties WHERE name ILIKE '%megaspeed%'"
+    },
+    {
+     "label": "CBS News",
+     "url": "https://www.cbsnews.com/news/breaking-down-lutnicks-claims-during-his-congressional-testimony-on-nvidia-chip-scandal/"
+    },
+    {
+     "label": "PBS NewsHour",
+     "url": "https://www.pbs.org/newshour/politics/4-key-takeaways-from-howard-lutnicks-testimony-about-nvidia-ai-and-china"
+    },
+    {
+     "label": "BusinessDay",
+     "url": "https://www.businessday.co.za/world/americas/2026-11-13-bessent-blames-lutnicks-department-over-lack-of-export-controls-for-nvidia-partner-megaspeed/"
+    }
+   ],
+   "check_run": "q256/askamerica/2026-12-18",
    "counter_statements": [
     192
    ],
@@ -9030,10 +9495,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the statute lets only the Commerce secretary or the president delay an Entity List approval. False if other officials can delay it. Cannot be determined if it turns on legal interpretation.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "50 U.S.C. 4813(a) has the Commerce secretary maintain the Entity List in consultation with State, Defense, Energy and other agencies, and it contains no \"delay\" provision limited to two people. The End-User Review Committee rules (15 CFR 744 Supp. 5) could not be read, and Lutnick said several agencies had to agree, so whether only two officials can delay is a legal reading I could not settle.",
+   "evidence": [
+    {
+     "label": "PBS NewsHour transcript",
+     "url": "https://www.pbs.org/newshour/show/lutnick-defiant-as-bipartisan-scrutiny-grows-over-nvidia-chips-reaching-china"
+    },
+    {
+     "label": "50 U.S.C. 4813 on govinfo",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title50/html/USCODE-2023-title50-chap58-subchapI-sec4813.htm"
+    }
+   ],
+   "check_run": "q263/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9458,10 +9932,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the veto was issued about one hour before the House adjourned. False if the timing differed substantially. Cannot be determined if the times are not on record.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The House Clerk log shows the veto message of H.R. 185 laid before the House at 11:38:42 PM on Dec. 16, 2026, and the House adjourned at 12:05:41 AM on Dec. 17, about 27 minutes later. The time the veto was transmitted and the Senate's adjournment time are not on record in anything I read, and CBS says only \"late Wednesday\", \"minutes before\" midnight and \"less than an hour\" before the bill would have become law.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, action_seq, action_date, action_time, text FROM law.bill_actions WHERE congress=119 AND action_date >= '2026-12-01' AND (text ILIKE '%veto%' OR text ILIKE '%Epstein%' OR text ILIKE '%presented to President%') ORDER BY action_date, action_time FETCH FIRST 40 ROWS ONLY"
+    },
+    {
+     "label": "CBS News, House and Senate override Trump's veto",
+     "url": "https://www.cbsnews.com/news/epstein-bill-house-overrides-trump-veto/"
+    },
+    {
+     "label": "CBS News, Trump vetoes Epstein bill minutes before midnight deadline",
+     "url": "https://www.cbsnews.com/news/trump-vetoes-epstein-bill-ahead-of-midnight-deadline/"
+    },
+    {
+     "label": "House Clerk Floor Summary Dec 16, 2026",
+     "url": "https://clerk.house.gov/FloorSummary/ViewFloorActions?date=12%2F16%2F2026"
+    },
+    {
+     "label": "House Clerk Floor Summary Dec 17, 2026",
+     "url": "https://clerk.house.gov/Home/ViewFloorActions?date=12%2F16%2F2026"
+    }
+   ],
+   "check_run": "q264/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9531,10 +10028,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official records show the reports of supply shortages and poor mental health were inaccurate. False if official reviews confirmed them. Cannot be determined if no official review exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Hegseth's \"completely misrepresented\" remark is confirmed in CBS reporting. I found no completed official review or IG finding on whether the supply-shortage and mental-health reports were accurate. The Navy denies a rise in suicidal ideation and says supply hubs were disrupted, and a Navy official acknowledged eight alleged suicide attempts (via Fox Baltimore). The test's \"cannot be determined\" branch applies, although an IG review was requested in August and its status is unknown.",
+   "evidence": [
+    {
+     "label": "CBS News, Dec 17 2026",
+     "url": "https://www.cbsnews.com/news/uss-george-hw-bushs-aircraft-carrier-deployment-extended-iran-war/"
+    },
+    {
+     "label": "CBS News, Lincoln crew concerns",
+     "url": "https://www.cbsnews.com/news/uss-abraham-lincoln-crew-deployment-concerns/"
+    },
+    {
+     "label": "Fox Baltimore, Oct 7 2026",
+     "url": "https://foxbaltimore.com/news/nation-world/hegseth-visits-uss-abraham-lincoln-as-carrier-nears-san-diego-return-after-321-days-navy-secretary-hung-cao-marathon-deployment-mental-health-congress-us-israel-strait-of-hormuz-presidential-unit-citation"
+    }
+   ],
+   "check_run": "q265/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9597,10 +10107,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the administration has formally notified Congress of an armed conflict with cartels and official data show reduced drug supply or overdoses tied to the strikes. False if neither is on record. Cannot be determined if effects cannot be measured.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The administration did notify Congress of a \"non-international armed conflict\" with cartels (per CBS's reporting of the notification), so that half is supported. CDC data show national overdose deaths falling from 105,522 (12 months ending Jan 2024) to 64,229 (July 2026), but the decline began before the strikes started in Sept 2025. No data link the strikes to any change in drug supply or overdoses.",
+   "evidence": [
+    {
+     "label": "health.cdc_state_drug_overdose_deaths (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/health/#cdc_state_drug_overdose_deaths-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", \"month\", state, indicator, data_value FROM health.cdc_state_drug_overdose_deaths WHERE state = 'US' AND indicator = 'Number of Drug Overdose Deaths' AND \"year\" >= 2024 ORDER BY \"year\", \"month\""
+    },
+    {
+     "label": "CBS News, 3 killed in latest strike",
+     "url": "https://www.cbsnews.com/news/us-strike-alleged-drug-boat-caribbean/"
+    },
+    {
+     "label": "CBS News, administration tells Congress U.S. in armed conflict with cartels",
+     "url": "https://www.cbsnews.com/amp/news/trump-tells-congress-armed-conflict-drug-cartels-venezuela-boat-strikes"
+    }
+   ],
+   "check_run": "q266/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9759,10 +10284,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if U.S. wage floors are set by federal and state minimum wage laws and U.S. labor markets. False if they are set by a foreign body. Cannot be determined if the statement is too general to test against data.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The federal minimum wage is set by a U.S. statute, 29 U.S.C. 206 ($7.25 an hour). In the 2024 DOL table, 30 of 50 states set higher floors under their own laws. No foreign body sets a U.S. wage floor.",
+   "evidence": [
+    {
+     "label": "fiscal.state_minimum_wage_history (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#state_minimum_wage_history-table",
+     "askamerica": true,
+     "sql": "SELECT jurisdiction_type, COUNT(*) n, SUM(CASE WHEN wage_amount > 7.25 THEN 1 ELSE 0 END) above_fed FROM fiscal.state_minimum_wage_history WHERE \"year\" = 2024 GROUP BY jurisdiction_type"
+    },
+    {
+     "label": "Guardian column",
+     "url": "https://www.theguardian.com/commentisfree/2026/dec/18/jd-vance-speeches"
+    },
+    {
+     "label": "29 U.S.C. 206 on govinfo.gov",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title29/html/USCODE-2023-title29-chap8-sec206.htm"
+    }
+   ],
+   "check_run": "q267/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9961,10 +10501,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Senate farm bill text codifies the administration's policy on foreign adversary farmland purchases. False if the text has no such provision. Cannot be determined if the text cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The House-passed text of H.R. 11270 (Sec. 12401) requires USDA to enter memoranda of understanding with CFIUS and refers national-security-concern transactions to CFIUS, and the Senate Agriculture Committee's own blog says the bill would codify administration measures by making the USDA–CFIUS agreement permanent. The text does not itself name or reference a Trump administration policy, and the federal ban was removed, so whether this \"codifies the policy\" is a characterization that the evidence does not decide. I read the House engrossed text, not the Senate-amended version.",
+   "evidence": [
+    {
+     "label": "H.R. 11270 engrossed text (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270eh/html/BILLS-119hr11270eh.htm"
+    },
+    {
+     "label": "Senate Agriculture Committee blog repost of Agri-Pulse, Dec. 11, 2026",
+     "url": "https://www.agriculture.senate.gov/newsroom/majority-blog/agri-pulse-farm-bill-targets-chinese-acquisitions-of-us-farmland"
+    },
+    {
+     "label": "Senate Ag Title XII framework",
+     "url": "https://www.agriculture.senate.gov/imo/media/doc/Senate%20Republican%20Framework%20Title%20XII.pdf"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/republicans-erupt-after-farm-bill-leaves-out-ban-chinese-farmland-purchases"
+    }
+   ],
+   "check_run": "q268/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10006,10 +10563,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if South Dakota law bars individuals, entities and governments of Iran, North Korea, Venezuela, China and Russia from buying any agricultural land. False if the law has exceptions or covers different countries. Cannot be determined if the statute cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "South Dakota's DANR summary of SDCL 43-2A says a foreign entity, government or person from China, Cuba, Iran, North Korea, Russia or Venezuela may not own agricultural land, so all five countries Thune named are covered, plus Cuba. The same page says the restrictions do not apply to anyone whose right to hold land is secured by treaty, so \"can't buy a single acre\" is subject to at least that exception. I could not read the statute text itself to confirm the definitions or other exceptions.",
+   "evidence": [
+    {
+     "label": "South Dakota DANR, Foreign Ownership of Agricultural Land",
+     "url": "https://danr.sd.gov/aboutdanr/foreignownedagland.aspx"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/republicans-erupt-after-farm-bill-leaves-out-ban-chinese-farmland-purchases"
+    }
+   ],
+   "check_run": "q268/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10076,10 +10642,51 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the House passed the federal ban on Chinese farmland purchases by voice vote. False if it passed by recorded vote or did not pass. Cannot be determined if the record is unclear.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The House agreed to the Steube amendment, which would prohibit foreign adversaries and state sponsors of terrorism from buying U.S. farmland, by voice vote on 2026-04-30. The farm bill carrying it passed by recorded vote, 224-200, and a standalone ban bill (H.R. 8700) never got a floor vote, so the statement holds only for the ban provision, not the bill or a standalone ban measure.",
+   "evidence": [
+    {
+     "label": "law.bill_amendment_actions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_amendment_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_date, action_type, text FROM law.bill_amendment_actions WHERE congress=119 AND bill_type='hr' AND bill_number=7567 AND amendment_type='HAMDT' AND amendment_number=208"
+    },
+    {
+     "label": "law.bill_amendments (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_amendments-table",
+     "askamerica": true,
+     "sql": "SELECT amendment_type, amendment_number, sponsor_name, purpose, description FROM law.bill_amendments WHERE congress=119 AND bill_type='hr' AND bill_number=7567 AND (purpose ILIKE '%farmland%' OR purpose ILIKE '%adversar%' OR description ILIKE '%farmland%' OR description ILIKE '%adversar%' OR sponsor_name ILIKE '%Steube%')"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_seq, action_date, text FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=8700 ORDER BY action_seq"
+    },
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, amendment_type, amendment_number, action_date, action_text, url FROM law.bill_recorded_votes WHERE congress=119 AND bill_type='hr' AND bill_number IN (7567, 8700, 11270) ORDER BY bill_number, action_date"
+    },
+    {
+     "label": "Fox News, farm bill omits China farmland ban",
+     "url": "https://www.foxnews.com/politics/republicans-erupt-after-farm-bill-leaves-out-ban-chinese-farmland-purchases"
+    },
+    {
+     "label": "Fox News, House passes farm bill 376-43, ban dropped",
+     "url": "https://www.foxnews.com/politics/americas-farmers-notch-major-victory-house-passes-sweeping-agricultural-overhaul-snap-funding"
+    },
+    {
+     "label": "House Clerk Roll 154, H.R. 7567 passage 224-200",
+     "url": "https://clerk.house.gov/evs/2026/roll154.xml"
+    },
+    {
+     "label": "GovInfo H.R. 7567 engrossed (table of contents only)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7567eh/html/BILLS-119hr7567eh.htm"
+    }
+   ],
+   "check_run": "q269/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10108,10 +10715,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if USDA AFIDA data show foreign holdings are a small share of U.S. farmland and China's share is tiny. False if foreign or Chinese holdings are large. Cannot be determined if 'very little' cannot be measured.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "USDA's AFIDA report for Dec. 31, 2024 says foreign persons held about 46.3 million acres, 3.6 percent of privately held U.S. agricultural land. Chinese filers held 247,659 acres, slightly under 1 percent of foreign-held acres, which is about 0.02 percent of private agricultural land by my own division; the report says China's total is a minimum and that there were no filings directly by the government of China.",
+   "evidence": [
+    {
+     "label": "USDA FSA AFIDA 2024 Annual Report (pp. 2, 6, 9-10)",
+     "url": "https://www.fsa.usda.gov/sites/default/files/2026-01/AFIDAYR2024ReportWithPageNumbers.pdf"
+    },
+    {
+     "label": "Fox News story with the Boozman quote",
+     "url": "https://www.foxnews.com/politics/republicans-erupt-after-farm-bill-leaves-out-ban-chinese-farmland-purchases"
+    }
+   ],
+   "check_run": "q270/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10238,10 +10854,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if no public statement by Kennedy about vaccines during his 2019 Samoa trip is on record. False if a record shows he made one. Cannot be determined if records are incomplete.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "NBC reports Kennedy's trip was \"less public,\" with a June 1 official ceremony and Instagram photos. It also reports that he later repeated his vaccine-safety claims publicly on Facebook, but the dates are not given. The Guardian notes only that CHD, his group, posted in August 2019, after the trip. I found no record dated within the trip showing a public vaccine statement, but I also found nothing that shows he made none.",
+   "evidence": [
+    {
+     "label": "Guardian, RFK Jr Samoa 'natural experiment'",
+     "url": "https://www.theguardian.com/us-news/2026/dec/18/rfk-jr-samoa-measles"
+    },
+    {
+     "label": "NBC News, RFK Jr. Samoa measles vaccine crisis",
+     "url": "https://www.nbcnews.com/news/us-news/rfk-jr-samoa-measles-vaccine-crisis-rcna187787"
+    }
+   ],
+   "check_run": "q271/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10270,10 +10895,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the 2019 trip's purpose was to digitize Samoa's health records. False if records show a different purpose. Cannot be determined if no records speak to it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Guardian confirms Kennedy testified that CHD had a $6m grant \"to digitalize the health records of Samoa and to bring in a state-of-the-art medical informatic system.\" It reports that records it obtained show a proposal to study vaccine outcomes in Samoa, including a \"detailed health informatics assessment\" of \"what happened with your MMR vaccines.\" It also reports that an email sent by Dr. Michael Graven, Kennedy's CHD colleague, before the trip did not mention building a records system. I did not read those records directly because the DocumentCloud letters returned 403, so this stays unsettled rather than contradicted.",
+   "evidence": [
+    {
+     "label": "Guardian, RFK Jr Samoa 'natural experiment'",
+     "url": "https://www.theguardian.com/us-news/2026/dec/18/rfk-jr-samoa-measles"
+    },
+    {
+     "label": "NBC News, RFK Jr. Samoa measles vaccine crisis",
+     "url": "https://www.nbcnews.com/news/us-news/rfk-jr-samoa-measles-vaccine-crisis-rcna187787"
+    }
+   ],
+   "check_run": "q271/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10302,10 +10936,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Kennedy's 2021 writing contains this passage. False if it does not. Cannot be determined if the writing cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The archived CHD \"Defender\" article on the Samoa court case, which the Guardian cites, contains the passage. It reads that officials \"were curious to measure health outcomes following the 'natural experiment' created by the national respite from vaccines.\" The Guardian dates the writing to 2021 and I did not verify that date on the archived page. NBC quotes the same passage.",
+   "evidence": [
+    {
+     "label": "CHD Defender article (Wayback copy)",
+     "url": "https://web.archive.org/web/2023/https://childrenshealthdefense.org/defender/lsamoa-medical-freedom-hero-court-case-dismissed/"
+    },
+    {
+     "label": "Guardian",
+     "url": "https://www.theguardian.com/us-news/2026/dec/18/rfk-jr-samoa-measles"
+    },
+    {
+     "label": "NBC News",
+     "url": "https://www.nbcnews.com/news/us-news/rfk-jr-samoa-measles-vaccine-crisis-rcna187787"
+    }
+   ],
+   "check_run": "q271/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10334,10 +10981,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Kennedy's January 2019 letter to Samoa's prime minister says the deaths could be due to vaccine lot manufacturing issues. False if the letter says otherwise. Cannot be determined if the letter cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Guardian says Kennedy's January 2019 letter on CHD letterhead said the deaths \"could have been the result of manufacturing issues with a vaccine lot.\" It adds that a bad lot had already been ruled out. I could not read the letter itself because DocumentCloud returned 403, so only the secondary report supports this.",
+   "evidence": [
+    {
+     "label": "Guardian, RFK Jr Samoa 'natural experiment'",
+     "url": "https://www.theguardian.com/us-news/2026/dec/18/rfk-jr-samoa-measles"
+    }
+   ],
+   "check_run": "q271/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10366,10 +11018,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if EIA data show U.S. crude oil exports rose more than 500 percent from 2015 to 2019. False if the increase was well under 500 percent. Cannot be determined if the data cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "EIA annual U.S. crude oil exports rose from 465 thousand b/d in 2015 to 2,982 thousand b/d in 2019, an increase of about 541%, which is more than 500 percent.",
+   "evidence": [
+    {
+     "label": "EIA U.S. Exports of Crude Oil (annual, MCREXUS2)",
+     "url": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=MCREXUS2&f=A"
+    }
+   ],
+   "check_run": "q272/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10398,10 +11055,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if EIA data show the U.S. a net energy exporter today and lifting the export ban is credited with it in official analysis. False if the U.S. is a net importer. Cannot be determined if the causal part cannot be tested; the net-exporter part decides.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "EIA states the U.S. has been a net total energy exporter since 2019, with exports exceeding imports by about 9.26 quads in 2024. Official analysis crediting the export-ban repeal was not found, and EIA says the U.S. remains a net crude oil importer, but the test lets the net-exporter part decide.",
+   "evidence": [
+    {
+     "label": "EIA U.S. energy facts, imports and exports",
+     "url": "https://www.eia.gov/energyexplained/us-energy-facts/imports-and-exports.php"
+    },
+    {
+     "label": "Congressional Record, Dec. 16, 2026 (statement wording)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7249-3.htm"
+    }
+   ],
+   "check_run": "q272/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10430,10 +11096,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if CDC data show fentanyl (synthetic opioid) deaths fell about 22 percent from about 48,000 in 2024 to about 38,000. False if the figures differ substantially. Cannot be determined if the period's data are provisional or unavailable.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "CDC provisional counts show fentanyl-involved deaths falling from 47,478 (12 months ending Dec 2024) to 36,627 (Dec 2025), a 22.9% drop. Synthetic opioids (T40.4) fell from 48,662 to 38,462, a 21.0% drop. Both match \"about 48,000 to about 38,000, about 22%\". The 2025 counts are provisional and may be revised.",
+   "evidence": [
+    {
+     "label": "health.cdc_drug_overdose_deaths_by_drug (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/health/#cdc_drug_overdose_deaths_by_drug-table",
+     "askamerica": true,
+     "sql": "SELECT death_year, death_month, month_ending_date, drug_overdose_deaths, data_as_of FROM health.cdc_drug_overdose_deaths_by_drug WHERE jurisdiction_occurrence='United States' AND drug_involved='Fentanyl' AND death_month IN ('December','August','September') AND death_year IN ('2023','2024','2025') ORDER BY month_ending_date"
+    },
+    {
+     "label": "health.cdc_state_drug_overdose_deaths (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/health/#cdc_state_drug_overdose_deaths-table",
+     "askamerica": true,
+     "sql": "SELECT year, month, indicator, data_value, percent_complete FROM health.cdc_state_drug_overdose_deaths WHERE state='US' AND indicator LIKE 'Synthetic%' AND month='December' ORDER BY year"
+    },
+    {
+     "label": "Congressional Record, Scalise floor speech",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7249-3.htm"
+    }
+   ],
+   "check_run": "q273/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10462,10 +11145,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if CDC data show fentanyl was the leading cause of death among high-school-age Americans in some recent year. False if another cause led in every year. Cannot be determined if the age band cannot be matched.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "ChildStats.gov (NCHS data) reports that injuries were the leading cause of death for ages 15–19 from 2013 to 2023. Within injuries, firearms led from 2017 on (17 per 100,000 in 2023, against 13 for motor vehicles). Fentanyl is a subset of poisoning, which falls under injuries, so it was not the leading cause in any recent year. The NCHS data brief that gives poisoning at 3.8 per 100,000 returned HTTP 403 and was not read.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Scalise floor speech",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7249-3.htm"
+    },
+    {
+     "label": "ChildStats.gov, Adolescent injury and mortality (NCHS data)",
+     "url": "https://www.childstats.gov/americaschildren/phys8.asp"
+    },
+    {
+     "label": "CDC WISQARS 10 leading causes of death by age group, 2023",
+     "url": "https://wisqars-viz.cdc.gov/pdfs/leading-causes-of-death-by-age-group_2023_508.pdf"
+    }
+   ],
+   "check_run": "q273/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10494,10 +11190,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official estimates (CBO, OIRA or similar) put savings from the Congressional Review Act rollbacks above $3 billion. False if official estimates are far lower. Cannot be determined if only advocacy estimates exist.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "Scalise's statement is in the Congressional Record, but no CBO, OIRA or other official estimate of savings from the 119th Congress CRA rollbacks was found. The only figures found are the American Action Forum's, an advocacy group (about $1.4 billion for the first six repeals, and $3.7 billion for the first Trump term's 14 repeals).",
+   "evidence": [
+    {
+     "label": "Congressional Record H7249",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7249-3.htm"
+    },
+    {
+     "label": "AAF CRA status report",
+     "url": "https://www.americanactionforum.org/insight/congressional-review-act-a-status-report/"
+    },
+    {
+     "label": "House Rules Committee 2025 year in review",
+     "url": "https://rules.house.gov/sites/evo-subsites/rules.house.gov/files/documents/eoy-25-compressed.pdf"
+    }
+   ],
+   "check_run": "q274/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10526,10 +11235,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show 23 Congressional Review Act resolutions passed in the 119th Congress. False if the count differs. Cannot be determined if the count cannot be compiled.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse shows 23 CRA disapproval resolutions became law in the 119th Congress: 21 with \"disapproval\" in the title plus S.J. Res. 18 and 28 (CFPB). The D.C. Council disapproval (119-78) is not a CRA resolution and was excluded. Ballotpedia (Nov. 25, 2026) also counts 23.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "select bill_type, bill_number, law_number, latest_action_date, latest_action_text, title from law.bills where congress=119 and bill_type in ('hjres','sjres') and (title ilike '%Congressional Review Act%' or title ilike '%disapproval%') and law_number is not null order by latest_action_date"
+    },
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "select bill_type, bill_number, law_number, title from law.bills where congress=119 and law_number is not null and bill_type in ('hjres','sjres') and title not ilike '%disapproval%'"
+    },
+    {
+     "label": "Congressional Record H7249",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7249-3.htm"
+    },
+    {
+     "label": "Ballotpedia, how the 119th Congress used the CRA",
+     "url": "https://news.ballotpedia.org/2026/11/25/how-the-119th-congress-used-the-congressional-review-act-and-how-the-120th-could/"
+    }
+   ],
+   "check_run": "q274/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10558,10 +11288,43 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the 2025 rescissions bill was the first enacted rescissions package in over 30 years. False if a rescissions bill was enacted in the prior 30 years. Cannot be determined if the record is unclear.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The 2025 Rescissions Act (P.L. 119-28, enacted 2025-07-24) is the first law titled as a rescissions act since P.L. 104-19 (enacted 1995-07-27), which is 30 years minus 3 days earlier. Whether that counts as \"over 30 years\" depends on how the quantifier and the definition of \"rescissions bill\" are read. CRS shows presidentially requested rescissions were enacted in FY1999 inside appropriations acts, so no document read here rules out every reading.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_text, law_number FROM law.bills WHERE (title ILIKE '%rescission%') AND law_number IS NOT NULL ORDER BY congress"
+    },
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=4"
+    },
+    {
+     "label": "Congressional Record 2026-12-16 H7249 (Scalise)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7249-3.htm"
+    },
+    {
+     "label": "P.L. 104-19 text (enacted July 27, 1995)",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-104publ19/html/PLAW-104publ19.htm"
+    },
+    {
+     "label": "CBPP, first successful presidentially proposed rescissions since FY1999",
+     "url": "https://www.cbpp.org/sites/default/files/7-10-25bud.pdf"
+    },
+    {
+     "label": "CRS RL33869 rescission tables, FY1999 last approved year through FY2008",
+     "url": "https://www.everycrsreport.com/reports/RL33869.html"
+    },
+    {
+     "label": "CRS R48432 (1995 supplemental with rescissions)",
+     "url": "https://www.everycrsreport.com/reports/R48432.html"
+    }
+   ],
+   "check_run": "q275/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10590,10 +11353,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the pre-2017 U.S. corporate rate averaged over 30 percent (combined federal and state) and the world average was around 23 percent. False if either figure differs substantially. Cannot be determined if the comparison base is unclear.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Tax Foundation's 2017 survey of 202 jurisdictions puts the U.S. combined federal-plus-state statutory corporate rate at 38.91% and the worldwide average at 22.96%. That fits \"over 30 percent\" and \"around 23 percent\" on the statutory basis the test names.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7249",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7249-3.htm"
+    },
+    {
+     "label": "Tax Foundation, Corporate Income Tax Rates Around the World 2017",
+     "url": "https://taxfoundation.org/data/all/global/corporate-income-tax-rates-around-the-world-2017/"
+    }
+   ],
+   "check_run": "q276/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10622,10 +11394,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official data attribute millions of jobs returning to the U.S. to the 2017 tax law. False if official analysis finds no such effect. Cannot be determined if the causal claim cannot be isolated from other factors.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Nonfarm payrolls rose from a 2017 average of 146.6M to 150.9M in 2019, but total job growth is not attribution to the law. The CRS report on the law's economic effects cites CBO's small projected effect (0.3% of output in 2018) and no millions-of-jobs figure. No official source reads attributing millions of returning jobs to the law, and none finds zero effect, so the causal claim stays open.",
+   "evidence": [
+    {
+     "label": "econ.fred_indicators (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#fred_indicators-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", AVG(\"value\") AS avg_k FROM econ.fred_indicators WHERE series='PAYEMS' AND \"year\" IN (2017,2018,2019) GROUP BY \"year\" ORDER BY \"year\""
+    },
+    {
+     "label": "Congressional Record H7249",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7249-3.htm"
+    },
+    {
+     "label": "CRS R45736, Economic Effects of the 2017 Tax Revision (everycrsreport copy)",
+     "url": "https://www.everycrsreport.com/files/20190607_R45736_f09a43baf2541500271f0ec76a73216f1b52862e.html"
+    }
+   ],
+   "check_run": "q276/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10654,10 +11441,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if CBP data show border encounters fell to historically low levels. False if encounters remain high. Cannot be determined if 'the number one issue' and 'fixed' cannot be measured; the encounter data decide what can be.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "CBP southwest border encounters in the warehouse fell from 2,135,005 in FY2024 and about 95,000 to 106,000 a month in October to December 2024 to about 10,000 to 13,000 a month through 2026 (11,859 in November 2026). That is the \"historically low\" branch of the test; \"not talked about\" and \"number one issue\" are not measurable in the warehouse.",
+   "evidence": [
+    {
+     "label": "crime.cbp_encounters (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/crime/#cbp_encounters-table",
+     "askamerica": true,
+     "sql": "SELECT fiscal_year, SUM(encounter_count) AS total, SUM(CASE WHEN land_border_region='Southwest Land Border' THEN encounter_count ELSE 0 END) AS swb FROM crime.cbp_encounters WHERE encounter_type IN ('Apprehensions','Inadmissibles') GROUP BY fiscal_year ORDER BY fiscal_year"
+    },
+    {
+     "label": "crime.cbp_encounters (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/crime/#cbp_encounters-table",
+     "askamerica": true,
+     "sql": "SELECT fiscal_year, month, SUM(encounter_count) AS swb FROM crime.cbp_encounters WHERE land_border_region='Southwest Land Border' AND fiscal_year>=2025 GROUP BY fiscal_year, month ORDER BY fiscal_year, month"
+    },
+    {
+     "label": "Congressional Record, Scalise floor speech 2026-12-16",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7249-3.htm"
+    }
+   ],
+   "check_run": "q277/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10686,10 +11490,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if 120 women serve in the House in the 120th Congress. False if the count differs. Cannot be determined if the incoming count is not yet final.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Record confirms Sykes said \"With the 120th Congress, we have 120 women\" without naming a chamber. Secondary reports put the incoming count at 138 in the House and at least 162 overall, so neither matches 120, but I read no primary CAWP or Clerk tally, and the Congress is not sworn in until 2027-01-03.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Sykes, H7256-H7257",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7256-2.htm"
+    },
+    {
+     "label": "Gray DC via WCAX, record number of women elected to 120th Congress",
+     "url": "https://www.wcax.com/2026/11/19/record-number-women-elected-120th-congress/"
+    },
+    {
+     "label": "Quorum, meet the new members of the 120th Congress",
+     "url": "https://www.quorum.us/data-driven-insights/meet-the-new-members-of-the-120th-congress/"
+    }
+   ],
+   "check_run": "q278/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10720,10 +11537,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Sojourner Truth monument is the largest public monument to a Black woman in the U.S. by official or authoritative description. False if a larger one exists. Cannot be determined if no comparison is available.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "No source I read states that the Sojourner Truth Legacy Plaza is the largest public monument to a Black woman, and none gives its dimensions. Time Out reports a 25-foot-tall Harriet Tubman monument in Newark (2023), but with no Akron measurement or official ranking the comparison cannot be decided.",
+   "evidence": [
+    {
+     "label": "Congressional Record H7256-7257, Dec 16 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7256-2.htm"
+    },
+    {
+     "label": "Rep. Sykes, plaza opens to public",
+     "url": "https://sykes.house.gov/media/in-the-news/sojourner-truth-legacy-plaza-and-statue-opens-to-public"
+    },
+    {
+     "label": "NBC News on Akron statue",
+     "url": "https://www.nbcnews.com/news/nbcblk/sojourner-truth-statue-1851-aint-woman-speech-akron-rcna154732"
+    },
+    {
+     "label": "Summit Metro Parks",
+     "url": "https://www.summitmetroparks.org/news-and-publications/news-updates/bringing-a-legacy-to-life-sojourner-truth-legacy-plaza/"
+    },
+    {
+     "label": "Saving Places",
+     "url": "https://savingplaces.org/stories/sojourner-truth-legacy-plaza-opens-in-akron-ohio"
+    },
+    {
+     "label": "Time Out on Newark Tubman monument",
+     "url": "https://timeout.com/newyork/news/see-this-new-monument-honoring-harriet-tubman-just-20-minutes-outside-of-nyc-031323"
+    }
+   ],
+   "check_run": "q279/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10752,10 +11594,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the official record shows the House passed the bill 419-4 and the Senate passed it without objection. False if either differs. Cannot be determined if the records cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The House Clerk's roll no. 333 shows H.R. 185, Epstein Files Transparency Act II, passed the House on 2026-12-01 under suspension of the rules by 419 yeas to 4 nays. The warehouse action record shows the Senate passed it without amendment by Unanimous Consent on 2026-12-02 (CR S5902-5904).",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, action_date, action_text, url FROM law.bill_recorded_votes WHERE congress=119 AND ((bill_type='hr' AND bill_number IN (185,9694)) OR (bill_type='s' AND bill_number=5005)) ORDER BY action_date"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, action_seq, action_date, text FROM law.bill_actions WHERE congress=119 AND ((bill_type='hr' AND bill_number IN (185,9694)) OR (bill_type='s' AND bill_number=5005)) AND action_date >= '2026-11-01' ORDER BY bill_type, bill_number, action_seq"
+    },
+    {
+     "label": "Congressional Record H7257-H7258, Mejia speech",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7257-2.htm"
+    },
+    {
+     "label": "House Clerk roll call 333 (read to its totals line only)",
+     "url": "https://clerk.house.gov/evs/2026/roll333.xml"
+    }
+   ],
+   "check_run": "q280/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10816,10 +11679,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the House passed the FISA 702 bill in April 2026 and the Senate took no action on it for about eight months. False if the Senate acted. Cannot be determined if the records cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The House passed a FISA 702 bill on April 29, 2026 (House amendment to S. 1318, 235-191). The warehouse shows a Senate vote on June 5, 2026 on the motion to proceed to the House message, rejected 47-52, which would bear on 'without any action', but the Senate roll call could not be read directly.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT a.action_seq, a.action_date, a.text FROM law.bill_actions a WHERE a.congress=119 AND a.bill_type='s' AND a.bill_number=1318 AND a.action_date >= '2026-04-01' ORDER BY a.action_seq"
+    },
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT vote_cast, COUNT(*) n FROM law.member_roll_call_votes WHERE chamber='House' AND congress=119 AND session_number=2 AND roll_number=142 AND vote_date='2026-04-29' GROUP BY vote_cast"
+    },
+    {
+     "label": "Crawford floor speech, Congressional Record 2026-12-16",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7258.htm"
+    },
+    {
+     "label": "Senate roll call 164, S. 1318",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00164.xml"
+    },
+    {
+     "label": "Nextgov, House passes 3-year FISA 702 extension",
+     "url": "https://www.nextgov.com/policy/2026/04/house-passes-3-year-fisa-702-extension/413223/"
+    }
+   ],
+   "check_run": "q281/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10848,10 +11736,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official sources say Section 702 information supports up to about 70 percent of the President's Daily Brief. False if official figures differ substantially. Cannot be determined if no official figure exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "I could not read any official primary document stating the figure. Secondary reports and search snippets put official figures lower: Al Jazeera, which I read, quotes DNI Clayton saying \"more than 60 percent\". The search snippets (not pages I read) give ODNI as 59% for 2022 and 63% for 2025. \"Up to 70 percent\" is a loose quantifier and nothing I read rules it out or confirms it.",
+   "evidence": [
+    {
+     "label": "Crawford floor speech",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7258.htm"
+    },
+    {
+     "label": "Al Jazeera on Clayton's remarks",
+     "url": "https://www.aljazeera.com/news/2026/12/10/how-an-expired-surveillance-law-became-a-defining-fight-in-us-congress"
+    }
+   ],
+   "check_run": "q281/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10928,10 +11825,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if UnitedHealth Group reported $4.1 billion in net earnings for Q3 2026. False if its reported figure differs. Cannot be determined if the filing cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "UnitedHealth's Q3 2026 net earnings attributable to common shareholders were $4,110 million, which matches \"$4.1 billion\". Consolidated net earnings were $4,300 million before noncontrolling interests. The warehouse's XBRL net income for the quarter also reads $4.11 billion.",
+   "evidence": [
+    {
+     "label": "sec.financial_line_items (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/sec/#financial_line_items-table",
+     "askamerica": true,
+     "sql": "SELECT period_start, period_end, concept, value_numeric FROM sec.financial_line_items WHERE cik='0000731766' AND year=2026 AND concept='us-gaap:NetIncomeLoss' AND period_end='2026-09-30' AND period_start='2026-07-01' FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record H7259",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7259-2.htm"
+    },
+    {
+     "label": "UnitedHealth Q3 2026 release (Finviz copy)",
+     "url": "https://finviz.com/news/401499/unitedhealth-group-reports-third-quarter-2026-results"
+    }
+   ],
+   "check_run": "q283/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10960,10 +11872,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if UnitedHealth reported $2.3 billion in Q3 2025 earnings. False if the figure differs. Cannot be determined if the filing cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Q3 2025 net earnings attributable to UnitedHealth shareholders were $2,348 million, which is about $2.3 billion. Consolidated net earnings were $2,543 million, so \"$2.3 billion\" fits only the attributable measure.",
+   "evidence": [
+    {
+     "label": "sec.financial_line_items (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/sec/#financial_line_items-table",
+     "askamerica": true,
+     "sql": "SELECT period_start, period_end, concept, value_numeric FROM sec.financial_line_items WHERE cik='0000731766' AND year=2025 AND concept='us-gaap:NetIncomeLoss' AND period_end='2025-09-30' AND period_start='2025-07-01' FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record H7259",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7259-2.htm"
+    },
+    {
+     "label": "UnitedHealth Q3 2026 release (Finviz copy, prior-year column)",
+     "url": "https://finviz.com/news/401499/unitedhealth-group-reports-third-quarter-2026-results"
+    },
+    {
+     "label": "UnitedHealth Q3 2025 release",
+     "url": "https://www.unitedhealthgroup.com/newsroom/2025/2025-10-28-uhg-reports-third-quarter-2025-results-and-raises-full-year-2025-earnings-outlook.html"
+    }
+   ],
+   "check_run": "q283/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10992,10 +11923,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the federal ACA open enrollment period ended Dec. 15, 2026. False if it ended on a different date. Cannot be determined if the date cannot be confirmed.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "For HealthCare.gov states, Dec. 15 was the deadline to pick a plan for Jan. 1 coverage. Open enrollment continues to Jan. 15, 2027, because a court vacated the 2025 rule that would have ended it Dec. 15. Colorado's own window also runs to Jan. 15, 2027. Open enrollment had not ended the day before Neguse spoke. The remaining open point is that I read secondary sources, not CMS's own page.",
+   "evidence": [
+    {
+     "label": "Managed Healthcare Executive",
+     "url": "https://www.managedhealthcareexecutive.com/view/aca-enrollment-deadline-for-jan-1-coverage-arrives-as-premiums-rise-for-a-second-year"
+    },
+    {
+     "label": "healthinsurance.org enrollment guide",
+     "url": "https://www.healthinsurance.org/obamacare-enrollment-guide"
+    },
+    {
+     "label": "Congressional Record H7259",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7259-2.htm"
+    }
+   ],
+   "check_run": "q283/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11024,10 +11968,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if data show premiums, deductibles, out-of-pocket caps and insurer profits each rise every year. False if any fell in a recent year. Cannot be determined if the data are incomplete.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "HealthCare.gov lists the individual out-of-pocket maximum at $10,600 for 2026 and $12,000 for 2027. A secondary compilation shows the cap fell from $9,450 in 2024 to $9,200 in 2025, which would break 'every year', but that could not be read directly in a CMS document. Premiums, deductibles and insurer profits were not tested year by year.",
+   "evidence": [
+    {
+     "label": "Conner Strong ACA indexed limits chart, June 2026",
+     "url": "https://www.connerstrong.com/wp-content/uploads/2026/06/ACA-Indexed-Dollar-Limits-Chart-June-2026.pdf"
+    },
+    {
+     "label": "UnitedHealth Q3 2025 release",
+     "url": "https://www.unitedhealthgroup.com/newsroom/2025/2025-10-28-uhg-reports-third-quarter-2025-results-and-raises-full-year-2025-earnings-outlook.html"
+    },
+    {
+     "label": "Congressional Record H7259",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7259-2.htm"
+    }
+   ],
+   "check_run": "q283/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11126,10 +12083,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the bill text provides a 6 percent raise for enlisted and junior officers and 5 percent for others. False if the text differs. Cannot be determined if the text cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 601 of H.R. 11244 as introduced allows basic pay increases of up to 5.0% for officers O-4 and above and up to 6.0% for all other members. The funding table cites \"6% increase for O-3 and below and 5% increase for O-4 and above.\" The text is a \"not more than\" authority, and \"all others\" at 5% maps to O-4 and above.",
+   "evidence": [
+    {
+     "label": "H.R. 11244 introduced text (XML)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/xml/BILLS-119hr11244ih.xml"
+    },
+    {
+     "label": "Congressional Record Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7266-6.htm"
+    }
+   ],
+   "check_run": "q242/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11158,10 +12124,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the bill authorizes $1.15 trillion in discretionary funding. False if the figure differs substantially. Cannot be determined if the text or CBO table cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Rogers said the bill \"authorizes $1.15 trillion in discretionary funding.\" The HASC chairman's statement and Roll Call describe the bill as \"almost $1.15 trillion\" in base-budget authority. Rep. Garamendi said \"over $1.14 trillion\" in the same debate. A CBO table was not read.",
+   "evidence": [
+    {
+     "label": "Congressional Record Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7266-6.htm"
+    },
+    {
+     "label": "Rogers FY27 markup statement",
+     "url": "https://armedservices.house.gov/news/documentsingle.aspx%3FDocumentID%3D6615"
+    },
+    {
+     "label": "Roll Call chairman's mark story",
+     "url": "https://rollcall.com/2026/05/27/ndaa-mark-unveiled-by-house-armed-services-committee-chairman/"
+    },
+    {
+     "label": "H.R. 11244 introduced text (XML)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/xml/BILLS-119hr11244ih.xml"
+    }
+   ],
+   "check_run": "q242/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11190,10 +12173,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official summaries show the bill cuts over $30 billion. False if cuts are much smaller. Cannot be determined if 'wasteful' cannot be measured; only the dollar figure is tested.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The HASC one-pager says the FY27 NDAA builds on FY26 progress and cuts \"nearly $30 billion in wasteful programs,\" which is just under Rogers' \"over $30 billion.\" I found no official table totaling the cuts, and the one-pager describes the committee bill, not the text the House voted on.",
+   "evidence": [
+    {
+     "label": "HASC FY27 NDAA one-pager",
+     "url": "https://armedservices.house.gov/UploadedFiles/FY27_NDAA__One_Pager.pdf"
+    },
+    {
+     "label": "Congressional Record Dec. 16, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7266-6.htm"
+    },
+    {
+     "label": "HASC chairman's mark PDF (no \"$30 billion\" match)",
+     "url": "https://armedservices.house.gov/uploadedfiles/fy27_ndaa_chairmans_mark_-_final.pdf"
+    }
+   ],
+   "check_run": "q242/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11222,10 +12218,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official reports (GAO, DoD) document a significant decline in the defense industrial base over 30 years. False if they show growth. Cannot be determined if 'atrophied significantly' cannot be measured.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse has no table that measures defense industrial base capacity, and the two primary GAO/DoD pages I tried returned HTTP 403. The only supporting item is an unread web-search summary of a DoD 2022 report (primes fell from 51 to five since the 1990s), and \"atrophied significantly\" has no official metric.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec. 16, 2026 (Rogers remarks, sentence confirmed)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7266-6.htm"
+    }
+   ],
+   "check_run": "q243/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -31832,10 +32833,31 @@
    "kind": "factual",
    "test": "True if the House passed the Foreign Intelligence Accountability Act 231 days before Dec. 16, 2026. False if the date differs. Cannot be determined if the record cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The date matches. The House passed its FISA 702 bill on April 29, 2026, which is 231 days before December 16. The name does not match the record: \"Foreign Intelligence Accountability Act\" is H.R. 11245, introduced December 8, 2026 and still on the House calendar on December 14, while the April bill was the House amendment to S. 1318. The two may carry similar text, but I did not compare them.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, action_seq, action_date, text FROM law.bill_actions WHERE congress=119 AND ((bill_type='hr' AND bill_number IN (11245,8512)) OR (bill_type='s' AND bill_number IN (11245))) ORDER BY bill_number, action_seq"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT a.action_seq, a.action_date, a.text FROM law.bill_actions a WHERE a.congress=119 AND a.bill_type='s' AND a.bill_number=1318 AND a.action_date >= '2026-04-01' ORDER BY a.action_seq"
+    },
+    {
+     "label": "Crawford floor speech, Congressional Record 2026-12-16",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7500.htm"
+    },
+    {
+     "label": "Nextgov, House passes 3-year FISA 702 extension",
+     "url": "https://www.nextgov.com/policy/2026/04/house-passes-3-year-fisa-702-extension/413223/"
+    }
+   ],
+   "check_run": "q281/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -31864,10 +32886,25 @@
    "kind": "factual",
    "test": "True if the Senate has held no vote on the House-passed bill. False if it held one. Cannot be determined if Senate records cannot be searched.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse shows the Senate voted June 5, 2026 on the motion to proceed to the House message on S. 1318 (rejected 47-52), not on passage; the Senate roll call could not be read directly, and the speech names the bill by a different title (H.R. 11245).",
+   "evidence": [
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT vote_date, roll_number, legis_num, vote_question, vote_result, vote_cast, COUNT(*) n FROM law.member_roll_call_votes WHERE chamber='Senate' AND congress=119 AND session_number=2 AND roll_number=164 GROUP BY vote_date, roll_number, legis_num, vote_question, vote_result, vote_cast"
+    },
+    {
+     "label": "Senate roll call 164",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00164.xml"
+    },
+    {
+     "label": "Crawford floor speech, Congressional Record 2026-12-16",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7500.htm"
+    }
+   ],
+   "check_run": "q281/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -31896,10 +32933,27 @@
    "kind": "factual",
    "test": "True if the Senate has not acted on FISA reauthorization. False if it acted. Cannot be determined if records cannot be found. (Motives are not assessed.)",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Public Law 119-87 (S. 4465), passed by the Senate and House on April 30, 2026, extended Section 702 only to June 12, 2026, so the Senate did act on FISA in April. No record read shows Senate action after that extension lapsed, so whether the Senate has 'refused' to act in the period the speech addresses is not decided.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, action_date, text FROM law.bill_actions WHERE congress=119 AND bill_type IN ('hr','s') AND bill_number IN (8035,9238,4344,4465) AND action_date>='2026-04-17' ORDER BY bill_type, bill_number, action_date, action_seq"
+    },
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, origin_chamber, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND (title ILIKE '%702%' OR title ILIKE '%foreign intelligence surveillance%') ORDER BY latest_action_date DESC FETCH FIRST 25 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record 2026-12-16 H7500",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7500.htm"
+    }
+   ],
+   "check_run": "q282/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -31928,10 +32982,37 @@
    "kind": "factual",
    "test": "True if records show the incoming Speaker-elect's team whipped against the rule. False if they did not. Cannot be determined if whip activity is not documented.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "A rule on H.R. 11245 (the FISA bill) failed on 2026-12-10, 197-224 (Roll 351), with 210 Democrats and 14 Republicans voting No. The sources I read do not say that the Speaker-elect (taken to be Jeffries) directed a whip operation against it. Legis1 reports Whip Katherine Clark whipping against FISA reauthorization, while The Intercept says Democratic leadership did not whip against the later renewal vote.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_actions WHERE congress=119 AND bill_type='hres' AND bill_number=1691 FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record 2026-12-16 H7500",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7500.htm"
+    },
+    {
+     "label": "Political.org on the Dec 10 rule vote",
+     "url": "https://political.org/2026/12/10/house-rule-vote-fails-197-224-stalling-defense-bill-and-fisa-section-702-renewal-as-gop-control-winds-down/"
+    },
+    {
+     "label": "The Intercept, Dec 15",
+     "url": "https://theintercept.com/2026/12/15/fisa-domestic-spying-freedom-caucus/"
+    },
+    {
+     "label": "Legis1",
+     "url": "https://legis1.com/news/ndaa-fisa-bill-house-rejects-parties-split-over"
+    },
+    {
+     "label": "Deseret News (read; no match for Jeffries, Senate or whip)",
+     "url": "https://www.deseret.com/politics/2026/12/15/congress-undergoes-another-fisa-fight/"
+    }
+   ],
+   "check_run": "q282/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -34462,10 +35543,25 @@
    "kind": "factual",
    "test": "True if Supreme Court precedent holds Congress cannot require sharing classified documents with uncleared people. Cannot be determined if it turns on legal interpretation. False if precedent permits it.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Sec. 4(d) of the bill requires the Attorney General to make classified records available to state attorneys general and district attorneys for review in a secure facility and under court-approved procedures. It says nothing about security clearances. The veto message's reading is that this requires sharing with uncleared people. No Supreme Court holding in the materials read decides whether Congress may do so under Article II; I did not read Egan, which concerns the President's authority over access to classified information.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=185"
+    },
+    {
+     "label": "Congressional Record veto message, H7516-H7517",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7516-2.htm"
+    },
+    {
+     "label": "H.R. 185 engrossed text, Sec. 4(d)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185eh/html/BILLS-119hr185eh.htm"
+    }
+   ],
+   "check_run": "q239/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -34494,10 +35590,23 @@
    "kind": "factual",
    "test": "True if Supreme Court standing doctrine bars Congress from conferring standing on state and local officials here. Cannot be determined if it turns on legal interpretation. False if precedent permits it.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Sec. 4(a)(3) of the bill deems a State, its residents, or State or local law enforcement agencies harmed by noncompliance, including \"informational injury\". The veto message itself relies on an injury-in-fact argument. TransUnion v. Ramirez, which I read in part, holds that Congress's creation of a statutory cause of action does not by itself establish Article III injury. Whether the bill's deemed harm satisfies Article III for state officials is an open legal question. No precedent read bars it categorically, and the statement's flat claim that state and local officials \"do not have standing\" is not established.",
+   "evidence": [
+    {
+     "label": "Congressional Record veto message",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7516-2.htm"
+    },
+    {
+     "label": "H.R. 185 engrossed text, Sec. 4(a)(3)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185eh/html/BILLS-119hr185eh.htm"
+    },
+    {
+     "label": "TransUnion LLC v. Ramirez, No. 20-297 (first 40 of 53 pages read)",
+     "url": "https://www.supremecourt.gov/opinions/20pdf/20-297_4g25.pdf"
+    }
+   ],
+   "check_run": "q239/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -34526,10 +35635,21 @@
    "kind": "factual",
    "test": "True if a court has held the bill violates the Supremacy Clause. Cannot be determined since it turns on legal interpretation. False if a court upheld it.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "No court has ruled on whether H.R. 185 violates the Supremacy Clause; Trump vetoed it on Dec. 16, 2026 and Congress overrode the veto on Dec. 17. The statement is a constitutional argument that turns on legal interpretation.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=185"
+    },
+    {
+     "label": "Congressional Record veto message",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7516-2.htm"
+    }
+   ],
+   "check_run": "q239/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -34558,10 +35678,23 @@
    "kind": "factual",
    "test": "True if no prior federal law has authorized state attorneys general and district attorneys in this way. Cannot be determined if it turns on legal interpretation. False if such a law exists.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Clean Air Act citizen-suit provision, 42 U.S.C. §7604(a)(2), lets \"any person\" sue the EPA Administrator for failing to perform a nondiscretionary duty. §7602(e) defines \"person\" to include a State, municipality and political subdivision. That is a prior federal law letting state and local governments sue a federal official over compliance with federal law. It does not name state attorneys general or district attorneys, so whether it counts as \"such a law\" depends on how narrowly the statement is read. I did not search for statutes that name attorneys general specifically.",
+   "evidence": [
+    {
+     "label": "42 U.S.C. §7604 (2023 ed.)",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap85-subchapIII-sec7604.htm"
+    },
+    {
+     "label": "42 U.S.C. §7602 (2023 ed.)",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap85-subchapIII-sec7602.htm"
+    },
+    {
+     "label": "Congressional Record veto message",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7516-2.htm"
+    }
+   ],
+   "check_run": "q239/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -34590,10 +35723,25 @@
    "kind": "factual",
    "test": "True if the bill makes it a crime, with fines and imprisonment, for DOJ and FBI officials to withhold covered files. False if it has no criminal penalties. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 4(f) of the enrolled H.R. 185 says any DOJ, FBI or U.S. Attorneys' office officer or employee who withholds, conceals or falsifies covered records \"shall be fined or imprisoned\" under 18 U.S.C. 1001, 1505, 1519 and 2071, subject to those statutes' mens rea requirements. That meets the test's \"True\" branch; the \"do their jobs and protect victims\" framing is the speaker's characterization, which the bill text doesn't address.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 18, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT b.title, b.latest_action_text, t.version_type, t.format_type, t.url FROM law.bills b LEFT JOIN law.bill_text_versions t ON t.congress=b.congress AND t.bill_type=b.bill_type AND t.bill_number=b.bill_number WHERE b.congress=119 AND b.bill_type='hr' AND b.bill_number=185"
+    },
+    {
+     "label": "Congressional Record veto message, H7516-17",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7516-2.htm"
+    },
+    {
+     "label": "H.R. 185 enrolled bill text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185enr/html/BILLS-119hr185enr.htm"
+    }
+   ],
+   "check_run": "q240/askamerica/2026-12-18",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
