@@ -251,7 +251,7 @@ public class MemberRollCallVotesProvider implements StorageAwareDataProvider {
               Instant.ofEpochMilli(sp.getMetadata(cachePath).getLastModified())
                   .atZone(ZoneId.systemDefault()).toLocalDate();
           if (isReusable(LocalDate.parse((String) cached.getFirst().get("vote_date")), cachedOn,
-              LocalDate.now())) {
+              LocalDate.now(ZoneId.systemDefault()))) {
             out.addAll(cached);
             return;
           }
