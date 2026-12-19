@@ -103,6 +103,19 @@ class BlsResponseTransformerTest {
     assertTrue(ex.getMessage().contains("Database connection error"));
   }
 
+  @Test void testUnprocessedRequestFails() {
+    String response = "{"
+        + "\"status\": \"REQUEST_FAILED\","
+        + "\"message\": [\"Your request has failed, please check your input parameters.\"],"
+        + "\"Results\": {}"
+        + "}";
+
+    RuntimeException ex = assertThrows(RuntimeException.class, () ->
+        transformer.transform(response, context));
+
+    assertTrue(ex.getMessage().contains("request has failed"));
+  }
+
   @Test void testRateLimitError() {
     String response = "{"
         + "\"status\": \"REQUEST_FAILED\","
