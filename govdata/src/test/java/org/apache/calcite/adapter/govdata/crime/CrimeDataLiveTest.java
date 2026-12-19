@@ -223,7 +223,7 @@ class CrimeDataLiveTest {
 
   @Test void testBjsNcvsPersonal() throws Exception {
     String url = "https://api.ojp.gov/bjsdataset/v1/gcuy-rt5g.json"
-        + "?$where=year='" + TEST_YEAR + "'&$limit=10";
+        + "?year=" + TEST_YEAR + "&$limit=10";
 
     Map<String, String> dims = new HashMap<>();
     dims.put("year", TEST_YEAR);
@@ -234,7 +234,7 @@ class CrimeDataLiveTest {
 
   @Test void testBjsNcvsPersonalPop() throws Exception {
     String url = "https://api.ojp.gov/bjsdataset/v1/r4j4-fdwx.json"
-        + "?$where=year='" + TEST_YEAR + "'&$limit=10";
+        + "?year=" + TEST_YEAR + "&$limit=10";
 
     Map<String, String> dims = new HashMap<>();
     dims.put("year", TEST_YEAR);
@@ -245,7 +245,7 @@ class CrimeDataLiveTest {
 
   @Test void testBjsNcvsHousehold() throws Exception {
     String url = "https://api.ojp.gov/bjsdataset/v1/gkck-euys.json"
-        + "?$where=year='" + TEST_YEAR + "'&$limit=10";
+        + "?year=" + TEST_YEAR + "&$limit=10";
 
     Map<String, String> dims = new HashMap<>();
     dims.put("year", TEST_YEAR);
@@ -256,7 +256,7 @@ class CrimeDataLiveTest {
 
   @Test void testBjsNcvsHouseholdPop() throws Exception {
     String url = "https://api.ojp.gov/bjsdataset/v1/ya4e-n9zp.json"
-        + "?$where=year='" + TEST_YEAR + "'&$limit=10";
+        + "?year=" + TEST_YEAR + "&$limit=10";
 
     Map<String, String> dims = new HashMap<>();
     dims.put("year", TEST_YEAR);
