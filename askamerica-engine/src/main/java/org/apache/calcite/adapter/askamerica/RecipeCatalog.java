@@ -17,8 +17,11 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * Worked analysis patterns, loaded once from the bundled {@code /recipes.json}.
@@ -132,20 +135,24 @@ final class RecipeCatalog {
                     toks.add(tk);
                 }
             }
-            List<ObjectNode> hits = new ArrayList<>();
+            Set<String> words = new HashSet<>(Catalog.tokens(topic));
+            List<Hit> hits = new ArrayList<>();
             for (JsonNode r : root()) {
                 int score = score(toks, r);
                 if (score >= MIN_RELEVANT_SCORE) {
-                    hits.add(entry(r, score));
+                    hits.add(new Hit(containedTriggerWords(words, r), entry(r, score)));
                 }
             }
-            hits.sort((a, b) -> Integer.compare(b.path("score").asInt(), a.path("score").asInt()));
+            hits.sort(
+                Comparator.<Hit>comparingInt(h -> h.containedWords)
+                    .thenComparingInt(h -> h.entry.path("score").asInt())
+                    .reversed());
             int n = 0;
-            for (ObjectNode h : hits) {
+            for (Hit h : hits) {
                 if (n++ >= limit) {
                     break;
                 }
-                matches.add(h);
+                matches.add(h.entry);
             }
         }
         ObjectNode out = MAPPER.createObjectNode();
@@ -157,6 +164,35 @@ final class RecipeCatalog {
                 + "carefully and use report_issue if you find a real gap worth adding.");
         }
         return out.toString();
+    }
+
+    /** A scoring recipe and the size of the largest trigger phrase the topic contains. */
+    private static final class Hit {
+        final int containedWords;
+        final ObjectNode entry;
+
+        Hit(int containedWords, ObjectNode entry) {
+            this.containedWords = containedWords;
+            this.entry = entry;
+        }
+    }
+
+    /**
+     * Word count of the recipe's longest multi-word trigger whose words all appear in the
+     * topic, in any order; 0 when there is none. This ranks ahead of the additive score,
+     * which sums over every trigger and so favours a recipe with many triggers sharing a
+     * generic word ("state", "compare") over one the topic names outright. A single-word
+     * trigger names no phrase and does not count.
+     */
+    private static int containedTriggerWords(Set<String> words, JsonNode r) {
+        int best = 0;
+        for (JsonNode t : r.path("triggers")) {
+            Set<String> trigger = new HashSet<>(Catalog.tokens(t.asText("")));
+            if (trigger.size() > 1 && trigger.size() > best && words.containsAll(trigger)) {
+                best = trigger.size();
+            }
+        }
+        return best;
     }
 
     /** Trigger phrases carry the most weight; title/body prose breaks ties.

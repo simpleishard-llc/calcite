@@ -35,6 +35,11 @@ class RecipeCatalogFactCheckTest {
     assertEquals("fact-check-a-news-article", topHit("fact-check news article"));
   }
 
+  @Test void aContainedTriggerPhraseOutranksGenericWordMatches() throws Exception {
+    assertEquals("decompose-the-spread-directly-before-reframing-it",
+        topHit("COVID death rates by state compare states"));
+  }
+
   @Test void plainFactCheckWordingFindsTheRecipe() throws Exception {
     assertEquals("fact-check-a-news-article", topHit("fact-check this article"));
     assertEquals("fact-check-a-news-article", topHit("pinocchio news report"));
