@@ -9,7 +9,7 @@
  * permission from the copyright holder.
  */
 // storage-provider-guard:ignore-file — downloads into a transient local temp artifact
-package org.apache.calcite.adapter.govdata.econ;
+package org.apache.calcite.adapter.govdata;
 
 import org.apache.calcite.adapter.file.etl.NetworkOutageWait;
 
@@ -28,17 +28,18 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Downloads a document from a USITC site ({@code hts.usitc.gov}, {@code www.usitc.gov}) with the
- * system {@code curl}.
+ * Downloads a document with the system {@code curl}, for sites whose edge filter refuses the
+ * JVM's HTTP client.
  *
- * <p>The sites' edge filter answers {@code HTTP 403 Access Denied} to the JVM's HTTP client under
- * its own or a project User-Agent, and serves {@code curl} (verified live 2026-12-04). {@code curl}
- * runs unmodified and identifies itself; {@code -q} keeps a local {@code .curlrc} from changing
- * the request. A host without {@code curl} fails with the launch error.
+ * <p>Observed: {@code hts.usitc.gov} and {@code www.usitc.gov} answer {@code HTTP 403} to the JVM
+ * client under its own or a project User-Agent (2026-12-04); {@code www.kansascityfed.org}
+ * resets or never answers a document request from it (2026-12-18). Both serve {@code curl}.
+ * {@code curl} runs unmodified and identifies itself; {@code -q} keeps a local {@code .curlrc}
+ * from changing the request. A host without {@code curl} fails with the launch error.
  */
-final class UsitcHtsDownload {
+public final class CurlDownload {
 
-  private static final Logger LOGGER = LoggerFactory.getLogger(UsitcHtsDownload.class);
+  private static final Logger LOGGER = LoggerFactory.getLogger(CurlDownload.class);
 
   private static final String CONNECT_TIMEOUT_SECONDS = "60";
   private static final String MAX_TIME_SECONDS = "900";
@@ -46,21 +47,21 @@ final class UsitcHtsDownload {
   private static final int EXIT_COULD_NOT_RESOLVE_HOST = 6;
   private static final int EXIT_COULD_NOT_CONNECT = 7;
 
-  private UsitcHtsDownload() {
+  private CurlDownload() {
   }
 
   /**
    * Writes the body of {@code url} to {@code dest}. HTTP 429, 500 and 503 and failed transfers
    * are retried; any other non-200 status fails at once.
    */
-  static void download(String url, Map<String, String> headers, Path dest) throws IOException {
+  public static void download(String url, Map<String, String> headers, Path dest) throws IOException {
     IOException last = null;
     for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
       int status;
       try {
         status = NetworkOutageWait.call("GET " + url, () -> curl(url, headers, dest));
       } catch (IOException e) {
-        LOGGER.warn("USITC HTS download failed (attempt {}/{}): {}", attempt, MAX_ATTEMPTS,
+        LOGGER.warn("curl download failed (attempt {}/{}): {}", attempt, MAX_ATTEMPTS,
             e.getMessage());
         last = e;
         sleep(attempt);
@@ -73,11 +74,11 @@ final class UsitcHtsDownload {
       if (status != 429 && status != 500 && status != 503) {
         throw last;
       }
-      LOGGER.warn("USITC HTS download: HTTP {} (attempt {}/{}) for {}", status, attempt,
+      LOGGER.warn("curl download: HTTP {} (attempt {}/{}) for {}", status, attempt,
           MAX_ATTEMPTS, url);
       sleep(attempt);
     }
-    throw new IOException("USITC HTS download: retries exhausted for " + url + ": "
+    throw new IOException("curl download: retries exhausted for " + url + ": "
         + last.getMessage(), last);
   }
 

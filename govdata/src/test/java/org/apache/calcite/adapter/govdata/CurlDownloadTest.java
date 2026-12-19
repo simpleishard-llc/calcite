@@ -8,7 +8,7 @@
  * machine learning models is strictly prohibited without explicit written
  * permission from the copyright holder.
  */
-package org.apache.calcite.adapter.govdata.econ;
+package org.apache.calcite.adapter.govdata;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
@@ -34,9 +34,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** {@link UsitcHtsDownload}: the client it presents and how it treats HTTP statuses. */
+/** {@link CurlDownload}: the client it presents and how it treats HTTP statuses. */
 @Tag("unit")
-public class UsitcHtsDownloadTest {
+public class CurlDownloadTest {
 
   @TempDir Path dir;
 
@@ -51,7 +51,7 @@ public class UsitcHtsDownloadTest {
 
   @Test public void writesTheBodyAndSendsCurlsOwnUserAgent() throws IOException {
     Path dest = dir.resolve("body");
-    UsitcHtsDownload.download(serve(200), Collections.<String, String>emptyMap(), dest);
+    CurlDownload.download(serve(200), Collections.<String, String>emptyMap(), dest);
 
     assertEquals("payload", new String(Files.readAllBytes(dest), StandardCharsets.UTF_8));
     assertEquals(1, userAgents.size());
@@ -62,7 +62,7 @@ public class UsitcHtsDownloadTest {
     String url = serve(403);
 
     IOException e = assertThrows(IOException.class,
-        () -> UsitcHtsDownload.download(url, null, dir.resolve("body")));
+        () -> CurlDownload.download(url, null, dir.resolve("body")));
 
     assertEquals("HTTP 403 from " + url, e.getMessage());
     assertEquals(1, userAgents.size());
@@ -72,7 +72,7 @@ public class UsitcHtsDownloadTest {
     String url = serve(503);
 
     IOException e = assertThrows(IOException.class,
-        () -> UsitcHtsDownload.download(url, null, dir.resolve("body")));
+        () -> CurlDownload.download(url, null, dir.resolve("body")));
 
     assertTrue(e.getMessage().contains("retries exhausted"), e.getMessage());
     assertTrue(e.getMessage().contains("HTTP 503"), e.getMessage());

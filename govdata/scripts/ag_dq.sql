@@ -1049,6 +1049,67 @@ FROM (SELECT COUNT(*) AS n, COUNT(*) FILTER (WHERE ABS(q - a) > a * 0.005) AS ba
   WHERE attribute = 'Imports' AND commodity IN ('Beef', 'Pork') AND year >= 1990 GROUP BY year, commodity));
 
 -- ------------------------------------------------------------
+-- TABLE: fed_ag_credit_survey (partition cols: type, year)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'fed_ag_credit_survey', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fed_ag_credit_survey', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'fed_ag_credit_survey', 'T2_row_count',
+  CASE WHEN n >= 12000 THEN 'pass' ELSE 'fail' END, n, 12000, 'Seven districts, quarterly from 1991'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fed_ag_credit_survey', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fed_ag_credit_survey', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'ag', 'fed_ag_credit_survey', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, 
+  CASE WHEN cnt = 0 THEN 'No such columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fed_ag_credit_survey', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name <> 'type'));
+INSERT INTO dq_results
+SELECT 'ag', 'fed_ag_credit_survey', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, 
+  CASE WHEN cnt = 0 THEN 'No such columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fed_ag_credit_survey', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name <> 'type'));
+INSERT INTO dq_results
+SELECT 'ag', 'fed_ag_credit_survey', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL key or value rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fed_ag_credit_survey', allow_moved_paths := true)
+  WHERE year IS NULL OR quarter IS NULL OR district IS NULL OR category IS NULL OR indicator IS NULL OR value IS NULL);
+INSERT INTO dq_results
+SELECT 'ag', 'fed_ag_credit_survey', 'T6_pk_dupes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (year, quarter, district, category, indicator) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, quarter, district, category, indicator FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fed_ag_credit_survey', allow_moved_paths := true)
+  GROUP BY year, quarter, district, category, indicator HAVING COUNT(*) > 1));
+INSERT INTO dq_results
+SELECT 'ag', 'fed_ag_credit_survey', 'T7_ranges',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Index outside 0..200, rate outside 0..25, or bad quarter'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fed_ag_credit_survey', allow_moved_paths := true)
+  WHERE quarter NOT BETWEEN 1 AND 4 OR (unit = 'diffusion_index' AND value NOT BETWEEN 0 AND 200)
+    OR (category LIKE '%interest_rate' AND value NOT BETWEEN 0 AND 25));
+INSERT INTO dq_results
+SELECT 'ag', 'fed_ag_credit_survey', 'T7_district_count',
+  CASE WHEN n = 7 THEN 'pass' ELSE 'fail' END, n, 7, 'Federal Reserve districts present'
+FROM (SELECT COUNT(DISTINCT district) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fed_ag_credit_survey', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'fed_ag_credit_survey', 'T7_no_missing_quarters',
+  CASE WHEN n = 3 THEN 'pass' ELSE 'fail' END, n, 3, 'Chicago, Dallas and Kansas City have a repayment index in every quarter from 1991 Q1'
+FROM (SELECT COUNT(*) AS n FROM (SELECT district FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fed_ag_credit_survey', allow_moved_paths := true)
+  WHERE indicator = 'repayment_rates' AND district IN ('Chicago', 'Dallas', 'Kansas City')
+  GROUP BY district HAVING MIN(year * 4 + quarter - 1) = 1991 * 4
+    AND COUNT(DISTINCT year * 4 + quarter) = MAX(year * 4 + quarter) - MIN(year * 4 + quarter) + 1));
+INSERT INTO dq_results
+SELECT 'ag', 'fed_ag_credit_survey', 'T8_repayment_2026q3',
+  CASE WHEN n = 4 THEN 'pass' ELSE 'fail' END, n, 4, 'Q3 2026 repayment index: St. Louis 85.7, Chicago 79, Minneapolis 62.7, Dallas 95.8'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fed_ag_credit_survey', allow_moved_paths := true)
+  WHERE year = 2026 AND quarter = 3 AND indicator = 'repayment_rates' AND (
+    (district = 'St. Louis' AND ROUND(value, 1) = 85.7) OR (district = 'Chicago' AND ROUND(value, 1) = 79.0)
+    OR (district = 'Minneapolis' AND ROUND(value, 1) = 62.7) OR (district = 'Dallas' AND ROUND(value, 1) = 95.8)));
+
+-- ------------------------------------------------------------
 -- TABLE: wasde_livestock_projections (partition cols: type, year = report year)
 -- ------------------------------------------------------------
 INSERT INTO dq_results

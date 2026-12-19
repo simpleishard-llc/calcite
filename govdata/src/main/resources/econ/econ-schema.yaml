@@ -14889,7 +14889,7 @@ partitionedTables:
   # consumption, duties collected, and ratio of duties to value". USITC overwrites
   # ave_table.pdf in place with each annual edition. No year fan-out: one small file
   # holds the whole history and is replaced wholesale. No freshness probe: the site
-  # answers the JVM HTTP client with 403 (see UsitcHtsDownload), so every run fetches.
+  # answers the JVM HTTP client with 403 (see CurlDownload), so every run fetches.
   - name: usitc_import_duty_history
     dataset_type: snapshot
     pattern: "type=usitc_import_duty_history/*.parquet"
