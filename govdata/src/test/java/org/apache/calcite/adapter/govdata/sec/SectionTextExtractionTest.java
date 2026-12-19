@@ -49,6 +49,7 @@ class SectionTextExtractionTest {
         + "<div><b>Notes to Condensed Consolidated Financial Statements</b></div>"
         + p("Note 1 Summary of significant accounting policies are described here.")
         + p("Note 2 Commitments and contingencies include export control matters.")
+        + repeated("Debt is described.")
         + "<div><b>Item 2. Management's Discussion and Analysis</b></div>"
         + p("MD&A text about results of operations and liquidity.")
         + "<div><b>Item 4. Controls and Procedures</b></div>"
@@ -117,6 +118,7 @@ class SectionTextExtractionTest {
         + "<div><b>Notes to Consolidated Financial Statements</b></div>"
         + p("Note 1 Description of business and accounting policies are described here.")
         + p("Note 2 Revenue recognition is described in this note to the statements.")
+        + repeated("Debt is described.")
         + "<div><b>Item 9. Changes in and Disagreements with Accountants</b></div>"
         + p("None for this item.")
         + "</body></html>";
@@ -170,11 +172,81 @@ class SectionTextExtractionTest {
     assertTrue(t.isEmpty(), t);
   }
 
+  private static String quarterlyRisk(String html) {
+    return text(new XbrlToParquetConverter(null)
+        .extractQuarterlyRiskFactorData(Jsoup.parse(html), "1", "2026-12-09", "0001-26-000101"));
+  }
+
   @Test void tenQRiskFactorsOnlyFromPartIiHeading() {
-    List<XbrlToParquetConverter.MDASection> sections =
-        new XbrlToParquetConverter(null).findRiskFactorSections(Jsoup.parse(tenQ()), true);
-    assertEquals(1, sections.size());
-    assertEquals("Item 1A", sections.get(0).sectionName);
+    String t = quarterlyRisk(tenQ());
+    assertTrue(t.contains("no material changes to the risk factors"), t);
+    assertFalse(t.contains("None of these sales"), t);
+  }
+
+  @Test void tenQRiskFactorsHeadingSplitAcrossBlocksWithoutBoldSpans() {
+    String t = quarterlyRisk("<html><body>"
+        + "<div>See Item 1A, \"Risk Factors\" in our annual report.</div>"
+        + "<table><tr><td>Item 1A.</td></tr></table><div>RISK FACTORS.</div>"
+        + p("Not required of smaller reporting companies.")
+        + "<div>ITEM 2. UNREGISTERED SALES OF EQUITY SECURITIES</div>" + p("Sales text.")
+        + "</body></html>");
+    assertTrue(t.contains("Not required of smaller reporting companies"), t);
+    assertFalse(t.contains("Sales text"), t);
+  }
+
+  private static String repeated(String text) {
+    StringBuilder sb = new StringBuilder();
+    for (int i = 0; i < 12; i++) {
+      sb.append(p(text));
+    }
+    return sb.toString();
+  }
+
+  private static List<Map<String, Object>> notes(String body, String form) {
+    return new XbrlToParquetConverter(null).extractFsNotesData(
+        Jsoup.parse("<html><body>" + body + "</body></html>"), "1", form, "2026-02-20",
+        "0001-26-000001");
+  }
+
+  @Test void notesHeadingVariantsAndContinuationHeaders() {
+    for (String heading : new String[] {
+        "NOTES TO UNAUDITED INTERIM CONDENSED CONSOLIDATED FINANCIAL STATEMENTS",
+        "Notes to Consolidated Financial Statements (Unaudited)",
+        "Combined Notes to Consolidated Financial Statements",
+        "Condensed Notes to Consolidated Financial Statements",
+        "Notes to Consolidated Financial Statements \u2014 September 30, 2010"}) {
+      String t = text(
+          notes("<div>" + heading + "</div>" + repeated("Debt covenants are described.")
+              + "<div>" + heading + " - Continued</div>" + repeated("Lease terms are described.")
+              + "<div>Item 2. Management's Discussion</div>" + p("Liquidity outlook."), "10-Q"));
+      assertTrue(t.contains("Debt covenants") && t.contains("Lease terms"), heading + ": " + t);
+      assertFalse(t.contains("Liquidity outlook"), heading);
+      assertFalse(t.contains("Continued"), heading);
+    }
+  }
+
+  @Test void noteHeadingBecomesSubsection() {
+    List<Map<String, Object>> rows = notes("<div>Notes to Financial Statements</div>"
+        + "<div>NOTE 7 \u2013 CONTINGENCIES</div>" + repeated("A claim is pending."), "10-K");
+    assertEquals("NOTE 7 \u2013 CONTINGENCIES", rows.get(0).get("subsection"));
+  }
+
+  @Test void notesWithoutANotesHeadingStartAtTheFirstNoteAfterTheBalanceSheet() {
+    String t = text(
+        notes("<div>Notes to Financial Statements 5</div>"
+            + "<div>Notes to Financial Statements</div><div>Item 2. Discussion</div>"
+            + "<div>Item 1. Financial Statements</div><div>BALANCE SHEETS</div>"
+            + p("Cash and equivalents.")
+            + "<div>NOTE 1 \u2013 ORGANIZATION</div>" + repeated("The company was formed.")
+            + "<div>Item 2. Management's Discussion</div>", "10-Q"));
+    assertTrue(t.contains("The company was formed"), t);
+    assertFalse(t.contains("Cash and equivalents"), t);
+  }
+
+  @Test void omittedFinancialStatementsYieldNoNotes() {
+    assertTrue(notes("<div>Item 8. Financial Statements and Supplementary Data. Omitted.</div>"
+        + "<div>Item 9. Changes in and Disagreements</div>" + repeated("Servicer report."),
+        "10-K").isEmpty());
   }
 
   @Test void otherFormTypesYieldNothing() {

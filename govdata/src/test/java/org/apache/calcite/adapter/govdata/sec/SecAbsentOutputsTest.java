@@ -122,6 +122,23 @@ class SecAbsentOutputsTest {
     assertTrue(out.toString().contains("_controls.parquet"), "controls text written: " + out);
   }
 
+  @Test void aTenQWithNoXbrlStillWritesItsNotesAndRiskFactors(@TempDir File root)
+      throws Exception {
+    StringBuilder html = new StringBuilder("<html><body>"
+        + "<div>Notes to Financial Statements</div>");
+    for (int i = 0; i < 12; i++) {
+      html.append("<div>Note text describing the debt agreements and lease commitments of the "
+          + "registrant in enough detail to be kept by the chunker.</div>");
+    }
+    html.append("<div>PART II</div><div>Item 1A. Risk Factors</div>"
+        + "<div>There have been no material changes to the risk factors.</div></body></html>");
+    List<String> out = new ArrayList<String>();
+    convertNoXbrl(root, new File(root, CIK + "/" + ACC_DIR), out, "10-Q", html.toString());
+
+    assertTrue(out.toString().contains("_fs_notes.parquet"), "notes written: " + out);
+    assertTrue(out.toString().contains("_risk_factors.parquet"), "risk factors written: " + out);
+  }
+
   @Test void anUnansweredCompanionLookupReleasesNothing(@TempDir File root) throws Exception {
     // A path with no CIK segment: the companion cannot be looked up, so its absence is unknown.
     List<String> out = new ArrayList<String>();
