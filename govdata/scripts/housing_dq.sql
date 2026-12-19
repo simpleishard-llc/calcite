@@ -620,6 +620,11 @@ SELECT 'housing', 'income_limits', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL state_fips rows'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/income_limits', allow_moved_paths := true) WHERE state_fips IS NULL);
 
+INSERT INTO dq_results
+SELECT 'housing', 'income_limits', 'T7_state_abbr_case',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'state_abbr rows that are not upper-case'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/income_limits', allow_moved_paths := true) WHERE state_abbr <> upper(state_abbr));
+
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: income_limits_county (HUD; partition cols: type, year, state)
 -- ─────────────────────────────────────────────────────────────
