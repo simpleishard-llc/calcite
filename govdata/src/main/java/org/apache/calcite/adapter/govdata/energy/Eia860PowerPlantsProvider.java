@@ -10,7 +10,6 @@
  */
 package org.apache.calcite.adapter.govdata.energy;
 
-import org.apache.calcite.adapter.file.etl.RequestContext;
 import org.apache.calcite.adapter.govdata.geo.CountyFipsByNameLookup;
 
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -20,53 +19,28 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
-public class Eia860PowerPlantsTransformer extends EiaBulkXlsxTransformer {
+public class Eia860PowerPlantsProvider extends EiaArchiveProvider {
 
-  @Override
-  public String transform(String response, RequestContext context) {
-    String url = context.getUrl();
-    Map<String, String> dims = context.getDimensionValues();
-    // Use the effective (data) year, not the publish/iteration year: the dimension
-    // iterates the current year but dataLag maps it to the latest available EIA-860
-    // archive (e.g. 2023). The schema URL is templated with {effective_year} to match.
-    String yearStr = dims != null ? dims.get("effective_year") : null;
-    String year = Objects.requireNonNull(yearStr,
-        "effective_year dimension missing — contract violation");
-    int yearInt = 0;
-    try { yearInt = Integer.parseInt(year); } catch (NumberFormatException e) { /* yearInt stays 0 */ }
+  /** A link to a final annual archive; the early-release file ({@code ...ER.zip}) is excluded. */
+  private static final java.util.regex.Pattern ARCHIVE_LINK =
+      java.util.regex.Pattern.compile("href=\"((?:archive/)?xls/eia860(\\d{4})\\.zip)\"");
 
-    // EIA moved 2024+ data out of /archive/xls/ to /xls/
-    if (yearInt >= 2024) {
-      url = url.replace("/archive/xls/", "/xls/");
-    }
-    byte[] zipBytes;
-    try {
-      zipBytes = downloadBytes(url);
-    // fallback-guard: allow narrow download-only catch; parse failures below rethrow as RuntimeException instead of being swallowed
-    } catch (IOException e) {
-      // Archive genuinely absent (e.g. a year EIA has not yet published): legitimate
-      // "no data" signal — emit an empty result rather than failing the run.
-      LOGGER.warn("EIA-860: archive not found at {} ({}); treating as no data", url, e.getMessage());
-      return "[]";
-    }
-    try {
-      return parseEia860Zip(zipBytes, year);
-    } catch (Exception e) {
-      // The ZIP was downloaded but could not be parsed: that is corruption, not absence.
-      // Surface it as a hard failure instead of silently emitting an empty result.
-      throw new RuntimeException(
-          "EIA-860 archive present but unparseable from " + url + ": " + e.getMessage(), e);
-    }
+  @Override protected String formName() {
+    return "EIA-860";
+  }
+
+  @Override protected java.util.regex.Pattern archiveLinkPattern() {
+    return ARCHIVE_LINK;
   }
 
   // EIA's archive naming has changed almost every year across 2008-2012 before settling on the
@@ -82,11 +56,15 @@ public class Eia860PowerPlantsTransformer extends EiaBulkXlsxTransformer {
   private static final java.util.regex.Pattern GENERATOR_FILE_PATTERN =
       java.util.regex.Pattern.compile("(\\d+_\\d+_+)?(gen|generators?)(_?y?\\d*)?\\.xlsx?");
 
-  private String parseEia860Zip(byte[] zipBytes, String year) throws Exception {
+  @Override protected String parseArchive(InputStream archive, int year) throws Exception {
+    return parseEia860Zip(archive, String.valueOf(year));
+  }
+
+  private String parseEia860Zip(InputStream archive, String year) throws Exception {
     byte[] plantBytes = null;
     byte[] generatorBytes = null;
 
-    ZipInputStream zis = new ZipInputStream(new ByteArrayInputStream(zipBytes));
+    ZipInputStream zis = new ZipInputStream(archive);
     try {
       ZipEntry entry;
       while ((entry = zis.getNextEntry()) != null) {
@@ -377,11 +355,5 @@ public class Eia860PowerPlantsTransformer extends EiaBulkXlsxTransformer {
       }
     }
     return index;
-  }
-
-  @Override
-  protected String parseWorkbook(XSSFWorkbook workbook, RequestContext context) throws Exception {
-    // Not used — transform() is overridden to handle ZIPs
-    return "[]";
   }
 }
