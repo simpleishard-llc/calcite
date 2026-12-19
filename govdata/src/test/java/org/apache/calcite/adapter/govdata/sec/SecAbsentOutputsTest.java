@@ -63,7 +63,12 @@ class SecAbsentOutputsTest {
   /** Converts a proxy statement with no XBRL, held in a feed store so nothing is fetched. */
   private static XbrlToParquetConverter convertProxy(File root, File filingDir, List<String> out)
       throws IOException {
-    String html = "<html><body><p>Notice of annual meeting of shareholders.</p></body></html>";
+    return convertNoXbrl(root, filingDir, out, "DEF 14A",
+        "<html><body><p>Notice of annual meeting of shareholders.</p></body></html>");
+  }
+
+  private static XbrlToParquetConverter convertNoXbrl(File root, File filingDir, List<String> out,
+      String form, String html) throws IOException {
     File held = new File(root, "feed/" + ACC_DIR);
     assertTrue(held.mkdirs());
     Files.write(new File(held, "index.json").toPath(),
@@ -84,7 +89,7 @@ class SecAbsentOutputsTest {
     XbrlToParquetConverter converter = new XbrlToParquetConverter(new LocalFileStorageProvider());
     ConversionMetadata metadata = new ConversionMetadata(target.getAbsolutePath());
     metadata.setHint("cik", CIK);
-    metadata.setHint("form", "DEF 14A");
+    metadata.setHint("form", form);
     metadata.setHint("filingDate", "2024-03-07");
     metadata.setHint("accession", ACC);
     // The converter reads storage paths, which separate with '/' on every platform.
@@ -105,6 +110,16 @@ class SecAbsentOutputsTest {
         EnumSet.of(FormType.OutputType.FACTS, FormType.OutputType.CONTEXTS,
             FormType.OutputType.RELATIONSHIPS, FormType.OutputType.MDA), absent);
     assertTrue(converter.takeAbsentOutputs(ACC).isEmpty(), "taken once");
+  }
+
+  @Test void aTenQWithNoXbrlStillWritesItsControlsText(@TempDir File root) throws Exception {
+    List<String> out = new ArrayList<String>();
+    convertNoXbrl(root, new File(root, CIK + "/" + ACC_DIR), out, "10-Q",
+        "<html><body><div>Item 4. Controls and Procedures</div>"
+            + "<div>Management concluded disclosure controls were effective.</div>"
+            + "<div>PART II</div></body></html>");
+
+    assertTrue(out.toString().contains("_controls.parquet"), "controls text written: " + out);
   }
 
   @Test void anUnansweredCompanionLookupReleasesNothing(@TempDir File root) throws Exception {
