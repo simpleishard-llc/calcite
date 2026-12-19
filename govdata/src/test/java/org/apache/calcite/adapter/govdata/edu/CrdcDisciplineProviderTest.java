@@ -68,10 +68,11 @@ class CrdcDisciplineProviderTest {
     return c;
   }
 
-  @Test void totalsAddIdeaAndSection504AndDropNegativeCodes() throws IOException {
+  @Test void totalsAddIdeaKeepSection504ApartAndDropNegativeCodes() throws IOException {
     Map<String, Integer> v = new LinkedHashMap<String, Integer>();
     v.put("TOT_DISCWODIS_REF_M", 5);
     v.put("TOT_DISCWDIS_REF_IDEA_M", 2);
+    v.put("TOT_DISCWODIS_REF_F", 3);
     v.put("SCH_DISCWDIS_REF_504_F", 1);
     v.put("SCH_DISCWODIS_REF_BL_M", 4);
     v.put("SCH_DISCWDIS_REF_IDEA_BL_M", 2);
@@ -84,12 +85,13 @@ class CrdcDisciplineProviderTest {
       rows.put(row.get("level") + "/" + row.get("student_group"), row);
     }
 
-    assertEquals(8, rows.get("k12/total").get("referrals_law_enforcement"));
+    assertEquals(10, rows.get("k12/total").get("referrals_law_enforcement"));
     assertEquals(7, rows.get("k12/male").get("referrals_law_enforcement"));
-    assertEquals(1, rows.get("k12/female").get("referrals_law_enforcement"));
+    assertEquals(3, rows.get("k12/female").get("referrals_law_enforcement"));
+    assertEquals(1, rows.get("k12/section_504").get("referrals_law_enforcement"));
     assertEquals(6, rows.get("k12/black").get("referrals_law_enforcement"));
     assertEquals(2, rows.get("k12/idea").get("referrals_law_enforcement"));
-    assertEquals(5, rows.get("k12/without_disabilities").get("referrals_law_enforcement"));
+    assertEquals(8, rows.get("k12/without_disabilities").get("referrals_law_enforcement"));
     assertNull(rows.get("k12/total").get("school_arrests"));
     assertNull(rows.get("k12/asian"), "a group with nothing reported has no row");
     assertNull(rows.get("preschool/total"));

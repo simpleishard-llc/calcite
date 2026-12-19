@@ -1614,6 +1614,16 @@ FROM (
 );
 
 INSERT INTO dq_results
+SELECT 'edu', 'crdc_discipline', 'k12_suspensions_reconcile',
+  CASE WHEN v = '2325594/2534612' THEN 'pass' ELSE 'fail' END,
+  v, '2325594/2534612', NULL
+FROM (
+  SELECT SUM(in_school_suspensions) || '/' || SUM(students_suspended_oos) AS v
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/crdc_discipline', allow_moved_paths=true)
+  WHERE year = 2023 AND level = 'k12' AND student_group = 'total'
+);
+
+INSERT INTO dq_results
 SELECT 'edu', 'crdc_discipline', 'states_per_collection',
   CASE WHEN v = 'true' THEN 'pass' ELSE 'fail' END,
   v, 'true', NULL

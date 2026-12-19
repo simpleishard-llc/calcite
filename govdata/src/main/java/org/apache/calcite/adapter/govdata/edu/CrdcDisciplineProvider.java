@@ -42,10 +42,10 @@ import java.util.Set;
  *
  * <p>The source splits K-12 discipline into students without disabilities, students with
  * disabilities served under IDEA and students served only under Section 504. The
- * {@code total} and sex groups add all three; race groups add the first two, because the CRDC
- * collects no race for Section 504-only students. Preschool columns cover all children, with
- * IDEA and 504 as subsets. Enrollment and days missed are reported for all students and are not
- * split that way.
+ * {@code total}, sex and race groups add the first two, which is what OCR's published national
+ * figures count (the CRDC collects no race for Section 504-only students); those students are
+ * the separate {@code section_504} group. Preschool columns cover all children, with IDEA and
+ * 504 as subsets. Enrollment and days missed are reported for all students.
  *
  * <p>Collections differ: 2020-21 has a single preschool "one or more suspensions" count where
  * the others split one and more than one; nonbinary ({@code _X}) and preschool Section 504
@@ -277,12 +277,10 @@ public class CrdcDisciplineProvider implements DataProvider {
       String wdis = "DISCWDIS_" + code;
       String idea = wdis + "_IDEA";
       String s504 = "SCH_" + wdis + "_504";
-      add(out, slot(K12, TOTAL, measure), h.bySex("TOT_" + wodis), h.bySex("TOT_" + idea),
-          h.bySex(s504));
+      add(out, slot(K12, TOTAL, measure), h.bySex("TOT_" + wodis), h.bySex("TOT_" + idea));
       for (int s = 0; s < SEXES.length; s++) {
         int group = s == 0 ? MALE : s == 1 ? FEMALE : NONBINARY;
-        add(out, slot(K12, group, measure), h.sex("TOT_" + wodis, s), h.sex("TOT_" + idea, s),
-            h.sex(s504, s));
+        add(out, slot(K12, group, measure), h.sex("TOT_" + wodis, s), h.sex("TOT_" + idea, s));
       }
       for (int r = 0; r < RACES.length; r++) {
         add(out, slot(K12, RACE0 + r, measure), h.bySex("SCH_" + wodis + "_" + RACES[r]),
@@ -335,7 +333,11 @@ public class CrdcDisciplineProvider implements DataProvider {
     private void instances(List<Cell> out, Header h, int level, String code, String without,
         String idea, String s504) throws IOException {
       String prefix = "SCH_" + code + "_";
-      add(out, h, slot(level, TOTAL, INSTANCES), prefix + without, prefix + idea, prefix + s504);
+      if (level == K12) {
+        add(out, h, slot(level, TOTAL, INSTANCES), prefix + without, prefix + idea);
+      } else {
+        add(out, h, slot(level, TOTAL, INSTANCES), prefix + without, prefix + idea, prefix + s504);
+      }
       add(out, h, slot(level, WITHOUT, INSTANCES), prefix + without);
       add(out, h, slot(level, IDEA, INSTANCES), prefix + idea);
       add(out, h, slot(level, S504, INSTANCES), prefix + s504);

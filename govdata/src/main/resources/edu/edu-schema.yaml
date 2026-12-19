@@ -4042,12 +4042,14 @@ partitionedTables:
       K-12 separately, by sex, race/ethnicity, disability (IDEA, Section 504) and English learner
       status. One row per school x level ('preschool' | 'k12') x student_group. Collections loaded:
       2017-18, 2020-21, 2021-22 and 2023-24 (year = 2017, 2020, 2021, 2023; biennial census of
-      public schools, not an annual series; 2020-21 was a pandemic year). Values are student counts
+      public schools, not an annual series; 2020-21 was a pandemic year).
+      K-12 2023-24: about 2.53 million students suspended out of school and 2.33 million in school. Values are student counts
       except oos_days_missed (days) and oos_instances (events). State or national figures: filter
       to one level and one student_group, then SUM, e.g. WHERE level = 'preschool' AND
-      student_group = 'total' GROUP BY state_abbr, year. K-12 total and sex rows include students
-      without disabilities, IDEA and Section 504-only; K-12 race rows exclude Section 504-only
-      students (the CRDC collects no race for them), so race groups sum to slightly less than total.
+      student_group = 'total' GROUP BY state_abbr, year. K-12 total, sex and race discipline rows
+      count students without disabilities plus IDEA students, as OCR's published national figures
+      do; students served only under Section 504 are NOT in them (for all students add the
+      section_504 row). Preschool rows and enrollment cover all children.
       The CRDC's negative codes (not applicable, suppressed, not reported) are null, so sums cover
       only reporting schools, and the public file perturbs small counts for privacy. Verified
       2026-12-18: preschool children suspended out of school 2,665 (2021-22) and 4,467 (2023-24).
