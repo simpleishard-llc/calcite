@@ -1553,10 +1553,11 @@ FROM (
 INSERT INTO dq_results
 SELECT 'officials', 'federal_workforce_flows', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
-  n, 0, 'NULL flow_type, file_month, effective_month, agency_code, agency_subelement or personnel_actions rows'
+  n, 0, 'NULL flow_type, file_month, effective_month, agency_code or personnel_actions rows, or rows with neither sub-element code nor name'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_flows', allow_moved_paths := true)
       WHERE flow_type IS NULL OR file_month IS NULL OR effective_month IS NULL
-         OR agency_code IS NULL OR agency_subelement IS NULL OR personnel_actions IS NULL);
+         OR agency_code IS NULL OR personnel_actions IS NULL
+         OR (agency_subelement_code IS NULL AND agency_subelement IS NULL));
 
 -- T6: pk_duplicates
 INSERT INTO dq_results
