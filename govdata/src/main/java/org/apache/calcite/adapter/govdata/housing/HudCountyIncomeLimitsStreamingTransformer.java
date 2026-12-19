@@ -10,6 +10,8 @@
  */
 package org.apache.calcite.adapter.govdata.housing;
 
+import org.apache.calcite.adapter.file.etl.CrossProcessRateLimiter;
+import org.apache.calcite.adapter.file.etl.HttpSourceConfig;
 import org.apache.calcite.adapter.file.etl.NetworkOutageWait;
 import org.apache.calcite.adapter.file.etl.RequestContext;
 import org.apache.calcite.adapter.file.etl.StreamingResponseTransformer;
@@ -47,6 +49,9 @@ import java.util.NoSuchElementException;
  * <p>{@code fips_code} is the HUD 10-digit area code ({@code state+county+subdivision}); the first
  * 5 digits are the county FIPS. Areas whose {@code il/data} lookup returns no record (HTTP 404) are
  * skipped as honest absences; transient 429/5xx responses are retried and then propagated.
+ *
+ * <p>Every request is paced by the source's {@code rateLimit}, on the host-wide budget the other
+ * HUD tables draw from, and {@code retryBackoffMs} is the first backoff step.
  */
 public class HudCountyIncomeLimitsStreamingTransformer implements StreamingResponseTransformer {
 
@@ -58,9 +63,6 @@ public class HudCountyIncomeLimitsStreamingTransformer implements StreamingRespo
   private static final int CONNECT_TIMEOUT_MS = 30_000;
   private static final int READ_TIMEOUT_MS = 60_000;
   private static final int MAX_RETRIES = 5;
-
-  /** First backoff step; doubles per attempt (1s, 2s, 4s, 8s, 16s) up to {@link #MAX_BACKOFF_MS}. */
-  private static final long BASE_BACKOFF_MS = 1_000L;
 
   /** Ceiling on any single wait, including a server-supplied {@code Retry-After}. */
   private static final long MAX_BACKOFF_MS = 60_000L;
@@ -76,6 +78,10 @@ public class HudCountyIncomeLimitsStreamingTransformer implements StreamingRespo
     if (auth == null || auth.trim().isEmpty() || auth.trim().equalsIgnoreCase("Bearer")) {
       throw new IllegalStateException("income_limits_county requires a HUD_TOKEN Authorization header");
     }
+    HttpSourceConfig.RateLimitConfig rateLimit = context.getRateLimit();
+    if (rateLimit == null) {
+      throw new IllegalStateException("income_limits_county requires a source rateLimit");
+    }
     String listUrl = context.getUrl();
     int marker = listUrl.indexOf(API_MARKER);
     if (marker < 0) {
@@ -83,15 +89,15 @@ public class HudCountyIncomeLimitsStreamingTransformer implements StreamingRespo
     }
     String dataBase = listUrl.substring(0, marker + API_MARKER.length()) + "il/data/";
 
-    List<String> areaCodes = fetchAreaCodes(listUrl, auth, state, year);
+    List<String> areaCodes = fetchAreaCodes(listUrl, auth, state, year, rateLimit);
     LOGGER.info("income_limits_county[{},{}]: {} HUD areas", year, state, areaCodes.size());
-    return new CountyIlIterator(areaCodes, dataBase, auth, year, state);
+    return new CountyIlIterator(areaCodes, dataBase, auth, year, state, rateLimit);
   }
 
   /** Reads the state's HUD area list (a bare JSON array of {@code {fips_code,...}}). */
-  private List<String> fetchAreaCodes(String listUrl, String auth, String state, String year)
-      throws IOException {
-    String body = get(listUrl, auth);
+  private List<String> fetchAreaCodes(String listUrl, String auth, String state, String year,
+      HttpSourceConfig.RateLimitConfig rateLimit) throws IOException {
+    String body = get(listUrl, auth, rateLimit);
     if (body == null) {
       throw new IOException("income_limits_county[" + year + "," + state + "]: no area list from " + listUrl);
     }
@@ -112,13 +118,16 @@ public class HudCountyIncomeLimitsStreamingTransformer implements StreamingRespo
   }
 
   /** Performs an authenticated GET, retrying 429/5xx; returns the body, or null on 404. */
-  private String get(String url, String auth) throws IOException {
-    return NetworkOutageWait.call("GET " + url, () -> getOnce(url, auth));
+  private String get(String url, String auth, HttpSourceConfig.RateLimitConfig rateLimit)
+      throws IOException {
+    return NetworkOutageWait.call("GET " + url, () -> getOnce(url, auth, rateLimit));
   }
 
-  private String getOnce(String url, String auth) throws IOException {
+  private String getOnce(String url, String auth, HttpSourceConfig.RateLimitConfig rateLimit)
+      throws IOException {
     IOException last = null;
     for (int attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+      CrossProcessRateLimiter.acquire(URI.create(url).getHost(), rateLimit.getMinIntervalMs());
       HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
       conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
       conn.setReadTimeout(READ_TIMEOUT_MS);
@@ -147,7 +156,7 @@ public class HudCountyIncomeLimitsStreamingTransformer implements StreamingRespo
         last = new IOException("HTTP " + status + " from " + url);
         // Read Retry-After before disconnect: when HUD states how long its rate-limit window
         // has left, obey it. Guessing shorter just burns an attempt and returns another 429.
-        waitMs = retryAfterMs(conn, attempt);
+        waitMs = retryAfterMs(conn, rateLimit.getRetryBackoffMs(), attempt);
       } catch (java.net.SocketException | java.net.SocketTimeoutException
           | java.net.UnknownHostException e) {
         // "Network is unreachable", a reset or a timeout: the link dropped, not HUD's answer
@@ -155,7 +164,7 @@ public class HudCountyIncomeLimitsStreamingTransformer implements StreamingRespo
         last = e;
         LOGGER.warn("income_limits_county: connection failed (attempt {}/{}) for {}: {}", attempt,
             MAX_RETRIES, url, e.toString());
-        waitMs = Math.min(BASE_BACKOFF_MS << (attempt - 1), MAX_BACKOFF_MS);
+        waitMs = Math.min(rateLimit.getRetryBackoffMs() << (attempt - 1), MAX_BACKOFF_MS);
       } finally {
         conn.disconnect();
       }
@@ -165,32 +174,26 @@ public class HudCountyIncomeLimitsStreamingTransformer implements StreamingRespo
   }
 
   /**
-   * How long to wait before the next attempt: the server's {@code Retry-After} when present,
-   * otherwise exponential backoff.
-   *
-   * <p>This used to be {@code 500ms * attempt} over 3 attempts — about 3 seconds of total
-   * patience against a rate-limit window measured in minutes. Every attempt returned 429, the
-   * fetch threw, the whole state batch failed, and a failed batch records no completion marker.
-   * So the next run re-expanded all 180 state/year combos and re-fetched every one of them:
-   * income_limits_county burned ~60 minutes per run, permanently, without ever finishing.
+   * How long to wait before the next attempt: the server's positive {@code Retry-After} when
+   * present, otherwise exponential backoff.
    *
    * @param attempt 1-based attempt number that just failed
    */
-  private static long retryAfterMs(HttpURLConnection conn, int attempt) {
+  private static long retryAfterMs(HttpURLConnection conn, long baseBackoffMs, int attempt) {
     String header = conn.getHeaderField("Retry-After");
     if (header != null && !header.trim().isEmpty()) {
       try {
         // Delta-seconds form. The HTTP-date form is legal too but HUD sends seconds; an
         // unparseable value falls through to backoff rather than being treated as zero.
         long seconds = Long.parseLong(header.trim());
-        if (seconds >= 0) {
+        if (seconds > 0) {
           return Math.min(seconds * 1000L, MAX_BACKOFF_MS);
         }
       } catch (NumberFormatException ignored) {
         // fall through to exponential backoff
       }
     }
-    return Math.min(BASE_BACKOFF_MS << (attempt - 1), MAX_BACKOFF_MS);
+    return Math.min(baseBackoffMs << (attempt - 1), MAX_BACKOFF_MS);
   }
 
   private static String readBody(InputStream in) throws IOException {
@@ -224,10 +227,13 @@ public class HudCountyIncomeLimitsStreamingTransformer implements StreamingRespo
     private final String auth;
     private final String year;
     private final String state;
+    private final HttpSourceConfig.RateLimitConfig rateLimit;
     private int pos;
     private Map<String, Object> nextRow;
 
-    CountyIlIterator(List<String> areaCodes, String dataBase, String auth, String year, String state) {
+    CountyIlIterator(List<String> areaCodes, String dataBase, String auth, String year, String state,
+        HttpSourceConfig.RateLimitConfig rateLimit) {
+      this.rateLimit = rateLimit;
       this.areaCodes = areaCodes;
       this.dataBase = dataBase;
       this.auth = auth;
@@ -241,7 +247,7 @@ public class HudCountyIncomeLimitsStreamingTransformer implements StreamingRespo
       while (pos < areaCodes.size()) {
         String fips = areaCodes.get(pos++);
         try {
-          String body = get(dataBase + fips + "?year=" + year, auth);
+          String body = get(dataBase + fips + "?year=" + year, auth, rateLimit);
           if (body == null) {
             continue;
           }
