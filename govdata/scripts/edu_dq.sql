@@ -56,6 +56,7 @@ INSERT INTO dq_existence_counts SELECT 'district_assessments',      COUNT(*) FRO
 INSERT INTO dq_existence_counts SELECT 'fsa_pslf_discharge_summary', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_pslf_discharge_summary', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'fsa_loan_portfolio_status', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_loan_portfolio_status', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'fsa_loan_delinquency', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_loan_delinquency', allow_moved_paths=true) LIMIT 1);
+INSERT INTO dq_existence_counts SELECT 'fsa_title_iv_loan_volume', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_title_iv_loan_volume', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'sevis_student_counts', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/sevis_student_counts', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'state_college_going_rates', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/state_college_going_rates', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'immediate_college_enrollment', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/immediate_college_enrollment', allow_moved_paths=true) LIMIT 1);
@@ -111,6 +112,7 @@ INSERT INTO dq_row_count_counts SELECT 'district_assessments',                 C
 INSERT INTO dq_row_count_counts SELECT 'fsa_pslf_discharge_summary',            COUNT(*),    30       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_pslf_discharge_summary', allow_moved_paths=true);  -- ~44 rows verified live 2026-09-27
 INSERT INTO dq_row_count_counts SELECT 'fsa_loan_portfolio_status',            COUNT(*),   500       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_loan_portfolio_status', allow_moved_paths=true);  -- 4 portfolios x ~50 quarters x 7-8 statuses
 INSERT INTO dq_row_count_counts SELECT 'fsa_loan_delinquency',                 COUNT(*),   300       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_loan_delinquency', allow_moved_paths=true);  -- 3 portfolios x ~45 quarters x 6 buckets
+INSERT INTO dq_row_count_counts SELECT 'fsa_title_iv_loan_volume', COUNT(*), 300000 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_title_iv_loan_volume', allow_moved_paths=true);  -- ~4-5k schools x 4-6 loan types x 25+ quarters in the DQ window (2020-21 on)
 INSERT INTO dq_row_count_counts SELECT 'sevis_student_counts',                 COUNT(*), 500000       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/sevis_student_counts', allow_moved_paths=true);  -- ~72 months x ~229 countries x non-zero breakdown cells; ~844k rows verified 2026-11-16 (all non-zero cells of the feed)
 INSERT INTO dq_row_count_counts SELECT 'state_college_going_rates', COUNT(*), 51 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/state_college_going_rates', allow_moved_paths=true);  -- 51 per even fall year
 INSERT INTO dq_row_count_counts SELECT 'immediate_college_enrollment', COUNT(*), 190 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/immediate_college_enrollment', allow_moved_paths=true);  -- 3 sexes x 65 years (1960-2024)
@@ -119,7 +121,7 @@ INSERT INTO dq_results
 SELECT 'edu', tbl, 'row_count',
   CASE
     WHEN n >= thresh                     THEN 'pass'
-    WHEN tbl IN ('ccd_schools','college_scorecard','college_scorecard_programs','college_scorecard_latest','ipeds_institutions','fsa_pslf_discharge_summary','fsa_loan_portfolio_status','fsa_loan_delinquency','sevis_student_counts','state_college_going_rates','immediate_college_enrollment') THEN 'fail'
+    WHEN tbl IN ('ccd_schools','college_scorecard','college_scorecard_programs','college_scorecard_latest','ipeds_institutions','fsa_pslf_discharge_summary','fsa_loan_portfolio_status','fsa_loan_delinquency','fsa_title_iv_loan_volume','sevis_student_counts','state_college_going_rates','immediate_college_enrollment') THEN 'fail'
     ELSE 'warn'
   END,
   CAST(n AS VARCHAR), CAST(thresh AS VARCHAR), NULL
@@ -338,6 +340,13 @@ WHERE null_percentage = 100.0
 -- approx_unique <= 1 and not already 100% null = every non-null row has same value.
 -- Reported as warn — may be legitimate for constant or sparse seed data.
 -- ============================================================
+INSERT INTO dq_results
+SELECT 'edu', 'fsa_title_iv_loan_volume', 'all_null_cols',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', COALESCE(STRING_AGG(column_name, ', '), '')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_title_iv_loan_volume', allow_moved_paths=true))
+WHERE null_percentage = 100.0;
+
 SELECT '=== T5: ALL-SAME-VALUE COLUMNS ===' AS section;
 
 INSERT INTO dq_results
@@ -513,6 +522,13 @@ WHERE approx_unique <= 1 AND null_percentage < 100.0
 -- Primary key and business-critical columns declared nullable:false in schema YAML.
 -- Parquet is always nullable at format level; this validates business rules.
 -- ============================================================
+INSERT INTO dq_results
+SELECT 'edu', 'fsa_title_iv_loan_volume', 'all_same_value',
+  CASE WHEN COUNT(*) > 0 THEN 'warn' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', COALESCE(STRING_AGG(column_name, ', '), '')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_title_iv_loan_volume', allow_moved_paths=true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0;
+
 SELECT '=== T6: BUSINESS NON-NULLS (PK COLUMNS) ===' AS section;
 
 -- ccd_districts PK: leaid, year
@@ -1892,6 +1908,60 @@ SELECT * FROM dq_results ORDER BY tbl, test;
 -- ============================================================
 -- PASS/FAIL SUMMARY PER TABLE
 -- ============================================================
+-- fsa_title_iv_loan_volume: PK (year, quarter, opeid, loan_type) non-null and unique
+INSERT INTO dq_results
+SELECT 'edu', 'fsa_title_iv_loan_volume', 'pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '0', NULL
+FROM (
+  SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_title_iv_loan_volume', allow_moved_paths=true)
+  WHERE year IS NULL OR quarter IS NULL OR opeid IS NULL OR loan_type IS NULL
+);
+
+INSERT INTO dq_results
+SELECT 'edu', 'fsa_title_iv_loan_volume', 'pk_duplicates',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END, CAST(COUNT(*) AS VARCHAR), '0', NULL
+FROM (
+  SELECT year, quarter, opeid, loan_type FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_title_iv_loan_volume', allow_moved_paths=true)
+  GROUP BY year, quarter, opeid, loan_type HAVING COUNT(*) > 1
+);
+
+-- fsa_title_iv_loan_volume: known domains, no negative measures, OPE ID format, award_year matches year
+INSERT INTO dq_results
+SELECT 'edu', 'fsa_title_iv_loan_volume', 'value_ranges',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '0', NULL
+FROM (
+  SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_title_iv_loan_volume', allow_moved_paths=true)
+  WHERE quarter NOT BETWEEN 1 AND 4 OR year < 2010
+     OR loan_type NOT IN ('subsidized','subsidized_undergraduate','subsidized_graduate','unsubsidized_undergraduate','unsubsidized_graduate','parent_plus','grad_plus')
+     OR NOT regexp_full_match(opeid, '[0-9A-Z]{8}')
+     OR award_year <> year || '-' || (year + 1)
+     OR LEAST(recipients, loans_originated_count, loans_originated_amount, disbursement_count, disbursed_amount, ytd_disbursed_amount) < 0
+);
+
+-- fsa_title_iv_loan_volume: the four quarters of an award year add up to the quarter-4 cumulative figure (within 0.5%)
+INSERT INTO dq_results
+SELECT 'edu', 'fsa_title_iv_loan_volume', 'quarters_sum_to_ytd',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '0', NULL
+FROM (
+  SELECT COUNT(*) AS n FROM (
+    SELECT year, SUM(disbursed_amount) AS q_sum,
+           SUM(ytd_disbursed_amount) FILTER (WHERE quarter = 4) AS q4_ytd
+    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_title_iv_loan_volume', allow_moved_paths=true)
+    GROUP BY year HAVING COUNT(DISTINCT quarter) = 4
+  ) WHERE ABS(q_sum - q4_ytd) > 0.005 * q4_ytd
+);
+
+-- fsa_title_iv_loan_volume: national annual Direct Loan disbursements are plausible ($70B-$120B) for every complete award year
+INSERT INTO dq_results
+SELECT 'edu', 'fsa_title_iv_loan_volume', 'annual_total_plausible',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '0', NULL
+FROM (
+  SELECT COUNT(*) AS n FROM (
+    SELECT year, SUM(disbursed_amount) AS total FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_title_iv_loan_volume', allow_moved_paths=true)
+    GROUP BY year HAVING COUNT(DISTINCT quarter) = 4
+  ) WHERE total NOT BETWEEN 70000000000 AND 120000000000
+);
+
 SELECT '=== TABLE SUMMARY ===' AS section;
 
 SELECT

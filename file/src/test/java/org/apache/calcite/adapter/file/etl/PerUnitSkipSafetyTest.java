@@ -83,6 +83,33 @@ public class PerUnitSkipSafetyTest {
     return FreshnessConfig.fromMap(m);
   }
 
+  private static DimensionConfig derivedFrom(String name, String sources) {
+    return DimensionConfig.builder()
+        .name(name).type(DimensionType.CUSTOM)
+        .properties(java.util.Collections.singletonMap("derivedFrom", sources))
+        .build();
+  }
+
+  /** A value computed from partition columns is fixed by the partition. */
+  @Test void dimensionDerivedFromPartitionColumnsIsSafe() {
+    EtlPipelineConfig c = config(
+        dims("year", yearRange(), "quarter", list("quarter", "1", "2"),
+            "file_path", derivedFrom("file_path", "year, quarter")),
+        Arrays.asList("year", "quarter"), null, etag(), "https://example.gov/{file_path}");
+
+    assertTrue(PerUnitSkipSafety.isSafe(c));
+  }
+
+  /** A source outside the partition leaves the derived value free to vary within it. */
+  @Test void dimensionDerivedFromAnUnpartitionedColumnIsUnsafe() {
+    EtlPipelineConfig c = config(
+        dims("year", yearRange(), "quarter", list("quarter", "1", "2"),
+            "file_path", derivedFrom("file_path", "year,quarter")),
+        Arrays.asList("year"), null, etag(), "https://example.gov/{file_path}");
+
+    assertFalse(PerUnitSkipSafety.isSafe(c));
+  }
+
   /** The FIA shape: 51 states collapsing into a single {@code [type]} partition. */
   @Test void multiValuedDimensionOutsideThePartitionIsUnsafe() {
     EtlPipelineConfig c = config(
