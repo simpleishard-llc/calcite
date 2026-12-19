@@ -23,8 +23,8 @@ name: CI
 
 on:
   push:
-    # The daily eval pipeline commits only its result files straight to main; a CI run (or the
-    # cancellation of the previous one by the concurrency group) for those pushes is wasted.
+    # The daily eval pipeline commits only its result files straight to main; a CI run for those
+    # pushes is wasted.
     paths-ignore:
       - 'site/**'
       - 'said-and-checked-results/**'
@@ -42,11 +42,14 @@ on:
 
 concurrency:
   # On release, no run is cancelled, so the sha names the group.
-  # On main and PR branches, a new push cancels the ref's run in progress: superseded main runs
-  # otherwise stack up and hold the account's concurrent-job slots, which provisa shares.
+  # On PR and other branches, a new push cancels the ref's run in progress.
+  # On main, the run in progress finishes and the new push waits for it: the release gate needs a
+  # verdict for the commit it judges, and pushes keep arriving while it waits. The group still runs
+  # one main run at a time (a newer push replaces the pending one), so main runs do not stack up in
+  # the account's concurrent-job slots, which provisa shares.
   # More info: https://stackoverflow.com/a/68422069/253468
   group: ${{ github.ref == 'refs/heads/release' && format('ci-main-{0}', github.sha) || format('ci-main-{0}', github.ref) }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 # Throw OutOfMemoryError in case less than 35% is free after full GC
 # This avoids never-ending GC trashing if memory gets too low in case of a memory leak
