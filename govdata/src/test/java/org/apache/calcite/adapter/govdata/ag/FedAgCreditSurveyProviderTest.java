@@ -80,6 +80,24 @@ public class FedAgCreditSurveyProviderTest {
     assertEquals("nonirrigated", land.get("indicator"));
   }
 
+  @Test void readsAYearWrittenAsAFormula() throws IOException {
+    Workbook workbook = workbook();
+    Row row = workbook.getSheet("Chicago").createRow(16);
+    row.createCell(0).setCellFormula("A16+1");
+    row.getCell(0).setCellValue(2027);
+    row.createCell(1).setCellValue(1);
+    row.createCell(4).setCellValue(90);
+    List<Map<String, Object>> rows = FedAgCreditSurveyProvider.rows(workbook);
+    assertEquals(15, rows.size());
+    assertEquals(2027, rows.get(2).get("year"));
+  }
+
+  @Test void rejectsAQuarterWithoutAYear() {
+    Workbook workbook = workbook();
+    workbook.getSheet("Dallas").createRow(16).createCell(1).setCellValue(4);
+    assertThrows(IOException.class, () -> FedAgCreditSurveyProvider.rows(workbook));
+  }
+
   @Test void rejectsAMovedColumn() {
     Workbook workbook = workbook();
     workbook.getSheet("Dallas").getRow(13).getCell(4).setCellValue("Renewals or Extensions");
