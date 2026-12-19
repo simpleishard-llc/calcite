@@ -143,6 +143,7 @@ run_ungrouped_edu_tables() {
     "f33|f33_district_finance" \
     "idea|district_special_ed_counts" \
     "crdc-el|district_el_enrollment" \
+    "crdc-discipline|crdc_discipline" \
     "edfacts-ca|edfacts_chronic_absenteeism" \
     "scorecard|college_scorecard,college_scorecard_programs,college_scorecard_latest" \
     "fsa|fsa_pslf_discharge_summary,fsa_loan_portfolio_status,fsa_loan_delinquency" \
@@ -192,6 +193,8 @@ run_historical_cadence() {
     '"district_special_ed_counts"' "$START" "$END"
   run_edu_model "edu-initial-crdc-el" \
     '"district_el_enrollment"' "$START" "$END"
+  run_edu_model "edu-initial-crdc-discipline" \
+    '"crdc_discipline"' "$START" "$END"
   run_edu_model "edu-initial-edfacts-ca" \
     '"edfacts_chronic_absenteeism"' "$START" "$END"
 
@@ -324,11 +327,17 @@ run_biennial_cadence() {
       '"district_assessments"' "$BIENNIAL_START"
   fi
 
-  # district_el_enrollment: CRDC collections (yearRange capped at maxYear:2021 in
-  # edu-schema.yaml; bump the cap when the next collection publishes).
+  # CRDC file tables: a collection publishes about two years after its school year, so the
+  # start reaches back to the newest one (yearRange capped at maxYear in edu-schema.yaml).
+  # It is set in the environment because the YAML's ${GOVDATA_START_YEAR} wins over the model.
+  local CRDC_START=$(( INCREMENTAL_YEAR - 3 ))
   if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "district_el_enrollment"; then
-    run_edu_model "edu-biennial-crdc-el" \
-      '"district_el_enrollment"' "$BIENNIAL_START"
+    GOVDATA_START_YEAR="$CRDC_START" run_edu_model "edu-biennial-crdc-el" \
+      '"district_el_enrollment"' "$CRDC_START"
+  fi
+  if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "crdc_discipline"; then
+    GOVDATA_START_YEAR="$CRDC_START" run_edu_model "edu-biennial-crdc-discipline" \
+      '"crdc_discipline"' "$CRDC_START"
   fi
 
   # state_college_going_rates: even falls only, dataLag:2. immediate_college_enrollment: a
