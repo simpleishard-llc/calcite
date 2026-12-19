@@ -109,6 +109,21 @@ public class ClosedYearFreshnessTest {
     seen.assertUntouched();
   }
 
+  @Test void unchangedSourceStillLoadsPastYearsANarrowerRunNeverLoaded() throws IOException {
+    String url = "https://example.invalid/all";
+    run(yearTable("etag", url, 2026, 2026, 2));
+    seen.clear();
+
+    run(yearTable("etag", url, 2022, 2025, 2));
+
+    assertEquals(years(2022, 2025), seen.written);
+    seen.clear();
+
+    run(yearTable("etag", url, 2022, 2025, 2));
+
+    assertTrue(seen.fetched.isEmpty(), "every year is loaded and the source is unchanged");
+  }
+
   @Test void currentYearIsCheckedWithNoDeclaredLookback() throws IOException {
     EtlPipelineConfig config = yearTable("hash", 2024, 2026, null);
     run(config);
