@@ -1891,6 +1891,18 @@ get_timeout_config() {
   esac
 }
 
+# Points SEC_BULK_SUBMISSIONS_ZIP at the local nightly submissions.zip, fetching it only when none
+# is on disk. For the sec_13f slot: it discovers filings from EDGAR's full index and reads
+# submissions JSON only for filer attributes, so the zip's one-day lag cannot hide a filing, and a
+# filer the zip lacks is still looked up live. Returns the fetch script's exit code on failure.
+use_sec_submissions_bulk() {
+  local dir="${SEC_SUBMISSIONS_BULK_DIR:-/var/tmp/govdata/bulk-submissions}"
+  if [ ! -f "$dir/submissions.zip" ]; then
+    "${SEC_SUBMISSIONS_FETCH:-$(dirname "${BASH_SOURCE[0]}")/../fetch-submissions-bulk.sh}" "$dir" || return $?
+  fi
+  export SEC_BULK_SUBMISSIONS_ZIP="$dir/submissions.zip"
+}
+
 # Echoes the "key":"value" operand pairs, one per line and without commas, for the SEC bulk-source
 # environment variables that are set: SEC_BULK_13F_DIR (bulk13fDir, SEC Form 13F data sets),
 # SEC_BULK_SUBMISSIONS_ZIP (bulkSubmissionsZip, the nightly submissions.zip) and SEC_FEED_DIR

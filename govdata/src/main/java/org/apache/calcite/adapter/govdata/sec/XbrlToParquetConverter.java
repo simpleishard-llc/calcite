@@ -1429,7 +1429,7 @@ public class XbrlToParquetConverter implements FileConverter {
       // 13F: <filingManager><name> or <companyName>. The name, not the whole element — a
       // filingManager also wraps <address>, and getTextContent on the container would run the
       // company name and its street address together into one string.
-      companyName = getElementText(doc, "filingManager", "name");
+      companyName = filingManagerName(doc);
       if (companyName == null) {
         companyName = getElementText(doc, "companyName");
       }
@@ -7648,9 +7648,10 @@ public class XbrlToParquetConverter implements FileConverter {
       Document infoTableDoc = bulkRows == null ? download13FInfoTable(cik, accession) : null;
 
       // Extract report period from cover page (primary_doc.xml has it; info table does not)
-      String coverReportPeriod = getElementText(primaryDoc, "reportCalendarOrQuarter");
+      String coverReportPeriod =
+          localText(primaryDoc.getDocumentElement(), "reportCalendarOrQuarter");
       if (coverReportPeriod == null) {
-        coverReportPeriod = getElementText(primaryDoc, "periodOfReport");
+        coverReportPeriod = localText(primaryDoc.getDocumentElement(), "periodOfReport");
       }
       if (coverReportPeriod == null) {
         // HTML cover page: <table summary="Calendar Year or Quarter End">...<td class="FormDataR">12-31-2025</td>
@@ -7676,7 +7677,8 @@ public class XbrlToParquetConverter implements FileConverter {
         }
       }
       if (coverReportPeriod == null) {
-        coverReportPeriod = filingDate;
+        throw unidentifiedFiling("13F", "no report period on the cover page", sourceFilePath,
+            hintCik, hintForm, hintDate, hintAccession, cik, accession);
       }
       coverReportPeriod = normalizeDateToIso(coverReportPeriod);
 
@@ -7689,7 +7691,7 @@ public class XbrlToParquetConverter implements FileConverter {
                 coverReportPeriod);
         // Extract manager name from primary doc if not in info table
         if (!holdings.isEmpty()) {
-          String managerName = getElementText(primaryDoc, "filingManager", "name");
+          String managerName = filingManagerName(primaryDoc);
           if (managerName == null) {
             managerName = getElementText(primaryDoc, "name");
           }
@@ -7958,6 +7960,12 @@ public class XbrlToParquetConverter implements FileConverter {
   private static String localText(Element parent, String localName) {
     NodeList found = parent.getElementsByTagNameNS("*", localName);
     return found.getLength() > 0 ? found.item(0).getTextContent().trim() : null;
+  }
+
+  /** The {@code <name>} of a 13F cover page's {@code <filingManager>}, or null. */
+  private static String filingManagerName(Document doc) {
+    NodeList managers = doc.getElementsByTagNameNS("*", "filingManager");
+    return managers.getLength() > 0 ? localText((Element) managers.item(0), "name") : null;
   }
 
   /**

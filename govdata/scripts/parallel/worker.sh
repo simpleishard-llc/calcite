@@ -309,6 +309,7 @@ case "$SCHEMA" in
     else
       export GOVDATA_START_YEAR="$SEC13F_START"
       export GOVDATA_END_YEAR="$SEC13F_END"
+      use_sec_submissions_bulk
       run_etl_inline "$(build_inline_model sec \
         "\"ciks\":\"_ALL_EDGAR_FILERS\",\"filingTypes\":[${SEC13F_FORMS}],\"fetchStockPrices\":false")" \
         "$WORKER_ID"
