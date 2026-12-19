@@ -50,10 +50,7 @@ public class NheNationalTransformer extends AbstractNheTransformer {
       throw new IllegalStateException("NHE national: 'Expenditure Amount' header row not found");
     }
     List<String> header = rows.get(headerIdx);
-    int[] years = new int[header.size()];
-    for (int c = 1; c < header.size(); c++) {
-      years[c] = Integer.parseInt(header.get(c).trim());
-    }
+    int[] years = yearColumns(header);
 
     ArrayNode out = MAPPER.createArrayNode();
     String category = null;
