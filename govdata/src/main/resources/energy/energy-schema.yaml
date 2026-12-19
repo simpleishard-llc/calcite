@@ -1211,7 +1211,7 @@ partitionedTables:
       while still operating). Includes plant and utility identifiers, geographic location
       (state, county, city, lat/lon), NERC region, balancing authority, technology, prime
       mover, energy sources, capacity (nameplate, summer, winter, minimum load), ownership
-      type, and energy storage flag. Parsed from EIA's annual final-data ZIP
+      type, and a per-generator energy storage flag (report_year 2016 onward). Parsed from EIA's annual final-data ZIP
       archive. Cross-references geo.state_ref via state_abbr; joins
       eia_utility_annual via utility_id.
 
@@ -1386,7 +1386,11 @@ partitionedTables:
       - name: energy_storage_flag
         type: boolean
         nullable: true
-        comment: Whether generator includes energy storage capability
+        comment: >
+          True when EIA-860's energy storage schedule (3_4_Energy_Storage) lists this generator
+          as operable or retired: batteries, flywheels, compressed air and solar thermal with
+          storage. Pumped hydro storage is not on that schedule; select it with technology =
+          'Hydroelectric Pumped Storage'. NULL before report_year 2016, when the schedule begins.
 
     source:
       type: http

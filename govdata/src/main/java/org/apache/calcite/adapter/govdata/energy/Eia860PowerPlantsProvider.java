@@ -24,8 +24,10 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -55,6 +57,20 @@ public class Eia860PowerPlantsProvider extends EiaArchiveProvider {
       java.util.regex.Pattern.compile("(\\d+_+)?plant(_?y?\\d*)?\\.xlsx?");
   private static final java.util.regex.Pattern GENERATOR_FILE_PATTERN =
       java.util.regex.Pattern.compile("(\\d+_\\d+_+)?(gen|generators?)(_?y?\\d*)?\\.xlsx?");
+  private static final java.util.regex.Pattern STORAGE_FILE_PATTERN =
+      java.util.regex.Pattern.compile("(\\d+_\\d+_+)?energy_storage(_?y?\\d*)?\\.xlsx?");
+
+  /** First data year whose archive carries the energy storage schedule (3_4_Energy_Storage). */
+  private static final int FIRST_STORAGE_SCHEDULE_YEAR = 2016;
+
+  private static final String PURPOSE_HEADER = "Primary Purpose (NAICS Code)";
+
+  private static final String[] PLANT_HEADERS = {"Plant Code", "Plant Name", "Utility ID", "State",
+      "City", "County", "Latitude", "Longitude", "NERC Region", PURPOSE_HEADER,
+      "Regulatory Status", "Sector", "Sector Name"};
+
+  private static final String[] GENERATOR_HEADERS = {"Plant Code", "Generator ID", "Utility Name",
+      "Prime Mover", "Energy Source 1", "Nameplate Capacity (MW)", "Status"};
 
   @Override protected String parseArchive(InputStream archive, int year) throws Exception {
     return parseEia860Zip(archive, String.valueOf(year));
@@ -63,6 +79,7 @@ public class Eia860PowerPlantsProvider extends EiaArchiveProvider {
   private String parseEia860Zip(InputStream archive, String year) throws Exception {
     byte[] plantBytes = null;
     byte[] generatorBytes = null;
+    byte[] storageBytes = null;
 
     ZipInputStream zis = new ZipInputStream(archive);
     try {
@@ -74,6 +91,8 @@ public class Eia860PowerPlantsProvider extends EiaArchiveProvider {
           plantBytes = readZipEntry(zis);
         } else if (GENERATOR_FILE_PATTERN.matcher(basename).matches()) {
           generatorBytes = readZipEntry(zis);
+        } else if (STORAGE_FILE_PATTERN.matcher(basename).matches()) {
+          storageBytes = readZipEntry(zis);
         }
         zis.closeEntry();
       }
@@ -90,8 +109,17 @@ public class Eia860PowerPlantsProvider extends EiaArchiveProvider {
           + "generator file (3_1_generator_y*.xlsx) not found in ZIP for year " + year);
     }
 
+    Set<String> storageGenerators = null;
+    if (Integer.parseInt(year) >= FIRST_STORAGE_SCHEDULE_YEAR) {
+      if (storageBytes == null) {
+        throw new IOException("EIA-860 archive present but unparseable/missing expected entries: "
+            + "storage file (3_4_energy_storage_y*.xlsx) not found in ZIP for year " + year);
+      }
+      storageGenerators = parseStorageFile(storageBytes);
+    }
+
     Map<String, Map<String, String>> plantData = parsePlantFile(plantBytes);
-    return parseGeneratorFile(generatorBytes, plantData, year);
+    return parseGeneratorFile(generatorBytes, plantData, storageGenerators, year);
   }
 
   private byte[] readZipEntry(ZipInputStream zis) throws Exception {
@@ -122,6 +150,7 @@ public class Eia860PowerPlantsProvider extends EiaArchiveProvider {
       }
 
       Map<String, Integer> colIndex = buildColumnIndex(headerRow);
+      requireHeaders(colIndex, PLANT_HEADERS, "plant sheet");
       int startRow = headerRow.getRowNum() + 1;
 
       for (int r = startRow; r <= sheet.getLastRowNum(); r++) {
@@ -149,6 +178,54 @@ public class Eia860PowerPlantsProvider extends EiaArchiveProvider {
     return result;
   }
 
+  /** Keys of the generators the storage schedule lists as operable or retired. */
+  private Set<String> parseStorageFile(byte[] xlsxBytes) throws Exception {
+    Workbook wb = WorkbookFactory.create(new ByteArrayInputStream(xlsxBytes));
+    try {
+      Set<String> result = new HashSet<>();
+      addStorageGenerators(wb, "Operable", result);
+      addStorageGenerators(wb, "Retired and Canceled", result);
+      return result;
+    } finally {
+      wb.close();
+    }
+  }
+
+  private void addStorageGenerators(Workbook wb, String sheetName, Set<String> result)
+      throws IOException {
+    Sheet sheet = wb.getSheet(sheetName);
+    Row headerRow = sheet == null ? null : findHeaderRow(sheet, "Generator ID");
+    if (headerRow == null) {
+      throw new IOException("EIA-860: storage file has no '" + sheetName + "' sheet");
+    }
+    Map<String, Integer> colIndex = buildColumnIndex(headerRow);
+    requireHeaders(colIndex, new String[] {"Plant Code", "Generator ID"}, "storage " + sheetName);
+    for (int r = headerRow.getRowNum() + 1; r <= sheet.getLastRowNum(); r++) {
+      Row row = sheet.getRow(r);
+      if (row == null) {
+        continue;
+      }
+      String plantId = cellString(row.getCell(colIndex.get("Plant Code")));
+      String generatorId = cellString(row.getCell(colIndex.get("Generator ID")));
+      if (plantId != null && generatorId != null) {
+        result.add(generatorKey(plantId, generatorId));
+      }
+    }
+  }
+
+  private static String generatorKey(String plantId, String generatorId) {
+    return plantId.trim() + '\u0000' + generatorId.trim();
+  }
+
+  private void requireHeaders(Map<String, Integer> colIndex, String[] headers, String where)
+      throws IOException {
+    for (String header : headers) {
+      if (!colIndex.containsKey(header)) {
+        throw new IOException("EIA-860: " + where + " has no '" + header + "' column");
+      }
+    }
+  }
+
   /**
    * The generator workbook carries a variable set of sheets across vintages — always
    * "Operable", and (2011 onward) "Retired and Canceled" for generators that stopped
@@ -162,20 +239,20 @@ public class Eia860PowerPlantsProvider extends EiaArchiveProvider {
    * serves both; only the sheet lookup and the resulting operating_status values differ.
    */
   private String parseGeneratorFile(byte[] xlsxBytes, Map<String, Map<String, String>> plantData,
-      String year) throws Exception {
+      Set<String> storageGenerators, String year) throws Exception {
     Workbook wb = WorkbookFactory.create(new ByteArrayInputStream(xlsxBytes));
     try {
       ArrayNode result = MAPPER.createArrayNode();
       Sheet operable = wb.getSheetAt(0);
       if (operable != null) {
-        parseGeneratorSheet(operable, plantData, year, result);
+        parseGeneratorSheet(operable, plantData, storageGenerators, year, result);
       }
       // Absent on pre-2011 archives (verified: 2008-2010 ship only an operable-equivalent
       // sheet) and on any archive whose retired/cancelled generator count is legitimately
       // zero for that year — both are real "nothing to add" cases, not parse failures.
       Sheet retired = wb.getSheet("Retired and Canceled");
       if (retired != null) {
-        parseGeneratorSheet(retired, plantData, year, result);
+        parseGeneratorSheet(retired, plantData, storageGenerators, year, result);
       }
       LOGGER.debug("EIA-860: parsed {} generator records for year {}", result.size(), year);
       return result.toString();
@@ -185,13 +262,14 @@ public class Eia860PowerPlantsProvider extends EiaArchiveProvider {
   }
 
   private void parseGeneratorSheet(Sheet sheet, Map<String, Map<String, String>> plantData,
-      String year, ArrayNode result) {
+      Set<String> storageGenerators, String year, ArrayNode result) throws IOException {
     Row headerRow = findHeaderRow(sheet, "Generator ID");
     if (headerRow == null) {
       return;
     }
 
     Map<String, Integer> colIndex = buildColumnIndex(headerRow);
+    requireHeaders(colIndex, GENERATOR_HEADERS, "generator sheet " + sheet.getSheetName());
     int startRow = headerRow.getRowNum() + 1;
 
     for (int r = startRow; r <= sheet.getLastRowNum(); r++) {
@@ -225,6 +303,8 @@ public class Eia860PowerPlantsProvider extends EiaArchiveProvider {
 
       // Generator attributes
       putStringField(out, "generator_id", row, colIndex, "Generator ID");
+      // The generator sheets name the utility in every vintage; the 2012 plant sheet does not.
+      putStringField(out, "utility_name", row, colIndex, "Utility Name");
       putStringField(out, "technology", row, colIndex, "Technology");
       putStringField(out, "prime_mover", row, colIndex, "Prime Mover");
       putStringField(out, "energy_source_1", row, colIndex, "Energy Source 1");
@@ -244,7 +324,13 @@ public class Eia860PowerPlantsProvider extends EiaArchiveProvider {
       // when the column is absent from the "Operable" sheet's header.
       putIntField(out, "retirement_month", row, colIndex, "Retirement Month");
       putIntField(out, "retirement_year", row, colIndex, "Retirement Year");
-      putStringField(out, "energy_storage_flag", row, colIndex, "Energy Storage");
+      String generatorId = cellString(row.getCell(colIndex.get("Generator ID")));
+      if (storageGenerators == null || generatorId == null) {
+        out.putNull("energy_storage_flag");
+      } else {
+        out.put("energy_storage_flag",
+            storageGenerators.contains(generatorKey(plantId, generatorId)));
+      }
 
       result.add(out);
     }
@@ -254,8 +340,8 @@ public class Eia860PowerPlantsProvider extends EiaArchiveProvider {
     putMapField(out, "plant_id", plant, "Plant Code");
     putMapField(out, "plant_name", plant, "Plant Name");
     putMapField(out, "utility_id", plant, "Utility ID");
-    putMapField(out, "utility_name", plant, "Utility Name");
     putMapField(out, "state_abbr", plant, "State");
+    putMapField(out, "city", plant, "City");
     putMapField(out, "county_name", plant, "County");
     // EIA-860 reports the county as free-text (state abbreviation + county name) and
     // never carries a native FIPS code — derive it via exact match against the
@@ -272,9 +358,9 @@ public class Eia860PowerPlantsProvider extends EiaArchiveProvider {
     putMapField(out, "nerc_region", plant, "NERC Region");
     putMapField(out, "balancing_authority_code", plant, "Balancing Authority Code");
     putMapField(out, "balancing_authority_name", plant, "Balancing Authority Name");
-    putMapField(out, "primary_purpose_naics", plant, "Primary Purpose NAICS Code");
+    putMapField(out, "primary_purpose_naics", plant, PURPOSE_HEADER);
     putMapField(out, "regulatory_status", plant, "Regulatory Status");
-    putMapField(out, "sector_code", plant, "Sector Number");
+    putMapField(out, "sector_code", plant, "Sector");
     putMapField(out, "sector", plant, "Sector Name");
   }
 
