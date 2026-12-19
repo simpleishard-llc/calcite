@@ -168,13 +168,31 @@ abstract class AbstractNheTransformer implements ResponseTransformer {
   }
 
   /**
-   * Parses a numeric cell. Returns null for the source's own "no value" markers (blank or
-   * a lone dash, which CMS uses for not-applicable); throws on anything else so a format
-   * change is loud.
+   * Reads the calendar years from a header row. The result is indexed by column, with index 0
+   * (the label column) unused; its length ends at the last non-blank header cell, because the
+   * CSV export can pad every row with trailing empty columns. A blank or non-numeric cell
+   * before that point is a format error and throws.
+   */
+  static int[] yearColumns(List<String> header) {
+    int end = header.size();
+    while (end > 1 && header.get(end - 1).trim().isEmpty()) {
+      end--;
+    }
+    int[] years = new int[end];
+    for (int c = 1; c < end; c++) {
+      years[c] = Integer.parseInt(header.get(c).trim());
+    }
+    return years;
+  }
+
+  /**
+   * Parses a numeric cell. Returns null for the source's own "no value" markers (blank, or a
+   * lone hyphen or em dash, which CMS uses for not-applicable); throws on anything else so a
+   * format change is loud.
    */
   static Double number(String cell) {
     String t = cell == null ? "" : cell.trim().replace(",", "");
-    if (t.isEmpty() || "-".equals(t)) {
+    if (t.isEmpty() || "-".equals(t) || "\u2014".equals(t)) {
       return null;
     }
     return Double.valueOf(t);
