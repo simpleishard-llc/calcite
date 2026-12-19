@@ -4384,6 +4384,24 @@ SELECT 'health', 'nhe_national', 'T7_payer_path_unambiguous',
 FROM (SELECT COUNT(DISTINCT payer_path) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/nhe_national', allow_moved_paths := true)
   WHERE payer = 'Federal' AND payer_path LIKE '%>%Federal');
 
+-- Structures and Equipment's total has two depth-1 breakdowns, so it is excluded at the top level.
+INSERT INTO dq_results
+SELECT 'health', 'nhe_national', 'T7_children_sum_to_parent',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END, COUNT(*), 0,
+  'Direct children of a payer_path must sum to it (within rounding); a mis-nested row breaks this'
+FROM (
+  SELECT year, service_category,
+    CASE WHEN depth = 1 THEN 'All payers' ELSE regexp_replace(payer_path, ' > [^>]+$', '') END AS parent,
+    SUM(amount_millions) AS children, COUNT(*) AS k
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/nhe_national', allow_moved_paths := true)
+  WHERE depth > 0 AND payer NOT LIKE 'Total CMS Programs%'
+  GROUP BY ALL
+) c
+JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/nhe_national', allow_moved_paths := true) p
+  ON p.year = c.year AND p.service_category = c.service_category AND p.payer_path = c.parent
+WHERE ABS(c.children - p.amount_millions) > c.k
+  AND NOT (p.service_category = 'Total Structures and Equipment' AND p.depth = 0);
+
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: nhe_summary (CMS NHE historical tables; partition col: type)
 -- ─────────────────────────────────────────────────────────────

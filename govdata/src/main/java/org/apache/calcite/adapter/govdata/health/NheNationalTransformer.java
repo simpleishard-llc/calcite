@@ -27,12 +27,17 @@ import java.util.List;
  * the sources of funds; indentation encodes the hierarchy, and labels such as "Federal"
  * and "State and Local" repeat under several parents, so the full path is rebuilt from
  * indentation rather than keyed on the bare label. Footnote asterisks are stripped.
+ *
+ * <p>The Department of Defense and Veterans Affairs rows are components of Health Insurance
+ * (its amount includes them), so they are nested under it even where the CSV indents them
+ * level with it, as the 1960-2025 release does in the total block.
  */
 public class NheNationalTransformer extends AbstractNheTransformer {
 
   /** payer_path/payer of a category's own total row (an empty string would be written as NULL). */
   static final String ALL_PAYERS = "All payers";
   private static final String SEPARATOR = " > ";
+  private static final String HEALTH_INSURANCE = "Health Insurance";
 
   @Override String zipKeyword() {
     return "type-service-source-funds";
@@ -92,6 +97,10 @@ public class NheNationalTransformer extends AbstractNheTransformer {
       }
       if (category == null) {
         throw new IllegalStateException("NHE national: indented row before any category: " + label);
+      }
+      if (label.startsWith("Department of ") && !pathLabels.isEmpty()
+          && HEALTH_INSURANCE.equals(pathLabels.get(0)) && indent <= pathIndents.get(0)) {
+        indent = pathIndents.get(0) + 1;
       }
       while (!pathIndents.isEmpty() && pathIndents.get(pathIndents.size() - 1) >= indent) {
         pathIndents.remove(pathIndents.size() - 1);
