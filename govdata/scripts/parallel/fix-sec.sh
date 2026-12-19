@@ -151,6 +151,15 @@ FORM_TABLES=(
   "SC 13G/A:filing_metadata,beneficial_ownership"
 )
 
+# Tables a form may or may not produce, so they are audited only when --table names one: a filing
+# without the text writes no row. Each gets one pass per filing; --reoffer-attempted repeats it.
+OPTIONAL_FORM_TABLES=(
+  "10-K:controls_sections"
+  "10-K/A:controls_sections"
+  "10-Q:controls_sections"
+  "10-Q/A:controls_sections"
+)
+
 # vectorized_chunks is gated on vectorizationEnabled in FormType.getExpectedOutputs(). Drop it
 # from every form's expected set when the embedding pipeline is not in play, otherwise every
 # 10-K and 8-K is reported as missing a table it was never asked to produce.
@@ -202,6 +211,15 @@ done
   || { echo "fix-sec: --wait-for-workers=MINUTES must be a non-negative integer" >&2; exit 2; }
 [ -z "$ONLY_YEAR" ] || [[ "$ONLY_YEAR" =~ ^[0-9]{4}$ ]] \
   || { echo "fix-sec: --year must be a 4-digit year" >&2; exit 2; }
+
+OPTIONAL_TABLE=false
+MATRIX=("${FORM_TABLES[@]}")
+if printf '%s\n' "${OPTIONAL_FORM_TABLES[@]}" | cut -d: -f2 | grep -qxF -- "$ONLY_TABLE"; then
+  OPTIONAL_TABLE=true
+  MATRIX=("${OPTIONAL_FORM_TABLES[@]}")
+  # The reprocess writes this table alone; the filing's other rows are already correct.
+  export GOVDATA_TABLES="$ONLY_TABLE"
+fi
 
 # Accessions are passed to worker-sec-reprocess.sh as positional arguments, so a batch has
 # to fit argv. At ~21 bytes each plus the rest of the command line, cap well under ARG_MAX
@@ -304,7 +322,7 @@ fi
 # off so a table nobody asked for is never reported missing.
 _matrix_sql=""
 _matrix_tables=""
-for entry in "${FORM_TABLES[@]}"; do
+for entry in "${MATRIX[@]}"; do
   form="${entry%%:*}"; tbls="${entry##*:}"
   IFS=',' read -ra _t <<< "$tbls"
   for tbl in "${_t[@]}"; do
@@ -332,6 +350,16 @@ export_absent_pairs() { # $1 = destination file
     || { echo "fix-sec: cannot read the absent-output markers from the tracker" >&2; exit 1; }
 }
 export_absent_pairs "${ACC_FILE}.absent"
+if $OPTIONAL_TABLE && ! $REOFFER_ATTEMPTED; then
+  _have=$(psql_q -c "SELECT count(*) FROM information_schema.columns WHERE table_schema = '${PG_SCHEMA}'
+                      AND table_name = 'fix_sec_attempted' AND column_name = 'tbl'") \
+    || { echo "fix-sec: cannot read the attempted list from the tracker" >&2; exit 1; }
+  if [ "$_have" -gt 0 ]; then
+    psql_q -c "\\copy ($(fix_sec_attempted_query "$PG_SCHEMA" "$ONLY_TABLE")) TO '${ACC_FILE}.done' WITH (DELIMITER '|')" >/dev/null \
+      || { echo "fix-sec: cannot read the attempted list from the tracker" >&2; exit 1; }
+    cat "${ACC_FILE}.done" >> "${ACC_FILE}.absent"
+  fi
+fi
 
 log_info "fix-sec: scanning Iceberg for filings missing a table their form should produce"
 
@@ -737,7 +765,7 @@ fi
 _before=$(wc -l < "$ACC_FILE.pairs.all" | tr -d ' ')
 read -r _materialized _absent <<< "$(fix_sec_outcome "$ACC_FILE.pairs" "$POST.pairs")"
 log_info "fix-sec: gap pairs before: ${_before}; materialized by this pass: ${_materialized}; attempted but still absent: ${_absent}"
-if [ "$_absent" -gt 0 ]; then
+if [ "$_absent" -gt 0 ] && ! $OPTIONAL_TABLE; then
   echo "fix-sec: ${_absent} pair(s) attempted but not materialized; the next run offers them again" >&2
   exit 1
 fi
