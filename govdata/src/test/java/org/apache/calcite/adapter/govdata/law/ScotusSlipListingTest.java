@@ -15,6 +15,7 @@ import org.apache.calcite.adapter.govdata.law.ScotusSlipListing.Entry;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -59,6 +60,22 @@ class ScotusSlipListingTest {
       "/opinions/preliminaryprint/585US2PP_final.pdf#page=474",
       " The District Court’s order is affirmed in part.", "North Carolina v. Covington",
       "PC", "585 U.S. 969");
+
+  @Test void aListingOfTheRequestedTermIsAccepted() throws IOException {
+    // Term 2025 runs from October 2025 until the first Monday of October 2026.
+    ScotusSlipListing.requireTerm(ScotusSlipListing.parse(page(
+        row("1", "10/14/2025", "25-1", "/opinions/25pdf/1.pdf", "Reversed.", "A v. B", "PC", ""),
+        row("2", "9/25/26", "26A308", "/opinions/25pdf/2.pdf", "Stayed.", "C v. D", "PC", ""))),
+        2025, "url");
+  }
+
+  @Test void anotherTermsListingIsRefused() {
+    List<Entry> entries = ScotusSlipListing.parse(page(PER_OPINION));
+    assertThrows(IOException.class,
+        () -> ScotusSlipListing.requireTerm(entries, 2026, "url"));
+    assertThrows(IOException.class,
+        () -> ScotusSlipListing.requireTerm(entries, 2023, "url"));
+  }
 
   @Test void perOpinionPdfRow() {
     List<Entry> entries = ScotusSlipListing.parse(page(PER_OPINION));
