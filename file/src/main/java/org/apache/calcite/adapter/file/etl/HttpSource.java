@@ -4507,7 +4507,8 @@ public class HttpSource implements DataSource {
             }
           }
         } catch (IOException e) {
-          LOGGER.error("streamFromRawCache: error reading {}: {}", cachePath, SecretRedaction.redact(e.getMessage()));
+          // Ending the stream here would hand the writer a partial unit to commit as complete.
+          throw new RuntimeException("Error reading raw cache " + cachePath, e);
         }
         if (!pending.isEmpty()) {
           return true;
