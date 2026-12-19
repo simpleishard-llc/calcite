@@ -13,8 +13,10 @@ package org.apache.calcite.adapter.govdata.law;
 // file from StagingDirectory.newTempFile, never an object-store URI.
 
 import org.apache.calcite.adapter.file.StagingDirectory;
-import org.apache.calcite.adapter.file.etl.DataProvider;
 import org.apache.calcite.adapter.file.etl.EtlPipelineConfig;
+import org.apache.calcite.adapter.file.etl.StorageAwareDataProvider;
+import org.apache.calcite.adapter.file.storage.StorageProvider;
+import org.apache.calcite.adapter.file.storage.StorageProviderFactory;
 import org.apache.calcite.adapter.govdata.GovDataException;
 import org.apache.calcite.adapter.govdata.ZipDownloadUtils;
 
@@ -28,7 +30,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.util.ArrayDeque;
@@ -61,10 +66,15 @@ import javax.xml.stream.XMLStreamReader;
  * is the only safe way to enumerate. The {@code year} dimension is the calendar year; the
  * Congress and session follow from it.
  *
+ * <p>The Senate's site refuses some requests from a crawl, so each Senate vote file is kept in
+ * the raw cache and re-requested only while the Senate may still be revising it (see
+ * {@link #isReusable}); live requests are spaced apart. A file is cached as soon as it parses, so
+ * a run that fails part way leaves its progress for the next one.
+ *
  * <p>A file that cannot be fetched or parsed throws: the Senate menu names every vote, and the
  * House sequence has no gaps, so a missing roll is a fault to fix, not a vote to skip.
  */
-public class MemberRollCallVotesProvider implements DataProvider {
+public class MemberRollCallVotesProvider implements StorageAwareDataProvider {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(MemberRollCallVotesProvider.class);
 
@@ -85,6 +95,42 @@ public class MemberRollCallVotesProvider implements DataProvider {
           .appendPattern("d-MMM-uuuu").toFormatter(Locale.US);
   private static final DateTimeFormatter SENATE_DATE =
       DateTimeFormatter.ofPattern("MMMM d, uuuu", Locale.US);
+
+  private static final String SENATE_CACHE = "law/senate_roll_call_votes";
+
+  /** A vote this recent is still being corrected, so its cached copy is not used. */
+  static final int REVISION_DAYS = 14;
+
+  /** Longest a cached Senate vote is used before it is requested again, for late corrections. */
+  static final int CACHE_DAYS = 30;
+
+  /** Pause before each live Senate vote request. */
+  private static final long SENATE_REQUEST_PAUSE_MS = 1000L;
+
+  private StorageProvider storageProvider;
+  private String cacheBaseDir;
+
+  @Override public void setStorageProvider(StorageProvider sp, String cacheDir) {
+    this.storageProvider = sp;
+    this.cacheBaseDir = cacheDir;
+  }
+
+  private StorageProvider storageProvider() {
+    if (storageProvider == null) {
+      storageProvider = StorageProviderFactory.createForGovDataCache();
+      cacheBaseDir = StorageProviderFactory.getGovDataCacheDir();
+    }
+    return storageProvider;
+  }
+
+  /**
+   * Whether a cached Senate vote file still stands for the published one: the vote is older than
+   * {@link #REVISION_DAYS} and the copy is younger than {@link #CACHE_DAYS}.
+   */
+  static boolean isReusable(LocalDate voteDate, LocalDate cachedOn, LocalDate today) {
+    return voteDate.isBefore(today.minusDays(REVISION_DAYS))
+        && cachedOn.isAfter(today.minusDays(CACHE_DAYS));
+  }
 
   @Override public Iterator<Map<String, Object>> fetch(EtlPipelineConfig config,
       Map<String, String> variables) throws IOException {
@@ -146,7 +192,7 @@ public class MemberRollCallVotesProvider implements DataProvider {
   }
 
   /** Reads the Senate votes named by the menu, then the House rolls until the first unpublished one. */
-  private static final class RowIterator implements Iterator<Map<String, Object>> {
+  private final class RowIterator implements Iterator<Map<String, Object>> {
     private final int year;
     private final int congress;
     private final int session;
@@ -188,19 +234,45 @@ public class MemberRollCallVotesProvider implements DataProvider {
     }
 
     private void readSenate(int roll, Deque<Map<String, Object>> out) throws IOException {
-      String url = String.format(Locale.ROOT,
-          "%s/roll_call_votes/vote%d%d/vote_%d_%d_%05d.xml", SENATE_SITE, congress, session,
-          congress, session, roll);
+      String name = String.format(Locale.ROOT, "vote_%d_%d_%05d.xml", congress, session, roll);
+      String url = SENATE_SITE + "/roll_call_votes/vote" + congress + session + "/" + name;
+      StorageProvider sp = storageProvider();
+      String cachePath = sp.resolvePath(cacheBaseDir,
+          SENATE_CACHE + "/" + congress + "_" + session + "/" + name);
       File xml = StagingDirectory.newTempFile("senate-vote-", ".xml");
       try {
+        if (sp.exists(cachePath)) {
+          try (InputStream in = sp.openInputStream(cachePath)) {
+            Files.copy(in, xml.toPath(), StandardCopyOption.REPLACE_EXISTING);
+          }
+          Deque<Map<String, Object>> cached = new ArrayDeque<Map<String, Object>>();
+          parseSenateFile(xml, url, roll, cached);
+          LocalDate cachedOn =
+              Instant.ofEpochMilli(sp.getMetadata(cachePath).getLastModified())
+                  .atZone(ZoneId.systemDefault()).toLocalDate();
+          if (isReusable(LocalDate.parse((String) cached.getFirst().get("vote_date")), cachedOn,
+              LocalDate.now())) {
+            out.addAll(cached);
+            return;
+          }
+        }
+        pauseBeforeSenateRequest(url);
         ZipDownloadUtils.downloadToFile(url, null, xml);
+        parseSenateFile(xml, url, roll, out);
         try (InputStream in = new FileInputStream(xml)) {
-          parseSenate(in, url, year, congress, session, roll, out);
-        } catch (XMLStreamException e) {
-          throw new IOException(url + ": failed to parse", e);
+          sp.writeFile(cachePath, in);
         }
       } finally {
         Files.deleteIfExists(xml.toPath());
+      }
+    }
+
+    private void parseSenateFile(File xml, String url, int roll, Deque<Map<String, Object>> out)
+        throws IOException {
+      try (InputStream in = new FileInputStream(xml)) {
+        parseSenate(in, url, year, congress, session, roll, out);
+      } catch (XMLStreamException e) {
+        throw new IOException(url + ": failed to parse", e);
       }
     }
 
@@ -235,6 +307,15 @@ public class MemberRollCallVotesProvider implements DataProvider {
       } finally {
         Files.deleteIfExists(xml.toPath());
       }
+    }
+  }
+
+  private static void pauseBeforeSenateRequest(String url) throws IOException {
+    try {
+      Thread.sleep(SENATE_REQUEST_PAUSE_MS);
+    } catch (InterruptedException ie) {
+      Thread.currentThread().interrupt();
+      throw new IOException("Interrupted before requesting " + url, ie);
     }
   }
 
