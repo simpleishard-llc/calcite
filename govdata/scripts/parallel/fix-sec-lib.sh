@@ -42,6 +42,13 @@ fix_sec_absent_query() {
   printf '%s\n' " AND table_name IN ('_absent_facts', '_absent_contexts', '_absent_relationships', '_absent_mda')"
 }
 
+# fix_sec_attempted_query <tracker_schema> <table>
+# Prints the tracker query listing "acc|table" pairs already given their one pass. Used only for
+# optional tables, where a filing with no such text writes no row and would otherwise stay a gap.
+fix_sec_attempted_query() {
+  printf '%s' "SELECT accession, tbl FROM $1.fix_sec_attempted WHERE tbl = '$2'"
+}
+
 # fix_sec_drop_absent_sql <absent_pairs>
 # Prints the duckdb statements removing those pairs from the gaps(acc, tbl) table.
 fix_sec_drop_absent_sql() {

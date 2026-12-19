@@ -1261,6 +1261,12 @@ generate_sec_reprocess_model() {
   local acc_json
   acc_json=$(printf '%s' "$accessions_str" | python3 -c "import sys,json; print(json.dumps(sys.stdin.read().split()))")
 
+  # GOVDATA_TABLES limits the reprocess to the named tables; unset rewrites every output.
+  local tables_json=""
+  if [ -n "${GOVDATA_TABLES:-}" ]; then
+    tables_json="\"enabledTables\": [$(filter_enabled_tables "$GOVDATA_TABLES")],"
+  fi
+
   cat > "$output_file" <<ENDJSON
 {
   "version": "1.0",
@@ -1275,6 +1281,7 @@ generate_sec_reprocess_model() {
       "filingTypes": ${filing_types_json},
       "fetchStockPrices": false,
       "forceAccessions": ${acc_json},
+      ${tables_json}
       "startYear": ${start_year},
       "endYear": ${end_year},
       "autoDownload": true,
