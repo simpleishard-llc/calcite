@@ -1664,9 +1664,9 @@ FROM (
 INSERT INTO dq_results
 SELECT
   'econ', 'inflation_metrics', 'expected_values',
-  CASE WHEN n_series = 19 AND bad = 0 THEN 'pass' ELSE 'fail' END,
-  CAST(n_series AS VARCHAR) || '/' || CAST(bad AS VARCHAR), '19/0',
-  'shelter/medical/childcare CPI: distinct series present / rows with value <= 0'
+  CASE WHEN n_series = 25 AND bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n_series AS VARCHAR) || '/' || CAST(bad AS VARCHAR), '25/0',
+  'shelter/medical/childcare/energy-services CPI: distinct series present / rows with value <= 0'
 FROM (
   SELECT
     COUNT(DISTINCT series) AS n_series,
@@ -1676,7 +1676,9 @@ FROM (
       'CUUR0000SAH1', 'CUUR0000SEHA', 'CUUR0000SEHC', 'CUUR0000SAM', 'CUUR0000SAM1',
       'CUUR0000SAM2', 'CUUR0000SEMC', 'CUUR0000SEMD', 'CUUR0000SEME', 'CUUR0000SEEB',
       'CUUR0000SEEB01', 'CUUR0000SEEB03', 'CUSR0000SAH1', 'CUSR0000SEHA', 'CUSR0000SEHC',
-      'CUSR0000SAM', 'CUSR0000SAM1', 'CUSR0000SAM2', 'CUSR0000SEEB03')
+      'CUSR0000SAM', 'CUSR0000SAM1', 'CUSR0000SAM2', 'CUSR0000SEEB03',
+      'CUUR0000SEHF', 'CUUR0000SEHF01', 'CUUR0000SEHF02', 'CUSR0000SEHF', 'CUSR0000SEHF01',
+      'CUSR0000SEHF02')
 );
 
 -- inflation_metrics: one row per (series, year, period)
