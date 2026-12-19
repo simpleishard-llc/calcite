@@ -60,6 +60,19 @@ final class HealthStateCodes {
   private HealthStateCodes() {
   }
 
+  /** Two-digit FIPS code for a USPS abbreviation (50 states and DC); null for any other code. */
+  static String fipsForAbbr(String abbr) {
+    if ("DC".equals(abbr)) {
+      return FIPS.get("District of Columbia");
+    }
+    for (Map.Entry<String, String> e : ABBR.entrySet()) {
+      if (e.getValue().equals(abbr)) {
+        return FIPS.get(e.getKey());
+      }
+    }
+    return null;
+  }
+
   static String abbr(String name) {
     return ABBR.get(name);
   }

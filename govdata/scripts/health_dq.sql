@@ -5317,3 +5317,50 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/c
 INSERT INTO dq_results
 SELECT 'health', 'cdc_wonder_vaers', 'T6_totals_rows', CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL events (totals rows must not be loaded)'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_vaers', allow_moved_paths := true) WHERE events IS NULL);
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: food_insecurity_state (simpleishard-llc/govdata-ops#2254)
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'health', 'food_insecurity_state', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/food_insecurity_state', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'food_insecurity_state', 'T2_row_count',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Periods not holding exactly 52 rows (U.S., 50 states, DC)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT period_start_year, COUNT(*) AS c FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/food_insecurity_state', allow_moved_paths := true) GROUP BY period_start_year HAVING COUNT(*) <> 52));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/food_insecurity_state', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'health', 'food_insecurity_state', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/food_insecurity_state', allow_moved_paths := true))
+        WHERE null_percentage = 100.0));
+
+INSERT INTO dq_results
+SELECT 'health', 'food_insecurity_state', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL in a key or measure column'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/food_insecurity_state', allow_moved_paths := true) WHERE period_start_year IS NULL OR period_end_year IS NULL OR geo_level IS NULL OR households IS NULL OR food_insecurity_pct IS NULL OR very_low_food_security_pct IS NULL OR food_insecurity_moe_pp IS NULL OR very_low_food_security_moe_pp IS NULL OR (geo_level = 'state' AND (state_abbr IS NULL OR state_fips IS NULL)));
+
+INSERT INTO dq_results
+SELECT 'health', 'food_insecurity_state', 'T6_pk_dupes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (period_start_year, geo_level, state_abbr) rows'
+FROM (SELECT COUNT(*) AS n FROM (SELECT period_start_year, geo_level, state_abbr, COUNT(*) AS c FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/food_insecurity_state', allow_moved_paths := true) GROUP BY period_start_year, geo_level, state_abbr HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'health', 'food_insecurity_state', 'T7_rate_ranges',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Rows with a rate outside 0-50 percent, very low above food insecurity, or margin of error outside 0-10 points'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/food_insecurity_state', allow_moved_paths := true) WHERE food_insecurity_pct NOT BETWEEN 0 AND 50 OR very_low_food_security_pct NOT BETWEEN 0 AND 30 OR very_low_food_security_pct > food_insecurity_pct OR food_insecurity_moe_pp NOT BETWEEN 0 AND 10 OR very_low_food_security_moe_pp NOT BETWEEN 0 AND 10 OR period_end_year - period_start_year <> 2);
+
+INSERT INTO dq_results
+SELECT 'health', 'food_insecurity_state', 'T7_one_national_row',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Periods without exactly one national row'
+FROM (SELECT COUNT(*) AS bad FROM (SELECT period_start_year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/food_insecurity_state', allow_moved_paths := true) GROUP BY period_start_year HAVING SUM(CASE WHEN geo_level = 'national' THEN 1 ELSE 0 END) <> 1));
+

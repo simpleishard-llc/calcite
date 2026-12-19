@@ -12789,6 +12789,127 @@ partitionedTables:
         incrementalKeys: [year]
         overwritePartitions: true
 
+  - name: food_insecurity_state
+    # ERS replaces the workbook once a year; the page link is the documentary URL and a content hash
+    # of the page detects a new release.
+    freshness:
+      type: hash
+    pattern: "type=food_insecurity_state/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+    comment: >
+      USDA Economic Research Service household food insecurity by state, from the Current
+      Population Survey Food Security Supplement (the December supplement): **the share of
+      households food insecure, and the share with very low food security, for each of the 50
+      states and DC plus the U.S.**, each with its 90 percent margin of error and ERS's flag for
+      whether it differs significantly from the U.S. average. This is the table behind "what
+      share of households in X are food insecure", state hunger rankings and statements about food
+      insecurity in a state. Rates are three-year averages (the latest release covers 2022-2024)
+      because a single year's state sample is too small; households and households_interviewed
+      give the population and sample size. food_insecurity_pct includes both low and very low food
+      security. One row per period, geography. geo_level = 'national' is the U.S. row
+      (state_abbr and state_fips NULL); filter it out when ranking states. state_fips joins
+      geo.state_ref.
+
+      **Coverage**: only the period in ERS's current Key Statistics workbook is loaded (2022-2024
+      at build time). ERS replaces the workbook when it publishes the next annual report (ERR-358
+      for 2024), so each release overwrites the table; earlier three-year periods are in the ERS
+      report PDFs only. Household type, race and metro breakdowns are national-only ERS tables and
+      are not loaded. Source: ers.usda.gov/topics/food-nutrition-assistance/food-security-in-the-u-s/key-statistics-graphics
+      (public domain, 17 USC 105).
+    dimensions:
+      type:
+        - food_insecurity_state
+
+    columns:
+      - name: period_start_year
+        type: integer
+        nullable: false
+        comment: "First calendar year of the three-year averaging period (2022 for the 2022-2024 average); PK"
+      - name: period_end_year
+        type: integer
+        nullable: false
+        comment: "Last calendar year of the period (2024 for the 2022-2024 average). ERS pools three December CPS Food Security Supplements to get usable state samples; PK"
+      - name: geo_level
+        type: string
+        nullable: false
+        comment: "national (the U.S. row) or state (50 states and DC); PK. Filter on it before aggregating"
+      - name: state_abbr
+        type: string
+        nullable: true
+        comment: "USPS state abbreviation; NULL on the national row; PK with geo_level"
+      - name: state_fips
+        type: string
+        nullable: true
+        comment: "2-digit state FIPS (FK to geo.state_ref); NULL on the national row"
+      - name: households
+        type: long
+        nullable: false
+        comment: "Estimated households in the area, average over the period (CPS weighted); excludes households whose food security status is unknown"
+      - name: households_interviewed
+        type: integer
+        nullable: false
+        comment: "CPS Food Security Supplement households interviewed over the three years (sample size behind the rate)"
+      - name: food_insecurity_pct
+        type: double
+        nullable: false
+        comment: "Percent of households food insecure (low or very low food security) at some time in the year, 3-year average. The headline state food insecurity rate"
+      - name: food_insecurity_moe_pp
+        type: double
+        nullable: false
+        comment: "Margin of error of food_insecurity_pct in percentage points at 90 percent confidence (1.645 x standard error). The rate is food_insecurity_pct plus or minus this"
+      - name: food_insecurity_significant_vs_us
+        type: boolean
+        nullable: false
+        comment: "True when the state's food insecurity rate differs from the U.S. average at 90 percent confidence per ERS; false on the national row"
+      - name: very_low_food_security_pct
+        type: double
+        nullable: false
+        comment: "Percent of households with very low food security (reduced food intake and disrupted eating patterns), 3-year average"
+      - name: very_low_food_security_moe_pp
+        type: double
+        nullable: false
+        comment: "Margin of error of very_low_food_security_pct in percentage points at 90 percent confidence"
+      - name: very_low_food_security_significant_vs_us
+        type: boolean
+        nullable: false
+        comment: "True when the state's very low food security rate differs from the U.S. average at 90 percent confidence per ERS"
+
+    source:
+      type: http
+      url: "https://www.ers.usda.gov/topics/food-nutrition-assistance/food-security-in-the-u-s/key-statistics-graphics"
+      method: GET
+      headers:
+        User-Agent: "Mozilla/5.0"
+      response:
+        format: TEXT   # the page; ErsFoodInsecurityStateTransformer follows its mapdata.xlsx link
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.health.ErsFoodInsecurityStateTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=food_insecurity_state/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/health"
+        tableName: food_insecurity_state
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        overwritePartitions: true
+
 # ============================================================================
 # Views
 # ============================================================================
