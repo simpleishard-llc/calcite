@@ -292,6 +292,7 @@ case "$SCHEMA" in
     # as sec_secondary: daily|historical (DQ) vs <year>|current (run-pool prod).
     export ETL_PARALLEL_THREADS="${ETL_PARALLEL_THREADS:-4}"
     SEC13F_FORMS='"13F-HR","13F-HR/A"'
+    use_sec_submissions_bulk
     case "$MODE" in
       historical) SEC13F_START="${GOVDATA_START_YEAR:-2010}"; SEC13F_END=$((INCREMENTAL_YEAR - 1)); SEC13F_DQ=1 ;;
       daily)      SEC13F_START="$INCREMENTAL_YEAR";           SEC13F_END="$INCREMENTAL_YEAR";       SEC13F_DQ=1 ;;
@@ -309,7 +310,6 @@ case "$SCHEMA" in
     else
       export GOVDATA_START_YEAR="$SEC13F_START"
       export GOVDATA_END_YEAR="$SEC13F_END"
-      use_sec_submissions_bulk
       run_etl_inline "$(build_inline_model sec \
         "\"ciks\":\"_ALL_EDGAR_FILERS\",\"filingTypes\":[${SEC13F_FORMS}],\"fetchStockPrices\":false")" \
         "$WORKER_ID"
