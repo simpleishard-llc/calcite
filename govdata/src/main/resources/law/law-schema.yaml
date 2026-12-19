@@ -208,13 +208,12 @@ dimension_values:
   bill_refresh_date: &bill_refresh_date ["${GOVDATA_CURRENT_DATE}"]
 
   # The Court term (the year its October term began) of the bound volumes of the United States
-  # Reports on GovInfo: volume 2 (term 1781) through volume 583 (term 2017). GovInfo has no
-  # later bound volume; terms from 2018 come from the slip opinions on supremecourt.gov, so
-  # the default end is 2017 and a term with no volume yields no rows.
+  # Reports on GovInfo, from volume 2 (term 1781). GovInfo adds a bound volume years after the
+  # term it covers, and a term with no volume yields no rows, so the range runs to the current year.
   scotus_reports_term_range: &scotus_reports_term_range
     type: yearRange
     start: "${GOVDATA_START_YEAR:1781}"
-    end: "${GOVDATA_END_YEAR:2017}"
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 0
 
   # The terms supremecourt.gov lists opinions for that the bound volumes on GovInfo do not
@@ -2478,7 +2477,7 @@ partitionedTables:
   # ---------------------------------------------------------------------------
   # SCOTUS_REPORTS_CASES — every case in the bound United States Reports, one row per case
   # ---------------------------------------------------------------------------
-  # Source: GovInfo United States Reports collection (GPO), volumes 2-583 (terms 1781-2017).
+  # Source: GovInfo United States Reports collection (GPO), volume 2 (term 1781) onward.
   # One row per case granule: its MODS record for the citation and the Supreme Court Database's
   # curated outcome fields, and its PDF for the docket numbers and the opinion text.
   # ScotusReportsProvider fetches a term at a time (the year dimension is the term) and
@@ -2495,16 +2494,18 @@ partitionedTables:
     partitions: *scotus_year_partitions
     dataset_type: delta
     comment: >
-      Every case decided by the U.S. Supreme Court and printed in the bound United States
-      Reports on GovInfo: volumes 2 through 583, Court terms 1781 through 2017, about 30,800
-      cases. One row per case, partitioned by `year`, the term in which the volume's
+      U.S. Supreme Court cases as printed in the bound United States Reports on GovInfo, for
+      Court terms 2010 onward. Terms before 2010 are not loaded, so a case or holding decided
+      before the October 2010 term is not in this table. One row per case, partitioned by `year`, the term in which the volume's
       cases were decided (the first year of GovInfo's courtTerm; the earliest reporters span
-      several years and count under their first). Terms from 2018 are in scotus_slip_opinions;
-      scotus_cases combines the two. Outcome columns (`disposition`, `party_winning`, `votes_majority`,
+      several years and count under their first). GovInfo's newest bound volumes are terms
+      behind: later terms are in scotus_slip_opinions, which also covers the recent terms
+      here, and scotus_cases combines the two with one row per case. Outcome columns (`disposition`, `party_winning`, `votes_majority`,
       `votes_minority`, `chief_justice`, `opinion_writer`, `case_origin`, `cert_reason`,
       `scdb_issue_areas` and the rest of GovInfo's curated fields) come from GovInfo's MODS
       record, which takes them from the Supreme Court Database, and are present for volumes
-      through 582 only; volume 583 (term 2017) has none, so `disposition` is derived from the
+      through 582 only; volumes 583 onward (term 2017 on) have none and give no decision day,
+      so `decision_date` is null and `disposition` is derived from the
       opinion text and `disposition_source` says which. `disposition` uses one vocabulary
       either way: Affirmed (includes modified), Reversed, Reversed and remanded, Vacated and
       remanded, Affirmed and reversed (or vacated) in part [and remanded], Dismissed as
@@ -2552,11 +2553,11 @@ partitionedTables:
       - name: court_term
         type: string
         nullable: true
-        comment: GovInfo's courtTerm for the case as MODS gives it (the year the term began); null where the MODS record carries none, which is volume 583
+        comment: GovInfo's courtTerm for the case as MODS gives it (the year the term began); null where the MODS record carries none, as for volume 583
       - name: decision_year
         type: integer
         nullable: false
-        comment: Year of decision as GovInfo dates it; for volume 583 this is the year only, since GovInfo gives no day or month there
+        comment: Year of decision as GovInfo dates it; for volumes 583 onward this is the year only, since GovInfo gives no day or month there
       - name: decision_date
         type: string
         nullable: true
@@ -2576,7 +2577,7 @@ partitionedTables:
       - name: disposition
         type: string
         nullable: true
-        comment: What the Court did with the judgment below, in one vocabulary — Affirmed (includes modified), Reversed, Reversed and remanded, Vacated, Vacated and remanded, Affirmed and reversed (or vacated) in part [and remanded], Petition denied or appeal dismissed, Dismissed as improvidently granted; null when none was recorded or derivable, as for original-jurisdiction cases
+        comment: What the Court did with the judgment below, in one vocabulary — Affirmed (includes modified), Reversed, Reversed and remanded, Vacated, Vacated and remanded, Affirmed and reversed (or vacated) in part [and remanded], Petition denied or appeal dismissed, Dismissed as improvidently granted, Stay, petition, or motion granted; null when none was recorded or derivable, as for original-jurisdiction cases
       - name: disposition_source
         type: string
         nullable: true
@@ -7827,11 +7828,12 @@ views:
     columnDefinitions:
       - {name: term, type: INTEGER, storedDigits: 4}
     comment: >
-      Every decided U.S. Supreme Court case from the bound United States Reports and from
-      supremecourt.gov, in one table with one row per case: the rows of scotus_reports_cases
-      (Court terms 1781 through 2017, volumes 2-583) and of scotus_slip_opinions (terms 2017
-      onward). The two sources do not overlap — the term 2017 opinions before March 21, 2018 are
-      in volume 583 and the rest are slip opinions. `source` says which table a row is from
+      Decided U.S. Supreme Court cases from the bound United States Reports and from
+      supremecourt.gov, in one table with one row per case, Court terms 2010 onward (terms
+      before 2010 are not loaded). Rows come from scotus_reports_cases (the bound volumes)
+      and scotus_slip_opinions (terms 2017 onward); a case printed in both, matched on its
+      U.S. Reports citation, is taken from scotus_slip_opinions, which has the decision date
+      and holding summary. `source` says which table a row is from
       (govinfo_reports or supremecourt_slip) and so which columns are populated: the curated
       outcome columns (`party_winning`, `chief_justice`, `opinion_writer`, votes, `case_origin`,
       `case_source`, `cert_reason`, `jurisdiction`) are present for govinfo_reports rows through
@@ -7840,7 +7842,7 @@ views:
       without its citation. `disposition` uses one vocabulary in both sources, and
       `disposition_source` says whether it is GovInfo's curated value or was derived from the
       opinion text. `docket_numbers` are the Court's docket numbers read from the opinion.
-      `decision_date` is null for a volume 583 case, where GovInfo dates only the year;
+      `decision_date` is null for a govinfo_reports row from volume 583, where GovInfo dates only the year;
       `decision_year` is always present.
     sql: >
       SELECT 'govinfo_reports' AS source, r.year AS term, r.us_citation, r.volume, r.first_page,
@@ -7854,6 +7856,8 @@ views:
         r.case_source, r.cert_reason, CAST(NULL AS VARCHAR) AS holding_summary,
         CAST(NULL AS VARCHAR) AS author_initials, r.pdf_url, r.opinion_text
       FROM scotus_reports_cases r
+      WHERE NOT EXISTS
+        (SELECT 1 FROM scotus_slip_opinions d WHERE d.us_citation = r.us_citation)
       UNION ALL
       SELECT 'supremecourt_slip' AS source, s.year AS term, s.us_citation, s.volume, s.first_page,
         s.case_name, s.decision_date, CAST(SUBSTRING(s.decision_date FROM 1 FOR 4) AS INTEGER),
@@ -8348,7 +8352,8 @@ constraints:
     primaryKey: [decision_date, listing_docket]
 
   scotus_reports_cases:
-    primaryKey: [volume, first_page]
+    # Two short cases can start on the same page, so (volume, first_page) is not unique.
+    primaryKey: [granule_id]
 
   member_roll_call_votes:
     # No primaryKey and no foreign key: older House files carry no bioguide_id, so a member is not

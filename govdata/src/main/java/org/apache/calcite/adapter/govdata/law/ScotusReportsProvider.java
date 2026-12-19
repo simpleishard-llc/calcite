@@ -46,7 +46,7 @@ import javax.xml.stream.XMLStreamException;
 
 /**
  * DataProvider for {@code scotus_reports_cases}: every case in the bound volumes of the United
- * States Reports on GovInfo (volumes 2 through 583, terms 1781 through 2017).
+ * States Reports on GovInfo, from volume 2 (term 1781) onward.
  *
  * <p>The {@code year} dimension is the Court term. A term's volumes are found from GovInfo's
  * {@code courtTerm} for each volume (see {@link ScotusVolumeTerms}); the volume-to-term map is
