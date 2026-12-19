@@ -70,7 +70,8 @@ comment: >
   margin and seats won per cycle. The 3 November 2026 general election is not loaded in any of
   them: House rows are expected after the Clerk's 2026 statistics volume (around March 2027) and
   Senate rows later still, with the Lab's next release. `governor_election_results` (2006-2024, Cha and Kuriwaki,
-  Harvard Dataverse) holds governor returns by state, year and candidate.
+  Harvard Dataverse) holds governor returns by state, year and candidate; the November 2026
+  governor races are not loaded until that dataset publishes a release that holds them.
 
 # ============================================================================
 # COLUMN TEMPLATES
@@ -1995,8 +1996,9 @@ partitionedTables:
       off-year races of Kentucky, Louisiana, Mississippi, New Jersey and Virginia from 2007 to
       2021 (2007 and 2011, 2015, 2019: KY, LA, MS; 2009, 2013, 2017, 2021: NJ, VA; West Virginia
       2011 and Utah 2010 are specials). The 2023 off-year races (Kentucky, Louisiana,
-      Mississippi) and the 2025 races (New Jersey, Virginia) are not in the release; the 2026
-      cycle is not certified and is not included. Not covered: elections before 2006 and every
+      Mississippi) and the 2025 races (New Jersey, Virginia) are not in the release. The
+      3 November 2026 governor races are NOT loaded (no rows for 2026): the release ends at 2024,
+      and they are loaded once a release that holds them is published. Not covered: elections before 2006 and every
       primary. Georgia (2006, 2010, 2014, 2018, 2022) and Louisiana
       (2007, 2011, 2015, 2019) carry runoff_flag = false on their rows and no other state has the
       flag. Joins:
