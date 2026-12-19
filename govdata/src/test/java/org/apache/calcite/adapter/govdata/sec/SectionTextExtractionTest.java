@@ -213,6 +213,7 @@ class SectionTextExtractionTest {
         "NOTES TO UNAUDITED INTERIM CONDENSED CONSOLIDATED FINANCIAL STATEMENTS",
         "Notes to Consolidated Financial Statements (Unaudited)",
         "Combined Notes to Consolidated Financial Statements",
+        "NOTES TO (UNAUDITED) CONDENSED CONSOLIDATED FINANCIAL STATEMENTS",
         "Condensed Notes to Consolidated Financial Statements",
         "Notes to Consolidated Financial Statements \u2014 September 30, 2010"}) {
       String t = text(
@@ -239,6 +240,15 @@ class SectionTextExtractionTest {
             + p("Cash and equivalents.")
             + "<div>NOTE 1 \u2013 ORGANIZATION</div>" + repeated("The company was formed.")
             + "<div>Item 2. Management's Discussion</div>", "10-Q"));
+    assertTrue(t.contains("The company was formed"), t);
+    assertFalse(t.contains("Cash and equivalents"), t);
+  }
+
+  @Test void notesWithoutANotesHeadingWhenTheFirstNoteNumberStandsAlone() {
+    String t = text(
+        notes("<div>BALANCE SHEETS</div>" + p("Cash and equivalents.")
+            + "<div>1.</div><div>Basis of Presentation</div>"
+            + repeated("The company was formed."), "10-Q"));
     assertTrue(t.contains("The company was formed"), t);
     assertFalse(t.contains("Cash and equivalents"), t);
   }

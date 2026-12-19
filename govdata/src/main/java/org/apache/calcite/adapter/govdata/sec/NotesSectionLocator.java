@@ -36,7 +36,7 @@ final class NotesSectionLocator {
       + "|september|october|november|december)";
   private static final Pattern HEADING = Pattern.compile(
       "(?i)^((combined|condensed|unaudited|consolidated)\\s+)*(foot)?notes\\s+(to|of)\\s+"
-          + "([\\w\u2019'-]+,?\\s+){0,7}?financial\\s+statements"
+          + "(([\\w\u2019'-]+,?|\\([\\w\\s]{0,30}\\))\\s+){0,7}?financial\\s+statements"
           + "([\\s,.:;*\u2013\u2014-]|\\([^()]{0,100}\\)|unaudited|audited|continued|cont['\u2019]d"
           + "|concluded|((as\\s+(of|at)|for)\\s|" + MONTH + ")[^.]{0,120}\\b(19|20)\\d\\d)*$");
   // A heading followed by the auditor's report or a statement title is an index entry ahead of the
@@ -47,7 +47,9 @@ final class NotesSectionLocator {
           + "(\\s+(f-)?\\d{1,3})?)$");
   private static final Pattern FIRST_NOTE = Pattern.compile(
       "(?i)^(note\\s*)?1\\s*[.:)\u2013\u2014-]?\\s*(organi[sz]ation|summary\\s+of|basis\\s+of"
-          + "|nature\\s+of|description\\s+of|significant\\s+accounting)\\b.{0,100}");
+          + "|nature\\s+of|description\\s+of|significant\\s+accounting|accounting\\s+policies)\\b.{0,100}");
+  private static final Pattern NOTE_NUMBER_ONE =
+      Pattern.compile("(?i)^(note\\s*)?1\\s*[.:)]?$");
   private static final Pattern BALANCE_SHEET = Pattern.compile(
       "(?i)\\b(balance\\s+sheets?|statements?\\s+of\\s+(financial\\s+(condition|position)"
           + "|assets))\\b");
@@ -158,7 +160,10 @@ final class NotesSectionLocator {
     boolean afterBalanceSheet = false;
     for (int i = 0; i < lines.size(); i++) {
       String text = lines.get(i).text;
-      if (afterBalanceSheet && FIRST_NOTE.matcher(text).matches()) {
+      // The note number and its title may sit in separate table cells or blocks.
+      String withNext = i + 1 < lines.size() ? text + " " + lines.get(i + 1).text : text;
+      if (afterBalanceSheet && (FIRST_NOTE.matcher(text).matches()
+          || NOTE_NUMBER_ONE.matcher(text).matches() && FIRST_NOTE.matcher(withNext).matches())) {
         List<FilingTextLines.Line> body = body(lines, i, stopIndex(lines, i, stop));
         if (length(body) >= MIN_LENGTH) {
           return body;
