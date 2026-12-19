@@ -39,6 +39,8 @@ import java.util.Set;
  *       and OPSNET {@code faa_opsnet_airport_operations} / {@code faa_opsnet_delays}</li>
  *   <li><b>FTA</b> — {@code transit_ridership} (Socrata monthly long-format)</li>
  *   <li><b>FHWA</b> — {@code vehicle_registrations} (Highway Statistics MV-1 XLSX)</li>
+ *   <li><b>AFDC</b> — {@code vehicle_registrations_by_fuel} (DOE light-duty registrations by
+ *       state and fuel type)</li>
  *   <li><b>FMCSA</b> — {@code fmcsa_carriers} (Company Census bulk CSV),
  *       {@code fmcsa_inspections} and {@code fmcsa_inspection_violations}
  *       (roadside inspection and violation bulk CSVs)</li>
@@ -49,7 +51,7 @@ import java.util.Set;
  *
  * <p>No source needs a secret, so nothing is token-gated. The optional
  * {@code enabledSources} operand ({@code nhtsa} / {@code bts} / {@code faa} /
- * {@code fta} / {@code fhwa} / {@code fmcsa} / {@code ntsb} / {@code cfs}) narrows the schema
+ * {@code fta} / {@code fhwa} / {@code afdc} / {@code fmcsa} / {@code ntsb} / {@code cfs}) narrows the schema
  * to one source for targeted DQ/backfill runs.
  */
 public class TransportSchemaFactory implements GovDataSubSchemaFactory {
@@ -76,6 +78,7 @@ public class TransportSchemaFactory implements GovDataSubSchemaFactory {
     m.put("faa_opsnet_delays", "faa");
     m.put("transit_ridership", "fta");
     m.put("vehicle_registrations", "fhwa");
+    m.put("vehicle_registrations_by_fuel", "afdc");
     m.put("fmcsa_carriers", "fmcsa");
     m.put("fmcsa_inspections", "fmcsa");
     m.put("fmcsa_inspection_violations", "fmcsa");
