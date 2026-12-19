@@ -321,7 +321,9 @@ FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
     WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
 INSERT INTO dq_results
 -- sector_desc/group_desc/commodity_desc are excluded: this table is intentionally scoped to
--- NASS's DEMOGRAPHICS/PRODUCERS group (domain TOTAL) — constant across every
+-- NASS's DEMOGRAPHICS/PRODUCERS group (domain TOTAL) and source_desc=CENSUS (request filters);
+-- util_practice_desc is always ALL UTILIZATION PRACTICES; value_flag is NULL or '(D)' (approx_unique
+-- counts only the one non-null value) — constant across every
 -- year in production, not an ingestion gap.
 SELECT 'ag', 'nass_producer_demographics', 'T5_all_same_value',
   CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
@@ -329,7 +331,7 @@ SELECT 'ag', 'nass_producer_demographics', 'T5_all_same_value',
 FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
   FROM (SELECT column_name, approx_unique
     FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_producer_demographics', allow_moved_paths := true))
-    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'sector_desc', 'group_desc', 'commodity_desc', 'domain_desc', 'domaincat_desc')));
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'sector_desc', 'group_desc', 'commodity_desc', 'domain_desc', 'domaincat_desc', 'source_desc', 'util_practice_desc', 'value_flag')));
 INSERT INTO dq_results
 SELECT 'ag', 'nass_producer_demographics', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL short_desc rows'
