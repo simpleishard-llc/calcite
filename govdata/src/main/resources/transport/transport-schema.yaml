@@ -10,6 +10,7 @@
 #   - FTA transit ridership — DOT Socrata dataset 8bui-9xvu (JSON, monthly long) — no key
 #   - BTS T-100 Domestic Segment — TranStats DownLoad_Table.asp POST export — no key
 #   - FHWA MV-1 vehicle registrations — Highway Statistics annual XLSX — no key
+#   - DOE AFDC light-duty registrations by fuel type — annual HTML table — no key
 #
 # Design principles (see govdata-schema-authoring):
 #   - One ETL table = one raw source. No multi-source transformers.
@@ -38,7 +39,8 @@ comment: >
   consumer complaints, FARS fatal crashes), aviation (BTS airline on-time
   performance, FAA airport master, BTS T-100 air-carrier traffic), public
   transit (FTA National Transit Database monthly ridership), and highways
-  (FHWA state motor-vehicle registrations). Each row is a discrete event or a
+  (FHWA state motor-vehicle registrations; DOE light-duty registrations
+  by state and fuel type, including electric vehicles). Each row is a discrete event or a
   place-and-period observation joinable to geo (states/counties), econ (fuel
   prices, employment), sec (airline / automaker filings), and weather. Together
   they describe how people and goods move, how safely, and at what capacity.
@@ -161,6 +163,16 @@ dimension_values:
     minYear: 2016
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 2
+    descending: true
+
+  # DOE AFDC registration counts: one page per year from 2016; an unpublished year answers 404
+  # (verified 2026-12-19: 2025 served, 2026 and 2015 404). dataLag 1 requests the last closed year.
+  afdc_registration_year_range: &afdc_registration_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2016}"
+    minYear: 2016
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 1
     descending: true
 
   # FHWA Traffic Volume Trends: one workbook per month, posted about 2.5 months after the month
@@ -2468,6 +2480,91 @@ partitionedTables:
         runCompaction: true
         compactionTargetFileSizeBytes: 67108864
         compactionMinFiles: 3
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # DOE AFDC — light-duty vehicle registrations by state and fuel type (delta by year)
+  # ---------------------------------------------------------------------------
+  - name: vehicle_registrations_by_fuel
+    # The counts are modelled by the laboratory from a commercial registration file and a year's
+    # page can be restated; two years are reread and a hash of the parsed rows skips unchanged ones.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=vehicle_registrations_by_fuel/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Light-duty vehicles registered in each state by fuel type, annual from 2016, from the U.S.
+      Department of Energy Alternative Fuels Data Center (AFDC). One row per (year, state,
+      fuel_type) for the 50 states and DC: the number of electric vehicles (EVs) by state, plug-in
+      hybrids (PHEV), hybrids (HEV), gasoline, diesel, flex-fuel and other powertrains. A count is
+      the stock registered through the end of that year, not new sales, is rounded by the source
+      to the nearest 100 vehicles, and is derived by the National Laboratory of the Rockies from
+      Experian Information Solutions data using vehicle identification numbers, so aftermarket
+      fuel conversions are not reflected. Light-duty vehicles only; for registrations by vehicle
+      class (autos, buses, trucks, motorcycles) see vehicle_registrations. Joins to geo.state_ref
+      via state_fips. Source: afdc.energy.gov/vehicle-registration.
+
+    dimensions:
+      type:
+        - vehicle_registrations_by_fuel
+      year: *afdc_registration_year_range
+
+    columns:
+      - <<: *state_fips_column
+        nullable: false
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: 2-letter state postal abbreviation
+      - name: state_name
+        type: string
+        nullable: false
+        comment: State name
+      - name: fuel_type
+        type: string
+        nullable: false
+        comment: >
+          Powertrain or fuel: battery_electric, plug_in_hybrid_electric, hybrid_electric,
+          biodiesel, ethanol_flex_e85, compressed_natural_gas, propane, hydrogen, methanol,
+          gasoline, diesel, unknown. The values do not overlap, so summing them over one state
+          and year gives all light-duty vehicles registered there.
+      - name: registrations
+        type: long
+        nullable: false
+        comment: Light-duty vehicles registered through the year, rounded to the nearest 100
+
+    source:
+      type: http
+      url: "https://afdc.energy.gov/vehicle-registration?year={effective_year}"
+      method: GET
+      parallel: 1
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 0.5
+        retryOn: [429, 503]
+        maxRetries: 3
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.transport.AfdcVehicleRegistrationsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=vehicle_registrations_by_fuel/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/transport"
+        tableName: vehicle_registrations_by_fuel
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
         batchPartitionColumns: [year]
         incrementalKeys: [year]
         overwritePartitions: true
@@ -7970,6 +8067,14 @@ constraints:
 
   vehicle_registrations:
     primaryKey: [year, state_fips]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+
+  vehicle_registrations_by_fuel:
+    primaryKey: [year, state_fips, fuel_type]
     foreignKeys:
       - columns: [state_fips]
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
