@@ -86,6 +86,7 @@ final class ScotusDocketFetcher {
     String listingUrl = SITE + "/opinions/slipopinion/" + String.format("%02d", term % 100);
     String html = SupremeCourtSite.DEFAULT.getHtml(listingUrl);
     List<ScotusSlipListing.Entry> entries = ScotusSlipListing.parse(html);
+    ScotusSlipListing.requireTerm(entries, term, listingUrl);
     final Deque<String> numbers = new ArrayDeque<String>(docketNumbers(entries));
     LOGGER.info("term {}: {} decided cases, {} dockets to fetch", term, entries.size(),
         numbers.size());

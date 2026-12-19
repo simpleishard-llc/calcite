@@ -85,6 +85,7 @@ public class ScotusSlipOpinionsProvider implements DataProvider {
     String listingUrl = SITE + "/opinions/slipopinion/" + String.format("%02d", term % 100);
     String html = SupremeCourtSite.DEFAULT.getHtml(listingUrl);
     List<ScotusSlipListing.Entry> entries = ScotusSlipListing.parse(html);
+    ScotusSlipListing.requireTerm(entries, term, listingUrl);
     if (entries.isEmpty()) {
       LOGGER.warn("{}: term {} lists no opinions ({}); expected only at the start of a term",
           TABLE, term, listingUrl);
