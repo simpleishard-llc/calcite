@@ -3349,6 +3349,114 @@ partitionedTables:
         compactionMinFiles: 3
         overwritePartitions: true
 
+  - name: usda_disaster_designations
+    # FSA republishes one Secretarial-designation workbook per crop year and re-issues the
+    # current year's file as designations are approved, so the table is a freshness-gated
+    # snapshot of every year linked from the landing page, overwritten whenever it changes.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=usda_disaster_designations/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      USDA Secretarial agricultural disaster designations, one row per county per
+      designation, crop years 2014-2026 (CY2021 is not linked on FSA's page and is absent).
+      A designation makes farmers in the named county and its contiguous counties eligible
+      for FSA emergency loans, so this is the record of where FSA emergency-loan eligibility
+      was opened and when; it carries no loan counts or dollar amounts. Verified live
+      2026-12-19: designation S6288 (frost and freeze, approved 2026-06-08) covers 21
+      New Jersey counties. FEMA presidential declarations (disaster_declarations) are a
+      different program and do not include these. Fast-track drought designations appear
+      with description "Drought-FAST TRACK" and a null end_date. Presidential (PRES)
+      designations, which FSA publishes in separate workbooks, are not loaded.
+      Joins to geo.counties via county_fips.
+
+    dimensions:
+      type:
+        - usda_disaster_designations
+
+    columns:
+      - <<: *state_fips_column
+      - <<: *county_fips_column
+      - name: county_name
+        type: string
+        nullable: true
+        comment: County name as published by FSA
+      - name: state_name
+        type: string
+        nullable: true
+        comment: Full state name as published by FSA
+      - name: designation_number
+        type: string
+        nullable: true
+        comment: FSA Secretarial designation number (e.g. S6288); one designation spans many counties
+      - name: designation_code
+        type: integer
+        nullable: true
+        comment: FSA designation code, 1 = primary county named in the designation, 2 = contiguous county
+      - name: crop_year
+        type: integer
+        nullable: true
+        comment: Crop disaster year of the workbook the row comes from
+      - name: approval_date
+        type: date
+        nullable: true
+        comment: Date the Secretary approved the designation
+      - name: begin_date
+        type: date
+        nullable: true
+        comment: First day of the disaster period
+      - name: end_date
+        type: date
+        nullable: true
+        comment: Last day of the disaster period; null where FSA publishes N/A (fast-track drought)
+      - name: description
+        type: string
+        nullable: true
+        comment: FSA's free-text description of the disaster (e.g. "Frost and Freeze")
+      - name: causes
+        type: string
+        nullable: true
+        comment: Semicolon-separated cause categories FSA flagged for the designation (Drought, Flood, Frost, Hail, Fire ...)
+      - name: is_drought
+        type: boolean
+        nullable: true
+        comment: True when the drought cause flag is set
+
+    source:
+      type: http
+      url: "https://www.fsa.usda.gov/resources/disaster-assistance-program/disaster-designation-information"
+      method: GET
+      headers:
+        User-Agent: "calcite-govdata"
+      response:
+        format: TEXT   # UsdaDisasterDesignationsTransformer reads the page's workbook links and emits JSON rows
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.disasters.UsdaDisasterDesignationsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=usda_disaster_designations/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/disasters"
+        tableName: usda_disaster_designations
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 3
+        overwritePartitions: true
+
   - name: fema_nri_earthquake_by_county
     # Latest-snapshot table (no year axis): FEMA republishes the NRI layer periodically, not as
     # a continuous series, and the hash probe skips the write when the layer is unchanged since

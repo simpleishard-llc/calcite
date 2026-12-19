@@ -1379,3 +1379,66 @@ SELECT 'disasters', 'wildfire_occurrence_by_owner_year_fpa', 'T8_pk_duplicates',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Unique (fire_year, state_abbr, owner_descr)'
 FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildfire_occurrence_by_owner_year_fpa', allow_moved_paths := true) GROUP BY fire_year, state_abbr, owner_descr HAVING COUNT(*) > 1));
 
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: usda_disaster_designations (static snapshot, new 19 Dec 2026)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'disasters', 'usda_disaster_designations', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/usda_disaster_designations', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'disasters', 'usda_disaster_designations', 'T2_row_count',
+  CASE WHEN n >= 20000 THEN 'pass' ELSE 'fail' END, n, 20000, 'Expected tens of thousands of county-designation rows across crop years 2014-2026'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/usda_disaster_designations', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/usda_disaster_designations', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'disasters', 'usda_disaster_designations', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/usda_disaster_designations', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+
+INSERT INTO dq_results
+SELECT 'disasters', 'usda_disaster_designations', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/usda_disaster_designations', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')));
+
+INSERT INTO dq_results
+SELECT 'disasters', 'usda_disaster_designations', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL county_fips, designation_number or crop_year rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/usda_disaster_designations', allow_moved_paths := true)
+      WHERE county_fips IS NULL OR designation_number IS NULL OR crop_year IS NULL);
+
+INSERT INTO dq_results
+SELECT 'disasters', 'usda_disaster_designations', 'T7_fips_format',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows with malformed (non-5-digit) county_fips'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/usda_disaster_designations', allow_moved_paths := true) WHERE county_fips NOT SIMILAR TO '[0-9]{5}');
+
+-- FSA publishes ~2% of rows with approval_date before begin_date (the begin date can be the
+-- start of the growing-season loss, e.g. S6132), so this is a source trait, not a load error:
+-- warn only when the share jumps well above that.
+INSERT INTO dq_results
+SELECT 'disasters', 'usda_disaster_designations', 'T7_date_order',
+  CASE WHEN n < 5000 THEN 'pass' ELSE 'warn' END, n, 0, 'Rows with approval_date before begin_date'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/usda_disaster_designations', allow_moved_paths := true) WHERE approval_date < begin_date);
+
+-- worked example from the sourcing request: S6288 approved 2026-06-08 covers 21 NJ counties
+INSERT INTO dq_results
+SELECT 'disasters', 'usda_disaster_designations', 'T7_known_value',
+  CASE WHEN n = 21 THEN 'pass' ELSE 'warn' END, n, 21, 'S6288 New Jersey county rows (FSA may revise the file)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/usda_disaster_designations', allow_moved_paths := true) WHERE designation_number = 'S6288' AND state_fips = '34' AND approval_date = DATE '2026-06-08');
+
+INSERT INTO dq_results
+SELECT 'disasters', 'usda_disaster_designations', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Unique (designation_number, county_fips, crop_year)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/usda_disaster_designations', allow_moved_paths := true) GROUP BY designation_number, county_fips, crop_year HAVING COUNT(*) > 1));
