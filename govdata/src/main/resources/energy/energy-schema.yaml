@@ -178,15 +178,16 @@ dimension_values:
     releaseMonth: 10
 
   # EIA-860 power plant annual year range.
-  # dataLag: 3 — the eia860{effective_year}.zip archive only publishes through
-  # current-3 (e.g. in 2026 the newest real archive is eia8602023.zip; 2024+ 301-redirect
-  # to an HTML landing page). The URL templates {effective_year} to hit the available file.
+  # dataLag: 1, releaseMonth: 9 — the final eia860{effective_year}.zip is posted in September of
+  # the following year (the 2025 final on 2026-09-10), so year N is requested from September of
+  # N+1. A year the EIA-860 landing page does not link yet is skipped (see EiaArchiveProvider).
   eia_plant_years: &eia_plant_years
     type: yearRange
     start: "${GOVDATA_START_YEAR:2010}"
-    minYear: 2015  # earliest year the source has data (observed); GOVDATA_START_YEAR cannot reach below it
+    minYear: 2013  # publish year of the earliest data year held (2012); GOVDATA_START_YEAR cannot reach below it
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
-    dataLag: 3
+    dataLag: 1
+    releaseMonth: 9
 
   # EIA-923 plant-level monthly generation year range.
   # dataLag: 0 — f923_{year}.zip is posted for the current year too (a partial-year time series,
@@ -1185,9 +1186,8 @@ partitionedTables:
   # EIA POWER PLANTS - EIA-860 Annual Electric Generator Report
   # ---------------------------------------------------------------------------
   - name: eia_power_plants
-    # EIA-860 goes early-release (June) then final (Sept) in year+1. With dataLag: 3 the fetch is
-    # already post-final, so the second period exists to catch a late-posted or corrected archive,
-    # not a revision. https://www.eia.gov/electricity/data/eia860/
+    # EIA-860 goes early-release (June) then final (Sept) in year+1. Only the final is read; the
+    # second period catches a re-posted or corrected archive. https://www.eia.gov/electricity/data/eia860/
     lookbackPeriods: 2
     freshness:
       type: hash
@@ -1211,8 +1211,8 @@ partitionedTables:
       while still operating). Includes plant and utility identifiers, geographic location
       (state, county, city, lat/lon), NERC region, balancing authority, technology, prime
       mover, energy sources, capacity (nameplate, summer, winter, minimum load), ownership
-      type, and energy storage flag. Transformer downloads and parses the annual ZIP
-      archive from EIA. Cross-references geo.state_ref via state_abbr; joins
+      type, and energy storage flag. Parsed from EIA's annual final-data ZIP
+      archive. Cross-references geo.state_ref via state_abbr; joins
       eia_utility_annual via utility_id.
 
     dimensions:
@@ -1390,20 +1390,18 @@ partitionedTables:
 
     source:
       type: http
-      url: "https://www.eia.gov/electricity/data/eia860/archive/xls/eia860{effective_year}.zip"
+      # The landing page; the provider reads each year's archive location from its links.
+      url: "https://www.eia.gov/electricity/data/eia860/"
       method: GET
       headers: *eia_headers
-      # Bulk-XLSX pipeline: the transformer rebuilds two full POI workbooks
-      # (~24k-row sheets, ~10-20x file size in heap) per fetch. Pin to one fetch
-      # at a time so concurrent year-batches can't multiply that footprint and OOM
-      # (observed at the 3g historical default). caps below the global thread count.
+      # Bulk-XLSX pipeline: the provider builds two full POI workbooks (~24k-row sheets,
+      # ~10-20x file size in heap) per year. Pin to one fetch at a time so concurrent
+      # year-batches cannot multiply that footprint.
       parallel: 1
-      response:
-        format: TEXT
       rawCache: *raw_cache_enabled
 
     hooks:
-      responseTransformer: "org.apache.calcite.adapter.govdata.energy.Eia860PowerPlantsTransformer"
+      dataProvider: "org.apache.calcite.adapter.govdata.energy.Eia860PowerPlantsProvider"
 
     materialize:
       format: iceberg

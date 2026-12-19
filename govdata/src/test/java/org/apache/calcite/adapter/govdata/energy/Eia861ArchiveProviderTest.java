@@ -25,6 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 @Tag("unit")
 class Eia861ArchiveProviderTest {
 
+  private final Eia861ArchiveProvider provider = new Eia861UtilityProvider();
+
   /** The link forms of the live landing page: newest under zip/, older under archive/zip/. */
   private static final String PAGE = "<a href=\"zip/f8612025.zip\">ZIP</a>"
       + "<a href=\"archive/zip/f8612024.zip\">ZIP</a>"
@@ -32,26 +34,26 @@ class Eia861ArchiveProviderTest {
       + "<a href=\"archive/zip/f8612022.zip\">ZIP</a>";
 
   @Test void readsEachYearsLocationFromThePage() throws Exception {
-    assertEquals("zip/f8612025.zip", Eia861ArchiveProvider.archiveLink(PAGE, 2025));
-    assertEquals("archive/zip/f8612024.zip", Eia861ArchiveProvider.archiveLink(PAGE, 2024));
-    assertEquals("archive/zip/f8612022.zip", Eia861ArchiveProvider.archiveLink(PAGE, 2022));
+    assertEquals("zip/f8612025.zip", provider.archiveLink(PAGE, 2025));
+    assertEquals("archive/zip/f8612024.zip", provider.archiveLink(PAGE, 2024));
+    assertEquals("archive/zip/f8612022.zip", provider.archiveLink(PAGE, 2022));
   }
 
   @Test void skipsAYearThatIsNotPublishedYet() {
     assertThrows(SkippedBatchException.class,
-        () -> Eia861ArchiveProvider.archiveLink(PAGE, 2026));
+        () -> provider.archiveLink(PAGE, 2026));
   }
 
   @Test void failsOnAMissingYearWithinThePublishedRange() {
     // 2023 is linked only as an early release, which is not the final archive.
     IOException e = assertThrows(IOException.class,
-        () -> Eia861ArchiveProvider.archiveLink(PAGE, 2023));
+        () -> provider.archiveLink(PAGE, 2023));
     assertFalse(e instanceof SkippedBatchException);
   }
 
   @Test void failsOnAPageWithoutArchiveLinks() {
     IOException e = assertThrows(IOException.class,
-        () -> Eia861ArchiveProvider.archiveLink("<html>moved</html>", 2025));
+        () -> provider.archiveLink("<html>moved</html>", 2025));
     assertFalse(e instanceof SkippedBatchException);
   }
 }
