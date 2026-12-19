@@ -41,6 +41,26 @@ class NheTransformerTest {
     assertTrue(out.get(2).get("amount_millions").isNull());
   }
 
+  @Test void departmentRowsStayUnderHealthInsuranceWhateverTheIndent() {
+    List<List<String>> rows =
+        Arrays.asList(
+            Arrays.asList("Expenditure Amount (Millions)", "2025"),
+            Arrays.asList("Total National Health Expenditures", "100"),
+            Arrays.asList("     Health Insurance", "60"),
+            Arrays.asList("         Medicare", "30"),
+            Arrays.asList("     Department of Defense", "10"),
+            Arrays.asList("     Department of Veterans Affairs", "20"),
+            Arrays.asList("     Other Third Party Payers and Programs", "40"));
+
+    ArrayNode out = new NheNationalTransformer().parse(rows);
+
+    assertEquals("Health Insurance > Department of Defense", out.get(3).get("payer_path").asText());
+    assertEquals(2, out.get(3).get("depth").asInt());
+    assertEquals("Health Insurance > Department of Veterans Affairs",
+        out.get(4).get("payer_path").asText());
+    assertEquals("Other Third Party Payers and Programs", out.get(5).get("payer_path").asText());
+  }
+
   @Test void trailingEmptyColumnsAreIgnoredInSummaryTable() {
     List<List<String>> rows =
         Arrays.asList(

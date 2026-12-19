@@ -12456,7 +12456,8 @@ partitionedTables:
       length (0 for 'All payers'). The 'All payers' row (depth 0) is the category's own total across all
       payers. Labels such as 'Federal' and 'State and Local' recur under several parents, so
       always use payer_path, never payer alone. Not additive across depths: a parent row
-      already includes its children, so sum one depth at a time. Per-capita and share-of-GDP
+      already includes its children, so sum one depth at a time. Structures and Equipment
+      breaks its total down twice at depth 1 (by sector and by Structures/Equipment). Per-capita and share-of-GDP
       series are in nhe_summary. Values are source figures; CMS revises history each release.
       'Total CMS Programs (Medicaid, CHIP and Medicare)' is a memo line per category (depth 1,
       overlaps the insurance rows). null amount_millions means CMS prints no value (a dash).
