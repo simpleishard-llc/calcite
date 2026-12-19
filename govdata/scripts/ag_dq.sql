@@ -1057,7 +1057,7 @@ SELECT 'ag', 'fed_ag_credit_survey', 'T1_existence',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fed_ag_credit_survey', allow_moved_paths := true));
 INSERT INTO dq_results
 SELECT 'ag', 'fed_ag_credit_survey', 'T2_row_count',
-  CASE WHEN n >= 10000 THEN 'pass' ELSE 'fail' END, n, 10000, 'Seven districts, quarterly from 1991'
+  CASE WHEN n >= 12000 THEN 'pass' ELSE 'fail' END, n, 12000, 'Seven districts, quarterly from 1991'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fed_ag_credit_survey', allow_moved_paths := true));
 SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fed_ag_credit_survey', allow_moved_paths := true) LIMIT 3;
 INSERT INTO dq_results
@@ -1094,6 +1094,11 @@ INSERT INTO dq_results
 SELECT 'ag', 'fed_ag_credit_survey', 'T7_district_count',
   CASE WHEN n = 7 THEN 'pass' ELSE 'fail' END, n, 7, 'Federal Reserve districts present'
 FROM (SELECT COUNT(DISTINCT district) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fed_ag_credit_survey', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'fed_ag_credit_survey', 'T7_year_gaps',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Districts missing a year between their first and last'
+FROM (SELECT COUNT(*) AS n FROM (SELECT district FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fed_ag_credit_survey', allow_moved_paths := true)
+  GROUP BY district HAVING COUNT(DISTINCT year) <> MAX(year) - MIN(year) + 1));
 INSERT INTO dq_results
 SELECT 'ag', 'fed_ag_credit_survey', 'T8_repayment_2026q3',
   CASE WHEN n = 4 THEN 'pass' ELSE 'fail' END, n, 4, 'Q3 2026 repayment index: St. Louis 85.7, Chicago 79, Minneapolis 62.7, Dallas 95.8'

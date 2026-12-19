@@ -198,21 +198,24 @@ public class FedAgCreditSurveyProvider implements CachingDataProvider {
         ? "" : cell.getStringCellValue().trim();
   }
 
-  /** Reads the data rows, which are those below the titles with a numeric year. */
+  /**
+   * Reads the data rows: those below the titles that carry a quarter number. Other rows are
+   * blank lines and footnotes. Some year cells are formulas ({@code =A16+1}).
+   */
   private static void readSheet(Sheet sheet, int districtNumber,
       List<Map<String, Object>> out) throws IOException {
     for (int r = TITLE_ROW + 1; r <= sheet.getLastRowNum(); r++) {
       Row row = sheet.getRow(r);
-      Cell yearCell = row == null ? null : row.getCell(0);
-      if (yearCell == null || yearCell.getCellType() != CellType.NUMERIC) {
+      Cell quarterCell = row == null ? null : row.getCell(1);
+      if (quarterCell == null || type(quarterCell) != CellType.NUMERIC) {
         continue;
       }
-      int year = (int) yearCell.getNumericCellValue();
-      Cell quarterCell = row.getCell(1);
-      if (quarterCell == null || quarterCell.getCellType() != CellType.NUMERIC) {
+      Cell yearCell = row.getCell(0);
+      if (yearCell == null || type(yearCell) != CellType.NUMERIC) {
         throw new IOException("Fed ag credit survey: " + sheet.getSheetName() + " row "
-            + (r + 1) + " has year " + year + " and no quarter");
+            + (r + 1) + " has a quarter and no year");
       }
+      int year = (int) yearCell.getNumericCellValue();
       int quarter = (int) quarterCell.getNumericCellValue();
       for (int i = 0; i < COLUMNS.length; i++) {
         Double value = value(sheet, row, FIRST_VALUE_COLUMN + i);
@@ -233,16 +236,22 @@ public class FedAgCreditSurveyProvider implements CachingDataProvider {
     }
   }
 
+  /** The type of the cell's value: for a formula, that of its saved result. */
+  private static CellType type(Cell cell) {
+    return cell.getCellType() == CellType.FORMULA
+        ? cell.getCachedFormulaResultType() : cell.getCellType();
+  }
+
   /** The cell's number, or null where the workbook publishes no value. */
   private static Double value(Sheet sheet, Row row, int column) throws IOException {
     Cell cell = row.getCell(column);
-    if (cell == null || cell.getCellType() == CellType.BLANK) {
+    if (cell == null || type(cell) == CellType.BLANK) {
       return null;
     }
-    if (cell.getCellType() == CellType.NUMERIC) {
+    if (type(cell) == CellType.NUMERIC) {
       return Double.valueOf(cell.getNumericCellValue());
     }
-    if (cell.getCellType() == CellType.STRING) {
+    if (type(cell) == CellType.STRING) {
       String s = cell.getStringCellValue().trim();
       if (s.isEmpty() || NOT_COLLECTED.equals(s) || NOT_AVAILABLE.equals(s)) {
         return null;
