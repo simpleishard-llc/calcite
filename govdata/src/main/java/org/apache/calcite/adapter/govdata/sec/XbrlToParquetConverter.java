@@ -3300,31 +3300,12 @@ public class XbrlToParquetConverter implements FileConverter {
     }
     String accessionNumber = Objects.requireNonNull(accession,
         "accession missing for CIK " + cik + " — refusing to synthesize a fabricated accession");
-    String itemRegex = is10Q ? "4" : "9a";
     String sectionName = is10Q ? "Item 4" : "Item 9A";
-    List<MDASection> sections = new ArrayList<>();
-    for (org.jsoup.nodes.Element element
-        : doc.select("*:matchesOwn((?i)controls\\s+and\\s+procedures)")) {
-      String heading = element.text();
-      if (!heading.matches("(?i).*item\\s*" + itemRegex + "\\b.*")) {
-        org.jsoup.nodes.Element parent = element.parent();
-        heading = parent == null ? heading : parent.text();
-      }
-      // A heading is short and names the item; table of contents rows end in a page number.
-      if (heading.length() >= 200
-          || !heading.matches("(?i).*item\\s*" + itemRegex + "\\b.*controls\\s+and\\s+procedures.*")
-          || heading.matches(".*\\d+\\s*$")) {
-        continue;
-      }
-      org.jsoup.nodes.Element contentStart = findContentStart(element);
-      if (contentStart != null) {
-        sections.add(new MDASection(sectionName, contentStart));
-      }
+    org.jsoup.nodes.Element start = ControlsSectionLocator.locate(doc, is10Q);
+    if (start != null) {
+      addSectionRows(java.util.Collections.singletonList(new MDASection(sectionName, start)),
+          null, SemanticTextChunker.forMDA(), dataList, cik, accessionNumber, filingDate);
     }
-    // 10-K Item 9A ends at Item 9B; 10-Q Item 4 is the last Part I item, ending at Part II.
-    String stopPattern = is10Q ? "(?i)^\\s*part\\s+ii\\b|item\\s*(1|1a|2)\\b" : "(?i)item\\s*(9b|10)\\b";
-    addSectionRows(sections, stopPattern, SemanticTextChunker.forMDA(), dataList, cik,
-        accessionNumber, filingDate);
     return dataList;
   }
 
