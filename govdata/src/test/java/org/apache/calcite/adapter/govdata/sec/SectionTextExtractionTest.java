@@ -156,6 +156,13 @@ class SectionTextExtractionTest {
     assertTrue(t.contains("officers evaluated"), t);
   }
 
+  @Test void controlsHeadingSeparatedBySlash() {
+    String t = controls("<html><body><div>ITEM 9A / CONTROLS AND PROCEDURES</div>"
+        + p("Disclosure controls were evaluated by management.")
+        + "<div>Item 9B. Other Information</div></body></html>", "10-K");
+    assertTrue(t.contains("evaluated by management"), t);
+  }
+
   @Test void controlsCrossReferenceIsNotTheSection() {
     String t = controls("<html><body>"
         + "<div>Item 9A, \"Controls and Procedures\" of our annual report describes this.</div>"

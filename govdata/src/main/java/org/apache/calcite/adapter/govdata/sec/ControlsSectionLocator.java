@@ -40,7 +40,7 @@ final class ControlsSectionLocator {
   private static final Pattern CROSS_REFERENCE =
       Pattern.compile("(?i)^[\\s,.\"\u201c\u201d'\u2019)]*(of|in|above|below)\\b");
   private static final Pattern LEADING_PUNCTUATION =
-      Pattern.compile("^[\\s.,:;|\u2013\u2014-]+");
+      Pattern.compile("^[\\s.,:;/|\u2013\u2014-]+");
 
   private static final Pattern HEADING_10K = heading("9\\s*\\(?a\\)?(\\s*\\(t\\))?");
   private static final Pattern HEADING_10Q = heading("4(\\s*\\(?t\\)?)?");
@@ -56,7 +56,7 @@ final class ControlsSectionLocator {
   private static Pattern heading(String item) {
     return Pattern.compile("(?i)^(part\\s+i{1,2}\\b[\\s.,:;/|\u2013\u2014-]*"
         + "(financial\\s+information\\s*)?)?item\\s*" + item
-        + "(?![a-z0-9])[\\s.,:;|\u2013\u2014-]*(evaluation\\s+of\\s+)?(our\\s+)?"
+        + "(?![a-z0-9])[\\s.,:;/|\u2013\u2014-]*(evaluation\\s+of\\s+)?(our\\s+)?"
         + "(disclosure\\s+)?controls\\s*(and|&)\\s*procedures");
   }
 
