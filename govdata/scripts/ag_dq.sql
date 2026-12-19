@@ -300,6 +300,52 @@ SELECT 'ag', 'nass_farm_operations', 'T6_pk_nulls',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_farm_operations', allow_moved_paths := true) WHERE short_desc IS NULL);
 
 -- ------------------------------------------------------------
+-- TABLE: nass_producer_demographics (partition cols: type, year; PK id col: short_desc)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'nass_producer_demographics', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_producer_demographics', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_producer_demographics', 'T2_row_count',
+  CASE WHEN n >= 1000 THEN 'pass' ELSE 'fail' END, n, 1000, 'Expected >=1000 rows (2017+2022 census)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_producer_demographics', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_producer_demographics', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'ag', 'nass_producer_demographics', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_producer_demographics', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+INSERT INTO dq_results
+-- sector_desc/group_desc/commodity_desc are excluded: this table is intentionally scoped to
+-- NASS's DEMOGRAPHICS/PRODUCERS group (domain TOTAL) — constant across every
+-- year in production, not an ingestion gap.
+SELECT 'ag', 'nass_producer_demographics', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_producer_demographics', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'sector_desc', 'group_desc', 'commodity_desc', 'domain_desc', 'domaincat_desc')));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_producer_demographics', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL short_desc rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_producer_demographics', allow_moved_paths := true) WHERE short_desc IS NULL);
+
+INSERT INTO dq_results
+SELECT 'ag', 'nass_producer_demographics', 'T7_female_share_md_2022',
+  CASE WHEN f IS NOT NULL AND t > 0 AND f / t BETWEEN 0.2 AND 0.5 THEN 'pass' ELSE 'fail' END, f, t,
+  'MD 2022 female producers / all producers must be 20-50%'
+FROM (SELECT
+  MAX(CASE WHEN short_desc = 'PRODUCERS, (ALL), FEMALE - NUMBER OF PRODUCERS' THEN value END) AS f,
+  MAX(CASE WHEN short_desc = 'PRODUCERS, (ALL) - NUMBER OF PRODUCERS' THEN value END) AS t
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_producer_demographics', allow_moved_paths := true)
+  WHERE year = 2022 AND agg_level_desc = 'STATE' AND state_alpha = 'MD');
+
+-- ------------------------------------------------------------
 -- TABLE: nass_aquaculture (partition cols: type, year; PK id col: short_desc)
 -- ------------------------------------------------------------
 INSERT INTO dq_results

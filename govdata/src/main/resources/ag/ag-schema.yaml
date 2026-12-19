@@ -1149,6 +1149,104 @@ partitionedTables:
       iceberg: *nass_iceberg
 
   # ---------------------------------------------------------------------------
+  # NASS_PRODUCER_DEMOGRAPHICS — Census of Agriculture producer characteristics
+  # ---------------------------------------------------------------------------
+  # sector_desc=DEMOGRAPHICS, group_desc=PRODUCERS, domain_desc=TOTAL (verified live 2026-12-19):
+  # producer sex, age, race/ethnicity, military service, primary occupation, days worked off the
+  # operation, years on any operation (new and beginning producers) and decisionmaking, each as
+  # NUMBER OF PRODUCERS. domain_desc=TOTAL is a request filter, not a dropped breakdown: the
+  # unfiltered group also crosses every measure with area operated, sales class, NAICS and so on,
+  # which at COUNTY grain is 52,008 rows for TX 2022 (over the 50,000-row cap) against 29,024
+  # with the filter. Only Census years exist in this sector (2017, 2022; MD STATE TOTAL = 1,639
+  # rows for 2017, 0 for 2012/2020/2023/2025), so other years are answered with HTTP 400 and
+  # skipped, the same idiom as nass_farm_operations.
+  - name: nass_producer_demographics
+    # Census of Agriculture results for a data year arrive in February two years later: keep the
+    # previous publish year open so a geography skipped as empty is requested again.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=nass_producer_demographics/year=*/*.parquet"
+    partitions: *nass_partitions
+    comment: >
+      USDA NASS Census of Agriculture producer demographics (QuickStats sector DEMOGRAPHICS,
+      group PRODUCERS, domain TOTAL), Census years 2017 and 2022, at national, state and county
+      grain. Tall layout; every row's statisticcat_desc is 'PRODUCERS' (count), 'AGE, AVG',
+      'PERSONS IN HOUSEHOLD' or 'YEARS ON ANY OPERATION' / 'YEARS ON PRESENT OPERATION'
+      (averages), with the characteristic in short_desc. Producer sex: short_desc
+      'PRODUCERS, (ALL), FEMALE - NUMBER OF PRODUCERS' and '... MALE ...' (share of women =
+      FEMALE / 'PRODUCERS, (ALL) - NUMBER OF PRODUCERS'). Primary occupation: 'PRODUCERS, PRIMARY
+      OCCUPATION, FARMING' vs '(EXCL FARMING)'. Off-farm work: 'PRODUCERS, DAYS WORKED OFF
+      OPERATION, 0 DAYS' / '1 TO 49' / '50 TO 99' / '100 TO 199' / 'GE 200 DAYS' and the roll-up
+      'GE 1 DAYS' (any off-farm work). New and beginning producers: 'PRODUCERS, YEARS ON ANY
+      OPERATION, LT 11 YEARS' (and the same cut within each age band). Further cuts by race,
+      Hispanic origin, military service and decisionmaking area (day to day, marketing, land
+      use, livestock, record keeping, estate planning). Cuts are cumulative in the text, e.g.
+      'PRODUCERS, FEMALE, DAYS WORKED OFF OPERATION, 0 DAYS'; 'ALONE OR COMBINED WITH OTHER
+      RACES' rows overlap the single-race rows, and 'GE 1 DAYS' and '1 TO 199 DAYS' are roll-ups
+      of the day bands, so summing short_desc values double-counts. Suppressed cells have value
+      NULL with value_flag '(D)'. Joins to geo.state_ref via state_fips_code and to geo.counties
+      via the derived county_fips column. Farm counts, size and sales classes are in
+      nass_farm_operations.
+
+    dimensions:
+      type:
+        - nass_producer_demographics
+      agg_level_desc: *nass_agg_levels
+      state_alpha: *nass_states
+      year: *nass_year_range
+
+    columns: *nass_columns
+
+    source:
+      type: http
+      url: "https://quickstats.nass.usda.gov/api/api_GET/"
+      method: GET
+      parameters:
+        key: "${AGR_NASS_API_KEY}"
+        format: "JSON"
+        sector_desc: "DEMOGRAPHICS"
+        group_desc: "PRODUCERS"
+        domain_desc: "TOTAL"
+        source_desc: "CENSUS"
+        agg_level_desc: "{agg_level_desc}"
+        state_alpha: "{state_alpha}"
+        year: "{effective_year}"
+      response:
+        format: json
+      rateLimit:
+        # Same NASS Azure Application Gateway WAF throttling and fan-out shape as
+        # nass_farm_operations (2 agg_levels x 58 states x ~16 years).
+        requestsPerSecond: 1
+        hostWide: true
+        retryOn: [429, 403, 500, 503]
+        maxRetries: 8
+        retryBackoffMs: 5000
+        # HTTP 400 "bad request - invalid query" (not an empty array) for a state/year with no
+        # records: every year but the Census years.
+        skipOn: [400]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.ag.NassQuickStatsTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=nass_producer_demographics/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg: *nass_iceberg
+
+  # ---------------------------------------------------------------------------
   # NASS_AQUACULTURE — farmed fish and shellfish (NASS QuickStats group AQUACULTURE)
   # ---------------------------------------------------------------------------
   # group_desc=AQUACULTURE, no statisticcat filter (same unfiltered-breadth design as
@@ -3980,6 +4078,31 @@ constraints:
   nass_farm_operations:
     # Uniqueness = program source x geography x full data-item (short_desc) x
     # domain category x reference period x year (same shape as nass_crop_production).
+    primaryKey:
+      - type
+      - year
+      - source_desc
+      - agg_level_desc
+      - state_fips_code
+      - county_code
+      - short_desc
+      - domaincat_desc
+      - reference_period_desc
+    foreignKeys:
+      - columns: [state_fips_code]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+        comment: NASS state FIPS to geo.state_ref
+      - columns: [county_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: counties
+        targetColumns: [county_fips]
+        comment: Derived 5-digit county FIPS to geo.counties (county-level rows only)
+
+  nass_producer_demographics:
+    # Domain is fixed to TOTAL, so domaincat_desc is a constant and the key is geography x
+    # data-item x reference period x year (same shape as nass_farm_operations).
     primaryKey:
       - type
       - year

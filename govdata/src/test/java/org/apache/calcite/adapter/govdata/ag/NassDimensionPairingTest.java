@@ -48,6 +48,7 @@ class NassDimensionPairingTest {
     expected.put("nass_crop_estimates_current", 53 + 1);
     expected.put("nass_livestock_inventory", 50 + 53);
     expected.put("nass_farm_operations", 50 + 53);
+    expected.put("nass_producer_demographics", 50 + 53);
     expected.put("nass_land_values", 50 + 53);
 
     int checked = 0;
