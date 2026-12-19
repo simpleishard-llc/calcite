@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Streetsblog USA article's claims about the continuing resolution, Division J cuts and Democratic votes are biased and partly false, with misleading framing; 2 claims could not be confirmed.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s3-t1-s1:checked ~ table tbody.s0{display:none}
+#s3-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"]{color:var(--link)}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"] .srtcue{opacity:1}
+#s3-t1-s1:checked ~ .srtreset{display:inline-block}
+#s3-t1-s2:checked ~ table tbody.s0{display:none}
+#s3-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"]{color:var(--link)}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"] .srtcue{opacity:1}
+#s3-t1-s2:checked ~ .srtreset{display:inline-block}
+#s3-t1-s3:checked ~ table tbody.s0{display:none}
+#s3-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"]{color:var(--link)}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"] .srtcue{opacity:1}
+#s3-t1-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s1:checked ~ table tbody.s0{display:none}
+#s3-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"]{color:var(--link)}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"] .srtcue{opacity:1}
+#s3-t2-s1:checked ~ .srtreset{display:inline-block}
+#s3-t2-s2:checked ~ table tbody.s0{display:none}
+#s3-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"]{color:var(--link)}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"] .srtcue{opacity:1}
+#s3-t2-s2:checked ~ .srtreset{display:inline-block}
+#s3-t2-s3:checked ~ table tbody.s0{display:none}
+#s3-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"]{color:var(--link)}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"] .srtcue{opacity:1}
+#s3-t2-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s4:checked ~ table tbody.s0{display:none}
+#s3-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"]{color:var(--link)}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"] .srtcue{opacity:1}
+#s3-t2-s4:checked ~ .srtreset{display:inline-block}
+#s3-t3-s1:checked ~ table tbody.s0{display:none}
+#s3-t3-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t3-s1:checked ~ table label[for="s3-t3-s1"]{color:var(--link)}
+#s3-t3-s1:checked ~ table label[for="s3-t3-s1"] .srtcue{opacity:1}
+#s3-t3-s1:checked ~ .srtreset{display:inline-block}
+#s3-t3-s2:checked ~ table tbody.s0{display:none}
+#s3-t3-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t3-s2:checked ~ table label[for="s3-t3-s2"]{color:var(--link)}
+#s3-t3-s2:checked ~ table label[for="s3-t3-s2"] .srtcue{opacity:1}
+#s3-t3-s2:checked ~ .srtreset{display:inline-block}
+#s3-t3-s3:checked ~ table tbody.s0{display:none}
+#s3-t3-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t3-s3:checked ~ table label[for="s3-t3-s3"]{color:var(--link)}
+#s3-t3-s3:checked ~ table label[for="s3-t3-s3"] .srtcue{opacity:1}
+#s3-t3-s3:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Streetsblog USA article's claims about the continuing resolution, Division J cuts and Democratic votes are biased and partly false, with misleading framing; 2 claims could not be confirmed.</h1>
+<p class="subtitle">Sources: Senate/House roll calls (law.member_roll_call_votes), T4America, Senate Commerce Democrats, NLC, NHTSA. Checked 2026-12-18.</p>
+<p class="under-review"><span>Article under review</span><a href="https://usa.streetsblog.org/2026/12/16/congress-cuts-one-third-of-federal-transportation-funding-but-dems-say-theyll-fix-it-when-theyre-in-the-drivers-seat">https://usa.streetsblog.org/2026/12/16/congress-cuts-one-third-of-federal-transportation-funding-but-dems-say-theyll-fix-it-when-theyre-in-the-drivers-seat</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 256" width="880" height="256" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="256" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Dec 11 CR votes (law.member_roll_call_votes)</text>
+  <g id="p1-stat">
+  <rect class="panel-edge" x="20" y="64" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="36" y="100" fill="#6b7280">Senate passage, H.R. 1520 (roll 305)</text>
+  <text class="stat-value" x="36" y="130" fill="#1f2328">82-14</text>
+  </g>
+  <text class="caption" x="24" y="185" fill="#6b7280">Cantwell, Murray, Schumer, Warren, Whitehouse Yea; Markey Nay</text>
+  <g id="p2-stat">
+  <rect class="panel-edge" x="448" y="64" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="464" y="100" fill="#6b7280">House passage, H.R. 11270 (roll 355)</text>
+  <text class="stat-value" x="464" y="130" fill="#1f2328">376-43</text>
+  </g>
+  <text class="caption" x="452" y="185" fill="#6b7280">Larsen (D-WA) Yea</text>
+  <g id="brand">
+  <svg x="20" y="215" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="230" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:62552/a/c3e81e1acc616940278e621846ccad4e.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p>Rating: 2 Pinocchios. The vote claims and dates check out against the roll calls and CR records. The headline's 'one-third' overstates the roughly 30 percent that every source cited gives, and the '$36.8 billion ... nearly one-third' sentence is attributed to T4America's Steve Davis, whose statement contains neither. The Safe Streets causal claim is unsupported. The Murray quote and the 16.5% household figure could not be confirmed.</p>
+</section>
+<section>
+<h2>Misleading framing of the central claim</h2>
+<p>The headline says Congress cuts 'one-third' of federal transportation funding. The Senate Democrats' and NLC releases say about 30 percent ('nearly 30', 'more than 30'), and the article's own lede says 30 percent. The article then puts '$36.8-billion ... nearly one-third' in Steve Davis's mouth, though his statement says 'around $36 billion per year' and 'as much as 30 percent'. The cut is also prospective for a full fiscal year ('would eventually amount') and the cited extension runs only through March 19.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s0" checked><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s1"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s2"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s3-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s3-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 50/100 — mixed (capped by central claim #1; 81 before the cap)</strong> &middot; <strong>Bias +58/100 — biased</strong></p><p>10 claims graded, 0 not gradable, 6 fell short. In this article only.</p></div>
+<p><strong>4</strong> true &middot; <strong>3</strong> mostly true &middot; <strong>1</strong> mostly false &middot; <strong>2</strong> unsupported &middot; <strong>10</strong> assertions checked</p>
+<input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s0" checked><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s1"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s2"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s3"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s4"><table><thead><tr><th><label class="srth" for="s3-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr class="verdict-mostly-false"><td>1</td><td>Congress Cuts One-Third Of Federal Transportation Funding</td><td><strong>mostly false</strong> &middot; central claim</td><td>Checked against: <a href="https://t4america.org/2026/12/11/statement-continuing-resolution-extends-transportation-cuts-through-march/">T4America statement</a>; <a href="https://www.commerce.senate.gov/press/dem/release/cantwell-murray-warren-whitehouse-schumer-issue-joint-statement-on-failure-of-republicans-to-include-advance-appropriations-for-transportation-infrastructure-programs-in-cr/">Senate Commerce Dems joint statement</a>; <a href="https://www.nlc.org/article/2026/09/18/congress-allows-36b-in-transportation-cuts-as-reauthorization-efforts-stalls/">NLC</a></td></tr><tr class="verdict-unsupported"><td>12</td><td>Division J dollars literally save lives — thanks to programs like Safe Streets and Roads For All, which helped drive traffic deaths down</td><td><strong>unsupported</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.nlc.org/article/2026/09/18/congress-allows-36b-in-transportation-cuts-as-reauthorization-efforts-stalls/">NLC</a></td></tr><tr class="verdict-unsupported"><td>13</td><td>transportation represents a staggering 16.5 percent of the average household budget.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://data.bts.gov/stories/s/Transportation-Economic-Trends-Transportation-Spen/ida7-k95k/">BTS Transportation Economic Trends story</a></td></tr><tr class="verdict-mostly-true"><td>6</td><td>several Democrats who say they are pro-sustainability, such as House T&amp;I Chairman Rick Larsen, swallowed the poison pill and voted in favor of the extension.</td><td><strong>mostly true</strong></td><td>Checked against: <code>law.member_roll_call_votes</code>; <a href="https://clerk.house.gov/evs/2026/roll355.xml">House roll 355</a></td></tr><tr class="verdict-mostly-true"><td>8</td><td>But Division J expired last fall along with the rest of that Biden-era infrastructure bill.</td><td><strong>mostly true</strong></td><td>Checked against: <code>fiscal.continuing_resolutions</code>; <a href="https://www.commerce.senate.gov/press/dem/release/cantwell-murray-warren-whitehouse-schumer-issue-joint-statement-on-failure-of-republicans-to-include-advance-appropriations-for-transportation-infrastructure-programs-in-cr/">Senate Commerce Dems</a></td></tr><tr class="verdict-mostly-true"><td>10</td><td>Top Democrats helped the Republican-led Congress last week at least temporarily slash 30 percent of transportation spending</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.commerce.senate.gov/press/dem/release/cantwell-murray-warren-whitehouse-schumer-issue-joint-statement-on-failure-of-republicans-to-include-advance-appropriations-for-transportation-infrastructure-programs-in-cr/">Senate Commerce Dems</a>; <a href="https://www.nlc.org/article/2026/09/18/congress-allows-36b-in-transportation-cuts-as-reauthorization-efforts-stalls/">NLC</a></td></tr><tr class="verdict-true"><td>4</td><td>Sens. Chuck Schumer (D–N.Y.), Maria Cantwell (D–Wash.), Patty Murray (D–Wash.), Sheldon Whitehouse (D–R.I.), and Elizabeth Warren (D–Mass.) — all of whom backed the stop-gap funding bill</td><td><strong>true</strong></td><td>Checked against: <code>law.member_roll_call_votes</code>; <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00305.xml">Senate roll call 305</a></td></tr><tr class="verdict-true"><td>5</td><td>Markey voted no on the continuing resolution last week.</td><td><strong>true</strong></td><td>Checked against: <code>law.member_roll_call_votes</code>; <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00305.xml">Senate roll call 305</a></td></tr><tr class="verdict-true"><td>7</td><td>The latest extension applies through March 19, when Democrats will be in control of both the House and Senate.</td><td><strong>true</strong></td><td>Checked against: <code>fiscal.continuing_resolutions</code>; <a href="https://t4america.org/2026/12/11/statement-continuing-resolution-extends-transportation-cuts-through-march/">T4America statement</a>; <a href="https://www.commerce.senate.gov/press/dem/release/cantwell-murray-warren-whitehouse-schumer-issue-joint-statement-on-failure-of-republicans-to-include-advance-appropriations-for-transportation-infrastructure-programs-in-cr/">Senate Commerce Dems joint statement</a></td></tr><tr class="verdict-true"><td>11</td><td>traffic deaths down to the second-lowest-per-mile traffic fatality rate since federal agencies first started tracking it.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nhtsa.gov/press-releases/traffic-deaths-2025-early-estimates-2024-annual">NHTSA 2025 early estimates</a>; <a href="https://www.nlc.org/article/2026/09/18/congress-allows-36b-in-transportation-cuts-as-reauthorization-efforts-stalls/">NLC</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-unsupported"><td>13</td><td>transportation represents a staggering 16.5 percent of the average household budget.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://data.bts.gov/stories/s/Transportation-Economic-Trends-Transportation-Spen/ida7-k95k/">BTS Transportation Economic Trends story</a></td></tr><tr class="verdict-unsupported"><td>12</td><td>Division J dollars literally save lives — thanks to programs like Safe Streets and Roads For All, which helped drive traffic deaths down</td><td><strong>unsupported</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.nlc.org/article/2026/09/18/congress-allows-36b-in-transportation-cuts-as-reauthorization-efforts-stalls/">NLC</a></td></tr><tr class="verdict-true"><td>11</td><td>traffic deaths down to the second-lowest-per-mile traffic fatality rate since federal agencies first started tracking it.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nhtsa.gov/press-releases/traffic-deaths-2025-early-estimates-2024-annual">NHTSA 2025 early estimates</a>; <a href="https://www.nlc.org/article/2026/09/18/congress-allows-36b-in-transportation-cuts-as-reauthorization-efforts-stalls/">NLC</a></td></tr><tr class="verdict-mostly-true"><td>10</td><td>Top Democrats helped the Republican-led Congress last week at least temporarily slash 30 percent of transportation spending</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.commerce.senate.gov/press/dem/release/cantwell-murray-warren-whitehouse-schumer-issue-joint-statement-on-failure-of-republicans-to-include-advance-appropriations-for-transportation-infrastructure-programs-in-cr/">Senate Commerce Dems</a>; <a href="https://www.nlc.org/article/2026/09/18/congress-allows-36b-in-transportation-cuts-as-reauthorization-efforts-stalls/">NLC</a></td></tr><tr class="verdict-mostly-true"><td>8</td><td>But Division J expired last fall along with the rest of that Biden-era infrastructure bill.</td><td><strong>mostly true</strong></td><td>Checked against: <code>fiscal.continuing_resolutions</code>; <a href="https://www.commerce.senate.gov/press/dem/release/cantwell-murray-warren-whitehouse-schumer-issue-joint-statement-on-failure-of-republicans-to-include-advance-appropriations-for-transportation-infrastructure-programs-in-cr/">Senate Commerce Dems</a></td></tr><tr class="verdict-true"><td>7</td><td>The latest extension applies through March 19, when Democrats will be in control of both the House and Senate.</td><td><strong>true</strong></td><td>Checked against: <code>fiscal.continuing_resolutions</code>; <a href="https://t4america.org/2026/12/11/statement-continuing-resolution-extends-transportation-cuts-through-march/">T4America statement</a>; <a href="https://www.commerce.senate.gov/press/dem/release/cantwell-murray-warren-whitehouse-schumer-issue-joint-statement-on-failure-of-republicans-to-include-advance-appropriations-for-transportation-infrastructure-programs-in-cr/">Senate Commerce Dems joint statement</a></td></tr><tr class="verdict-mostly-true"><td>6</td><td>several Democrats who say they are pro-sustainability, such as House T&amp;I Chairman Rick Larsen, swallowed the poison pill and voted in favor of the extension.</td><td><strong>mostly true</strong></td><td>Checked against: <code>law.member_roll_call_votes</code>; <a href="https://clerk.house.gov/evs/2026/roll355.xml">House roll 355</a></td></tr><tr class="verdict-true"><td>5</td><td>Markey voted no on the continuing resolution last week.</td><td><strong>true</strong></td><td>Checked against: <code>law.member_roll_call_votes</code>; <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00305.xml">Senate roll call 305</a></td></tr><tr class="verdict-true"><td>4</td><td>Sens. Chuck Schumer (D–N.Y.), Maria Cantwell (D–Wash.), Patty Murray (D–Wash.), Sheldon Whitehouse (D–R.I.), and Elizabeth Warren (D–Mass.) — all of whom backed the stop-gap funding bill</td><td><strong>true</strong></td><td>Checked against: <code>law.member_roll_call_votes</code>; <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00305.xml">Senate roll call 305</a></td></tr><tr class="verdict-mostly-false"><td>1</td><td>Congress Cuts One-Third Of Federal Transportation Funding</td><td><strong>mostly false</strong> &middot; central claim</td><td>Checked against: <a href="https://t4america.org/2026/12/11/statement-continuing-resolution-extends-transportation-cuts-through-march/">T4America statement</a>; <a href="https://www.commerce.senate.gov/press/dem/release/cantwell-murray-warren-whitehouse-schumer-issue-joint-statement-on-failure-of-republicans-to-include-advance-appropriations-for-transportation-infrastructure-programs-in-cr/">Senate Commerce Dems joint statement</a>; <a href="https://www.nlc.org/article/2026/09/18/congress-allows-36b-in-transportation-cuts-as-reauthorization-efforts-stalls/">NLC</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-mostly-true"><td>8</td><td>But Division J expired last fall along with the rest of that Biden-era infrastructure bill.</td><td><strong>mostly true</strong></td><td>Checked against: <code>fiscal.continuing_resolutions</code>; <a href="https://www.commerce.senate.gov/press/dem/release/cantwell-murray-warren-whitehouse-schumer-issue-joint-statement-on-failure-of-republicans-to-include-advance-appropriations-for-transportation-infrastructure-programs-in-cr/">Senate Commerce Dems</a></td></tr><tr class="verdict-mostly-false"><td>1</td><td>Congress Cuts One-Third Of Federal Transportation Funding</td><td><strong>mostly false</strong> &middot; central claim</td><td>Checked against: <a href="https://t4america.org/2026/12/11/statement-continuing-resolution-extends-transportation-cuts-through-march/">T4America statement</a>; <a href="https://www.commerce.senate.gov/press/dem/release/cantwell-murray-warren-whitehouse-schumer-issue-joint-statement-on-failure-of-republicans-to-include-advance-appropriations-for-transportation-infrastructure-programs-in-cr/">Senate Commerce Dems joint statement</a>; <a href="https://www.nlc.org/article/2026/09/18/congress-allows-36b-in-transportation-cuts-as-reauthorization-efforts-stalls/">NLC</a></td></tr><tr class="verdict-unsupported"><td>12</td><td>Division J dollars literally save lives — thanks to programs like Safe Streets and Roads For All, which helped drive traffic deaths down</td><td><strong>unsupported</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.nlc.org/article/2026/09/18/congress-allows-36b-in-transportation-cuts-as-reauthorization-efforts-stalls/">NLC</a></td></tr><tr class="verdict-true"><td>5</td><td>Markey voted no on the continuing resolution last week.</td><td><strong>true</strong></td><td>Checked against: <code>law.member_roll_call_votes</code>; <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00305.xml">Senate roll call 305</a></td></tr><tr class="verdict-true"><td>4</td><td>Sens. Chuck Schumer (D–N.Y.), Maria Cantwell (D–Wash.), Patty Murray (D–Wash.), Sheldon Whitehouse (D–R.I.), and Elizabeth Warren (D–Mass.) — all of whom backed the stop-gap funding bill</td><td><strong>true</strong></td><td>Checked against: <code>law.member_roll_call_votes</code>; <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00305.xml">Senate roll call 305</a></td></tr><tr class="verdict-mostly-true"><td>6</td><td>several Democrats who say they are pro-sustainability, such as House T&amp;I Chairman Rick Larsen, swallowed the poison pill and voted in favor of the extension.</td><td><strong>mostly true</strong></td><td>Checked against: <code>law.member_roll_call_votes</code>; <a href="https://clerk.house.gov/evs/2026/roll355.xml">House roll 355</a></td></tr><tr class="verdict-true"><td>7</td><td>The latest extension applies through March 19, when Democrats will be in control of both the House and Senate.</td><td><strong>true</strong></td><td>Checked against: <code>fiscal.continuing_resolutions</code>; <a href="https://t4america.org/2026/12/11/statement-continuing-resolution-extends-transportation-cuts-through-march/">T4America statement</a>; <a href="https://www.commerce.senate.gov/press/dem/release/cantwell-murray-warren-whitehouse-schumer-issue-joint-statement-on-failure-of-republicans-to-include-advance-appropriations-for-transportation-infrastructure-programs-in-cr/">Senate Commerce Dems joint statement</a></td></tr><tr class="verdict-mostly-true"><td>10</td><td>Top Democrats helped the Republican-led Congress last week at least temporarily slash 30 percent of transportation spending</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.commerce.senate.gov/press/dem/release/cantwell-murray-warren-whitehouse-schumer-issue-joint-statement-on-failure-of-republicans-to-include-advance-appropriations-for-transportation-infrastructure-programs-in-cr/">Senate Commerce Dems</a>; <a href="https://www.nlc.org/article/2026/09/18/congress-allows-36b-in-transportation-cuts-as-reauthorization-efforts-stalls/">NLC</a></td></tr><tr class="verdict-true"><td>11</td><td>traffic deaths down to the second-lowest-per-mile traffic fatality rate since federal agencies first started tracking it.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nhtsa.gov/press-releases/traffic-deaths-2025-early-estimates-2024-annual">NHTSA 2025 early estimates</a>; <a href="https://www.nlc.org/article/2026/09/18/congress-allows-36b-in-transportation-cuts-as-reauthorization-efforts-stalls/">NLC</a></td></tr><tr class="verdict-unsupported"><td>13</td><td>transportation represents a staggering 16.5 percent of the average household budget.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://data.bts.gov/stories/s/Transportation-Economic-Trends-Transportation-Spen/ida7-k95k/">BTS Transportation Economic Trends story</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-false"><td>1</td><td>Congress Cuts One-Third Of Federal Transportation Funding</td><td><strong>mostly false</strong> &middot; central claim</td><td>Checked against: <a href="https://t4america.org/2026/12/11/statement-continuing-resolution-extends-transportation-cuts-through-march/">T4America statement</a>; <a href="https://www.commerce.senate.gov/press/dem/release/cantwell-murray-warren-whitehouse-schumer-issue-joint-statement-on-failure-of-republicans-to-include-advance-appropriations-for-transportation-infrastructure-programs-in-cr/">Senate Commerce Dems joint statement</a>; <a href="https://www.nlc.org/article/2026/09/18/congress-allows-36b-in-transportation-cuts-as-reauthorization-efforts-stalls/">NLC</a></td></tr><tr class="verdict-mostly-true"><td>6</td><td>several Democrats who say they are pro-sustainability, such as House T&amp;I Chairman Rick Larsen, swallowed the poison pill and voted in favor of the extension.</td><td><strong>mostly true</strong></td><td>Checked against: <code>law.member_roll_call_votes</code>; <a href="https://clerk.house.gov/evs/2026/roll355.xml">House roll 355</a></td></tr><tr class="verdict-mostly-true"><td>8</td><td>But Division J expired last fall along with the rest of that Biden-era infrastructure bill.</td><td><strong>mostly true</strong></td><td>Checked against: <code>fiscal.continuing_resolutions</code>; <a href="https://www.commerce.senate.gov/press/dem/release/cantwell-murray-warren-whitehouse-schumer-issue-joint-statement-on-failure-of-republicans-to-include-advance-appropriations-for-transportation-infrastructure-programs-in-cr/">Senate Commerce Dems</a></td></tr><tr class="verdict-mostly-true"><td>10</td><td>Top Democrats helped the Republican-led Congress last week at least temporarily slash 30 percent of transportation spending</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.commerce.senate.gov/press/dem/release/cantwell-murray-warren-whitehouse-schumer-issue-joint-statement-on-failure-of-republicans-to-include-advance-appropriations-for-transportation-infrastructure-programs-in-cr/">Senate Commerce Dems</a>; <a href="https://www.nlc.org/article/2026/09/18/congress-allows-36b-in-transportation-cuts-as-reauthorization-efforts-stalls/">NLC</a></td></tr><tr class="verdict-true"><td>4</td><td>Sens. Chuck Schumer (D–N.Y.), Maria Cantwell (D–Wash.), Patty Murray (D–Wash.), Sheldon Whitehouse (D–R.I.), and Elizabeth Warren (D–Mass.) — all of whom backed the stop-gap funding bill</td><td><strong>true</strong></td><td>Checked against: <code>law.member_roll_call_votes</code>; <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00305.xml">Senate roll call 305</a></td></tr><tr class="verdict-true"><td>5</td><td>Markey voted no on the continuing resolution last week.</td><td><strong>true</strong></td><td>Checked against: <code>law.member_roll_call_votes</code>; <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00305.xml">Senate roll call 305</a></td></tr><tr class="verdict-true"><td>7</td><td>The latest extension applies through March 19, when Democrats will be in control of both the House and Senate.</td><td><strong>true</strong></td><td>Checked against: <code>fiscal.continuing_resolutions</code>; <a href="https://t4america.org/2026/12/11/statement-continuing-resolution-extends-transportation-cuts-through-march/">T4America statement</a>; <a href="https://www.commerce.senate.gov/press/dem/release/cantwell-murray-warren-whitehouse-schumer-issue-joint-statement-on-failure-of-republicans-to-include-advance-appropriations-for-transportation-infrastructure-programs-in-cr/">Senate Commerce Dems joint statement</a></td></tr><tr class="verdict-true"><td>11</td><td>traffic deaths down to the second-lowest-per-mile traffic fatality rate since federal agencies first started tracking it.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nhtsa.gov/press-releases/traffic-deaths-2025-early-estimates-2024-annual">NHTSA 2025 early estimates</a>; <a href="https://www.nlc.org/article/2026/09/18/congress-allows-36b-in-transportation-cuts-as-reauthorization-efforts-stalls/">NLC</a></td></tr><tr class="verdict-unsupported"><td>13</td><td>transportation represents a staggering 16.5 percent of the average household budget.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://data.bts.gov/stories/s/Transportation-Economic-Trends-Transportation-Spen/ida7-k95k/">BTS Transportation Economic Trends story</a></td></tr><tr class="verdict-unsupported"><td>12</td><td>Division J dollars literally save lives — thanks to programs like Safe Streets and Roads For All, which helped drive traffic deaths down</td><td><strong>unsupported</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.nlc.org/article/2026/09/18/congress-allows-36b-in-transportation-cuts-as-reauthorization-efforts-stalls/">NLC</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-true"><td>11</td><td>traffic deaths down to the second-lowest-per-mile traffic fatality rate since federal agencies first started tracking it.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nhtsa.gov/press-releases/traffic-deaths-2025-early-estimates-2024-annual">NHTSA 2025 early estimates</a>; <a href="https://www.nlc.org/article/2026/09/18/congress-allows-36b-in-transportation-cuts-as-reauthorization-efforts-stalls/">NLC</a></td></tr><tr class="verdict-mostly-false"><td>1</td><td>Congress Cuts One-Third Of Federal Transportation Funding</td><td><strong>mostly false</strong> &middot; central claim</td><td>Checked against: <a href="https://t4america.org/2026/12/11/statement-continuing-resolution-extends-transportation-cuts-through-march/">T4America statement</a>; <a href="https://www.commerce.senate.gov/press/dem/release/cantwell-murray-warren-whitehouse-schumer-issue-joint-statement-on-failure-of-republicans-to-include-advance-appropriations-for-transportation-infrastructure-programs-in-cr/">Senate Commerce Dems joint statement</a>; <a href="https://www.nlc.org/article/2026/09/18/congress-allows-36b-in-transportation-cuts-as-reauthorization-efforts-stalls/">NLC</a></td></tr><tr class="verdict-true"><td>7</td><td>The latest extension applies through March 19, when Democrats will be in control of both the House and Senate.</td><td><strong>true</strong></td><td>Checked against: <code>fiscal.continuing_resolutions</code>; <a href="https://t4america.org/2026/12/11/statement-continuing-resolution-extends-transportation-cuts-through-march/">T4America statement</a>; <a href="https://www.commerce.senate.gov/press/dem/release/cantwell-murray-warren-whitehouse-schumer-issue-joint-statement-on-failure-of-republicans-to-include-advance-appropriations-for-transportation-infrastructure-programs-in-cr/">Senate Commerce Dems joint statement</a></td></tr><tr class="verdict-mostly-true"><td>6</td><td>several Democrats who say they are pro-sustainability, such as House T&amp;I Chairman Rick Larsen, swallowed the poison pill and voted in favor of the extension.</td><td><strong>mostly true</strong></td><td>Checked against: <code>law.member_roll_call_votes</code>; <a href="https://clerk.house.gov/evs/2026/roll355.xml">House roll 355</a></td></tr><tr class="verdict-true"><td>4</td><td>Sens. Chuck Schumer (D–N.Y.), Maria Cantwell (D–Wash.), Patty Murray (D–Wash.), Sheldon Whitehouse (D–R.I.), and Elizabeth Warren (D–Mass.) — all of whom backed the stop-gap funding bill</td><td><strong>true</strong></td><td>Checked against: <code>law.member_roll_call_votes</code>; <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00305.xml">Senate roll call 305</a></td></tr><tr class="verdict-true"><td>5</td><td>Markey voted no on the continuing resolution last week.</td><td><strong>true</strong></td><td>Checked against: <code>law.member_roll_call_votes</code>; <a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00305.xml">Senate roll call 305</a></td></tr><tr class="verdict-unsupported"><td>12</td><td>Division J dollars literally save lives — thanks to programs like Safe Streets and Roads For All, which helped drive traffic deaths down</td><td><strong>unsupported</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.nlc.org/article/2026/09/18/congress-allows-36b-in-transportation-cuts-as-reauthorization-efforts-stalls/">NLC</a></td></tr><tr class="verdict-unsupported"><td>13</td><td>transportation represents a staggering 16.5 percent of the average household budget.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://data.bts.gov/stories/s/Transportation-Economic-Trends-Transportation-Spen/ida7-k95k/">BTS Transportation Economic Trends story</a></td></tr><tr class="verdict-mostly-true"><td>8</td><td>But Division J expired last fall along with the rest of that Biden-era infrastructure bill.</td><td><strong>mostly true</strong></td><td>Checked against: <code>fiscal.continuing_resolutions</code>; <a href="https://www.commerce.senate.gov/press/dem/release/cantwell-murray-warren-whitehouse-schumer-issue-joint-statement-on-failure-of-republicans-to-include-advance-appropriations-for-transportation-infrastructure-programs-in-cr/">Senate Commerce Dems</a></td></tr><tr class="verdict-mostly-true"><td>10</td><td>Top Democrats helped the Republican-led Congress last week at least temporarily slash 30 percent of transportation spending</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.commerce.senate.gov/press/dem/release/cantwell-murray-warren-whitehouse-schumer-issue-joint-statement-on-failure-of-republicans-to-include-advance-appropriations-for-transportation-infrastructure-programs-in-cr/">Senate Commerce Dems</a>; <a href="https://www.nlc.org/article/2026/09/18/congress-allows-36b-in-transportation-cuts-as-reauthorization-efforts-stalls/">NLC</a></td></tr></tbody></table><label class="srtreset" for="s3-t2-s0">reset order</label>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>1</strong> true &middot; <strong>2</strong> mostly true &middot; <strong>1</strong> partially false &middot; <strong>1</strong> unsupported &middot; <strong>5</strong> assertions checked</p>
+<input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s0" checked><input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s1"><input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s2"><input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s3"><table><thead><tr><th><label class="srth" for="s3-t3-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t3-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t3-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-partially-false"><td>2</td><td>Davis notes that if Congress continues to extend the expired infrastructure bill without Division J programs for an entire fiscal year, it would eventually amount to a $36.8-billion cut to all federal transportation spending — or nearly one-third of the total funding Congress initially approved.</td><td><strong>partially false</strong></td></tr><tr class="verdict-true"><td>3</td><td>“This is no ‘clean’ extension,” wrote Steve Davis of Transportation for America. “By failing to continue existing transportation programs at current year funding levels, the continuing resolution only continues the certainty for all highway spending. … These cuts will have a real impact on what gets built, where, and for whom, punishing American travelers with transportation that is less affordable and with fewer options for getting around.”</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>9</td><td>issued a fiery joint statement promising “to keep fighting to renew our investments in the infrastructure Americans depend on every day” after “the new Democrat majority” takes the helm this January.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-unsupported"><td>14</td><td>Murray, who is slated to chair the Senate Appropriations Committee next year, said that move would “grind to a halt countless projects for our communities and threaten thousands of good-paying jobs.”</td><td><strong>unsupported</strong></td></tr><tr class="verdict-mostly-true"><td>15</td><td>Her home state, for instance, is on track to sacrifice $274 million just from the formula programs housed under Division J that would usually guarantee the state cash; New York had requested a staggering $1.7 billion from Division J’s many discretionary programs, while California led with a nearly $9-billion ask</td><td><strong>mostly true</strong></td></tr></tbody><tbody class="srt s1"><tr class="verdict-mostly-true"><td>15</td><td>Her home state, for instance, is on track to sacrifice $274 million just from the formula programs housed under Division J that would usually guarantee the state cash; New York had requested a staggering $1.7 billion from Division J’s many discretionary programs, while California led with a nearly $9-billion ask</td><td><strong>mostly true</strong></td></tr><tr class="verdict-unsupported"><td>14</td><td>Murray, who is slated to chair the Senate Appropriations Committee next year, said that move would “grind to a halt countless projects for our communities and threaten thousands of good-paying jobs.”</td><td><strong>unsupported</strong></td></tr><tr class="verdict-mostly-true"><td>9</td><td>issued a fiery joint statement promising “to keep fighting to renew our investments in the infrastructure Americans depend on every day” after “the new Democrat majority” takes the helm this January.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>3</td><td>“This is no ‘clean’ extension,” wrote Steve Davis of Transportation for America. “By failing to continue existing transportation programs at current year funding levels, the continuing resolution only continues the certainty for all highway spending. … These cuts will have a real impact on what gets built, where, and for whom, punishing American travelers with transportation that is less affordable and with fewer options for getting around.”</td><td><strong>true</strong></td></tr><tr class="verdict-partially-false"><td>2</td><td>Davis notes that if Congress continues to extend the expired infrastructure bill without Division J programs for an entire fiscal year, it would eventually amount to a $36.8-billion cut to all federal transportation spending — or nearly one-third of the total funding Congress initially approved.</td><td><strong>partially false</strong></td></tr></tbody><tbody class="srt s2"><tr class="verdict-partially-false"><td>2</td><td>Davis notes that if Congress continues to extend the expired infrastructure bill without Division J programs for an entire fiscal year, it would eventually amount to a $36.8-billion cut to all federal transportation spending — or nearly one-third of the total funding Congress initially approved.</td><td><strong>partially false</strong></td></tr><tr class="verdict-mostly-true"><td>15</td><td>Her home state, for instance, is on track to sacrifice $274 million just from the formula programs housed under Division J that would usually guarantee the state cash; New York had requested a staggering $1.7 billion from Division J’s many discretionary programs, while California led with a nearly $9-billion ask</td><td><strong>mostly true</strong></td></tr><tr class="verdict-mostly-true"><td>9</td><td>issued a fiery joint statement promising “to keep fighting to renew our investments in the infrastructure Americans depend on every day” after “the new Democrat majority” takes the helm this January.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-unsupported"><td>14</td><td>Murray, who is slated to chair the Senate Appropriations Committee next year, said that move would “grind to a halt countless projects for our communities and threaten thousands of good-paying jobs.”</td><td><strong>unsupported</strong></td></tr><tr class="verdict-true"><td>3</td><td>“This is no ‘clean’ extension,” wrote Steve Davis of Transportation for America. “By failing to continue existing transportation programs at current year funding levels, the continuing resolution only continues the certainty for all highway spending. … These cuts will have a real impact on what gets built, where, and for whom, punishing American travelers with transportation that is less affordable and with fewer options for getting around.”</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>9</td><td>issued a fiery joint statement promising “to keep fighting to renew our investments in the infrastructure Americans depend on every day” after “the new Democrat majority” takes the helm this January.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-mostly-true"><td>15</td><td>Her home state, for instance, is on track to sacrifice $274 million just from the formula programs housed under Division J that would usually guarantee the state cash; New York had requested a staggering $1.7 billion from Division J’s many discretionary programs, while California led with a nearly $9-billion ask</td><td><strong>mostly true</strong></td></tr><tr class="verdict-partially-false"><td>2</td><td>Davis notes that if Congress continues to extend the expired infrastructure bill without Division J programs for an entire fiscal year, it would eventually amount to a $36.8-billion cut to all federal transportation spending — or nearly one-third of the total funding Congress initially approved.</td><td><strong>partially false</strong></td></tr><tr class="verdict-true"><td>3</td><td>“This is no ‘clean’ extension,” wrote Steve Davis of Transportation for America. “By failing to continue existing transportation programs at current year funding levels, the continuing resolution only continues the certainty for all highway spending. … These cuts will have a real impact on what gets built, where, and for whom, punishing American travelers with transportation that is less affordable and with fewer options for getting around.”</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>14</td><td>Murray, who is slated to chair the Senate Appropriations Committee next year, said that move would “grind to a halt countless projects for our communities and threaten thousands of good-paying jobs.”</td><td><strong>unsupported</strong></td></tr></tbody></table><label class="srtreset" for="s3-t3-s0">reset order</label>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-mostly-false"><summary>#1 &middot; <strong>mostly false</strong> &mdash; Congress Cuts One-Third Of Federal Transportation Funding</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>$36.8B per year, about 30 percent (NLC, Senate Commerce Democrats, T4America)<ul class="claim-sources"><li><a href="https://t4america.org/2026/12/11/statement-continuing-resolution-extends-transportation-cuts-through-march/">T4America statement</a></li><li><a href="https://www.commerce.senate.gov/press/dem/release/cantwell-murray-warren-whitehouse-schumer-issue-joint-statement-on-failure-of-republicans-to-include-advance-appropriations-for-transportation-infrastructure-programs-in-cr/">Senate Commerce Dems joint statement</a></li><li><a href="https://www.nlc.org/article/2026/09/18/congress-allows-36b-in-transportation-cuts-as-reauthorization-efforts-stalls/">NLC</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The headline says one-third; Cantwell says 'more than 30 percent' to states, the Senate Democrats' statement 'nearly 30 percent', T4America 'as much as 30 percent', NLC 'about 30 percent'. The cut is of non-highway advance appropriations, not all transportation funding.</dd>
+<dt>Warehouse searched for</dt><dd>federal transportation funding Division J advance appropriations cut share</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#2 &middot; <strong>partially false</strong> &mdash; Davis notes that if Congress continues to extend the expired infrastructure bill without Division J programs for an entire fiscal year, it would eventually amount to a $36.8-billion cut to all federal transportation spending — or nearly one-third of the total funding Congress initially approved.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>T4A statement read in full<ul class="claim-sources"><li><a href="https://t4america.org/2026/12/11/statement-continuing-resolution-extends-transportation-cuts-through-march/">T4America statement</a></li><li><a href="https://www.commerce.senate.gov/press/dem/release/updated-chopping-block-reports-detail-state-by-state-impacts-of-massive-cuts-to-federal-transportation-infrastructure-programs/">Senate Commerce Democrats Chopping Block release</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The $36.8B annual figure is real (Senate Commerce Democrats, NLC), but Davis's statement says 'around $36 billion per year' and 'as much as 30 percent'; it has neither '$36.8 billion' nor 'nearly one-third'. The article attributes figures to him that he did not state.</dd>
+<dt>Evidence found and set aside because</dt><dd>The $36.8B figure appears in the Senate Democrats' release and NLC, so the number itself is accurate; the error is the attribution and 'nearly one-third'.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; “This is no ‘clean’ extension,” wrote Steve Davis of Transportation for America. “By failing to continue existing transportation programs at current year funding levels, the continuing resolution only continues the certainty for all highway spending. … These cuts will have a real impact on what gets built, where, and for whom, punishing American travelers with transportation that is less affordable and with fewer options for getting around.”</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Matches T4America text, ellipsis elides one sentence<ul class="claim-sources"><li><a href="https://t4america.org/2026/12/11/statement-continuing-resolution-extends-transportation-cuts-through-march/">T4America statement</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#4 &middot; <strong>true</strong> &mdash; Sens. Chuck Schumer (D–N.Y.), Maria Cantwell (D–Wash.), Patty Murray (D–Wash.), Sheldon Whitehouse (D–R.I.), and Elizabeth Warren (D–Mass.) — all of whom backed the stop-gap funding bill</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Senate roll 305 (agreeing to House amendment, H.R. 1520, 82-14): all five Yea <code>law.member_roll_call_votes</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00305.xml">Senate roll call 305</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT chamber, roll_number, member_last_name, party, state, vote_cast FROM law.member_roll_call_votes WHERE vote_date = '2026-12-11' AND member_last_name IN ('Markey','Larsen','Schumer','Cantwell','Murray','Whitehouse','Warren')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; Markey voted no on the continuing resolution last week.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Markey Nay on roll 305 (passage) and roll 303 (cloture); Yea only on roll 304 (budget waiver) <code>law.member_roll_call_votes</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00305.xml">Senate roll call 305</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT member_last_name, roll_number, vote_cast FROM law.member_roll_call_votes WHERE chamber='Senate' AND vote_date='2026-12-11' AND member_last_name='Markey'</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#6 &middot; <strong>mostly true</strong> &mdash; several Democrats who say they are pro-sustainability, such as House T&amp;I Chairman Rick Larsen, swallowed the poison pill and voted in favor of the extension.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Larsen (WA) Yea, House roll 355, 2026-12-11 <code>law.member_roll_call_votes</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://clerk.house.gov/evs/2026/roll355.xml">House roll 355</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>Larsen (D-WA) did vote Yea on House passage (roll 355, 376-43), but the article calls him 'Chairman'; Republicans control the House, so he is the committee's ranking Democrat, a title error in the article that the warehouse did not test.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT member_last_name, vote_cast FROM law.member_roll_call_votes WHERE member_last_name LIKE 'Larsen%' AND vote_date='2026-12-11' AND chamber='House'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#7 &middot; <strong>true</strong> &mdash; The latest extension applies through March 19, when Democrats will be in control of both the House and Senate.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>fiscal.continuing_resolutions: P.L. 119-163 enacted 2026-12-12; T4A: extension through March 19, 2027 <code>fiscal.continuing_resolutions</code></dd>
+<dt>Independent evidence</dt><dd>Senate Democrats refer to 'the new Democratic majority'<ul class="claim-sources"><li><a href="https://t4america.org/2026/12/11/statement-continuing-resolution-extends-transportation-cuts-through-march/">T4America statement</a></li><li><a href="https://www.commerce.senate.gov/press/dem/release/cantwell-murray-warren-whitehouse-schumer-issue-joint-statement-on-failure-of-republicans-to-include-advance-appropriations-for-transportation-infrastructure-programs-in-cr/">Senate Commerce Dems joint statement</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT public_law, enactment_date, expiration_date FROM fiscal.continuing_resolutions WHERE enactment_date &gt;= '2026-09-01'</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#8 &middot; <strong>mostly true</strong> &mdash; But Division J expired last fall along with the rest of that Biden-era infrastructure bill.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>P.L. 119-103 expiration 2026-12-11 matches the 'extended through Dec. 11' claim <code>fiscal.continuing_resolutions</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.commerce.senate.gov/press/dem/release/cantwell-murray-warren-whitehouse-schumer-issue-joint-statement-on-failure-of-republicans-to-include-advance-appropriations-for-transportation-infrastructure-programs-in-cr/">Senate Commerce Dems</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The article says 'last fall'; the Senate Commerce Democrats say the law and its advance appropriations expired October 1, 2026, which is this fall.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT public_law, enactment_date, expiration_date FROM fiscal.continuing_resolutions WHERE enactment_date &gt;= '2026-09-01'</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#9 &middot; <strong>mostly true</strong> &mdash; issued a fiery joint statement promising “to keep fighting to renew our investments in the infrastructure Americans depend on every day” after “the new Democrat majority” takes the helm this January.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Release text read in full<ul class="claim-sources"><li><a href="https://www.commerce.senate.gov/press/dem/release/cantwell-murray-warren-whitehouse-schumer-issue-joint-statement-on-failure-of-republicans-to-include-advance-appropriations-for-transportation-infrastructure-programs-in-cr/">Senate Commerce Dems joint statement</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The release says 'The new Democratic majority is going to keep fighting to renew our investments...'; the article prints 'the new Democrat majority' in quotation marks, which is not the release's wording, and 'this January' is the article's gloss.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#10 &middot; <strong>mostly true</strong> &mdash; Top Democrats helped the Republican-led Congress last week at least temporarily slash 30 percent of transportation spending</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Senate Democrats: 'cut by nearly 30 percent'; T4A: 'as much as 30 percent'; NLC: about 30 percent<ul class="claim-sources"><li><a href="https://www.commerce.senate.gov/press/dem/release/cantwell-murray-warren-whitehouse-schumer-issue-joint-statement-on-failure-of-republicans-to-include-advance-appropriations-for-transportation-infrastructure-programs-in-cr/">Senate Commerce Dems</a></li><li><a href="https://www.nlc.org/article/2026/09/18/congress-allows-36b-in-transportation-cuts-as-reauthorization-efforts-stalls/">NLC</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>Senate Democrats say 'nearly 30 percent' and T4A 'as much as 30 percent' of state transportation funding, from non-highway programs; highway funding is unaffected, so it is not 30 percent of all transportation spending.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; traffic deaths down to the second-lowest-per-mile traffic fatality rate since federal agencies first started tracking it.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>NHTSA 2025 early estimate: 1.10 deaths per 100M VMT, second only to 2014's 1.08; 2024 final 1.19. A preliminary estimate; the DOT release page returned 403 so the figure was read through NHTSA-sourced search results and NLC.<ul class="claim-sources"><li><a href="https://www.nhtsa.gov/press-releases/traffic-deaths-2025-early-estimates-2024-annual">NHTSA 2025 early estimates</a></li><li><a href="https://www.nlc.org/article/2026/09/18/congress-allows-36b-in-transportation-cuts-as-reauthorization-efforts-stalls/">NLC</a></li></ul></dd>
+<dt>Web searches run</dt><dd>NHTSA traffic fatality rate per 100 million VMT 2024 lowest since record; DOT 2025 traffic fatality rate 1.10 second-lowest on record Safe Streets and Roads for All</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#12 &middot; <strong>unsupported</strong> &mdash; Division J dollars literally save lives — thanks to programs like Safe Streets and Roads For All, which helped drive traffic deaths down</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.nlc.org/article/2026/09/18/congress-allows-36b-in-transportation-cuts-as-reauthorization-efforts-stalls/">NLC</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Why</dt><dd>No source read ties the 2025 fall in fatality rate to Safe Streets and Roads for All; the search found the DOT release attributing the decline to enforcement partnerships and other factors, and NLC only asserts the link as advocacy.</dd>
+<dt>Warehouse searched for</dt><dd>traffic fatality rate per vehicle miles traveled</dd>
+<dt>Web searches run</dt><dd>DOT 2025 traffic fatality rate 1.10 second-lowest on record Safe Streets and Roads for All</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#13 &middot; <strong>unsupported</strong> &mdash; transportation represents a staggering 16.5 percent of the average household budget.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://data.bts.gov/stories/s/Transportation-Economic-Trends-Transportation-Spen/ida7-k95k/">BTS Transportation Economic Trends story</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>The BTS story page loaded without the figure text, and the BTS pages found put the share near 15 to 17 percent depending on year (15 percent in 2022). The article does not state a year.</dd>
+<dt>Warehouse searched for</dt><dd>transportation share of household expenditures national</dd>
+<dt>Web searches run</dt><dd>BTS transportation share of average household budget 16.5 percent Transportation Economic Trends</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#14 &middot; <strong>unsupported</strong> &mdash; Murray, who is slated to chair the Senate Appropriations Committee next year, said that move would “grind to a halt countless projects for our communities and threaten thousands of good-paying jobs.”</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.railwayage.com/regulatory/division-j-coalition-urges-congress-to-restore-36-8b-in-annual-transportation-funding/">Railway Age</a></li><li><a href="https://www.commerce.senate.gov/press/dem/release/cantwell-murray-warren-whitehouse-schumer-issue-joint-statement-on-failure-of-republicans-to-include-advance-appropriations-for-transportation-infrastructure-programs-in-cr/">Senate Commerce Dems joint statement</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Railway Age returned 403 and the JD Supra copy lacked the phrase, so the quoted wording is unconfirmed. Her role is consistent with the Senate release naming her Vice Chair of Appropriations.</dd>
+<dt>No page loaded because</dt><dd>Tried Railway Age (403), JD Supra copy (phrase absent), and the Senate Democrats' joint statement (read, does not contain the quote).</dd>
+<dt>Warehouse searched for</dt><dd>Division J coalition Murray statement Railway Age</dd>
+<dt>Web searches run</dt><dd>Division J coalition urges congress restore 36.8B railway age</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#15 &middot; <strong>mostly true</strong> &mdash; Her home state, for instance, is on track to sacrifice $274 million just from the formula programs housed under Division J that would usually guarantee the state cash; New York had requested a staggering $1.7 billion from Division J’s many discretionary programs, while California led with a nearly $9-billion ask</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Senate Commerce state reports: WA $273.9 million formula cut; NY $1.7 billion unfunded applications; CA $8.9 billion unfunded applications<ul class="claim-sources"><li><a href="https://www.commerce.senate.gov/wp-content/uploads/2026/10/WA-on-the-Chopping-Block.pdf">WA report</a></li><li><a href="https://www.commerce.senate.gov/wp-content/uploads/2026/10/NY-on-the-Chopping-Block.pdf">NY report</a></li><li><a href="https://www.commerce.senate.gov/wp-content/uploads/2026/10/CA-on-the-Chopping-Block.pdf">CA report</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>WA: $273.9M formula cut matches. NY: $1.7B is 'unfunded New York grant applications in recent discretionary rounds' across freight/rail and main-street programs, not a request specifically from Division J programs only. CA: $8.9B matches; 'led' is not tested against the other 48 state reports.</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Figures in the article not graded as claims</h2>
+<ul><li><strong>$274 million, $1.7 billion, $9-billion (state figures)</strong> &mdash; Graded in the state-figures claim.</li></ul>
+</section>
+<section>
+<h2>Method</h2>
+<p>Votes (Senate roll 305: 82-14; House roll 355: 376-43) and CR dates were queried in law.member_roll_call_votes, law.bill_recorded_votes and fiscal.continuing_resolutions. T4America, the Senate Commerce Democrats' releases and state reports, and NLC were read directly. Railway Age, Bipartisan Policy Center and the DOT release returned 403. No warehouse table holds the Division J funding share, so that figure is graded from primary documents.</p>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>6 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 42 rows — 2437 ms</summary><pre><code>SELECT chamber, roll_number, vote_date, count(*) n FROM law.member_roll_call_votes WHERE vote_date &gt;= '2026-12-08' GROUP BY chamber, roll_number, vote_date ORDER BY vote_date, chamber, roll_number</code></pre></details>
+<details class="sqltoggle"><summary>query — 2 rows — 1718 ms</summary><pre><code>SELECT public_law, enactment_date, expiration_date FROM fiscal.continuing_resolutions WHERE enactment_date &gt;= '2026-09-01' ORDER BY enactment_date</code></pre></details>
+<details class="sqltoggle"><summary>query — 24 rows — 811 ms</summary><pre><code>SELECT chamber, roll_number, member_last_name, party, state, vote_cast FROM law.member_roll_call_votes WHERE vote_date = '2026-12-11' AND (member_last_name IN ('Markey','Larsen','Schumer','Cantwell','Murray','Whitehouse','Warren') ) ORDER BY chamber, roll_number, member_last_name</code></pre></details>
+<details class="sqltoggle"><summary>query — 33 rows — 712 ms</summary><pre><code>SELECT chamber, roll_number, party, vote_cast, count(*) n FROM law.member_roll_call_votes WHERE vote_date = '2026-12-11' AND ((chamber='House' AND roll_number=355) OR (chamber='Senate' AND roll_number IN (303,304,305,306))) GROUP BY chamber, roll_number, party, vote_cast ORDER BY chamber, roll_number, party, vote_cast</code></pre></details>
+<details class="sqltoggle"><summary>query — 10 rows — 1139 ms</summary><pre><code>SELECT * FROM law.bill_recorded_votes WHERE vote_date &gt;= '2026-12-10' AND vote_date &lt; '2026-12-13' FETCH FIRST 10 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 18 rows — 1009 ms</summary><pre><code>SELECT chamber, roll_number, member_last_name, party, vote_cast, vote_date FROM law.member_roll_call_votes WHERE member_last_name LIKE 'Larsen%' AND vote_date &gt;= '2026-09-01' AND chamber='House' AND vote_date IN ('2026-09-17','2026-09-18','2026-09-19','2026-09-16','2026-09-15','2026-09-12','2026-09-11','2026-12-11')</code></pre></details>
+
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>
