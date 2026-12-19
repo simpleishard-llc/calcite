@@ -15,6 +15,7 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -123,6 +124,23 @@ final class ScotusSlipListing {
       entries.add(entry(cells, link));
     }
     return entries;
+  }
+
+  /**
+   * Checks that the listing is the requested term's: every decision in it falls between
+   * 1 October of the term and the first Monday of the following October, when the next term opens.
+   * The site can answer one term's address with another term's page, which would file that term's
+   * cases under this one.
+   */
+  static void requireTerm(List<Entry> entries, int term, String listingUrl) throws IOException {
+    String from = term + "-10-01";
+    String before = (term + 1) + "-10-08";
+    for (Entry e : entries) {
+      if (e.decisionDate.compareTo(from) < 0 || e.decisionDate.compareTo(before) >= 0) {
+        throw new IOException("Wrong listing from " + listingUrl + ": " + e.docket
+            + " was decided " + e.decisionDate + ", outside term " + term);
+      }
+    }
   }
 
   private static Entry entry(Elements cells, Element link) {
