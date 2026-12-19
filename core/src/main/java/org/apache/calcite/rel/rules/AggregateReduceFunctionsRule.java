@@ -448,7 +448,12 @@ public class AggregateReduceFunctionsRule
     final RelDataType avgType =
         typeFactory.createTypeWithNullability(oldCall.getType(),
             numeratorRef.getType().isNullable());
-    numeratorRef = rexBuilder.ensureType(pos, avgType, numeratorRef, true);
+    // An integer SUM may be wider than the average's type; narrowing it before
+    // the division would overflow.
+    if (!SqlTypeUtil.isIntType(avgType)
+        || !SqlTypeUtil.isIntType(numeratorRef.getType())) {
+      numeratorRef = rexBuilder.ensureType(pos, avgType, numeratorRef, true);
+    }
     final RexNode divideRef =
         rexBuilder.makeCall(pos, SqlStdOperatorTable.DIVIDE, numeratorRef, denominatorRef);
     return rexBuilder.makeCast(pos, oldCall.getType(), divideRef);
@@ -539,9 +544,11 @@ public class AggregateReduceFunctionsRule
     assert oldCall.getArgList().size() == 1 : oldCall.getArgList();
     final int argOrdinal = oldCall.getArgList().get(0);
     final IntPredicate fieldIsNullable = oldAggRel.getInput()::fieldIsNullable;
-    final RelDataType oldCallType =
+    final RelDataType resultType =
         typeFactory.createTypeWithNullability(oldCall.getType(),
             fieldIsNullable.test(argOrdinal));
+    final RelDataType oldCallType =
+        SqlTypeUtil.aggregateWorkType(typeFactory, resultType);
 
     final RexNode argRef =
         rexBuilder.ensureType(pos, oldCallType, inputExprs.get(argOrdinal), true);
@@ -763,11 +770,13 @@ public class AggregateReduceFunctionsRule
     final RelDataTypeFactory typeFactory = cluster.getTypeFactory();
     final IntPredicate fieldIsNullable = oldAggRel.getInput()::fieldIsNullable;
 
-    final RelDataType oldCallType =
+    final RelDataType resultType =
         typeFactory.createTypeWithNullability(oldCall.getType(),
             fieldIsNullable.test(xIndex)
                 || fieldIsNullable.test(yIndex)
                 || fieldIsNullable.test(nullFilterIndex));
+    final RelDataType oldCallType =
+        SqlTypeUtil.aggregateWorkType(typeFactory, resultType);
 
     final RexNode argX =
         rexBuilder.ensureType(pos, oldCallType, inputExprs.get(xIndex), true);
@@ -802,7 +811,9 @@ public class AggregateReduceFunctionsRule
             aggCallMapping, rexBuilder, yIndex, argXAndYNotNullFilterOrdinal);
 
     final RexNode sumXSumY =
-        rexBuilder.makeCall(pos, SqlStdOperatorTable.MULTIPLY, sumX, sumY);
+        rexBuilder.makeCall(pos, SqlStdOperatorTable.MULTIPLY,
+            widen(rexBuilder, pos, resultType, oldCallType, sumX),
+            widen(rexBuilder, pos, resultType, oldCallType, sumY));
 
     final RexNode countArg =
         getRegrCountRexNode(oldAggRel, oldCall, newCalls, aggCallMapping,
@@ -844,10 +855,12 @@ public class AggregateReduceFunctionsRule
     final int argXOrdinal = oldCall.getArgList().get(0);
     final int argYOrdinal = oldCall.getArgList().get(1);
     final IntPredicate fieldIsNullable = oldAggRel.getInput()::fieldIsNullable;
-    final RelDataType oldCallType =
+    final RelDataType resultType =
         typeFactory.createTypeWithNullability(oldCall.getType(),
             fieldIsNullable.test(argXOrdinal)
                 || fieldIsNullable.test(argYOrdinal));
+    final RelDataType oldCallType =
+        SqlTypeUtil.aggregateWorkType(typeFactory, resultType);
     final RexNode argX =
         rexBuilder.ensureType(pos, oldCallType, inputExprs.get(argXOrdinal), true);
     final RexNode argY =
@@ -874,7 +887,9 @@ public class AggregateReduceFunctionsRule
             aggCallMapping, rexBuilder, argYOrdinal,
             argXAndYNotNullFilterOrdinal);
     final RexNode sumXSumY =
-        rexBuilder.makeCall(pos, SqlStdOperatorTable.MULTIPLY, sumX, sumY);
+        rexBuilder.makeCall(pos, SqlStdOperatorTable.MULTIPLY,
+            widen(rexBuilder, pos, resultType, oldCallType, sumX),
+            widen(rexBuilder, pos, resultType, oldCallType, sumY));
     final RexNode countArg =
         getRegrCountRexNode(oldAggRel, oldCall, newCalls,
             aggCallMapping, ImmutableIntList.of(argXOrdinal, argYOrdinal),
@@ -886,6 +901,14 @@ public class AggregateReduceFunctionsRule
     final RexNode result =
         divide(pos, biased, rexBuilder, diff, countArg);
     return rexBuilder.makeCast(pos, oldCall.getType(), result);
+  }
+
+  /** Casts a sum to the work type, when that differs from the result type. */
+  private static RexNode widen(RexBuilder rexBuilder, SqlParserPos pos,
+      RelDataType resultType, RelDataType workType, RexNode sum) {
+    return workType.getSqlTypeName() == resultType.getSqlTypeName()
+        ? sum
+        : rexBuilder.ensureType(pos, workType, sum, true);
   }
 
   private static RexNode divide(SqlParserPos pos, boolean biased, RexBuilder rexBuilder,
