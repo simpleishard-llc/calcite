@@ -127,6 +127,42 @@ class SectionTextExtractionTest {
     assertFalse(t.contains("None for this item"), t);
   }
 
+  private static String controls(String html, String form) {
+    return text(new XbrlToParquetConverter(null)
+        .extractControlsData(Jsoup.parse(html), "1", form, "2026-02-20", "0001-26-000001"));
+  }
+
+  @Test void controlsHeadingSplitAcrossTableCells() {
+    String t = controls("<html><body><table><tr><td><p>Item 4.</p></td>"
+        + "<td><p>Controls and Procedures</p></td></tr></table>"
+        + p("Disclosure controls were not effective.")
+        + "<div>PART II</div>" + p("Other matters.") + "</body></html>", "10-Q");
+    assertTrue(t.contains("were not effective"), t);
+    assertFalse(t.contains("Other matters"), t);
+  }
+
+  @Test void controlsHeadingWordSplitAcrossSpansWithTypographicSpace() {
+    String t = controls("<html><body>"
+        + "<div><span>It</span><span>em\u20099A. Contro</span><span>ls and Procedures</span></div>"
+        + p("Management concluded controls were effective.")
+        + "<div>Item 9B. Other Information</div></body></html>", "10-K");
+    assertTrue(t.contains("Management concluded"), t);
+  }
+
+  @Test void controlsDisclosureTitleWithPageFooterAfterHeading() {
+    String t = controls("<html><body><div>Item 4T. Disclosure Controls and Procedures.</div>"
+        + "<div>34</div>" + p("Our officers evaluated the controls.")
+        + "<div>Item 5. Other Information</div></body></html>", "10-Q");
+    assertTrue(t.contains("officers evaluated"), t);
+  }
+
+  @Test void controlsCrossReferenceIsNotTheSection() {
+    String t = controls("<html><body>"
+        + "<div>Item 9A, \"Controls and Procedures\" of our annual report describes this.</div>"
+        + p("Unrelated discussion of liquidity.") + "</body></html>", "10-K");
+    assertTrue(t.isEmpty(), t);
+  }
+
   @Test void tenQRiskFactorsOnlyFromPartIiHeading() {
     List<XbrlToParquetConverter.MDASection> sections =
         new XbrlToParquetConverter(null).findRiskFactorSections(Jsoup.parse(tenQ()), true);
