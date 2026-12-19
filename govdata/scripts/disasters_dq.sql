@@ -185,6 +185,18 @@ SELECT 'disasters', 'nfip_claims', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL id rows'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/nfip_claims', allow_moved_paths := true) WHERE id IS NULL);
 
+INSERT INTO dq_results
+SELECT 'disasters', 'nfip_claims', 'T7_structure_and_net_payment_fields',
+  CASE WHEN n > 0 AND ocd_pct >= 80 AND net_pct >= 99 AND bad_dates = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'rows=' || n || ' original_construction_date non-null %=' || ocd_pct || ' net_building_payment non-null %=' || net_pct
+    || ' sentinel/future construction dates=' || bad_dates
+FROM (SELECT COUNT(*) AS n,
+        ROUND(100.0 * COUNT(original_construction_date) / COUNT(*), 1) AS ocd_pct,
+        ROUND(100.0 * COUNT(net_building_payment) / COUNT(*), 1) AS net_pct,
+        COUNT(*) FILTER (WHERE original_construction_date < DATE '1000-01-01'
+                            OR original_construction_date > CURRENT_DATE) AS bad_dates
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/nfip_claims', allow_moved_paths := true));
+
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: nfip_policies (dqRowLimit-sampled)
 -- ─────────────────────────────────────────────────────────────
