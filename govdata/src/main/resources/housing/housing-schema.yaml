@@ -942,10 +942,14 @@ partitionedTables:
         Authorization: "Bearer ${HUD_TOKEN:}"
       response:
         format: json
+      # HUD allows 60 requests per minute per token. hostWide shares that budget across every
+      # HUD table and worker process; the backoff (5+10+20+40s) outlasts one window.
       rateLimit:
-        requestsPerSecond: 5.0
+        requestsPerSecond: 0.9
+        hostWide: true
         retryOn: [429, 500, 503]
         maxRetries: 4
+        retryBackoffMs: 5000
       rawCache:
         enabled: true
 
@@ -1038,10 +1042,14 @@ partitionedTables:
         Authorization: "Bearer ${HUD_TOKEN:}"
       response:
         format: json
+      # HUD allows 60 requests per minute per token. hostWide shares that budget across every
+      # HUD table and worker process; the backoff (5+10+20+40s) outlasts one window.
       rateLimit:
-        requestsPerSecond: 5.0
+        requestsPerSecond: 0.9
+        hostWide: true
         retryOn: [429, 500, 503]
         maxRetries: 4
+        retryBackoffMs: 5000
       rawCache:
         enabled: true
 
@@ -1149,10 +1157,14 @@ partitionedTables:
         Authorization: "Bearer ${HUD_TOKEN:}"
       response:
         format: json
+      # HUD allows 60 requests per minute per token. hostWide shares that budget across every
+      # HUD table and worker process; the backoff (5+10+20+40s) outlasts one window.
       rateLimit:
-        requestsPerSecond: 5.0
+        requestsPerSecond: 0.9
+        hostWide: true
         retryOn: [429, 500, 503]
         maxRetries: 4
+        retryBackoffMs: 5000
       rawCache:
         enabled: true
 

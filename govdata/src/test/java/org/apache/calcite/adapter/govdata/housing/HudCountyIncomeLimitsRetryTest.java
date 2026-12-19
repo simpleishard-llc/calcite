@@ -10,6 +10,7 @@
  */
 package org.apache.calcite.adapter.govdata.housing;
 
+import org.apache.calcite.adapter.file.etl.HttpSourceConfig;
 import org.apache.calcite.adapter.file.etl.RequestContext;
 
 import com.sun.net.httpserver.HttpServer;
@@ -73,10 +74,14 @@ class HudCountyIncomeLimitsRetryTest {
     dims.put("state", "01");
     Map<String, String> headers = new HashMap<String, String>();
     headers.put("Authorization", "Bearer t");
+    Map<String, Object> rateLimit = new HashMap<String, Object>();
+    rateLimit.put("requestsPerSecond", 20.0);
+    rateLimit.put("retryBackoffMs", 10);
     RequestContext context = RequestContext.builder()
         .url("http://127.0.0.1:" + server.getAddress().getPort() + "/hudapi/public/il/listCounties/01")
         .dimensionValues(dims)
         .headers(headers)
+        .rateLimit(HttpSourceConfig.RateLimitConfig.fromMap(rateLimit))
         .build();
     Iterator<Map<String, Object>> it =
         new HudCountyIncomeLimitsStreamingTransformer().fetchAndTransform(context);
