@@ -13588,12 +13588,23 @@
     "note": ""
    },
    "kind": "factual",
-   "test": "True if no five-year farm bill had a final Senate vote between December 2018 and December 2026. False if one did. Cannot be determined if Senate records cannot be read.",
+   "test": "True if no five-year farm bill had a final Senate vote after the December 11, 2018 vote on the 2018 farm bill and before December 17, 2026. False if one did. Cannot be determined if Senate records cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Senate's last final vote on a five-year farm bill before 2026 was the H.R. 2 conference report on December 11, 2018 (87-13), which is 8 years and 6 days before the December 17, 2026 speech. The warehouse shows no Senate roll call on the 2024 bill (H.R. 8467) or on H.R. 7567 (received in the Senate in May 2026) in between. The test's \"between December 2018 and December 2026\" wording would literally include the 2018 vote itself.",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT vote_chamber, bill_type, bill_number, action_date, action_text FROM law.bill_recorded_votes WHERE vote_chamber='Senate' AND ((vote_congress=115 AND bill_type='hr' AND bill_number=2) OR (vote_congress=119 AND bill_type='hr' AND bill_number=7567) OR (vote_congress=118 AND bill_type='hr' AND bill_number=8467)) ORDER BY action_date"
+    },
+    {
+     "label": "Congressional Record, Dec 17, 2026 (Boozman remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    }
+   ],
+   "check_run": "q279/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13622,10 +13633,19 @@
    "kind": "factual",
    "test": "True if the committee incorporated more than 100 bipartisan proposals in the draft. False if records show far fewer. Cannot be determined if only his account exists.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Senate Agriculture Committee's July 7, 2026 release says the June draft \"incorporates more than 100 bipartisan priorities\" and lists the bills it draws from. I counted about 80 listed items through Title VII, and I read only the first part of the page, so the Title VIII-onward items and the total are unconfirmed. The record also has no independent source for the count, and the release says \"priorities\" while the speech says \"parties\".",
+   "evidence": [
+    {
+     "label": "Senate Agriculture Committee release, Jul 7, 2026",
+     "url": "https://www.agriculture.senate.gov/newsroom/rep/press/release/farm-bill-20-built-for-farmers-with-more-than-100-bipartisan-measures"
+    },
+    {
+     "label": "Congressional Record, Dec 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    }
+   ],
+   "check_run": "q279/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13654,10 +13674,25 @@
    "kind": "factual",
    "test": "True if the farm bill authorizes voluntary year-round sale of E15. False if it does not. Cannot be determined if the bill text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 12808 of the enrolled H.R. 11270 (Nationwide Consumer and Fuel Retailer Choice Act) amends Clean Air Act Sec. 211(f)(4) and 211(h) so the Reid Vapor Pressure limit applies to fuel blends with 10 to 15 percent ethanol (E15) during the high ozone season. That permits E15 sale year-round without requiring any retailer to sell it. I read only excerpts of Sec. 12808, not its full text.",
+   "evidence": [
+    {
+     "label": "law.bill_text_versions (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+     "askamerica": true,
+     "sql": "SELECT version_type, url FROM law.bill_text_versions WHERE congress=119 AND bill_type='hr' AND bill_number=11270"
+    },
+    {
+     "label": "Enrolled text H.R. 11270 (Sec. 12808)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    },
+    {
+     "label": "Congressional Record S6641 (Boozman statement, Dec 17, 2026)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    }
+   ],
+   "check_run": "q281/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13686,10 +13721,19 @@
    "kind": "factual",
    "test": "True if the farm bill transfers the Food for Peace program to USDA. False if it does not. Cannot be determined if the bill text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The enrolled H.R. 11270 contains Title III, Subtitle A, \"Food for Peace Act\", Sec. 3101 \"Transfer of Authorities to the Secretary of Agriculture\". It amends the Food for Peace Act so the Secretary of Agriculture administers the program, and adds a transfer of assets and liabilities. The transfer runs for a \"covered period\" ending December 31, 2031, after which the bill calls for a recommendation on which agency should carry out the program.",
+   "evidence": [
+    {
+     "label": "Enrolled H.R. 11270",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    },
+    {
+     "label": "Congressional Record, Dec 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    }
+   ],
+   "check_run": "q279/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13718,10 +13762,19 @@
    "kind": "factual",
    "test": "True if the farm bill increases USDA farm loan limits. False if it does not. Cannot be determined if the bill text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Enrolled H.R. 11270 Sec. 5201 raises the guaranteed farm ownership loan limit from $1,750,000 to $3,500,000 and the direct limit from $600,000 to $850,000. A parallel section raises the operating loan limits (direct $400,000 to $750,000; guaranteed $1,750,000 to $3,000,000). The bill text does not use the phrase \"PACE Act\", which Boozman mentions elsewhere in his speech.",
+   "evidence": [
+    {
+     "label": "Enrolled H.R. 11270",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    },
+    {
+     "label": "Congressional Record, Dec 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    }
+   ],
+   "check_run": "q279/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13750,10 +13803,25 @@
    "kind": "factual",
    "test": "True if a farm bill vote received 92 votes in the Senate. False if the tally differs. Cannot be determined if the relevant vote cannot be identified.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Senate roll call 315 on Dec 17, 2026 was the cloture motion on H.R. 11270, and it was agreed to 92-7 with 1 not voting. So 92 of 100 senators voted yea, and the speech called it a procedural vote.",
+   "evidence": [
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT vote_date, roll_number, vote_result, vote_cast, count(*) n FROM law.member_roll_call_votes WHERE chamber='Senate' AND congress=119 AND vote_date >= '2026-12-14' GROUP BY vote_date, roll_number, vote_result, vote_cast ORDER BY vote_date, roll_number, vote_cast"
+    },
+    {
+     "label": "Senate roll call vote 119-2-00315",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00315.xml"
+    },
+    {
+     "label": "Congressional Record, Dec 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    }
+   ],
+   "check_run": "q282/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13782,10 +13850,29 @@
    "kind": "factual",
    "test": "True if the vote is among the most bipartisan Senate farm bill votes in over 50 years. False if several more bipartisan votes occurred. Cannot be determined if 'one of the most' is too loose.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The 92-7 cloture vote is higher than the 2018 Senate votes in the warehouse (89-3 cloture on the motion to proceed, 86-11 passage, 87-13 conference report), the 2014 votes (72-22 cloture, 68-32 conference report) and the 2013 passage vote (66-27). Final passage of H.R. 11270 on Dec 18 was 88-9. The warehouse's bill-vote tables start in the 111th Congress (2009), so the 50-year comparison, which includes the 2007-08 and 1996 votes, was not checked. \"One of the most\" is a loose quantifier, and the comparison mixes a procedural vote with past final-passage votes.",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, action_date, action_text FROM law.bill_recorded_votes WHERE (vote_congress=115 AND bill_type='hr' AND bill_number IN (2,2) ) OR (vote_congress=113 AND bill_type='hr' AND bill_number=2642) OR (vote_congress=110 AND bill_type='hr' AND bill_number=2419) OR (vote_congress=113 AND bill_type='s' AND bill_number=954) OR (vote_congress=115 AND bill_type='s' AND bill_number=3042) ORDER BY congress, action_date"
+    },
+    {
+     "label": "Senate roll call vote 119-2-00315",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00315.xml"
+    },
+    {
+     "label": "Senate roll call vote 119-2-00317",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00317.xml"
+    },
+    {
+     "label": "Congressional Record, Dec 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    }
+   ],
+   "check_run": "q282/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13812,12 +13899,29 @@
     "note": ""
    },
    "kind": "factual",
-   "test": "True if no farm bill was enacted between 2018 and December 2026. False if one was. Cannot be determined if extensions count.",
+   "test": "True if no farm bill was enacted after the 2018 farm bill (Public Law 115-334, Dec. 20, 2018) and before December 17, 2026. False if one was. Cannot be determined if extensions count.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The only farm bill enacted since 2018 is the Agriculture Improvement Act of 2018, which became Public Law 115-334 on Dec 20, 2018. H.R. 11270 had no law number as of the warehouse's latest action (Dec 15, 2026). The Congressional Record also quotes \"Congress has not enacted a comprehensive farm bill since 2018, and short-term extensions are not a long-term solution.\" I did not search for extensions or farm-program provisions enacted in other laws, so I cannot rule out a different reading of \"farm bill.\"",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, law_type, law_number, latest_action_date, latest_action_text FROM law.bills WHERE congress=115 AND bill_type='hr' AND bill_number=2"
+    },
+    {
+     "label": "law.bills (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, law_number, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=11270"
+    },
+    {
+     "label": "Congressional Record, Dec 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    }
+   ],
+   "check_run": "q282/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13848,10 +13952,31 @@
    "kind": "factual",
    "test": "True if official data show disruptions in U.S. farm export markets linked to tariffs. False if official data show no such disruption. Cannot be determined if the cause cannot be isolated.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Warehouse data show U.S. agricultural exports to China fell from $24.4B in 2024 to $8.3B in 2025 while world totals fell about 3%, which is a clear market disruption. No official source I read attributes that to tariffs, and \"uncertainty\" is not directly measurable, so the claim cannot be decided either way.",
+   "evidence": [
+    {
+     "label": "ag.agricultural_exports (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#agricultural_exports-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", country_name, SUM(value_usd)/1e9 AS bn FROM ag.agricultural_exports WHERE geo_level='country' AND country_name IN ('CHINA','CANADA','MEXICO') AND \"year\" IN (2023,2024,2025) GROUP BY \"year\", country_name ORDER BY country_name, \"year\""
+    },
+    {
+     "label": "ag.agricultural_exports (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#agricultural_exports-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", SUM(value_usd)/1e9 AS bn FROM ag.agricultural_exports WHERE geo_level='world' AND \"year\" IN (2023,2024,2025) GROUP BY \"year\" ORDER BY \"year\""
+    },
+    {
+     "label": "Congressional Record S6641 (Dec 17, 2026)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    },
+    {
+     "label": "USDA ERS outlook for US agricultural trade (loaded; no China or tariff text found)",
+     "url": "https://www.ers.usda.gov/topics/international-markets-us-trade/us-agricultural-trade/outlook-for-us-agricultural-trade"
+    }
+   ],
+   "check_run": "q284/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13880,10 +14005,25 @@
    "kind": "factual",
    "test": "True if official price data show diesel and fertilizer prices rising sharply in 2026. False if official data show stable or falling prices. Cannot be determined if 'soaring' turns on the comparison.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "EIA retail diesel rose from a $3.52 January 2026 average to $6.29 in September and was $5.15 in December, still about 46% above January. The World Bank reports its fertilizer price index up more than 12% in 2026Q1 and at its highest since October 2022 in April, with urea up 80% from February to April. Both rose sharply in 2026, though diesel has eased since its peak.",
+   "evidence": [
+    {
+     "label": "energy.eia_retail_gasoline_prices (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/energy/#eia_retail_gasoline_prices-table",
+     "askamerica": true,
+     "sql": "SELECT substr(report_date,1,7) m, round(avg(price_dollars_per_gallon),3) p, count(*) n FROM energy.eia_retail_gasoline_prices WHERE series_id LIKE '%EPD2D%NUS%' AND report_date >= '2025-10-01' GROUP BY substr(report_date,1,7) ORDER BY m"
+    },
+    {
+     "label": "Congressional Record S6641",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    },
+    {
+     "label": "World Bank Data Blog, Fertilizer prices surge",
+     "url": "https://blogs.worldbank.org/en/opendata/fertilizer-prices-surge-as-strait-of-hormuz-disruptions-tighten-"
+    }
+   ],
+   "check_run": "q285/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13912,10 +14052,23 @@
    "kind": "factual",
    "test": "True if official or market data show urea prices rose about 25 percent. False if data show a materially different change. Cannot be determined if the period is unspecified.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The speech gives no start date, end date or price series for \"25 percent\". The World Bank reports urea above $850 per metric ton in April, up 80% since February. Kpler says urea peaked in April and eased in May. Depending on the window and measure, the increase is above or below 25%, so the data neither confirm nor rule out the figure.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6641",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    },
+    {
+     "label": "World Bank Data Blog, Fertilizer prices surge",
+     "url": "https://blogs.worldbank.org/en/opendata/fertilizer-prices-surge-as-strait-of-hormuz-disruptions-tighten-"
+    },
+    {
+     "label": "Kpler, Urea's Gulf squeeze has eased",
+     "url": "https://www.kpler.com/zh-tw/blog/ureas-gulf-squeeze-has-eased-but-the-acreage-hit-is-locked-in"
+    }
+   ],
+   "check_run": "q285/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13944,10 +14097,29 @@
    "kind": "factual",
    "test": "True if official reports show the Iran war and a Strait of Hormuz blockade disrupted fertilizer and fuel supply chains. False if official reports show no disruption. Cannot be determined if the cause cannot be isolated.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The World Bank's April 2026 Commodity Markets Outlook, as summarized in its data blog, attributes the fertilizer price surge to export disruptions from the closure of the Strait of Hormuz. It cites Qatar's suspended urea and ammonia output, Iran's halted ammonia production and India's cut output on lower LNG supplies. EIA diesel prices jumped from $3.72 in February to $4.92 in March. Kpler says the strait later reopened, and the cause cannot be fully separated from other factors. The quoted statement says \"blockade\" where the sources say \"closure\" or \"disruption\".",
+   "evidence": [
+    {
+     "label": "energy.eia_retail_gasoline_prices (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/energy/#eia_retail_gasoline_prices-table",
+     "askamerica": true,
+     "sql": "SELECT substr(report_date,1,7) m, round(avg(price_dollars_per_gallon),3) p, count(*) n FROM energy.eia_retail_gasoline_prices WHERE series_id LIKE '%EPD2D%NUS%' AND report_date >= '2025-10-01' GROUP BY substr(report_date,1,7) ORDER BY m"
+    },
+    {
+     "label": "Congressional Record S6641",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    },
+    {
+     "label": "World Bank Data Blog, Fertilizer prices surge",
+     "url": "https://blogs.worldbank.org/en/opendata/fertilizer-prices-surge-as-strait-of-hormuz-disruptions-tighten-"
+    },
+    {
+     "label": "Kpler, Urea's Gulf squeeze has eased",
+     "url": "https://www.kpler.com/zh-tw/blog/ureas-gulf-squeeze-has-eased-but-the-acreage-hit-is-locked-in"
+    }
+   ],
+   "check_run": "q285/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13976,10 +14148,29 @@
    "kind": "factual",
    "test": "True if ethanol and biofuels make up about 10 percent of the U.S. gasoline supply. False if the share is materially different. Cannot be determined if the measure is unclear.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "DOE's Alternative Fuels Data Center says typical U.S. gasoline is E10 (10% ethanol) and more than 98% contains ethanol, and 2025 ethanol production of 16,494 million gallons is about 12% of the 136,970 million gallons of gasoline supplied (an upper bound, since it includes exports). On the test's gasoline measure this is about 10 percent. Read as all motor fuel including diesel, the share would be lower, and EIA's own ethanol-consumption pages could not be read.",
+   "evidence": [
+    {
+     "label": "energy.eia_petroleum_product_supplied_monthly (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/energy/#eia_petroleum_product_supplied_monthly-table",
+     "askamerica": true,
+     "sql": "SELECT report_year, COUNT(*) AS n, SUM(value)*42/1000 AS gal_million FROM energy.eia_petroleum_product_supplied_monthly WHERE series_id='MGFUPUS1' AND report_year IN (2023,2024,2025) GROUP BY report_year ORDER BY report_year"
+    },
+    {
+     "label": "Congressional Record S6641, Dec 17 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    },
+    {
+     "label": "DOE AFDC Ethanol Fuel Basics",
+     "url": "https://afdc.energy.gov/fuels/ethanol-fuel-basics"
+    },
+    {
+     "label": "Renewable Fuels Association, Annual Ethanol Production (EIA data)",
+     "url": "https://ethanolrfa.org/markets-and-statistics/annual-ethanol-production"
+    }
+   ],
+   "check_run": "q286/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14008,10 +14199,19 @@
    "kind": "factual",
    "test": "True if the farm bill doubles funding for USDA trade promotion programs. False if it does not. Cannot be determined if the bill text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The enrolled text of H.R. 11270 sets Section 3201 trade programs funding at roughly double current levels. The first clause (presumably the Market Access Program) goes from $200M in FY2026 to $400M in FY2027 and $433.5M a year for FY2028-31. The second (presumably the Foreign Market Development program) goes from $34.5M to $70.5M and then $82M. The fourth (presumably the Technical Assistance for Specialty Crops program) goes from $9M to $18M a year from FY2028. The text I retrieved did not name the programs, so matching them to MAP, FMD and TASC rests on the dollar amounts and clause order.",
+   "evidence": [
+    {
+     "label": "Enrolled H.R. 11270",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    },
+    {
+     "label": "Congressional Record, Dec 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    }
+   ],
+   "check_run": "q282/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14040,10 +14240,19 @@
    "kind": "factual",
    "test": "True if the farm bill restores conservation program funding and increases long-term conservation funding. False if it does not. Cannot be determined if the bill text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The enrolled bill raises the scheduled conservation funding for FY2027-2031. EQIP rises from $2.495B in 2027 to $3.455B in 2031, and CSP from $1.2B to $1.385B. I did not read the baseline or the earlier rescissions, so \"restored\" and \"increase long-term funding\" are not tested against them.",
+   "evidence": [
+    {
+     "label": "Enrolled H.R. 11270 (Sec. 2501, amending Sec. 1241 of the Food Security Act)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    },
+    {
+     "label": "Congressional Record S6641",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    }
+   ],
+   "check_run": "q283/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14256,10 +14465,19 @@
    "kind": "factual",
    "test": "True if the farm bill permanently authorizes USDA's ReConnect program. False if it does not. Cannot be determined if the bill text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Sec. 6201 amends Sec. 601 of the Rural Electrification Act, 7 U.S.C. 950bb, and renames it \"reconnect program\". It authorizes $350M per year for FY2027-2031 and extends subsection (m) from 2023 to 2031. A separate \"Sunset\" provision ends the program-funding authority in section 779 of the 2018 appropriations act, 270 days after enactment. The bill puts ReConnect in standing statute, but its funding authorization runs only through FY2031. Whether that counts as \"permanent\" depends on the reading, so I could not decide it either way.",
+   "evidence": [
+    {
+     "label": "Enrolled H.R. 11270 (Sec. 6201)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    },
+    {
+     "label": "Congressional Record S6641",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    }
+   ],
+   "check_run": "q283/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14290,10 +14508,19 @@
    "kind": "factual",
    "test": "True if records show Klobuchar visits all 87 Minnesota counties every year. False if records contradict it. Cannot be determined if only her account exists.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "KTTC reported on 2 October 2026 that she ended her tour of all 87 Minnesota counties in Freeborn County. That covers 2026 only. An \"every year\" record is not in the warehouse, and a search summary of a Star Tribune article said she did not complete the tour in 2019. I could not read that article (HTTP 429), so I left it out of the evidence.",
+   "evidence": [
+    {
+     "label": "KTTC, 2 October 2026",
+     "url": "https://www.kttc.com/2026/10/02/sen-klobuchar-caps-off-tour-all-minnesota-counties-freeborn-county/"
+    },
+    {
+     "label": "Congressional Record S6641",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    }
+   ],
+   "check_run": "q283/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14354,10 +14581,25 @@
    "kind": "factual",
    "test": "True if the House passed the farm bill with broad bipartisan support. False if the House vote was close or largely partisan. Cannot be determined if the roll call cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The House passed H.R. 11270 on 11 December 2026 by 376-43 (roll 355). Democrats voted 207-0 and Republicans 168-43, so both parties were well over a majority in favor.",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT action_date, action_text, url FROM law.bill_recorded_votes WHERE congress=119 AND bill_type='hr' AND bill_number=11270"
+    },
+    {
+     "label": "House Clerk roll 355",
+     "url": "https://clerk.house.gov/evs/2026/roll355.xml"
+    },
+    {
+     "label": "Congressional Record S6641",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    }
+   ],
+   "check_run": "q283/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14384,12 +14626,27 @@
     "note": ""
    },
    "kind": "factual",
-   "test": "True if no comprehensive farm bill was enacted between 2018 and December 2026. False if one was. Cannot be determined if extensions count.",
+   "test": "True if no comprehensive farm bill was enacted after the 2018 farm bill (Public Law 115-334, Dec. 20, 2018) and before December 17, 2026. False if one was. Cannot be determined if extensions count.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Congressional Record text contains the sentence. The warehouse shows the 2018 act (H.R. 2, P.L. 115-334, 2018-12-20) as the last farm bill enacted. H.R. 11270 had no law number as of its latest recorded action, a cloture motion on 2026-12-15, so it was not law before 2026-12-17. Short-term extensions are not a new comprehensive bill.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text, law_number FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number IN (11270, 1) UNION ALL SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text, law_number FROM law.bills WHERE title ILIKE '%Farm, Food, and National Security%' OR title ILIKE '%Agriculture Improvement Act of 2018%' FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record S6641",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    },
+    {
+     "label": "H.R. 11270 enrolled text (read for title only)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    }
+   ],
+   "check_run": "q287/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14418,10 +14675,23 @@
    "kind": "factual",
    "test": "True if the 2025 law raised reference prices 10 to 20 percent for all covered commodities. False if the increases differ. Cannot be determined if the law text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "P.L. 119-21 raised every reference price I could compare, by 10.1% to 20.7% over the 2014-act schedule. Rice rose 20.7% ($14.00 to $16.90), slightly above 20, so \"10 to 20 percent for all\" fits only on a rounded reading. Seed cotton and large chickpeas had no old value read.",
+   "evidence": [
+    {
+     "label": "P.L. 119-21 text",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm"
+    },
+    {
+     "label": "P.L. 113-79 (2014 farm bill) reference prices",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-113publ79/html/PLAW-113publ79.htm"
+    },
+    {
+     "label": "Congressional Record S6641",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    }
+   ],
+   "check_run": "q287/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14450,10 +14720,25 @@
    "kind": "factual",
    "test": "True if the farm bill permanently allows year-round sale of E15. False if it does not. Cannot be determined if the bill text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Section 12808 of the enrolled H.R. 11270 permanently amends Clean Air Act sections 211(f)(4) and 211(h) so the Reid Vapor Pressure limit covers blends of 10 to 15 percent ethanol, with no sunset found in that section. I read the section through search snippets rather than as continuous text, so a final subsection I did not see is possible.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=11270"
+    },
+    {
+     "label": "H.R. 11270 enrolled text, Sec. 12808",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    },
+    {
+     "label": "Congressional Record, Senate, 2026-12-17",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    }
+   ],
+   "check_run": "q288/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14485,10 +14770,27 @@
    "kind": "factual",
    "test": "True if the farm bill contains a provision protecting crop insurance coverage for producers affected by the Fargo-Moorhead Diversion Project. False if it does not. Cannot be determined if the bill text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 11010 of the enrolled H.R. 11270 adds a crop-insurance yield exclusion, so a producer's recorded or appraised yield is excluded for any crop year it was \"adversely impacted due to the operation of\" the project in row 4 of the table in WRRDA 2014 sec. 7002(2). That row is the Fargo-Moorhead Metro project. The bill text never uses the words \"Fargo\", \"Moorhead\" or \"diversion\", so the project is identified only through the WRRDA cross-reference.",
+   "evidence": [
+    {
+     "label": "H.R. 11270 enrolled",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    },
+    {
+     "label": "H.R. 11270 engrossed (no match for Fargo, Moorhead or diversion, so the exclusion is not worded as a named provision there; I did not read its yield-determination section)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270eh/html/BILLS-119hr11270eh.htm"
+    },
+    {
+     "label": "WRRDA 2014, P.L. 113-121",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-113publ121/html/PLAW-113publ121.htm"
+    },
+    {
+     "label": "Congressional Record S6641",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    }
+   ],
+   "check_run": "q287/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14517,10 +14819,23 @@
    "kind": "factual",
    "test": "True if an agricultural disaster package providing more than $20 billion is enacted or pending as described. False if the package is materially smaller or does not exist. Cannot be determined if the package's status or size cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The package exists only as an unreleased proposal. Hoeven says it \"would provide more than $20 billion,\" DTN reports he \"can't release it yet,\" and one outlet reports a $20–25 billion estimate with longer odds before year-end. No bill text or official figure was read, and the House budget resolution carried $12 billion, so the size and status cannot be confirmed.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Senate, Dec 17 2026 (Hoeven statement)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    },
+    {
+     "label": "DTN Washington Insider, Dec 10 2026",
+     "url": "https://www.dtnpf.com/agriculture/web/ag/columns/washington-insider/article/2026/12/10/senate-moves-toward-house-cr-farm"
+    },
+    {
+     "label": "American Ag Network, Dec 18 2026",
+     "url": "https://www.americanagnetwork.com/2026/12/18/farm-bill-clears-congress-after-years-of-delay/"
+    }
+   ],
+   "check_run": "q289/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14613,10 +14928,15 @@
    "kind": "factual",
    "test": "True if no prominent man linked to Epstein other than Epstein has been jailed for abusing girls and young women. False if any such man is in prison for those crimes. Cannot be determined if 'powerful' and 'associated' are too loose to test.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "I found no report of any man tied to Epstein, other than Epstein, imprisoned for abusing girls or young women. Ghislaine Maxwell is imprisoned, but she is a woman. Andrew Mountbatten-Windsor and Peter Mandelson were arrested in February 2026 and released under investigation; I read only search snippets on this, not the pages. \"Powerful\" and \"associated\" are too loose, and a search for an absence cannot settle it.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Merkley floor speech (quote located)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    }
+   ],
+   "check_run": "q290/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14645,10 +14965,23 @@
    "kind": "factual",
    "test": "True if official figures show over 3 million Epstein files were not released. False if official figures show far fewer withheld. Cannot be determined if no official figure exists.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "DOJ's own letter says more than 6 million pages were identified as potentially responsive and nearly 3.5 million were released. That leaves about 2.5 million not released, not \"over 3 million\", and much of it is duplicate material. DOJ states no total withheld figure, and about 200,000 pages are withheld or redacted under privilege. Blanche's \"nearly 3 million withheld\" came only from search snippets.",
+   "evidence": [
+    {
+     "label": "DOJ letter to Congress, Jan. 30, 2026",
+     "url": "https://www.justice.gov/letter-to-congress.pdf"
+    },
+    {
+     "label": "DOJ press release, 3.5 million pages",
+     "url": "https://www.justice.gov/opa/pr/department-justice-publishes-35-million-responsive-pages-compliance-epstein-files"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    }
+   ],
+   "check_run": "q290/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14677,10 +15010,25 @@
    "kind": "factual",
    "test": "True if Trump vetoed the bill late on the night of Dec. 16, 2026. False if he vetoed it at another time. Cannot be determined if the veto time is not on record.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse records \"Vetoed by President\" on 2026-12-16, with the House veto message debate logged at 23:38:42 that night. NPR/OPB reports Trump vetoed \"late Wednesday,\" with the message read on the House floor just after 11:30 p.m. Merkley spoke on Dec. 17, so \"last night\" is Dec. 16.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_seq, action_date, action_time, text, action_type FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=185 AND action_date >= '2026-12-01' ORDER BY action_seq"
+    },
+    {
+     "label": "OPB/NPR, Trump vetoes Epstein transparency bill",
+     "url": "https://www.opb.org/article/2026/12/17/trump-vetoes-epstein-transparency-bill/"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    }
+   ],
+   "check_run": "q290/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14691,7 +15039,7 @@
    "speaker": "Jeff Merkley",
    "office": "U.S. Senator from Oregon",
    "party": "D",
-   "context": "Senate floor speech on December 17, 2026, about the House vote on the first Epstein Files Transparency Act.",
+   "context": "Senate floor speech on December 17, 2026, about a House vote on an Epstein files transparency bill, said just after describing the Epstein Files Transparency Act II.",
    "topic": "Epstein files",
    "broad_topic": "Crime and Policing",
    "speaker_state": "OR",
@@ -14707,12 +15055,27 @@
     "note": ""
    },
    "kind": "factual",
-   "test": "True if the House passed the first Epstein files bill by about 400 to 4. False if the vote differs materially. Cannot be determined if the roll call cannot be read.",
+   "test": "True if the House vote he refers to passed by about 400 to 4. False if that vote differs materially. Cannot be determined if the passage does not make clear which vote he means.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Record does not make clear which vote he means: he says 'that Epstein files transparency bill' right after describing Act II, then refers to the House passing Act No. 2 'on a vote that started at 10:15', the veto override. The House passed the first act (H.R. 4405) 427-1 on Nov. 18, 2025, which the 4 noes do not fit, and passed Act II (H.R. 185) 419-4 on Dec. 1, 2026, which fits.",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT bill_number, action_date, action_text, vote_chamber, roll_number, vote_date, url FROM law.bill_recorded_votes WHERE congress=119 AND bill_type='hr' AND bill_number IN (4405,185) ORDER BY bill_number, action_date"
+    },
+    {
+     "label": "House Clerk roll 289 XML",
+     "url": "https://clerk.house.gov/evs/2025/roll289.xml"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    }
+   ],
+   "check_run": "q290/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14741,10 +15104,19 @@
    "kind": "factual",
    "test": "True if the Act authorizes state attorneys general to sue for release of files on behalf of injured third parties. False if it does not. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 4(a)(1) of the enrolled bill lets a State attorney general, district attorney or other authorized State officer sue the U.S. Attorney General \"on behalf of such State or the residents thereof\" over unlawful withholding or redaction of covered records. Victims may also sue on their own behalf. The \"third-party injured individuals\" wording fits the \"residents\" language, which Sec. 4(a)(3) ties to harm to residents.",
+   "evidence": [
+    {
+     "label": "H.R. 185 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185enr/html/BILLS-119hr185enr.htm"
+    },
+    {
+     "label": "Congressional Record S6641",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    }
+   ],
+   "check_run": "q291/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14773,10 +15145,19 @@
    "kind": "factual",
    "test": "True if the Act makes concealment of covered files by DOJ or FBI personnel a criminal offense. False if it sets no criminal penalty. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 4(f)(1) says any DOJ, FBI or U.S. Attorney's office officer or employee who \"conceals, removes, destroys... withholds\" covered records \"shall be fined or imprisoned\" under 18 U.S.C. 1001, 1505, 1519 and 2071, subject to those statutes' mens rea requirements. That makes concealment by DOJ or FBI personnel a criminal offense. The \"as they have to this date\" clause is a factual assertion about past conduct, and I did not test it.",
+   "evidence": [
+    {
+     "label": "H.R. 185 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185enr/html/BILLS-119hr185enr.htm"
+    },
+    {
+     "label": "Congressional Record S6641",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    }
+   ],
+   "check_run": "q291/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14807,10 +15188,19 @@
    "kind": "factual",
    "test": "True if Massie lost his 2026 primary for reelection. False if he won it. Cannot be determined if results cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Ballotpedia reports that Ed Gallrein defeated incumbent Massie in the May 19, 2026 Republican primary for Kentucky's 4th District. Ballotpedia is a secondary compilation, not the state election authority, and no source read says otherwise.",
+   "evidence": [
+    {
+     "label": "Ballotpedia News",
+     "url": "https://news.ballotpedia.org/2026/05/20/ed-gallrein-defeated-incumbent-rep-thomas-massie-in-the-republican-primary-for-kentuckys-4th-congressional-district-on-may-19-2026/"
+    },
+    {
+     "label": "Congressional Record S6641",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    }
+   ],
+   "check_run": "q291/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14871,10 +15261,19 @@
    "kind": "factual",
    "test": "True if official records show redactions concealed the names of Epstein's associates. False if official records show redactions protected only victims. Cannot be determined if only reporting exists.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "No official record on the point was read. NPR's February 6, 2026 report covers DOJ's letter to SDNY judges acknowledging redaction errors in the release, but it does not establish that redactions were made to cover up associates, so the intent clause is unresolved.",
+   "evidence": [
+    {
+     "label": "NPR, DOJ admits redaction errors",
+     "url": "https://www.npr.org/2026/02/06/nx-s1-5702692/latest-release-of-epstein-files-puts-spotlight-on-prominent-names"
+    },
+    {
+     "label": "Congressional Record S6641",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    }
+   ],
+   "check_run": "q291/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14903,10 +15302,25 @@
    "kind": "factual",
    "test": "True if Trump's veto was signed after 11 p.m. on Dec. 16, 2026. False if signed earlier. Cannot be determined if the time is not on record.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The veto message is dated December 16, 2026, and the warehouse bill-actions table shows the House spreading the message on the Journal at 23:38:42 that day, so it reached the House after 11 p.m. on Dec. 16. The exact time Trump signed the veto is on no record I could read: the table's action_time is blank for \"Vetoed by President.\" The test needs a signing time, and none is on record.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "select bill_number, action_seq, action_date, action_time, action_type, text from law.bill_actions where congress=119 and bill_type='hr' and bill_number in (4405,185) and (action_type in ('President','Veto','BecameLaw') or action_seq>=0) order by bill_number, action_seq desc fetch first 40 rows only"
+    },
+    {
+     "label": "Congressional Record, Dec. 17, 2026 (veto message and Luján remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    },
+    {
+     "label": "AP via Boston Globe",
+     "url": "https://www.bostonglobe.com/2026/12/16/nation/trump-administration-jeffrey-epstein-files-bill/"
+    }
+   ],
+   "check_run": "q292/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14935,10 +15349,23 @@
    "kind": "factual",
    "test": "True if an official finding shows DOJ failed to comply with the first Epstein files law. False if an official review found compliance. Cannot be determined if the evidence is only competing assertions.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "On June 25, 2026, Judge Emmet Sullivan concluded DOJ had likely violated the first Act and ordered it to release more records or explain why not. DOJ's reported response (acting AG Blanche, by USA Today via Reuters, not read in the court filing itself) was that further release was unwarranted, and DOJ's own release says it published 3.5 million pages \"in compliance with\" the Act. That is a preliminary, \"likely\" finding in a case that remains open, with no ruling or official review found either way. I read nothing on why Congress took up the second bill.",
+   "evidence": [
+    {
+     "label": "USA Today via Spokesman-Review",
+     "url": "https://www.spokesman.com/stories/2026/jul/02/doj-defends-decision-to-withhold-millions-of-epste/"
+    },
+    {
+     "label": "DOJ press release, Jan. 30, 2026",
+     "url": "https://www.justice.gov/opa/pr/department-justice-publishes-35-million-responsive-pages-compliance-epstein-files"
+    },
+    {
+     "label": "DOJ letter to Congress",
+     "url": "https://www.justice.gov/letter-to-congress.pdf"
+    }
+   ],
+   "check_run": "q292/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15010,10 +15437,25 @@
    "kind": "factual",
    "test": "True if Congress passed the first Epstein files law more than a year before Dec. 17, 2026, requiring DOJ to release the files. False if it passed later. Cannot be determined if the enactment date cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "H.R. 4405 became Public Law 119-38 on Nov. 19, 2025, which is 13 months before Dec. 17, 2026. Section 2(a) requires the Attorney General to make public all unclassified Epstein-related DOJ records within 30 days.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "select congress, bill_type, bill_number, title, latest_action_date, latest_action_text, law_number from law.bills where congress=119 and ((bill_type='hr' and bill_number in (4405,185)))"
+    },
+    {
+     "label": "Public Law 119-38 text",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ38/html/PLAW-119publ38.htm"
+    },
+    {
+     "label": "DOJ press release, Jan. 30, 2026",
+     "url": "https://www.justice.gov/opa/pr/department-justice-publishes-35-million-responsive-pages-compliance-epstein-files"
+    }
+   ],
+   "check_run": "q292/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15042,10 +15484,27 @@
    "kind": "factual",
    "test": "True if official figures show millions of Epstein records not released. False if official figures show fewer than one million withheld. Cannot be determined if no official figure exists.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "DOJ's letter to Congress says more than 6 million pages were identified as potentially responsive and nearly 3.5 million were released. The roughly 2.5 million withheld figure comes from the USA Today/Reuters report, not a DOJ-published count, and DOJ says it withheld only duplicates, privileged, violence-depicting and unrelated items. The test needs an official figure, and none is published. DOJ's own numbers imply roughly 2.5 million pages not released, but no official figure labels them \"withheld\" or says whether they fall within the Act.",
+   "evidence": [
+    {
+     "label": "DOJ letter to Congress",
+     "url": "https://www.justice.gov/letter-to-congress.pdf"
+    },
+    {
+     "label": "DOJ press release, Jan. 30, 2026",
+     "url": "https://www.justice.gov/opa/pr/department-justice-publishes-35-million-responsive-pages-compliance-epstein-files"
+    },
+    {
+     "label": "USA Today via Spokesman-Review",
+     "url": "https://www.spokesman.com/stories/2026/jul/02/doj-defends-decision-to-withhold-millions-of-epste/"
+    },
+    {
+     "label": "Congressional Record, Dec. 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    }
+   ],
+   "check_run": "q292/askamerica/2026-12-19",
    "counter_statements": [
     304
    ],
@@ -15078,10 +15537,23 @@
    "kind": "factual",
    "test": "True if court records or official investigations document Epstein abusing women and girls at Zorro Ranch. False if none do. Cannot be determined if only reporting exists.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Sworn testimony in Giuffre v. Maxwell (S.D.N.Y., deposition May 3, 2016) says Virginia Giuffre had sexual contact with Maxwell at \"the house in New Mexico\", and that Maxwell sent her to New Mexico. That is an accuser's allegation in a court record. It does not use the name \"Zorro Ranch\", names no other victim, and is not a finding. NPR (May 21, 2026) reports that court documents place early abuse accusations at the ranch, and that New Mexico reopened its criminal investigation (closed in 2019) and a House \"Truth Commission\" is still investigating. The Record text quoted the speaker's wording; it does not speak to whether any record documents it. Court-record allegations exist, but I found no adjudicated or official finding of abuse of \"women and girls\" there.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6641",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    },
+    {
+     "label": "Giuffre deposition 5/3/2016 (pp. 156, 53 of exhibit)",
+     "url": "https://assets.documentcloud.org/documents/7011492/Virginia-Giuffre-Deposition-May-2016.pdf"
+    },
+    {
+     "label": "NPR, Amid allegations of abuse on Epstein's Zorro Ranch",
+     "url": "https://www.npr.org/2026/05/21/nx-s1-5816037/amid-allegations-of-abuse-on-epsteins-zorro-ranch-new-mexico-opens-new-probes"
+    }
+   ],
+   "check_run": "q293/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15110,10 +15582,29 @@
    "kind": "factual",
    "test": "True if the House voted by well over two-thirds to override the veto. False if the vote was close or failed. Cannot be determined if the roll call cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Clerk roll 379 (H.R. 185, passage over the President's objections, Dec 17, 2026, 10:46 AM) passed 415-5. That is Republicans 204-5, Democrats 210-0 and one independent yea, with 12 not voting. 415 of 420 votes cast is about 98.8%, well over two-thirds. Roll Call reports the same 415-5 tally.",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT action_date, action_text, url FROM law.bill_recorded_votes WHERE congress = 119 AND bill_type ILIKE 'hr' AND bill_number = 185 ORDER BY action_date"
+    },
+    {
+     "label": "House Clerk roll 379",
+     "url": "https://clerk.house.gov/evs/2026/roll379.xml"
+    },
+    {
+     "label": "Roll Call",
+     "url": "https://rollcall.com/2026/12/17/veto-override-epstein-trump"
+    },
+    {
+     "label": "Congressional Record S6641",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    }
+   ],
+   "check_run": "q293/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15206,10 +15697,15 @@
    "kind": "factual",
    "test": "True if the White House veto message cites harm to Epstein's victims as a reason for the veto. False if it does not. Cannot be determined if the message cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The veto message printed in the Congressional Record says H.R. 185 \"would harm Epstein's victims and innocent witnesses\". It also says the bill would disclose victims' identities without consent and that \"I cannot allow for victims to become political pawns\". Harm to victims is therefore cited as a reason for the veto. The speaker's \"invoked the very victims\" wording matches that rationale. The message also gives other reasons, including federalism and state suits.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6641-S6643 (veto message text)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    }
+   ],
+   "check_run": "q293/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15238,10 +15734,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the administration has imposed measures blocking energy shipments to Cuba for nearly a year. False if no such measures exist. Cannot be determined if 'blockade' turns on legal definition.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The January 29, 2026 executive order set up a tariff process against countries supplying oil to Cuba. The Coast Guard has since confirmed it stopped vessels carrying fuel to Cuba, with the stops reported on October 2, 2026, and described this as resuming enforcement of the embargo on fuel shipments. That puts measures blocking energy shipments at about 10.5 months by the December 17 speech. The Supreme Court struck down the IEEPA tariff authority, the March 2026 Russian tanker was allowed through and some emergency shipments were permitted, so the blockade was porous. The administration does not call it a blockade, which this test treats as a label question.",
+   "evidence": [
+    {
+     "label": "White House fact sheet, Jan 29 2026",
+     "url": "https://www.whitehouse.gov/fact-sheets/2026/01/fact-sheet-president-donald-j-trump-addresses-threats-to-the-united-states-by-the-government-of-cuba"
+    },
+    {
+     "label": "Holland & Knight, EO analysis",
+     "url": "https://www.hklaw.com/en/insights/publications/2026/02/new-executive-order-opens-door-to-tariffs-on-countries"
+    },
+    {
+     "label": "Maritime Executive, Coast Guard stops vessels carrying oil to Cuba, Oct 2 2026",
+     "url": "https://maritime-executive.com/article/us-coast-guard-has-stopped-vessels-carrying-oil-to-cuba"
+    },
+    {
+     "label": "Newsweek, Dec 2026",
+     "url": "https://newsweek.com/trump-says-cuba-will-soon-be-free-12797075"
+    },
+    {
+     "label": "Congressional Record, Welch, Dec 17 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6648.htm"
+    }
+   ],
+   "check_run": "q294/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15270,10 +15787,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official or international data (FAO, Cuban government) show a collapse in Cuban agricultural output attributed to U.S. measures. False if data show stable output. Cannot be determined if the cause cannot be isolated.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Cuban official figures relayed by EFE and CiberCuba put the 2024-25 sugar harvest below 150,000 tons, a century low, and attribute it to cane shortages, blackouts, fuel shortages and deteriorating infrastructure, not only U.S. measures. I found no FAO or Cuban government series showing a collapse in total agricultural output attributed to the U.S. blockade. \"Virtually collapsed\" is a loose quantifier, and the U.S. contribution cannot be separated from Cuba's own structural problems. The sugar figures are second-hand reports of official data, not a primary data file.",
+   "evidence": [
+    {
+     "label": "CiberCuba, sugar output falls below 150,000 t (citing EFE and official sources)",
+     "url": "https://en.cibercuba.com/node/308606"
+    },
+    {
+     "label": "Congressional Record, Welch, Dec 17 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6648.htm"
+    }
+   ],
+   "check_run": "q294/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15302,10 +15828,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if no public statement by Trump says he wants Cuba to become a democracy. False if any public Trump statement says so. Cannot be determined if the record cannot be searched fully.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "Trump's May 20, 2017 Statement on Cuban Independence Day, archived by the American Presidency Project, says 'The Cuban people deserve a government that peacefully upholds democratic values, economic liberties, religious freedoms, and human rights, and my Administration is committed to achieving that vision.' That is a public Trump statement in favor of a democratic Cuba; his full public record was not searched.",
+   "evidence": [
+    {
+     "label": "UCSB, Trump statement on Cuban Independence Day",
+     "url": "https://www.presidency.ucsb.edu/documents/statement-cuban-independence-day-0"
+    },
+    {
+     "label": "Newsweek, Trump at Reagan National Defense Forum",
+     "url": "https://newsweek.com/trump-says-cuba-will-soon-be-free-12797075"
+    },
+    {
+     "label": "Congressional Record, Welch, Dec 17 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6648.htm"
+    }
+   ],
+   "check_run": "q294/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15404,10 +15943,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if U.S. assistance to Colombia under the Trump administration was cut by about half. False if the cut was materially different. Cannot be determined if aid figures cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Colombia obligations in the warehouse were $743M in FY2023, $586M in FY2024 and $390M in FY2025, so the drop is about 33% against FY2024 and about 47% against FY2023. FY2026 is partial ($34M obligated), and \"cut by half\" names no baseline year, so no ordinary reading is confirmed or ruled out.",
+   "evidence": [
+    {
+     "label": "fiscal.foreign_assistance_by_country (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#foreign_assistance_by_country-table",
+     "askamerica": true,
+     "sql": "SELECT fiscal_year, transaction_type, SUM(current_amount) AS amt FROM fiscal.foreign_assistance_by_country WHERE country_name = 'Colombia' AND fiscal_year >= 2023 GROUP BY fiscal_year, transaction_type ORDER BY fiscal_year, transaction_type"
+    },
+    {
+     "label": "Congressional Record S6648 (Welch speech, 2026-12-17)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6648.htm"
+    }
+   ],
+   "check_run": "q295/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15436,10 +15986,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if U.S. assistance to Colombia historically exceeded $500 million a year across military, counternarcotics, economic and humanitarian aid. False if it was materially lower. Cannot be determined if aid data cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Colombia obligations exceeded $500M in 17 of the 25 fiscal years FY2001-FY2025 (and 16 of 25 in disbursements). Obligations in the other 8 years ran from $253M to $494M, which fits \"more than $500 million annually\" as a loose characterization of the Plan Colombia era. A strict every-year reading would not hold, since FY2001 was $264M and FY2013 was $253M.",
+   "evidence": [
+    {
+     "label": "fiscal.foreign_assistance_by_country (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#foreign_assistance_by_country-table",
+     "askamerica": true,
+     "sql": "SELECT fiscal_year, transaction_type, SUM(current_amount) AS amt, SUM(constant_amount) AS cst FROM fiscal.foreign_assistance_by_country WHERE country_name = 'Colombia' AND transaction_type IN ('Obligations','Disbursements') GROUP BY fiscal_year, transaction_type ORDER BY fiscal_year, transaction_type"
+    },
+    {
+     "label": "Congressional Record S6648 (Welch speech, 2026-12-17)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6648.htm"
+    }
+   ],
+   "check_run": "q295/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15534,10 +16095,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a published poll found 92 percent of Texas voters concerned about homeowners insurance costs. False if the poll shows a different figure. Cannot be determined if the poll cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Impact Research's July 23-27, 2025 poll of 500 Texas registered voters (Climate Power memo, Aug. 1, 2025) reports \"Nearly all Texas homeowners (92%) are concerned about the cost of their home insurance premiums.\" The figure matches, but its base is homeowners, not all Texas voters, and the memo gives no voter-wide figure.",
+   "evidence": [
+    {
+     "label": "Impact Research Texas home insurance poll memo",
+     "url": "https://climatepower.us/wp-content/uploads/2025/08/TEXAS-HOME-INSURANCE-POLL-MEMO.pdf"
+    },
+    {
+     "label": "Congressional Record, Dec. 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6648.htm"
+    }
+   ],
+   "check_run": "q296/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15568,10 +16138,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a published poll found 46 percent of Florida Trump voters blame climate change for worse storms. False if the poll shows a different figure. Cannot be determined if the poll cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "I could not find a published poll giving 46 percent of Florida Trump voters blaming climate change for worse storms and hurricanes. The nearest poll I read, MediaLab@FAU (April 2025), found about 40.6% of Florida Trump voters agreed hurricanes have become more destructive due to climate change. That is a different question and an earlier poll, so it does not contradict the claim.",
+   "evidence": [
+    {
+     "label": "WUSF/WLRN report on the MediaLab@FAU poll",
+     "url": "https://www.wusf.org/weather/2025-04-29/floridians-say-hurricanes-worsening-due-to-climate-change-trump-republicans-agree-says-poll"
+    },
+    {
+     "label": "Whitehouse speech page, which gives no pollster",
+     "url": "https://www.whitehouse.senate.gov/news/speeches/ttwu-309-the-climate-dangers-ahead-and-the-path-to-climate-safety/"
+    },
+    {
+     "label": "Climate Power polling page, no Florida item",
+     "url": "https://climatepower.us/resource_tax/polling/"
+    },
+    {
+     "label": "Third Way insurance and climate memo, no 46% figure",
+     "url": "https://www.thirdway.org/memo/have-rising-insurance-rates-made-americans-more-supportive-of-climate-action"
+    }
+   ],
+   "check_run": "q296/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15600,10 +16187,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if The Economist published an estimate of a $25 trillion hit to global real estate. False if it did not. Cannot be determined if the article cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Economist's April 11, 2024 leader \"Global warming is coming for your home\" estimated climate change and the fight against it could erase about 9% of global housing value by 2050, or roughly $25 trillion. I could not read the Economist page itself (HTTP 403, also on the AMP copy). The article's content comes from a secondary blog post and search summaries that quote it, so the grade rests on those.",
+   "evidence": [
+    {
+     "label": "Pacheco-Torgal post on the Economist article, which links economist.com",
+     "url": "https://pachecotorgal.com/2024/04/14/the-economist-the-25-trillion-dilemma-of-climate-change-threat-on-residential-properties/"
+    },
+    {
+     "label": "Congressional Record, Dec. 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6648.htm"
+    }
+   ],
+   "check_run": "q296/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15632,10 +16228,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Freddie Mac's chief economist warned of a coastal property values crash comparable to 2008. False if no such statement exists. Cannot be determined if the statement cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "I found no source in which Freddie Mac's chief economist used the phrase \"coastal property values crash\" or likened it to 2008. What is documented is that Sean Becketti, Freddie Mac chief economist 2015-2017, co-wrote the 2016 \"Life's A Beach\" piece on flood risk and housing, and New America reports he speculated some houses could become uninsurable and unmarketable. The Senate Budget Committee testimony I read has no \"crash\" or \"2008\", and Freddie Mac's April 2016 Insight PDF returned HTTP 404, so I could not read it.",
+   "evidence": [
+    {
+     "label": "Becketti Senate Budget Committee testimony",
+     "url": "https://www.budget.senate.gov/imo/media/doc/Dr.%20Sean%20Becketti%20-%20Testimony%20-%20Senate%20Budget%20Committee.pdf"
+    },
+    {
+     "label": "New America, \"Those Who Stay\"",
+     "url": "https://www.newamerica.org/future-land-housing/reports/housing-and-climate-change-in-the-united-states/ii-those-who-stay/"
+    },
+    {
+     "label": "Whitehouse speech page",
+     "url": "https://www.whitehouse.senate.gov/news/speeches/ttwu-309-the-climate-dangers-ahead-and-the-path-to-climate-safety/"
+    }
+   ],
+   "check_run": "q296/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15739,10 +16348,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if EIA data show about 90 percent of new U.S. generating capacity is clean power. False if the share is materially lower. Cannot be determined if the period is unclear.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Warehouse EIA-860 shows clean (solar, wind, hydro, nuclear, geothermal) capacity was 62% of new nameplate capacity in 2023, or 78% counting storage, and 64–78% (without storage) or 77–81% (with storage) for 2020–2022. The data end at 2023 and the period in the speech is unstated, so the 2024–25 additions that might approach 90% could not be tested.",
+   "evidence": [
+    {
+     "label": "energy.eia_power_plants (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/energy/#eia_power_plants-table",
+     "askamerica": true,
+     "sql": "SELECT operating_year, SUM(nameplate_capacity_mw) AS total, SUM(CASE WHEN energy_source_1 IN ('SUN','WND','WAT','NUC','GEO') THEN nameplate_capacity_mw ELSE 0 END) AS clean_gen, SUM(CASE WHEN energy_source_1 IN ('SUN','WND','WAT','NUC','GEO','MWH') THEN nameplate_capacity_mw ELSE 0 END) AS clean_incl_storage, SUM(CASE WHEN energy_source_1 IN ('NG','BIT','SUB','DFO','RFO','LIG','OG','WC','PC') THEN nameplate_capacity_mw ELSE 0 END) AS fossil FROM energy.eia_power_plants WHERE report_year=2023 AND operating_status IN ('OP','SB','OA','OS') AND operating_year BETWEEN 2018 AND 2023 GROUP BY operating_year ORDER BY operating_year"
+    },
+    {
+     "label": "Congressional Record Dec 17 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6648.htm"
+    }
+   ],
+   "check_run": "q297/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15773,10 +16393,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a contracted offshore wind project serving Rhode Island delivers power at about 9 cents per kilowatt-hour. False if contract prices differ materially. Cannot be determined if contract prices cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Rhode Island Office of Energy Resources presentation gives the Revolution Wind contract at a flat $98.425/MWh (9.8425 cents/kWh) for 20 years, and Vineyard Wind (Massachusetts) at 8.84 cents. The Rhode Island contract is about 9.8 cents, so \"9 cents\" is a loose truncation that is not exactly supported.",
+   "evidence": [
+    {
+     "label": "RI Office of Energy Resources Revolution Wind PPA assessment",
+     "url": "https://energy.ri.gov/sites/g/files/xkgbur741/files/2026-04/RI%20Office%20of%20Energy%20Resources%20-%20Assessment%20and%20Analysis%20of%20Revolution%20Wind%20Power%20Purchase%20Agreement%20Presentation.pdf"
+    },
+    {
+     "label": "RI.gov 2019 governor release",
+     "url": "https://www.ri.gov/press/view/35210"
+    },
+    {
+     "label": "Congressional Record Dec 17 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6648.htm"
+    }
+   ],
+   "check_run": "q297/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15805,10 +16438,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if an official analysis shows the BAAJA bill cuts carbon emissions at gigaton scale. False if analysis shows far smaller reductions. Cannot be determined if no analysis exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "No official (CBO or agency) analysis was found. The Peters FAQ claims 1.5 Gt avoided and a modeled 20% power-sector CO2 cut. The WRI summary of four private models gives ranges from near-zero change to 107–210 Mt per year, so a gigaton-scale cumulative saving is possible in some models but \"starting now\" is not established.",
+   "evidence": [
+    {
+     "label": "Rep. Scott Peters BAAJA FAQ",
+     "url": "https://scottpeters.house.gov/baaja-faq"
+    },
+    {
+     "label": "WRI BAAJA explainer",
+     "url": "https://www.wri.org/insights/bipartisan-american-affordability-jobs-act-energy-permitting-bill-explained"
+    },
+    {
+     "label": "Congressional Record Dec 17 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6648.htm"
+    }
+   ],
+   "check_run": "q297/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15837,10 +16483,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if CDC data show suicide is the second leading cause of death for Americans aged 15 to 24. False if it ranks differently. Cannot be determined if the latest data cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "CDC's WISQARS 2023 chart for ages 15-24 lists unintentional injury first (30,163 deaths), suicide second (8,453) and homicide third (5,828). 2023 is the latest year I could read.",
+   "evidence": [
+    {
+     "label": "CDC WISQARS leading causes of death by age group 2023",
+     "url": "https://wisqars-viz.cdc.gov/pdfs/leading-causes-of-death-by-age-group_2023_508.pdf"
+    },
+    {
+     "label": "Congressional Record, Dec 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6652-2.htm"
+    }
+   ],
+   "check_run": "q298/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15869,10 +16524,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a published survey shows 98 percent of 988 callers said the line helped. False if the figure differs materially. Cannot be determined if no survey is found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "A peer-reviewed study of Lifeline callers (Gould et al., Suicide and Life-Threatening Behavior, 2025) reports that 97.7% said calling the Lifeline helped them a little or a lot (rounded to \"nearly 98%\"). It was a study of 437 callers who had been interviewed during COVID, not a census of 988 callers.",
+   "evidence": [
+    {
+     "label": "Gould et al. 2025 (Lifeline caller outcomes)",
+     "url": "https://www.suicideinfo.ca/wp-content/uploads/2025/05/Suicide-Life-Threat-Behav-2025-Gould-National-Suicide-Prevention-Lifeline-Now-988-Suicide-and-Crisis-Lifeline-.pdf"
+    },
+    {
+     "label": "Congressional Record, Dec 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6652-2.htm"
+    }
+   ],
+   "check_run": "q298/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15901,10 +16565,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the 988 Suicide & Crisis Lifeline launched in July 2022 under a law Congress passed. False if the date or origin differs. Cannot be determined if records cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The 988 Suicide & Crisis Lifeline began operating July 16, 2022, per the FCC's July 15, 2022 release, under the National Suicide Hotline Designation Act of 2020 (Public Law 116-172, approved Oct. 17, 2020). Congress passed the law in 2020; July 2022 is when the line launched.",
+   "evidence": [
+    {
+     "label": "Public Law 116-172",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-116publ172/html/PLAW-116publ172.htm"
+    },
+    {
+     "label": "FCC release, July 15, 2022",
+     "url": "https://docs.fcc.gov/public/attachments/DOC-385324A1.pdf"
+    },
+    {
+     "label": "Congressional Record, Dec 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6652-2.htm"
+    }
+   ],
+   "check_run": "q298/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15933,10 +16610,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if about 91 percent of U.S. prescriptions are filled with generics. False if the share is materially different. Cannot be determined if data cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Senate Aging Committee report states generics are 91% of all U.S. prescriptions filled, and the Sardella testimony says the same. The Association for Accessible Medicines (AAM), the generic industry's trade group, reports 90% for 2024 and 89% for 2025, so the figure is within about a point of every source.",
+   "evidence": [
+    {
+     "label": "Senate Aging report",
+     "url": "https://www.aging.senate.gov/download/senate-aging-american-drugs-report?download=1"
+    },
+    {
+     "label": "Sardella testimony",
+     "url": "https://www.aging.senate.gov/download/10/06/2025/testimony_sardella-100325pdf?download=1"
+    },
+    {
+     "label": "AAM press release",
+     "url": "https://accessiblemeds.org/resources/press-releases/generic-and-biosimilar-medicines-save-467-billion-in-2024/"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6652-3.htm"
+    }
+   ],
+   "check_run": "q299/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15965,10 +16659,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if about 94 percent of U.S. generic drugs use active ingredients made abroad. False if the share is materially different. Cannot be determined if data cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The only source I read for 94% is Sardella's Senate Aging testimony. It says 94% of APIs are made overseas for a study of the 40 \"Vital 40\" medicines used by veterans, not for all generics. The Senate Aging report cites a different measure, from FDA data as of 2018: 88% of API manufacturing sites and 63% of finished-dose sites are overseas. I found no published figure of about 94% for all generics.",
+   "evidence": [
+    {
+     "label": "Sardella testimony",
+     "url": "https://www.aging.senate.gov/download/10/06/2025/testimony_sardella-100325pdf?download=1"
+    },
+    {
+     "label": "Senate Aging report",
+     "url": "https://www.aging.senate.gov/download/senate-aging-american-drugs-report?download=1"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6652-3.htm"
+    }
+   ],
+   "check_run": "q299/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15997,10 +16704,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if FDA records show foreign drug facility inspections are often pre-announced. False if they are generally unannounced. Cannot be determined if 'often' is too loose.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The FDA's May 6, 2025 release says foreign firms \"have often had weeks to prepare\" because of advance notice, while U.S. inspections are unannounced. The Senate Aging report says FDA announces foreign inspections up to 12 weeks in advance. No unannounced-inspection share is published in what I read, but \"often\" fits both sources.",
+   "evidence": [
+    {
+     "label": "FDA press release",
+     "url": "https://www.fda.gov/news-events/press-announcements/fda-announces-expanded-use-unannounced-inspections-foreign-manufacturing-facilities"
+    },
+    {
+     "label": "Senate Aging report",
+     "url": "https://www.aging.senate.gov/download/senate-aging-american-drugs-report?download=1"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6652-3.htm"
+    }
+   ],
+   "check_run": "q299/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16029,10 +16749,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a published study found severe adverse events for India-made generics 54 percent higher than matched U.S.-made generics. False if the study found a different figure. Cannot be determined if the study cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Ohio State release on the Noh, Gray, Ball et al. study (Production and Operations Management, 2025) says severe adverse events for India-made generics were 54% higher than for matched U.S.-made generics. The matching used the same active ingredient, dosage form and route of administration across 2,443 drugs. The release describes the 54% as the study's result; I did not open the journal article.",
+   "evidence": [
+    {
+     "label": "Ohio State news release",
+     "url": "https://news.osu.edu/all-generic-drugs-are-not-equal-study-finds/"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6652-3.htm"
+    }
+   ],
+   "check_run": "q299/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16061,10 +16790,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if current law treats patients as ultimate purchasers of imported drugs entitled to country-of-origin information. False if the law does not. Cannot be determined if it turns on legal interpretation.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Senate Aging hearing record says a June 2024 CBP ruling (HQ H283420, to CVS Health) treats the retail consumer as the \"ultimate purchaser.\" The same record calls that ruling \"controversial\" and says patients still struggle to find the origin information. That is an agency ruling, not a statute, so whether patients are \"entitled\" to the information turns on legal interpretation. I could not open the ruling itself.",
+   "evidence": [
+    {
+     "label": "Congressional Record 12/17/2026 S6652-4",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6652-3.htm"
+    },
+    {
+     "label": "Senate Hearing 119-359 (Truth in Labeling)",
+     "url": "https://www.govinfo.gov/content/pkg/CHRG-119shrg63403/html/CHRG-119shrg63403.htm"
+    },
+    {
+     "label": "S. 3788 as reported",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s3788rs/html/BILLS-119s3788rs.htm"
+    }
+   ],
+   "check_run": "q300/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16093,10 +16835,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if U.S. generic drug manufacturers are on record supporting the CLEAR LABELS Act. False if they oppose it. Cannot be determined if no position is on record.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Apotex USA's president submitted written testimony to the Senate Aging Committee on 9/23/2026 saying \"Apotex strongly supports the CLEAR LABELS Act.\" Apotex is headquartered in Toronto but has a US arm. The Association for Accessible Medicines statement listed in the January hearing record had no text in the document. The CEO quote Scott cites was not found. The plural \"manufacturers\" and the CEO quote therefore rest on that one on-record supporter.",
+   "evidence": [
+    {
+     "label": "Apotex USA testimony, Senate Aging 9/23/2026",
+     "url": "https://www.aging.senate.gov/imo/media/doc/46051772-cbec-8ac9-e93b-7594a55ee923/Testimony_Baeder%2009.23.26_b46824a5-6cbd-4860-8713-89ab4637aeed.pdf"
+    },
+    {
+     "label": "Senate Hearing 119-359",
+     "url": "https://www.govinfo.gov/content/pkg/CHRG-119shrg63403/pdf/CHRG-119shrg63403.pdf"
+    },
+    {
+     "label": "Congressional Record 12/17/2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6652-3.htm"
+    }
+   ],
+   "check_run": "q300/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16125,10 +16880,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the HELP Committee approved the CLEAR LABELS Act in summer 2026 by a wide margin. False if it did not or the vote was close. Cannot be determined if the committee vote cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "HELP's 7/22/2026 executive session agenda lists S. 3788, the CLEAR LABELS Act, as \"Agreed to by Roll Call Vote, 21-1.\" The warehouse shows the committee ordered it reported on 7/22 and placed it on the calendar on 7/27/2026 (Calendar No. 523). A 21-1 vote is a wide margin and the date is in summer.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "select congress, bill_type, bill_number, title, latest_action_text, latest_action_date, cosponsor_count from law.bills where congress=119 and bill_type='s' and bill_number=3788"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "select * from law.bill_actions where congress=119 and bill_type='s' and bill_number=3788 order by action_date"
+    },
+    {
+     "label": "HELP Committee 7/22/2026 executive session",
+     "url": "https://www.help.senate.gov/hearings/the-following-agenda-to-be-considered-07-22-2026"
+    },
+    {
+     "label": "Senate Aging press release 7/22/2026",
+     "url": "https://www.aging.senate.gov/press-releases/chairman-rick-scott-ranking-member-kirsten-gillibrand-applaud-senate-help-committee-passage-of-clear-labels-act"
+    }
+   ],
+   "check_run": "q300/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16157,10 +16933,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if manufacturers are already required to know the origin of their active ingredients under FDA rules. False if they are not. Cannot be determined if it turns on regulatory interpretation.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "FDA's registration rule, 21 CFR 207.25, requires each establishment's name, address and Unique Facility Identifier. The rule I read does not say that a finished-drug maker must know where its active ingredient was made. The hearing record says FDA lets companies treat manufacturing location as confidential and that the information is hard to find, so whether manufacturers \"already have\" it turns on regulatory interpretation. I did not find a rule or document that settles it either way.",
+   "evidence": [
+    {
+     "label": "21 CFR 207.25 (CFR 2025 vol. 4)",
+     "url": "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol4/xml/CFR-2025-title21-vol4-sec207-25.xml"
+    },
+    {
+     "label": "Senate Hearing 119-359",
+     "url": "https://www.govinfo.gov/content/pkg/CHRG-119shrg63403/html/CHRG-119shrg63403.htm"
+    },
+    {
+     "label": "Congressional Record 12/17/2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6652-3.htm"
+    }
+   ],
+   "check_run": "q300/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16296,10 +17085,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if published data show most prescriptions are shaped by insurers' formularies. False if data show otherwise. Cannot be determined if 'determined' is too loose.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Paul's words are in the Record, but no table or page read gives the share of prescriptions determined by an insurer. KFF's Medicare Part D overview says plans use formularies, prior authorization, step therapy and quantity limits, which shows insurers shape coverage but gives no share of prescriptions.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-17 pt1 PgS6652-3",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6652-3.htm"
+    },
+    {
+     "label": "KFF Overview of Medicare Part D",
+     "url": "https://www.kff.org/medicare/fact-sheet/an-overview-of-the-medicare-part-d-prescription-drug-benefit/"
+    }
+   ],
+   "check_run": "q301/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16328,10 +17126,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Wedbush analyst Dan Ives said an iPhone would triple in price if made entirely in the U.S. False if he said otherwise. Cannot be determined if the statement cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Fox Business reports Wedbush analyst Dan Ives said a U.S. shift would take five to 10 years and raise an iPhone's cost to about $3,500, and the CTV/CNN headline reads 'iPhone could triple in price to US$3,500 if they're made in the U.S.' Ives's own wording of 'triple' was not read.",
+   "evidence": [
+    {
+     "label": "Fox Business, how much an iPhone could cost if made in the US",
+     "url": "https://www.foxbusiness.com/economy/how-much-apple-iphone-could-cost-made-us"
+    },
+    {
+     "label": "CTV News (CNN), iPhone could triple in price to US$3,500",
+     "url": "https://www.ctvnews.ca/world/trumps-tariffs/article/iphone-could-triple-in-price-to-us3500-if-theyre-made-in-the-us/"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6652-3.htm"
+    }
+   ],
+   "check_run": "q301/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16360,10 +17171,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the ambassadorship to Colombia has been vacant for about four years. False if it was filled during that period. Cannot be determined if vacancy records cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "El Tiempo reports the last ambassador, Philip Goldberg, left in July 2022, so the post has been vacant about 4.4 years. The warehouse shows no Colombia ambassador confirmed in the 118th or 119th Congress: Manes (118th) and Newlin (119th) were returned to the President, and Morris's nomination (received 2026-06-01) is pending with a cloture motion filed 2026-12-17. The 119th Congress began in January 2025, so \"the entirety of this Congress\" also holds.",
+   "evidence": [
+    {
+     "label": "officials.nominations (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#nominations-table",
+     "askamerica": true,
+     "sql": "SELECT citation, congress, description, received_date, latest_action_date, latest_action_text FROM officials.nominations WHERE description ILIKE '%Colombia%' OR description ILIKE '%Morris%' FETCH FIRST 30 ROWS ONLY"
+    },
+    {
+     "label": "officials.nominations (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#nominations-table",
+     "askamerica": true,
+     "sql": "SELECT citation, congress, description, received_date, latest_action_text FROM officials.nominations WHERE description ILIKE '%Republic of Colombia%' AND congress >= 117 ORDER BY received_date"
+    },
+    {
+     "label": "Congressional Record 2026-12-17",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6652-3.htm"
+    },
+    {
+     "label": "El Tiempo, 2026-08-05",
+     "url": "https://www.eltiempo.com/mundo/eeuu-y-canada/nate-morris-enfrenta-hoy-examen-decisivo-en-el-senado-para-que-colombia-vuelva-a-tener-embajador-de-estados-unidos-tras-cuatro-anos-de-vacancia-3576306"
+    }
+   ],
+   "check_run": "q302/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16392,10 +17224,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Nathaniel Morris owns a life-sized cutout of Mitch McConnell being dumped in the trash. False if records contradict it. Cannot be determined if only reporting exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "WEKU reports Morris's first TV campaign ad showed him shoving a cardboard cutout of McConnell into the back of a garbage truck. That matches the statement only loosely. Neither the \"life-sized\" size nor Morris's private ownership of the cutout appears in any record I read. WEKU is a news report, not a record.",
+   "evidence": [
+    {
+     "label": "WEKU, 2026-08-06",
+     "url": "https://www.weku.org/the-commonwealth/2026-08-06/nate-morris-confirmation-hearing-turns-testy-over-relationship-with-mcconnell"
+    },
+    {
+     "label": "Congressional Record 2026-12-17",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6652-3.htm"
+    }
+   ],
+   "check_run": "q302/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16424,10 +17265,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Morris is on record saying he wants to erase McConnell's footprint. False if he said no such thing. Cannot be determined if the statement cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "I found no record or report of Morris saying he wants to erase McConnell's footprint. The hearing transcript contains no such remark, and Senator Curtis's questions and Morris's answers there are about his campaign rhetoric. WEKU does report that Morris called McConnell a \"decrepit old mob boss\" during the campaign, and that he vowed to \"take out the trash.\"",
+   "evidence": [
+    {
+     "label": "Foreign Relations Committee transcript, 2026-08-05",
+     "url": "https://www.foreign.senate.gov/download/08-05-26-nominations__mccoy-travis-morrispdf"
+    },
+    {
+     "label": "WEKU, 2026-08-06",
+     "url": "https://www.weku.org/the-commonwealth/2026-08-06/nate-morris-confirmation-hearing-turns-testy-over-relationship-with-mcconnell"
+    },
+    {
+     "label": "newsfromthestates",
+     "url": "https://www.newsfromthestates.com/article/nate-morris-jumps-through-last-hoops-confirmation-ambassador-colombia"
+    }
+   ],
+   "check_run": "q302/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16456,10 +17310,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the hearing record shows Morris declined to characterize January 6 as an attack or insurrection. False if he did. Cannot be determined if the hearing record cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The Foreign Relations Committee's published transcript of the Aug. 5, 2026 hearing has no question to Morris about January 6 and no answer from him on it; the only January 6 exchange is with nominee McCoy. Written questions for the record and private meetings were not found, so the search covered only the published hearing record.",
+   "evidence": [
+    {
+     "label": "Foreign Relations Committee hearing page",
+     "url": "https://www.foreign.senate.gov/hearings/nominations-08-05-2026"
+    },
+    {
+     "label": "Foreign Relations Committee transcript, 2026-08-05",
+     "url": "https://www.foreign.senate.gov/download/08-05-26-nominations__mccoy-travis-morrispdf"
+    },
+    {
+     "label": "Congressional Record 2026-12-17",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6652-3.htm"
+    }
+   ],
+   "check_run": "q302/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16520,10 +17387,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if enough Republicans are on record opposing Morris to defeat him. False if they are not. Cannot be determined if vote intentions are not public.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The only source for enough Republican votes to defeat Morris is Tillis's own floor statement. No public roll call, whip count or named opposing senators exist as of Dec 17-19, 2026. Fox News confirms Tillis and McConnell oppose him and that he was pulled from the en bloc package, which does not show enough votes.",
+   "evidence": [
+    {
+     "label": "officials.nominations (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#nominations-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM officials.nominations WHERE description ILIKE '%Morris%' OR description ILIKE '%Colombia%' ORDER BY latest_action_date DESC FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT vote_date, roll_number, vote_question, vote_result, party, vote_cast, count(*) n FROM law.member_roll_call_votes WHERE chamber='Senate' AND vote_date >= '2026-12-14' GROUP BY vote_date, roll_number, vote_question, vote_result, party, vote_cast ORDER BY vote_date, roll_number FETCH FIRST 200 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record 2026-12-17 S6652-3",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6652-3.htm"
+    },
+    {
+     "label": "Fox News, Thune's en bloc plan stalls",
+     "url": "https://www.foxnews.com/politics/outgoing-gop-senators-jeopardize-key-trump-diplomatic-picks-dem-majority-looms.amp"
+    }
+   ],
+   "check_run": "q303/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16552,10 +17440,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if five or six Republican senators have told the majority leader they will vote against Morris. False if records show otherwise. Cannot be determined if the communications are not public.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Tillis says five or six Republicans told the majority leader they will vote against Morris. That is a private communication, and no public record or named senator corroborates it or the number. Fox News reports only Tillis's and McConnell's opposition.",
+   "evidence": [
+    {
+     "label": "officials.nominations (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#nominations-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM officials.nominations WHERE description ILIKE '%Morris%' OR description ILIKE '%Colombia%' ORDER BY latest_action_date DESC FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT vote_date, roll_number, vote_question, vote_result, party, vote_cast, count(*) n FROM law.member_roll_call_votes WHERE chamber='Senate' AND vote_date >= '2026-12-14' GROUP BY vote_date, roll_number, vote_question, vote_result, party, vote_cast ORDER BY vote_date, roll_number FETCH FIRST 200 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record 2026-12-17 S6652-3",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6652-3.htm"
+    },
+    {
+     "label": "Fox News, Thune's en bloc plan stalls",
+     "url": "https://www.foxnews.com/politics/outgoing-gop-senators-jeopardize-key-trump-diplomatic-picks-dem-majority-looms.amp"
+    }
+   ],
+   "check_run": "q303/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16648,10 +17557,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if H.R. 1520 was signed into law on Dec. 12, 2026. False if signed on another date. Cannot be determined if the law cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse records H.R. 1520 as \"Signed by President\" and \"Became Public Law No: 119-163\" on 2026-12-12, after being presented on 2026-12-11. That date matches the statement.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_text, latest_action_date, law_type, law_number FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number IN ('1520','11270')"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number='1520' ORDER BY action_seq DESC"
+    },
+    {
+     "label": "Congressional Record 2026-12-17 (Boozman remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6685-2.htm"
+    },
+    {
+     "label": "H.R. 1520 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm"
+    }
+   ],
+   "check_run": "q280/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16680,10 +17610,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if sections 3303, 7401, 9008 and 10204 of the farm bill refer to dates that H.R. 1520 changed. False if they do not. Cannot be determined if the texts cannot be compared.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "H.R. 1520 sec. 102(d) changes \"2026\" to \"2027\" in Emerson Trust Act sec. 302(h)(2), in sec. 7502 of the 2008 farm bill, and in sec. 9010(b) of the 2002 farm bill. Its sec. 103 changes \"October 1, 2026\" to \"October 1, 2027\" in PRIA 2022 sec. 711. H.R. 11270 enrolled secs. 3303, 7401, 9008 and 10204 amend those same four provisions (10204 strikes \"2026\" in PRIA sec. 711), and H.R. 11270's latest recorded action is a cloture motion on 2026-12-15, after H.R. 1520 became law.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_text, latest_action_date, law_type, law_number FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number IN ('1520','11270')"
+    },
+    {
+     "label": "H.R. 1520 enrolled",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm"
+    },
+    {
+     "label": "H.R. 11270 enrolled",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    },
+    {
+     "label": "Congressional Record 2026-12-17",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6685-2.htm"
+    }
+   ],
+   "check_run": "q280/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16712,10 +17661,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official data show U.S.-Kazakhstan trade of about $7.1 billion in 2025, up more than 30 percent. False if official data differ materially. Cannot be determined if the figure is only an estimate.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "USTR's Kazakhstan page says U.S. goods and services trade totaled an estimated $7.1 billion in 2025, up 31.1 percent ($1.7 billion) from 2024, which matches the statement. The warehouse and the Census page confirm the goods part: $986.1M of exports plus $4,072.9M of imports is about $5.06B. USTR's $2.0B services figure is not in the warehouse.",
+   "evidence": [
+    {
+     "label": "econ.trade_exports (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#trade_exports-table",
+     "askamerica": true,
+     "sql": "SELECT 'exp' f, \"year\", SUM(value_usd) v FROM econ.trade_exports WHERE country_name ILIKE 'KAZAKH%' AND geo_level='country' AND \"year\" IN (2024,2025) GROUP BY \"year\" UNION ALL SELECT 'imp', \"year\", SUM(value_usd) FROM econ.trade_imports WHERE country_name ILIKE 'KAZAKH%' AND geo_level='country' AND \"year\" IN (2024,2025) GROUP BY \"year\""
+    },
+    {
+     "label": "USTR Kazakhstan trade summary",
+     "url": "https://ustr.gov/countries-regions/south-central-asia/kazakhstan"
+    },
+    {
+     "label": "Census trade in goods with Kazakhstan",
+     "url": "https://www.census.gov/foreign-trade/balance/c4634.html"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6685-4.htm"
+    }
+   ],
+   "check_run": "q304/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16744,10 +17712,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the United States was the first country to recognize Kazakhstan's independence. False if another country recognized it first. Cannot be determined if records conflict.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "The Kazakh foreign ministry page says Türkiye was the first country to recognize Kazakhstan's independence, on December 16, 1991. The U.S. State Department Office of the Historian dates U.S. recognition to December 25, 1991, nine days later. Wikipedia's article on Kazakhstan–Turkey relations also gives December 16 for Türkiye.",
+   "evidence": [
+    {
+     "label": "Kazakhstan MFA, Kazakh-Turkish Relations",
+     "url": "https://www.gov.kz/memleket/entities/mfa-ankara/activities/2068?lang=en"
+    },
+    {
+     "label": "State Dept Office of the Historian, Kazakhstan",
+     "url": "https://history.state.gov/countries/kazakhstan"
+    },
+    {
+     "label": "Wikipedia, Kazakhstan–Turkey relations",
+     "url": "https://en.wikipedia.org/wiki/Kazakhstan%E2%80%93Turkey_relations"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6685-4.htm"
+    }
+   ],
+   "check_run": "q304/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16776,10 +17761,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Kazakhstan became the 79th signatory of the Artemis Accords. False if its number differs. Cannot be determined if the signatory list cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "NASA release 26-105, dated December 13, 2026, says Kazakhstan became the 79th signatory to the Artemis Accords. The signing took place in Miami Beach on the sidelines of the G20 Leaders' Summit. The statement's wording, \"during his visit\", fits that. The remarks give the summit as December 14 and 15, and NASA dates the signing to December 13. The 79th number is what the test asks about, and it matches.",
+   "evidence": [
+    {
+     "label": "NASA release 26-105",
+     "url": "https://nasa.gov/news-release/kazakhstan-joins-artemis-accords-as-nasa-reaches-record-signing-year"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6685-4.htm"
+    }
+   ],
+   "check_run": "q304/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16812,10 +17806,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "GAO-21-265 states that \"federal agencies do not have complete and accessible information to identify supply chain vulnerabilities\" in the drug supply chain. GAO-25-107110 finds HHS had no department-wide coordinating structure for supply chain responses and that FDA \"currently lacks all the necessary data\" for a facility-level view of drug manufacturing. Those findings cover drugs, not the whole healthcare system, and neither report uses the words \"visibility\" or \"choke points\". The Congressional Record text confirms the sentence was spoken on Dec. 17, 2026, on the MAPS Act (S. 1784).",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec. 17, 2026, S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "GAO-21-265 (COVID-19 CARES Act report)",
+     "url": "https://files.gao.gov/reports/GAO-21-265/index.html"
+    },
+    {
+     "label": "GAO-25-107110 (drug shortages and HHS coordination)",
+     "url": "https://files.gao.gov/reports/GAO-25-107110/index.html"
+    }
+   ],
+   "check_run": "q305/askamerica/2026-12-19"
   },
   {
    "id": 415,
@@ -16876,10 +17883,33 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "HSGAC held the roundtable \"Are We Prepared? Protecting the U.S. from Global Pandemics\" on Feb. 12, 2020, with Chairman Johnson presiding. The GPO transcript (S. Hrg. 116-557, COVID-19 Vol. 1) lists Scott Gottlieb and Julie Gerberding as witnesses with their testimony printed. The committee labels the session a \"roundtable\", not a formal hearing, and I did not check Peters's ranking-member role.",
+   "evidence": [
+    {
+     "label": "law.committee_hearings (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#committee_hearings-table",
+     "askamerica": true,
+     "sql": "SELECT h.package_id, h.title, h.committee_name, w.witness FROM law.committee_hearings h JOIN law.committee_hearing_witnesses w ON w.package_id=h.package_id WHERE (w.witness ILIKE '%Gerberding%' OR w.witness ILIKE '%Gottlieb%') AND h.committee_name ILIKE '%Homeland%' FETCH FIRST 40 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record statement text",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "HSGAC event page (Feb 12, 2020)",
+     "url": "https://www.hsgac.senate.gov/hearings/are-we-prepared-protecting-the-us-from-global-pandemics"
+    },
+    {
+     "label": "Johnson opening statement 2020-02-12",
+     "url": "https://www.hsgac.senate.gov/wp-content/uploads/imo/media/doc/Opening%20Statement-Johnson-2020-02-12.pdf"
+    },
+    {
+     "label": "GPO S. Hrg. 116-557 COVID-19 Vol. 1",
+     "url": "https://www.govinfo.gov/content/pkg/CHRG-116shrg40549/html/CHRG-116shrg40549.htm"
+    }
+   ],
+   "check_run": "q306/askamerica/2026-12-19"
   },
   {
    "id": 417,
@@ -16936,23 +17966,36 @@
     "note": ""
    },
    "kind": "factual",
-   "test": "True if the Valkyries sold out every 2025 home game at Chase Center. False if any game did not sell out. Cannot be determined if attendance records cannot be read.",
+   "test": "True if the Valkyries sold out every home game at Chase Center in their 2026 championship season. False if any game did not sell out. Cannot be determined if attendance records cannot be read.",
    "premise": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The Valkyries' own release says all 22 regular-season home games at Chase Center in 2025 sold out. A Bay City News piece, dated Sept. 21, 2026, reports the same for 2026, as the first franchise to sell out every home game in its first two seasons. I did not read attendance for each playoff home game, and 2025's first-round home game was played at SAP Center in San Jose, so \"every single home game\" is supported for the regular season only.",
+   "evidence": [
+    {
+     "label": "Valkyries release, Valkyries set all-time WNBA attendance record",
+     "url": "https://valkyries.wnba.com/news/valkyries-set-all-time-wnba-attendance-record-20250906"
+    },
+    {
+     "label": "Local News Matters, Valkyries sell out all home games for 2nd season",
+     "url": "https://localnewsmatters.org/2026/09/21/golden-state-valkyries-sell-out-home-games-second-season/"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q307/askamerica/2026-12-19"
   },
   {
    "id": 419,
    "speaker": "Adam Schiff",
    "office": "U.S. Senator from California",
    "party": "D",
-   "context": "Senate floor, Dec. 17, 2026, describing the Golden State Valkyries' 2025 WNBA Finals win in a resolution he sought to pass.",
+   "context": "Senate floor, Dec. 17, 2026, describing the Golden State Valkyries' 2026 WNBA Finals win in a resolution he sought to pass.",
    "topic": "Valkyries resolution dispute",
    "broad_topic": "Civil Rights and Social Issues",
    "speaker_state": "CA",
@@ -16976,10 +18019,27 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Field Level Media's Game 7 recap says Stokes \"had two blocks, giving her a WNBA Finals-record 19\", and the SF Standard reports she passed the 14-block series record held by Griner and Fowles. I read no official box score or league record book, and I found no source putting her total anywhere other than 19.",
+   "evidence": [
+    {
+     "label": "Field Level Media, Valkyries Game 7 recap",
+     "url": "https://fieldlevelmedia.com/latest-stories?storyId=270129"
+    },
+    {
+     "label": "SF Standard, Stokes breaks Finals blocks record in Game 4",
+     "url": "https://sfstandard.com/2026/10/25/kiah-stokes-valkyries-wnba-finals-blocks-record/"
+    },
+    {
+     "label": "SF Standard, Kawakami on Stokes",
+     "url": "https://sfstandard.com/2026/10/27/kawakami-kiah-stokes-valkyries-wnba-finals-mvp/"
+    },
+    {
+     "label": "Deadspin Game 7 recap",
+     "url": "https://deadspin.com/valkyries-capture-wnba-title-in-2nd-season-topping-dream-in-game-7/"
+    }
+   ],
+   "check_run": "q307/askamerica/2026-12-19"
   },
   {
    "id": 420,
@@ -17010,10 +18070,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "In the Record, Cruz says he sent edits to Schiff's office for nearly a month and offered a Cruz amendment at the desk. He says Schiff accepted Cantwell's edits, which included deleting several athletes' names, but declined the chairman's. Schiff names \"women's professional sports\" as a phrase the Republicans wanted removed. Cruz does not deny requesting changes, though his remarks as read did not specifically confirm that phrase.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6654-S6685, Dec. 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q307/askamerica/2026-12-19"
   },
   {
    "id": 421,
@@ -17045,10 +18110,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "S.Res. 844 (117th Congress, Cornyn for himself and Cruz, agreed to Nov. 17, 2022) congratulates the Astros on the 2022 World Series and carries a numbered list of 45 players, (1) Bryan Abreu through (45) Blake Taylor. The resolution calls the list \"the entire roster for the Astros of the 2022 season\". It does not say each player \"made an appearance\"; I did not check the 45 names against game logs.",
+   "evidence": [
+    {
+     "label": "S.Res. 844 (117th), agreed to Senate",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-117sres844ats/html/BILLS-117sres844ats.htm"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q307/askamerica/2026-12-19"
   },
   {
    "id": 422,
@@ -17115,10 +18189,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The Record confirms Cruz said 47 sports resolutions passed in the past 2 years; he said it three times in the same terms. A keyword count in `law.bills` found 38 agreed-to Senate simple resolutions in the 119th Congress with sports-type words in the title. That count is a noisy proxy, not an official tally, so it neither confirms nor rules out 47.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT count(*) AS n, count(DISTINCT bill_number) AS d FROM law.bills WHERE congress=119 AND bill_type='sres' AND latest_action_text ILIKE '%agreed to%' AND (title ILIKE '%championship%' OR title ILIKE '%world series%' OR title ILIKE '%super bowl%' OR title ILIKE '%stanley cup%' OR title ILIKE '%national title%' OR title ILIKE '%NBA%' OR title ILIKE '%WNBA%' OR title ILIKE '%national champion%' OR title ILIKE '%team%' OR title ILIKE '%tournament%' OR title ILIKE '%Olympic%')"
+    },
+    {
+     "label": "Congressional Record, Dec. 17, 2026, S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q308/askamerica/2026-12-19"
   },
   {
    "id": 424,
@@ -17149,10 +18234,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The Record has Cruz saying his staff sent written revisions on Nov. 20 and got no response. Schiff's reply says Commerce Republicans \"last month\" asked to remove phrases such as \"women's professional sports\", but he does not mention the Nov. 20 date, a written transmission, or a lack of response. Only the two senators' accounts exist, and the date and format are unverified.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec. 17, 2026, S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q308/askamerica/2026-12-19"
   },
   {
    "id": 425,
@@ -17183,10 +18273,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "In the Record, Cruz says Schiff accepted Cantwell's edits that deleted several athletes' names, and Schiff says he would not remove the athletes' names without addressing any Cantwell edits. Only the two senators' accounts exist, and no document shows which edits were accepted.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec. 17, 2026, S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q308/askamerica/2026-12-19"
   },
   {
    "id": 426,
@@ -17321,10 +18416,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Division JJ, Sec. 101(a) of P.L. 117-328 (Consolidated Appropriations Act, 2023) bars the take-reduction rule from the date of enactment (December 2022) through December 31, 2028. That is about six years, and King's 2028 expiry matches. I read the full section only up to its first clause; the text after the line break was not shown, so \"pause\" rests on that clause plus the 2028 deadline repeated in later paragraphs.",
+   "evidence": [
+    {
+     "label": "P.L. 117-328 Div. JJ Sec. 101",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-117publ328/html/PLAW-117publ328.htm"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q309/askamerica/2026-12-19"
   },
   {
    "id": 430,
@@ -17355,10 +18459,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The only figure near 33,000 that was read is 33,300 jobs for Maine's whole seafood sector in 2019 (23,846 direct), which includes species other than lobster; the same report puts all harvesting at about 12,700 jobs. No official lobster-only estimate was read, so the statement can be neither confirmed nor ruled out.",
+   "evidence": [
+    {
+     "label": "Middlebury Institute, Economic Impacts of the Maine Seafood Sector",
+     "url": "https://www.middlebury.edu/institute/academics/centers-initiatives/center-blue-economy/cbe-news/economic-impacts-maine-seafood-sector"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q309/askamerica/2026-12-19"
   },
   {
    "id": 431,
@@ -17389,10 +18502,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsupported",
+   "finding": "No NOAA, Maine Department of Marine Resources or other agency figure for miles of rope removed was found; maine.gov/dmr returned HTTP 403. Search covered NOAA, Maine DMR and the Marine Mammal Commission; pages carrying the 30,000-mile figure were not read.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q309/askamerica/2026-12-19"
   },
   {
    "id": 432,
@@ -17423,10 +18541,27 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "NOAA concluded that the rope on whale #5120 (died 2024, cause of death chronic entanglement) was consistent with Maine state-water trap/pot buoy line. I did not find a NOAA record stating this is the only such death. The Marine Mammal Commission fact sheet (2021) describes an earlier Maine-gear entanglement of a live whale that was only partly disentangled, kept gear on for at least 11 years and is presumed dead. It also says a 2012 death involved \"New England lobster gear\" of unresolved fishery. Attribution before gear marking is uncertain, which is the test's own \"cannot be determined\" condition.",
+   "evidence": [
+    {
+     "label": "NOAA right whale health updates 2024",
+     "url": "https://www.fisheries.noaa.gov/endangered-species-conservation/north-atlantic-right-whale-health-updates-2024"
+    },
+    {
+     "label": "Marine Mammal Commission NARW fact sheet",
+     "url": "https://www.mmc.gov/wp-content/uploads/NARW-fact-sheet-3pages_final-1.pdf"
+    },
+    {
+     "label": "NHPR, Maine Lobstermen's Association statement",
+     "url": "https://www.nhpr.org/2024-02-14/maine-lobster-gear-idd-in-rope-wrapped-around-dead-right-whales-tail"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q309/askamerica/2026-12-19"
   },
   {
    "id": 433,
@@ -17457,10 +18592,27 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "NOAA's UME count table has no entanglement-by-country breakdown, so it cannot confirm or rule out that most human-caused entanglements are in Canada. NOAA's 2022 entanglement report shows 4 of 5 right whale entanglements first seen in Canada's Gulf of St. Lawrence, but that is one year of first-sighting locations and mostly unknown gear origin.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "NOAA 2017-2026 right whale UME page",
+     "url": "https://www.fisheries.noaa.gov/national/marine-life-distress/2017-2026-north-atlantic-right-whale-unusual-mortality-event"
+    },
+    {
+     "label": "NOAA 2022 Atlantic Large Whale Entanglement Report",
+     "url": "https://www.fisheries.noaa.gov/s3/2024-12/2022-Atlantic-Large-Whale-Entanglement-Report.pdf"
+    },
+    {
+     "label": "NOAA causes of death tables (Nov 2026)",
+     "url": "https://www.fisheries.noaa.gov/s3/2026-11/north-atlantic-right-whale-causes-of-death-for-confirmed-carcasses-si-morbidity-and-multiple-injury-tables-combined_10nov2026.pdf"
+    }
+   ],
+   "check_run": "q310/askamerica/2026-12-19"
   },
   {
    "id": 434,
@@ -17525,10 +18677,29 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Section 101 of division JJ of the Consolidated Appropriations Act, 2023 (enrolled H.R. 2617) directs NOAA to promulgate new lobster and Jonah crab regulations taking effect by December 31, 2028, and deems the existing rule sufficient through that date. H.R. 9436, which would change 2028 to 2035, was only referred to Senate committee (2026-09-14) and is not law.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE title ILIKE '%lobster%' AND congress >= 118 FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record, Dec. 17, 2026 (Cruz statement)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "H.R. 2617 enrolled, Consolidated Appropriations Act, 2023, div. JJ sec. 101",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-117hr2617enr/html/BILLS-117hr2617enr.htm"
+    },
+    {
+     "label": "H.R. 9436 as received in the Senate",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr9436rfs/html/BILLS-119hr9436rfs.htm"
+    }
+   ],
+   "check_run": "q311/askamerica/2026-12-19"
   },
   {
    "id": 436,
@@ -17559,10 +18730,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "NOAA's species page says that in November 2026 NOAA Fisheries estimated 382 (+/-11) North Atlantic right whales were alive at the start of 2025. That matches the stated 382, though the figure is the abundance at the start of 2025.",
+   "evidence": [
+    {
+     "label": "NOAA Fisheries, North Atlantic Right Whale",
+     "url": "https://www.fisheries.noaa.gov/species/north-atlantic-right-whale"
+    },
+    {
+     "label": "Congressional Record, Dec. 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q312/askamerica/2026-12-19"
   },
   {
    "id": 437,
@@ -17591,10 +18771,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "contradicted",
+   "finding": "NOAA's species page names entanglement and vessel strikes as the leading causes of right whale mortality, and also says changing ocean conditions are key factors contributing to reduced reproduction and that right whales shifted distribution in response to changes in prey. NOAA therefore names causes besides human-caused mortality; it does not give a measured split of the population decline.",
+   "evidence": [
+    {
+     "label": "NOAA Fisheries, North Atlantic Right Whale",
+     "url": "https://www.fisheries.noaa.gov/species/north-atlantic-right-whale"
+    },
+    {
+     "label": "NOAA Fisheries, Right Whale Unusual Mortality Event",
+     "url": "https://www.fisheries.noaa.gov/national/marine-life-distress/2017-2024-north-atlantic-right-whale-unusual-mortality-event"
+    },
+    {
+     "label": "Congressional Record, Dec. 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q312/askamerica/2026-12-19"
   },
   {
    "id": 438,
@@ -17623,10 +18816,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "NOAA's UME table for 2017 to 2026 lists 11 entanglement mortalities. Counting each whale once at its highest impact level, it also lists 38 serious injuries and 63 sublethal injuries from entanglement, which is 101 injuries. This matches \"11 deaths and over 100 injuries\" on the combined reading, but not on a serious-injury-only reading (38). NOAA also says only about one third of right whale deaths are documented.",
+   "evidence": [
+    {
+     "label": "NOAA Fisheries, Right Whale Unusual Mortality Event counts table",
+     "url": "https://www.fisheries.noaa.gov/national/marine-life-distress/2017-2024-north-atlantic-right-whale-unusual-mortality-event"
+    },
+    {
+     "label": "Congressional Record, Dec. 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q312/askamerica/2026-12-19"
   },
   {
    "id": 439,
@@ -17655,10 +18857,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "NOAA says it and its partners estimate that over 85 percent of right whales have been entangled in fishing gear at least once, and that more than 85 percent of the population has been entangled at some point in their lifetime. This is consistent with \"eighty-five percent\". The speaker's wording is about the remaining living population; NOAA's wording is \"over 85 percent\".",
+   "evidence": [
+    {
+     "label": "NOAA Fisheries, North Atlantic Right Whale",
+     "url": "https://www.fisheries.noaa.gov/species/north-atlantic-right-whale"
+    },
+    {
+     "label": "Congressional Record, Dec. 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q312/askamerica/2026-12-19"
   },
   {
    "id": 440,
@@ -17689,10 +18900,27 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "H.R. 9436 passed the House on Sept. 1, 2026, 219-196 (Roll 291). The warehouse's member-level rows for that roll show 193 Democrats voting Nay, 10 Yea and 10 Not Voting. One independent also voted Nay, so 193 is the Democratic count only. The Clerk XML for Roll 291 loaded, but my find terms did not match its markup, so the warehouse rows are the count I relied on.",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, action_date, action_text, url FROM law.bill_recorded_votes WHERE congress=119 AND bill_number=9436 FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT party, vote_cast, count(*) n FROM law.member_roll_call_votes WHERE chamber='House' AND congress=119 AND session_number=2 AND roll_number=291 GROUP BY party, vote_cast ORDER BY party, vote_cast"
+    },
+    {
+     "label": "Congressional Record S6654, Dec. 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q313/askamerica/2026-12-19"
   },
   {
    "id": 441,
@@ -17723,10 +18951,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The Bangor Daily News reports that DMR told a Senate panel in a letter that the bill was 'no longer essential' because of NOAA's commitments. That is neither support for nor opposition to the extension, and the DMR letter itself was not found or read.",
+   "evidence": [
+    {
+     "label": "Bangor Daily News, DMR letter reported as \"no longer essential\"",
+     "url": "https://www.bangordailynews.com/?p=3757459"
+    },
+    {
+     "label": "Congressional Record S6654 (the statement as spoken)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q313/askamerica/2026-12-19"
   },
   {
    "id": 442,
@@ -17785,10 +19022,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if an official estimate shows the SNAP cost-share delay saves Colorado about $420 million over two years. False if materially different. Cannot be determined if no estimate is found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Bennet's quote is in the Congressional Record, and Sec. 4102 of enrolled H.R. 11270 is a state cost share delay. I found no official estimate of Colorado's savings. Non-official figures (Steamboat Pilot about $213M a year, Hunger Free Colorado about $200M, Jeffco $135–140M a year) are close to or below $420M over 2 years but do not confirm it.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "Enrolled H.R. 11270",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    },
+    {
+     "label": "Steamboat Pilot",
+     "url": "https://www.steamboatpilot.com/news/us-house-passes-farm-bill-colorado-snap-costs/"
+    },
+    {
+     "label": "Jeffco letter",
+     "url": "https://www.jeffco.us/DocumentCenter/View/59814"
+    },
+    {
+     "label": "Hickenlooper release",
+     "url": "https://www.hickenlooper.senate.gov/?p=252574"
+    }
+   ],
+   "check_run": "q314/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17817,10 +19075,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if data show rural hospitals closing in the U.S. now. False if no recent closures are recorded. Cannot be determined if 'a lot' is too loose.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Sheps Center list and the CMS termination table both record rural hospital closures in 2024 through 2026. The Sheps list shows closures in at least a dozen states, including Pennsylvania, Michigan, Maine, Texas and Oklahoma. \"A lot\" has no threshold, so the count is read as meeting an ordinary meaning of it; the warehouse count alone is inflated by non-closure terminations.",
+   "evidence": [
+    {
+     "label": "health.cms_pos_termination_history (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/health/#cms_pos_termination_history-table",
+     "askamerica": true,
+     "sql": "SELECT t.provider_number, t.facility_name, t.state, t.termination_code, t.termination_date, t.cross_ref_provider_number FROM health.cms_pos_termination_history t JOIN geo.rural_urban_continuum r ON r.county_fips = t.county_fips WHERE t.provider_category_code='01' AND r.metro_nonmetro='Nonmetro' AND t.termination_date >= DATE '2025-01-01' AND t.termination_code IN ('01','03') ORDER BY t.termination_date"
+    },
+    {
+     "label": "Congressional Record S6654, 2026-12-17",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "Sheps Center Rural Hospital Closures",
+     "url": "https://www.shepscenter.unc.edu/programs-projects/rural-health/rural-hospital-closures/"
+    }
+   ],
+   "check_run": "q315/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17849,10 +19122,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if data show a small number of firms dominate U.S. meat processing. False if the industry is not concentrated. Cannot be determined if 'set the rates' cannot be tested.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "USDA ERS reports that the four largest packers handle 85% of steer and heifer purchases and 67% of hog purchases, so \"a small number of companies\" dominating beef and pork processing holds. \"Set the rates\" is not directly measured; ERS says most studies found packers exercised some market power in paying lower cattle prices, and it cites recent evidence of reduced competition.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Senate, Dec 17 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "USDA ERS Amber Waves, Concentration in U.S. Meatpacking (MacDonald, Jan 2024)",
+     "url": "https://www.ers.usda.gov/amber-waves/2024/january/concentration-in-u-s-meatpacking-industry-and-how-it-affects-competition-and-cattle-prices"
+    }
+   ],
+   "check_run": "q316/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17881,10 +19163,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the farm bill allows SNAP benefits to buy hot rotisserie chicken, which current rules bar. False if it does not. Cannot be determined if the bill text cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 4101 of enrolled H.R. 11270 amends section 3(k)(1) of the Food and Nutrition Act to insert \"hot rotisserie chicken and\" before \"those authorized\". It also adds \"hot or heated foods\" and \"prepared foods\" to the Act's exclusions. Bennet's statement is in the Record.",
+   "evidence": [
+    {
+     "label": "Enrolled H.R. 11270",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q314/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17913,10 +19204,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the U.S. entered the Iran war without a congressional declaration of war, and a court has held it illegal. False if Congress authorized it. Cannot be determined if illegality turns on legal interpretation.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Part confirmed: the Intercept reports Congress never authorized the war, and the Senate rejected a war powers resolution 49-50 on Sept 24. Not confirmed: no court has held the war illegal. The NIAC suit seeking that declaration was pending in the sources I read, and illegality depends on a constitutional reading.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6654, Dec 17 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "The Intercept, Sept 24 2026",
+     "url": "https://theintercept.com/2026/09/24/congress-trump-iran-war-lawsuit-constitution/"
+    }
+   ],
+   "check_run": "q317/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17945,10 +19245,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a record shows the intelligence community told Trump the war rationale was preposterous. False if records show it supported the rationale. Cannot be determined if only secondhand accounts exist.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "AP, relaying The Washington Post and The New York Times, reports that a February National Intelligence Council assessment found intervention unlikely to produce regime change in Iran. That is a classified finding known through two anonymous sources. It is not a record that the whole intelligence community called the rationale \"ridiculous\" or \"preposterous.\"",
+   "evidence": [
+    {
+     "label": "Fortune/AP, Mar 9 2026",
+     "url": "https://fortune.com/2026/03/09/u-s-intel-assessment-iran-regime-change-was-unlikely-in-either-short-or-long-war-sources-say/"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q317/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17977,10 +19286,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a record shows Rubio told Trump the rationale was preposterous. False if records contradict it. Cannot be determined if the claim rests on hearsay.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The speaker says 'I am told,' so the statement rests on hearsay, and no record of what Rubio said to Trump about the rationale was found. The test's hearsay branch applies.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q317/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18009,10 +19323,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the administration told senators Netanyahu set the timetable for U.S. strikes. False if records contradict it. Cannot be determined if the briefing is classified.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Record shows Bennet saying 'we were told by the administration' that Netanyahu set the timetable. No public record of such a briefing was found, and a briefing to senators on strike timing would ordinarily be classified, which is the test's cannot-be-determined branch.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q317/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18041,10 +19360,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Trump campaigned on ending forever wars. False if he did not. Cannot be determined if campaign records cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "In a published Aug. 2024 campaign speech, Trump said \"We're uniting forces to end the endless foreign wars\". He also said \"I ended wars\" and that he started no new wars. The phrase \"forever wars\" does not appear in the transcript, and the web search did not find it in a 2024 Trump speech. The statement is graded on its substance, which the transcript supports. The Congressional Record text of Bennet's remark was read and matches the quoted words.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Senate, 2026-12-17",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "UCSB Presidency Project, Trump remarks at a National Guard Association event (Aug. 2024)",
+     "url": "https://presidency.ucsb.edu/node/374954"
+    }
+   ],
+   "check_run": "q318/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18081,10 +19409,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if no Colorado constituent told Bennet they support the Iran war. False if records show some did. Cannot be determined if only his account exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The only source found is Bennet's own floor statement, where he says no one in Colorado has told him they support the war in Iran. No record of his constituent contacts exists, and the poll page I read is not a Colorado poll. It reports only national figures, with 35% approving and 64% disapproving of Trump's handling of Iran. Neither confirms nor refutes the claim.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Senate, 2026-12-17",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "Colorado Politics, poll on Iran military action (2026-06-18)",
+     "url": "https://www.coloradopolitics.com/2026/06/18/poll-finds-majority-believe-us-military-action-against-iran-was-a-mistake/"
+    }
+   ],
+   "check_run": "q318/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18113,10 +19450,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if data show higher diesel prices added tens of thousands of dollars to farmers' harvest costs. False if data show far smaller effects. Cannot be determined if farm-level costs are not measured.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "EIA retail diesel rose from about $3.5-3.7 a gallon in early 2026 to $6.29 in September, and USDA ERS forecasts national farm fuel and oil spending of $23.1B in 2026, about $6.3B above 2025. The data give national totals, not harvest-season fuel cost per farm or by farm size, so 'tens of thousands of dollars' cannot be tested for the farms it would describe.",
+   "evidence": [
+    {
+     "label": "energy.eia_retail_gasoline_prices (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/energy/#eia_retail_gasoline_prices-table",
+     "askamerica": true,
+     "sql": "SELECT price_year, substr(report_date,1,7) m, avg(price_dollars_per_gallon) p FROM energy.eia_retail_gasoline_prices WHERE product_code='EPD2D' AND series_id LIKE '%NUS%' AND report_date >= '2025-09-01' GROUP BY price_year, substr(report_date,1,7) ORDER BY m"
+    },
+    {
+     "label": "ag.ers_farm_income_releases (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#ers_farm_income_releases-table",
+     "askamerica": true,
+     "sql": "SELECT release_date, year, variable_description_total, amount, unit_desc FROM ag.ers_farm_income_releases WHERE state='US' AND lower(variable_description_total) LIKE '%fuel%' AND year>=2024 AND release_date>='2026-01-01' ORDER BY release_date DESC, year"
+    },
+    {
+     "label": "ag.ers_commodity_costs_returns (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#ers_commodity_costs_returns-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM ag.ers_commodity_costs_returns WHERE item LIKE '%uel%' FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record 2026-12-17 S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q319/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18145,10 +19505,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Treasury data show the national debt at about $40 trillion. False if it is materially different. Cannot be determined if data cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Treasury's total public debt outstanding was $40.859 trillion on 2026-12-17, about $40 trillion. The Congressional Record text contains the \"$40 trillion\" statement.",
+   "evidence": [
+    {
+     "label": "econ.federal_debt (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#federal_debt-table",
+     "askamerica": true,
+     "sql": "SELECT record_date, tot_pub_debt_out_amt, debt_held_public_amt FROM econ.federal_debt ORDER BY record_date DESC FETCH FIRST 5 ROWS ONLY"
+    },
+    {
+     "label": "Treasury Debt to the Penny API",
+     "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?sort=-record_date&page[size]=3"
+    },
+    {
+     "label": "Congressional Record 2026-12-17",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q320/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18177,10 +19552,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if no tax increase or offset has been enacted to pay for the Iran war. False if offsets were enacted. Cannot be determined if war costs cannot be identified.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "No enacted tax increase or offset for the Iran war was found. Reporting says the House GOP war funding resolution sought no offsets, and Senate supplemental negotiations ended without an enacted package. This rests on press reports, not an enacted-law record.",
+   "evidence": [
+    {
+     "label": "Fortune/AP, GOP $95B war bill adds no offsets",
+     "url": "https://fortune.com/2026/07/15/house-gop-95-billion-budget-resolution-iran/"
+    },
+    {
+     "label": "NIAC Council, Congress funds Iran war into 2027",
+     "url": "https://insights.niacouncil.org/p/congress-funds-iran-war-into-2027"
+    },
+    {
+     "label": "Congressional Record 2026-12-17",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q320/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18209,10 +19597,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Trump signed multiple tax laws cutting taxes for the highest earners. False if he did not. Cannot be determined if distribution analyses conflict.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Trump signed two tax laws, TCJA (P.L. 115-97) and OBBBA (P.L. 119-21). The Urban-Brookings Tax Policy Center model (read in a Brookings paper) shows OBBBA's 2026 cuts averaging $75,410 for the top 1 percent against about $150 for the bottom quintile, with 59.8 percent of the benefit going to the top quintile. I could not read a TCJA distribution table.",
+   "evidence": [
+    {
+     "label": "Bennet floor speech, Congressional Record 2026-12-17",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "P.L. 119-21 (OBBBA) text",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm"
+    },
+    {
+     "label": "P.L. 115-97 (TCJA) text",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-115publ97/html/PLAW-115publ97.htm"
+    },
+    {
+     "label": "Brookings OBBBA preliminary assessment (TPC tables)",
+     "url": "https://www.brookings.edu/wp-content/uploads/2026/03/OBBBA_Preliminary_Assessment_2026-03-23-1.pdf"
+    },
+    {
+     "label": "CBS News on TPC OBBBA analysis",
+     "url": "https://www.cbsnews.com/amp/news/big-beautiful-bill-tax-cuts-by-income-group"
+    }
+   ],
+   "check_run": "q321/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18241,10 +19650,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Hegseth blocked European allies from transferring U.S.-origin arms to Ukraine. False if records contradict it. Cannot be determined if only reporting exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "NBC (via Hromadske, Dec 5, 2026) reports Hegseth is holding up about 60 allied-paid PAC-3 interceptors for Ukraine that need Pentagon approval. The NBC copy also says Rubio told NBC that Washington was working to facilitate transfers of interceptors from European stockpiles. I found no record that Hegseth barred Europeans from sending arms they already hold, and the Washington Times and Axios pieces that might address it did not load.",
+   "evidence": [
+    {
+     "label": "Hromadske, NBC report on Hegseth holding up Patriot interceptors",
+     "url": "https://hromadske.ua/en/war/275562-hegseth-holding-up-delivery-of-nato-funded-patriot-missiles-to-ukraine-nbc-news"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q322/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18273,10 +19691,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if no U.S. troops have died in the Ukraine war. False if any U.S. service member died there. Cannot be determined if records cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The pages I read describe American volunteers and veterans killed in Ukraine (CBS: at least eight by early 2023, including the AWOL Navy SEAL Daniel Swift). I found no source I read showing a serving U.S. troop killed in the Ukraine war, but I also read no Pentagon statement saying none has died. Whether \"a single American\" covers volunteer deaths is a reading question.",
+   "evidence": [
+    {
+     "label": "CBS, U.S. confirms death of another American in Ukraine",
+     "url": "https://www.cbsnews.com/news/ukraine-news-us-confirms-death-american-citizen"
+    },
+    {
+     "label": "CBS, AWOL Navy SEAL Daniel Swift killed in Ukraine",
+     "url": "https://www.cbsnews.com/news/navy-seal-daniel-swift-killed-ukraine-official-says"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q322/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18305,10 +19736,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official or defense-industry assessments say weapons stocks available to Ukraine are depleted by use in the Middle East conflict. False if assessments find no such effect. Cannot be determined if the cause cannot be isolated.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "AP (Aug 27, 2026) quotes a U.S. defense official and a NATO official saying Patriot shortages in Europe are largely driven by the Iran war, and an analyst from the Royal United Services Institute (RUSI) calls the Iran war the tipping point for shrinking inventories. The NBC copy says Ukraine's partners cited Middle East operations for the drop in interceptors, and Reuters (Apr 17) says U.S. deliveries to Europe were delayed because the Iran war drew on stocks. Pentagon spokesman Parnell called shortage claims \"false\", and AP says earlier U.S. transfers to Ukraine also drew down stocks, so the cause is not fully isolated. The statement's wording is \"one of the reasons,\" which that evidence fits.",
+   "evidence": [
+    {
+     "label": "AP via PBS, Patriot stocks in Europe beyond critical",
+     "url": "https://www.pbs.org/newshour/world/ap-exclusive-u-s-patriot-missile-stocks-in-europe-beyond-critical-due-to-iran-war"
+    },
+    {
+     "label": "Reuters via Military Times, US to delay weapons deliveries",
+     "url": "https://www.militarytimes.com/news/pentagon-congress/2026/04/17/us-to-delay-weapons-deliveries-to-some-european-countries-due-to-iran-war-sources-say/"
+    },
+    {
+     "label": "Hromadske, NBC report",
+     "url": "https://hromadske.ua/en/war/275562-hegseth-holding-up-delivery-of-nato-funded-patriot-missiles-to-ukraine-nbc-news"
+    },
+    {
+     "label": "Seattle Times, AP",
+     "url": "https://www.seattletimes.com/business/a-new-air-defense-plan-for-ukraine-takes-shape-in-paris-as-kyiv-looks-beyond-patriot-interceptors/"
+    }
+   ],
+   "check_run": "q322/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18337,10 +19785,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the 2013 Senate-passed immigration bill (S. 744) died in the House because of Freedom Caucus opposition. False if it died for another reason. Cannot be determined if the Freedom Caucus did not yet exist in 2013 or the cause turns on interpretation.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "S. 744 passed the Senate 68-32 on 2013-06-27 and the House never acted on it. The House Freedom Caucus was founded in January 2015 (per Wikipedia, a secondary source), so it did not exist as a body in 2013. Whether the statement is loosely true of the House conservatives who opposed the bill, or false because the named group did not yet exist, turns on interpretation.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_date, text FROM law.bill_actions WHERE congress=113 AND bill_type='s' AND bill_number=744 AND action_date >= '2013-06-20' ORDER BY action_seq"
+    },
+    {
+     "label": "Congressional Record 2026-12-17 S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "House Freedom Caucus (Wikipedia)",
+     "url": "https://en.wikipedia.org/wiki/House_Freedom_Caucus"
+    },
+    {
+     "label": "Border Security, Economic Opportunity, and Immigration Modernization Act of 2013 (Wikipedia)",
+     "url": "https://en.wikipedia.org/wiki/Border_Security,_Economic_Opportunity,_and_Immigration_Modernization_Act_of_2013"
+    }
+   ],
+   "check_run": "q323/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18505,10 +19972,25 @@
    "kind": "premised_prediction",
    "premise": "The U.S. national debt is about $40 trillion.",
    "test": "Premise only: true if Treasury data show the national debt at about $40 trillion. False if materially different. Cannot be determined if data cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The premise holds: total public debt outstanding was $40.859 trillion on 2026-12-17, about $40 trillion. The speaker's prediction about healthcare investment was not assessed.",
+   "evidence": [
+    {
+     "label": "econ.federal_debt (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#federal_debt-table",
+     "askamerica": true,
+     "sql": "SELECT record_date, tot_pub_debt_out_amt, debt_held_public_amt FROM econ.federal_debt ORDER BY record_date DESC FETCH FIRST 5 ROWS ONLY"
+    },
+    {
+     "label": "Treasury Debt to the Penny API",
+     "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?sort=-record_date&page[size]=3"
+    },
+    {
+     "label": "Congressional Record 2026-12-17",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q320/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18569,10 +20051,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Trump withdrew the U.S. from the Iran nuclear deal (JCPOA) and its inspection regime set up under Obama. False if he did not withdraw. Cannot be determined if 'eviscerated' turns on interpretation.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Congressional Record carries the quoted sentence. The ACA timeline records that on May 8, 2018 Trump announced he was withdrawing the U.S. from the JCPOA. The IAEA's own monitoring continued after that, and Iran kept implementing the Additional Protocol until 2021. \"Eviscerated\" is characterization, not a measurable point.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6654, 2026-12-17",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "ACA Timeline of Nuclear Diplomacy With Iran",
+     "url": "https://www.armscontrol.org/factsheets/Timeline-of-Nuclear-Diplomacy-With-Iran"
+    }
+   ],
+   "check_run": "q324/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18601,10 +20092,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Trump publicly claimed a result would be achieved within 48 hours of starting the Iran attack. False if no such claim was made. Cannot be determined if the quote's completion cannot be identified.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Record has Durbin saying Trump \"boasted that within 48 hours we had 'obliterated'\" Iran's nuclear weaponry, so the quote completes as \"...we had obliterated\". FactCheck.org says Trump has used \"totally obliterated\" since the night of the June 2025 attack, in a televised address, which is inside 48 hours. I found no literal \"48 hours\" quote from Trump. I also could not tell from the Record whether Durbin means the 2025 or the 2026 attack, and I found no equivalent Trump statement for the February 2026 war.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "FactCheck.org on Trump's April 1, 2026 address",
+     "url": "https://www.factcheck.org/2026/04/factchecking-trumps-prime-time-address-on-iran/"
+    }
+   ],
+   "check_run": "q325/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18633,10 +20133,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the 48-hour claim was not borne out by events. False if the stated result was achieved within 48 hours. Cannot be determined if the claim's content is unclear.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "FactCheck.org, citing a classified Defense Intelligence Agency report, says the sites were damaged and the program set back, but not completely destroyed. It also reports that about 400 kg of 60 percent enriched uranium survives, buried near Isfahan. In March 2026 Director of National Intelligence Gabbard testified that the intelligence community assessed the enrichment program as \"obliterated\". The evidence cuts both ways, so I did not rate it as not borne out.",
+   "evidence": [
+    {
+     "label": "FactCheck.org on Trump's April 1, 2026 address",
+     "url": "https://www.factcheck.org/2026/04/factchecking-trumps-prime-time-address-on-iran/"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q325/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18665,10 +20174,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Defense Department records show U.S. military deaths and serious injuries in the Iran war. False if no U.S. deaths or injuries are recorded. Cannot be determined if casualty data cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Pentagon's casualty database lists 23 U.S. service members dead in the Iran war (11 killed by enemy fire, 12 nonhostile) and 865 wounded, per Unbiased Headlines (Oct. 29, 2026). Sen. Reed, quoted in Stars and Stripes (Oct. 28), said 21 had died and more than 850 were wounded. Neither source says how many wounds were \"serious\", so \"seriously\" is not measured directly, but the deaths and injuries are recorded.",
+   "evidence": [
+    {
+     "label": "Unbiased Headlines on the Pentagon casualty count",
+     "url": "https://unbiasedheadlines.com/article/pentagon-raises-us-death-toll-in-iran-war-to-23-after-two-more-airmen-added"
+    },
+    {
+     "label": "Stars and Stripes on the Pentagon cost estimate",
+     "url": "https://www.stripes.com/theaters/middle_east/2026-10-28/pentagon-estimate-iran-war-cost-47b-23289282.html"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q325/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18697,10 +20219,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official cost figures show the U.S. has spent billions on the Iran war. False if costs are far below $1 billion. Cannot be determined if cost data cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Pentagon estimated the war's cost at $47.1 billion as of Oct. 16, 2026, up from $43.6 billion through Sept. 3, and the estimate excludes damage to U.S. assets. That is far above $1 billion. The war was ongoing as of the latest reports, and the Pentagon was seeking $67 billion in supplemental funding.",
+   "evidence": [
+    {
+     "label": "Stars and Stripes on the Pentagon cost estimate",
+     "url": "https://www.stripes.com/theaters/middle_east/2026-10-28/pentagon-estimate-iran-war-cost-47b-23289282.html"
+    },
+    {
+     "label": "Unbiased Headlines on the Pentagon casualty count",
+     "url": "https://unbiasedheadlines.com/article/pentagon-raises-us-death-toll-in-iran-war-to-23-after-two-more-airmen-added"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q325/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18729,10 +20264,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Senate record shows a Republican senator from Wyoming objected to the request Durbin described. False if no Wyoming senator objected. Cannot be determined if the record cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Congressional Record has Durbin saying a Republican Senator from Wyoming objected to Duckworth's request for a vote on the Iran war. Common Dreams (Dec 11, 2026) reports Sen. John Barrasso (R-Wyo.) objected to her unanimous consent request. The Record page does not name the senator, so linking the two rests on timing and Wyoming's two senators both being Republicans.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec 17, 2026, S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "Common Dreams, Duckworth/Barrasso objection",
+     "url": "https://www.commondreams.org/news/duckworth-iran-war-amendment"
+    }
+   ],
+   "check_run": "q326/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18761,10 +20305,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Netanyahu publicly and repeatedly urged the U.S. to attack Iran rather than rely on inspections. False if he did not. Cannot be determined if 'at every turn' is too loose.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Record has the sentence. The ACA timeline shows Netanyahu drawing a red line for an Israeli attack on Iran (UN speech, 2012) and opposing the deal in his 2015 speech to Congress. It also shows him asking the IAEA to inspect a site in 2018. I read no source showing him repeatedly urging a U.S. invasion instead of inspections, and \"at every turn\" is too loose to settle.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6654, 2026-12-17",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "ACA Timeline of Nuclear Diplomacy With Iran",
+     "url": "https://www.armscontrol.org/factsheets/Timeline-of-Nuclear-Diplomacy-With-Iran"
+    }
+   ],
+   "check_run": "q324/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18793,10 +20346,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Trump ordered the Iran attack at Netanyahu's urging. False if records show an independent decision. Cannot be determined if the decision's cause rests on interpretation.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Record confirms Durbin said Trump \"caved in to Bibi Netanyahu and ordered the attack on Iran\". In the same speech he hedges the cause (\"I think\" Netanyahu told Trump he could achieve regime change from the air; the administration said Netanyahu set the timetable). I found no independent record that shows whether Trump ordered the attack at Netanyahu's urging or on his own, so the cause turns on interpretation.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec 17, 2026, S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q326/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18825,10 +20383,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if IAEA reports show Iran cooperated with monitoring under the nuclear agreement. False if IAEA reported non-cooperation. Cannot be determined if the period is unclear.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The ACA timeline records the IAEA verifying on Jan 16, 2016 that Iran met its JCPOA commitments. It records the IAEA saying in 2018 that Iran was implementing its JCPOA obligations. It records an IAEA report that Iran continued to implement the Additional Protocol and comply with inspectors. The IAEA also noted that \"timely and proactive cooperation\" by Iran on access would help. I found no IAEA report of non-cooperation for the 2016-2018 period; the 2019-2021 breaches I saw were limit exceedances.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6654, 2026-12-17",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "ACA Timeline of Nuclear Diplomacy With Iran",
+     "url": "https://www.armscontrol.org/factsheets/Timeline-of-Nuclear-Diplomacy-With-Iran"
+    }
+   ],
+   "check_run": "q324/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18857,10 +20424,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if many presidents have used military force without a congressional declaration of war. False if few or none have. Cannot be determined if 'ignored the requirement' turns on legal interpretation.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "CRS R42738 records 11 formal war declarations (five wars) against hundreds of other uses of force abroad, so many presidents used force without a declaration. CRS also says most of the major undeclared conflicts had congressional authorization short of a declaration, and that the legal status of most instances has not been addressed, so whether this \"ignored the requirement\" is a legal reading the evidence does not decide.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Senate, 2026-12-17 (speaker's sentence)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "CRS R42738, Instances of Use of United States Armed Forces Abroad, 1798-2023 (everycrsreport.com copy)",
+     "url": "https://www.everycrsreport.com/reports/R42738.html"
+    }
+   ],
+   "check_run": "q327/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18889,10 +20465,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if economic analysis treats tariffs as a tax borne largely by domestic consumers. False if analysis finds foreign exporters bear most of it. Cannot be determined if it turns on economic interpretation.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Economic analysis read this session finds U.S. buyers bear most of the tariff burden, with foreign exporters bearing little. The 2025 tariffs show pass-through of about 94 percent, and PIIE's mid-2026 review says the preponderance of evidence puts the burden on U.S. consumers and firms, with some of it falling on importing businesses.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec 17 2026, S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "NBER Digest, The Pass-Through of US Tariffs (Apr 2026)",
+     "url": "https://www.nber.org/digest/202604/pass-through-us-tariffs"
+    },
+    {
+     "label": "PIIE, Who pays tariffs: insights from recent research (2026)",
+     "url": "https://www.piie.com/blogs/realtime-economics/2026/who-pays-tariffs-insights-recent-research"
+    },
+    {
+     "label": "NBER w26610, 2018-19 tariffs (read via the NBER abstract page)",
+     "url": "https://www.nber.org/papers/w26610"
+    }
+   ],
+   "check_run": "q328/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18923,10 +20516,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if USDA data show Illinois is the largest soybean producer and second-largest corn producer. False if rankings differ. Cannot be determined if the year is unclear.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "In USDA NASS data for 2025 (final) and 2026 (latest estimate), Illinois ranks first in soybean production (639.4M bu and 667.5M bu) and second in corn production (2.343B bu and 2.190B bu), behind Iowa. The aside that soybeans are used primarily for vegetable oil was not tested.",
+   "evidence": [
+    {
+     "label": "ag.nass_crop_estimates_current (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#nass_crop_estimates_current-table",
+     "askamerica": true,
+     "sql": "SELECT 2026 AS yr, commodity_desc, state_alpha, value FROM ag.nass_crop_estimates_current WHERE commodity_desc IN ('SOYBEANS','CORN') AND statisticcat_desc='PRODUCTION' AND unit_desc='BU' AND agg_level_desc='STATE' AND class_desc='ALL CLASSES' AND prodn_practice_desc='ALL PRODUCTION PRACTICES' AND domain_desc='TOTAL' AND util_practice_desc IN ('GRAIN','ALL UTILIZATION PRACTICES') ORDER BY commodity_desc, value DESC"
+    },
+    {
+     "label": "ag.nass_crop_production (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#nass_crop_production-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", commodity_desc, state_alpha, value FROM ag.nass_crop_production WHERE \"year\"=2025 AND commodity_desc IN ('SOYBEANS','CORN') AND statisticcat_desc='PRODUCTION' AND unit_desc='BU' AND agg_level_desc='STATE' AND class_desc='ALL CLASSES' AND prodn_practice_desc='ALL PRODUCTION PRACTICES' AND domain_desc='TOTAL' AND util_practice_desc IN ('GRAIN','ALL UTILIZATION PRACTICES') ORDER BY commodity_desc, value DESC"
+    },
+    {
+     "label": "Congressional Record, Dec 17 2026 (statement text confirmed)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q329/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18955,10 +20565,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if USDA data show most U.S. (or Illinois) corn goes to ethanol. False if ethanol takes less than half. Cannot be determined if the geography is unclear.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "USDA ERS says ethanol production 'now accounts for nearly 45 percent of total corn use' nationally, which is under half, though it is the largest single use. Durbin was speaking about Illinois's crop, and no Illinois figure was found, so the test's geography branch applies.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec 17, 2026, S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "USDA ERS Feed Grains Sector at a Glance",
+     "url": "https://www.ers.usda.gov/topics/crops/corn-and-other-feed-grains/feed-grains-sector-at-a-glance"
+    }
+   ],
+   "check_run": "q330/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18987,10 +20606,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the farm bill extends year-round E15 for a set number of years. False if it does not or makes it permanent. Cannot be determined if the bill text cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "Section 12808 of enrolled H.R. 11270 amends Clean Air Act sections 211(f)(4) and 211(h) to apply the Reid Vapor Pressure limit to blends of 10 to 15 percent ethanol, with no end date or sunset anywhere in the section. The change is permanent, not limited to several years.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec 17, 2026, S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "H.R. 11270 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    }
+   ],
+   "check_run": "q330/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -19019,10 +20647,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Klobuchar is on record conditioning her farm bill vote on a two-year SNAP delay. False if records contradict it. Cannot be determined if only private negotiations are involved.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Klobuchar said on the record in an MPR News interview (Dec. 11, 2026) that she voted against the farm bill in committee and got all committee Democrats to do the same, \"based on demanding this two-year reprieve from these cost shifts, and we got it.\" Her Aug. 6, 2026 committee statement also says members \"are simply asking for the two-year delay.\" Durbin's Dec. 17 floor remarks say the same thing. The delay applies to the SNAP state cost shift. The warehouse has no table covering what a senator says in public, so this rests on the pages read directly.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-17 Senate pt1",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "Klobuchar Statement on Farm Bill Vote (2026-08-06)",
+     "url": "https://www.agriculture.senate.gov/newsroom/dem/press/release/klobuchar-statement-on-farm-bill-vote"
+    },
+    {
+     "label": "MPR News, Klobuchar on the 2026 Farm Bill",
+     "url": "https://www.mprnews.org/story/2026/12/11/sen-amy-klobuchar-applauds-farm-bill-passing-us-house"
+    }
+   ],
+   "check_run": "q331/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -19051,10 +20692,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if almost all congressional Democrats voted against the 2025 SNAP cuts. False if many Democrats voted for them. Cannot be determined if the votes cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The 2025 SNAP cuts were in H.R. 1, the 2025 reconciliation law. No Democrat voted for it in any of three roll calls. The House passed it 215-214 (roll 145, May 22, 2025), and all 212 voting Democrats voted Nay. The Senate passed it 51-50 (roll 372, July 1, 2025), and all 45 Democrats and 2 independents voted Nay. The House then concurred 218-214 (roll 190, July 3, 2025), and all 212 Democrats voted No. The warehouse has the rolls but not their dates (I identified roll 190 by its tally and party split). The only members who crossed party lines were Republicans. Durbin's floor speech repeats the 2025 SNAP-cost-shift context.",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT DISTINCT vote_chamber, session_number, roll_number, vote_date, action_text FROM law.bill_recorded_votes WHERE congress=119 AND bill_type='hr' AND bill_number=1 AND (action_text LIKE '%passage%' OR action_text LIKE '%Passed%' OR action_text LIKE '%Concur%' OR action_text LIKE '%Passage%') ORDER BY vote_date"
+    },
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT chamber, roll_number, party, vote_cast, COUNT(*) n FROM law.member_roll_call_votes WHERE \"year\"=2025 AND ((chamber='House' AND roll_number IN (145,190)) OR (chamber='Senate' AND roll_number=372)) GROUP BY chamber, roll_number, party, vote_cast ORDER BY chamber, roll_number, party, vote_cast"
+    },
+    {
+     "label": "Congressional Record 2026-12-17 Senate pt1",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q331/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
