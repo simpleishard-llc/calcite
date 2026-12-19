@@ -30,7 +30,7 @@
 #               refused): the newest commit that differs from origin/main only in ignored paths and
 #               has a "CI" workflow run (main.yml) on kenstott/calcite. That run must be completed
 #               with conclusion success. A run
-#               still queued or in progress is waited for (CI_WAIT_SECS, default 90 min; a head with
+#               still queued or in progress is waited for (CI_WAIT_SECS, default 3 h; a head with
 #               no run yet gets CI_NONE_GRACE_SECS, default 5 min). A run that failed only while
 #               resolving a dependency or plugin, or only because jobs never got a runner (cancelled
 #               with no steps), is rerun once (failed jobs) and waited for again, with a fresh
@@ -305,7 +305,8 @@ fi
 # ── 2c. CI gate ──────────────────────────────────────────────────────────────
 # Exit status when the CI gate refuses; the scheduler alerts on it (1 stays the generic failure).
 EXIT_CI_GATE=3
-CI_WAIT_SECS="${CI_WAIT_SECS:-5400}"
+# A run on main can wait for the one already in progress, so the budget covers two runs.
+CI_WAIT_SECS="${CI_WAIT_SECS:-10800}"
 CI_NONE_GRACE_SECS="${CI_NONE_GRACE_SECS:-300}"
 CI_POLL_SECS="${CI_POLL_SECS:-60}"
 CI_RERUN_START_SECS="${CI_RERUN_START_SECS:-300}"
@@ -395,9 +396,9 @@ ci_query_covering() {
 }
 
 # ci_gate: 0 when CI is completed/success for the code on origin/main; otherwise 1. Sets ci_reason.
-# A generated commit changes paths CI watches, so its run is the one that counts (a seed push
-# cancels the code commit's own run through the workflow's concurrency group, or leaves it with no
-# run at all). A run that is still queued or in progress is waited for, up to CI_WAIT_SECS; code
+# A generated commit changes paths CI watches, so its run is the one that counts (the code commit
+# may have no run at all: a seed push replaces its pending run through the workflow's concurrency
+# group). A run that is still queued or in progress is waited for, up to CI_WAIT_SECS; code
 # with no run yet gets CI_NONE_GRACE_SECS for GitHub to start one. --dry-run never waits.
 ci_gate() {
   local code_sha subject head state qrc pause run_status run_conclusion run_url run_sha waited=0 rerun_done=false rerun_pending=false rerun_waited=0 rerun_why="" limit="$CI_WAIT_SECS" grace="$CI_NONE_GRACE_SECS"
