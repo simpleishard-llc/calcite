@@ -1487,6 +1487,12 @@ partitionedTables:
       the amendment's own actions and cosponsors, which are the rows of
       bill_amendment_actions and bill_amendment_cosponsors; roll-call votes on amendment
       actions are in bill_recorded_votes.
+      `latest_action_date` and `latest_action_text` are filled by the source once an amendment
+      has action beyond being submitted (Senate) or offered (House). NULL therefore means no
+      later action is recorded, not missing data; the submission itself is in
+      bill_amendment_actions. To find what happened on the floor, filter
+      `latest_action_text IS NOT NULL` (this covers voice votes and unanimous consent) and join
+      bill_recorded_votes for roll calls.
 
     dimensions:
       type:
@@ -1559,11 +1565,15 @@ partitionedTables:
       - name: latest_action_date
         type: string
         nullable: true
-        comment: Date of the amendment's latest action; NULL when none recorded
+        comment: >
+          Date of the amendment's latest action after submission or offering; NULL when the
+          source records none
       - name: latest_action_text
         type: string
         nullable: true
-        comment: Text of the amendment's latest action; NULL when none recorded
+        comment: >
+          Disposition or latest step of the amendment (agreed to, not agreed to, withdrawn,
+          ...). NULL when it was submitted or offered and the source records no later action
       - name: update_date
         type: string
         nullable: true
