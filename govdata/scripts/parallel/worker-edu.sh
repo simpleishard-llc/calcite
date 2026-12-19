@@ -329,13 +329,14 @@ run_biennial_cadence() {
 
   # CRDC file tables: a collection publishes about two years after its school year, so the
   # start reaches back to the newest one (yearRange capped at maxYear in edu-schema.yaml).
+  # It is set in the environment because the YAML's ${GOVDATA_START_YEAR} wins over the model.
   local CRDC_START=$(( INCREMENTAL_YEAR - 3 ))
   if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "district_el_enrollment"; then
-    run_edu_model "edu-biennial-crdc-el" \
+    GOVDATA_START_YEAR="$CRDC_START" run_edu_model "edu-biennial-crdc-el" \
       '"district_el_enrollment"' "$CRDC_START"
   fi
   if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "crdc_discipline"; then
-    run_edu_model "edu-biennial-crdc-discipline" \
+    GOVDATA_START_YEAR="$CRDC_START" run_edu_model "edu-biennial-crdc-discipline" \
       '"crdc_discipline"' "$CRDC_START"
   fi
 
