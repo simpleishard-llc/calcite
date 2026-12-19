@@ -7785,10 +7785,19 @@
    "kind": "factual",
    "test": "True if the State Department or Treasury action on Dec. 18, 2026 sanctioned five individuals and 11 entities in Cuba's financial, manufacturing and energy sectors. False if the numbers or sectors differ. Cannot be determined if the official notice cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Treasury's Dec. 18, 2026 sanctions-list notice adds five individuals and 11 entities under Executive Order 14404: 10 newly listed entities plus Havin Bank (Havana International Bank), which was re-listed under the order. The entities include financial-services firms (among them Centro Internacional de la Habana, Interaudit and two Multiserf companies), two state machinery and steel manufacturers, and a state oil drilling and extraction company. Two of the entities are listed as wholesale and retail trade firms.",
+   "evidence": [
+    {
+     "label": "OFAC recent actions, Dec. 18, 2026 (SDN list changes)",
+     "url": "https://ofac.treasury.gov/recent-actions/20261218"
+    },
+    {
+     "label": "Guardian live blog 2026-12-18",
+     "url": "https://www.theguardian.com/us-news/live/2026/dec/18/donald-trump-corey-booker-jeffrey-epstein-files-doj-congress-latest-news-updates"
+    }
+   ],
+   "check_run": "q245/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7817,10 +7826,15 @@
    "kind": "factual",
    "test": "True if official U.S. records document hostile foreign military or intelligence sites in Cuba and Cuba's harboring of people who committed terrorist acts in the U.S. False if official records contradict this. Cannot be determined if it turns on how terms are defined.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The Guardian carries the sentence verbatim, but no official record I read documents hostile foreign military or intelligence sites in Cuba or Cuba's harboring of people who committed terrorist acts in the U.S. The test also depends on how those terms are defined, and the only text read is the statement itself.",
+   "evidence": [
+    {
+     "label": "Guardian live blog 2026-12-18",
+     "url": "https://www.theguardian.com/us-news/live/2026/dec/18/donald-trump-corey-booker-jeffrey-epstein-files-doj-congress-latest-news-updates"
+    }
+   ],
+   "check_run": "q245/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7935,10 +7949,19 @@
    "kind": "premised_prediction",
    "test": "Premise only: true if the State Department approved about $6 billion in offensive weapons sales to Israel. False if the approved amount or nature differs materially. Cannot be determined if the notification cannot be read.",
    "premise": "The State Department decided to send $6 billion in offensive weapons to Israel.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Guardian reports the State Department approved a $6 billion sale of offensive weapons to Israel, and Shaheen's Dec. 18 committee release gives the same figure and describes the weapons as bombs. The formal arms-sale notification, which would confirm the amount and contents, could not be read (the Defense Security Cooperation Agency page refused the request).",
+   "evidence": [
+    {
+     "label": "Guardian live blog, Dec 18 2026",
+     "url": "https://www.theguardian.com/us-news/live/2026/dec/18/donald-trump-corey-booker-jeffrey-epstein-files-doj-congress-latest-news-updates"
+    },
+    {
+     "label": "Senate Foreign Relations Committee, Ranking Member Shaheen statement",
+     "url": "https://www.foreign.senate.gov/press/dem/release/ranking-member-shaheen-condemns-state-departments-6-billion-offensive-weapons-sale-to-israel-despite-congressional-objections"
+    }
+   ],
+   "check_run": "q246/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8014,10 +8037,31 @@
    "kind": "factual",
    "test": "True if Khanna co-sponsored or led the Epstein files legislation and it passed. False if he had no role. Cannot be determined if records of his role cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Khanna is the listed sponsor of H.R. 4405, the Epstein Files Transparency Act, which became Public Law 119-38 on 2025-11-19. Khanna also appears as a cosponsor of the Act II bill in the Congressional Record, and The Guardian carries the quote.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=4405"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=4405 ORDER BY action_date DESC FETCH FIRST 6 ROWS ONLY"
+    },
+    {
+     "label": "Guardian live blog Dec 18",
+     "url": "https://www.theguardian.com/us-news/live/2026/dec/18/donald-trump-corey-booker-jeffrey-epstein-files-doj-congress-latest-news-updates"
+    },
+    {
+     "label": "Congressional Record Dec 17 H8032",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    }
+   ],
+   "check_run": "q247/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8130,10 +8174,15 @@
    "kind": "factual",
    "test": "True if no member of Congress is on record apologizing to Trump. False if a member is on record apologizing. Cannot be determined if only private conversations are involved.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Guardian live blog confirms Lieu's quote and Trump's claim that Republicans thanked him privately. I found no on-record apology by any member of Congress to Trump, but a universal \"no member apologized\" claim rests on private conversations that no public record can confirm or rule out.",
+   "evidence": [
+    {
+     "label": "Guardian live blog, Dec. 18, 2026",
+     "url": "https://www.theguardian.com/us-news/live/2026/dec/18/donald-trump-corey-booker-jeffrey-epstein-files-doj-congress-latest-news-updates"
+    }
+   ],
+   "check_run": "q248/askamerica/2026-12-19",
    "counter_statements": [
     176
    ],
@@ -8164,10 +8213,23 @@
    "kind": "factual",
    "test": "True if multiple recent polls show Trump's approval among the lowest for presidents in polling history. False if recent polls show approval near historical averages. Cannot be determined if 'one of the most unpopular' turns on comparison method.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Guardian blog carries Lieu's quote. Multiple December 2026 polls show Trump at 30% (AP-NORC), 32% (Marquette) and 35% (Emerson), each at or near the low of his second term, and Pew had him at 34% in July, lower than most recent presidents at comparable points. The comparison to all presidents in history was not read from a full historical series.",
+   "evidence": [
+    {
+     "label": "The Guardian live blog 2026-12-18",
+     "url": "https://www.theguardian.com/us-news/live/2026/dec/18/donald-trump-corey-booker-jeffrey-epstein-files-doj-congress-latest-news-updates"
+    },
+    {
+     "label": "Newsweek, every pollster showing record-low approval",
+     "url": "https://www.newsweek.com/every-pollster-showing-donald-trumps-approval-rating-at-a-record-low-12831639"
+    },
+    {
+     "label": "Pew Research Center, job approval low by historical standards",
+     "url": "https://www.pewresearch.org/short-reads/2026/08/06/trumps-job-approval-rating-is-low-by-historical-standards/"
+    }
+   ],
+   "check_run": "q249/askamerica/2026-12-19",
    "counter_statements": [
     174
    ],
@@ -8230,10 +8292,31 @@
    "kind": "factual",
    "test": "True if the founding documents establish the U.S. as a Christian nation. False if the Constitution makes no such establishment and bars religious tests. Cannot be determined if the claim turns on historical interpretation of the founders' principles.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Constitution establishes no religion and Article VI bars religious tests. The First Amendment bars an establishment of religion, and the 1796 Treaty of Tripoli, Article 11, says the U.S. government \"is not in any sense founded on the Christian Religion.\" Those texts weigh against \"Christian nation\" as a legal status, but the statement also speaks to the founders' principles, which is interpretive and not decided by the documents.",
+   "evidence": [
+    {
+     "label": "Guardian live blog 2026-12-18",
+     "url": "https://www.theguardian.com/us-news/live/2026/dec/18/donald-trump-corey-booker-jeffrey-epstein-files-doj-congress-latest-news-updates"
+    },
+    {
+     "label": "Constitution transcript (Article VI)",
+     "url": "https://www.archives.gov/founding-docs/constitution-transcript"
+    },
+    {
+     "label": "Bill of Rights transcript (Amendment I)",
+     "url": "https://www.archives.gov/founding-docs/bill-of-rights-transcript"
+    },
+    {
+     "label": "Treaty of Tripoli 1796 (Yale Avalon)",
+     "url": "https://avalon.law.yale.edu/18th_century/bar1796t.asp"
+    },
+    {
+     "label": "Declaration of Independence transcript",
+     "url": "https://www.archives.gov/founding-docs/declaration-transcript"
+    }
+   ],
+   "check_run": "q250/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8262,10 +8345,15 @@
    "kind": "factual",
    "test": "True if evidence shows Christian principles were intentionally removed from education through indoctrination. False if evidence shows no such deliberate effort. Cannot be determined if the claim turns on interpretation.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The quote appears on the Guardian page, but I found no warehouse data or primary source I read on whether Christian principles were deliberately removed from education through indoctrination. The statement's word \"secular experiment\" is a characterization that the sources I read neither confirm nor refute.",
+   "evidence": [
+    {
+     "label": "Guardian live blog 2026-12-18",
+     "url": "https://www.theguardian.com/us-news/live/2026/dec/18/donald-trump-corey-booker-jeffrey-epstein-files-doj-congress-latest-news-updates"
+    }
+   ],
+   "check_run": "q250/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8835,10 +8923,23 @@
    "kind": "factual",
    "test": "True if records show Epstein survivors participated in drafting or supporting the Act. False if records show they had no role. Cannot be determined if only sponsors' accounts exist.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Record has only floor speakers' accounts. Massie says New Mexico AG Torrez \"helped us draft this legislation\", and another member says survivors \"have been the driving forces behind this bill\". The sponsor release and NPR/KUOW (which quotes survivor Liz Stein) show survivors backing the bill, but none of these documents says survivors took part in drafting it. A survivor named Christiansen reportedly credited Massie and Khanna with adding amendments after meetings with survivors, but I saw that only in a search summary, not on a page I read. \"Participated\" is also loose: survivors lobbied for the Act, but no record I read shows them drafting it.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec. 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    },
+    {
+     "label": "Merkley release introducing EFTA II",
+     "url": "https://www.merkley.senate.gov/?p=25055"
+    },
+    {
+     "label": "NPR/KUOW, Dec. 1, 2026",
+     "url": "https://www.kuow.org/npr-news/2026-12-01/bill-allowing-epstein-survivors-to-sue-the-justice-department-passes-in-the-house"
+    }
+   ],
+   "check_run": "q251/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8867,10 +8968,23 @@
    "kind": "factual",
    "test": "True if official records show DOJ released personal identifying information of nearly 100 survivors. False if records show no such disclosure. Cannot be determined if only reporting exists.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "I read no official record or court filing showing DOJ released personal identifying information of \"nearly 100\" survivors. NBC News and ABC News report that survivors' identities appeared unredacted in DOJ releases, and ABC reports a survivor lawsuit saying DOJ released personally identifying information. The \"about 100\" figure comes from a class-action complaint described only in search summaries, and those summaries mention names and phone numbers but not email addresses. The exact count and the email-address detail are unconfirmed.",
+   "evidence": [
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    },
+    {
+     "label": "NBC News on unredacted survivor identities",
+     "url": "https://www.nbcnews.com/news/us-news/epstein-survivors-identities-appear-unredacted-files-released-doj-rcna257057"
+    },
+    {
+     "label": "ABC News on new survivor lawsuits",
+     "url": "https://abcnews.com/Politics/epstein-victims-sue-new-law-rep-garcia-demands/story?id=139040339"
+    }
+   ],
+   "check_run": "q251/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8899,10 +9013,27 @@
    "kind": "factual",
    "test": "True if official figures show about 6.5 million files subject to the first Act and only about 3.5 million released. False if official figures differ materially. Cannot be determined if no official total is found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "DOJ's own figures differ from \"6.5 million mandated\". Blanche said DOJ holds more than 6 million Epstein documents. About 3 to 3.5 million pages were released on Jan. 30, 2026, and nearly 3 million were withheld for reasons including child sexual abuse material and victim protection, plus about 200,000 for legal privilege. Roughly 3.5 million released and about 3 million not released fits the numbers, but 6.5 million is not an official total, and the test's \"subject to the Act\" total overlooks that part of the withheld material is outside what the Act requires. Whether the withheld 3 million \"were supposed to be disclosed\" is a legal reading, and a co-sponsor press release uses the same \"3 million\" figure.",
+   "evidence": [
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    },
+    {
+     "label": "NBC News",
+     "url": "https://www.nbcnews.com/news/us-news/epstein-survivors-identities-appear-unredacted-files-released-doj-rcna257057"
+    },
+    {
+     "label": "ABC News on DOJ's release and withholdings",
+     "url": "https://www.abcnews.com/US/doj-releasing-additional-material-epstein-files/story?id=129680518"
+    },
+    {
+     "label": "Merkley release",
+     "url": "https://www.merkley.senate.gov/?p=25055"
+    }
+   ],
+   "check_run": "q251/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8933,10 +9064,23 @@
    "kind": "factual",
    "test": "True if the New Mexico Attorney General is on record saying DOJ refused to cooperate with his office. False if records show DOJ cooperated. Cannot be determined if only one side's account exists.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "NM AG Raúl Torrez, speaking to reporters, said his office made 10 separate requests for information and was \"ignored or denied\". He said \"what our team has experienced is anything but cooperation\" and that DOJ chose to \"stonewall\". New Mexico sued DOJ and Todd Blanche in federal court in D.C. on Aug. 5, 2026, over access to unredacted files. A DOJ spokesperson, per a search summary, said it was legally barred from releasing the files, mainly because of victim privacy, so DOJ disputes the reason. DOJ's side is not in the pages I read.",
+   "evidence": [
+    {
+     "label": "PBS NewsHour on the New Mexico suit",
+     "url": "https://www.pbs.org/newshour/amp/politics/state-of-new-mexico-sues-justice-department-and-todd-blanche-saying-they-blocked-its-epstein-probe"
+    },
+    {
+     "label": "Merkley release with Torrez statement",
+     "url": "https://www.merkley.senate.gov/?p=25055"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    }
+   ],
+   "check_run": "q251/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8965,10 +9109,33 @@
    "kind": "factual",
    "test": "True if the November 2026 House elections produced a 260-175 majority and it was the largest popular-vote landslide in House elections in 50 years. False if the seat split differs or a larger landslide occurred in that period. Cannot be determined if 'most sweeping' turns on the measure used.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The 260-175 seat split is confirmed by Roll Call after the Dec. 12 Louisiana runoffs. NPR reports a 56-42 (14-point) House popular vote and calls it the biggest win in 50 years, but the warehouse shows 1976 at a 14.3-point margin, effectively tied, so \"most sweeping in 50 years\" depends on the window and measure.",
+   "evidence": [
+    {
+     "label": "officials.house_election_results (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#house_election_results-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", SUM(CASE WHEN party_major='D' THEN candidate_votes ELSE 0 END) AS d, SUM(CASE WHEN party_major='R' THEN candidate_votes ELSE 0 END) AS r, SUM(candidate_votes) AS tot, ROUND(100.0*(SUM(CASE WHEN party_major='D' THEN candidate_votes ELSE 0 END)-SUM(CASE WHEN party_major='R' THEN candidate_votes ELSE 0 END))/SUM(candidate_votes),1) AS d_minus_r_pct_of_all FROM officials.house_election_results WHERE stage='gen' AND special=false AND runoff=false AND \"year\">=1976 GROUP BY \"year\" ORDER BY \"year\""
+    },
+    {
+     "label": "Congressional Record H8032",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    },
+    {
+     "label": "OPB/NPR midterms largest win in 50 years",
+     "url": "https://www.opb.org/article/2026/11/19/democrats-house-win-was-the-largest-in-50-years/"
+    },
+    {
+     "label": "Roll Call Louisiana runoffs",
+     "url": "https://rollcall.com/2026/12/12/louisiana-republicans-runoff-elections-miguez-firment"
+    },
+    {
+     "label": "Brookings popular vote and seats table",
+     "url": "https://www.brookings.edu/wp-content/uploads/2026/04/2-2-Full.pdf"
+    }
+   ],
+   "check_run": "q254/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8997,10 +9164,19 @@
    "kind": "factual",
    "test": "True if Trump has been convicted of dozens of felonies. False if he has no felony convictions or far fewer. Cannot be determined if convictions have been vacated or are on appeal.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "A New York jury found Trump guilty on all 34 felony counts of first-degree falsifying business records on May 30, 2024. That is more than two dozen, though all are from one trial. The conviction stands with an unconditional discharge, and he is appealing. The Second Circuit heard arguments Nov. 16, 2026 and let him ask a district judge to revisit removal to federal court. Nothing is vacated.",
+   "evidence": [
+    {
+     "label": "Congressional Record H8032",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    },
+    {
+     "label": "Wikipedia, Prosecution of Donald Trump in New York",
+     "url": "https://en.wikipedia.org/wiki/Prosecution_of_Donald_Trump_in_New_York"
+    }
+   ],
+   "check_run": "q252/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9029,10 +9205,19 @@
    "kind": "factual",
    "test": "True if Trump accounts for half of all presidential impeachments in U.S. history. False if the share differs. Cannot be determined if the impeachment count is disputed.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Four presidential impeachments are listed: Andrew Johnson, Bill Clinton, and Trump twice (2019 and 2021). Trump accounts for 2 of 4, which is 50 percent. The Record text names the same four.",
+   "evidence": [
+    {
+     "label": "Congressional Record H8032",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    },
+    {
+     "label": "Wikipedia, Impeachment in the United States",
+     "url": "https://en.wikipedia.org/wiki/Impeachment_in_the_United_States"
+    }
+   ],
+   "check_run": "q252/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9063,10 +9248,23 @@
    "kind": "factual",
    "test": "True if Trump has a pending Supreme Court filing this week seeking immunity to reverse a judgment of more than $80 million for defaming a woman a jury found he sexually abused. False if no such filing is pending or the judgment differs. Cannot be determined if the filing cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Trump petitioned the Supreme Court on July 28, 2026 to review the $83.3 million Carroll defamation judgment, arguing presidential immunity. One Wikipedia page says the Court agreed to hear the appeal on Dec. 16, which is the same week as the speech. The judgment is for defaming Carroll. The abuse finding comes from a separate 2023 verdict, so the sentence blends the two.",
+   "evidence": [
+    {
+     "label": "TheWrap on the July 2026 petition",
+     "url": "https://www.thewrap.com/industry-news/public-policy-legal/donald-trump-e-jean-carroll-defamation-appeal-presidential-immunity/"
+    },
+    {
+     "label": "Wikipedia, E. Jean Carroll v. Donald J. Trump",
+     "url": "https://en.wikipedia.org/wiki/E._Jean_Carroll_v._Donald_J._Trump"
+    },
+    {
+     "label": "Congressional Record H8032",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    }
+   ],
+   "check_run": "q252/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9097,10 +9295,23 @@
    "kind": "factual",
    "test": "True if a New York civil jury unanimously found Trump liable for sexual abuse and he is asking the Supreme Court for immunity in that case. False if the jury did not so find or no such request exists. Cannot be determined if the filing cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "A New York civil jury unanimously found Trump liable for sexual abuse of E. Jean Carroll in 2023 (BBC); a civil liability finding is not a criminal conviction. His pending Supreme Court immunity petition is in the separate $83.3 million defamation case over his 2019 statements, which rests on that same abuse finding. The petition and docket could not be read directly, so whether the request reaches the abuse finding is not decided.",
+   "evidence": [
+    {
+     "label": "BBC on the Supreme Court and the Carroll case",
+     "url": "https://www.bbc.com/news/articles/c52e8997z3zwo"
+    },
+    {
+     "label": "Wikipedia, E. Jean Carroll v. Donald J. Trump",
+     "url": "https://en.wikipedia.org/wiki/E._Jean_Carroll_v._Donald_J._Trump"
+    },
+    {
+     "label": "TheWrap on the July 2026 petition",
+     "url": "https://www.thewrap.com/industry-news/public-policy-legal/donald-trump-e-jean-carroll-defamation-appeal-presidential-immunity/"
+    }
+   ],
+   "check_run": "q252/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9161,10 +9372,25 @@
    "kind": "factual",
    "test": "True if a court has upheld the Act's constitutionality. False if a court has held it unconstitutional. Cannot be determined if no court has ruled and it turns on legal interpretation.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The test's \"upheld\" and \"held unconstitutional\" branches do not fit these facts. H.R. 185 became law only through the Dec. 17 override. I found no court ruling on its constitutionality; Blanche said the DOJ may challenge parts of it, and survivors have sued the DOJ over document withholding. The statement is a legal argument, so the \"cannot be determined\" branch applies.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=185"
+    },
+    {
+     "label": "Congressional Record H8032 (Dec. 17, 2026)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    },
+    {
+     "label": "Snopes, Dec. 18, 2026",
+     "url": "https://www.snopes.com/news/2026/12/18/trump-sue-congress-epstein-files/"
+    }
+   ],
+   "check_run": "q253/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9193,10 +9419,27 @@
    "kind": "factual",
    "test": "True if DOJ and the FBI have stated that the Epstein files do not provide evidence to predicate an investigation of others. False if they have said investigation is warranted or open. Cannot be determined if their statements are ambiguous.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The DOJ/FBI memo says: \"We did not uncover evidence that could predicate an investigation against uncharged third parties.\" Blanche said in early 2026 that the released documents do not allow the DOJ to prosecute anyone. I found no DOJ or FBI statement that an investigation of others is open or warranted. The memo dates from July 2025 and the Blanche remarks from early 2026; both are earlier than the speech, so \"continue\" rests on those statements.",
+   "evidence": [
+    {
+     "label": "DOJ/FBI memo (justice.gov)",
+     "url": "https://www.justice.gov/opa/media/1407001/dl?inline"
+    },
+    {
+     "label": "OPB/NPR on the memo",
+     "url": "https://www.opb.org/article/2025/07/07/doj-releases-memo-on-sex-offender-jeffrey-epstein-files/"
+    },
+    {
+     "label": "Yahoo on Blanche's CNN interview",
+     "url": "https://www.yahoo.com/news/articles/photos-released-epstein-dump-not-163627036.html"
+    },
+    {
+     "label": "Congressional Record H8032",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    }
+   ],
+   "check_run": "q253/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9225,10 +9468,27 @@
    "kind": "factual",
    "test": "True if H.R. 185, the bill whose veto was being overridden, passed the House 419-4 and the Senate without opposition. False if either vote differs materially. Cannot be determined if the votes cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "H.R. 185 passed the House 419-4 on Dec. 1, 2026 (Roll 333) under suspension of the rules. It passed the Senate on Dec. 2 \"without amendment by Unanimous Consent\", so there was no recorded opposition. The Congressional Record quotes Massie as saying 100-0, but the warehouse records a unanimous-consent passage with no tally.",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_recorded_votes WHERE congress=119 AND bill_type ILIKE 'hr' AND bill_number='185' FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=185 AND action_date>='2026-11-15' ORDER BY action_date"
+    },
+    {
+     "label": "Congressional Record H8032",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    }
+   ],
+   "check_run": "q253/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9291,10 +9551,21 @@
    "kind": "factual",
    "test": "True if Massie has served about 14 years and seven terms in the House by December 2026. False if his service differs. Cannot be determined if his service record cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "officials.members lists Massie (M001184) with House service starting in 2012 and no end year. Seven terms across the 113th through 119th Congresses and about 14 years to December 2026 match the statement.",
+   "evidence": [
+    {
+     "label": "officials.members (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#members-table",
+     "askamerica": true,
+     "sql": "SELECT bioguide_id, congress, terms_json FROM officials.members WHERE bioguide_id='M001184' ORDER BY congress DESC FETCH FIRST 2 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record H8032",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    }
+   ],
+   "check_run": "q253/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9323,10 +9594,19 @@
    "kind": "factual",
    "test": "True if Madison wrote (for example in Federalist 51) that the legislative authority necessarily predominates in republican government. False if Madison said no such thing. Cannot be determined if the paraphrase turns on interpretation.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Federalist 51 states, \"In republican government, the legislative authority necessarily predominates,\" which meets the test's condition. Madison offers it as a problem to be remedied by dividing the legislature, and the paraphrase \"preeminent and dominant\" does not carry that framing.",
+   "evidence": [
+    {
+     "label": "Federalist No. 51 (Yale Avalon Project)",
+     "url": "https://avalon.law.yale.edu/18th_century/fed51.asp"
+    },
+    {
+     "label": "Congressional Record, Dec. 17, 2026, H8032",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    }
+   ],
+   "check_run": "q255/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9355,10 +9635,25 @@
    "kind": "factual",
    "test": "True if H.R. 185 (Epstein II) passed the House 419-4. False if the vote differs. Cannot be determined if the roll call cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "H.R. 185 (Epstein Files Transparency Act II) passed the House on Dec. 1, 2026 on a motion to suspend the rules and pass, as amended. The vote was 419 yeas to 4 nays (Roll no. 333), with 10 not voting. The Congressional Record page also has other members citing the same 419-4 House vote and a unanimous Senate vote.",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_recorded_votes WHERE congress = 119 AND bill_number = '185' FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record, Dec. 17, 2026 (Norman remarks; veto message on H.R. 185)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    },
+    {
+     "label": "House Clerk Roll no. 333, H.R. 185",
+     "url": "https://clerk.house.gov/evs/2026/roll333.xml"
+    }
+   ],
+   "check_run": "q256/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9387,10 +9682,23 @@
    "kind": "factual",
    "test": "True if official records show the Epstein files exist and contain real investigative material. False if official records show they do not exist. Cannot be determined if 'hoax' turns on interpretation.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The enrolled Epstein Files Transparency Act (H.R. 4405) mandates publication of DOJ and FBI investigative materials on Epstein. AP reporting read on PBS describes the DOJ's release of photographs, call logs, grand jury testimony and interview transcripts, so the files exist and contain real investigative material. The Record confirms Jeffries said \"The Epstein files are not a hoax.\"",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec. 17, 2026, H8032-H8035",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    },
+    {
+     "label": "H.R. 4405 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr4405enr/html/BILLS-119hr4405enr.htm"
+    },
+    {
+     "label": "AP via PBS News, DOJ begins releasing Epstein files",
+     "url": "https://www.pbs.org/newshour/nation/justice-department-begins-releasing-long-awaited-epstein-investigation-files"
+    }
+   ],
+   "check_run": "q257/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9451,10 +9759,27 @@
    "kind": "factual",
    "test": "True if Fitzpatrick served as an FBI special agent and special assistant U.S. attorney before Congress. False if his record shows otherwise. Cannot be determined if his biography cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Fitzpatrick's official House pages say he served 15 years as an FBI Special Agent and Federal Prosecutor before public office. Wikipedia describes him as a former special assistant U.S. attorney and FBI supervisory special agent. The special-assistant role rests on Wikipedia alone; the House pages say only \"Federal Prosecutor\". I did not test \"whole career\", for example any private-sector years.",
+   "evidence": [
+    {
+     "label": "Fitzpatrick House site, About",
+     "url": "https://fitzpatrick.house.gov/about/"
+    },
+    {
+     "label": "Fitzpatrick full biography",
+     "url": "https://fitzpatrick.house.gov/full-biography"
+    },
+    {
+     "label": "Wikipedia, Brian Fitzpatrick",
+     "url": "https://en.wikipedia.org/wiki/Brian_Fitzpatrick_(American_politician)"
+    },
+    {
+     "label": "Congressional Record H8032",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    }
+   ],
+   "check_run": "q258/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9483,10 +9808,21 @@
    "kind": "factual",
    "test": "True if records show the first Epstein bill was drafted largely by Massie's staff in his office. False if records show it was drafted elsewhere. Cannot be determined if only members' accounts exist.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "No record found says who drafted the first Epstein bill or where. The only account is Fitzpatrick's own remark in the Congressional Record, and a web search found nothing on the drafting process. The test treats member accounts alone as undeterminable.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, sponsor_full_name, introduced_date, latest_action_date, latest_action_text FROM law.bills WHERE title ILIKE '%Epstein%' ORDER BY congress, bill_type, bill_number"
+    },
+    {
+     "label": "Congressional Record H8032",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    }
+   ],
+   "check_run": "q258/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9515,10 +9851,25 @@
    "kind": "factual",
    "test": "True if a court has upheld the Act on constitutional grounds. False if a court has struck it. Cannot be determined if no court has ruled and it turns on legal interpretation.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Congress enacted H.R. 185 over the veto, and the White House letter and Trump called it unconstitutional. Attorney General Blanche said parts will be fought in court. Lawsuits have been filed, but my searches turned up no court ruling on its constitutionality, so whether it is \"airtight\" is a legal reading.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, sponsor_full_name, introduced_date, latest_action_date, latest_action_text FROM law.bills WHERE title ILIKE '%Epstein%' ORDER BY congress, bill_type, bill_number"
+    },
+    {
+     "label": "Yahoo/BBC, Epstein files bill becomes law",
+     "url": "https://www.yahoo.com/news/politics/articles/epstein-files-bill-becomes-law-210320899.html"
+    },
+    {
+     "label": "Congressional Record H8032",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    }
+   ],
+   "check_run": "q258/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9547,10 +9898,25 @@
    "kind": "factual",
    "test": "True if the Act's text authorizes state attorneys general to enforce its disclosure requirements. False if the text gives them no such role. Cannot be determined if the text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The enrolled text of H.R. 185 (Epstein Files Transparency Act II) adds Sec. 4. It lets \"the attorney general of a State, a district attorney, or other authorized State officer\" sue the U.S. Attorney General over withholding of covered records. It also gives them access to unredacted records. This matches the test, because the text authorizes state attorneys general to enforce disclosure. The Act also gives enforcement rights to victims and to Members of Congress, so the discretion is shared with more than state attorneys general.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, sponsor_full_name, introduced_date, latest_action_date, latest_action_text FROM law.bills WHERE title ILIKE '%Epstein%' ORDER BY congress, bill_type, bill_number"
+    },
+    {
+     "label": "H.R. 185 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185enr/html/BILLS-119hr185enr.htm"
+    },
+    {
+     "label": "Congressional Record H8032",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    }
+   ],
+   "check_run": "q258/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9619,10 +9985,31 @@
    "kind": "factual",
    "test": "True if Zorro Ranch lies in New Mexico's 3rd congressional district, which Leger Fernández represents. False if it lies in another district. Cannot be determined if the location cannot be placed.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse's 2023 and 2024 congressional boundaries both put the Zorro Ranch coordinates (35.26726 N, 105.96965 W) inside New Mexico's 3rd district, the district Leger Fernández represents. The statement matches the Congressional Record text.",
+   "evidence": [
+    {
+     "label": "geo.congressional_districts (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/geo/#congressional_districts-table",
+     "askamerica": true,
+     "sql": "SELECT cd_fips, cd_name, year FROM geo.congressional_districts WHERE state_fips='35' AND year=2024 AND ST_Contains(ST_GeomFromText(geometry), ST_Point(-105.96965, 35.26726))"
+    },
+    {
+     "label": "geo.congressional_districts (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/geo/#congressional_districts-table",
+     "askamerica": true,
+     "sql": "SELECT cd_fips, cd_name, year FROM geo.congressional_districts WHERE state_fips='35' AND year=2023 AND ST_Contains(ST_GeomFromText(geometry), ST_Point(-105.96965, 35.26726))"
+    },
+    {
+     "label": "Congressional Record H8032",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    },
+    {
+     "label": "Wikipedia Zorro Ranch (coordinates, Santa Fe County)",
+     "url": "https://en.wikipedia.org/wiki/Zorro_Ranch"
+    }
+   ],
+   "check_run": "q259/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9653,10 +10040,23 @@
    "kind": "factual",
    "test": "True if official records (court filings, the New Mexico AG) document Epstein abusing more than 30 people at Zorro Ranch. False if official records show far fewer. Cannot be determined if counts come only from reporting.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The New Mexico House Survivors' Truth Commission interim report (August 2026) identifies five survivors and says it counted \"at least 30 other individuals who potentially were abused\" in New Mexico, noting some may be witnesses or facilitators. This is a legislative commission's count of potential victims across New Mexico, not a documented total of more than 30 abused at the ranch from court filings or the AG.",
+   "evidence": [
+    {
+     "label": "NM Survivors' Truth Commission Interim Report, p.72",
+     "url": "https://www.nmlegis.gov/handouts/HISC%20080526%20Item%201%20Interim%20Report.pdf"
+    },
+    {
+     "label": "Congressional Record H8032",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    },
+    {
+     "label": "NPR (fetched, no \"30\" figure found)",
+     "url": "https://www.npr.org/2026/05/21/nx-s1-5816037/amid-allegations-of-abuse-on-epsteins-zorro-ranch-new-mexico-opens-new-probes"
+    }
+   ],
+   "check_run": "q259/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9685,10 +10085,23 @@
    "kind": "factual",
    "test": "True if an official finding shows DOJ concealed Epstein material to protect predators. False if an official review found no concealment. Cannot be determined if the evidence is only competing assertions.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The DOJ inspector general announced a review in April 2026 of whether DOJ complied with the Epstein Files Transparency Act, and a report is to follow. I read no completed official finding that DOJ concealed material to protect predators, and none that found no concealment, so the evidence is competing assertions plus an open review.",
+   "evidence": [
+    {
+     "label": "Al Jazeera/Reuters/AP on DOJ OIG review",
+     "url": "https://www.aljazeera.com/news/2026/4/23/us-department-of-justice-watchdog-to-probe-release-of-epstein-files"
+    },
+    {
+     "label": "NM Truth Commission interim report, pp.22-25 on DOJ redactions and withholding",
+     "url": "https://www.nmlegis.gov/handouts/HISC%20080526%20Item%201%20Interim%20Report.pdf"
+    },
+    {
+     "label": "Congressional Record H8032",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    }
+   ],
+   "check_run": "q259/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9783,10 +10196,23 @@
    "kind": "factual",
    "test": "True if released Epstein files redacted the names of alleged perpetrators while disclosing the names of more than 100 victims. False if official records show otherwise. Cannot be determined if only reporting exists.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "NBC (Feb. 10, 2026) reports DOJ later unredacted Wexner, Groff, Brunel and Maxwell as listed co-conspirators in one FBI document, while four other names stayed redacted. This conflicts with \"all the names\" but is secondary reporting, and the DOJ files themselves were not read. GMA reports lawmakers saw \"failure to redact the names of victims\". No source I read gives a count of \"over 100\" victims, and the DOJ has said it unredacted non-victim names after complaints. Under the test, only reporting exists.",
+   "evidence": [
+    {
+     "label": "Congressional Record H8032",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    },
+    {
+     "label": "NBC News on co-conspirator names",
+     "url": "https://www.nbcnews.com/politics/justice-department/doj-names-3-people-fbi-once-called-jeffrey-epstein-co-conspirators-rcna258335"
+    },
+    {
+     "label": "GMA on redactions",
+     "url": "https://www.goodmorningamerica.com/news/story/lawmakers-reviewed-unredacted-epstein-files-blast-doj-blacked-130032378"
+    }
+   ],
+   "check_run": "q260/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9815,10 +10241,19 @@
    "kind": "factual",
    "test": "True if a record shows Trump declined Mace's request to meet Epstein victims. False if records show he agreed or met them. Cannot be determined if only her account exists.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The only account that Trump declined to meet the victims is Mace's own floor statement, repeated by Raw Story. No record shows his response, and the White House spokeswoman, as relayed by a search summary, said only that he had \"done more for Epstein's victims than anyone before him\". The test says to answer \"cannot be determined\" when only her account exists.",
+   "evidence": [
+    {
+     "label": "Congressional Record H8032",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    },
+    {
+     "label": "Raw Story",
+     "url": "https://www.rawstory.com/nancy-mace-epstein/"
+    }
+   ],
+   "check_run": "q260/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9847,10 +10282,23 @@
    "kind": "factual",
    "test": "True if Trump posted on Truth Social on Dec. 17, 2026 that he wanted the women to testify under oath in public. False if no such post exists. Cannot be determined if the post cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "IBTimes and Raw Story quote a Truth Social post saying \"I wanted to hear the alleged victims testify, under oath, but sadly, they refused to do so.\" Raw Story says this was posted the morning of the floor debate, but IBTimes says the veto came late Dec. 16, and I did not read the post itself. The quoted wording does not say \"in public\"; IBTimes says only that the veto message mentioned a public congressional hearing in April. The post exists, but the \"public\" element and the exact date are unconfirmed.",
+   "evidence": [
+    {
+     "label": "IBTimes",
+     "url": "https://www.ibtimes.co.uk/trump-vetoes-epstein-files-transparency-bill-1839402"
+    },
+    {
+     "label": "Raw Story",
+     "url": "https://www.rawstory.com/nancy-mace-epstein/"
+    },
+    {
+     "label": "Congressional Record H8032",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    }
+   ],
+   "check_run": "q260/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9879,10 +10327,29 @@
    "kind": "factual",
    "test": "True if the Act's state-enforcement provisions are modeled on the Laken Riley Act, as shown by text or sponsors' records. False if the provisions are unrelated. Cannot be determined if the resemblance turns on interpretation.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "H.R. 9694 (Epstein Files Transparency Act II, as introduced) adds a section headed \"Enforcement by attorney general of a State\". It lets a state attorney general sue the U.S. Attorney General, and its harm definition includes \"financial harm in excess of $100\". The enrolled Laken Riley Act (S. 5) has the same state-attorney-general heading and a \"$100\" harm clause (from the search snippet). Massie also describes it on the floor as the \"predicate and precursor\". The test's own wording points to this branch, since it speaks of state-enforcement provisions shown by text. I read the introduced H.R. 9694, not the final H.R. 185 that was vetoed, so the final text could differ.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, sponsor_full_name, introduced_date, latest_action_text, legislation_url FROM law.bills WHERE congress=119 AND (title ILIKE '%Epstein%' OR title ILIKE '%Laken Riley%') FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "H.R. 9694 as introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr9694ih/html/BILLS-119hr9694ih.htm"
+    },
+    {
+     "label": "S. 5 enrolled (Laken Riley Act)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s5enr/html/BILLS-119s5enr.htm"
+    },
+    {
+     "label": "Congressional Record H8032",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    }
+   ],
+   "check_run": "q260/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9911,10 +10378,27 @@
    "kind": "factual",
    "test": "True if Senator Cotton said on Dec. 17, 2026 that the Senate would override the veto quickly. False if he said otherwise. Cannot be determined if his remarks cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The Congressional Record shows Mace said it, but I found no record of Cotton speaking on the morning of Dec. 17. What I found was his post-veto social-media statement urging an override, and I could not read the post itself. The Senate then overrode the veto 98-1 that day, which fits the statement but does not show what he said.",
+   "evidence": [
+    {
+     "label": "Congressional Record H8032-H8040, Dec. 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    },
+    {
+     "label": "Inquirer/NYT, veto reaction",
+     "url": "https://www.inquirer.com/politics/nation/trump-epstein-files-veto-reaction-20261217.html"
+    },
+    {
+     "label": "WJLA/TNND",
+     "url": "https://wjla.com/news/nation-world/republicans-democrats-vow-to-override-trump-veto-on-epstein-files-part-2-chuck-schumer-ro-khanna-tim-burchett-thomas-massie-nancy-mace-arkansas-california-rrt"
+    },
+    {
+     "label": "TheWrap, Senate 98-1",
+     "url": "https://www.thewrap.com/media-platforms/politics/senate-overrides-trump-veto-epstein-files-bill/"
+    }
+   ],
+   "check_run": "q261/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9945,10 +10429,23 @@
    "kind": "factual",
    "test": "True if a record shows Mace was threatened with jail or arrest after coming forward. False if records contradict it. Cannot be determined if only her account exists.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The only source for the threat is Mace's own account: the Congressional Record, and the Irish Times quoting her as saying she was \"threatened with arrest when I came forward and told my story\". I found no independent record of a threat or of who made it or when.",
+   "evidence": [
+    {
+     "label": "Congressional Record H8032-H8040, Dec. 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    },
+    {
+     "label": "Irish Times, Dec. 18, 2026",
+     "url": "https://www.irishtimes.com/world/us/2026/12/18/trump-fever-breaks-in-washington-as-the-ghost-of-epstein-rises/"
+    },
+    {
+     "label": "NewsNation via Yahoo, Mace news conference",
+     "url": "https://www.yahoo.com/news/politics/articles/mace-blasts-treatment-epstein-survivors-225812449.html"
+    }
+   ],
+   "check_run": "q261/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10009,10 +10506,23 @@
    "kind": "factual",
    "test": "True if Trump vetoed the bill about one hour before Congress adjourned. False if the timing differs materially. Cannot be determined if the veto and adjournment times cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Khanna said these words on the floor on Dec. 17. The veto message was read on the House floor just after 11:30 p.m. on Dec. 16 (OPB/NPR), and another member said the veto came \"a few minutes before midnight\". No adjournment time was read, so the one-hour interval cannot be confirmed or ruled out.",
+   "evidence": [
+    {
+     "label": "Congressional Record Dec 17 H8032",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    },
+    {
+     "label": "OPB/NPR Dec 17",
+     "url": "https://www.opb.org/article/2026/12/17/trump-vetoes-epstein-transparency-bill/"
+    },
+    {
+     "label": "TheWrap",
+     "url": "https://www.thewrap.com/media-platforms/politics/president-trump-vetoes-epstein-files-transparency-act-minutes-before-deadline/"
+    }
+   ],
+   "check_run": "q247/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10139,10 +10649,33 @@
    "kind": "factual",
    "test": "True if the Tennessee General Assembly redrew congressional districts at Trump's request and split or redrew Cohen's Memphis district. False if no such redistricting occurred. Cannot be determined if 'at his request' cannot be tested.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Congressional Record has Cohen saying the Tennessee General Assembly, \"at his request,\" gerrymandered his Memphis district. CBS reports the May 2026 map splits Memphis and Shelby County into three districts, and WSMV reports Trump pressed Gov. Lee on April 30, 2026 to hold a session to redraw the maps. \"Request\" rests on that public pressure and Lee's reported agreement, not on a literal Trump request to the Assembly.",
+   "evidence": [
+    {
+     "label": "officials.presidential_results_by_district (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#presidential_results_by_district-table",
+     "askamerica": true,
+     "sql": "SELECT district_lines, district, dem_votes, rep_votes FROM officials.presidential_results_by_district WHERE state_postal='TN' AND election_year=2024 AND district IN (8,9) ORDER BY district_lines, district"
+    },
+    {
+     "label": "Congressional Record H8032, Dec. 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    },
+    {
+     "label": "CBS News, Tennessee approves new map",
+     "url": "https://www.cbsnews.com/amp/news/tennessee-redistricting-legislature-vote-congressional-maps/"
+    },
+    {
+     "label": "WTOP/AP, Tennessee redistricting plan splits Memphis",
+     "url": "https://wtop.com/national/2026/05/tennessee-redistricting-plan-splits-memphis-neighbors-and-reshapes-midterms-as-other-states-follow/"
+    },
+    {
+     "label": "WSMV, Trump pushing Gov. Lee for special session",
+     "url": "https://www.wsmv.com/2026/04/30/pres-trump-pushing-gov-lee-hold-special-session-redraw-congressional-maps-tn/?outputType=amp"
+    }
+   ],
+   "check_run": "q262/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10209,10 +10742,23 @@
    "kind": "factual",
    "test": "True if Deputy Attorney General Todd Blanche, formerly Trump's private attorney, went to Florida to meet Ghislaine Maxwell. False if no such meeting occurred. Cannot be determined if the meeting's location cannot be confirmed.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "CBS News reports that Deputy Attorney General Todd Blanche met Maxwell at the U.S. attorney's office in Tallahassee, Florida. Blanche posted that he would continue the interview the next day, and NPR says the interview ran over two days at a Florida courthouse. Not settled by these pages: Blanche said he contacted Maxwell's lawyers at Attorney General Pam Bondi's direction, so who sent him is not established, and he is the deputy, not the head, of the department. The test as written asks only whether the Florida meeting occurred, and that is confirmed.",
+   "evidence": [
+    {
+     "label": "Congressional Record H8032, 2026-12-17",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    },
+    {
+     "label": "CBS News, Blanche meets Maxwell",
+     "url": "https://www.cbsnews.com/news/top-doj-official-todd-blanche-meeting-with-ghislaine-maxwell"
+    },
+    {
+     "label": "NPR, Maxwell transferred to prison camp",
+     "url": "https://www.npr.org/2025/08/01/g-s1-80655/ghislaine-maxwell-epstein-prison-transfer"
+    }
+   ],
+   "check_run": "q263/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10241,10 +10787,19 @@
    "kind": "factual",
    "test": "True if Maxwell was moved to a minimum-security prison camp (Federal Prison Camp Bryan). False if she was not moved. Cannot be determined if 'lushest' turns on comparison of conditions.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "NPR reports that the Bureau of Prisons said Maxwell was transferred to Bryan, Texas, without explaining why, and describes federal prison camps as minimum security. That meets the test's true branch, that she was moved to a minimum-security camp. What stays open: whether \"He\" (the President) had her moved, since the Bureau of Prisons gave no reason, and whether FPC Bryan is \"one of the lushest prisons for women ever,\" which is a comparison of conditions. The sources I read do not decide either point.",
+   "evidence": [
+    {
+     "label": "Congressional Record H8032, 2026-12-17",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    },
+    {
+     "label": "NPR, Maxwell transferred to prison camp",
+     "url": "https://www.npr.org/2025/08/01/g-s1-80655/ghislaine-maxwell-epstein-prison-transfer"
+    }
+   ],
+   "check_run": "q263/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10273,10 +10828,29 @@
    "kind": "factual",
    "test": "True if the President's veto message was read on the House floor the night before Dec. 17, 2026. False if it was not read then. Cannot be determined if the Record does not show it.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Dec. 16, 2026 House proceedings in the Record show the Speaker pro tempore laying the President's veto message on H.R. 185 before the House. The message is printed in full, and the Daily Digest says \"Read a message from the President\". The warehouse timestamps the House action at 23:38 on Dec. 16, which is the night before Dec. 17.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_date, text, action_time FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=185 ORDER BY action_seq DESC FETCH FIRST 15 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record Dec. 17, 2026 (Kamlager-Dove statement; \"For veto message, see proceedings of the House of December 16, 2026\")",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8032-7.htm"
+    },
+    {
+     "label": "Congressional Record Dec. 16, 2026 full PDF (pp. 268-269 and Daily Digest p. 379)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/pdf/CREC-2026-12-16.pdf"
+    },
+    {
+     "label": "White House veto message text, Dec. 16, 2026",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-185-vetoed/"
+    }
+   ],
+   "check_run": "q264/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10377,10 +10951,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a record shows Hudson's office handled more than 27,000 casework cases. False if the record shows far fewer. Cannot be determined if only his account exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The Congressional Record page confirms Hudson said his casework team handled more than 27,000 cases, but it is only his own account. No warehouse table or independent source I read gives his office's case count.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec 17, 2026, Hudson farewell remarks",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8057.htm"
+    }
+   ],
+   "check_run": "q265/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10411,10 +10990,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Trump signed in November 2026 a Hudson bill making Fort Bragg land available for a state veterans home. False if no such bill was signed. Cannot be determined if the law cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "H.R. 10159, sponsored by Hudson, authorizes conveying about 20 acres at Fort Bragg to North Carolina for a veterans' State home. Warehouse actions show \"Signed by President\" and \"Became Public Law No: 119-146\", both dated 2026-11-20, which is within \"last month\" for a December 17 speech.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bills WHERE congress=119 AND (title ILIKE '%Love Lives On%' OR title ILIKE '%Fort Bragg%' OR title ILIKE '%State veterans home%') ORDER BY bill_type, bill_number"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, action_seq, action_date, text FROM law.bill_actions WHERE congress=119 AND ((bill_type='hr' AND bill_number IN (10159)) OR (bill_type='hr' AND bill_number=9237 AND action_seq>=1)) AND action_date>='2026-11-01' ORDER BY bill_number, action_seq"
+    },
+    {
+     "label": "Congressional Record H8057",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8057.htm"
+    },
+    {
+     "label": "Enrolled H.R. 10159",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr10159enr/html/BILLS-119hr10159enr.htm"
+    }
+   ],
+   "check_run": "q266/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10443,10 +11043,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Hudson sponsored a law reversing the Biden administration's withholding of school funds for shooting and archery programs. False if no such law passed or it was not his. Cannot be determined if the law cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "H.R. 5110, the Protecting Hunting Heritage and Education Act, became Public Law 118-17 on 2023-10-06 per the warehouse. The enrolled text clarifies that the ESEA weapons-funding prohibition does not bar archery, hunting and shooting-sports instruction. Rep. Mark Green is the first-listed sponsor and Hudson an original cosponsor; his press release says he co-led and introduced it with Green.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, sponsor_full_name, sponsor_bioguide_id, latest_action_date, latest_action_text, law_type, law_number FROM law.bills WHERE congress=118 AND bill_type='hr' AND bill_number=5110"
+    },
+    {
+     "label": "law.bill_cosponsors (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
+     "askamerica": true,
+     "sql": "SELECT c.bioguide_id, c.full_name, c.is_original_cosponsor, c.sponsorship_date FROM law.bill_cosponsors c WHERE c.congress=118 AND c.bill_type='hr' AND c.bill_number=5110 AND c.full_name ILIKE '%Hudson%'"
+    },
+    {
+     "label": "Congressional Record, Dec 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8057.htm"
+    },
+    {
+     "label": "H.R. 5110 enrolled bill",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-118hr5110enr/html/BILLS-118hr5110enr.htm"
+    },
+    {
+     "label": "Hudson press release, Oct 10, 2023",
+     "url": "https://hudson.house.gov/press-releases/hudson-bill-to-protect-archery-hunting-programs-in-schools-signed-into-law"
+    }
+   ],
+   "check_run": "q265/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10475,10 +11100,41 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Love Lives On Act, which lets surviving military spouses remarry without losing benefits, has passed Congress and is set to become law. False if it has not passed. Cannot be determined if its status cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Love Lives On Act text is Section 102 of H.R. 9237 (Major Richard Star Take Care of America's Veterans Act). The Senate passed H.R. 9237 with an amendment on 2026-12-11 and the House agreed to that amendment on 2026-12-16 (372-51), so both chambers have passed it and it is set to become law once signed. The standalone H.R. 1004 is still in committee, and the warehouse shows no signing as of 12/16.",
+   "evidence": [
+    {
+     "label": "law.bill_related_bills (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_related_bills-table",
+     "askamerica": true,
+     "sql": "SELECT related_congress, related_bill_type, related_bill_number, relationship_type, related_latest_action_text FROM law.bill_related_bills WHERE congress=119 AND ((bill_type='hr' AND bill_number=1004) OR (bill_type='s' AND bill_number=410))"
+    },
+    {
+     "label": "law.bills (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, title, latest_action_date, latest_action_text, law_number FROM law.bills WHERE congress=119 AND ((bill_type='hr' AND bill_number IN (9237)) OR (bill_type='s' AND bill_number=4744))"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, action_seq, action_date, text FROM law.bill_actions WHERE congress=119 AND ((bill_type='hr' AND bill_number IN (10159)) OR (bill_type='hr' AND bill_number=9237 AND action_seq>=1)) AND action_date>='2026-11-01' ORDER BY bill_number, action_seq"
+    },
+    {
+     "label": "Congressional Record H8057",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8057.htm"
+    },
+    {
+     "label": "H.R. 9237 engrossed in House",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr9237eh/html/BILLS-119hr9237eh.htm"
+    },
+    {
+     "label": "H.R. 9237 engrossed with Senate amendment",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr9237eas/html/BILLS-119hr9237eas.htm"
+    }
+   ],
+   "check_run": "q266/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10615,10 +11271,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Nunn's office advanced more than 150 bills through the House and 60 became law. False if records show materially fewer. Cannot be determined if counting rules for 'advanced' cannot be tested.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse shows 115 bills sponsored across the 118th and 119th Congresses, 0 sponsored bills with a law number, and 9 cosponsored bills enacted in each Congress. No counting rule for \"advanced\" or for a team total of 60 laws was found, so the 150-bill and 60-law figures cannot be tested as written.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, COUNT(*) sponsored, SUM(CASE WHEN law_number IS NOT NULL THEN 1 ELSE 0 END) laws, SUM(CASE WHEN latest_action_text ILIKE '%Passed House%' OR latest_action_text ILIKE '%Became%' OR latest_action_text ILIKE '%Passed/agreed to in House%' OR latest_action_text ILIKE '%Presented to President%' OR latest_action_text ILIKE '%Received in the Senate%' OR latest_action_text ILIKE '%Passed Senate%' OR latest_action_text ILIKE '%Senate%' THEN 1 ELSE 0 END) maybe_passed FROM law.bills WHERE sponsor_state='IA' AND sponsor_district='3' AND sponsor_full_name ILIKE '%Nunn%' GROUP BY congress ORDER BY congress"
+    },
+    {
+     "label": "law.bill_cosponsors (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
+     "askamerica": true,
+     "sql": "SELECT b.congress, COUNT(*) cosponsored, SUM(CASE WHEN b.law_number IS NOT NULL THEN 1 ELSE 0 END) laws, SUM(CASE WHEN b.bill_type='hr' THEN 1 ELSE 0 END) hr FROM law.bill_cosponsors c JOIN law.bills b ON b.congress=c.congress AND b.bill_type=c.bill_type AND b.bill_number=c.bill_number WHERE c.bioguide_id=(SELECT MAX(sponsor_bioguide_id) FROM law.bills WHERE congress=118 AND sponsor_full_name LIKE 'Rep. Nunn%') GROUP BY b.congress ORDER BY b.congress"
+    },
+    {
+     "label": "Congressional Record, Nunn farewell",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8057.htm"
+    }
+   ],
+   "check_run": "q267/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10647,10 +11320,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a bipartisanship index (such as the Lugar Center's) ranks Nunn among the top three members. False if the index ranks him lower. Cannot be determined if no index ranking is found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Lugar Center and Georgetown index (2023 House scores, 118th Congress, first session) ranks Nunn 10th (score 1.90186), and I found no later Lugar House ranking. His office's August 2026 release says Bridge Grades ranked him 3rd of 424 (99.4), and the Bridge Grades page I read lists him at 99.3 as of 2026-12-02. The statement names no index and the one Lugar ranking available is 10th.",
+   "evidence": [
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8057.htm"
+    },
+    {
+     "label": "Lugar Center Bipartisan Index",
+     "url": "https://www.thelugarcenter.org/ourwork-Bipartisan-Index.html"
+    },
+    {
+     "label": "Nunn office release, Bridge Grades",
+     "url": "https://nunn.house.gov/2026/08/13/nunn-ranked-third-most-bipartisan-member-of-the-u-s-house-by-nonpartisan-scorecard/"
+    },
+    {
+     "label": "Nunn office release, Lugar top ten",
+     "url": "https://nunn.house.gov/2024/05/15/nunn-ranked-one-of-the-top-ten-most-bipartisan-members-of-congress/"
+    },
+    {
+     "label": "Bridge Grades 119th House",
+     "url": "https://www.bridgegrades.org/119/house"
+    }
+   ],
+   "check_run": "q267/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10681,10 +11375,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Nunn's office resolved over 4,000 constituent cases and received national recognition. False if records contradict it. Cannot be determined if only his account exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The speech is the only source for 4,000+ resolved cases and \"national recognition.\" A web search for casework totals or a national award returned nothing, and no government dataset covers House casework.",
+   "evidence": [
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8057.htm"
+    }
+   ],
+   "check_run": "q267/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10715,10 +11414,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if federal funding records show more than $200 million secured for Nunn's district through his efforts. False if records show far less. Cannot be determined if attribution to him cannot be tested.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "No record read shows a total of more than $200 million attributed to Nunn's efforts. The warehouse has no table of member-requested community project funding, and no aggregate or attribution was found.",
+   "evidence": [
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8057.htm"
+    }
+   ],
+   "check_run": "q267/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10749,10 +11453,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the House-passed farm bill includes more than 21 Nunn provisions and authorizes year-round nationwide E15 for the first time. False if either part is wrong. Cannot be determined if provision attribution cannot be tested.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The House-engrossed H.R. 11270 Sec. 12808 allows gasoline blended with 10 to 15 percent ethanol (E15) nationwide by amending Clean Air Act §211(f) and (h), so the E15 part is supported. Nothing read attributes any count of provisions to Nunn, so \"more than 21 provisions\" cannot be tested.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, sponsor_full_name, latest_action_text, latest_action_date FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=11270"
+    },
+    {
+     "label": "Congressional Record 2026-12-17 H8057",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8057.htm"
+    },
+    {
+     "label": "H.R. 11270 House-engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270eh/html/BILLS-119hr11270eh.htm"
+    }
+   ],
+   "check_run": "q268/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10815,10 +11534,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the farm bill places cotton in Title I commodity programs, worth billions to the 17 Cotton Belt states. False if cotton is not in Title I or the value is far less. Cannot be determined if the value cannot be estimated.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Seed cotton is a Title I commodity in P.L. 119-21: CRS R48574 lists a seed cotton reference price rising from $0.367 to $0.42 per pound, and NASS shows 17 states planted cotton in 2025. The enrolled H.R. 11270 text adds nothing that puts cotton into Title I; it only bars seed-cotton PLC/ARC payments on a farm that has Stacked Income Protection Plan (STIP) crop-insurance coverage. I found no source for \"billions\" to those states, and the 2025 law raised the price of a commodity already covered, so \"got back into\" is not shown.",
+   "evidence": [
+    {
+     "label": "ag.nass_crop_production (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#nass_crop_production-table",
+     "askamerica": true,
+     "sql": "SELECT state_alpha, SUM(value) AS acres FROM ag.nass_crop_production WHERE year=2025 AND commodity_desc='COTTON' AND statisticcat_desc='AREA PLANTED' AND unit_desc='ACRES' AND agg_level_desc='STATE' AND class_desc='ALL CLASSES' AND prodn_practice_desc='ALL PRODUCTION PRACTICES' AND domain_desc='TOTAL' GROUP BY state_alpha ORDER BY acres DESC"
+    },
+    {
+     "label": "Congressional Record H8057 (Arrington speech)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8057.htm"
+    },
+    {
+     "label": "H.R. 11270 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    },
+    {
+     "label": "CRS R48574 on P.L. 119-21 Title I",
+     "url": "https://www.everycrsreport.com/files/2026-12-11_R48574_c172fe7acbea6fc3a9f9af58fb6a53f103da1407.pdf"
+    },
+    {
+     "label": "Farm Bureau summary of P.L. 119-21",
+     "url": "https://www.fb.org/market-intel/one-big-beautiful-bill-act-final-agricultural-provisions"
+    }
+   ],
+   "check_run": "q269/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10849,10 +11591,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Air Force selected Dyess Air Force Base to host the B-21 bomber. False if Dyess was not selected. Cannot be determined if the basing decision cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Air Force's record of decision, published in the Federal Register on Nov. 26, 2024, says the Air Force will base the B-21 Main Operating Base 3 at Dyess AFB, Texas. The Record page confirms the quoted sentence.",
+   "evidence": [
+    {
+     "label": "Congressional Record H8057, Dec. 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8057.htm"
+    },
+    {
+     "label": "Federal Register, B-21 MOB 2/3 Record of Decision",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2024-11-26/html/2024-27538.htm"
+    }
+   ],
+   "check_run": "q270/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10883,10 +11634,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Dyess Air Force Base's economic impact on Abilene is about $1 million a day. False if official impact statements show a materially different figure. Cannot be determined if no impact estimate exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "$1 million a day is about $365 million a year. The Air Force's Dyess economic impact statements could not be read (the agency's site refused the requests), and the Texas Comptroller page that was read gives only a statewide figure ($3.6 billion of output in 2025), not an Abilene figure. 'A million a day' could also mean payroll alone or total impact.",
+   "evidence": [
+    {
+     "label": "Congressional Record H8057",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8057.htm"
+    },
+    {
+     "label": "Texas Comptroller, Dyess AFB 2025",
+     "url": "https://comptroller.texas.gov/economy/economic-data/military/2025/dyess-afb.php"
+    }
+   ],
+   "check_run": "q270/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10917,10 +11677,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a federal four-lane highway Arrington helped establish is the second of its kind in Texas. False if records contradict it. Cannot be determined if the highway or ranking cannot be identified.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The speech does not name the highway, and I found no source that ranks any federally designated four-lane highway as \"second in Texas.\" The likeliest candidate is the Ports-to-Plains corridor, now the I-27 System in Texas. TxDOT and Cruz's press release, both of which I read, say Arrington co-introduced the House I-27 numbering bill and that about 124 miles are signed as I-27 (Amarillo to south Lubbock). Neither source gives any \"second\" ranking, so the statement is neither confirmed nor contradicted.",
+   "evidence": [
+    {
+     "label": "Congressional Record H8057",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8057.htm"
+    },
+    {
+     "label": "TxDOT, I-27 System in Texas",
+     "url": "https://www.txdot.gov/projects/projects-studies/statewide/i27-system-in-texas.html"
+    },
+    {
+     "label": "Sen. Cruz press release, Oct. 2, 2024",
+     "url": "https://www.cruz.senate.gov/newsroom/press-releases/sen-cruz-celebrates-designation-of-ports-to-plains-corridor-portion-to-i-27-in-lubbock-county"
+    }
+   ],
+   "check_run": "q270/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10951,10 +11724,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if west Texas (Arrington's district) is the largest contiguous cotton-growing area in the world. False if another region is larger. Cannot be determined if no data compare the regions.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse shows Texas planted 5.32M cotton acres in 2025, against 0.84M for Georgia, so west Texas dominates within the US. I found no data comparing it with other countries' regions, and a web search gave only Texas Farm Bureau and Texas A&M descriptions of the Lubbock-area South Plains as \"largest cotton patch\" or \"largest cotton producing area\" in the world, with county definitions that vary by source. The two sources I could open for acreage and for the Congressional Record text did not settle the global comparison.",
+   "evidence": [
+    {
+     "label": "ag.nass_crop_production (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#nass_crop_production-table",
+     "askamerica": true,
+     "sql": "SELECT state_alpha, SUM(value) AS acres FROM ag.nass_crop_production WHERE year=2025 AND commodity_desc='COTTON' AND statisticcat_desc='AREA PLANTED' AND unit_desc='ACRES' AND agg_level_desc='STATE' AND class_desc='ALL CLASSES' AND prodn_practice_desc='ALL PRODUCTION PRACTICES' AND domain_desc='TOTAL' GROUP BY state_alpha ORDER BY acres DESC"
+    },
+    {
+     "label": "Congressional Record H8057 (Arrington speech)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8057.htm"
+    }
+   ],
+   "check_run": "q269/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11047,10 +11831,39 @@
    "kind": "factual",
    "premise": null,
    "test": "True if both chambers passed the James T. Woods Act by unanimous consent or unanimous vote on Dec. 16, 2026. False if it did not pass both or the vote was not unanimous. Cannot be determined if the Record cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "S. 6019 (James T. Woods Act) passed the Senate by unanimous consent on Dec. 16, 2026 per the Bill Status action record, and passed the House the same day by 423-0 (Roll no. 375, 9 not voting). Grassley's Dec. 17 floor remark (\"last night\") matches that date; the House vote was a recorded vote, unanimous among those voting.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_seq, action_date, source_system, text FROM law.bill_actions WHERE congress=119 AND bill_type='s' AND bill_number=6019 ORDER BY action_seq"
+    },
+    {
+     "label": "law.bills (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND bill_type='s' AND bill_number=6019"
+    },
+    {
+     "label": "Congressional Record, Grassley remarks, Dec. 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6637-6.htm"
+    },
+    {
+     "label": "House Clerk Roll Call 375, S. 6019, Dec. 16, 2026",
+     "url": "https://clerk.house.gov/Votes/2026375"
+    },
+    {
+     "label": "Cleveland19 report on bill heading to President",
+     "url": "https://www.cleveland19.com/2026/12/17/james-t-woods-act-headed-president-trumps-desk-be-signed/"
+    },
+    {
+     "label": "H.R. 6719 engrossed text (a different vehicle, titled COP Act)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr6719eh/html/BILLS-119hr6719eh.htm"
+    }
+   ],
+   "check_run": "q271/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11111,10 +11924,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the DHS inspector general found DHS failed to designate an office to manage recurring vetting of Afghan evacuees, starting under the Biden administration. False if the report found otherwise. Cannot be determined if the report cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The DHS Inspector General's report OIG-27-07 says officials were unsure which component or office was officially designated to manage recurrent vetting of Afghan evacuees (Operation Allies Welcome parolees, who arrived from 2021), and that 'by not designating a responsible component or office' DHS limited its ability to keep up vetting. The report covers the period from October 2021 but does not itself frame the failure as starting with the Biden administration.",
+   "evidence": [
+    {
+     "label": "DHS Inspector General report OIG-27-07 (Dec. 2026)",
+     "url": "https://www.oig.dhs.gov/sites/default/files/assets/2026-12/OIG-27-07-Dec26.pdf"
+    },
+    {
+     "label": "Congressional Record, Dec 17 2026, S6637",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6637-6.htm"
+    }
+   ],
+   "check_run": "q272/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11143,10 +11965,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the DHS inspector general report says CBP verified and referred 2,950 indicators to ICE and USCIS. False if the report gives another figure. Cannot be determined if the report cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The DHS Inspector General's report OIG-27-07 says that from June 2023 through August 2025 CBP 'verified and referred 2,950 indicators (or 3.1 percent of all indicators) to ICE and USCIS'.",
+   "evidence": [
+    {
+     "label": "DHS Inspector General report OIG-27-07 (Dec. 2026)",
+     "url": "https://www.oig.dhs.gov/sites/default/files/assets/2026-12/OIG-27-07-Dec26.pdf"
+    },
+    {
+     "label": "Congressional Record, Dec 17 2026, S6637",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6637-6.htm"
+    }
+   ],
+   "check_run": "q272/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11207,10 +12038,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the House voted on Dec. 17, 2026 to override Trump's veto of the Epstein Files Transparency Act II. False if the House did not override. Cannot be determined if the roll call cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Congressional Record has Schumer saying the House \"just voted to override Trump's veto\". Scripps/WCPO reports the House voted 415-5 on Thursday, Dec. 17, to override the veto of H.R. 185, followed by the Senate at 98-1. I could not read the House Clerk roll call, so the tally rests on that news report. The warehouse's last action for H.R. 185 is Dec. 16, when the veto was received and consideration was postponed to Dec. 17.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, action_date, text FROM law.bill_actions WHERE congress=119 AND bill_number=185 ORDER BY action_date DESC FETCH FIRST 8 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record S6639",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6639-3.htm"
+    },
+    {
+     "label": "WCPO/Scripps override report",
+     "url": "https://www.wcpo.com/us-news/crime/epstein-files/house-votes-to-override-trumps-veto-of-epstein-files-transparency-bill"
+    }
+   ],
+   "check_run": "q273/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11239,10 +12085,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if, under Article I, Section 7 of the Constitution, a bill passed over a veto by two-thirds of both chambers becomes law without further presidential action. False if the Constitution provides otherwise. Cannot be determined if it turns on legal interpretation.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Article I, Section 7 says a vetoed bill that two thirds of the originating House pass over the objections, and that two thirds of the other House then approve, \"shall become a Law\". The text requires no further presidential action. Schumer's \"you can't veto it again\" is consistent with this.",
+   "evidence": [
+    {
+     "label": "Constitution transcript, National Archives",
+     "url": "https://www.archives.gov/founding-docs/constitution-transcript"
+    },
+    {
+     "label": "Congressional Record S6639",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6639-3.htm"
+    }
+   ],
+   "check_run": "q273/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11271,10 +12126,27 @@
    "kind": "premised_prediction",
    "premise": "The administration is withholding about 3 million pages of the Epstein files.",
    "test": "Premise only: true if official figures show about 3 million pages of Epstein files have not been released. False if official figures show far fewer withheld. Cannot be determined if no official figure exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Justice Department's Jan. 30, 2026 release says it collected more than 6 million potentially responsive pages and published nearly 3.5 million, noting that duplicates make the non-duplicative total \"significantly smaller\". Its letter to Congress says about 200,000 pages were withheld or redacted under privilege. ABC reports Blanche said nearly 3 million pages were withheld, but I found no Justice Department document stating that figure. The roughly 3 million is therefore a secondhand figure that overlaps with duplicates and other excluded categories, and it does not settle the \"withheld\" premise either way. I did not check any later 2026 releases.",
+   "evidence": [
+    {
+     "label": "DOJ press release, Jan. 30, 2026",
+     "url": "https://www.justice.gov/opa/pr/department-justice-publishes-35-million-responsive-pages-compliance-epstein-files"
+    },
+    {
+     "label": "DOJ letter to Congress",
+     "url": "https://www.justice.gov/letter-to-congress.pdf"
+    },
+    {
+     "label": "ABC News",
+     "url": "https://www.abcnews.com/US/doj-releasing-additional-material-epstein-files/story?id=129680518"
+    },
+    {
+     "label": "Congressional Record S6639",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6639-3.htm"
+    }
+   ],
+   "check_run": "q273/askamerica/2026-12-19",
    "counter_statements": [
     304
    ],
@@ -11375,10 +12247,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Eric Ueland's GAO nomination was withdrawn or not brought to a vote in the Senate. False if it was confirmed or scheduled. Cannot be determined if Senate records do not yet show its status.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Congressional Record carries the quoted sentence. The nomination was not brought to a vote: Thune left it off his list of planned end-of-session votes and told reporters the chamber was moving nominees it \"can get through,\" and a Tillis hold had blocked it from the nominee package. The warehouse still shows it on the Executive Calendar as of 2026-12-01, and I found no formal withdrawal or floor vote. The Senate was still in session, so the status could change.",
+   "evidence": [
+    {
+     "label": "officials.nominations (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#nominations-table",
+     "askamerica": true,
+     "sql": "SELECT citation, description, organization, received_date, latest_action_date, latest_action_text FROM officials.nominations WHERE description ILIKE '%Ueland%' OR organization ILIKE '%Accountability Office%' ORDER BY received_date DESC FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record, Senate, 2026-12-17",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6639-3.htm"
+    },
+    {
+     "label": "FedScoop, Senate won't vote on Ueland",
+     "url": "https://fedscoop.com/eric-ueland-no-senate-confirmation-vote-gao/"
+    },
+    {
+     "label": "Federal News Network, Ueland nomination 'defeated'",
+     "url": "https://federalnewsnetwork.com/congress/2026/12/uelands-nomination-to-lead-gao-defeated-in-the-senate/"
+    }
+   ],
+   "check_run": "q274/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11503,10 +12394,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Commerce approved the sale of about 850,000 advanced AI chips to companies the Pentagon had linked to the Chinese military. False if records show otherwise. Cannot be determined if records come only from reporting.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The House Foreign Affairs Committee data, as reported by Reuters, show Commerce approved about 879,000 chips for Chinese buyers (Dec 2025 to May 2026), close to the 850,000 figure. The reporting names only four Pentagon-listed buyers: Alibaba 75,000, Tencent 150,000, Baidu 43,000 and BYD 4,000, about 272,000 or roughly 31%. Whether the rest also went to Pentagon-flagged firms is not shown, and the committee data was read only through Reuters.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Schumer floor speech",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6639-3.htm"
+    },
+    {
+     "label": "Reuters via Hawaii Tribune-Herald, committee license data",
+     "url": "https://www.hawaiitribune-herald.com/2026/11/20/nation-world-news/us-signed-off-on-sales-of-nearly-900000-ai-chips-to-china-in-six-months-committee-says/"
+    },
+    {
+     "label": "Senate Banking minority release, Warren and Meeks, March 16",
+     "url": "https://www.banking.senate.gov/newsroom/minority/warren-meeks-statement-on-trump-administrations-approval-of-advanced-ai-chip-sales-to-china"
+    }
+   ],
+   "check_run": "q275/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11535,10 +12439,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Treasury presented Lutnick evidence linking Megaspeed to Chinese intelligence and he pushed back. False if records contradict it. Cannot be determined if only reporting exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Reporting says Treasury, State, War and USTR favored listing Megaspeed \"for months\", and Axios reported Lutnick spent months \"undoing\" efforts. NPR says U.S. officials describe Alice Huang as having contact with Chinese intelligence. No record I read shows Treasury presenting intelligence-linkage evidence to Lutnick or Lutnick pushing back on that evidence. Lutnick testified that other officials caused the delay. Everything I read on this is reporting, and the Axios and NYT pieces were not read directly.",
+   "evidence": [
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6639-3.htm"
+    },
+    {
+     "label": "Fortune on Bessent's CNBC remarks",
+     "url": "https://fortune.com/2026/11/13/scott-bessent-treasury-blacklist-megaspeed-howard-lutnick-nvidia-jensen-huang/"
+    },
+    {
+     "label": "NPR hearing takeaways",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6078568/takeaways-lutnick-commerce-senate-nvidia"
+    },
+    {
+     "label": "CNN, Bessent and Lutnick",
+     "url": "https://www.cnn.com/2026/12/18/politics/scott-bessent-howard-lutnick-blame"
+    }
+   ],
+   "check_run": "q275/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11567,10 +12488,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if filings show the Lutnick family's firm (Cantor Fitzgerald) holds hundreds of millions of dollars of Nvidia stock. False if filings show far less. Cannot be determined if the holdings cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Cantor Fitzgerald, L.P. (CIK 0001024896) reported 1,810,531 Nvidia shares worth about $362 million in its 13F-HR for the quarter ended 2026-06-30. The 13F-HR/A filed 2026-08-19 repeats the same figures. The quarter-end 2025-12-31 value was $559.6 million and 2026-03-31 was $310 million. Fortune cites about $1.2 billion before Trump's second term, and NPR says Lutnick's sons now run the firm, which holds Nvidia stock. The Q3 2026 13F for Cantor L.P. is not in the warehouse.",
+   "evidence": [
+    {
+     "label": "sec.institutional_holdings (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/sec/#institutional_holdings-table",
+     "askamerica": true,
+     "sql": "SELECT accession_number, filing_date, filing_type, report_period, SUM(value_thousands) v, SUM(shares_or_principal) sh FROM sec.institutional_holdings WHERE manager_cik='0001024896' AND issuer_name ILIKE '%nvidia%' AND put_call IS NULL AND report_period >= DATE '2025-12-31' GROUP BY accession_number, filing_date, filing_type, report_period ORDER BY report_period, filing_date"
+    },
+    {
+     "label": "Fortune on Lutnick's Cantor ties",
+     "url": "https://fortune.com/2026/11/13/scott-bessent-treasury-blacklist-megaspeed-howard-lutnick-nvidia-jensen-huang/"
+    },
+    {
+     "label": "NPR",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6078568/takeaways-lutnick-commerce-senate-nvidia"
+    }
+   ],
+   "check_run": "q275/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11599,10 +12535,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Trump's financial disclosure shows tens of millions of dollars in Nvidia stock. False if it shows far less or none. Cannot be determined if the disclosure cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "BBC Verify's review of Trump's OGE disclosures puts his portfolios' Nvidia holdings at $12.5 million to $58 million at the end of 2025, which fits \"tens of millions\" on any ordinary reading. Because the disclosure reports only value bands, no precise figure is possible, and the lower bound is just over $10 million. This rests on BBC's reading of the filings; I did not open the OGE forms themselves.",
+   "evidence": [
+    {
+     "label": "BBC Verify",
+     "url": "https://www.bbc.com/news/articles/cq772vk664yvo"
+    },
+    {
+     "label": "FinanceFeeds, citing BBC, WaPo and CNBC",
+     "url": "https://financefeeds.com/trump-stocks-nvidia-44-trades-2026/"
+    }
+   ],
+   "check_run": "q275/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11727,10 +12672,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Trump has more federal judges confirmed across his terms than any other modern president. False if another modern president has more. Cannot be determined if 'modern history' changes the comparison.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "FJC records show Reagan with 387 and Clinton with 383 Article III appointments, against 308 for Trump (296 distinct judges) through Dec 16, 2026. Trump's total is below at least two earlier presidents. Barrasso's own \"more than 300\" figure is also far short of Reagan's or Clinton's total.",
+   "evidence": [
+    {
+     "label": "officials.federal_judges (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#federal_judges-table",
+     "askamerica": true,
+     "sql": "SELECT p, count(*) AS appts, count(DISTINCT jid) AS judges, min(c) AS first_conf, max(c) AS last_conf FROM (\nSELECT jid, appointing_president_1 p, confirmation_date_1 c FROM officials.federal_judges\nUNION ALL SELECT jid, appointing_president_2, confirmation_date_2 FROM officials.federal_judges\nUNION ALL SELECT jid, appointing_president_3, confirmation_date_3 FROM officials.federal_judges\nUNION ALL SELECT jid, appointing_president_4, confirmation_date_4 FROM officials.federal_judges\nUNION ALL SELECT jid, appointing_president_5, confirmation_date_5 FROM officials.federal_judges\nUNION ALL SELECT jid, appointing_president_6, confirmation_date_6 FROM officials.federal_judges) t\nWHERE p IN ('Donald Trump','Joseph Biden','Barack Obama','George W. Bush','William J. Clinton','Ronald Reagan','Jimmy Carter','George Bush','George H.W. Bush') OR p ILIKE '%Trump%' OR p ILIKE '%Biden%' OR p ILIKE '%Obama%' OR p ILIKE '%Reagan%' OR p ILIKE '%Clinton%' OR p ILIKE '%Bush%' OR p ILIKE '%Carter%'\nGROUP BY p ORDER BY appts DESC"
+    },
+    {
+     "label": "Congressional Record Dec 17, 2026 (Barrasso remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6639-3.htm"
+    },
+    {
+     "label": "Ballotpedia, 64 Trump judges through Dec 1, 2026",
+     "url": "https://news.ballotpedia.org/2026/12/04/president-trump-has-appointed-64-federal-judges-through-december-1-of-his-second-year-of-his-second-term/"
+    }
+   ],
+   "check_run": "q276/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11759,10 +12719,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Senate has confirmed more than 300 federal judges during Trump's presidencies. False if the count is 300 or fewer. Cannot be determined if the count cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The FJC table shows 308 Trump Article III appointments through Dec 16, 2026, which is more than 300. By distinct judges the count is 296, because elevated judges are counted twice, and it omits confirmations on Dec 16-17. Ballotpedia has 64 second-term confirmations through Dec 1, which with the 234 first-term confirmations (not read from a fetched page) gives 298 before the December ones. The result depends on counting appointments rather than distinct people.",
+   "evidence": [
+    {
+     "label": "officials.federal_judges (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#federal_judges-table",
+     "askamerica": true,
+     "sql": "SELECT p, count(*) AS appts, count(DISTINCT jid) AS judges, min(c) AS first_conf, max(c) AS last_conf FROM (\nSELECT jid, appointing_president_1 p, confirmation_date_1 c FROM officials.federal_judges\nUNION ALL SELECT jid, appointing_president_2, confirmation_date_2 FROM officials.federal_judges\nUNION ALL SELECT jid, appointing_president_3, confirmation_date_3 FROM officials.federal_judges\nUNION ALL SELECT jid, appointing_president_4, confirmation_date_4 FROM officials.federal_judges\nUNION ALL SELECT jid, appointing_president_5, confirmation_date_5 FROM officials.federal_judges\nUNION ALL SELECT jid, appointing_president_6, confirmation_date_6 FROM officials.federal_judges) t\nWHERE p IN ('Donald Trump','Joseph Biden','Barack Obama','George W. Bush','William J. Clinton','Ronald Reagan','Jimmy Carter','George Bush','George H.W. Bush') OR p ILIKE '%Trump%' OR p ILIKE '%Biden%' OR p ILIKE '%Obama%' OR p ILIKE '%Reagan%' OR p ILIKE '%Clinton%' OR p ILIKE '%Bush%' OR p ILIKE '%Carter%'\nGROUP BY p ORDER BY appts DESC"
+    },
+    {
+     "label": "Congressional Record Dec 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6639-3.htm"
+    },
+    {
+     "label": "Ballotpedia",
+     "url": "https://news.ballotpedia.org/2026/12/04/president-trump-has-appointed-64-federal-judges-through-december-1-of-his-second-year-of-his-second-term/"
+    }
+   ],
+   "check_run": "q276/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11791,10 +12766,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the current pace of judicial confirmations is the fastest in decades. False if a recent Congress confirmed judges faster. Cannot be determined if pace depends on measurement.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "By confirmations per year in the FJC records, 2026 had 44 and 2025 had 27, below 2019 (102), 2023 (69) and 2024 (69), and Ballotpedia puts Trump's second-term total through Dec. 1 of year two at 64, against Obama's 117. Those counts show a slower pace, but 'pace' can also be measured as time from nomination to confirmation, which these records do not settle.",
+   "evidence": [
+    {
+     "label": "officials.federal_judges (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#federal_judges-table",
+     "askamerica": true,
+     "sql": "SELECT substr(c,1,4) yr, count(*) n FROM (\nSELECT confirmation_date_1 c FROM officials.federal_judges UNION ALL SELECT confirmation_date_2 FROM officials.federal_judges UNION ALL SELECT confirmation_date_3 FROM officials.federal_judges UNION ALL SELECT confirmation_date_4 FROM officials.federal_judges UNION ALL SELECT confirmation_date_5 FROM officials.federal_judges UNION ALL SELECT confirmation_date_6 FROM officials.federal_judges) t\nWHERE c >= '2017-01-01' GROUP BY substr(c,1,4) ORDER BY yr"
+    },
+    {
+     "label": "Congressional Record Dec 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6639-3.htm"
+    },
+    {
+     "label": "Ballotpedia",
+     "url": "https://news.ballotpedia.org/2026/12/04/president-trump-has-appointed-64-federal-judges-through-december-1-of-his-second-year-of-his-second-term/"
+    }
+   ],
+   "check_run": "q276/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11823,10 +12813,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the nominations package before the Senate includes more than 100 nominees. False if it includes 100 or fewer. Cannot be determined if the package cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "S. Res. 979, the en bloc nominations resolution, covers 103 presidential nominations. The Senate invoked cloture on it Dec 3, 2026 (Senate roll call 293, 51-36). The 103 count comes from a law-firm analysis, not a Senate page. The roll call page I read confirms S. Res. 979 and the vote but does not state the count.",
+   "evidence": [
+    {
+     "label": "Senate Roll Call Vote 293, Dec 3, 2026",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00293.htm"
+    },
+    {
+     "label": "Consumer Finance Monitor (Ballard Spahr) analysis, 103 nominees",
+     "url": "https://www.consumerfinancemonitor.com/wp-content/uploads/sites/14/2026/12/Senate-Takes-Procedural-Steps-Toward-En-Bloc-Confirmation-of-103-Nominees-Including-Brian-Johnson-to-Head-the-CFPB.pdf"
+    },
+    {
+     "label": "Congressional Record Dec 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6639-3.htm"
+    }
+   ],
+   "check_run": "q276/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11855,10 +12858,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Senate records show Democrats blocked unanimous-consent or voice-vote confirmation of nominees during the past two years. False if records show they did not. Cannot be determined if 'qualified, noncontroversial' turns on judgment.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Warehouse data shows civilian voice-vote confirmations fell from 176 (118th Congress) to 31 (119th), and Thune's reported statement says Democrats refused unanimous consent or voice vote for civilian nominees. No record I read attributes each refusal to Democrats, the two-year window only partly fits, and \"qualified, noncontroversial\" is a judgment that Democrats dispute.",
+   "evidence": [
+    {
+     "label": "officials.nominations (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#nominations-table",
+     "askamerica": true,
+     "sql": "SELECT congress, CASE WHEN organization IN ('Army','Navy','Air Force','Marine Corps','Space Force','Coast Guard') THEN 'military' ELSE 'other' END AS grp, CASE WHEN latest_action_text ILIKE '%Voice Vote%' THEN 'voice' ELSE 'rollcall' END AS m, count(*) AS n FROM officials.nominations WHERE congress IN (118,119) AND latest_action_text ILIKE 'Confirmed%' GROUP BY congress, CASE WHEN organization IN ('Army','Navy','Air Force','Marine Corps','Space Force','Coast Guard') THEN 'military' ELSE 'other' END, CASE WHEN latest_action_text ILIKE '%Voice Vote%' THEN 'voice' ELSE 'rollcall' END ORDER BY 1,2,3"
+    },
+    {
+     "label": "Congressional Record 2026-12-17 S6639",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6639-3.htm"
+    },
+    {
+     "label": "The Hill via Yahoo, Democrats turn routine Trump nominees into pitched partisan battles",
+     "url": "https://www.yahoo.com/news/articles/democrats-turn-routine-trump-nominees-100000405.html"
+    }
+   ],
+   "check_run": "q277/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12217,8 +13235,8 @@
    "kind": "factual",
    "test": "True if the Biden administration studied the Epstein matter and no official raised it publicly for four years. False if records show it was raised or acted upon. Cannot be determined if 'studied' and 'brought it up' are too loose to test.",
    "premise": null,
-   "result": "unsettled",
-   "finding": "During the Biden term, the Justice Department's Inspector General publicly released a report on Epstein's custody and death in June 2023 (report 23-085), so the Epstein matter was raised publicly in those four years. That report covers the jail's failures, not the release of the investigative files, and 'brought it up' could mean the files alone, so the record does not rule out every ordinary reading.",
+   "result": "contradicted",
+   "finding": "The 'no one brought it up for 4 years' part is contradicted: during the Biden term, in June 2023, the Justice Department's Inspector General publicly released report 23-085 on Epstein's custody and death, finding 'numerous and serious failures' by jail staff. That report concerns the jail, not the release of the investigative files; 'studied for years' is not measured by any record read.",
    "evidence": [
     {
      "label": "Veto message, Congressional Record 2026-12-17",
@@ -12373,10 +13391,27 @@
    "kind": "factual",
    "test": "True if official data show the border is secure for the first time. False if official data show continuing crossings or prior periods of comparable security. Cannot be determined if 'secure' is undefined.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Congressional Record text contains the statement, but \"secure\" is undefined. CBP data in the warehouse show southwest-border Border Patrol apprehensions fell to 237,538 in FY2025, then 98,705 in partial FY2026, and continued at about 7,400 to 9,000 a month. FY2020 (203,608) was lower than FY2025, and the table has no pre-FY2020 data, so \"first time ever\" can't be tested.",
+   "evidence": [
+    {
+     "label": "crime.cbp_encounters (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/crime/#cbp_encounters-table",
+     "askamerica": true,
+     "sql": "SELECT fiscal_year, SUM(encounter_count) AS enc FROM crime.cbp_encounters WHERE land_border_region='Southwest Land Border' AND encounter_type='Apprehensions' GROUP BY fiscal_year ORDER BY fiscal_year"
+    },
+    {
+     "label": "crime.cbp_encounters (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/crime/#cbp_encounters-table",
+     "askamerica": true,
+     "sql": "SELECT fiscal_year, \"month\", SUM(encounter_count) AS enc FROM crime.cbp_encounters WHERE land_border_region='Southwest Land Border' AND component='U.S. Border Patrol' AND ((fiscal_year=2026 AND \"month\" IN (9,10,11)) OR (fiscal_year=2025 AND \"month\" IN (4,5,6,7,8,9))) GROUP BY fiscal_year, \"month\" ORDER BY fiscal_year, \"month\""
+    },
+    {
+     "label": "Congressional Record 2026-12-17 pt1 PgS6641",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm"
+    }
+   ],
+   "check_run": "q278/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
