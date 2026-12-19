@@ -85,6 +85,26 @@ class DcasCasualtiesProviderTest {
     assertEquals(Long.valueOf(345), out.get(0).get("wounded_in_action"));
   }
 
+  private static String undated(int kia) {
+    return month("x", kia, 0).replace("'month_Year':'x',", "");
+  }
+
+  @Test void undatedRowPairIsEmittedOnceWithNullMonth() throws IOException {
+    List<Map<String, Object>> out = new ArrayList<Map<String, Object>>();
+    DcasCasualtiesProvider.parseMonthly(CONFLICT, report(month("MARCH 2026", 7, 0) + ","
+        + undated(1) + "," + undated(1) + "," + month("GRAND TOTAL", 8, 0)), out);
+    assertEquals(10, out.size());
+    assertEquals(null, out.get(5).get("month"));
+    assertEquals(Long.valueOf(1), out.get(5).get("hostile_deaths"));
+  }
+
+  @Test void singleUndatedRowFails() {
+    assertThrows(IOException.class, () ->
+        DcasCasualtiesProvider.parseMonthly(CONFLICT,
+            report(undated(1) + "," + month("GRAND TOTAL", 1, 0)),
+            new ArrayList<Map<String, Object>>()));
+  }
+
   @Test void monthlyThatDoesNotAddUpFails() {
     assertThrows(IOException.class, () ->
         DcasCasualtiesProvider.parseMonthly(CONFLICT,

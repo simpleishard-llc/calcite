@@ -158,23 +158,44 @@ public class DcasCasualtiesProvider implements DataProvider {
     }
   }
 
-  /** Parses the month-by-month report, checking the months against its GRAND TOTAL row. */
+  /**
+   * Parses the month-by-month report, checking the emitted rows against its GRAND TOTAL row. The
+   * year-total rows are skipped. OIF also carries casualties DCAS does not date, as two identical
+   * rows with no {@code month_Year} (the entry and its block total); they are emitted once with a
+   * null month, and any other shape of unlabelled rows fails.
+   */
   static void parseMonthly(String[] conflict, JsonNode report, List<Map<String, Object>> out)
       throws IOException {
     String asOf = asOf(report);
     String[] metrics = {"kia", "acc", "total", "wia"};
     long[][] sums = new long[MONTH_PREFIX.length][metrics.length];
     JsonNode grand = null;
+    List<JsonNode> undated = new ArrayList<JsonNode>();
+    List<JsonNode> entries = new ArrayList<JsonNode>();
     for (JsonNode row : report.path("tableData")) {
+      if (!row.has("month_Year")) {
+        undated.add(row);
+        continue;
+      }
       String label = text(row, "month_Year");
       if ("GRAND TOTAL".equals(label)) {
         grand = row;
         continue;
       }
-      if (label.endsWith(" TOTAL")) {
-        continue;
+      if (!label.endsWith(" TOTAL")) {
+        entries.add(row);
       }
-      String month = YearMonth.parse(label, MONTH_YEAR).toString();
+    }
+    if (!undated.isEmpty()) {
+      if (undated.size() != 2 || !undated.get(0).equals(undated.get(1))) {
+        throw new IOException("DCAS casualties: " + conflict[0]
+            + " monthly has unrecognised rows without a month: " + undated);
+      }
+      entries.add(undated.get(0));
+    }
+    for (JsonNode row : entries) {
+      String month = row.has("month_Year")
+          ? YearMonth.parse(text(row, "month_Year"), MONTH_YEAR).toString() : null;
       for (int i = 0; i < MONTH_PREFIX.length; i++) {
         long[] v = new long[metrics.length];
         for (int m = 0; m < metrics.length; m++) {
