@@ -478,7 +478,8 @@ Civil Rights Data Collection — equity and access metrics by school. Biennial.
 The CRDC is split across multiple Urban Institute API sub-endpoints; the schema
 consolidates the most analytically useful fields into a single table.
 
-**Source:** Urban Institute API — multiple `schools/crdc/{topic}/{year}/` endpoints
+**Source:** Urban Institute API — multiple `schools/crdc/{topic}/{year}/` endpoints; 2023-24
+(`year = 2023`) from the OCR public-use zip, directory, offenses and teachers-staff only
 **Primary key:** `(crdc_id, year)`
 **Join to school:** `ncessch = ccd_schools.ncessch` (crdc_id = ncessch for most records)
 **Available years:** 2011, 2013, 2015, 2017 (biennial, even school years)
