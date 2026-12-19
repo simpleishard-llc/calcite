@@ -35,5 +35,15 @@ SELECT acc FROM gaps;
 SQL
 [ "$(tail -1 "$tmp/left.txt")" = A2 ] && ok "an attempted filing is not offered again" || bad "attempted filing offered"
 
-grep -q '"10-K:controls_sections"' "$HERE/fix-sec.sh" && ok "controls_sections is auditable" || bad "not in the optional matrix"
+grep -q '"10-Q:controls_sections,financial_statement_notes,risk_factor_sections"' "$HERE/fix-sec.sh" \
+  && ok "the section tables are auditable" || bad "not in the optional matrix"
+
+allowed=$'controls_sections\nfinancial_statement_notes'
+fix_sec_all_listed "controls_sections,financial_statement_notes" "$allowed" \
+  && ! fix_sec_all_listed "controls_sections,mda_sections" "$allowed" \
+  && ! fix_sec_all_listed "" "$allowed" \
+  && ok "a table list is optional only when every name is" || bad "table list check"
+
+q=$(fix_sec_attempted_query s "a,b")
+[[ "$q" == *"tbl IN ('a','b')" ]] && ok "attempted list covers each named table" || bad "attempted query: $q"
 exit $fail

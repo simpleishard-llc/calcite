@@ -42,11 +42,23 @@ fix_sec_absent_query() {
   printf '%s\n' " AND table_name IN ('_absent_facts', '_absent_contexts', '_absent_relationships', '_absent_mda')"
 }
 
-# fix_sec_attempted_query <tracker_schema> <table>
+# fix_sec_all_listed <comma_separated_names> <newline_separated_allowed>
+# Succeeds when the list is non-empty and every name in it is allowed.
+fix_sec_all_listed() {
+  local name
+  local -a names
+  [ -n "$1" ] || return 1
+  IFS=',' read -ra names <<< "$1"
+  for name in "${names[@]}"; do
+    grep -qxF -- "$name" <<< "$2" || return 1
+  done
+}
+
+# fix_sec_attempted_query <tracker_schema> <table[,table...]>
 # Prints the tracker query listing "acc|table" pairs already given their one pass. Used only for
 # optional tables, where a filing with no such text writes no row and would otherwise stay a gap.
 fix_sec_attempted_query() {
-  printf '%s' "SELECT accession, tbl FROM $1.fix_sec_attempted WHERE tbl = '$2'"
+  printf '%s' "SELECT accession, tbl FROM $1.fix_sec_attempted WHERE tbl IN ('${2//,/\',\'}')"
 }
 
 # fix_sec_drop_absent_sql <absent_pairs>

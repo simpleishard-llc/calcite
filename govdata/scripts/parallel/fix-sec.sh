@@ -70,6 +70,7 @@
 #   fix-sec.sh --confirm                        # repair every gap, oldest year first
 #   fix-sec.sh --year 2026 --confirm            # repair one filing year
 #   fix-sec.sh --table metadata                 # report one staging table's gap
+#   fix-sec.sh --table a,b                      # optional tables only: one pass fills each
 #   fix-sec.sh --form 10-K,10-K/A               # report and repair only these form types
 #   fix-sec.sh --batch-size 1000 --confirm      # smaller worker invocations
 #   fix-sec.sh --max-accessions 500 --confirm   # cap the run (rehearsal)
@@ -154,10 +155,10 @@ FORM_TABLES=(
 # Tables a form may or may not produce, so they are audited only when --table names one: a filing
 # without the text writes no row. Each gets one pass per filing; --reoffer-attempted repeats it.
 OPTIONAL_FORM_TABLES=(
-  "10-K:controls_sections"
-  "10-K/A:controls_sections"
-  "10-Q:controls_sections"
-  "10-Q/A:controls_sections"
+  "10-K:controls_sections,financial_statement_notes"
+  "10-K/A:controls_sections,financial_statement_notes"
+  "10-Q:controls_sections,financial_statement_notes,risk_factor_sections"
+  "10-Q/A:controls_sections,financial_statement_notes,risk_factor_sections"
 )
 
 # vectorized_chunks is gated on vectorizationEnabled in FormType.getExpectedOutputs(). Drop it
@@ -214,10 +215,11 @@ done
 
 OPTIONAL_TABLE=false
 MATRIX=("${FORM_TABLES[@]}")
-if printf '%s\n' "${OPTIONAL_FORM_TABLES[@]}" | cut -d: -f2 | grep -qxF -- "$ONLY_TABLE"; then
+if fix_sec_all_listed "$ONLY_TABLE" \
+    "$(printf '%s\n' "${OPTIONAL_FORM_TABLES[@]}" | cut -d: -f2 | tr ',' '\n')"; then
   OPTIONAL_TABLE=true
   MATRIX=("${OPTIONAL_FORM_TABLES[@]}")
-  # The reprocess writes this table alone; the filing's other rows are already correct.
+  # The reprocess writes the named tables alone; the filing's other rows are already correct.
   export GOVDATA_TABLES="$ONLY_TABLE"
 fi
 
@@ -327,7 +329,7 @@ for entry in "${MATRIX[@]}"; do
   IFS=',' read -ra _t <<< "$tbls"
   for tbl in "${_t[@]}"; do
     [ "$tbl" = "vectorized_chunks" ] && [ "$VECTORIZATION_ENABLED" != "true" ] && continue
-    [ -z "$ONLY_TABLE" ] || [ "$ONLY_TABLE" = "$tbl" ] || continue
+    [ -z "$ONLY_TABLE" ] || [[ ",${ONLY_TABLE}," == *",${tbl},"* ]] || continue
     [ -z "$ONLY_FORMS" ] || [[ ",${ONLY_FORMS}," == *",${form},"* ]] || continue
     _matrix_sql="${_matrix_sql}${_matrix_sql:+,}('${form//\'/\'\'}','${tbl}')"
     _matrix_tables="${_matrix_tables}${tbl}"$'\n'

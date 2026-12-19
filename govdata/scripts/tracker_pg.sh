@@ -233,6 +233,8 @@ declare -gA SEC_TABLE_ACCESSION_SUFFIX=(
   [insider_transactions]=insider [earnings_transcripts]=earnings
   [cyber_incident_disclosures]=cyber
   [institutional_holdings]=13f [beneficial_ownership]=13dg
+  [risk_factor_sections]=risk_factors [controls_sections]=controls
+  [financial_statement_notes]=fs_notes
 )
 
 # Given a list of table names, echoes the matching per-accession suffixes (space-separated,
