@@ -2310,16 +2310,16 @@ partitionedTables:
         comment: OPM agency code (for example TD for Transportation); PK component
       - name: agency
         type: string
-        nullable: false
-        comment: Agency name as published
+        nullable: true
+        comment: "Agency name as published; null on some source records, which still carry agency_code"
       - name: agency_subelement_code
         type: string
         nullable: true
         comment: OPM agency sub-element (bureau/component) code; PK component, null on some source cells
       - name: agency_subelement
         type: string
-        nullable: false
-        comment: Agency sub-element name as published, for example FEDERAL AVIATION ADMINISTRATION; PK component
+        nullable: true
+        comment: "Agency sub-element name as published, for example FEDERAL AVIATION ADMINISTRATION; PK component, null on some source records, which then carry agency_subelement_code"
       - name: occupational_group_code
         type: string
         nullable: true
