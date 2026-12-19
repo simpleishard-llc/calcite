@@ -14,13 +14,16 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import java.util.Locale;
+
 /**
  * Maps HUD {@code il/statedata/{state}} responses into {@code income_limits}
  * rows. The endpoint returns one state summary object: {@code median_income}
  * plus the {@code extremely_low} (30% AMI), {@code very_low} (50% AMI), and
  * {@code low} (80% AMI) bracket objects. The 4-person-household value
  * ({@code il30_p4}/{@code il50_p4}/{@code il80_p4}) is HUD's reference figure and
- * the one carried here. {@code stateID} is the numeric state FIPS.
+ * the one carried here. {@code stateID} is the numeric state FIPS. {@code statecode}
+ * arrives in either case, so {@code state_abbr} is upper-cased to the USPS form.
  */
 public class HudIncomeLimitsTransformer extends AbstractHudJsonTransformer {
 
@@ -32,6 +35,9 @@ public class HudIncomeLimitsTransformer extends AbstractHudJsonTransformer {
     ObjectNode row = MAPPER.createObjectNode();
     row.put("state_fips", stateFips);
     putText(row, "state_abbr", data, "statecode");
+    if (row.hasNonNull("state_abbr")) {
+      row.put("state_abbr", row.get("state_abbr").asText().toUpperCase(Locale.ROOT));
+    }
     putInt(row, "median_income", data, "median_income");
     putInt(row, "il30_4person", data.path("extremely_low"), "il30_p4");
     putInt(row, "il50_4person", data.path("very_low"), "il50_p4");
