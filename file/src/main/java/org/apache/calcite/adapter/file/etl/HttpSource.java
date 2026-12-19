@@ -3615,7 +3615,13 @@ public class HttpSource implements DataSource {
   private void enforceRateLimit() {
     HttpSourceConfig.RateLimitConfig limit = config.getRateLimit();
     if (limit.isHostWide() && limit.getRequestsPerSecond() > 0 && config.getUrl() != null) {
-      CrossProcessRateLimiter.acquire(java.net.URI.create(config.getUrl()).getHost(),
+      // The configured URL is a template ({var} is illegal in a URI): only its origin is parsed.
+      Matcher origin = URL_ORIGIN.matcher(config.getUrl());
+      if (!origin.find()) {
+        throw new IllegalStateException("hostWide rate limit needs an http(s) URL: "
+            + config.getUrl());
+      }
+      CrossProcessRateLimiter.acquire(java.net.URI.create(origin.group(1)).getHost(),
           limit.getMinIntervalMs());
       return;
     }
