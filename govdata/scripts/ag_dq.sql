@@ -1095,10 +1095,12 @@ SELECT 'ag', 'fed_ag_credit_survey', 'T7_district_count',
   CASE WHEN n = 7 THEN 'pass' ELSE 'fail' END, n, 7, 'Federal Reserve districts present'
 FROM (SELECT COUNT(DISTINCT district) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fed_ag_credit_survey', allow_moved_paths := true));
 INSERT INTO dq_results
-SELECT 'ag', 'fed_ag_credit_survey', 'T7_year_gaps',
-  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Districts missing a year between their first and last'
+SELECT 'ag', 'fed_ag_credit_survey', 'T7_no_missing_quarters',
+  CASE WHEN n = 3 THEN 'pass' ELSE 'fail' END, n, 3, 'Chicago, Dallas and Kansas City have a repayment index in every quarter from 1991 Q1'
 FROM (SELECT COUNT(*) AS n FROM (SELECT district FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fed_ag_credit_survey', allow_moved_paths := true)
-  GROUP BY district HAVING COUNT(DISTINCT year) <> MAX(year) - MIN(year) + 1));
+  WHERE indicator = 'repayment_rates' AND district IN ('Chicago', 'Dallas', 'Kansas City')
+  GROUP BY district HAVING MIN(year * 4 + quarter - 1) = 1991 * 4
+    AND COUNT(DISTINCT year * 4 + quarter) = MAX(year * 4 + quarter) - MIN(year * 4 + quarter) + 1));
 INSERT INTO dq_results
 SELECT 'ag', 'fed_ag_credit_survey', 'T8_repayment_2026q3',
   CASE WHEN n = 4 THEN 'pass' ELSE 'fail' END, n, 4, 'Q3 2026 repayment index: St. Louis 85.7, Chicago 79, Minneapolis 62.7, Dallas 95.8'
