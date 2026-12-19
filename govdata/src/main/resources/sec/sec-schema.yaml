@@ -1950,10 +1950,15 @@ partitionedTables:
       enabled: false
 
     comment: >
-      Daily open/high/low/close/volume stock prices, one row per (ticker, date), plus
-      adjusted_close (close price adjusted for splits and dividends) for computing returns
-      across corporate actions. Sourced from Stooq (bulk S3 zip checked first via
-      StooqBulkProxy, HTTP API fallback) and linkable back to SEC filers via cik.
+      Daily open/high/low/close/volume stock prices, one row per (ticker, date), for US-listed
+      stocks and ETFs, linkable back to SEC filers via cik. Sourced from Stooq bulk daily
+      snapshots, which are loaded periodically, so the newest date can trail the market: check
+      MAX(date) before reading recent moves. Prices are already adjusted for splits and
+      dividends by the source (open, high, low and close alike), so adjusted_close equals close
+      and a past value differs from the price quoted on that day; a later dividend or split
+      restates the whole history.
+      cik is assigned only between a filer's first and last reported period under the ticker,
+      so it is null on the most recent dates; filter and join recent prices on ticker.
       Symbols the source stops publishing (delisted, acquired) keep their history here, ending
       at the last published date and on the adjustment basis of that publication; where a
       symbol is reassigned, rows dated before the new series are kept too. A renamed symbol's
@@ -1980,27 +1985,27 @@ partitionedTables:
       - name: open
         type: double
         nullable: true
-        comment: Opening price for the trading day
+        comment: Opening price for the trading day, split- and dividend-adjusted
       - name: high
         type: double
         nullable: true
-        comment: Highest price during the trading day
+        comment: Highest price during the trading day, split- and dividend-adjusted
       - name: low
         type: double
         nullable: true
-        comment: Lowest price during the trading day
+        comment: Lowest price during the trading day, split- and dividend-adjusted
       - name: close
         type: double
         nullable: true
-        comment: Closing price for the trading day
+        comment: Closing price for the trading day, split- and dividend-adjusted (not the unadjusted price quoted that day)
       - name: volume
         type: long
         nullable: true
-        comment: Number of shares traded during the day
+        comment: Number of shares traded during the day, split-adjusted
       - name: adjusted_close
         type: double
         nullable: true
-        comment: Closing price adjusted for splits and dividends
+        comment: Same value as close, which the source already adjusts for splits and dividends
       - name: year
         type: int
         nullable: false
