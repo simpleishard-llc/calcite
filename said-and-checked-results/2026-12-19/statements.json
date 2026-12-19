@@ -20907,10 +20907,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Trump vetoed the Act late on Dec. 16, 2026 and both chambers voted overwhelmingly to override. False if either part is wrong. Cannot be determined if the votes cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The AP story dated Dec. 16 reports Trump vetoed H.R. 185 on Wednesday, Dec. 16, with a \"midnight hour scene\" in the House. The House overrode 415-5 (roll 379) and the Senate overrode 98-1 (vote 316) on Dec. 17, both far above the two-thirds requirement.",
+   "evidence": [
+    {
+     "label": "Congressional Record Dec 17 2026 Alsobrooks remarks",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "House Clerk roll 379",
+     "url": "https://clerk.house.gov/evs/2026/roll379.xml"
+    },
+    {
+     "label": "Senate roll call vote 316",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00316.xml"
+    },
+    {
+     "label": "AP via Boston Globe, Trump vetoes Epstein files bill",
+     "url": "https://www.bostonglobe.com/2026/12/16/nation/trump-administration-jeffrey-epstein-files-bill/"
+    }
+   ],
+   "check_run": "q332/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -20941,10 +20958,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if USDA or Maryland data show about 684,000 Maryland residents receive SNAP. False if materially different. Cannot be determined if data cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "In USDA data in the warehouse (the year column is the federal fiscal year), Maryland had 693,715 SNAP participants in October 2024 and 687,664 in December 2024, and the FY2025 average was 675,134. From October 2025 to September 2026 monthly counts ran about 625,000 to 665,000, with 638,607 in September 2026. The figure of 684,000 matches late-2024 levels, about 7 percent above the latest month read.",
+   "evidence": [
+    {
+     "label": "fiscal.snap_benefits_by_geography (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#snap_benefits_by_geography-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", \"month\", persons_participating FROM fiscal.snap_benefits_by_geography WHERE state_name='Maryland' AND \"year\">=2025 ORDER BY \"year\",\"month\""
+    },
+    {
+     "label": "Congressional Record S6654 (Alsobrooks text)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "NWLC Maryland fact sheet (nearly 694,000 before OBBBA cuts)",
+     "url": "https://nwlc.org/wp-content/uploads/2026/08/The-Big-Ugly-Bill-Is-Making-Maryland-Families-Go-Hungry-copy-copy-1.pdf"
+    }
+   ],
+   "check_run": "q333/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -20975,10 +21007,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if an official estimate shows about 71,000 Marylanders would lose SNAP and 130,000 more would have benefits endangered. False if estimates differ materially. Cannot be determined if no estimate is found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Maryland DHS H.R. 1 fact sheet and the NWLC Maryland fact sheet that were read do not contain the 71,000 and 130,000 figures, and the page reported to carry them (Maryland Matters) returned HTTP 403. No official estimate of those figures was read.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "Maryland DHS H.R.1 fact sheet (no 71,000/130,000)",
+     "url": "https://dhs.maryland.gov/documents/SNAP/09.19.2025-H.R.1_%282025%29_Maryland_SNAP_Impact_Fact_Sheet_FINAL.pdf"
+    }
+   ],
+   "check_run": "q333/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -21006,11 +21047,20 @@
    },
    "kind": "factual",
    "premise": null,
-   "test": "True if no new farm bill was enacted between 2018 and December 2026. False if one was. Cannot be determined if extensions count.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "test": "True if no new farm bill was enacted after the 2018 farm bill (Public Law 115-334, Dec. 20, 2018) and before December 17, 2026. False if one was. Cannot be determined if extensions count.",
+   "result": "supported",
+   "finding": "The enrolled H.R. 11270 text amends the 2018 Act (P.L. 115-334) and carries the title \"Farm, Food, and National Security Act of 2026\". On Dec 17, 2026 the Record has the Senate still debating it as \"pending\". So no new farm bill was enacted between P.L. 115-334 and Dec 17, 2026. The statement is true under the test as written. Extensions and the 2025 reconciliation law (P.L. 119-21) are not farm bills, and I did not check the extensions.",
+   "evidence": [
+    {
+     "label": "Enrolled H.R. 11270",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q333/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -21041,10 +21091,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if an official estimate shows Maryland saving about $440 million over two years from the delay. False if materially different. Cannot be determined if no estimate is found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The bill text (Sec. 4102) and CRS confirm a two-year delay of the state SNAP benefit cost share, from Oct 1, 2027 to Oct 1, 2029. The Maryland DHS fact sheet puts Maryland's exposure at about $240 million per year at a 15% share, so two years of delay would be roughly $480 million. The $440 million figure was found in no official estimate I read, and it is not ruled out either (the 13.64% error rate would change the share).",
+   "evidence": [
+    {
+     "label": "Enrolled H.R. 11270 Sec. 4102",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    },
+    {
+     "label": "CRS Insight IN12723",
+     "url": "https://www.everycrsreport.com/files/2026-12-08_IN12723_552f7cbe64c5b1864cf2a455e0d44a7886690646.html"
+    },
+    {
+     "label": "Maryland DHS H.R.1 fact sheet",
+     "url": "https://dhs.maryland.gov/documents/SNAP/09.19.2025-H.R.1_%282025%29_Maryland_SNAP_Impact_Fact_Sheet_FINAL.pdf"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q333/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -21075,10 +21142,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the proposed animal-welfare rollback would have preempted about a dozen Maryland laws and hundreds nationally. False if the counts differ materially. Cannot be determined if no analysis is found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Congressional Record page gives no source for \"a dozen\" Maryland laws. Harvard's memo on H.R. 7567 Sec. 12006 lists about 9 Maryland provisions as examples within \"over 600\" nationally and says \"hundreds of state laws\" could be affected. The national figure is consistent with \"hundreds\", but no analysis counts Maryland laws as a dozen, and the enrolled H.R. 11270 contains no preemption provision (Sec. 12006 is a report).",
+   "evidence": [
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "Harvard memo on Sec. 12006 of H.R. 7567",
+     "url": "https://animal.law.harvard.edu/wp-content/uploads/Memo-on-Sec.-12006-of-H.R.-7567.pdf"
+    },
+    {
+     "label": "H.R. 11270 enrolled",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    }
+   ],
+   "check_run": "q334/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -21109,10 +21189,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the farm bill bars USDA from declaring the Beltsville Agricultural Research Center excess or surplus property. False if it does not. Cannot be determined if the bill text cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 7613 of the enrolled H.R. 11270 provides that the Beltsville Agricultural Research Center land and facilities \"shall not at any time, in whole or in part, be declared to be excess or surplus Federal property\" under chapter 5 of subtitle I of title 40. The same section appears in the House-engrossed text.",
+   "evidence": [
+    {
+     "label": "H.R. 11270 enrolled",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    },
+    {
+     "label": "H.R. 11270 engrossed",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270eh/html/BILLS-119hr11270eh.htm"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q334/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -21143,10 +21236,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Census of Agriculture shows women are about 38 percent of Maryland farmers and about 43 percent of new and beginning farmers. False if the figures differ materially. Cannot be determined if data cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "No Maryland Census of Agriculture figure for female producers or for female new and beginning producers could be read. The warehouse table ag.nass_farm_operations has no producer-sex or new-and-beginning domain for Maryland, the NASS Maryland news release and Tables 69 to 71 returned HTTP 404, and the national 2022 summary that did load has no state figures. Search scope: warehouse NASS census domains and nass.usda.gov.",
+   "evidence": [
+    {
+     "label": "ag.nass_farm_operations (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#nass_farm_operations-table",
+     "askamerica": true,
+     "sql": "SELECT DISTINCT domain_desc FROM ag.nass_farm_operations WHERE state_alpha='MD' AND source_desc='CENSUS'"
+    },
+    {
+     "label": "Congressional Record 2026-12-17 S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "AgEcon Search copy of the national 2022 Census summary (36% female, 30% new or beginning; no Maryland data)",
+     "url": "https://ageconsearch.umn.edu/record/358879/files/cmsarticle_986.pdf"
+    }
+   ],
+   "check_run": "q337/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -21177,10 +21285,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the 2025 law cut the federal share of SNAP administrative costs from 50 to 25 percent, leaving states 75 percent. False if the shares differ. Cannot be determined if the law cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "H.R. 1 (2025), Sec. 10106, amends Food and Nutrition Act Sec. 16(a) to strike the 50 percent federal payment of state administrative costs. The Maryland DLS FY2027 analysis states that starting October 1, 2026 the federal share falls to 25 percent and the state share rises to 75 percent.",
+   "evidence": [
+    {
+     "label": "H.R. 1 enrolled",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1enr/html/BILLS-119hr1enr.htm"
+    },
+    {
+     "label": "Maryland DLS FY2027 DHS analysis",
+     "url": "https://mgaleg.maryland.gov/pubs/budgetfiscal/2027fy-budget-docs-operating-N00I00-DHS-Family-Investment.pdf"
+    }
+   ],
+   "check_run": "q334/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -21211,10 +21328,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a Maryland estimate shows $43.1 million added in FY2027 for $158.1 million total. False if the estimate differs. Cannot be determined if the estimate cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Maryland DHS FY2027 budget testimony says: \"For SFY27, we estimate the impact to be an additional $43.1 million, for a new state total of $158.1 million in General Funds.\" The DLS analysis separately shows $43.12 million of added general funds.",
+   "evidence": [
+    {
+     "label": "Maryland DHS FY2027 testimony",
+     "url": "https://dbm.maryland.gov/budget/FY2027Testimony/N00I00.pdf"
+    },
+    {
+     "label": "Maryland DLS FY2027 DHS analysis",
+     "url": "https://mgaleg.maryland.gov/pubs/budgetfiscal/2027fy-budget-docs-operating-N00I00-DHS-Family-Investment.pdf"
+    }
+   ],
+   "check_run": "q334/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -21243,10 +21369,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if before the 2025 law the federal government paid all SNAP benefit costs. False if states paid a share. Cannot be determined if it turns on interpretation.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "P.L. 119-21 sec. 10105 sets state cost shares only \"beginning in fiscal year 2028\" and sets the federal share at 100 percent for a state below 6 percent. That implies the federal share of benefit costs was 100 percent before the law. I did not read the pre-2025 statute text directly. Administrative costs were a separate 50/50 split, and the statement concerns only benefit costs.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "P.L. 119-21 text",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm"
+    }
+   ],
+   "check_run": "q335/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -21277,10 +21412,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Maryland's FY2024 SNAP error rate was 13.64 percent and a 15 percent benefit share would cost about $240 million a year. False if either differs materially. Cannot be determined if data cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Maryland's FY2024 payment error rate is 13.64 percent in the warehouse, which confirms that part. A 15 percent share of Maryland's FY2024 benefits ($1.498B) is about $225M, and FY2023 benefits would give about $254M. \"Roughly $240 million\" is within about 7 percent of the FY2024 figure but does not match any single year's benefit total, so it depends on which benefit base is used. The law also computes a state's share from its FY2025 or FY2026 error rate (Maryland's FY2025 rate is 13.08).",
+   "evidence": [
+    {
+     "label": "fiscal.snap_payment_error_rates (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#snap_payment_error_rates-table",
+     "askamerica": true,
+     "sql": "SELECT fiscal_year, state_name, payment_error_rate, overpayment_rate, underpayment_rate FROM fiscal.snap_payment_error_rates WHERE state_name='Maryland' ORDER BY fiscal_year"
+    },
+    {
+     "label": "fiscal.snap_benefits_by_geography (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#snap_benefits_by_geography-table",
+     "askamerica": true,
+     "sql": "SELECT year, total_benefits_usd FROM fiscal.snap_benefits_by_geography WHERE state_abbr='MD' AND month IS NULL AND year>=2022 ORDER BY year"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "P.L. 119-21 text",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm"
+    }
+   ],
+   "check_run": "q335/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -21311,10 +21467,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Maryland's SNAP payment error rate was above 30 percent about four years ago. False if it was materially lower. Cannot be determined if data cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Maryland's SNAP payment error rate was 35.56 percent in FY2022, about four years before the December 2026 speech, which is above 30 percent. The rate then fell to 18.98 in FY2023 and 13.64 in FY2024.",
+   "evidence": [
+    {
+     "label": "fiscal.snap_payment_error_rates (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#snap_payment_error_rates-table",
+     "askamerica": true,
+     "sql": "SELECT fiscal_year, state_name, payment_error_rate, overpayment_rate, underpayment_rate FROM fiscal.snap_payment_error_rates WHERE state_name='Maryland' ORDER BY fiscal_year"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q335/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -21345,10 +21512,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Maryland data show SNAP participation fell 4 to 6 percent in 2026, about 25,196 fewer people including 16,064 children in September 2026. False if data differ materially. Cannot be determined if data cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "In the warehouse (fiscal years), Maryland's FY2026 average of 637,031 SNAP participants is 5.6 percent below the FY2025 average of 675,134, and September 2026 (638,607) is 4.6 percent below September 2025 (669,322), so the percentage fits. That is 30,715 fewer people, not 25,196. The warehouse has no 'prior tracking' baseline, and its age table ends at FY2024, so the 16,064 children figure could not be checked.",
+   "evidence": [
+    {
+     "label": "fiscal.snap_benefits_by_geography (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#snap_benefits_by_geography-table",
+     "askamerica": true,
+     "sql": "SELECT year, month, persons_participating, total_benefits_usd FROM fiscal.snap_benefits_by_geography WHERE state_abbr='MD' AND year>=2025 ORDER BY year, month"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q335/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -21379,10 +21557,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if analysis attributes the drop in benefits to policy changes rather than falling need. False if analysis attributes it to lower need. Cannot be determined if causes cannot be separated.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse shows Maryland SNAP participants at 687,664 in December 2024 and 651,955 in December 2025, falling to 624,352 in April 2026. Maryland DHS attributes the first wave of benefit losses to the new federal work requirements, but no analysis separating policy effects from changes in need was found, and a Maryland unemployment query returned no rows.",
+   "evidence": [
+    {
+     "label": "fiscal.snap_benefits_by_geography (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#snap_benefits_by_geography-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", \"month\", persons_participating, total_benefits_usd FROM fiscal.snap_benefits_by_geography WHERE state_abbr='MD' AND \"year\" >= 2025 ORDER BY \"year\", \"month\""
+    },
+    {
+     "label": "Congressional Record 2026-12-17",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "Maryland DHS press release, Mar 3 2026",
+     "url": "https://dhs.maryland.gov/maryland-offers-support-as-trump-administrations-new-snap-work-requirements-begin-to-impact-customers-this-march/"
+    }
+   ],
+   "check_run": "q336/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -21413,10 +21606,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if an official estimate shows up to 80 percent of Maryland SNAP participants face tighter reporting requirements. False if materially lower. Cannot be determined if no estimate is found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Maryland DHS estimated that up to 80,000 additional Marylanders may need to meet the new SNAP work rules, which is about 12 percent of roughly 680,000 monthly participants. That estimate covers work requirements, not the broader 'tighter reporting' the statement describes, and no official estimate of the share facing tighter reporting was found.",
+   "evidence": [
+    {
+     "label": "Maryland DHS press release, Mar 3 2026",
+     "url": "https://dhs.maryland.gov/maryland-offers-support-as-trump-administrations-new-snap-work-requirements-begin-to-impact-customers-this-march/"
+    },
+    {
+     "label": "Congressional Record 2026-12-17",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q336/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -21447,10 +21649,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Maryland has about 3,800 to 3,900 SNAP retailers. False if the count differs materially. Cannot be determined if retailer data cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The FNS authorized-retailer data in the warehouse show 3,706 Maryland stores active at 2025-12-31 (3,755 at 2024-12-31), within about 3 percent of 3,800. The table ends in 2025, so it does not give the count at the time of the December 2026 statement. The food-bank effect was not assessed.",
+   "evidence": [
+    {
+     "label": "fiscal.snap_authorized_retailers (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#snap_authorized_retailers-table",
+     "askamerica": true,
+     "sql": "SELECT COUNT(DISTINCT record_id) AS active_dec2025, COUNT(*) AS spells FROM fiscal.snap_authorized_retailers WHERE state_abbr='MD' AND authorization_date <= DATE '2025-12-31' AND (end_date IS NULL OR end_date >= DATE '2025-12-31')"
+    },
+    {
+     "label": "fiscal.snap_authorized_retailers (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#snap_authorized_retailers-table",
+     "askamerica": true,
+     "sql": "SELECT d, COUNT(DISTINCT record_id) n FROM fiscal.snap_authorized_retailers CROSS JOIN (SELECT DATE '2023-12-31' d UNION ALL SELECT DATE '2024-12-31' UNION ALL SELECT DATE '2025-06-30') x WHERE state_abbr='MD' AND authorization_date <= d AND (end_date IS NULL OR end_date >= d) GROUP BY d ORDER BY d"
+    },
+    {
+     "label": "Congressional Record 2026-12-17",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q336/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -21594,10 +21813,39 @@
    "kind": "factual",
    "test": "True if an official estimate shows Connecticut saving about $160 million from the delay. False if materially different. Cannot be determined if no estimate is found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "I found no official estimate of Connecticut's savings from the delay. CT's Department of Social Services (DSS) estimates its annual benefit cost share at $44 to $133 million. Connecticut's FY2025 payment error rate is 9.08%, which falls in the 10% share tier (8.00% to 9.99%), against about $849.9 million in FY2025 benefits. That gives about $85 million a year, so roughly $170 million over the two delayed years, and $160 million falls inside the DSS range. This is my own back-of-envelope figure, not an official one. The delay moves the start of cost-sharing from October 1, 2027 to October 1, 2029, per the Congressional Research Service (CRS).",
+   "evidence": [
+    {
+     "label": "fiscal.snap_payment_error_rates (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#snap_payment_error_rates-table",
+     "askamerica": true,
+     "sql": "SELECT state_name, fiscal_year, payment_error_rate FROM fiscal.snap_payment_error_rates WHERE state_name='Connecticut' ORDER BY fiscal_year DESC FETCH FIRST 3 ROWS ONLY"
+    },
+    {
+     "label": "fiscal.snap_benefits_by_geography (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#snap_benefits_by_geography-table",
+     "askamerica": true,
+     "sql": "SELECT year, SUM(total_benefits_usd) AS b FROM fiscal.snap_benefits_by_geography WHERE state_name='Connecticut' AND month IS NULL AND year IN (2025) GROUP BY year"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "CRS IN12723",
+     "url": "https://www.everycrsreport.com/files/2026-12-08_IN12723_552f7cbe64c5b1864cf2a455e0d44a7886690646.html"
+    },
+    {
+     "label": "CT DSS H.R.1 impacts",
+     "url": "https://portal.ct.gov/dss/knowledge-base/articles/general-information/federal-updates-hr1"
+    },
+    {
+     "label": "H.R. 11270 enrolled",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    }
+   ],
+   "check_run": "q338/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -21626,10 +21874,19 @@
    "kind": "factual",
    "test": "True if the 2025 law for the first time required states to pay part of SNAP benefit costs. False if states paid a share before. Cannot be determined if the law cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "CRS states that SNAP benefit costs have historically been 100% federally financed. It also states that the FY2025 reconciliation law (P.L. 119-21) newly requires states with payment error rates of 6% or more to pay a share of benefit costs. CT DSS's H.R.1 page describes the same change. States did pay part of administrative costs before, but the statement concerns benefit costs.",
+   "evidence": [
+    {
+     "label": "CRS IN12723",
+     "url": "https://www.everycrsreport.com/files/2026-12-08_IN12723_552f7cbe64c5b1864cf2a455e0d44a7886690646.html"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q338/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -21698,10 +21955,27 @@
    "kind": "factual",
    "test": "True if USDA announced in 2026 that Connecticut would receive about $52.9 million in farmer relief. False if the amount differs. Cannot be determined if the announcement cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Connecticut's governor and delegation announced a $52.9 million Farm Recovery and Support Block Grant on 24 July 2026, after the state received an executed agreement from USDA. CT Mirror reported that USDA had told the state of the roughly $53 million allocation in August 2025, so the USDA notice itself dates from 2025 and the \"announced in 2026\" timing is partly off.",
+   "evidence": [
+    {
+     "label": "Congressional Record, 17 Dec 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "CT Governor release, 24 Jul 2026",
+     "url": "https://portal.ct.gov/governor/news/press-releases/2026/07-2026/governor-lamont-congressional-delegation-announce-recovery-funds-for-connecticut-farmers"
+    },
+    {
+     "label": "CT Mirror, 18 Aug 2025",
+     "url": "https://ctmirror.org/2025/08/18/ct-usda-disaster-relief-funds/"
+    },
+    {
+     "label": "CT DoAg FRS page",
+     "url": "https://portal.ct.gov/frs"
+    }
+   ],
+   "check_run": "q339/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -21732,10 +22006,23 @@
    "kind": "factual",
    "test": "True if $220 million was secured for the Farm Recovery and Support Block Grant Program for Northeast farmers. False if the amount differs or no funding exists. Cannot be determined if attribution to the delegation cannot be tested.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The $220 million Farm Recovery and Support Block Grant Program was enacted in the December 2024 funding bill for small and midsize farming states (New England plus Hawaii and Alaska), per CT Mirror. The July 2026 Connecticut release states the delegation worked together to secure it in the supplemental bill. Caveats: the program also covers Hawaii and Alaska, and the delegation credit comes from Connecticut's own release and CT Mirror, not the enacted text.",
+   "evidence": [
+    {
+     "label": "Congressional Record, 17 Dec 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "CT Mirror, 18 Aug 2025",
+     "url": "https://ctmirror.org/2025/08/18/ct-usda-disaster-relief-funds/"
+    },
+    {
+     "label": "CT Governor release, 24 Jul 2026",
+     "url": "https://portal.ct.gov/governor/news/press-releases/2026/07-2026/governor-lamont-congressional-delegation-announce-recovery-funds-for-connecticut-farmers"
+    }
+   ],
+   "check_run": "q339/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -21766,10 +22053,25 @@
    "kind": "factual",
    "test": "True if Connecticut has one of the highest per-capita incomes and the highest food insecurity rate in the Northeast at about 16 percent. False if either part is wrong. Cannot be determined if data cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "Connecticut's 2025 per capita personal income ($102,307) is the highest of any state, behind only DC, so the income part holds. USDA ERS ERR-358 Table 4 (2022-2024 average) puts Connecticut's household food insecurity at 12.1 percent (margin of error 2.07 points), so 16 percent is outside its range. New York (14.0) and Maine (12.9) are higher. A different measure of food insecurity, which was not read, could give another figure.",
+   "evidence": [
+    {
+     "label": "econ.state_personal_income (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#state_personal_income-table",
+     "askamerica": true,
+     "sql": "SELECT geo_name, year, data_value FROM econ.state_personal_income WHERE description ILIKE '%per capita personal income%' AND year=2025 AND geo_name IN ('Connecticut','Massachusetts','New Jersey','New York','Maine','Vermont','New Hampshire','Rhode Island','Pennsylvania','District of Columbia','Wyoming','United States') ORDER BY data_value DESC"
+    },
+    {
+     "label": "Congressional Record S6654 (speech text)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "USDA ERS ERR-358 Household Food Security in the United States in 2024, Table 4",
+     "url": "https://ers.usda.gov/sites/default/files/_laserfiche/publications/113623/ERR-358.pdf?v=39901"
+    }
+   ],
+   "check_run": "q340/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -21830,10 +22132,23 @@
    "kind": "factual",
    "test": "True if USDA finalized a rule in October 2026 changing REAP grant administration. False if no such rule was finalized. Cannot be determined if 'prevented many farmers' cannot be tested.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "USDA's Rural Business-Cooperative Service issued a REAP final rule ('Unleashing American Energy and Economic Prosperity', docket RBS-26-Business-0529), published in the Federal Register on October 1, 2026. It requires projects to be built and operating before an applicant applies and bars solar and wind systems on cropland. How many farmers it would exclude was not measured.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "Federal Register public-inspection PDF of the final rule",
+     "url": "https://public-inspection.federalregister.gov/2026-20178.pdf"
+    },
+    {
+     "label": "Earthjustice comment on the rule",
+     "url": "https://earthjustice.org/document/reap-grantmaking-rule-comment-2026-11-02"
+    }
+   ],
+   "check_run": "q341/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -21862,10 +22177,23 @@
    "kind": "factual",
    "test": "True if the administration in 2025 moved to restrict wind and solar projects from REAP. False if it did not. Cannot be determined if records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The USDA August 2025 press release and Rural Development letter on REAP solar funding returned HTTP 403 and could not be read directly. An Earthjustice comment letter describes them as moves to end REAP support for solar on farmland and loan guarantees for most solar projects, which covers solar but not wind. The October 2026 rule cites a May 2025 USDA policy to disincentivize solar on farmland.",
+   "evidence": [
+    {
+     "label": "Earthjustice comment on the rule",
+     "url": "https://earthjustice.org/document/reap-grantmaking-rule-comment-2026-11-02"
+    },
+    {
+     "label": "Federal Register public-inspection PDF of the final rule",
+     "url": "https://public-inspection.federalregister.gov/2026-20178.pdf"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q341/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -21896,10 +22224,31 @@
    "kind": "factual",
    "test": "True if USDA data show Connecticut received more than $1 million in REAP funds in 2025. False if it received less. Cannot be determined if data cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "In USAspending data (assistance listing 10.868, recipient state CT), the federal fiscal year 2025 total is $1,188,977 across 3 actions. They are LSE Ursa Minor LLC $1,000,000 (2025-09-09), Worthington Vineyards LLC $24,862 (2025-09-29) and Larkum Lake Real Estate $164,115 (dated 2024-12-19, so in the fiscal 2025 bucket). On a calendar-2025 basis the total is $1,024,862, still over $1 million. All three rows are assistance type 04 (project grants), with no loan face value.",
+   "evidence": [
+    {
+     "label": "fiscal.usaspending_assistance (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#usaspending_assistance-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", SUM(federal_action_obligation) AS obl, COUNT(*) AS n FROM fiscal.usaspending_assistance WHERE cfda_number = '10.868' AND recipient_state_code = 'CT' GROUP BY \"year\" ORDER BY \"year\""
+    },
+    {
+     "label": "fiscal.usaspending_assistance (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#usaspending_assistance-table",
+     "askamerica": true,
+     "sql": "SELECT action_date, assistance_type_code, recipient_name, federal_action_obligation, face_value_of_loan FROM fiscal.usaspending_assistance WHERE cfda_number = '10.868' AND recipient_state_code = 'CT' AND \"year\" IN (2025,2026) ORDER BY action_date"
+    },
+    {
+     "label": "USAspending assistance data in the AskAmerica warehouse (fiscal.usaspending_assistance, loaded through 2026)",
+     "url": "https://api.usaspending.gov"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q341/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -21928,10 +22277,19 @@
    "kind": "factual",
    "test": "True if the farm bill provides 50 percent reimbursement to states for EBT card security upgrades. False if it does not. Cannot be determined if the bill text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The enrolled H.R. 11270 text says each state agency upgrading EBT cards to comply with a rule finalizing the proposed rule \"Electronic Benefits Transfer Card Security Measures\" (91 Fed. Reg. 66958) \"shall receive 50 percent reimbursement\" of reasonable costs. The reimbursement covers a 5-year period starting 60 days after enactment and is tied to that rule being finalized.",
+   "evidence": [
+    {
+     "label": "H.R. 11270 enrolled",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q338/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -21962,10 +22320,35 @@
    "kind": "factual",
    "test": "True if the farm bill omits the Save Our Bacon Act. False if it includes it. Cannot be determined if the bill text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The farm bill (H.R. 11270, engrossed House text) has no \"Save Our Bacon Act\" title or text and no provision like H.R. 4673's bar on State production standards for out-of-State livestock products. Its only related provision, Sec. 12006, is a report on State laws, not a restriction.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_text FROM law.bills WHERE title ILIKE '%Save Our Bacon%' OR title ILIKE '%Farm, Food%' OR title ILIKE '%farm bill%' FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "law.bill_text_versions (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_text_versions WHERE congress=119 AND bill_type='hr' AND bill_number=11270"
+    },
+    {
+     "label": "Congressional Record Dec 17, 2026 (S6654)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "H.R. 4673 Save Our Bacon Act, introduced text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr4673ih/html/BILLS-119hr4673ih.htm"
+    },
+    {
+     "label": "H.R. 11270 engrossed in House",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270eh/html/BILLS-119hr11270eh.htm"
+    }
+   ],
+   "check_run": "q342/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -22165,10 +22548,23 @@
    "kind": "factual",
    "test": "True if the farm bill gives states a two-year delay of the SNAP cost-share changes. False if it does not. Cannot be determined if the bill text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Enrolled H.R. 11270 Sec. 4102 (\"State cost share delay\") amends Food and Nutrition Act sec. 4(a)(2)(B), replacing \"beginning in fiscal year 2028\" with \"beginning in fiscal year 2030\". That is a two-year delay of the SNAP state cost share, and the speech uses the word \"reprieve\" for it.",
+   "evidence": [
+    {
+     "label": "Enrolled H.R. 11270",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    },
+    {
+     "label": "Congressional Record, Dec 17 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "Mother Jones (delay by two years)",
+     "url": "https://www.motherjones.com/politics/2026/12/republicans-just-blinked-on-snap-cuts/"
+    }
+   ],
+   "check_run": "q343/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -22179,7 +22575,7 @@
    "speaker": "Cory Booker",
    "office": "U.S. Senator from New Jersey",
    "party": "D",
-   "context": "Senate floor speech on the farm bill, December 17, 2026, about the cost of a war and the federal budget.",
+   "context": "Senate floor speech on the farm bill, December 17, 2026, contrasting SNAP cuts with the Senate's willingness to 'blow up the budget to do a war'. The passage does not name the war.",
    "topic": "War and cost of living",
    "broad_topic": "War and Foreign Affairs",
    "speaker_state": "NJ",
@@ -22195,12 +22591,21 @@
     "note": ""
    },
    "kind": "factual",
-   "test": "True if official estimates put the SNAP cost-share shift at tens of billions of dollars. False if materially smaller. Cannot be determined if no estimate is found.",
+   "test": "True if the war the speech refers to (the United States war under way in December 2026) is officially estimated or funded at tens of billions of dollars or more. False if official figures are materially smaller. Cannot be determined if the war cannot be identified or no official cost figure is found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Other senators in the same day's Record debate identify the war as the Iran war. Air & Space Forces reports that OMB Director Vought testified on June 30, 2026 that about $30 billion had been spent, which is tens of billions. The CBO and CSIS cost pages returned HTTP 403, so later official estimates were not read.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-17 S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "Air & Space Forces on OMB Director Vought's testimony",
+     "url": "https://www.airandspaceforces.com/omb-director-iran-war-cost-30b-supplemental/"
+    }
+   ],
+   "check_run": "q345/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -22229,10 +22634,19 @@
    "kind": "factual",
    "test": "True if the farm bill creates an Office of Small Farms at USDA. False if it does not. Cannot be determined if the bill text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Enrolled H.R. 11270 Sec. 12202 adds Sec. 229 to the Department of Agriculture Reorganization Act of 1994, and Sec. 229(b) directs the Secretary to establish an \"Office of Small Farms\" within the farm production and conservation mission area. The test's true branch is met.",
+   "evidence": [
+    {
+     "label": "Enrolled H.R. 11270 text, Sec. 12202",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    },
+    {
+     "label": "Congressional Record S6654, 2026-12-17",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q346/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -22261,10 +22675,25 @@
    "kind": "factual",
    "test": "True if USDA data show most U.S. farms are small farms. False if they are not. Cannot be determined if 'small' is undefined.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "In the 2022 Census of Agriculture, 1,636,151 of 1,900,487 farms (86%) had sales under $250,000. USDA's own definition of a small family farm is gross cash farm income under $350,000. The test's \"cannot be determined if small is undefined\" branch does not apply, because USDA defines the term.",
+   "evidence": [
+    {
+     "label": "ag.nass_farm_operations (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#nass_farm_operations-table",
+     "askamerica": true,
+     "sql": "SELECT year, domaincat_desc, sum(value) farms FROM ag.nass_farm_operations WHERE source_desc='CENSUS' AND agg_level_desc='STATE' AND domain_desc='ECONOMIC CLASS' AND statisticcat_desc='OPERATIONS' AND short_desc='FARM OPERATIONS - NUMBER OF OPERATIONS' AND year IN (2017,2022) GROUP BY year, domaincat_desc ORDER BY year, domaincat_desc"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "ERS Amber Waves, off-farm income 2019 (small-farm definition)",
+     "url": "https://ers.usda.gov/amber-waves/2021/september/off-farm-income-a-major-component-of-total-income-for-most-farm-households-in-2019"
+    }
+   ],
+   "check_run": "q347/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -22293,10 +22722,27 @@
    "kind": "factual",
    "test": "True if USDA data show the U.S. lost more than 150,000 farmers or farms since 2018. False if the loss is materially smaller. Cannot be determined if farmer counts are not comparable.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The NASS annual survey count of farms fell from 2,023,760 in 2018 to 1,866,690 in 2025, a net loss of 157,070. The Census of Agriculture sales-class counts sum to about 2,042,220 farms in 2017 and 1,900,487 in 2022, a loss of about 141,733. This counts farms, not farmers. The 150,000 figure holds only for 2018 to 2025 and depends on the survey series.",
+   "evidence": [
+    {
+     "label": "ag.nass_farm_operations (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#nass_farm_operations-table",
+     "askamerica": true,
+     "sql": "SELECT year, sum(value) farms FROM ag.nass_farm_operations WHERE source_desc='SURVEY' AND agg_level_desc='STATE' AND domain_desc='TOTAL' AND statisticcat_desc='OPERATIONS' AND short_desc='FARM OPERATIONS - NUMBER OF OPERATIONS' GROUP BY year ORDER BY year"
+    },
+    {
+     "label": "ag.nass_farm_operations (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#nass_farm_operations-table",
+     "askamerica": true,
+     "sql": "SELECT year, domaincat_desc, sum(value) farms FROM ag.nass_farm_operations WHERE source_desc='CENSUS' AND agg_level_desc='STATE' AND domain_desc='ECONOMIC CLASS' AND statisticcat_desc='OPERATIONS' AND short_desc='FARM OPERATIONS - NUMBER OF OPERATIONS' AND year IN (2017,2022) GROUP BY year, domaincat_desc ORDER BY year, domaincat_desc"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q347/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -22325,10 +22771,21 @@
    "kind": "factual",
    "test": "True if USDA data show about 50 farms lost per day. False if materially different. Cannot be determined if 'go out of business' differs from net farm loss.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The net loss of 157,070 farms from 2018 to 2025 averages about 61 per day, and the 2017 to 2022 census loss of 141,733 averages about 78 per day. From 2022 to 2025 it is only about 32 per day. USDA publishes net change in farm counts, not exits, so \"go out of business\" cannot be tested directly. The \"about 50\" figure depends on the window chosen.",
+   "evidence": [
+    {
+     "label": "ag.nass_farm_operations (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#nass_farm_operations-table",
+     "askamerica": true,
+     "sql": "SELECT year, sum(value) farms FROM ag.nass_farm_operations WHERE source_desc='SURVEY' AND agg_level_desc='STATE' AND domain_desc='TOTAL' AND statisticcat_desc='OPERATIONS' AND short_desc='FARM OPERATIONS - NUMBER OF OPERATIONS' GROUP BY year ORDER BY year"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q347/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -22395,10 +22852,19 @@
    "kind": "factual",
    "test": "True if USDA data show most farm households rely on off-farm income. False if they do not. Cannot be determined if 'make ends meet' is too loose.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The ERS analysis of the 2019 Agricultural Resource Management Survey (ARMS) found that 96% of farm households had some off-farm income, and off-farm income was 82% of total income for all family farms. Small family farms, which are most farms, got more than half of household income from off-farm sources. The \"jobs off their farms\" part is narrower: ERS says 72% of off-farm income is earned (61% wages and salaries), but I did not read a share of operators holding off-farm jobs. The data are from 2019.",
+   "evidence": [
+    {
+     "label": "ERS Amber Waves, off-farm income 2019",
+     "url": "https://ers.usda.gov/amber-waves/2021/september/off-farm-income-a-major-component-of-total-income-for-most-farm-households-in-2019"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q347/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -22427,10 +22893,29 @@
    "kind": "factual",
    "test": "True if USDA's food dollar series shows the farm share fell about 50 percent over the last decade. False if the decline is materially smaller. Cannot be determined if the series cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "USDA ERS food dollar series (food, all channels) puts the farm share at 16.3 cents per food dollar in 2014, 13.9 in 2015, 12.4 in 2024 and 12.6 in 2025. That is a fall of about 9 percent over 2015-2025 and at most about 24 percent over any ten-year span in the series, not roughly 50 percent.",
+   "evidence": [
+    {
+     "label": "ag.food_dollar_series (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#food_dollar_series-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", product_type, channel, category, value FROM ag.food_dollar_series WHERE series='Marketing bill' AND category_name='Farm share' AND channel='All' AND aggregation='Type total' AND unit='Cents per domestic food dollar' AND \"year\">=2013 ORDER BY product_type, \"year\""
+    },
+    {
+     "label": "Congressional Record S6654, 2026-12-17",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "USDA ERS Food Dollar Series documentation",
+     "url": "https://www.ers.usda.gov/data-products/food-dollar-series/documentation"
+    },
+    {
+     "label": "USDA ERS Food Dollar Series, nominal data (machine-readable download)",
+     "url": "https://www.ers.usda.gov/data-products/food-dollar-series"
+    }
+   ],
+   "check_run": "q348/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -22459,10 +22944,21 @@
    "kind": "factual",
    "test": "True if national health expenditure is close to 20 percent of GDP. False if materially different. Cannot be determined if data cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse copy of CMS National Health Expenditure Accounts puts national health spending at 18.0% of GDP in 2024. The same series gives 19.7% in 2020, 18.4% in 2021 and 17.7% in 2023. \"Almost 1 out of every 5\" fits 18.0% under the test's \"close to 20 percent\", though 18% is nearer 1 in 5.6.",
+   "evidence": [
+    {
+     "label": "health.nhe_summary (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/health/#nhe_summary-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", item, measure, value FROM health.nhe_summary WHERE measure='pct_of_gdp' AND item='National Health Expenditures' AND \"year\">=2019 ORDER BY \"year\""
+    },
+    {
+     "label": "Congressional Record, Booker floor speech, Dec 17 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q349/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -22491,10 +22987,19 @@
    "kind": "factual",
    "test": "True if analysis shows over 90 percent of agricultural subsidies support foods dietary guidelines advise limiting. False if materially lower. Cannot be determined if the classification is contested.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The one analysis read, a Cambridge-published study of 1995-2010, found 83% of $194B in Title I commodity payments went to five crops (corn, soybeans, wheat, rice, sorghum). It also noted $5B for dairy and $4B for livestock programs. It does not classify subsidies by dietary-guideline status. The warehouse has USDA payment tables (ag.fsa_commodity_payments, ag.rma_crop_insurance) but no table that classifies subsidies by dietary-guideline status, and I did not test the share, so the \"over 90 percent\" figure is neither confirmed nor ruled out. The result turns on which programs count as subsidies and which foods count as ones doctors advise against, so the test's \"contested classification\" branch applies.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Booker floor speech",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "Cambridge University Press (Public Health Nutrition) subsidized-foods study",
+     "url": "https://www.cambridge.org/core/product/8B1C5CE4053FF2115D53185CE770B0D3"
+    }
+   ],
+   "check_run": "q349/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -22529,10 +23034,23 @@
    "kind": "factual",
    "test": "True if CDC data show rising diabetes rates in children. False if rates are flat or falling. Cannot be determined if data cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "CDC's MMWR report on SEARCH data (read in its NIH/PMC copy) found type 2 diabetes incidence among youths aged 10-19 rose from 9.0 to 13.8 per 100,000 between 2002 and 2015, about 4.8 percent a year, while type 1 incidence rose 1.9 percent a year. A later SEARCH paper reports increasing trends for both through 2017-2018. These are incidence trends, and no later data were read.",
+   "evidence": [
+    {
+     "label": "CDC MMWR, youth diabetes incidence trends 2002-2015, via NIH/PMC",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7017961/"
+    },
+    {
+     "label": "SEARCH youth T1D and T2D incidence 2002-2018",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/10091237/"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q349/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -22561,10 +23079,19 @@
    "kind": "factual",
    "test": "True if Defense Department data show most young Americans do not qualify for military service. False if most qualify. Cannot be determined if the age range is unclear.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "A MOAA reprint of a Military.com report on the Pentagon's 2020 Qualified Military Available study says 77 percent of young Americans would not qualify for military service without a waiver, mainly because of excess weight, drug use, or mental and physical health problems. The Pentagon study itself was not read, and the text read gives no age range.",
+   "evidence": [
+    {
+     "label": "MOAA reprint of Military.com on the DoD Qualified Military Available study",
+     "url": "https://www.moaa.org/content/publications-and-media/news-articles/2022-news-articles/new-study-finds-even-more-young-americans-are-unfit-to-serve/"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q349/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -22593,10 +23120,27 @@
    "kind": "factual",
    "test": "True if official studies link agricultural chemicals to cancer clusters in farm areas. False if studies find no such link. Cannot be determined if evidence is mixed.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The NCI/NIEHS Agricultural Health Study review (28 studies, 32 pesticides) found most pesticides \"not strongly associated with cancer incidence\", but found increased risks for 12 specific pesticides. I found no official cancer-cluster investigation or finding for farm country; the pages I read do not mention clusters. The evidence is mixed and does not speak to \"clusters\" as such.",
+   "evidence": [
+    {
+     "label": "Weichenthal, Pesticide Exposure and Cancer Incidence in the AHS Cohort",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2920083"
+    },
+    {
+     "label": "AHS About the Study",
+     "url": "https://www.aghealth.nih.gov/about/"
+    },
+    {
+     "label": "NIEHS AHS Summary Report 2025",
+     "url": "https://www.niehs.nih.gov/sites/default/files/2026-01/AHS%20Summary%20Report%202025_print_508.pdf"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q350/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -22657,10 +23201,23 @@
    "kind": "factual",
    "test": "True if studies show programs like GusNIP produce health-cost savings. False if studies find none. Cannot be determined if no study is found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Modeling studies support cost savings. A Tufts report estimated net health-care savings from produce prescriptions and medically tailored meals, and a JAHA microsimulation (Wang et al.) of produce prescriptions for diabetes found them cost-saving from a societal perspective. That microsimulation found net savings of only about $0.05 billion, and a cost-effectiveness ratio of $18,100 per quality-adjusted life year from the health-care perspective. These are projections for produce-prescription programs, not evaluations of GusNIP's SNAP-doubling incentive, and the federal GusNIP page lists reduced health-care use and costs only as an evaluation goal.",
+   "evidence": [
+    {
+     "label": "Tufts report via MedicalXpress",
+     "url": "https://medicalxpress.com/news/2023-09-food-medicine-interventions-billions-dollars.pdf"
+    },
+    {
+     "label": "ODPHP GusNIP-PPR page",
+     "url": "https://odphp.health.gov/foodismedicine/federal-resource-hub/gus-schumacher-nutrition-incentive-program-produce-prescription"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q350/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -22691,10 +23248,15 @@
    "kind": "factual",
    "test": "True if Booker cut Newark's government more than any former governor, county executive or mayor now in the Senate. False if another member cut more. Cannot be determined if no comparison data exist.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Congressional Record confirms Booker said Newark's government was cut by 25 percent and that no former executive in the Senate cut more. No warehouse table or primary source I read gives a comparable measure of government cuts for the other senators who were governors, county executives or mayors, and the quantifier \"cut their government\" has no stated metric.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-17 S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q352/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -22725,10 +23287,19 @@
    "kind": "factual",
    "test": "True if Klobuchar won the 2026 Minnesota governor's race. False if she did not. Cannot be determined if results cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The AP report, read on OPB, says Klobuchar was elected Minnesota governor on November 3, 2026, defeating Republican Lisa Demuth. No certification page was read.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Senate, Dec. 17, 2026 (Booker's sentence read)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "AP via OPB, \"Klobuchar elected Minnesota governor in race shaped by fraud scandal\"",
+     "url": "https://www.opb.org/article/2026/11/03/klobuchar-elected-minnesota-governor-in-race-shaped-by-fraud-scandal/"
+    }
+   ],
+   "check_run": "q353/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -22757,10 +23328,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if USDA data show roughly 5 million fewer SNAP participants since the 2025 changes. False if the decline is materially smaller. Cannot be determined if data cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "In USDA monthly data in the warehouse, national SNAP participation fell from 41.60 million in July 2025 to 36.11 million in July 2026, a drop of 5.49 million, consistent with 'roughly 5 million'. CBPP's estimate of 5.7 million fewer by August 2026 was read only in secondary reporting.",
+   "evidence": [
+    {
+     "label": "fiscal.snap_benefits_by_geography (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#snap_benefits_by_geography-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", \"month\", SUM(persons_participating) AS persons FROM fiscal.snap_benefits_by_geography WHERE \"year\" IN (2024,2025,2026) AND \"month\" IN (7,8,9,10,11,12) GROUP BY \"year\", \"month\" ORDER BY \"year\", \"month\""
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "Nation Press on CBPP",
+     "url": "https://www.nationpress.com/international/2-million-us-kids-drop-off-snap-food-aid"
+    },
+    {
+     "label": "PBS NewsHour",
+     "url": "https://www.pbs.org/newshour/nation/more-than-1-2-million-children-have-lost-snap-benefits-since-last-july-experts-explain-why"
+    },
+    {
+     "label": "Mother Jones",
+     "url": "https://www.motherjones.com/politics/2026/12/republicans-just-blinked-on-snap-cuts/"
+    }
+   ],
+   "check_run": "q343/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -22789,10 +23383,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if data show over 1.2 million children lost SNAP between July 2025 and July 2026. False if materially different. Cannot be determined if data cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "CBPP's September analysis, read at PBS, found about 1.2 million fewer children across 25 states from July 2025, and CBPP calls it an undercount of more than 1.5 million; the later update found 1.6M in 29 states. \"Over 1.2 million\" is consistent with this, though the July-2026 endpoint is the speaker's framing and the sources use each state's latest month.",
+   "evidence": [
+    {
+     "label": "PBS NewsHour",
+     "url": "https://www.pbs.org/newshour/nation/more-than-1-2-million-children-have-lost-snap-benefits-since-last-july-experts-explain-why"
+    },
+    {
+     "label": "Nation Press on CBPP",
+     "url": "https://www.nationpress.com/international/2-million-us-kids-drop-off-snap-food-aid"
+    },
+    {
+     "label": "Mother Jones",
+     "url": "https://www.motherjones.com/politics/2026/12/republicans-just-blinked-on-snap-cuts/"
+    }
+   ],
+   "check_run": "q343/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -22803,7 +23410,7 @@
    "speaker": "Cory Booker",
    "office": "U.S. Senator from New Jersey",
    "party": "D",
-   "context": "Senate floor speech on the farm bill, Dec. 17, 2026, about children losing food assistance since summer 2026.",
+   "context": "Senate floor speech on the farm bill, Dec. 17, 2026, about children losing food assistance since the previous summer (the speech does not say which year).",
    "topic": "SNAP benefits and cost shift",
    "broad_topic": "Congress and Government Spending",
    "speaker_state": "NJ",
@@ -22820,11 +23427,24 @@
    },
    "kind": "factual",
    "premise": null,
-   "test": "True if data show about 2 million children lost SNAP since summer 2025. False if materially different. Cannot be determined if data cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "test": "True if data show about 2 million fewer children receiving SNAP since summer 2025 or since summer 2026. False if the decline is materially smaller from both starting points. Cannot be determined if data cannot be read.",
+   "result": "supported",
+   "finding": "CBPP's estimate is about two million fewer children on SNAP since July 2025, extrapolated nationally from about 1.6M counted in 29 states, with state data through May–Oct 2026. This is an estimate, not a federal count, and I read it only in secondary reporting of CBPP.",
+   "evidence": [
+    {
+     "label": "Nation Press on CBPP",
+     "url": "https://www.nationpress.com/international/2-million-us-kids-drop-off-snap-food-aid"
+    },
+    {
+     "label": "Mother Jones",
+     "url": "https://www.motherjones.com/politics/2026/12/republicans-just-blinked-on-snap-cuts/"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q343/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -22853,10 +23473,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if analyses of state data show children are nearly half of those who lost SNAP. False if materially different. Cannot be determined if analyses cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "ProPublica's analysis of the 12 states that report SNAP participation by age found that 776,134 of 1,670,011 people who stopped receiving benefits were children, or 46 percent, which fits 'nearly half'. The warehouse's age table ends at FY2024, before the changes, so it cannot test this.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec. 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "ProPublica, June 17, 2026",
+     "url": "https://www.propublica.org/article/snap-benefits-children-food-stamps"
+    }
+   ],
+   "check_run": "q344/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -22885,10 +23514,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the 2025 law raised states' share of SNAP administrative costs from 50 to 75 percent. False if the shares differ. Cannot be determined if the law cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "P.L. 119-21 Sec. 10106 amends Food and Nutrition Act Sec. 16(a). The federal share of SNAP administrative costs stays at 50% through fiscal 2026 and becomes 25% for fiscal 2027 and each year after, so the state share goes from 50% to 75%.",
+   "evidence": [
+    {
+     "label": "Public Law 119-21 (Sec. 10106)",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm"
+    },
+    {
+     "label": "Congressional Record, Dec. 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q344/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -22917,10 +23555,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the farm bill delays the new state SNAP costs for two years. False if it does not. Cannot be determined if the bill text cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 4102 of the enrolled H.R. 11270 amends 7 U.S.C. 2013(a)(2)(B) so the state benefit cost-share starts \"beginning in fiscal year 2030\" instead of fiscal 2028, which is a two-year delay. This covers the benefit cost-share the speech is discussing, not the administrative cost shift in S546. I did not find a delay of the administrative share, so \"those new costs\" is read as the benefit cost-share.",
+   "evidence": [
+    {
+     "label": "Enrolled H.R. 11270, Sec. 4102",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    },
+    {
+     "label": "Congressional Record, Dec. 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q344/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -22949,10 +23596,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Republican sponsors are on record saying the SNAP changes would target only waste and not hurt vulnerable families. False if they did not say so. Cannot be determined if statements cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "ProPublica quotes Republican backers, including Rep. Thompson, Rep. Rose and Rep. Johnson, saying the changes would protect the most vulnerable and keep aid for those in need, so the 'wouldn't hurt vulnerable families' half is on record. No statement read says the changes would 'only target waste', so that half is not confirmed.",
+   "evidence": [
+    {
+     "label": "ProPublica, June 17, 2026",
+     "url": "https://www.propublica.org/article/snap-benefits-children-food-stamps"
+    },
+    {
+     "label": "Congressional Record, Dec. 17, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q344/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -22981,10 +23637,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if USDA data show the U.S. lost over 300,000 farms since 1988. False if the loss is materially smaller. Cannot be determined if data cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "USDA NASS's final estimate for June 1, 1988 is 2,200,940 farms. The warehouse's 2025 annual survey total is 1,866,690, a loss of about 334,000, which is over 300,000. The 1988 figure comes from a different NASS bulletin than the 2025 figure, but the gap clears 300,000 by a wide margin.",
+   "evidence": [
+    {
+     "label": "ag.nass_farm_operations (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#nass_farm_operations-table",
+     "askamerica": true,
+     "sql": "SELECT year, source_desc, short_desc, count(*) n, sum(value) total FROM ag.nass_farm_operations WHERE agg_level_desc='STATE' AND domain_desc='TOTAL' AND statisticcat_desc='OPERATIONS' AND short_desc LIKE 'FARM OPERATIONS - NUMBER OF OPERATIONS%' GROUP BY year, source_desc, short_desc ORDER BY year, source_desc"
+    },
+    {
+     "label": "NASS Statistical Bulletin 895, Farms and Land in Farms 1988-92",
+     "url": "https://esmis.nal.usda.gov/sites/default/release-files/m326m172d/j098zf15q/vh53x000g/frmlandest_Farms_and_Land_in_Farms_-_Final_Estimates__1988-92.txt"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q354/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -23013,10 +23684,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the USDA 2022 Census of Agriculture shows 141,733 fewer farms from 2017 to 2022, about 7 percent. False if the figures differ. Cannot be determined if data cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The NASS annual survey totals in the warehouse show about 2,042,000 farms in 2017 and 1,901,380 in 2022, a loss of 140,620 (6.9 percent), close to the claimed 141,733 and 7 percent. The 2022 Census of Agriculture totals were not read in this check because the NASS census pages returned 404. The statement calls it the '2020' census, but the census covering 2017-2022 is the 2022 Census.",
+   "evidence": [
+    {
+     "label": "ag.nass_farm_operations (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#nass_farm_operations-table",
+     "askamerica": true,
+     "sql": "SELECT year, source_desc, short_desc, count(*) n, sum(value) total FROM ag.nass_farm_operations WHERE agg_level_desc='STATE' AND domain_desc='TOTAL' AND statisticcat_desc='OPERATIONS' AND short_desc LIKE 'FARM OPERATIONS - NUMBER OF OPERATIONS%' GROUP BY year, source_desc, short_desc ORDER BY year, source_desc"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q354/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -23045,10 +23727,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if USDA data show over 150,000 farms lost since 2018, more than 50 a day. False if materially different. Cannot be determined if data cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse survey shows 2,023,760 farms in 2018 and 1,866,690 in 2025, a loss of 157,070. That is over 150,000 and about 61 a day over the roughly seven years between the two estimates. Through 2024 the loss is about 142,000, so the claim holds only if the 2025 estimate is counted.",
+   "evidence": [
+    {
+     "label": "ag.nass_farm_operations (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#nass_farm_operations-table",
+     "askamerica": true,
+     "sql": "SELECT year, source_desc, short_desc, count(*) n, sum(value) total FROM ag.nass_farm_operations WHERE agg_level_desc='STATE' AND domain_desc='TOTAL' AND statisticcat_desc='OPERATIONS' AND short_desc LIKE 'FARM OPERATIONS - NUMBER OF OPERATIONS%' GROUP BY year, source_desc, short_desc ORDER BY year, source_desc"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q354/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -23083,10 +23776,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if CDC data show farmer suicide rates far above the national rate. False if they are similar. Cannot be determined if data cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The CDC MMWR report on 2021 NVSS data gives a male suicide rate of 49.9 per 100,000 for farming, fishing and forestry occupations and 47.9 for the agriculture, forestry, fishing and hunting industry. For crop production it is 46.2. The comparison rate for all working males is 32.0, so farm-related rates are about 50% higher. The report's comparison group is the working population, not the whole U.S. population.",
+   "evidence": [
+    {
+     "label": "CDC MMWR 72(50), via the PubMed Central copy",
+     "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10727139/"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q354/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -23115,10 +23817,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if USDA data show most farmers work off the farm. False if most do not. Cannot be determined if data cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "ERS reports from the 2022 Census show 39.2 percent of farms have a principal operator whose main occupation is not farming (another 12.7 percent are retirement farms), and about 40 percent of farmers worked 200 or more days off the farm. About 84 percent of farm households get most of their income off the farm. The measures differ, and none read shows a majority of farmers holding off-farm jobs.",
+   "evidence": [
+    {
+     "label": "ag.nass_farm_operations (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#nass_farm_operations-table",
+     "askamerica": true,
+     "sql": "SELECT DISTINCT domain_desc FROM ag.nass_farm_operations WHERE source_desc='CENSUS' AND \"year\"=2022 FETCH FIRST 60 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record Dec. 17, 2026, S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "ERS chart of note, 2022 Census off-farm work",
+     "url": "https://www.ers.usda.gov/data-products/charts-of-note/110274"
+    },
+    {
+     "label": "ERS EIB-263 America's Farms and Ranches at a Glance 2023",
+     "url": "https://ers.usda.gov/sites/default/files/_laserfiche/publications/108074/EIB-263.pdf?v=36477"
+    }
+   ],
+   "check_run": "q355/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -23147,10 +23868,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Title I commodity subsidies since 1995 total nearly $300 billion. False if materially different. Cannot be determined if data cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The quote is confirmed in the Congressional Record. I found no Title I-only total since 1995 in the warehouse or in any source I could read. The warehouse's FSA payments table starts in 2004, and EWG's cumulative figures (1995–2021) were only in search snippets, because the EWG page returned 403.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q356/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -23179,10 +23905,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if ad hoc payments for the 2024 crop year were about $10 billion. False if materially different. Cannot be determined if data cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "FSA's page says it is issuing up to $10 billion in ECAP payments for the 2024 crop year, with more than $8 billion paid so far. The warehouse's FSA 2024-program-year payments table shows a single program code at $9.36 billion, but its labels do not identify the program, so I could not tie it to ECAP.",
+   "evidence": [
+    {
+     "label": "ag.fsa_commodity_payments (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#fsa_commodity_payments-table",
+     "askamerica": true,
+     "sql": "SELECT program_year, program_code, SUM(payments)/1e9 AS bn FROM ag.fsa_commodity_payments WHERE program_year IN ('2024','2025') GROUP BY program_year, program_code ORDER BY program_year, bn DESC"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "FSA ECAP page",
+     "url": "https://www.fsa.usda.gov/resources/income-support/emergency-commodity-assistance-program"
+    }
+   ],
+   "check_run": "q356/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -23211,10 +23952,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if USDA's food dollar series shows the farm share at its lowest on record. False if it was lower before. Cannot be determined if data cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "USDA ERS food dollar data put the farm share at 12.6 cents in 2025 and 12.4 in 2024. The current series (2007-2025) is lowest in 2019 at 12.0 cents, and the earlier 1993-2023 series is lowest in 2020 at 13.9 cents, so the latest year is not the record low in either series.",
+   "evidence": [
+    {
+     "label": "ag.food_dollar_series (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#food_dollar_series-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", value, unit FROM ag.food_dollar_series WHERE category_name='Farm share' AND series='Marketing bill' AND channel='All' AND aggregation='Type total' ORDER BY \"year\""
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "ERS Food Dollar documentation",
+     "url": "https://www.ers.usda.gov/data-products/food-dollar-series/documentation"
+    },
+    {
+     "label": "USDA ERS Food Dollar Series, nominal data, current and 1993-2023 models",
+     "url": "https://www.ers.usda.gov/data-products/food-dollar-series"
+    }
+   ],
+   "check_run": "q356/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -23243,10 +24003,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the U.S. runs an agricultural trade deficit and analysis identifies the cited cause as the primary reason. False if there is no deficit. Cannot be determined if the cause turns on interpretation.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse shows a U.S. agricultural trade deficit of about $40.5 billion in 2025 ($211.9 billion imports against $171.5 billion domestic exports), so the deficit part holds. USDA ERS attributes import growth to rising demand for consumer-oriented goods such as fruits, vegetables, beverages and processed foods, many hard to grow domestically, and does not address fuel-crop policy. No analysis read ranks the cause the statement cites.",
+   "evidence": [
+    {
+     "label": "ag.agricultural_imports (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#agricultural_imports-table",
+     "askamerica": true,
+     "sql": "SELECT year, SUM(value_usd) v FROM ag.agricultural_imports WHERE geo_level='world' AND year IN (2022,2023,2024,2025) GROUP BY year ORDER BY year"
+    },
+    {
+     "label": "ag.agricultural_exports (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#agricultural_exports-table",
+     "askamerica": true,
+     "sql": "SELECT year, SUM(value_usd) v FROM ag.agricultural_exports WHERE geo_level='world' AND year IN (2022,2023,2024,2025) GROUP BY year ORDER BY year"
+    },
+    {
+     "label": "Congressional Record, Dec. 17, 2026, p. S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "USDA ERS U.S. Agricultural Trade at a Glance",
+     "url": "https://www.ers.usda.gov/topics/international-markets-u-s-trade/u-s-agricultural-trade/u-s-agricultural-trade-at-a-glance"
+    }
+   ],
+   "check_run": "q357/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -23275,10 +24056,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if data show meatpacking concentration today exceeds levels of the early 1900s. False if it was more concentrated then. Cannot be determined if historical data are not comparable.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "USDA ERS reports the top four packers' share of fed-cattle purchases rose from 36 percent in 1980 to 85 percent in 2012. No early-1900s concentration figure was read from a primary page, and historical Big Five slaughter shares use a different market definition, so the comparison cannot be settled.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Sen. Booker, 2026-12-17",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "USDA ERS, Buyer concentration grows in U.S. cattle markets",
+     "url": "https://ers.usda.gov/data-products/charts-of-note/78841"
+    },
+    {
+     "label": "Cambridge, Public Policy Toward \"The Greatest Trust in the World\" (loaded, no share figures)",
+     "url": "https://resolve.cambridge.org/core/journals/business-history-review/article/public-policy-toward-the-greatest-trust-in-the-world/2E54427813A0BA9EAACCF1711C559784"
+    }
+   ],
+   "check_run": "q358/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -23307,10 +24101,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Defense Production Act was used for meatpackers (2020 executive order) and for nothing else in that period. False if it was used for other purposes then. Cannot be determined if the period is unclear.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "false",
+   "finding": "The Congressional Record text matches the quote. The White House's Aug. 2020 DPA report lists other 2020 DPA uses: the March 27 General Motors ventilator order, the April 2 3M N95 respirator order, the April 2 ventilator-purchase order, and ventilator and N95 rated orders and Title III awards. Executive Order 13917 (April 28, 2020) is the meat and poultry order. So the DPA was used for things besides meatpackers in that period, including PPE and ventilators.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Sen. Booker, 2026-12-17",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "Executive Order 13917, Daily Compilation of Presidential Documents",
+     "url": "https://www.govinfo.gov/content/pkg/DCPD-202000300/html/DCPD-202000300.htm"
+    },
+    {
+     "label": "White House OTMP DPA Report, 8/13/2020",
+     "url": "https://trumpwhitehouse.archives.gov/wp-content/uploads/2020/08/OTMP-DPA-Report-FINAL-8.13.20.pdf"
+    }
+   ],
+   "check_run": "q358/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -23339,10 +24146,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if CDC data show over 29 million Americans have type 2 diabetes. False if materially different. Cannot be determined if data cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The only CDC National Diabetes Statistics Report read, the 2017 edition, gives 30.3 million Americans with diabetes (23.1 million diagnosed) and says type 2 accounts for 90 to 95 percent, about 27 to 29 million. CDC's current diabetes pages returned HTTP 403, so no current count was read, and CDC does not publish a separate type 2 total.",
+   "evidence": [
+    {
+     "label": "NIDDK/CDC National Diabetes Statistics Report 2017 (older edition: 30.3M total, 23.1M diagnosed, type 2 is 90-95%)",
+     "url": "https://www.niddk.nih.gov/-/media/Files/Diabetes/national-diabetes-report-web.pdf?la=en"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q350/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -23371,10 +24187,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if about one-third of tax dollars go to health care. False if materially different. Cannot be determined if 'tax dollars' is ambiguous.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "In OMB's outlays by function, FY2024 Health was $911.3B and Medicare $874.1B, against total outlays of $6,735.3B. That is about 26.5% combined, and about 28.3% in FY2023 ($888.6B plus $847.5B of $6,128.4B). It is closer to one-quarter than one-third, but VA, Defense health and other health items sit outside those two functions. \"Tax dollars\" and \"healthcare\" have no single definition, so no reading is ruled out.",
+   "evidence": [
+    {
+     "label": "econ.federal_outlays_by_function (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#federal_outlays_by_function-table",
+     "askamerica": true,
+     "sql": "SELECT f.year, f.function_name, f.outlays_millions, t.outlays_millions AS total, f.is_estimate FROM econ.federal_outlays_by_function f JOIN (SELECT year, outlays_millions FROM econ.federal_outlays_by_agency WHERE line_type='total') t ON t.year=f.year WHERE f.year IN (2023,2024) AND f.function_name IN ('Health','Medicare','Social Security','Veterans Benefits and Services') ORDER BY f.year, f.function_name"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q350/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -23409,10 +24236,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if published research estimates 25 to 30 percent health-cost savings from ending subsidies for ultraprocessed foods. False if no such estimate exists. Cannot be determined if the research cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The speech names no study. No published estimate of 25 to 30 percent health-cost savings from ending subsidies for ultraprocessed foods was found. The U.S. PIRG report read (February 2026) gives obesity and diet-related medical cost figures but no percentage savings. Search scope: the warehouse catalog and web searches for subsidy-reform health-cost estimates.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Senate, Dec. 17, 2026 (Booker remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "U.S. PIRG, Apples Not Twinkies (Feb. 2026)",
+     "url": "https://publicinterestnetwork.org/wp-content/uploads/2026/02/USPIRG-Apples-Not-Twinkies-FEB-2026.pdf"
+    }
+   ],
+   "check_run": "q351/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -23441,10 +24277,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Supreme Court in 2026 held that federal law preempts state failure-to-warn claims against pesticide makers. False if the Court did not so rule. Cannot be determined if the ruling's scope turns on interpretation.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Supreme Court held in Monsanto v. Durnell (No. 24-1068, June 25, 2026) that FIFRA expressly preempts the state failure-to-warn claim because it would require a cancer warning on Roundup's label. This matches the test's \"true\" branch.",
+   "evidence": [
+    {
+     "label": "law.scotus_slip_opinions (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#scotus_slip_opinions-table",
+     "askamerica": true,
+     "sql": "SELECT case_name, decision_date, disposition, holding_summary, listing_docket FROM law.scotus_slip_opinions WHERE \"year\" = 2025 AND (case_name ILIKE '%Monsanto%' OR holding_summary ILIKE '%pesticide%' OR holding_summary ILIKE '%FIFRA%')"
+    },
+    {
+     "label": "Congressional Record S6654 (Booker speech)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "Monsanto v. Durnell slip opinion (first pages)",
+     "url": "https://www.supremecourt.gov/opinions/25pdf/24-1068_n7ip.pdf"
+    }
+   ],
+   "check_run": "q359/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -23473,10 +24324,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Senate Agriculture Committee rejected a Booker amendment to overturn that ruling, with Republicans voting against. False if no such vote occurred. Cannot be determined if the markup record cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The committee's own record shows the Booker amendment (Booker_1st_Degree_01) was \"Not Agreed to by Roll Call Vote: 11-12\" on August 6, 2026. The New Lede reports Republicans all voted no and links this amendment as the Durnell-reversal amendment. I did not read the per-senator roll call.",
+   "evidence": [
+    {
+     "label": "Senate Agriculture Committee business meeting 08-06-2026",
+     "url": "https://www.agriculture.senate.gov/hearings/business-meeting-08-06-2026"
+    },
+    {
+     "label": "The New Lede, Senate Republicans vote down Farm Bill amendment on pesticide liability",
+     "url": "https://www.thenewlede.org/2026/08/farm-bill-booker-pesticide-amendment-monsanto/"
+    },
+    {
+     "label": "DTN, Senate Farm Bill Markup Fails Committee Vote Over SNAP",
+     "url": "https://www.dtnpf.com/agriculture/web/ag/news/article/2026/08/06/senate-farm-bill-markup-fails-vote"
+    },
+    {
+     "label": "Congressional Record S6654",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q359/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -23505,10 +24373,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Booker is the only member of Congress who takes no corporate PAC or federal lobbyist money. False if other members also refuse both. Cannot be determined if records cannot be compared.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "In the warehouse, Sanders, Warren and Ocasio-Cortez show $0 in corporate-PAC direct contributions for 2026, so Booker is not the only member refusing corporate PAC money; the corporate-PAC half of the uniqueness claim does not hold. Lobbyist LD-203 reports list contributions to Booker's own committees as well as to those three members' committees, so I found neither a member who refuses both nor confirmation of Booker's own lobbyist-money refusal.",
+   "evidence": [
+    {
+     "label": "fec.committee_contributions (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fec/#committee_contributions-table",
+     "askamerica": true,
+     "sql": "WITH corp AS (SELECT cc.candidate_id, SUM(cc.amount) amt FROM fec.committee_contributions cc JOIN fec.committees c ON c.committee_id=cc.committee_id AND c.year=2026 WHERE cc.year=2026 AND cc.transaction_type='24K' AND c.org_type='C' GROUP BY cc.candidate_id) SELECT cd.candidate_name, cd.office, cd.state, cd.party, COALESCE(corp.amt,0) corp_pac FROM fec.candidates cd LEFT JOIN corp ON corp.candidate_id=cd.candidate_id WHERE cd.year=2026 AND (cd.candidate_name ILIKE 'BOOKER, C%' OR cd.candidate_name ILIKE 'SANDERS, B%' OR cd.candidate_name ILIKE 'WARREN, E%' OR cd.candidate_name ILIKE 'OCASIO%' OR cd.candidate_name ILIKE 'MARKEY%' OR cd.candidate_name ILIKE 'JAYAPAL%') ORDER BY cd.candidate_name"
+    },
+    {
+     "label": "law.lobbying_contribution_items (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#lobbying_contribution_items-table",
+     "askamerica": true,
+     "sql": "SELECT payee_name, COUNT(*) n, MIN(contribution_date) d0, MAX(contribution_date) d1 FROM law.lobbying_contribution_items WHERE year IN (2025,2026) AND contribution_type='feca' AND (payee_name ILIKE '%SANDERS%' OR payee_name ILIKE '%WARREN%' OR payee_name ILIKE '%OCASIO%' OR payee_name ILIKE '%BOOKER%') GROUP BY payee_name ORDER BY n DESC"
+    },
+    {
+     "label": "Congressional Record, Dec. 17, 2026 (Booker floor speech, quote confirmed)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q360/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -23545,10 +24430,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if New Jersey farmers suffered a freeze and federal relief has not been provided. False if relief has been provided. Cannot be determined if records cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The April 19-22, 2026 freeze is confirmed, with a USDA disaster designation on June 8 covering all 21 NJ counties and about $300M in estimated losses. Federal FSA emergency loans are available, while I found no federal grant or direct-payment relief, only a state $10M grant bill that is not yet law, so whether \"can't get resources\" is accurate depends on whether loans count.",
+   "evidence": [
+    {
+     "label": "disasters.disaster_declarations (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#disaster_declarations-table",
+     "askamerica": true,
+     "sql": "SELECT disaster_number, declaration_type, declaration_title, incident_type, declaration_date, incident_begin_date FROM disasters.disaster_declarations WHERE state_fips = '34' AND declaration_date >= DATE '2026-01-01' FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record Dec. 17, 2026 (Booker remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    },
+    {
+     "label": "NJ Dept. of Agriculture freeze designation page",
+     "url": "https://www.nj.gov/agriculture/news/hottopics/topics260610.shtml"
+    },
+    {
+     "label": "Booker/Kim letter to Sec. Rollins, May 20, 2026",
+     "url": "https://www.booker.senate.gov/imo/media/doc/nj_usda_disastter_letter.pdf"
+    },
+    {
+     "label": "ROI-NJ, Dec. 17, 2026",
+     "url": "https://www.roi-nj.com/2026/12/17/politics/farmers-hurt-by-april-freeze-would-get-financial-help-under-bill-advanced-in-committee/"
+    }
+   ],
+   "check_run": "q361/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -23577,10 +24485,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the farm bill is being considered without an open amendment process. False if amendments are open. Cannot be determined if 'rushed' turns on judgment.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "In the Senate, warehouse bill actions show cloture invoked 92-7 on December 17 and a motion to commit with amendment SA 7097 falling when cloture was invoked. Amendments SA 7083-7109 were filed, but the warehouse amendment records mostly lack action text, so whether any received floor votes could not be determined. The House closed rule (H. Res. 1693) concerns the House, not the Senate. Whether the bill was 'rushed' is a judgment.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_date, text FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=11270 ORDER BY action_date DESC"
+    },
+    {
+     "label": "law.bill_amendments (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_amendments-table",
+     "askamerica": true,
+     "sql": "SELECT amendment_type, amendment_number, sponsor_name, latest_action_text FROM law.bill_amendments WHERE congress=119 AND bill_type='hr' AND bill_number=11270"
+    },
+    {
+     "label": "law.bills (queried Dec. 19, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT latest_action_date, latest_action_text, title FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=11270"
+    },
+    {
+     "label": "Congressional Record S6654, 2026-12-17, speaker's statement and the context around it",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm"
+    }
+   ],
+   "check_run": "q346/askamerica/2026-12-19",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
