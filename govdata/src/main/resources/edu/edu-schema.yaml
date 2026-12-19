@@ -4685,6 +4685,161 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  - name: fsa_title_iv_loan_volume
+    pattern: "year={year}/quarter={quarter}"
+    lookbackPeriods: 8   # FSA restates at least the seven prior quarters each quarter
+    freshness:
+      type: last_modified
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+        - name: quarter
+          type: INTEGER
+    comment: >
+      Federal Student Aid's Title IV Program Volume reports: Direct Loan volume by school
+      (studentaid.gov/data-center/student/title-iv; source system COD). This is the FLOW of new
+      federal student loans: dollars originated and disbursed, and recipients, per school,
+      loan type and award-year quarter, from award year 2010-11 (when all new federal loans
+      became Direct Loans). Use it for "how much did students and parents borrow this year"
+      and how that changed; the outstanding stock is in fsa_loan_portfolio_status.
+      One row per (year, quarter, opeid, loan_type). `year` is the calendar year the award year
+      starts in. Sum disbursed_amount over the four quarters for an award year, or take
+      ytd_disbursed_amount at quarter 4; a year with fewer than four quarters is incomplete.
+      Do not sum ytd_ columns across quarters, or recipients across quarters or loan types.
+      Consolidation loans are excluded, as are Pell and campus-based aid. Recent quarters are
+      restated by FSA. Join to ipeds_institutions on opeid.
+
+    columns:
+      - name: award_year
+        type: string
+        nullable: false
+        comment: "Award year (July 1 - June 30) as YYYY-YYYY, e.g. 2025-2026"
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Calendar year the award year starts in (2025 = award year 2025-2026)"
+      - name: quarter
+        type: integer
+        nullable: false
+        comment: "Award-year quarter: 1 = Jul-Sep, 2 = Oct-Dec, 3 = Jan-Mar, 4 = Apr-Jun"
+      - name: opeid
+        type: string
+        nullable: false
+        comment: "8-digit OPE ID of the school (main branch), same format as ipeds_institutions.opeid"
+      - name: loan_type
+        type: string
+        nullable: false
+        comment: "subsidized (2012-13 on), subsidized_undergraduate and subsidized_graduate (2010-11 and 2011-12), unsubsidized_undergraduate, unsubsidized_graduate, parent_plus or grad_plus"
+      - name: school_name
+        type: string
+        nullable: false
+        comment: "School name as FSA prints it"
+      - name: state
+        type: string
+        nullable: true
+        comment: "State of the main campus (blank for some foreign schools)"
+      - name: zip_code
+        type: string
+        nullable: true
+        comment: "ZIP or ZIP+4 digits of the main campus"
+      - name: school_type
+        type: string
+        nullable: false
+        comment: "Public, Private-Nonprofit, Proprietary, Foreign-Public, Foreign-Private or Foreign-For-Profit"
+      - name: recipients
+        type: long
+        nullable: true
+        comment: "Borrowers (Parent PLUS: students borrowed for) in this quarter alone; null when there was no activity. Not additive across quarters or loan types"
+      - name: loans_originated_count
+        type: long
+        nullable: true
+        comment: "Loans originated in this quarter alone; null when there was no activity"
+      - name: loans_originated_amount
+        type: long
+        nullable: true
+        comment: "Dollars of loans originated (expected total if fully disbursed) in this quarter alone; null when there was no activity"
+      - name: disbursement_count
+        type: long
+        nullable: true
+        comment: "Number of disbursements in this quarter alone; null when there was no activity"
+      - name: disbursed_amount
+        type: long
+        nullable: true
+        comment: "Dollars disbursed in this quarter alone; null when there was no activity"
+      - name: ytd_recipients
+        type: long
+        nullable: true
+        comment: "Borrowers (Parent PLUS: students borrowed for), cumulative from the start of the award year through this quarter; not additive across loan types or schools with shared students"
+      - name: ytd_loans_originated_count
+        type: long
+        nullable: true
+        comment: "Loans originated, cumulative from the start of the award year through this quarter"
+      - name: ytd_loans_originated_amount
+        type: long
+        nullable: true
+        comment: "Dollars of loans originated (expected total if fully disbursed), cumulative from the start of the award year through this quarter"
+      - name: ytd_disbursement_count
+        type: long
+        nullable: true
+        comment: "Number of disbursements, cumulative from the start of the award year through this quarter"
+      - name: ytd_disbursed_amount
+        type: long
+        nullable: true
+        comment: "Dollars disbursed, cumulative from the start of the award year through this quarter"
+
+    source:
+      type: http
+      url: "https://studentaid.gov/sites/default/files/{file_path}"
+      method: GET
+      headers:
+        User-Agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+      response:
+        format: TEXT   # transformer re-downloads the legacy XLS and emits JSON rows
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+        skipOn: [404]   # quarter not yet published
+      rawCache:
+        enabled: false   # binary workbook; the text body is never used
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.edu.FsaTitleIvLoanVolumeTransformer"
+      dimensionResolver: "org.apache.calcite.adapter.govdata.edu.FsaTitleIvFilePathResolver"
+
+    dimensions:
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2010
+      quarter:
+        type: quarter
+      file_path:
+        type: custom
+        properties:
+          derivedFrom: "year,quarter"   # one file per (year, quarter); not a separate fetch axis
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [year, quarter]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/edu"
+        tableName: fsa_title_iv_loan_volume
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
   # ==========================================================================
   # SEVIS ACTIVE STUDENT COUNTS — DHS Study in the States, SEVIS Data Mapping Tool feed.
   # Monthly JSON replaced wholesale each ETL run; no year dimension.

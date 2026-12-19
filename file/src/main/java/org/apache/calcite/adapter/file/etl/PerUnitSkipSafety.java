@@ -116,7 +116,8 @@ final class PerUnitSkipSafety {
       if (DERIVED.contains(name) || partitionVars.contains(name)) {
         continue;
       }
-      if (isSingleValued(entry.getValue())) {
+      if (isSingleValued(entry.getValue())
+          || isDerivedFromPartition(entry.getValue(), partitionVars)) {
         continue;
       }
       offending.add(name);
@@ -165,6 +166,28 @@ final class PerUnitSkipSafety {
     HttpSourceConfig source = config.getSource();
     String sourceUrl = source != null ? source.getUrl() : null;
     return sourceUrl != null && TEMPLATE.matcher(sourceUrl).find();
+  }
+
+  /**
+   * True for a dimension declaring {@code properties.derivedFrom} (a comma-separated list of
+   * dimension names) whose every source is in the partition key: its value is then fixed by the
+   * partition, so it cannot put two units into one.
+   */
+  private static boolean isDerivedFromPartition(DimensionConfig dimension,
+      Set<String> partitionVars) {
+    if (dimension == null || dimension.getProperties() == null) {
+      return false;
+    }
+    String derivedFrom = dimension.getProperties().get("derivedFrom");
+    if (derivedFrom == null) {
+      return false;
+    }
+    for (String source : derivedFrom.split(",")) {
+      if (!partitionVars.contains(source.trim())) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /** A dimension resolving to exactly one value cannot distinguish two units. */
