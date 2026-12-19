@@ -77,6 +77,10 @@ public class AgSchemaFactory implements GovDataSubSchemaFactory {
       "wasde_livestock_projections"
   ));
 
+  private static final Set<String> FED_TABLES = new HashSet<>(Arrays.asList(
+      "fed_ag_credit_survey"
+  ));
+
   private static final Set<String> FSA_TABLES = new HashSet<>(Arrays.asList(
       "fsa_commodity_payments"
   ));
@@ -122,6 +126,10 @@ public class AgSchemaFactory implements GovDataSubSchemaFactory {
 
     for (final String tableName : WASDE_TABLES) {
       builder.isEnabled(tableName, ctx -> isTableEnabled(tableName, "wasde", enabledSources));
+    }
+
+    for (final String tableName : FED_TABLES) {
+      builder.isEnabled(tableName, ctx -> isTableEnabled(tableName, "fed", enabledSources));
     }
 
     for (final String tableName : FSA_TABLES) {

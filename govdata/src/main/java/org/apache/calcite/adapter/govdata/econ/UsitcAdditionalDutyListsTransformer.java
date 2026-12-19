@@ -19,6 +19,7 @@ package org.apache.calcite.adapter.govdata.econ;
 
 import org.apache.calcite.adapter.file.etl.RequestContext;
 import org.apache.calcite.adapter.file.etl.StreamingResponseTransformer;
+import org.apache.calcite.adapter.govdata.CurlDownload;
 
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
@@ -109,7 +110,7 @@ public class UsitcAdditionalDutyListsTransformer implements StreamingResponseTra
     Path pdf = Files.createTempFile("hts-chapter99-", ".pdf");
     String text;
     try {
-      UsitcHtsDownload.download(url, context.getHeaders(), pdf);
+      CurlDownload.download(url, context.getHeaders(), pdf);
       try (PDDocument doc = PDDocument.load(pdf.toFile())) {
         text = new PDFTextStripper().getText(doc);
       }
