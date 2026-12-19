@@ -541,8 +541,7 @@ FROM (
   SELECT column_name, null_percentage
   FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_power_plants', allow_moved_paths := true))
   WHERE null_percentage = 100.0
-    -- EIA-860 2024 columns not yet mapped to 2024 header layout (known deferred fix)
-    AND column_name NOT IN ('type', 'year', 'county_fips', 'city', 'primary_purpose_naics', 'sector_code', 'energy_storage_flag')
+    AND column_name NOT IN ('type', 'year')
 ) t;
 
 -- T5: all_same_value
@@ -556,7 +555,7 @@ FROM (
   SELECT column_name, approx_unique
   FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_power_plants', allow_moved_paths := true))
   WHERE approx_unique <= 1
-    AND column_name NOT IN ('type', 'year', 'report_year', 'county_fips', 'city', 'primary_purpose_naics', 'sector_code', 'energy_storage_flag')
+    AND column_name NOT IN ('type', 'year', 'report_year')
 ) t;
 
 -- T6: pk_nulls (plant_id, generator_id, report_year NOT NULL)
