@@ -5707,6 +5707,18 @@ public class XbrlToParquetConverter implements FileConverter {
       }
     }
 
+    if (isHtml && isTableEnabled("controls_sections")) {
+      List<Map<String, Object>> controlsData = extractControlsData(
+          parseHtmlSource(sourceFilePath), cik, filingType, filingDate, accession);
+      if (!controlsData.isEmpty()) {
+        String controlsPath = storageProvider.resolvePath(targetDirectoryPath,
+            relativePartitionPath + "/" + String.format("%s_%s_controls.parquet", cik, uniqueId));
+        writeSectionRowsToParquet(controlsData, controlsPath, "controls_sections",
+            "ControlsSection");
+        outputFiles.add(controlsPath);
+      }
+    }
+
     if (xbrlAbsenceConfirmed && accession != null && !accession.isEmpty()) {
       Set<FormType.OutputType> absent = EnumSet.of(FormType.OutputType.FACTS,
           FormType.OutputType.CONTEXTS, FormType.OutputType.RELATIONSHIPS);
