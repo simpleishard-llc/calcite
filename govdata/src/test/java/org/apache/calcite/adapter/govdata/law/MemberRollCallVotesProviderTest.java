@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Map;
@@ -59,6 +60,16 @@ class MemberRollCallVotesProviderTest {
 
   private static ByteArrayInputStream in(String xml) {
     return new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8));
+  }
+
+  @Test void cachedVoteIsReusedOnlyOnceSettledAndWhileTheCopyIsFresh() {
+    LocalDate today = LocalDate.of(2026, 12, 18);
+    assertTrue(MemberRollCallVotesProvider.isReusable(
+        LocalDate.of(2026, 3, 1), today.minusDays(1), today));
+    assertFalse(MemberRollCallVotesProvider.isReusable(
+        today.minusDays(MemberRollCallVotesProvider.REVISION_DAYS), today, today));
+    assertFalse(MemberRollCallVotesProvider.isReusable(
+        LocalDate.of(2026, 3, 1), today.minusDays(MemberRollCallVotesProvider.CACHE_DAYS), today));
   }
 
   @Test void senateRowsCarryVoteAndMemberFields() throws Exception {
