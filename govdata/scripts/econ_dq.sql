@@ -1645,6 +1645,22 @@ FROM (
   WHERE series = 'CUUR0000SA0' AND value IS NOT NULL AND value <= 0
 );
 
+-- inflation_metrics: CPI services and core-goods aggregates must each be present with positive values
+INSERT INTO dq_results
+SELECT
+  'econ', 'inflation_metrics', 'expected_values',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(COUNT(*) AS VARCHAR), '0',
+  'services/core-goods aggregate series that are absent or have a value <= 0'
+FROM (
+  SELECT e.series
+  FROM (VALUES ('CUUR0000SAS'), ('CUUR0000SASLE'), ('CUUR0000SACL1E'), ('CUUR0000SASL2RS'), ('CUSR0000SAS'), ('CUSR0000SASLE'), ('CUSR0000SACL1E'), ('CUSR0000SASL2RS')) AS e(series)
+  LEFT JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/inflation_metrics', allow_moved_paths := true) m
+    ON m.series = e.series
+  GROUP BY e.series
+  HAVING COUNT(m.series) = 0 OR COUNT(*) FILTER (WHERE m.value <= 0) > 0
+);
+
 -- inflation_metrics: CPI-W series (basis of the Social Security COLA) must be present with positive values
 INSERT INTO dq_results
 SELECT
