@@ -35,7 +35,8 @@ comment: >
   product definition; plus USGS estimated agricultural
   pesticide use by county (NAWQA Pesticide National Synthesis Project); U.S. beef,
   pork, poultry and egg supply and disappearance (ERS) and USDA's monthly WASDE
-  projections of them. County-
+  projections of them; and the Federal Reserve district agricultural credit
+  surveys (quarterly farm loan repayment, demand and farmland value indexes). County-
   and state-level, joinable to geo.counties / geo.state_ref via state_fips_code +
   county_code, to disasters (drought/storm) for yield-impact analysis, and to
   econ.fred_indicators for commodity-price context.
@@ -3742,6 +3743,110 @@ partitionedTables:
         <<: *nass_iceberg
         overwritePartitions: true
 
+  # ---------------------------------------------------------------------------
+  # FED_AG_CREDIT_SURVEY — Federal Reserve district agricultural credit surveys
+  # ---------------------------------------------------------------------------
+  # The Kansas City Fed compiles every district's quarterly survey into one workbook
+  # that carries the whole history. Fetched with curl (see CurlDownload).
+  - name: fed_ag_credit_survey
+    freshness:
+      type: last_modified
+    pattern: "type=fed_ag_credit_survey/year=*/*.parquet"
+    partitions: *nass_partitions
+    comment: >
+      Federal Reserve district agricultural credit surveys, quarterly from 1991, as
+      compiled by the Federal Reserve Bank of Kansas City: bankers' view of farm credit
+      conditions and farmland values in the Chicago (7th), Dallas (11th), Kansas City
+      (10th), Minneapolis (9th), Richmond (5th), San Francisco (12th) and St. Louis (8th)
+      districts. Tall: one row per year x quarter x district x category x indicator.
+      category 'credit_condition' holds diffusion indexes (loan demand, fund
+      availability, loan repayment rates, renewals or extensions, collateral required,
+      farm income, household and capital spending): 100 + percent of bankers answering
+      higher - percent answering lower than a year earlier, so below 100 means more
+      banks reported a decline. farmland_value_change_* hold percent changes in farmland
+      values (nonirrigated, irrigated, ranchland); fixed_interest_rate and
+      variable_interest_rate hold average rates on farm operating, intermediate-term and
+      real estate loans. For the Chicago and Richmond districts 'nonirrigated' is good
+      quality farmland. Coverage differs by district (Minneapolis from 1994, St. Louis
+      from 2012) and some series are withheld for small samples; a missing row means no
+      published value. Each district runs its own survey, so compare levels across
+      districts with care. State-level farmland values and cash rents are in
+      nass_land_values. Example: loan repayment index in the St. Louis district =
+      category 'credit_condition', indicator 'repayment_rates', district 'St. Louis'.
+
+    dimensions:
+      type:
+        - fed_ag_credit_survey
+
+    columns:
+      - name: year
+        type: int
+        source: year
+        nullable: false
+        comment: "Calendar year of the surveyed quarter (partition column)"
+      - name: quarter
+        type: int
+        source: quarter
+        nullable: false
+        comment: "Calendar quarter 1-4"
+      - name: district
+        type: string
+        source: district
+        nullable: false
+        comment: "Federal Reserve district: Chicago, Dallas, Kansas City, Minneapolis, Richmond, San Francisco, St. Louis"
+      - name: district_number
+        type: int
+        source: district_number
+        nullable: false
+        comment: "Federal Reserve district number (5, 7, 8, 9, 10, 11, 12)"
+      - name: category
+        type: string
+        source: category
+        nullable: false
+        comment: "credit_condition, farmland_value_change_year_ago, farmland_value_change_prior_quarter, fixed_interest_rate or variable_interest_rate"
+      - name: indicator
+        type: string
+        source: indicator
+        nullable: false
+        comment: "credit_condition: loan_demand, fund_availability, repayment_rates, renewals_extensions, collateral_required, farm_income, household_spending, capital_spending. Farmland: nonirrigated, irrigated, ranchland. Rates: operating, intermediate_term, real_estate"
+      - name: unit
+        type: string
+        source: unit
+        nullable: false
+        comment: "diffusion_index or percent"
+      - name: value
+        type: double
+        source: value
+        nullable: false
+        comment: "Value as published, in the unit column"
+
+    source:
+      type: http
+      url: "https://www.kansascityfed.org/agriculture/agfinance-updates/"
+      method: GET
+      # The workbook is read through this cache keyed on its URL, which names the quarter;
+      # the landing page is not cached so a new release is discovered.
+      rawCache:
+        enabled: true
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.ag.FedAgCreditSurveyProvider"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=fed_ag_credit_survey/year=*/"
+      partition:
+        columns: [type, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        # Each fetch returns the whole history: replace each year partition.
+        <<: *nass_iceberg
+        overwritePartitions: true
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -3753,6 +3858,9 @@ partitionedTables:
 # declared as constraints.
 
 constraints:
+
+  fed_ag_credit_survey:
+    primaryKey: [type, year, quarter, district, category, indicator]
 
   # FAOSTAT international production (int'l feed). Tall grain: one row per domain x
   # country x item x element x year. country_code is UN M49 -> ref.countries.iso_numeric.

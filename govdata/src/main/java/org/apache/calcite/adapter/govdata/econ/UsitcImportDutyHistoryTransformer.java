@@ -19,6 +19,7 @@ package org.apache.calcite.adapter.govdata.econ;
 
 import org.apache.calcite.adapter.file.etl.RequestContext;
 import org.apache.calcite.adapter.file.etl.StreamingResponseTransformer;
+import org.apache.calcite.adapter.govdata.CurlDownload;
 
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
@@ -93,7 +94,7 @@ public class UsitcImportDutyHistoryTransformer implements StreamingResponseTrans
     Path pdf = Files.createTempFile("usitc-ave-table-", ".pdf");
     String text;
     try {
-      UsitcHtsDownload.download(url, context.getHeaders(), pdf);
+      CurlDownload.download(url, context.getHeaders(), pdf);
       try (PDDocument doc = PDDocument.load(pdf.toFile())) {
         PDFTextStripper stripper = new PDFTextStripper();
         stripper.setSortByPosition(true);
