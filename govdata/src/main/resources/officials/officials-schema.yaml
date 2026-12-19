@@ -32,7 +32,12 @@
 #     5, 2024" (clerk.house.gov, public domain PDF published 2025-03-10) — U.S. House general-
 #     election results for 2024, appended to house_election_results (source = 'CLERK').
 #
+#   - Defense Casualty Analysis System (dcas.dmdc.osd.mil, keyless JSON API) — U.S. military
+#     casualties by conflict; military_casualties_by_category and military_casualties_monthly.
+#
 # Explicitly out of scope for this schema:
+#   - War cost estimates: CBO and Pentagon figures are one-off documents and testimony, not a
+#     published series (and cbo.gov refuses automated fetches).
 #   - Direct Bioguide scrape (bioguide.congress.gov blocks non-browser clients via
 #     Cloudflare; the same bioguide IDs/bios are exposed officially through the
 #     Congress.gov member endpoint instead)
@@ -50,6 +55,9 @@ dataLagYears: 0
 materializeDirectory: "${GOVDATA_PARQUET_DIR}"
 
 comment: >
+  `military_casualties_by_category` and `military_casualties_monthly` hold U.S. military deaths
+  and wounded by conflict (including the 2026 Iran war, Operation Epic Fury) from the Defense
+  Casualty Analysis System.
   Federally elected and federally appointed officeholders. `members` covers every
   person who has served in the House or Senate (Congress.gov API, the modernized
   successor to the Biographical Directory of the U.S. Congress). `nominations` covers
@@ -2113,6 +2121,180 @@ partitionedTables:
         snapshotRetentionDays: 7
 
   # ---------------------------------------------------------------------------
+  # MILITARY_CASUALTIES_BY_CATEGORY — Defense Casualty Analysis System (DCAS)
+  # ---------------------------------------------------------------------------
+  - name: military_casualties_by_category
+    # One snapshot of every conflict: DCAS restates earlier months as cases are adjudicated, so the
+    # whole set is re-read each run and the hash probe skips the write when nothing changed.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=military_casualties_by_category/*.parquet"
+    partitions: *type_partition
+    comment: >
+      U.S. military casualties (deaths, killed in action, wounded) by conflict, service branch and
+      casualty category from the Defense Casualty Analysis System: one row per conflict x casualty
+      group (Hostile death, Non-hostile death, Wounded in action) x category (KILLED IN ACTION, DIED
+      OF WOUNDS, ACCIDENT, ILLNESS / INJURY, PENDING and so on) x service, cumulative over the whole
+      conflict. No total rows: SUM(casualties) filtered by casualty_group.
+      Iran war: DCAS reports it under Operation Epic Fury (OEFU) and, for casualties from
+      7 July 2026, separately under Overseas Operations (OO), DCAS's own label; add the two for a
+      total since February 2026 and say that OO is how DCAS files the later casualties. Counts are
+      U.S. military service members only (no civilians, contractors, allies or Iranians). DCAS
+      revises past figures, so quote data_as_of. It publishes no war cost figures, and no table
+      here holds any. Source: dcas.dmdc.osd.mil.
+
+    dimensions:
+      type:
+        - military_casualties_by_category
+
+    columns:
+      - name: conflict_code
+        type: string
+        nullable: false
+        comment: "DCAS conflict key: OEFU, OO, OFS, OIR, OND, OIF, OEF; PK component"
+      - name: conflict_name
+        type: string
+        nullable: false
+        comment: "Operation Epic Fury, Overseas Operations, Operation Freedom's Sentinel, Operation Inherent Resolve, Operation New Dawn, Operation Iraqi Freedom or Operation Enduring Freedom"
+      - name: casualty_group
+        type: string
+        nullable: false
+        comment: "Hostile death, Non-hostile death or Wounded in action; PK component"
+      - name: casualty_category
+        type: string
+        nullable: false
+        comment: "DCAS casualty category as published, e.g. KILLED IN ACTION or ACCIDENT; PK component"
+      - name: service
+        type: string
+        nullable: false
+        comment: "Army, Navy, Marine Corps, Air Force or Space Force; PK component"
+      - name: casualties
+        type: long
+        nullable: false
+        comment: "Service members in this cell"
+      - name: data_as_of
+        type: string
+        nullable: false
+        comment: "DCAS extraction date of the report (YYYY-MM-DD)"
+
+    source:
+      type: http
+      # Placeholder URL: DcasCasualtiesProvider requests each conflict's report itself.
+      url: "https://dcas.dmdc.osd.mil/dcas/api/report"
+      method: GET
+      response:
+        format: json  # ignored: DcasCasualtiesProvider returns rows directly
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.officials.DcasCasualtiesProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=military_casualties_by_category/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/officials"
+        tableName: military_casualties_by_category
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  # ---------------------------------------------------------------------------
+  # MILITARY_CASUALTIES_MONTHLY — Defense Casualty Analysis System (DCAS)
+  # ---------------------------------------------------------------------------
+  - name: military_casualties_monthly
+    # One snapshot of every conflict: DCAS restates earlier months as cases are adjudicated, so the
+    # whole set is re-read each run and the hash probe skips the write when nothing changed.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=military_casualties_monthly/*.parquet"
+    partitions: *type_partition
+    comment: >
+      U.S. military deaths and wounded in action by month, conflict and service branch from the
+      Defense Casualty Analysis System: one row per conflict x month x service. total_deaths is
+      hostile_deaths plus non_hostile_deaths. Months DCAS does not list are absent, not zero rows.
+      Iran war: DCAS reports it under Operation Epic Fury (OEFU) and, for casualties from
+      7 July 2026, separately under Overseas Operations (OO), DCAS's own label; add the two for a
+      total since February 2026 and say that OO is how DCAS files the later casualties. Counts are
+      U.S. military service members only (no civilians, contractors, allies or Iranians). DCAS
+      revises past figures, so quote data_as_of. It publishes no war cost figures, and no table
+      here holds any. Source: dcas.dmdc.osd.mil.
+
+    dimensions:
+      type:
+        - military_casualties_monthly
+
+    columns:
+      - name: conflict_code
+        type: string
+        nullable: false
+        comment: "DCAS conflict key: OEFU, OO, OFS, OIR, OND, OIF, OEF; PK component"
+      - name: conflict_name
+        type: string
+        nullable: false
+        comment: "Operation Epic Fury, Overseas Operations, Operation Freedom's Sentinel, Operation Inherent Resolve, Operation New Dawn, Operation Iraqi Freedom or Operation Enduring Freedom"
+      - name: month
+        type: string
+        nullable: false
+        comment: "Calendar month YYYY-MM as DCAS tabulates it; PK component"
+      - name: service
+        type: string
+        nullable: false
+        comment: "Army, Navy, Marine Corps, Air Force or Space Force; PK component"
+      - name: hostile_deaths
+        type: long
+        nullable: false
+        comment: "Deaths from hostile action in the month"
+      - name: non_hostile_deaths
+        type: long
+        nullable: false
+        comment: "Non-hostile deaths (accident, illness and the like) in the month"
+      - name: total_deaths
+        type: long
+        nullable: false
+        comment: "All deaths in the month"
+      - name: wounded_in_action
+        type: long
+        nullable: false
+        comment: "Wounded in action in the month"
+      - name: data_as_of
+        type: string
+        nullable: false
+        comment: "DCAS extraction date of the report (YYYY-MM-DD)"
+
+    source:
+      type: http
+      # Placeholder URL: DcasCasualtiesProvider requests each conflict's report itself.
+      url: "https://dcas.dmdc.osd.mil/dcas/api/report"
+      method: GET
+      response:
+        format: json  # ignored: DcasCasualtiesProvider returns rows directly
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.officials.DcasCasualtiesProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=military_casualties_monthly/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/officials"
+        tableName: military_casualties_monthly
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  # ---------------------------------------------------------------------------
   # FEDERAL_WORKFORCE_BY_AGENCY — OPM Federal Workforce Data, monthly Status snapshot
   # ---------------------------------------------------------------------------
   - name: federal_workforce_by_agency
@@ -2389,6 +2571,10 @@ partitionedTables:
 # ============================================================================
 
 constraints:
+  military_casualties_by_category:
+    primaryKey: [conflict_code, casualty_group, casualty_category, service]
+  military_casualties_monthly:
+    primaryKey: [conflict_code, month, service]
   federal_workforce_by_agency:
     primaryKey: [snapshot_month, agency_code, agency_subelement_code, agency_subelement, state_abbr, country_name]
   federal_workforce_flows:
