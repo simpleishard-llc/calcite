@@ -674,6 +674,10 @@ partitionedTables:
       format: iceberg
       partition:
         columns: [year, month]
+      options:
+        # A year of requests outlasts a run window. Each fetch unit is one (year, month)
+        # partition, so a finished month is published on its own and later runs skip it.
+        commitPerPartition: true
       output:
         pattern: "year={year}/month={month}/"
       iceberg:
@@ -768,6 +772,10 @@ partitionedTables:
       format: iceberg
       partition:
         columns: [year, month]
+      options:
+        # A year of requests outlasts a run window. Each fetch unit is one (year, month)
+        # partition, so a finished month is published on its own and later runs skip it.
+        commitPerPartition: true
       output:
         pattern: "year={year}/month={month}/"
       iceberg:
