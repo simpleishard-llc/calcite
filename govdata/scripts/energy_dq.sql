@@ -3162,6 +3162,101 @@ SELECT '=== WORKER COVERAGE (T8) ===' AS section;
 SELECT tbl, status, detail FROM dq_results WHERE test = 'T8_worker_coverage' ORDER BY tbl;
 
 -- ============================================================
+-- nrc_research_reactors (NRC Facility Finder, static snapshot; 29 reactors on 2026-12-17)
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'nrc_research_reactors', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/nrc_research_reactors', allow_moved_paths := true);
+
+-- T2: row_count (29 research and test reactors on 2026-12-17)
+INSERT INTO dq_results
+SELECT
+  'energy', 'nrc_research_reactors', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 25 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 25, 'expected >= 25 research and test reactors'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/nrc_research_reactors', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/nrc_research_reactors', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'nrc_research_reactors', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/nrc_research_reactors', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+) t;
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT
+  'energy', 'nrc_research_reactors', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/nrc_research_reactors', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'nrc_research_reactors', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'facility_slug, docket_number or license_number IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/nrc_research_reactors', allow_moved_paths := true)
+WHERE facility_slug IS NULL OR docket_number IS NULL OR license_number IS NULL;
+
+-- T7: expected values - anchors from the NRC pages (Oregon State R-106 1,100 kW; NIST TR-5 20,000 kW;
+-- Missouri 10,000 kW), 8-digit dockets, power range, license dates in the research-reactor era
+INSERT INTO dq_results
+SELECT
+  'energy', 'nrc_research_reactors', 'T7_expected_values',
+  CASE WHEN anchors = 3 AND bad_docket = 0 AND bad_power = 0 AND bad_date = 0 AND bad_state = 0
+    THEN 'pass' ELSE 'fail' END,
+  anchors, 3,
+  printf('anchors=%d bad_docket=%d bad_power=%d bad_date=%d bad_state=%d',
+    anchors, bad_docket, bad_power, bad_date, bad_state)
+FROM (
+  SELECT
+    COUNT(*) FILTER (WHERE (license_number = 'R-106' AND power_level_kw = 1100 AND state_abbr = 'OR')
+      OR (license_number = 'TR-5' AND power_level_kw = 20000 AND state_abbr = 'MD')
+      OR (license_number = 'R-103' AND power_level_kw = 10000 AND state_abbr = 'MO')) AS anchors,
+    COUNT(*) FILTER (WHERE NOT regexp_matches(docket_number, '^0500[0-9]{4}$')) AS bad_docket,
+    COUNT(*) FILTER (WHERE power_level_kw <= 0 OR power_level_kw > 25000) AS bad_power,
+    COUNT(*) FILTER (WHERE operating_license_issued < DATE '1950-01-01'
+      OR operating_license_issued > current_date) AS bad_date,
+    COUNT(*) FILTER (WHERE NOT regexp_matches(state_abbr, '^[A-Z]{2}$')) AS bad_state
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/nrc_research_reactors', allow_moved_paths := true)
+) x;
+
+-- T8: duplicate guard on the primary key
+INSERT INTO dq_results
+SELECT
+  'energy', 'nrc_research_reactors', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate facility_slug or docket_number'
+FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/nrc_research_reactors', allow_moved_paths := true) GROUP BY facility_slug HAVING COUNT(*) > 1
+  UNION ALL
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/nrc_research_reactors', allow_moved_paths := true) GROUP BY docket_number HAVING COUNT(*) > 1
+) d;
+
+-- ============================================================
 -- Final verdict
 -- ============================================================
 SELECT
