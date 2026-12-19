@@ -1240,19 +1240,34 @@ FROM (
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/crdc_schools', allow_moved_paths=true)
 );
 
--- crdc_schools: year cadence {2013,2015,2017,2020,2021,2022}
+-- crdc_schools: year cadence {2013,2015,2017,2020,2021,2022,2023}
 -- CRDC is biennial; Urban Institute API used start-year through 2017-18 (years 2013,2015,2017)
 -- then switched to end-year from 2019-20 onward (years 2020,2022).
--- 2021 = 2020-21 survey cycle, published separately by OCR.
+-- 2023 = 2023-24, from the OCR public-use files (CrdcSchoolsProvider).
 INSERT INTO dq_results
 SELECT 'edu', 'crdc_schools', 'year_cadence',
   CASE WHEN bad > 0 THEN 'fail' ELSE 'pass' END,
   CAST(bad AS VARCHAR), '0',
   'distinct years: ' || vals
 FROM (
-  SELECT SUM(CASE WHEN year NOT IN (2013,2015,2017,2020,2021,2022) THEN 1 ELSE 0 END) AS bad,
+  SELECT SUM(CASE WHEN year NOT IN (2013,2015,2017,2020,2021,2022,2023) THEN 1 ELSE 0 END) AS bad,
          STRING_AGG(DISTINCT CAST(year AS VARCHAR), ', ' ORDER BY CAST(year AS VARCHAR)) AS vals
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/crdc_schools', allow_moved_paths=true)
+);
+
+-- crdc_schools 2023-24: three topics from the OCR files, each with data in its own columns
+INSERT INTO dq_results
+SELECT 'edu', 'crdc_schools', 'collection_2023_24',
+  CASE WHEN topics = 3 AND charter > 0 AND firearm > 0 AND fte > 0 THEN 'pass' ELSE 'fail' END,
+  CAST(topics AS VARCHAR), '3',
+  'charter=' || charter || ' firearm=' || firearm || ' teacher_rows=' || fte
+FROM (
+  SELECT COUNT(DISTINCT crdc_topic) AS topics,
+         COUNT(*) FILTER (WHERE charter_crdc = 1) AS charter,
+         COUNT(*) FILTER (WHERE firearm_incident_ind = 1) AS firearm,
+         COUNT(*) FILTER (WHERE teachers_fte_crdc > 0) AS fte
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/crdc_schools', allow_moved_paths=true)
+  WHERE year = 2023
 );
 
 -- ipeds_institutions: sector must be -1–9 (-1 = IPEDS unknown/not applicable)

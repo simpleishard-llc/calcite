@@ -348,8 +348,8 @@ run_biennial_cadence() {
   fi
 
   if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "crdc_schools"; then
-    run_edu_model "edu-biennial-crdc" \
-      '"crdc_schools"' "$BIENNIAL_START"
+    GOVDATA_START_YEAR="$CRDC_START" run_edu_model "edu-biennial-crdc" \
+      '"crdc_schools"' "$CRDC_START"
   fi
 }
 
