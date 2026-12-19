@@ -2218,7 +2218,8 @@ partitionedTables:
     comment: >
       U.S. military deaths and wounded in action by month, conflict and service branch from the
       Defense Casualty Analysis System: one row per conflict x month x service. total_deaths is
-      hostile_deaths plus non_hostile_deaths. Months DCAS does not list are absent, not zero rows.
+      hostile_deaths plus non_hostile_deaths. Months DCAS does not list are absent, not zero rows;
+      month is null for the casualties DCAS does not date, so sum all rows for a conflict total.
       Iran war: DCAS reports it under Operation Epic Fury (OEFU) and, for casualties from
       7 July 2026, separately under Overseas Operations (OO), DCAS's own label; add the two for a
       total since February 2026 and say that OO is how DCAS files the later casualties. Counts are
@@ -2241,8 +2242,8 @@ partitionedTables:
         comment: "Operation Epic Fury, Overseas Operations, Operation Freedom's Sentinel, Operation Inherent Resolve, Operation New Dawn, Operation Iraqi Freedom or Operation Enduring Freedom"
       - name: month
         type: string
-        nullable: false
-        comment: "Calendar month YYYY-MM as DCAS tabulates it; PK component"
+        nullable: true
+        comment: "Calendar month YYYY-MM as DCAS tabulates it; PK component. Null on the OIF rows for casualties DCAS counts in the conflict total without dating them"
       - name: service
         type: string
         nullable: false

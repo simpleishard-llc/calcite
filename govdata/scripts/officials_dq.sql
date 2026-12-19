@@ -1495,7 +1495,7 @@ SELECT 'officials', 'military_casualties_monthly', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
   n, 0, 'No null PK component'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/military_casualties_monthly', allow_moved_paths := true)
-      WHERE conflict_code IS NULL OR month IS NULL OR service IS NULL);
+      WHERE conflict_code IS NULL OR service IS NULL);
 
 INSERT INTO dq_results
 SELECT 'officials', 'military_casualties_monthly', 'T7_expected_values',
