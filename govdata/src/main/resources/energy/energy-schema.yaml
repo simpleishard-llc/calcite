@@ -326,12 +326,12 @@ dimension_values:
     # https://www.eia.gov/petroleum/supply/monthly/pdf/psmnotes.pdf
     dataMonthLag: 2
 
-  # MSHA coal mines year range (MinesProdYearly contains all history; transformer filters by year)
+  # MSHA coal mines year range (MinesProdYearly contains all history; transformer filters by year).
+  # No dataLag: the file carries the in-progress year, so the requested year is the data year.
   msha_coal_years: &msha_coal_years
     type: yearRange
     start: "${GOVDATA_START_YEAR:2010}"
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
-    dataLag: 1
 
 # ============================================================================
 # PARTITIONED TABLES
