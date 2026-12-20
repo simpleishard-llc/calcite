@@ -3413,10 +3413,39 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Senate roll-call vote and floor statements show Democrats withholding cooperation on the National Defense Authorization Act, with the votes cast against it by Democrats being a majority of the caucus. False if the roll call shows substantial Democratic support or cooperation. Cannot be determined if the record does not settle it, because 'adamantly opposed to doing anything on defense' is a characterization of private positions and partly a matter of degree.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Senate roll call 340 (Dec 20, 2026; cloture on the motion to proceed to the FY2027 NDAA, S. 4784) failed 56-42; 41 of 46 Democrats voted nay, 4 voted yea and 1 did not vote, so the \"no cooperation\" and majority-against parts hold. Whether Democrats are \"adamantly opposed to doing anything on defense\" is a characterization the record does not settle; the Fox articles tie the opposition to Iran war limits and the $1.15 trillion topline, and report Democrats were willing to back about $100B in war supplemental funding paired with non-defense spending.",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT vote_chamber, roll_number, bill_type, bill_number, action_date, action_text FROM law.bill_recorded_votes WHERE vote_congress=119 AND vote_chamber='Senate' AND ((bill_type='s' AND bill_number=4784) OR (bill_type='hr' AND bill_number IN (8800,11244))) ORDER BY action_date"
+    },
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT party, vote_cast, count(*) n FROM law.member_roll_call_votes WHERE chamber='Senate' AND \"year\"=2026 AND roll_number=195 GROUP BY party, vote_cast ORDER BY party, vote_cast"
+    },
+    {
+     "label": "Senate roll call vote 340, S. 4784 cloture on motion to proceed",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00340.xml"
+    },
+    {
+     "label": "Fox News story containing the Thune quote",
+     "url": "https://www.foxnews.com/politics/senate-overnight-scramble-ends-historic-pentagon-setback-last-minute-wins-trump"
+    },
+    {
+     "label": "Fox News companion story on Democrats blocking the NDAA",
+     "url": "https://www.foxnews.com/politics/senate-dems-draw-rare-line-against-must-pass-pentagon-bill"
+    },
+    {
+     "label": "Senate roll call vote 300 (H.R. 2913, Ukraine, checked and ruled out as the NDAA vote)",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00300.xml"
+    }
+   ],
+   "check_run": "q219/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3509,10 +3538,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if there are documented FISA abuses affecting Americans, such as FISC opinions, DOJ Inspector General reports, or FBI compliance reviews showing improper queries or applications. False if those records show no such abuse. Cannot be determined if the record does not settle it, because 'potential for' abuse is a prediction and 'abuse' and 'at the expense of law-abiding Americans' turn on definition.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "DOJ OIG report 26-002 documents years of noncompliant FBI Section 702 queries of U.S. persons (2016 onward), including batch queries of over 19,000 campaign donors, queries of members of Congress, and over 60,000 mislabeled queries in 2021. It also quotes FISC orders of 2018 and 2021 finding \"demonstrated risks of serious error and abuse\" and problems that are \"substantial and persistent.\" The report finds compliance improved after 2024, and the \"potential for\" part is a prediction the record does not settle.",
+   "evidence": [
+    {
+     "label": "DOJ OIG report 26-002 (Oct 2025), executive summary and history section",
+     "url": "https://oig.justice.gov/sites/default/files/reports/26-002_0.pdf"
+    },
+    {
+     "label": "Fox News story carrying Lee's quote",
+     "url": "https://www.foxnews.com/politics/senate-overnight-scramble-ends-historic-pentagon-setback-last-minute-wins-trump"
+    }
+   ],
+   "check_run": "q220/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3541,10 +3579,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Article III of the Constitution and federal law (federal judges hold office during good behavior) provide life tenure for federal judges, including Article III judges confirmed by the Senate. False if the statute or Constitution provides fixed terms for the judges meant. Cannot be determined if it is unclear which judges Barrasso means, since some federal judges (bankruptcy, magistrate, Court of Federal Claims) serve fixed terms.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Article III, Section 1 of the Constitution says federal judges of the supreme and inferior Courts \"shall hold their Offices during good Behaviour,\" which is tenure for life absent impeachment and removal. The Fox News story shows Barrasso was speaking about Senate-confirmed judicial nominees (Article III judges) and said \"lifetime appointments,\" so the fixed-term judges named in the test are not the ones meant.",
+   "evidence": [
+    {
+     "label": "officials.federal_judges (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#federal_judges-table",
+     "askamerica": true,
+     "sql": "SELECT termination_reason_1, COUNT(*) AS n FROM officials.federal_judges GROUP BY termination_reason_1 ORDER BY n DESC FETCH FIRST 8 ROWS ONLY"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/senate-overnight-scramble-ends-historic-pentagon-setback-last-minute-wins-trump"
+    },
+    {
+     "label": "National Archives Constitution transcript",
+     "url": "https://www.archives.gov/founding-docs/constitution-transcript"
+    }
+   ],
+   "check_run": "q221/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
