@@ -5529,10 +5529,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the NDAA was enacted in each fiscal year from FY1962 through FY2026 (65 consecutive years), per congress.gov public law records. False if any of those years lacks an enacted NDAA. Cannot be determined if the count of years is itself in dispute, since a single missing year makes it false.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse shows an enacted NDAA for every year FY2012–FY2026, ending with FY2026 as P.L. 119-60 (Dec 18, 2025); FY2027 is not yet enacted, so 65 is the FY1962–FY2026 count. Holland & Knight calls FY2026 the \"65th consecutive\" NDAA, and CRS's FY2026 NDAA report cites CRS 98-756 (FY1961-FY2021) as its source, but I did not read any document confirming each year FY1962–FY2011.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text, law_number FROM law.bills WHERE (title ILIKE '%National Defense Authorization Act for Fiscal Year%') AND congress >= 112 AND bill_type IN ('s','hr') AND (law_number IS NOT NULL OR bill_number IN (4784,8800,11244)) ORDER BY congress, bill_type, bill_number"
+    },
+    {
+     "label": "Congressional Record, Wicker floor remarks 2026-12-18",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6710-3.htm"
+    },
+    {
+     "label": "Holland & Knight, FY2026 NDAA alert",
+     "url": "https://hklaw.com/en/insights/publications/2025/12/fy-2026-national-defense-authorization-act"
+    },
+    {
+     "label": "CRS IN12653, FY2026 NDAA status",
+     "url": "https://www.everycrsreport.com/reports/IN12653.html"
+    }
+   ],
+   "check_run": "q234/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5561,10 +5580,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Constitution and congressional rules show bills not enacted by the end of a Congress (January 3) expire and must be reintroduced. False if a procedure allows unenacted bills to carry over. Cannot be determined if the exact end date is in doubt.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The 20th Amendment ends senators' and representatives' terms at noon on the 3d day of January, and a Senate-hosted archive page says bills not passed by both chambers are \"considered dead, unless they are reintroduced in the new Congress.\" The date is Jan 3, 2027, and no carry-over procedure is stated in the sources I read.",
+   "evidence": [
+    {
+     "label": "Archives.gov, Amendments 11-27 (20th Amendment, Sec. 1)",
+     "url": "https://www.archives.gov/founding-docs/amendments-11-27"
+    },
+    {
+     "label": "Bingaman Senate office archive page (Senate-hosted, 2010)",
+     "url": "https://bingaman.unm.edu/sites/default/files/webarchives/bingaman.senate.gov02/12622-www.bingaman.senate.gov_policy_20101215-02.cfm"
+    }
+   ],
+   "check_run": "q234/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5593,10 +5621,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of the FY2027 NDAA (on congress.gov) provides a 6 percent basic pay raise for junior enlisted personnel. False if the text provides a different amount or no such increase. Cannot be determined if the record does not settle it, because 'some of our lower ranking members' is vague and the bill may state raises only in general terms.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "H.R. 11244 as introduced (Dec 8, 2026), Sec. 601, says the President \"may increase\" basic pay for FY2027 by \"not more than 5.0 percent\" for officers O-4 and above and \"not more than 6.0 percent\" for all other members. That is a 6.0% ceiling on a discretionary increase, not a stated 6% raise. The Senate-reported S. 4784 (Sec. 602) instead sets a flat 3.6% for all members, so the text does not settle a 6% raise for junior enlisted personnel.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text, law_number FROM law.bills WHERE (title ILIKE '%National Defense Authorization Act for Fiscal Year%') AND congress >= 112 AND bill_type IN ('s','hr') AND (law_number IS NOT NULL OR bill_number IN (4784,8800,11244)) ORDER BY congress, bill_type, bill_number"
+    },
+    {
+     "label": "H.R. 11244 as introduced, HTML, Sec. 601",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
+    },
+    {
+     "label": "S. 4784 as reported, Sec. 602",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4784rs/html/BILLS-119s4784rs.htm"
+    },
+    {
+     "label": "Congressional Record, Wicker remarks",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6710-3.htm"
+    }
+   ],
+   "check_run": "q234/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5625,10 +5672,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the FY2027 NDAA's military construction tables (on congress.gov) total $14 billion of new projects spread over 40 states. False if the totals or number of states differ materially. Cannot be determined if the tables are not final or the counting of projects by state is ambiguous.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "In H.R. 11244 as introduced, the funding table totals about $25.7B for military construction, and the project lines list about 39 states, plus Guam, Puerto Rico, D.C. and Wake Island. The state count is close to Wicker's 40, but the dollar total matches neither $14B nor any defined \"new projects\" subset. The project lines also sum to far more than the funding table (for example, Puget Sound Naval Shipyard is listed at $14.76B while the Navy subtotal is about $6.8B), so the tables look internally unreliable and not final.",
+   "evidence": [
+    {
+     "label": "H.R. 11244 as introduced, HTML funding table",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
+    },
+    {
+     "label": "H.R. 11244 as introduced, PDF, Secs. 2101-2606 (pp. 1817-1852)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/pdf/BILLS-119hr11244ih.pdf"
+    },
+    {
+     "label": "Congressional Record, Wicker remarks",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6710-3.htm"
+    }
+   ],
+   "check_run": "q234/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5657,10 +5717,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of the FY2027 NDAA contains 38 multiyear procurement authorities for munitions and aircraft. False if the count in the text differs. Cannot be determined if the text is unavailable or counting provisions is ambiguous.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "H.R. 11244 (the Rogers FY2027 NDAA, with Division E, a Joint Explanatory Statement section and Fix Our Forests) has multiyear sections for armored multi-purpose vehicles, infantry squad vehicles, Arleigh Burke destroyers, John Lewis oilers, E-2D aircraft, F-15EX and F-35. It also has a combined section 807 with a seven-year list (including PAC-3, PrSM, SM-6 and AMRAAM) and a five-year list. I could not read all of section 807, and \"38 authorities\" has no defined unit (sections or programs), so I could not confirm or refute the count. S. 4784 as reported has fewer such sections.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6710-3",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6710-3.htm"
+    },
+    {
+     "label": "H.R. 11244 ih",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
+    },
+    {
+     "label": "S. 4784 rs",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4784rs/html/BILLS-119s4784rs.htm"
+    }
+   ],
+   "check_run": "q235/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5689,10 +5762,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of the FY2027 NDAA authorizes the Secretary of Defense to establish an Autonomous Warfare Command. False if the text lacks such a provision. Cannot be determined if the final text is unavailable.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "H.R. 11244 as introduced (Dec 8, 2026) provides that the Secretary of Defense \"may establish under section 161 of title 10... a unified combatant command for autonomous warfare, to be known as the 'United States Autonomous Warfare Command'\". The text I read is the introduced bill, not an enrolled or final text. The Senate-reported S. 4784 has no such provision, so this holds for the House-introduced package text only.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND ((bill_type='hr' AND bill_number=11244) OR (bill_type='s' AND bill_number=4784))"
+    },
+    {
+     "label": "H.R. 11244 ih",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
+    },
+    {
+     "label": "S. 4784 rs",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4784rs/html/BILLS-119s4784rs.htm"
+    },
+    {
+     "label": "Congressional Record S6710-3",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6710-3.htm"
+    }
+   ],
+   "check_run": "q235/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5721,10 +5813,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a section-by-section comparison of the House and Senate versions of the FY2027 NDAA shows they are about 99 percent identical. False if the share of differing text is clearly larger. Cannot be determined if the record does not settle it, because 'percent identical' has no defined measure.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The two texts differ visibly. The Autonomous Warfare Command is in H.R. 11244 but not S. 4784, and the multiyear sections are not the same set. H.R. 11244 also has added divisions (Water Resources, Fix Our Forests, State Department authorization). \"99 percent identical\" has no defined measure, and Wicker also describes the House-Senate differences as \"minor\", so no ordinary reading is ruled out or confirmed.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6710-3",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6710-3.htm"
+    },
+    {
+     "label": "H.R. 11244 ih",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
+    },
+    {
+     "label": "S. 4784 rs",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4784rs/html/BILLS-119s4784rs.htm"
+    }
+   ],
+   "check_run": "q235/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5753,10 +5858,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a Senate roll-call vote or whip count shows 60 or more senators, and a veto-proof majority, supporting the bill. False if the count is below 60 or a veto-proof number (67) is not reached when 'veto-proof' is read as two-thirds. Cannot be determined if no vote has been taken and support is only predicted.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The statement was a prediction made before any vote. Senate roll call 340 (Dec 20, after the speech) was cloture on the motion to proceed to S. 4784. It was rejected 56-42 with 2 not voting (McConnell, Murphy), below 60 and far below 67. That is a procedural vote, not passage, and it does not measure the passage majority Wicker described. The House failed a suspension vote on H.R. 11244 on Dec 16, 205-216.",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT vote_chamber, roll_number, vote_date, action_text FROM law.bill_recorded_votes WHERE vote_congress=119 AND vote_date >= '2026-12-01' FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "Senate roll call 340",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00340.xml"
+    },
+    {
+     "label": "Congressional Record S6710-3",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6710-3.htm"
+    }
+   ],
+   "check_run": "q235/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
