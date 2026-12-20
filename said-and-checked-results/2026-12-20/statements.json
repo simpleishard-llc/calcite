@@ -1697,10 +1697,31 @@
    "kind": "factual",
    "test": "True if the State Department's congressional notification of arms sales to Israel (via DSCA notices) totals about $6 billion in offensive weapons. False if the notified total is materially different or the items are not offensive weapons. Cannot be determined if the record does not settle it, because 'offensive' is not a formal DSCA category and the characterization is a matter of interpretation.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Reporting puts the Israel items at about $7.0bn ($2.8bn bombs and warheads, $3.2bn Boeing guided munitions, $1bn interceptors), so about $6bn if the interceptors are excluded as defensive. I could not read the DSCA notices to confirm the figures, and \"offensive\" is not a DSCA category.",
+   "evidence": [
+    {
+     "label": "Guardian/Reuters, Trump administration reportedly moves to send Israel $7bn in offensive weapons",
+     "url": "https://www.theguardian.com/us-news/2026/dec/19/trump-israel-weapons"
+    },
+    {
+     "label": "ABC News (Reuters/NYT relay)",
+     "url": "https://www.abc.net.au/news/2026-12-20/7-billion-dollar-us-weapons-sale-to-israel-condemned/107520944"
+    },
+    {
+     "label": "Political.org, State Department notifies Congress of nearly $7 billion in Israel arms sales",
+     "url": "https://political.org/2026/12/18/state-department-notifies-congress-of-nearly-7-billion-in-israel-arms-sales-over-senior-democrats-holds/"
+    },
+    {
+     "label": "Yahoo/The Hill, Shaheen condemns State Department's over $6 billion weapons sale",
+     "url": "https://www.yahoo.com/news/politics/articles/shaheen-condemns-state-department-over-154556575.html"
+    },
+    {
+     "label": "Senate Foreign Relations Committee, Shaheen press release",
+     "url": "https://www.foreign.senate.gov/press/dem/release/ranking-member-shaheen-condemns-state-departments-6-billion-offensive-weapons-sale-to-israel-despite-congressional-objections"
+    }
+   ],
+   "check_run": "q211/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1801,10 +1822,29 @@
    "kind": "factual",
    "test": "True if records show both the FDA and Congress confirmed, at Hawley's request, that the Senate health package protects the citizen-petition tool used by women's and pro-life groups, such as a letter, statement, or floor colloquy. False if no such confirmation exists. Cannot be determined if the record does not settle it, because whether the provision 'protects' that tool depends on a legal reading of Section 603.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Fox reports that Cassidy's floor speech said Section 603 is not intended to limit good-faith petitions, including those on abortion drugs. The FDA part rests only on an unnamed source's claim of a \"concession\", with no FDA letter or statement. I could not read the Congressional Record text or find Section 603 in the bill text I loaded, and whether the package \"protects\" the tool depends on a legal reading of Section 603.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND title ILIKE '%Health Care Extenders%' FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "Fox News story (Hawley backs year-end health package)",
+     "url": "https://www.foxnews.com/politics/hawley-secures-fda-concession-abortion-pill-challenges-backs-year-end-health-bill"
+    },
+    {
+     "label": "Congressional Record 2026-12-18 Senate page (searched, no matches for 603, citizen petition or Hawley)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS1.htm"
+    },
+    {
+     "label": "H.R. 11321 engrossed House text (searched, no matches for \"citizen petition\" or \"SEC. 603\")",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11321eh/html/BILLS-119hr11321eh.htm"
+    }
+   ],
+   "check_run": "q212/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
