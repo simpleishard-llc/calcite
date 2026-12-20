@@ -11323,8 +11323,8 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of the House and Senate versions of the FY2027 NDAA both contain the NDO Fairness Act language. False if either version lacks it. Cannot be determined if either version's text cannot be located.",
-   "result": "contradicted",
-   "finding": "I read the House-passed NDAA (H.R. 8800, engrossed) and the Senate-reported NDAA (S. 4784) directly. Neither contains section 2705(b) or \"preclusion of notice\" language; their only \"nondisclosure\" hits concern privatized military housing and other unrelated provisions. The December House vehicle, H.R. 11244 (introduced Dec 8; failed on suspension Dec 16, 205-216), does contain it as Sec. 10041, \"Preclusion of notice\", rewriting 2705(b). Still open: whether a Senate-side December text also carries the language. I found none, and the SA 6017 Grassley-Durbin amendment text was not available (the SA 6017 row in law.bill_amendments is empty).",
+   "result": "unsettled",
+   "finding": "The summer House-passed NDAA (H.R. 8800) and the Senate-reported NDAA (S. 4784) do not contain the nondisclosure-order language, but the December House NDAA vehicle, H.R. 11244, does (Sec. 10041, rewriting 18 U.S.C. 2705(b)). Grassley does not say which two versions he means, and no Senate-side December text was available to check.",
    "evidence": [
     {
      "label": "law.bills (queried Dec. 20, 2026)",
@@ -11428,10 +11428,31 @@
    "kind": "factual",
    "test": "True if records of Dolores River legislation efforts (Bennet's office, local stakeholder processes) show over two decades of work in the canyon. False if the process began fewer than twenty years earlier. Cannot be determined if the record does not settle it, because 'over two decades' and who 'knows the landscape best' are not precisely measurable.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Congressional Record text matches the quote. Bennet's office dates the stakeholder process to 2008 (the Lower Dolores Plan Working Group, formed by the Dolores River Dialogue), which is about 18 years before December 2026. A rancher quoted on Bennet's site says he has worked on the proposal \"since 2008\", and KSJD says \"more than a decade and a half\". San Miguel County's March 2025 letter says \"nearly two decades\". The Dolores River Dialogue itself dates to 2004 by a search snippet I did not open. That would be about 22 years if \"work in the canyon\" includes it.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6734, Dec 18 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6734-2.htm"
+    },
+    {
+     "label": "Bennet/Hickenlooper introduction release, Mar 2023",
+     "url": "https://www.bennet.senate.gov/public/index.cfm/2023/3/bennet-hickenlooper-introduce-dolores-river-national-conservation-area-and-special-management-area-act"
+    },
+    {
+     "label": "San Miguel County letter, Mar 5 2025",
+     "url": "https://www.bennet.senate.gov/san-miguel-county-support-letter-2025"
+    },
+    {
+     "label": "KSJD, Dec 26 2025",
+     "url": "https://www.ksjd.org/podcast/ksjd-local-newscasts/2025-12-26/proponents-hope-dolores-river-nca-legislation-will-pass-this-time"
+    },
+    {
+     "label": "Hickenlooper/Bennet hearing release, Jul 2023",
+     "url": "https://www.hickenlooper.senate.gov/press_releases/hickenlooper-bennet-testify-in-support-of-dolores-river-national-conservation-area-and-special-management-area-act-and-core-act-at-senate-energy-and-natural-resources-committee-hearing/"
+    }
+   ],
+   "check_run": "q274/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11462,10 +11483,27 @@
    "kind": "factual",
    "test": "True if letters or resolutions of support from county commissioners in five southwest Colorado counties, the Ute Mountain Ute Tribe, agricultural, mining and conservation groups are on record. False if any of the named groups has filed opposition. Cannot be determined if the record does not settle it, because 'all support' depends on every named group's position being documented.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Bennet's 2023 release lists as supporters the Ute Mountain Ute Tribe and Montezuma, San Miguel, Dolores, Archuleta and La Plata Counties, plus conservation groups. It also names ranching voices and \"energy companies\" among the participants, which is not the same as documented mining support. San Miguel County's 2025 letter supports the bill, and KSJD reports the three-county commissioners and the Tribe in support. No mining-interest letter was read. KSJD also reports local critics of the bill's management structure at a Montezuma County meeting. A search snippet I did not open says the Dolores Water Conservancy District reviewed the bill and does not support it. Because \"all support\" is not documented for every named group, it cannot be settled.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6734, Dec 18 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6734-2.htm"
+    },
+    {
+     "label": "Bennet/Hickenlooper introduction release, Mar 2023",
+     "url": "https://www.bennet.senate.gov/public/index.cfm/2023/3/bennet-hickenlooper-introduce-dolores-river-national-conservation-area-and-special-management-area-act"
+    },
+    {
+     "label": "San Miguel County letter, Mar 5 2025",
+     "url": "https://www.bennet.senate.gov/san-miguel-county-support-letter-2025"
+    },
+    {
+     "label": "KSJD, Dec 26 2025",
+     "url": "https://www.ksjd.org/podcast/ksjd-local-newscasts/2025-12-26/proponents-hope-dolores-river-nca-legislation-will-pass-this-time"
+    }
+   ],
+   "check_run": "q274/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
