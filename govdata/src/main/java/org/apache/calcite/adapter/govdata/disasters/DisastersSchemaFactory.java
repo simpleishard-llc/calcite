@@ -65,6 +65,7 @@ public class DisastersSchemaFactory implements GovDataSubSchemaFactory {
   static {
     Map<String, String> m = new HashMap<String, String>();
     m.put("disaster_declarations", "fema");
+    m.put("disaster_declaration_denials", "fema");
     m.put("public_assistance_projects", "fema");
     m.put("hazard_mitigation_projects", "fema");
     m.put("nfip_claims", "fema");

@@ -303,6 +303,166 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # DISASTER DECLARATION DENIALS — FEMA OpenFEMA DeclarationDenials (v1)
+  # ---------------------------------------------------------------------------
+  - name: disaster_declaration_denials
+    pattern: "type=disaster_declaration_denials/year=*/*.parquet"
+    # A turndown is final once recorded; recent years are re-fetched in case FEMA adds late rows
+    lookbackPeriods: 1
+    partitions: *standard_partitions
+    comment: >
+      Governor and tribal requests for a presidential disaster declaration that
+      FEMA turned down (current_request_status = 'Turndown' for every row). One
+      row per denied request, 1953 to present, partitioned by the calendar year
+      of the request (declaration_request_date), not the incident year. Use it
+      with disaster_declarations (issued declarations only) to compute approval
+      and denial rates by state, year, incident type or request type
+      (declaration_request_type 'Major Disaster' or 'Emergency'). Does not link
+      to disaster_declarations by disaster_number: a denied request never
+      receives one; incident_id is FEMA's incident key. Carries state_abbr and
+      state name only, no FIPS code. Requests withdrawn or still pending are not
+      in the source. One source row has a mistyped request date in year 0999 and
+      therefore falls outside every year partition. Refreshed daily.
+      Source: fema.gov/api/open/v1/DeclarationDenials.
+
+    dimensions:
+      type:
+        - disaster_declaration_denials
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:1953}"
+        minYear: 1953
+        end: "${GOVDATA_END_YEAR:current}"
+
+    columns:
+      - name: declaration_request_number
+        type: integer
+        nullable: true
+        comment: FEMA declaration request number
+      - name: region
+        type: integer
+        nullable: true
+        comment: FEMA region number (1-10)
+      - name: state_abbr
+        type: string
+        nullable: true
+        comment: 2-letter state or territory code of the requester (FK to geo.state_ref)
+      - name: state
+        type: string
+        nullable: true
+        comment: State or territory name
+      - name: tribal_request
+        type: boolean
+        nullable: true
+        comment: Whether the request came from a tribal government
+      - name: declaration_request_date
+        type: date
+        nullable: true
+        comment: Date the governor or tribal leader submitted the request
+      - name: declaration_request_type
+        type: string
+        nullable: true
+        comment: Major Disaster or Emergency
+      - name: incident_name
+        type: string
+        nullable: true
+        comment: Incident name as FEMA recorded it (e.g. 'OK-Tulsa Flooding-5-6-00')
+      - name: requested_incident_types
+        type: string
+        nullable: true
+        comment: Incident type(s) named in the request (e.g. Flood, Tornado, Mud/Landslide)
+      - name: requested_incident_begin_date
+        type: date
+        nullable: true
+        comment: Incident start date stated in the request
+      - name: requested_incident_end_date
+        type: date
+        nullable: true
+        comment: Incident end date stated in the request (null if not given)
+      - name: current_request_status
+        type: string
+        nullable: true
+        comment: Request outcome; 'Turndown' for every row in this source
+      - name: request_status_date
+        type: date
+        nullable: true
+        comment: Date the denial was issued
+      - name: ih_program_requested
+        type: boolean
+        nullable: true
+        comment: Individuals and Households Program requested
+      - name: ia_program_requested
+        type: boolean
+        nullable: true
+        comment: Individual Assistance requested
+      - name: pa_program_requested
+        type: boolean
+        nullable: true
+        comment: Public Assistance requested
+      - name: hm_program_requested
+        type: boolean
+        nullable: true
+        comment: Hazard Mitigation requested
+      - name: incident_id
+        type: long
+        nullable: true
+        comment: FEMA incident key
+      - name: incident_begin_date
+        type: date
+        nullable: true
+        comment: Incident start date as FEMA recorded it
+      - name: id
+        type: string
+        nullable: false
+        comment: OpenFEMA row UUID (PK)
+
+    source:
+      type: http
+      url: "https://www.fema.gov/api/open/v1/DeclarationDenials"
+      method: GET
+      parameters:
+        $filter: "declarationRequestDate ge '{year}-01-01T00:00:00.000z' and declarationRequestDate le '{year}-12-31T23:59:59.999z'"
+        $orderby: "id"
+        $inlinecount: "allpages"
+      response:
+        format: json
+        dataPath: "DeclarationDenials"
+        pagination:
+          type: OFFSET
+          pageSize: 1000
+          limitParam: "$top"
+          offsetParam: "$skip"
+          countPath: "metadata.count"
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 500, 503]
+        maxRetries: 4
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.disasters.FemaDeclarationDenialsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=disaster_declaration_denials/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/disasters"
+        tableName: disaster_declaration_denials
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # PUBLIC ASSISTANCE PROJECTS — FEMA PublicAssistanceFundedProjectsDetails (v2)
   # ---------------------------------------------------------------------------
   - name: public_assistance_projects
@@ -4296,6 +4456,14 @@ constraints:
         targetSchema: geo
         targetTable: counties
         targetColumns: [county_fips]
+
+  disaster_declaration_denials:
+    primaryKey: [id]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_abbr]
 
   public_assistance_projects:
     primaryKey: [hash]
