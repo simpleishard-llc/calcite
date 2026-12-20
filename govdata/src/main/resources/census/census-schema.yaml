@@ -7592,7 +7592,10 @@ partitionedTables:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
         end: "${GOVDATA_END_YEAR:current}"
-        dataLag: 3
+        # Data year N is released in August of N+2 (2024 estimates: 2026-08-06), so the newest
+        # published data year is year - 2 from the September after release.
+        dataLag: 2
+        releaseMonth: 9
         descending: true
       geography: *all_geographies
 
