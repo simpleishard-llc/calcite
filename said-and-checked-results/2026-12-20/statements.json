@@ -10373,10 +10373,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Bureau of Justice Statistics data show most criminal convictions occur in state courts rather than federal courts. False if federal courts account for most convictions. Cannot be determined if the measure, such as felonies, is not specified.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "BJS reports that 94% of felony convictions occurred in state courts and 6% in federal courts (2004). Warehouse federal sentencings are about 64,000 per year (FY2022 to FY2025), small beside state felony volume. The test names no measure; I graded on felony convictions, and including misdemeanors would not change the result.",
+   "evidence": [
+    {
+     "label": "crime.ussc_sentencing_counts (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/crime/#ussc_sentencing_counts-table",
+     "askamerica": true,
+     "sql": "SELECT year, SUM(cases) AS federal_sentenced FROM crime.ussc_sentencing_counts WHERE year IN (2022,2023,2024,2025) GROUP BY year ORDER BY year"
+    },
+    {
+     "label": "Felony Sentences in State Courts, 2004 (BJS)",
+     "url": "https://bjs.ojp.gov/library/publications/felony-sentences-state-courts-2004"
+    },
+    {
+     "label": "Congressional Record, Dec 18 2026, S6727",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6727-2.htm"
+    }
+   ],
+   "check_run": "q267/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10405,10 +10420,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if state statutes or legislative records show Kayleigh's Law, providing lifetime protective injunctions, has been enacted or considered in a number of states. False if only one state or none has it. Cannot be determined if the record does not settle it, because 'a number of states' is vague.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "A California State Senate release lists Kayleigh's Law versions as implemented in Arizona, Wisconsin, Colorado, Tennessee, Texas and Virginia, and introduced in Missouri and Wyoming. On the Senate floor page, Senator Booker also says the legislation \"has already passed in numerous States\". Several states satisfy any ordinary reading of \"a number of States\", but I did not read the state statutes themselves.",
+   "evidence": [
+    {
+     "label": "Senator Valladares release (CA Senate)",
+     "url": "https://sr23.senate.ca.gov/content/senator-valladares-introduces-kayleighs-law-strengthen-protections-victims-serious-felonies"
+    },
+    {
+     "label": "WPR on the Wisconsin bill",
+     "url": "https://www.wpr.org/wisconsin-lawmaker-proposes-lifetime-restraining-orders-protect-sexual-assault-survivors"
+    },
+    {
+     "label": "Congressional Record, Dec 18 2026, S6727",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6727-2.htm"
+    }
+   ],
+   "check_run": "q267/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
