@@ -6400,10 +6400,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the October 2026 Fox News poll results show government corruption as voters' top concern, ahead of inflation and the Iran war. False if the poll shows another issue ranked first. Cannot be determined if the poll cannot be located or the question format does not rank concerns.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Fox News's October 9–12, 2026 poll ranks government corruption first among voter concerns (60% extremely concerned), ahead of inflation (58%) and the Iran war (42%). The Hill's report of the same poll gives corruption just ahead of inflation among those extremely or very concerned.",
+   "evidence": [
+    {
+     "label": "Fox News Poll October 2026",
+     "url": "https://www.foxnews.com/politics/fox-news-poll-cost-living-concerns-weigh-gop-midterms"
+    },
+    {
+     "label": "The Hill on Fox poll",
+     "url": "https://thehill.com/homenews/administration/6151433-fox-news-corruption-concerns-poll-midterms/amp/"
+    },
+    {
+     "label": "Fox News Poll September 2026 (open-ended contrast)",
+     "url": "https://www.foxnews.com/politics/fox-news-poll-squeezed-costs-frustrated-voters-turn-democrats.amp"
+    },
+    {
+     "label": "Congressional Record 2026-12-18",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6713.htm"
+    }
+   ],
+   "check_run": "q239/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6432,10 +6449,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if lobbying disclosure records or a tally by an outside organization (such as OpenSecrets or Public Citizen) show more than 350 former members of Congress serving as lobbyists of any kind. False if the count is clearly below 350. Cannot be determined if the record does not settle it, because 'lobbyists of some kind' has no fixed definition.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The speech names no source for 350, and no tally of 350 or more former members serving as lobbyists was found; the nearest figure is a 2011 count of 370 former members in the influence business (at least 285 registered), which I did not open. \"Lobbyists of some kind\" has no fixed definition.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-18",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6713.htm"
+    }
+   ],
+   "check_run": "q239/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6464,10 +6486,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if federal law (18 U.S.C. 207(e)) sets a one-year cooling-off period for former House members and two for former senators before lobbying their former colleagues. False if the statute sets different periods. Cannot be determined if later amendments change the figures.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "18 U.S.C. § 207(e)(1)(A) bars former Senators for 2 years and § 207(e)(1)(B) bars former House Members for 1 year from lobbying contacts with Congress, matching the test.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "select * from law.usc_sections where title_number=18 and section_number='207' fetch first 3 rows only"
+    },
+    {
+     "label": "Congressional Record 2026-12-18",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6713.htm"
+    }
+   ],
+   "check_run": "q239/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6496,10 +6529,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of S. 4524 (BLAST Act) on congress.gov prohibits every current member of the House and Senate from ever registering as a lobbyist or engaging in shadow lobbying for life. False if the text sets a time limit or covers only some members. Cannot be determined if the text is not available.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "S. 4524 as introduced has no time limit. It bars anyone who was a Senator or House Member from registering as a lobbyist or lobbying Congress after leaving office, and it defines a former Member paid for lobbying activities as a lobbyist, which reaches shadow lobbying. It applies only to those who leave office on or after enactment, and its enforcement is by § 216 penalties; the text does not name the Department of Justice.",
+   "evidence": [
+    {
+     "label": "S. 4524 as introduced (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4524is/html/BILLS-119s4524is.htm"
+    },
+    {
+     "label": "Congressional Record 2026-12-18",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6713.htm"
+    }
+   ],
+   "check_run": "q239/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6528,10 +6570,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the number of registered federal lobbyists (Lobbying Disclosure Act records) divided by the 535 members of Congress gives about 25. False if the ratio is materially different. Cannot be determined if the record does not settle it, because the ratio depends on the year and on whether registrants or active lobbyists are counted.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Distinct lobbyists on LDA filings posted in 2023–2026 number about 14,300–15,500, which is 26.7–29.0 per member of Congress. The all-time registry of 89,178 records gives about 167 per member, so \"25\" falls in the range of active-lobbyist counts without matching any single basis exactly.",
+   "evidence": [
+    {
+     "label": "law.lobbying_activity_lobbyists (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#lobbying_activity_lobbyists-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", COUNT(DISTINCT lobbyist_id) AS n FROM law.lobbying_activity_lobbyists WHERE \"year\" IN (2023,2024,2025,2026) GROUP BY \"year\" ORDER BY \"year\""
+    },
+    {
+     "label": "law.lobbyists (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#lobbyists-table",
+     "askamerica": true,
+     "sql": "SELECT COUNT(*) AS n, COUNT(DISTINCT lobbyist_id) AS d FROM law.lobbyists"
+    },
+    {
+     "label": "Congressional Record 2026-12-18 S6713",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6713.htm"
+    }
+   ],
+   "check_run": "q240/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6560,10 +6619,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of S. 4524 on congress.gov covers only members and not Senate staff in the Cloakroom. False if the text extends to staff. Cannot be determined if the text is ambiguous on staff.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "S. 4524 as introduced applies new 18 U.S.C. 207(e)(1) to a Senator, a Member of the House, or an elected officer of either chamber, and extends to no staff. Cloakroom staff are not elected officers, so the bill does not reach them; it does reach elected officers, not only members.",
+   "evidence": [
+    {
+     "label": "S. 4524 (is) text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4524is/html/BILLS-119s4524is.htm"
+    },
+    {
+     "label": "Congressional Record 2026-12-18 S6713",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6713.htm"
+    }
+   ],
+   "check_run": "q240/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
