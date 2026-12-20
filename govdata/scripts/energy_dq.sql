@@ -3165,6 +3165,195 @@ FROM (
 -- Show T8 results separately for clear worker verification
 SELECT '=== WORKER COVERAGE (T8) ===' AS section;
 SELECT tbl, status, detail FROM dq_results WHERE test = 'T8_worker_coverage' ORDER BY tbl;
+-- ============================================================
+-- eia_coal_prices
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_coal_prices', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_coal_prices', allow_moved_paths := true);
+
+-- T2: row_count
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_coal_prices', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 1000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1000, 'expected >= 1000 rows (annual since 2001, state/region x rank)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_coal_prices', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_coal_prices', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_coal_prices', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_coal_prices', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+) t;
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_coal_prices', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_coal_prices', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_coal_prices', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'region_code, coal_rank_code or year IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_coal_prices', allow_moved_paths := true)
+WHERE region_code IS NULL OR coal_rank_code IS NULL OR year IS NULL;
+
+-- T7: expected_values
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_coal_prices', 'T7_expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'warn' END,
+  bad, 0,
+  'price outside (0, 1000] dollars per short ton'
+FROM (
+  SELECT COUNT(*) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_coal_prices', allow_moved_paths := true)
+  WHERE price_dollars_per_short_ton IS NOT NULL AND (price_dollars_per_short_ton <= 0 OR price_dollars_per_short_ton > 1000)
+) t;
+
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_coal_prices', 'T7b_anchor',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1,
+  'U.S. total all-rank price present for 2020+'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_coal_prices', allow_moved_paths := true)
+WHERE region_code = 'US' AND coal_rank_code = 'TOT' AND year >= 2020 AND price_dollars_per_short_ton > 0;
+
+-- T8: pk_duplication guard
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_coal_prices', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'duplicate (region_code, coal_rank_code, year) groups'
+FROM (
+  SELECT region_code, coal_rank_code, year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_coal_prices', allow_moved_paths := true)
+  GROUP BY region_code, coal_rank_code, year HAVING COUNT(*) > 1
+) t;
+
+-- ============================================================
+-- eia_coal_trade_prices
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_coal_trade_prices', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_coal_trade_prices', allow_moved_paths := true);
+
+-- T2: row_count
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_coal_trade_prices', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 50000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 50000, 'expected >= 50000 quarterly country x district rows since 2000'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_coal_trade_prices', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_coal_trade_prices', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_coal_trade_prices', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_coal_trade_prices', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+) t;
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_coal_trade_prices', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_coal_trade_prices', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_coal_trade_prices', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'a primary-key column IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_coal_trade_prices', allow_moved_paths := true)
+WHERE period IS NULL OR direction IS NULL OR coal_type_code IS NULL OR country_code IS NULL OR customs_district_code IS NULL;
+
+-- T7: expected_values
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_coal_trade_prices', 'T7_expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'warn' END,
+  bad, 0,
+  'price outside (0, 2000] or negative quantity'
+FROM (
+  SELECT COUNT(*) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_coal_trade_prices', allow_moved_paths := true)
+  WHERE (price_dollars_per_short_ton IS NOT NULL AND (price_dollars_per_short_ton <= 0 OR price_dollars_per_short_ton > 2000)) OR (quantity_short_tons IS NOT NULL AND quantity_short_tons < 0)
+) t;
+
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_coal_trade_prices', 'T7b_anchor',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1,
+  'metallurgical export price present for 2022+'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_coal_trade_prices', allow_moved_paths := true)
+WHERE direction = 'export' AND coal_type_code = 'MET' AND price_dollars_per_short_ton > 0 AND year >= 2022;
+
+-- T8: pk_duplication guard
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_coal_trade_prices', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'duplicate (period, direction, coal_type_code, country_code, customs_district_code) groups'
+FROM (
+  SELECT period, direction, coal_type_code, country_code, customs_district_code FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_coal_trade_prices', allow_moved_paths := true)
+  GROUP BY period, direction, coal_type_code, country_code, customs_district_code HAVING COUNT(*) > 1
+) t;
 
 -- ============================================================
 -- Final verdict

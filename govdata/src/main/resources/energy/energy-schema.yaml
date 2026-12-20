@@ -4484,6 +4484,203 @@ partitionedTables:
         incrementalKeys: [year, month]
 
   # ---------------------------------------------------------------------------
+  # EIA COAL PRICES - annual price by state/region and rank; quarterly trade prices
+  # ---------------------------------------------------------------------------
+  - name: eia_coal_prices
+    timeColumn: year
+    freshness:
+      type: hash
+    pattern: "type=eia_coal_price/*.parquet"
+    comment: >
+      EIA API v2 coal/price-by-rank (EIA Form 7A and MSHA Form 7000-2): average annual coal
+      price in dollars per short ton by state or coal-producing region and coal rank
+      (anthracite, bituminous, subbituminous, lignite, and an all-ranks total), annual since
+      2001. This is the domestic mine-mouth price, not a quarterly or metallurgical series;
+      for metallurgical, steam and coke prices by quarter see eia_coal_trade_prices. EIA
+      withholds some cells to avoid disclosing company data: price is null and price_note
+      carries the marker (for example w). States and regions coexist in region_code (AL, WV
+      and so on beside multi-state regions such as APC for Appalachia Central), so filter or
+      group on one kind before aggregating. For mine production see eia_coal_mines.
+
+    dimensions:
+      type:
+        - eia_coal_price
+
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Calendar year the average price covers"
+      - name: region_code
+        type: string
+        nullable: false
+        comment: "EIA state or coal-producing region code: a two-letter state abbreviation, or a multi-state region such as APC (Appalachia Central) or a US total"
+      - name: region_name
+        type: string
+        nullable: true
+        comment: "State or region name as published by EIA"
+      - name: coal_rank_code
+        type: string
+        nullable: false
+        comment: "EIA coal rank code: ANT, BIT, SUB, LIG, or TOT (all ranks)"
+      - name: coal_rank
+        type: string
+        nullable: true
+        comment: "Coal rank name: Anthracite, Bituminous, Subbituminous, Lignite, or All"
+      - name: price_dollars_per_short_ton
+        type: double
+        nullable: true
+        comment: "Average price in dollars per short ton; null where EIA withholds the value (see price_note)"
+      - name: price_note
+        type: string
+        nullable: true
+        comment: "Non-numeric marker EIA published in place of the price (w = withheld to avoid disclosing company data); null when a price is present"
+
+    source:
+      type: http
+      url: "https://api.eia.gov/v2/coal/price-by-rank/data/?frequency=annual&data[0]=price&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=stateRegionId&sort[1][direction]=asc&sort[2][column]=coalRankId&sort[2][direction]=asc"
+      method: GET
+      headers: *eia_headers
+      parameters:
+        api_key: "${ENERGY_EIA_API_KEY:}"
+        length: "5000"
+      response:
+        format: json
+        dataPath: "$.response.data"
+        pagination:
+          type: OFFSET
+          totalPath: "$.response.total"
+          pageSize: 5000
+          limitParam: "length"
+          offsetParam: "offset"
+      rateLimit: *eia_rate_limit
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.EiaCoalPriceByRankTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eia_coal_price/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *iceberg_common
+        tableName: eia_coal_prices
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        # Whole history in one fetch; do not year-batch the lone partition.
+        batchPartitionColumns: []
+
+  - name: eia_coal_trade_prices
+    timeColumn: period
+    freshness:
+      type: hash
+    pattern: "type=eia_coal_trade/*.parquet"
+    comment: >
+      EIA API v2 coal/exports-imports-quantity-price (EIA Form 7A and MSHA Form 7000-2):
+      quarterly U.S. coal exports and imports in short tons with the average price in dollars
+      per short ton, by coal type (Metallurgical, Steam Coal, Coke, and an all-types total),
+      partner country and customs district, from 2000. Answers metallurgical coal price
+      questions: filter direction = 'export' and coal_type_code = 'MET'. Rows are one
+      country-by-district cell, so a U.S. quarterly average price is
+      SUM(price * quantity) / SUM(quantity) over the rows with a price, not AVG(price); price
+      is null where EIA publishes no price (including zero-quantity cells). Totals (coal_type_code
+      TOT) coexist with the MET, STM and COK rows, so filter to one coal type before summing.
+      For the annual domestic mine price by rank see eia_coal_prices.
+
+    dimensions:
+      type:
+        - eia_coal_trade
+
+    columns:
+      - name: period
+        type: string
+        nullable: false
+        comment: "Reporting quarter as published by EIA, YYYY-Qn (for example 2022-Q2)"
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Calendar year of the quarter"
+      - name: quarter
+        type: integer
+        nullable: false
+        comment: "Calendar quarter (1-4)"
+      - name: direction
+        type: string
+        nullable: false
+        comment: "export or import"
+      - name: coal_type_code
+        type: string
+        nullable: false
+        comment: "EIA coal type code: MET (metallurgical), STM (steam), COK (coke), TOT (all types)"
+      - name: coal_type
+        type: string
+        nullable: true
+        comment: "Coal type name as published by EIA"
+      - name: country_code
+        type: string
+        nullable: false
+        comment: "EIA partner country code as published; TOT = the all-countries subtotal, which coexists with the country rows (filter country_code <> 'TOT' before summing countries)"
+      - name: country_name
+        type: string
+        nullable: true
+        comment: "Partner country name as published by EIA"
+      - name: customs_district_code
+        type: string
+        nullable: false
+        comment: "EIA customs district code, for example BA_MD for Baltimore, MD; a TOT-style all-districts subtotal may coexist with the district rows"
+      - name: customs_district
+        type: string
+        nullable: true
+        comment: "Customs district name as published by EIA"
+      - name: quantity_short_tons
+        type: bigint
+        nullable: true
+        comment: "Quantity in short tons"
+      - name: price_dollars_per_short_ton
+        type: double
+        nullable: true
+        comment: "Average price in dollars per short ton; null where EIA publishes none"
+
+    source:
+      type: http
+      url: "https://api.eia.gov/v2/coal/exports-imports-quantity-price/data/?frequency=quarterly&data[0]=price&data[1]=quantity&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=exportImportType&sort[1][direction]=asc&sort[2][column]=coalRankId&sort[2][direction]=asc&sort[3][column]=countryId&sort[3][direction]=asc&sort[4][column]=customsDistrictId&sort[4][direction]=asc"
+      method: GET
+      headers: *eia_headers
+      parameters:
+        api_key: "${ENERGY_EIA_API_KEY:}"
+        length: "5000"
+      response:
+        format: json
+        dataPath: "$.response.data"
+        pagination:
+          type: OFFSET
+          totalPath: "$.response.total"
+          pageSize: 5000
+          limitParam: "length"
+          offsetParam: "offset"
+      rateLimit: *eia_rate_limit
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.EiaCoalTradePriceTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eia_coal_trade/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *iceberg_common
+        tableName: eia_coal_trade_prices
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: []
+
+  # ---------------------------------------------------------------------------
   # MSHA COAL MINES - MSHA MinesProdYearly coal production data
   # ---------------------------------------------------------------------------
   - name: eia_coal_mines
@@ -5303,6 +5500,12 @@ constraints:
 
   eia_refinery_operations:
     primaryKey: [eia_area_code, series_id, report_year, report_month]
+
+  eia_coal_prices:
+    primaryKey: [region_code, coal_rank_code, year]
+
+  eia_coal_trade_prices:
+    primaryKey: [period, direction, coal_type_code, country_code, customs_district_code]
 
   eia_coal_mines:
     primaryKey: [mine_id, subunit_code, report_year]
