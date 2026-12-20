@@ -2938,6 +2938,41 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/t
   WHERE cusip = '912797LA3' AND auction_date = DATE '2024-05-01'
     AND ABS(bid_to_cover_ratio - 3.02) < 0.001 AND offering_amt = 60000000000);
 
+-- treasury_debt_by_security_class
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'fiscal', 'treasury_debt_by_security_class', 'T1_row_count',
+  CASE WHEN n >= 4000 THEN 'pass' ELSE 'fail' END, n, 4000,
+  'Month-end MSPD Table 1 since 2001: about 20 lines x 12 months x 25 years'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/treasury_debt_by_security_class', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'treasury_debt_by_security_class', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Null record_date/src_line_nbr/security_type/security_class'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/treasury_debt_by_security_class', allow_moved_paths := true)
+  WHERE record_date IS NULL OR src_line_nbr IS NULL OR security_type IS NULL OR security_class IS NULL);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'treasury_debt_by_security_class', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (record_date, src_line_nbr)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT record_date, src_line_nbr FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/treasury_debt_by_security_class', allow_moved_paths := true)
+  GROUP BY record_date, src_line_nbr HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'treasury_debt_by_security_class', 'T7_known_bills_2026_11',
+  CASE WHEN n = 1 THEN 'pass' ELSE 'fail' END, n, 1, 'Bills at 2026-11-30: total 7,608,574.8413 million (Wolf Street cites $7.61T)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/treasury_debt_by_security_class', allow_moved_paths := true)
+  WHERE record_date = DATE '2026-11-30' AND security_class = 'Bills' AND ABS(total_mil_amt - 7608574.8413) < 1);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'treasury_debt_by_security_class', 'T7_marketable_sums_to_total',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Months where the marketable classes differ from the Total Marketable line by more than 1 million'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT record_date,
+    SUM(CASE WHEN security_type = 'Marketable' THEN total_mil_amt END) AS parts,
+    MAX(CASE WHEN security_type = 'Total Marketable' THEN total_mil_amt END) AS tot
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/treasury_debt_by_security_class', allow_moved_paths := true) GROUP BY record_date) WHERE ABS(parts - tot) > 1);
+
 -- ─────────────────────────────────────────────────────────────
 -- Final results
 -- ─────────────────────────────────────────────────────────────

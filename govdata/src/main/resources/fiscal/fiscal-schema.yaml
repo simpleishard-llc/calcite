@@ -10336,6 +10336,109 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  - name: treasury_debt_by_security_class
+    freshness:
+      type: hash
+    pattern: "type=treasury_debt_by_security_class/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      U.S. Treasury debt outstanding by security class at each month-end since 2001, from the
+      Monthly Statement of the Public Debt (MSPD) Table 1 (summary of Treasury securities
+      outstanding), via Treasury Fiscal Data. One row per record_date and source line. Marketable
+      classes: Bills, Notes, Bonds, Treasury Inflation-Protected Securities, Floating Rate Notes and
+      Federal Financing Bank, then a "Total Marketable" subtotal; nonmarketable classes: Domestic
+      Series, State and Local Government Series, United States Savings Securities, Government
+      Account Series and others, then "Total Nonmarketable" and a grand "Total Treasury Securities
+      Outstanding" line. Each row splits the amount into debt_held_public_mil_amt,
+      intragov_hold_mil_amt and total_mil_amt, all in millions of dollars at face value
+      (for example, Bills at 2026-11-30 were 7,608,235 million held by the public, 7.61 trillion).
+      Subtotal rows have security_class "_"; filter on security_type or src_line_nbr to avoid
+      double counting when summing. The year partition is the calendar year of record_date; the
+      year is re-read in full every run so a revised month is replaced. Complements
+      econ.federal_debt (Debt to the Penny: daily totals only, no security split) and
+      fiscal.treasury_auction_results (primary-market issuance). Source:
+      https://fiscaldata.treasury.gov/datasets/monthly-statement-public-debt/ (public domain, no key).
+    columns:
+      - name: record_date
+        type: date
+        nullable: false
+        comment: Month-end date of the statement; part of the PK
+      - name: src_line_nbr
+        type: int
+        nullable: false
+        comment: Line number in MSPD Table 1; part of the PK and the display order of the table
+      - name: security_type
+        type: string
+        nullable: false
+        comment: Marketable, Total Marketable, Nonmarketable, Total Nonmarketable or the grand-total line label
+      - name: security_class
+        type: string
+        nullable: false
+        comment: Security class, e.g. Bills, Notes, Bonds, Floating Rate Notes; "_" on subtotal and total lines
+      - name: debt_held_public_mil_amt
+        type: double
+        nullable: true
+        comment: Face amount held by the public, millions of dollars
+      - name: intragov_hold_mil_amt
+        type: double
+        nullable: true
+        comment: Face amount held by intragovernmental accounts, millions of dollars
+      - name: total_mil_amt
+        type: double
+        nullable: true
+        comment: Total face amount outstanding, millions of dollars
+
+    source:
+      type: http
+      url: "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/debt/mspd/mspd_table_1"
+      method: GET
+      parameters:
+        filter: "record_date:gte:{year}-01-01,record_date:lte:{year}-12-31"
+        sort: "record_date,src_line_nbr"
+        page[size]: "10000"
+      response:
+        format: json
+        dataPath: "data"
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.fiscal.TreasuryDebtBySecurityClassTransformer"
+
+    dimensions:
+      type:
+        - treasury_debt_by_security_class
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2001}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=treasury_debt_by_security_class/year=*/"
+      partition:
+        columns: [type, year]
+      options:
+        compression: snappy
+        batchSize: 5000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
+        tableName: treasury_debt_by_security_class
+        catalogType: hadoop
+        overwritePartitions: true
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -10348,6 +10451,9 @@ constraints:
 
   treasury_auction_results:
     primaryKey: [auction_date, cusip]
+
+  treasury_debt_by_security_class:
+    primaryKey: [record_date, src_line_nbr]
 
   soi_income_by_zip:
     # state_fips is REQUIRED in the key: zipcode=00000 is a per-state total row, so
