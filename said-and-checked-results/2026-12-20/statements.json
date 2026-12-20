@@ -6069,12 +6069,6 @@
    "finding": "The statement is in the Record, but none of the House schedule sources I could reach shows a House session on Monday, December 21. The Republican Cloakroom page showed December 18 as not in session and had no December 21 entry, and the majorityleader.gov schedule had no December 21 entry either. A December 15 report relayed by search said the House was scheduled in only through December 17, which is consistent with a return the next week but does not confirm Monday.",
    "evidence": [
     {
-     "label": "law.committee_meetings (queried Dec. 20, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#committee_meetings-table",
-     "askamerica": true,
-     "sql": "SELECT meeting_date, title, meeting_status, chamber FROM law.committee_meetings WHERE meeting_date >= '2026-12-17' AND chamber ILIKE 'House%' ORDER BY meeting_date FETCH FIRST 20 ROWS ONLY"
-    },
-    {
      "label": "Congressional Record S6712",
      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6710-3.htm"
     },
@@ -6156,10 +6150,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a 37-page bipartisan Aging Committee staff report on vulnerabilities in the US generic drug supply chain is on the committee's website. False if no such report exists or its length or authorship differ. Cannot be determined if the report cannot be located.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Aging Committee site hosts \"Protecting Seniors' Access to Essential Medications: Securing the Foreign Generic Pharmaceutical Supply Chain\" (October 2025), which the web_fetch reader reports as 37 pages. It says it was developed by the Majority and Minority staff at the direction of Chairman Scott and Ranking Member Gillibrand, and it covers generic drug supply-chain vulnerability. The report states it does not represent findings formally adopted by the committee, which fits the \"staff\" description.",
+   "evidence": [
+    {
+     "label": "Aging Committee report PDF (37 pages)",
+     "url": "https://www.aging.senate.gov/download/senate-aging-american-drugs-report?download=1"
+    },
+    {
+     "label": "Aging Committee press release, Oct 20 2025",
+     "url": "https://www.aging.senate.gov/press-releases/chairman-rick-scott-ranking-member-kirsten-gillibrand-release-investigative-report-exposing-americas-dangerous-overreliance-on-foreign-made-generic-drugs-proposing-bipartisan-policy-recommendations"
+    },
+    {
+     "label": "Congressional Record, Dec 18 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6713-2.htm"
+    }
+   ],
+   "check_run": "q238/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6188,10 +6195,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the HELP Committee roll-call vote on S. 3788 (CLEAR LABELS Act) shows near-unanimous approval. False if the vote was close or the bill did not pass committee. Cannot be determined if the record does not settle it, because 'almost unanimously' is vague unless the vote count is available.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The HELP Committee's July 22, 2026 executive session page lists S. 3788, CLEAR LABELS Act, \"Agreed to by Roll Call Vote, 21-1\". The bill was reported with an amendment on July 27, 2026 (Calendar No. 523). A 21-1 vote is near-unanimous on any ordinary reading.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_date, action_type, text FROM law.bill_actions WHERE congress=119 AND bill_type='s' AND bill_number=3788 ORDER BY action_seq"
+    },
+    {
+     "label": "HELP Committee executive session agenda, July 22 2026",
+     "url": "https://www.help.senate.gov/hearings/the-following-agenda-to-be-considered-07-22-2026"
+    },
+    {
+     "label": "Aging Committee press release on HELP passage",
+     "url": "https://www.aging.senate.gov/press-releases/chairman-rick-scott-ranking-member-kirsten-gillibrand-applaud-senate-help-committee-passage-of-clear-labels-act"
+    },
+    {
+     "label": "S. 3788 as reported (RS)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s3788rs/html/BILLS-119s3788rs.htm"
+    }
+   ],
+   "check_run": "q238/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6220,10 +6246,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if existing federal law (FDCA and FDA regulations) requires patient-facing disclosure of where prescription drugs and their ingredients are made, as read from the statute. False if no such requirement exists in the law. Cannot be determined if the record does not settle it, because 'existing law says' depends on legal interpretation of provisions on drug labeling and establishment registration.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Section 502(b) of the FDCA, as the bill's own text quotes it, requires the label to carry \"the name and place of business of the manufacturer, packer, or distributor.\" That is a disclosure of where the labeler is, and it says nothing about where each ingredient was made. S. 3788 and the Aging Committee's July 22 release say current requirements do not require disclosure of where ingredients are made. Whether that existing provision counts as \"patients should know where their drugs are made\" is a legal reading, and I could not read the statute itself or FDA regulations here. Cornell's U.S. Code page failed, and I did not read 19 U.S.C. 1304 (customs origin marking), which the bill also touches.",
+   "evidence": [
+    {
+     "label": "S. 3788 as introduced, amending FDCA 502(b)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s3788is/html/BILLS-119s3788is.htm"
+    },
+    {
+     "label": "S. 3788 as reported, new section 503(i)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s3788rs/html/BILLS-119s3788rs.htm"
+    },
+    {
+     "label": "Aging Committee press release, July 22 2026",
+     "url": "https://www.aging.senate.gov/press-releases/chairman-rick-scott-ranking-member-kirsten-gillibrand-applaud-senate-help-committee-passage-of-clear-labels-act"
+    }
+   ],
+   "check_run": "q238/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6252,10 +6291,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Congressional Budget Office estimate or text of S. 3788 shows no cost to the federal government. False if CBO estimates a cost or the bill authorizes spending. Cannot be determined if no CBO score exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse has no CBO estimate for S. 3788 (law.bill_cbo_cost_estimates returned 0 rows), and a web search found none. The reported text, which I read, contains no authorization of appropriations. It does set civil monetary penalties up to 25% of drug lot value and directs FDA to coordinate with Customs, and implementation costs could still fall on FDA. The test's \"cannot be determined if no CBO score exists\" branch applies, because the text read neither shows zero cost nor an authorization of spending.",
+   "evidence": [
+    {
+     "label": "S. 3788 as reported (RS)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s3788rs/html/BILLS-119s3788rs.htm"
+    },
+    {
+     "label": "Congressional Record, Dec 18 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6713-2.htm"
+    }
+   ],
+   "check_run": "q238/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
