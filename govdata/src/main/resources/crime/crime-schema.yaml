@@ -1071,12 +1071,17 @@ partitionedTables:
       case as filed, cut at 24 characters). Never total, or join to cde_agencies, on ori
       alone: the ORI7 prefix of cde_agencies.ori also matches several agencies.
 
-      Values are the FBI master file's own, unmodified. The file carries no per-month
-      completeness flag: a month row exists for every agency-year, and an agency that did
-      not report a month can hold 0 or a small late-adjustment count there, which is
-      indistinguishable from a genuine low month. number_of_months_reported is a single
-      header-level count and does not identify which months are empty, so 12 rows are not
-      12 reported months. Some agencies
+      Values are the FBI master file's own, unmodified. A month row exists for every
+      agency-year, whether or not the agency filed that month, so 12 rows are not 12
+      reported months and number_of_months_reported (a single header-level count) does not
+      say which are empty. The per-month marker is date_of_last_update: '000000' means no
+      submission was ever filed for that month, and its counts are placeholder zeros, not
+      zero crimes (in the 2026 file such months carry zero murder, robbery and burglary; the share
+      grows toward December, e.g. most agencies for Nov-Dec, which the FBI has not yet
+      received). Filter date_of_last_update <> '000000' to keep filed months only. A filed
+      month can still hold 0 or a small count that is not the agency's own published
+      figure (an agency can file Return A late, partially, or classify differently from its
+      local reporting), and that cannot be told from a genuine low month. Some agencies
       appear twice under the same ori and agency_name (the other record typically reports
       no counts); sum the two. Some
       agencies record a whole year's counts in a single month (typically December), so
@@ -1274,7 +1279,7 @@ partitionedTables:
       - name: date_of_last_update
         type: string
         nullable: true
-        comment: Monthly card field date of last update
+        comment: Monthly card field date of last update, as MMYYYY; '000000' means the agency never filed this month, so that month's counts are placeholder zeros rather than reported zeros
       - name: card_unfounded_type
         type: string
         nullable: true
