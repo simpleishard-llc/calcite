@@ -4511,10 +4511,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if an executive order, memo, or FEMA/White House notice shows Trump ordering a suspension of all disaster aid to Minnesota. False if the record shows only limited holds or no suspension. Cannot be determined if no written order exists and the claim rests on reports of informal direction.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "FEMA acting Region 5 Administrator Fred Kaehler's email, seen by AP, told staff to \"cease any obligation to MN, effective immediately\", which is a written suspension of all Minnesota disaster aid. It is not an order from Trump, and AP/KTTC reports no public acknowledgment from the White House or Trump, so whether Trump ordered it is not shown.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6706",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6706.htm"
+    },
+    {
+     "label": "KTTC (AP)",
+     "url": "https://www.kttc.com/2026/12/15/fema-tells-staff-suspend-minnesota-aid-trumps-disaster-approval-rate-was-80-gop-governors-ap-found/"
+    },
+    {
+     "label": "CBS Minnesota",
+     "url": "https://www.cbsnews.com/minnesota/news/fema-suspends-minnesota-disaster-aid-trump-administration/"
+    }
+   ],
+   "check_run": "q228/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4545,10 +4558,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if FEMA or Minnesota emergency management records show $125 million in previously approved funding being withheld. False if records show a different amount or that the funds were released. Cannot be determined if those figures are not published.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The $125 million figure is Gov. Walz's office's estimate (about $50 million in disaster recovery grants and $74 million in preparedness grants, per the release as reported). It is not a figure published by FEMA or the state's emergency management division, and FEMA has not confirmed the amount or that funds are being withheld. The CBS story reports about $40 million a year in reimbursements and nearly $52 million in outstanding grant payments, per Walz's office.",
+   "evidence": [
+    {
+     "label": "Valley News Live (Walz release)",
+     "url": "https://www.valleynewslive.com/2026/12/17/walz-says-fema-has-halted-125-million-disaster-aid-grants-minnesota/"
+    },
+    {
+     "label": "CBS Minnesota",
+     "url": "https://www.cbsnews.com/minnesota/news/fema-suspends-minnesota-disaster-aid-trump-administration/"
+    },
+    {
+     "label": "Congressional Record S6706",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6706.htm"
+    }
+   ],
+   "check_run": "q228/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4579,10 +4605,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if FEMA's recommendation to approve disaster assistance for the 2026 blizzards in four Democratic states including Massachusetts is on record, and a July 2026 presidential decision denied it. False if FEMA did not recommend approval or the decision was not made in July. Cannot be determined if the record does not settle it, because FEMA recommendations are often not public.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The President denied Massachusetts's blizzard request (state notified July 2), along with New York, New Jersey and Rhode Island. POLITICO reports FEMA regional offices validated that the states exceeded the damage thresholds; Massachusetts had $45 million in costs against a $13.6 million threshold. No formal FEMA recommendation to approve is published, and Massachusetts's appeal was later denied.",
+   "evidence": [
+    {
+     "label": "disasters.disaster_declarations (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#disaster_declarations-table",
+     "askamerica": true,
+     "sql": "SELECT declaration_date, fema_declaration_string, declaration_title, incident_type, state_fips, count(*) n FROM disasters.disaster_declarations WHERE declaration_date >= DATE '2026-01-01' AND declaration_type='DR' AND (incident_type ILIKE '%snow%' OR incident_type ILIKE '%winter%' OR declaration_title ILIKE '%snow%' OR declaration_title ILIKE '%winter%' OR declaration_title ILIKE '%blizz%' OR state_fips='27') GROUP BY declaration_date, fema_declaration_string, declaration_title, incident_type, state_fips ORDER BY declaration_date"
+    },
+    {
+     "label": "Boston Globe",
+     "url": "https://www.bostonglobe.com/2026/07/09/science/blizzard-disaster-declaration-aid-trump/"
+    },
+    {
+     "label": "E&E News/POLITICO, 7/29/2026",
+     "url": "https://www.eenews.net/articles/fema-said-yes-to-democratic-disaster-requests-trump-killed-them-anyway/"
+    },
+    {
+     "label": "Congressional Record S6706",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6706.htm"
+    }
+   ],
+   "check_run": "q228/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4611,10 +4656,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if FEMA's declaration data for the second Trump term show approval of 89 percent of disaster declaration requests from Republican-led states and 23 percent from Democratic-led states. False if the data show materially different rates. Cannot be determined if the record does not settle it, because the result depends on how red and blue states and the period are defined.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "E&E News/POLITICO's March 23, 2026 analysis reports exactly 23 percent approved for states with a Democratic governor and two Democratic senators, and 89 percent for states with a Republican governor and two Republican senators. That covers the 14 months since Trump returned to office, not the period through December. AP's July analysis, using governor party only, found 80 percent (Republican governors) and 60 percent (Democratic governors), so the figures depend on how red and blue are defined, and they are not FEMA's own data.",
+   "evidence": [
+    {
+     "label": "E&E News/POLITICO, 3/23/2026",
+     "url": "https://www.eenews.net/articles/its-three-times-harder-for-blue-states-to-get-disaster-funding-under-trump"
+    },
+    {
+     "label": "KTTC (AP analysis)",
+     "url": "https://www.kttc.com/2026/12/15/fema-tells-staff-suspend-minnesota-aid-trumps-disaster-approval-rate-was-80-gop-governors-ap-found/"
+    },
+    {
+     "label": "Boston Globe",
+     "url": "https://www.bostonglobe.com/2026/07/09/science/blizzard-disaster-declaration-aid-trump/"
+    },
+    {
+     "label": "Congressional Record S6706",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6706.htm"
+    }
+   ],
+   "check_run": "q228/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4643,10 +4705,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if FEMA's website previously published a list of pending disaster declaration requests and the list was removed beginning in October 2026, shown by archived copies of the page. False if the list was still published after October or was never published. Cannot be determined if archives are incomplete.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The mirrored Oct 29, 2026 briefing carries a \"Declaration Requests in Process\" section, while the Oct 30, Nov 5 and Dec 17 briefings have none. The senators' letter, read directly, dates the stop to Oct 30, 2026. The mirror is third-party and Politico returned 403; no FEMA page or archived copy was read.",
+   "evidence": [
+    {
+     "label": "FEMA Daily Ops Briefing 10-29-2026 (mirror, section present on p.11)",
+     "url": "https://www.metaexperiential.com/FEMA%20Daily%20Ops%20Briefing%2010-29-2026.pdf"
+    },
+    {
+     "label": "Briefing 10-30-2026 (mirror, no section)",
+     "url": "https://www.metaexperiential.com/FEMA%20Daily%20Ops%20Briefing%2010-30-2026.pdf"
+    },
+    {
+     "label": "Briefing 11-05-2026 (mirror, no section)",
+     "url": "https://www.metaexperiential.com/FEMA%20Daily%20Ops%20Briefing%2011-05-2026.pdf"
+    },
+    {
+     "label": "Briefing 12-17-2026 (mirror, no section)",
+     "url": "https://www.metaexperiential.com/FEMA%20Daily%20Ops%20Briefing%2012-17-2026.pdf"
+    },
+    {
+     "label": "Senators' letter to FEMA",
+     "url": "https://www.gillibrand.senate.gov/wp-content/uploads/2026/12/letter_to_fema_on_disaster_declaration_transparency.pdf"
+    },
+    {
+     "label": "Congressional Record, Dec 18, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6706.htm"
+    }
+   ],
+   "check_run": "q229/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4675,10 +4762,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a dated December 2026 letter to the FEMA Administrator signed by Markey and 10 other Democratic senators is on record, for example on Markey's Senate website. False if the letter has a different date or signer count. Cannot be determined if the letter is not published.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The letter to FEMA Administrator Cameron Hamilton is dated December 9, 2026. Markey signed it with 10 other Democratic senators: Peters, Alsobrooks, Schiff, Kim, Reed, Gallego, Blumenthal, Luján, Merkley and Gillibrand. That is 11 signers in all, matching \"I and 10 of my Democratic colleagues\". Gillibrand's Dec 10 press release says she \"joined ten of her colleagues\" and lists the same signers.",
+   "evidence": [
+    {
+     "label": "Senators' letter (PDF, dated Dec 9, 2026, 11 signature blocks)",
+     "url": "https://www.gillibrand.senate.gov/wp-content/uploads/2026/12/letter_to_fema_on_disaster_declaration_transparency.pdf"
+    },
+    {
+     "label": "Gillibrand press release, Dec 10, 2026",
+     "url": "https://www.gillibrand.senate.gov/news/press/release/gillibrand-colleagues-call-on-fema-to-stop-concealing-disaster-declaration-requests/"
+    },
+    {
+     "label": "FingerLakes1 report",
+     "url": "https://www.fingerlakes1.com/2026/12/12/whos-waiting-for-disaster-aid-gillibrand-demands-fema-restore-public-tracking-list/"
+    },
+    {
+     "label": "Congressional Record, Dec 18, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6706.htm"
+    }
+   ],
+   "check_run": "q229/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4805,10 +4909,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if court records (Missouri v. Biden, W.D. La. No. 3:22-cv-1213, later Murthy v. Missouri) show Schmitt, as Missouri attorney general, filed the suit in 2022 against the Biden administration. False if the filing date or filer differs. Cannot be determined if the docket cannot be located.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The complaint was filed May 5, 2022 in W.D. La. No. 3:22-cv-01213, captioned \"State of Missouri ex rel. Eric S. Schmitt, Attorney General\" against Biden and other federal defendants. The Supreme Court opinion states \"The States filed their complaint on May 5, 2022.\" Schmitt signed the follow-on motion as Attorney General of Missouri. The suit was filed jointly with Louisiana, which does not change the claim.",
+   "evidence": [
+    {
+     "label": "law.scotus_dockets (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#scotus_dockets-table",
+     "askamerica": true,
+     "sql": "SELECT docket_number, title, lower_court_case_numbers, granted_date FROM law.scotus_dockets WHERE title ILIKE '%Murthy%' OR docket_number='23-411'"
+    },
+    {
+     "label": "Murthy v. Missouri slip opinion (Supreme Court)",
+     "url": "https://www.supremecourt.gov/opinions/23pdf/23-411_3dq3.pdf"
+    },
+    {
+     "label": "Plaintiffs' Motion for Preliminary Injunction, ECF 10, 6/14/2022 (CourtListener)",
+     "url": "https://storage.courtlistener.com/recap/gov.uscourts.lawd.189520/gov.uscourts.lawd.189520.10.0_1.pdf"
+    },
+    {
+     "label": "Civil Rights Litigation Clearinghouse case page",
+     "url": "https://clearinghouse.net/case/44300/"
+    },
+    {
+     "label": "Congressional Record, S6707",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6707.htm"
+    }
+   ],
+   "check_run": "q230/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4837,10 +4964,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the discovery record in Missouri v. Biden (depositions and emails in the court docket) documents senior Biden White House officials badgering, berating and threatening technology executives. False if the record shows communications that were routine or does not contain those characteristics. Cannot be determined if the record does not settle it, because 'badgered, berated, and threatened' are characterizations and the court's findings may differ from the descriptions.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The record is read differently by different courts. The Fifth Circuit (quoted in the consent decree) found \"unrelenting pressure\" from officials. The three dissenting Justices in Murthy described White House officials as having \"hectored,\" \"browbeat\" and \"implicitly threatened\" Facebook. The six-Justice majority expressly did not reach the merits and held no plaintiff had standing. The consent decree (¶17) disclaims any admission of fact, and no court has made final findings on the discovery record. I did not read the emails or depositions themselves.",
+   "evidence": [
+    {
+     "label": "Murthy v. Missouri slip opinion (majority and Alito dissent)",
+     "url": "https://www.supremecourt.gov/opinions/23pdf/23-411_3dq3.pdf"
+    },
+    {
+     "label": "Consent Decree, Missouri v. Biden (ago.mo.gov exhibit)",
+     "url": "https://ago.mo.gov/wp-content/uploads/Ex-A-Fully-Executed-Consent-Decree.pdf"
+    }
+   ],
+   "check_run": "q230/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4869,10 +5005,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the court docket of Missouri v. Biden shows the Trump administration settled the case in 2026, and the settlement terms stopped the practices described. False if the case was not settled in 2026 or the terms did not end them. Cannot be determined if the record does not settle it, because 'censorship regime' and whether it was 'stopped' is a characterization.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The settlement part is confirmed. The DOJ announced on March 25, 2026 that it settled Missouri v. Biden, No. 3:22-cv-1213. The consent decree is dated 3/23/2026. The part that is not confirmed is \"stopping the censorship regime\". The decree is a 10-year injunction covering only the Surgeon General, CDC and CISA. It bars threatening Facebook, Instagram, X, LinkedIn and YouTube over the plaintiffs' own content. It permits sharing information with the platforms and stating that posts are wrong, and it says it is not an admission of any fact. Whether that stopped the practices Schmitt describes is a characterization. The copy I read has a blank signature line for the judge, so I did not confirm court approval from the decree itself. Secondary reports say Judge Doughty entered it.",
+   "evidence": [
+    {
+     "label": "DOJ press release 26-287, 2026-03-25",
+     "url": "https://www.justice.gov/opa/pr/justice-department-settles-lawsuits-challenging-biden-administrations-alleged-social-media"
+    },
+    {
+     "label": "Consent Decree, Missouri v. Biden",
+     "url": "https://ago.mo.gov/wp-content/uploads/Ex-A-Fully-Executed-Consent-Decree.pdf"
+    }
+   ],
+   "check_run": "q230/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4901,10 +5046,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Department of Homeland Security records show it created a Disinformation Governance Board in 2022, which is a matter of public record. False if no such board was created. Cannot be determined if the record does not settle it, because 'Orwellian' is an opinion and is not tested.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "NBC News reports DHS's own statement that Secretary Mayorkas terminated the Disinformation Governance Board on Aug. 24, 2022 on the Homeland Security Advisory Council's recommendation. It also says the board was formed in April 2022 and its executive director, Nina Jankowicz, resigned after the board was paused. The DHS statement and fact sheet were not read directly because of the 403s. \"Orwellian\" is an opinion and was not tested. The clause that the board \"would decide what the truth was\" was not tested against DHS's description of its role, because the fact sheet did not load.",
+   "evidence": [
+    {
+     "label": "NBC News, Aug. 25, 2022 (quoting the DHS statement)",
+     "url": "https://www.nbcnews.com/politics/national-security/department-homeland-security-shuts-disinformation-board-drew-fire-gop-rcna44757"
+    },
+    {
+     "label": "Clearinghouse case page (lists the \"Director of 'Disinformation Governance Board' within the DHS\" as a defendant)",
+     "url": "https://clearinghouse.net/case/44300/"
+    }
+   ],
+   "check_run": "q230/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4933,10 +5087,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of S. 69 (COLLUDE Act) on congress.gov creates a right for people censored through government pressure on technology companies to sue those companies in federal court. False if the text lacks such a private right of action or limits it. Cannot be determined if the text requires a legal reading of terms such as 'censored'.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "S. 69 contains no express private right of action. Its new Section 230(c)(3) withholds Section 230 protection from providers that restrict political speech because of a government communication sent only to the provider, and excludes law enforcement and national security communications. Whether that amounts to a right to sue in federal court is a legal reading.",
+   "evidence": [
+    {
+     "label": "S. 69 as introduced (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s69is/html/BILLS-119s69is.htm"
+    },
+    {
+     "label": "Congressional Record 2026-12-18 pg S6707",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6707.htm"
+    }
+   ],
+   "check_run": "q231/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4965,10 +5128,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if documents from Missouri v. Biden or other records (company statements, congressional reports) show technology companies changing terms of service because of pressure from government officials. False if records show the changes were made independently. Cannot be determined if the record does not settle it, because causation of corporate policy decisions is hard to establish.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "House Judiciary staff report documents quote company emails tying policy changes to Biden administration criticism, and the Murthy dissent says Facebook \"repeatedly changed its policies\" for the White House. The Murthy majority found that the plaintiffs had not shown traceability and called the platforms' policies longstanding. The record concerns content-moderation policies rather than terms of service, and corporate causation is contested.",
+   "evidence": [
+    {
+     "label": "Murthy v. Missouri opinion, 23-411 (supremecourt.gov)",
+     "url": "https://www.supremecourt.gov/opinions/23pdf/23-411_3dq3.pdf"
+    },
+    {
+     "label": "House Judiciary interim staff report (cited in Murthy)",
+     "url": "https://www.supremecourt.gov/opinions/URLs_Cited/OT2023/23-411/23-411-2.pdf"
+    },
+    {
+     "label": "Congressional Record 2026-12-18 pg S6707",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6707.htm"
+    }
+   ],
+   "check_run": "q231/askamerica/2026-12-20",
    "counter_statements": [
     119
    ],
