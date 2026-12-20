@@ -617,10 +617,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if export, shipment, or enforcement data (BIS records, Nvidia disclosures, court cases) show chip flows to China, including smuggled flows, did not decrease after Lutnick took office. False if those data show a decrease attributable to the period of his tenure. Cannot be determined if illicit flows cannot be measured reliably or the baseline is disputed.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The hearing record and DOJ's Operation Gatekeeper release show smuggling of H100/H200 chips continuing during Lutnick's tenure (at least $160M, Oct 2024 to May 2025). The one-year suspension of the affiliates rule (Nov 2025) and the late Megaspeed listing (Nov 2026) are reported, and Lutnick denies the claim. No BIS, Nvidia or court series I read measures total flows before and after he took office, so neither a decrease nor a non-decrease is established.",
+   "evidence": [
+    {
+     "label": "NPR Week in Politics 2026-12-19",
+     "url": "https://www.npr.org/2026/12/19/nx-s1-6081057/week-in-politics-congress-overrides-trump-epstein-veto-lutnick-grilled-on-nvidia"
+    },
+    {
+     "label": "OPB/NPR hearing takeaways",
+     "url": "https://www.opb.org/article/2026/12/17/5-takeaways-from-commerce-secretary-lutnicks-senate-testimony/"
+    },
+    {
+     "label": "Roll Call hearing story",
+     "url": "https://rollcall.com/2026/12/17/senators-drill-in-on-lutnick-over-nvidia-chip-smuggling"
+    },
+    {
+     "label": "Senate Banking letter to Lutnick on H200 sales",
+     "url": "https://www.banking.senate.gov/imo/media/doc/letter_to_lutnick_on_h200_sales.pdf"
+    },
+    {
+     "label": "DOJ Operation Gatekeeper release",
+     "url": "https://www.justice.gov/opa/pr/us-authorities-shut-down-major-china-linked-ai-tech-smuggling-network"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-20",
    "counter_statements": [
     7
    ],
@@ -854,10 +875,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a court ruling, an FISA Court opinion, or an inspector general report (such as the DOJ IG's Crossfire Hurricane review) finds that FISA authority was used unlawfully against Trump and that his campaign was surveilled. False if those records find the FISA use lawful or find no surveillance of his campaign. Cannot be determined if the finding turns on a legal interpretation, such as 'illegally' versus 'improperly', that the records do not settle; the 'many others' part is a vague quantifier.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The records confirm FISA surveillance of Carter Page, a former Trump campaign advisor, with at least 17 significant errors or omissions (DOJ IG). The government itself concluded the third and fourth applications were unlawful (per the FISC order), and the FISC found a breach of the duty of candor. The IG found no improper motive and no FISA sought on other campaign figures, and no record found surveillance of Trump himself or the campaign as such, so \"illegally... spied on my campaign\" and \"many others\" are not decided by the records.",
+   "evidence": [
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/trump-wanted-fisa-dead-now-his-admin-trying-last-ditch-effort-resuscitate-it"
+    },
+    {
+     "label": "DOJ OIG Review of Four FISA Applications, executive summary (DocumentCloud copy)",
+     "url": "https://assets.documentcloud.org/documents/6571563/Doj-Ig-Report-on-FBIs-FISA-Applications-Etc-Exec.pdf"
+    },
+    {
+     "label": "DOJ OIG press release page",
+     "url": "https://oig.justice.gov/news/doj-oig-releases-review-four-fisa-applications-and-other-aspects-fbis-crossfire-hurricane"
+    },
+    {
+     "label": "FISC Misc. 19-02 Corrected Opinion and Order",
+     "url": "https://www.fisc.uscourts.gov/sites/default/files/Misc 19 02 Corrected Opinion and Order JEB 200305.pdf"
+    }
+   ],
+   "check_run": "q204/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -886,10 +924,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Trump's financial disclosure, the Trump Organization or the project's public records show Trump holds no management role in the Trump Organization's Vietnam project run by his sons. False if a record shows him holding a role or taking part in the project. Cannot be determined if the record does not settle it, because 'involvement' can include a beneficial ownership interest held through a trust.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Fox's sentence is the reporter's paraphrase with no quote or named source, and no page I read shows Trump holding a management role in the Hanoi tower, which the AP says is developed by a company 99% owned by a Kinh Bac City subsidiary under a Trump Organization license. Whether he holds a beneficial interest through the trust, which a 2019 New York Attorney General filing (read only in search results) says he kept as sole beneficiary, is not settled by anything I read.",
+   "evidence": [
+    {
+     "label": "Fox News story (Trump has stated he has not involvement...)",
+     "url": "https://www.foxnews.com/politics/trump-scores-deal-5th-largest-us-trade-partner-stop-sharp-price-spikes-2027"
+    },
+    {
+     "label": "AP via ABC7, Trump Tower Hanoi approval",
+     "url": "https://abc7news.com/post/trump-tower-hanoi-documents-show-vietnamese-authorities-have-approved-plans-920-million-building/20161261/"
+    },
+    {
+     "label": "PBS/AP on Trump financial disclosure",
+     "url": "https://www.pbs.org/newshour/politics/trump-took-in-about-1-2-billion-from-crypto-businesses-last-year-financial-disclosure-shows"
+    }
+   ],
+   "check_run": "q205/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -918,10 +969,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records such as FISC opinions, FBI compliance audits, or ODNI annual transparency reports document tens of thousands of FISA abuses over recent years. False if those records show the count of abuses or violations is well below tens of thousands. Cannot be determined if the record does not settle it, because 'abused' and 'literally tens of thousands' depend on whether violations, queries, or noncompliant incidents are counted, which is a matter of definition.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The DOJ Inspector General's 2026 report (26-002) states that NSD reviews \"identified tens of thousands of noncompliant queries as the result of batch jobs from 2019 through 2021.\" It also reports \"several thousand\" noncompliant queries in 2022 and 2023, and 127 of 9,089 and 149 of 10,667 sampled queries noncompliant after the 2024 reforms. The \"tens of thousands\" figure holds on the violations-counted-as-noncompliant-queries reading, but not for 2022 onward and not on any narrower reading of \"abused.\"",
+   "evidence": [
+    {
+     "label": "Fox News story (Clyde quote)",
+     "url": "https://www.foxnews.com/politics/trump-wanted-fisa-dead-now-his-admin-trying-last-ditch-effort-resuscitate-it"
+    },
+    {
+     "label": "DOJ OIG report 26-002 on FBI Section 702 querying",
+     "url": "https://oig.justice.gov/sites/default/files/reports/26-002_0.pdf"
+    }
+   ],
+   "check_run": "q206/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
