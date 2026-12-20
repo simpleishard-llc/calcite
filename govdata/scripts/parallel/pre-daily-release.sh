@@ -401,17 +401,22 @@ ci_query_covering() {
 # with no run yet gets CI_NONE_GRACE_SECS for GitHub to start one. --dry-run never waits.
 ci_gate() {
   local code_sha subject head state qrc pause run_status run_conclusion run_url run_sha waited=0 rerun_done=false rerun_pending=false rerun_waited=0 rerun_why="" limit="$CI_WAIT_SECS" grace="$CI_NONE_GRACE_SECS"
-  local found_sha=""
+  local found_sha="" searched=0
   code_sha=""
   if ! load_ignored_paths; then
     ci_reason="the paths $CI_WORKFLOW ignores could not be read from origin/main"; return 1
   fi
+  # Walk back until a code commit is found: automated commits (said-and-checked, coverage refresh)
+  # land at ~65 a day, so any fixed count can be exhausted before the newest code commit is reached.
+  # git log is lazy, so the walk costs only the commits actually inspected.
   while IFS=$'\t' read -r sha subject; do
+    searched=$((searched+1))
     if is_code_commit "$sha" "$subject"; then code_sha="$sha"; break; fi
-  done < <(git log --topo-order -n 50 --format='%H%x09%s' main)
+  done < <(git log --topo-order --format='%H%x09%s' main)
   if [ -z "$code_sha" ]; then
-    ci_reason="no code commit among the last 50 commits on main"; return 1
+    ci_reason="no code commit in the whole history of main ($searched commits searched)"; return 1
   fi
+  log "CI gate: newest code commit $code_sha is $((searched-1)) commit(s) behind the tip of main"
   # Judge what was pushed: a generated commit made locally after the push has no run and never
   # will. The code commit itself must be on origin/main, else it has not been pushed.
   if ! git merge-base --is-ancestor "$code_sha" origin/main; then

@@ -185,4 +185,11 @@ queue "$RUNNING" "$RUNNING" "$RUNNING" "$RUNNING" "$FAILED" "$RUNNING" "$RUNNING
 [ "$(cat "$tmp/rc")" -eq 0 ] && [ "$(reruns)" -eq 1 ] && staged \
   && ok "rerun has its own wait budget" || bad "rerun wait budget: rc=$(cat "$tmp/rc") reruns=$(reruns) $(tail -4 "$tmp/out.log")"
 
+# 23. 100 automated commits after the newest code commit do not hide it from the gate
+setup; cd "$tmp/w"; echo y >> govdata/src/main/java/A.java; git commit -qam "fix(govdata): a code change"
+for i in $(seq 1 100); do mkdir -p said-and-checked-results; echo "$i" > said-and-checked-results/r.txt; git add said-and-checked-results; git commit -qm "feat(said-and-checked): 2026-12-20, $i statements"; done
+git push -q origin main; queue "$GREEN"; run --build-only
+[ "$(cat "$tmp/rc")" -eq 0 ] && staged && grep -q "newest code commit .* is 100 commit(s) behind" "$tmp/out.log" \
+  && ok "code commit 100 automated commits back is found" || bad "deep code commit: rc=$(cat "$tmp/rc") $(tail -5 "$tmp/out.log")"
+
 exit $fail
