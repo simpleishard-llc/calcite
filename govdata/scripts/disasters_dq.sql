@@ -65,6 +65,56 @@ SELECT 'disasters', 'disaster_declarations', 'T6_pk_nulls',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/disaster_declarations', allow_moved_paths := true) WHERE id IS NULL);
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: disaster_declaration_denials
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'disasters', 'disaster_declaration_denials', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/disaster_declaration_denials', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'disasters', 'disaster_declaration_denials', 'T2_row_count',
+  CASE WHEN n >= 1000 THEN 'pass' ELSE 'fail' END, n, 1000, 'Source holds 1316 turndowns (1953 to present)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/disaster_declaration_denials', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/disaster_declaration_denials', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'disasters', 'disaster_declaration_denials', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/disaster_declaration_denials', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+
+-- current_request_status is a real constant ('Turndown'): this source lists denials only
+INSERT INTO dq_results
+SELECT 'disasters', 'disaster_declaration_denials', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/disaster_declaration_denials', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'current_request_status')));
+
+INSERT INTO dq_results
+SELECT 'disasters', 'disaster_declaration_denials', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL id rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/disaster_declaration_denials', allow_moved_paths := true) WHERE id IS NULL);
+
+INSERT INTO dq_results
+SELECT 'disasters', 'disaster_declaration_denials', 'T7_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate id values'
+FROM (SELECT COUNT(*) AS n FROM (SELECT id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/disaster_declaration_denials', allow_moved_paths := true) GROUP BY id HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'disasters', 'disaster_declaration_denials', 'T8_status_values',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows with status other than Turndown or request type outside Major Disaster/Emergency'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/disaster_declaration_denials', allow_moved_paths := true)
+  WHERE current_request_status <> 'Turndown' OR declaration_request_type NOT IN ('Major Disaster', 'Emergency'));
+
+-- ─────────────────────────────────────────────────────────────
 -- TABLE: public_assistance_projects
 -- ─────────────────────────────────────────────────────────────
 INSERT INTO dq_results
