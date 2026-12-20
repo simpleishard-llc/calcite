@@ -3213,7 +3213,7 @@ FROM (
   SELECT column_name, approx_unique
   FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_coal_prices', allow_moved_paths := true))
   WHERE approx_unique <= 1
-    AND column_name NOT IN ('type')
+    AND column_name NOT IN ('type', 'price_note')  -- price_note: EIA publishes only the single marker 'w' (null otherwise)
 ) t;
 
 -- T6: pk_nulls
@@ -3327,11 +3327,11 @@ SELECT
   'energy', 'eia_coal_trade_prices', 'T7_expected_values',
   CASE WHEN bad = 0 THEN 'pass' ELSE 'warn' END,
   bad, 0,
-  'price outside (0, 2000] or negative quantity'
+  'price <= 0, or > 2000 on a shipment of >= 1000 tons (1-ton cells legitimately reach 9,972), or negative quantity'
 FROM (
   SELECT COUNT(*) AS bad
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_coal_trade_prices', allow_moved_paths := true)
-  WHERE (price_dollars_per_short_ton IS NOT NULL AND (price_dollars_per_short_ton <= 0 OR price_dollars_per_short_ton > 2000)) OR (quantity_short_tons IS NOT NULL AND quantity_short_tons < 0)
+  WHERE (price_dollars_per_short_ton IS NOT NULL AND (price_dollars_per_short_ton <= 0 OR (price_dollars_per_short_ton > 2000 AND quantity_short_tons >= 1000))) OR (quantity_short_tons IS NOT NULL AND quantity_short_tons < 0)
 ) t;
 
 INSERT INTO dq_results

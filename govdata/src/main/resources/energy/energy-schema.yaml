@@ -4491,6 +4491,10 @@ partitionedTables:
     freshness:
       type: hash
     pattern: "type=eia_coal_price/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
     comment: >
       EIA API v2 coal/price-by-rank (EIA Form 7A and MSHA Form 7000-2): average annual coal
       price in dollars per short ton by state or coal-producing region and coal rank
@@ -4578,6 +4582,10 @@ partitionedTables:
     freshness:
       type: hash
     pattern: "type=eia_coal_trade/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
     comment: >
       EIA API v2 coal/exports-imports-quantity-price (EIA Form 7A and MSHA Form 7000-2):
       quarterly U.S. coal exports and imports in short tons with the average price in dollars
