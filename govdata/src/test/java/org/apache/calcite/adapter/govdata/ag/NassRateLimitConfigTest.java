@@ -61,6 +61,6 @@ class NassRateLimitConfigTest {
       }
       assertTrue(span >= MIN_RETRY_SPAN_MS, name + " retry span ms: " + span);
     }
-    assertEquals(8, sources, "NASS QuickStats sources in ag-schema.yaml");
+    assertEquals(9, sources, "NASS QuickStats sources in ag-schema.yaml");
   }
 }

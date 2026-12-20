@@ -280,6 +280,50 @@ column_templates:
       nullable: true
       comment: "Date the survey week ends, on WEEKLY rows (null otherwise); separates same-numbered weeks of one crop year, e.g. fall-planted wheat"
 
+  # nass_livestock_slaughter: the crop columns plus location_desc, which separates the
+  # multi-state regions (and 'US TOTAL') that share one state_alpha.
+  nass_slaughter_columns: &nass_slaughter_columns
+    - *nass_col_year
+    - *nass_col_source_desc
+    - *nass_col_sector_desc
+    - *nass_col_group_desc
+    - *nass_col_commodity_desc
+    - *nass_col_class_desc
+    - *nass_col_prodn_practice_desc
+    - *nass_col_util_practice_desc
+    - *nass_col_statisticcat_desc
+    - *nass_col_domain_desc
+    - *nass_col_domaincat_desc
+    - *nass_col_short_desc
+    - *nass_col_unit_desc
+    - *nass_col_agg_level_desc
+    - *nass_col_state_alpha
+    - *nass_col_state_fips_code
+    - *nass_col_state_ansi
+    - *nass_col_state_name
+    - *nass_col_asd_code
+    - *nass_col_asd_desc
+    - *nass_col_county_ansi
+    - *nass_col_county_code
+    - *nass_col_county_fips
+    - *nass_col_county_name
+    - *nass_col_value
+    - *nass_col_value_flag
+    - *nass_col_cv_pct
+    - *nass_col_freq_desc
+    - *nass_col_reference_period_desc
+    - *nass_col_load_time
+    - name: week_ending
+      type: date
+      source: week_ending
+      nullable: true
+      comment: "Date the survey week ends, on WEEKLY rows (null otherwise)"
+    - name: location_desc
+      type: string
+      source: location_desc
+      nullable: true
+      comment: "NASS location label: 'US TOTAL', a state, or a multi-state region; separates regions that share one state_alpha"
+
 # ============================================================================
 # DIMENSION VALUES
 # ============================================================================
@@ -315,6 +359,17 @@ dimension_values:
     type: yearRange
     start: "${GOVDATA_START_YEAR:2010}"
     minYear: 1994
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 1
+
+  # NASS livestock slaughter reaches back to 1925 at NATIONAL grain (confirmed live 2026-12-20,
+  # CATTLE SLAUGHTERED, 1925 returns annual + monthly head and dressed weights). One request
+  # per year, so a full backfill is ~100 calls; the 2010 default start keeps scheduled runs to
+  # the recent window and minYear lets an explicit GOVDATA_START_YEAR backfill reach 1925.
+  nass_slaughter_year_range: &nass_slaughter_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    minYear: 1925
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 1
 
@@ -1485,6 +1540,88 @@ partitionedTables:
       format: iceberg
       output:
         pattern: "type=nass_aquaculture/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg: *nass_iceberg
+
+  # ---------------------------------------------------------------------------
+  # NASS_LIVESTOCK_SLAUGHTER — head slaughtered and carcass/live weights (NASS QuickStats)
+  # ---------------------------------------------------------------------------
+  # sector_desc=ANIMALS & PRODUCTS, statisticcat_desc=SLAUGHTERED, one request per year with
+  # no geography fan-out: the whole year is ~21,000-32,000 rows (2025 = 21,409; 1995 = 31,595),
+  # well under the 50,000-row cap, and carries NATIONAL, STATE and REGION : MULTI-STATE rows.
+  - name: nass_livestock_slaughter
+    # NASS revises the prior year's monthly figures, so keep the previous year open.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=nass_livestock_slaughter/year=*/*.parquet"
+    partitions: *nass_partitions
+    comment: >
+      USDA NASS QuickStats livestock slaughter: head slaughtered and average weight per head
+      (LB / HEAD, LIVE BASIS and DRESSED BASIS, the carcass weight) plus total live weight,
+      for cattle (steers, heifers, cows, bulls, calves), hogs, sheep and lambs, chickens,
+      turkeys, ducks, goats, bison and equine. Annual (reference_period_desc 'YEAR'), monthly
+      (JAN-DEC) and weekly (WEEKLY rows, week_ending set) records, from 1925 where the
+      series exists. Commercial slaughter is split into federally inspected (FI) and non-
+      federally inspected (NFI) plants and a combined total; short_desc names the species,
+      class, inspection basis and measure, e.g. 'CATTLE, STEERS, SLAUGHTER, COMMERCIAL, FI -
+      SLAUGHTERED, MEASURED IN LB / HEAD, DRESSED BASIS'. Filter unit_desc ('HEAD', 'LB /
+      HEAD, LIVE BASIS', 'LB / HEAD, DRESSED BASIS', 'LB, LIVE BASIS') and freq_desc to one
+      measure and one frequency before aggregating: head counts and weights sit in the same
+      column, annual rows duplicate the sum of the monthly rows, and the FI, NFI and total
+      series overlap. Geography is agg_level_desc NATIONAL (location_desc 'US TOTAL'), STATE
+      or 'REGION : MULTI-STATE' (location_desc names the region; state_alpha repeats across
+      regions). Cattle over 500 lb (class 'GE 500 LBS', the steer/heifer/cow/bull aggregate)
+      carries the headline average live weight (1,432 lb in 2025) used in cattle-size
+      coverage. Joins to geo.state_ref via state_fips_code.
+
+    dimensions:
+      type:
+        - nass_livestock_slaughter
+      year: *nass_slaughter_year_range
+
+    columns: *nass_slaughter_columns
+
+    source:
+      type: http
+      url: "https://quickstats.nass.usda.gov/api/api_GET/"
+      method: GET
+      parameters:
+        key: "${AGR_NASS_API_KEY}"
+        format: "JSON"
+        sector_desc: "ANIMALS & PRODUCTS"
+        statisticcat_desc: "SLAUGHTERED"
+        year: "{effective_year}"
+      response:
+        format: json
+      rateLimit:
+        # Same NASS Azure Application Gateway WAF throttling behavior documented on
+        # nass_livestock_inventory above; this table issues one request per year.
+        requestsPerSecond: 1
+        hostWide: true
+        retryOn: [429, 403, 500, 503]
+        maxRetries: 8
+        retryBackoffMs: 5000
+        # NASS answers HTTP 400 "bad request - invalid query" for a year with no records.
+        skipOn: [400]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.ag.NassQuickStatsTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=nass_livestock_slaughter/year=*/"
       partition:
         columns: [type, year]
         valueSource:
@@ -4074,6 +4211,29 @@ constraints:
         targetTable: counties
         targetColumns: [county_fips]
         comment: Derived 5-digit county FIPS to geo.counties (county-level rows only)
+
+  nass_livestock_slaughter:
+    # Geography x data item (short_desc carries species, class, inspection basis and measure)
+    # x frequency x reference period x week. location_desc separates multi-state regions that
+    # share a state_alpha (verified live 2026-12-20: 0 duplicate keys for 1975, 1995, 2025).
+    primaryKey:
+      - type
+      - year
+      - source_desc
+      - agg_level_desc
+      - state_alpha
+      - location_desc
+      - short_desc
+      - domaincat_desc
+      - freq_desc
+      - reference_period_desc
+      - week_ending
+    foreignKeys:
+      - columns: [state_fips_code]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+        comment: NASS state FIPS to geo.state_ref
 
   nass_farm_operations:
     # Uniqueness = program source x geography x full data-item (short_desc) x

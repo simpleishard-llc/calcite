@@ -394,6 +394,63 @@ FROM (SELECT COUNT(*) AS n FROM (
   HAVING COUNT(*) > 1));
 
 -- ------------------------------------------------------------
+-- TABLE: nass_livestock_slaughter (partition cols: type, year; PK id col: short_desc)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'nass_livestock_slaughter', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_livestock_slaughter', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_livestock_slaughter', 'T2_row_count',
+  CASE WHEN n >= 5000 THEN 'pass' ELSE 'fail' END, n, 5000, 'Expected >=5000 rows (one year is ~21,000)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_livestock_slaughter', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_livestock_slaughter', allow_moved_paths := true) LIMIT 3;
+-- cv_pct is never published for SLAUGHTERED estimates (no CV on these surveys), so it is
+-- expected-empty; prodn_practice_desc/domain_desc/domaincat_desc are constant (ALL PRODUCTION
+-- PRACTICES / TOTAL / NOT SPECIFIED) for every slaughter series.
+-- asd_*/county_* are expected-empty: slaughter is published at national, state and
+-- multi-state-region grain only.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_livestock_slaughter', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_livestock_slaughter', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year', 'asd_code', 'asd_desc', 'county_ansi', 'county_code', 'county_fips', 'county_name', 'cv_pct')));
+INSERT INTO dq_results
+-- sector_desc/group_desc/statisticcat_desc are constant by design: the table is scoped to
+-- NASS statisticcat SLAUGHTERED in ANIMALS & PRODUCTS. source_desc is SURVEY only.
+SELECT 'ag', 'nass_livestock_slaughter', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_livestock_slaughter', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'asd_code', 'asd_desc', 'county_ansi', 'county_code', 'county_fips', 'county_name', 'sector_desc', 'group_desc', 'statisticcat_desc', 'source_desc', 'prodn_practice_desc', 'domain_desc', 'domaincat_desc', 'cv_pct')));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_livestock_slaughter', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL short_desc rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_livestock_slaughter', allow_moved_paths := true) WHERE short_desc IS NULL);
+-- T7: NASS-published 2025 annual commercial-slaughter average live weight, cattle >=500 lb,
+-- national (1,432 lb live), the figure cited in cattle-size coverage.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_livestock_slaughter', 'T7_known_value',
+  CASE WHEN v = 1432 THEN 'pass' ELSE 'fail' END, v, 1432, 'US 2025 annual avg live weight, cattle GE 500 LBS, commercial'
+FROM (SELECT MAX(value) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_livestock_slaughter', allow_moved_paths := true)
+  WHERE year = 2025 AND agg_level_desc = 'NATIONAL' AND freq_desc = 'ANNUAL'
+    AND short_desc = 'CATTLE, GE 500 LBS, SLAUGHTER, COMMERCIAL - SLAUGHTERED, MEASURED IN LB / HEAD, LIVE BASIS');
+
+INSERT INTO dq_results
+SELECT 'ag', 'nass_livestock_slaughter', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate natural-key groups'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_livestock_slaughter', allow_moved_paths := true)
+  GROUP BY year, source_desc, agg_level_desc, state_alpha, location_desc, short_desc, domaincat_desc,
+           freq_desc, reference_period_desc, week_ending
+  HAVING COUNT(*) > 1));
+
+-- ------------------------------------------------------------
 -- TABLE: nass_land_values (partition cols: type, year; PK id col: short_desc)
 -- ------------------------------------------------------------
 INSERT INTO dq_results
