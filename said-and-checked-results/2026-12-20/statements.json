@@ -9432,12 +9432,6 @@
    "finding": "The engrossed House text (H.R. 7273) changes the ISS date from September 30, 2030 to September 30, 2032, and designates the Johnson Space Center as lead for a Commercial Low-Earth Orbit Development Program. I found no text directing NASA to solicit proposals for two commercial space stations. Its transition provisions speak of \"one or more\" platforms and cost phases for one and then two platforms. I did not read all of section 304, and I did not read the Senate-passed version, so the \"two stations\" part is neither confirmed nor ruled out.",
    "evidence": [
     {
-     "label": "law.bill_text_versions (queried Dec. 20, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
-     "askamerica": true,
-     "sql": "SELECT version_type, version_date, url FROM law.bill_text_versions WHERE congress=119 AND bill_type='hr' AND bill_number=7273"
-    },
-    {
      "label": "H.R. 7273 engrossed in House, govinfo",
      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7273eh/html/BILLS-119hr7273eh.htm"
     },
@@ -9559,10 +9553,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Congressional Record and congress.gov show the Senate passed the farm bill within hours before the speech, clearing it for the President. False if further House action is required, so it would not go to the President's desk. Cannot be determined if the passed text and status are unclear.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Dec 18 Record carries Lankford's statement. The warehouse shows Senate cloture on H.R. 11270 invoked 92-7 on Dec 17 with Thune's amendment SA 7097 falling, and govinfo has an enrolled (ENR) text of H.R. 11270, which exists only after both chambers agree to identical text, so no further House action is needed. The exact Senate passage vote and its hour are not in the warehouse, which stops at Dec 17.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=11270 ORDER BY action_seq"
+    },
+    {
+     "label": "law.bill_text_versions (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+     "askamerica": true,
+     "sql": "SELECT version_type, version_date, url FROM law.bill_text_versions WHERE congress=119 AND bill_type='hr' AND bill_number=11270"
+    },
+    {
+     "label": "Congressional Record Dec 18 2026 S6724",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6724.htm"
+    },
+    {
+     "label": "H.R. 11270 Enrolled Bill",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    },
+    {
+     "label": "H.R. 11270 Engrossed in House",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270eh/html/BILLS-119hr11270eh.htm"
+    }
+   ],
+   "check_run": "q256/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9593,10 +9612,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Lankford's Senate office casework statistics show his Oklahoma staff closed about 4,000 cases in 2026. False if the office's count is materially different. Cannot be determined if the record does not settle it, because casework statistics are not published in federal records.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The Congressional Record confirms Lankford made the statement, but neither the warehouse nor the independent pages I read give his office's 2026 closed-case count. Nothing I found either matches or contradicts about 4,000.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-18 S6724",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6724.htm"
+    },
+    {
+     "label": "Lankford Senate services page",
+     "url": "https://www.lankford.senate.gov/services/"
+    }
+   ],
+   "check_run": "q257/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9627,10 +9655,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Internal Revenue Code as amended by the 2025 tax law (Public Law 119-21) allows non-itemizers a charitable deduction of up to $2,000 per couple and $1,000 for singles, starting in 2026. False if the law sets a different amount, applies only to itemizers, or is attributed to a different law than the Tax Cuts and Jobs Act of 2017. Cannot be determined if the record does not settle it, because the claim about the amount per family and which act enacted it turns on a reading of the statute.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "IRS release IR-2026-135 confirms that from tax year 2026 taxpayers who do not itemize may deduct up to $1,000 of cash gifts to qualified charities, or $2,000 for joint filers. In the same speech Lankford says the law was passed last year, so the 'Tax Cuts and Jobs Act' he credits is the 2025 law (P.L. 119-21, Sec. 70424), which carries a different formal name; 'anything' overstates a deduction limited to cash gifts to qualified charities, and taxpayers who itemize do not get this deduction.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec. 18, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6724.htm"
+    },
+    {
+     "label": "IRS IR-2026-135, Nov. 10, 2026",
+     "url": "https://www.irs.gov/newsroom/irs-reminder-permanent-charitable-contribution-deduction-begins-for-returns-filed-next-year-for-taxpayers-who-do-not-itemize"
+    },
+    {
+     "label": "Public Law 119-21 (table of contents, Sec. 70424)",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm"
+    }
+   ],
+   "check_run": "q258/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9659,10 +9700,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if IRS Statistics of Income data for tax years before 2018 or 2025 show about 9 percent of taxpayers itemized deductions. False if the itemizer share was materially different. Cannot be determined if the record does not settle it, because the share varies by year and which act and year Lankford is referring to are not stated.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "In context 'prior to that' means before the 2025 law. IRS Statistics of Income data in the warehouse show 11.5 percent of returns itemized in 2018 and 9.4 percent in 2023, after the 2017 law raised the standard deduction, and only itemizers could deduct charitable gifts then. Before 2018 the share was about 30 to 32 percent.",
+   "evidence": [
+    {
+     "label": "fiscal.soi_income_by_county (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#soi_income_by_county-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", SUM(n04470) AS itemized, SUM(num_returns) AS total, SUM(n04470)*1.0/SUM(num_returns) AS share FROM fiscal.soi_income_by_county WHERE county_fips LIKE '%000' GROUP BY \"year\" ORDER BY \"year\""
+    },
+    {
+     "label": "Congressional Record, Dec. 18, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6724.htm"
+    },
+    {
+     "label": "IRS SOI individual statistical tables index",
+     "url": "https://www.irs.gov/statistics/soi-tax-stats-individual-statistical-tables-by-size-of-adjusted-gross-income"
+    }
+   ],
+   "check_run": "q258/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9691,10 +9747,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if studies or federal reports (FTC pharmacy benefit manager reports, GAO, CBO) show PBM practices have raised consumer drug prices year after year. False if they find no effect or lower prices. Cannot be determined if the record does not settle it, because the causal role of PBMs is disputed and 'year after year' lacks a stated period.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Congressional Record text contains the quoted sentence. The GAO report I read (GAO-26-107393) compares Part D payments to PBM-owned and non-owned pharmacies and finds neither consistently higher. I could not read the FTC primary reports or GAO-19-498 through the connector, so nothing I read measures PBM-driven consumer price increases year after year.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Senate, Dec 18 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6724.htm"
+    },
+    {
+     "label": "GAO-26-107393 Medicare Part D vertically integrated pharmacies",
+     "url": "https://files.gao.gov/reports/GAO-26-107393/index.html"
+    },
+    {
+     "label": "Mintz summary of FTC Second Interim Staff Report (secondary, context only)",
+     "url": "https://mintz.com/sites/default/files/media/documents/2025-01-17/Special%20Edition%20FTC%20Second%20Interim%20Report_2.pdf"
+    }
+   ],
+   "check_run": "q259/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9723,10 +9792,41 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Senate passed a permitting bill in the preceding couple of weeks (recorded in the Congressional Record) and its text keeps environmental protections while shortening review timelines. False if no such bill passed or its text weakens or lacks timelines. Cannot be determined if the record does not settle it, because whether it 'protects environmental protections' is a matter of interpretation.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Senate passed H.R. 2347 (the Bipartisan American Affordability and Jobs Act of 2026) on Nov 19, 2026 (62-33), about four weeks before Dec 18, and it became law on Dec 3. Its enrolled text shortens review and litigation timelines (for example a 150-day claim window and a 60-day Endangered Species Act consultation period) and keeps the underlying environmental statutes, but also limits judicial review, and whether that \"protects\" environmental protections is disputed and not decided by the text.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND (title ILIKE '%Affordability and Jobs%' OR title ILIKE '%SPEED Act%' OR title ILIKE '%Standardizing Permitting%') ORDER BY latest_action_date DESC"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, action_date, text FROM law.bill_actions WHERE congress=119 AND ((bill_type='hr' AND bill_number=2347) OR (bill_type='s' AND bill_number=5848)) AND action_date >= '2026-11-01' ORDER BY bill_type, action_seq"
+    },
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT vote_chamber, action_date, action_text, roll_number, url FROM law.bill_recorded_votes WHERE vote_congress=119 AND bill_type='hr' AND bill_number=2347"
+    },
+    {
+     "label": "Congressional Record, Dec 18, 2026, S6724 (Lankford remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6724.htm"
+    },
+    {
+     "label": "Enrolled H.R. 2347 text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr2347enr/html/BILLS-119hr2347enr.htm"
+    },
+    {
+     "label": "AP via OPB, Senate approves permitting bill",
+     "url": "https://www.opb.org/article/2026/11/20/senate-approves-bill-to-speed-up-permitting-reviews-force-data-centers-to-pay-for-energy-costs/"
+    }
+   ],
+   "check_run": "q260/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9755,10 +9855,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Congressional Record and congress.gov show the Senate passed the 21st Century ROAD to Housing Act in 2026. False if the Senate did not pass it that year. Cannot be determined if the bill's status is unclear.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Senate passed H.R. 6644, the 21st Century ROAD to Housing Act, with an amendment on March 12, 2026 (Roll Call 53, 89-10). It concurred in the House amendment with a further amendment on June 22, 2026 (Roll Call 182, 85-5). The House agreed on June 23, 2026 (358-32), and the bill became Public Law 119-101.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND (title ILIKE '%ROAD to Housing%' OR title ILIKE '%21st Century ROAD%') FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT action_date, action_text, url FROM law.bill_recorded_votes WHERE congress=119 AND bill_type='hr' AND bill_number=6644 ORDER BY action_date"
+    },
+    {
+     "label": "Congressional Record 2026-12-18 p. S6724 (Lankford quote)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6724.htm"
+    },
+    {
+     "label": "Senate roll call 119-2 vote 53 on H.R. 6644",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00053.xml"
+    }
+   ],
+   "check_run": "q261/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9787,10 +9908,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a law or FCC rule enacted in 2026 allows state and local prisons and jails to use cell phone jamming, as shown on congress.gov or in the Federal Register. False if no such law or rule exists in 2026 or it covers only federal prisons. Cannot be determined if only proposals, and not final rules, are on record.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "On Nov 19, 2026 the FCC adopted a final Third Report and Order (FCC 26-80, GN Docket 13-111) allowing, but not requiring, state and local correctional facilities to use jamming inside FCC-authorized containment areas. The rules take effect 30 days after Federal Register publication, and parts need OMB approval, so no Federal Register notice is on record yet and the rule is adopted but not yet in effect. No 2026 statute exists, since Cotton's Cellphone Jamming Reform Act is still only proposed. The \"working with the FCC\" wording is consistent with this FCC action.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Lankford remarks",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6724.htm"
+    },
+    {
+     "label": "FCC Third Report and Order FCC 26-80",
+     "url": "https://docs.fcc.gov/public/attachments/FCC-26-80A1.pdf"
+    },
+    {
+     "label": "FCC press release Nov 19, 2026",
+     "url": "https://docs.fcc.gov/public/attachments/DOC-427316A1.pdf"
+    },
+    {
+     "label": "FCC announcement Oct 28, 2026",
+     "url": "https://docs.fcc.gov/public/attachments/DOC-426249A1.pdf"
+    },
+    {
+     "label": "Epoch Times report on the vote",
+     "url": "https://www.theepochtimes.com/us/fcc-clears-way-for-prisons-to-jam-contraband-cellphones-6127054"
+    }
+   ],
+   "check_run": "q262/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9819,10 +9961,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Bureau of Prisons records show a faith-based anti-recidivism program operating in a federal prison now. False if records show no such program is operating. Cannot be determined if the record does not settle it, because the program is not named in the quote.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The BOP's own June 23, 2026 release reports the Prison Fellowship Academy launch at FCI El Reno, OK, and its August 2026 approved-programs list carries the Academy (a biblically based program). The BOP calls it the first nonprofit program formally designated as an evidence-based recidivism reduction program under the First Step Act; it does not say it is the first faith-based program of any kind, and the \"very first\" wording is not settled.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-18 S6724",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6724.htm"
+    },
+    {
+     "label": "BOP release, Launch of Evidence-Based Academy",
+     "url": "https://www.bop.gov/news/20260623-bop-celebrates-launch-of-evidence-based-academy.jsp"
+    },
+    {
+     "label": "BOP FSA approved programs, August 2026",
+     "url": "https://www.bop.gov/inmates/fsa/docs/fsa_approved_programs_august_2026_revised.pdf"
+    }
+   ],
+   "check_run": "q263/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9851,10 +10006,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Senate confirmation records show judges confirmed faster in this Congress than in any Senate in several decades, measured by the time from nomination to confirmation. False if records show a Senate in the last several decades that confirmed judges faster. Cannot be determined if the record does not settle it, because 'faster' and 'decades and decades' are vague and depend on the measure.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Federal Judicial Center records in the warehouse put the mean time from nomination to confirmation at 81 days for judges confirmed in 2025 and 75 days in 2026, faster than every year since 1987 but slower than 1981-1986 (29 to 48 days). 'Faster' is not defined: on time to confirmation a Senate about four decades ago was quicker, and a reading about the number confirmed was not tested.",
+   "evidence": [
+    {
+     "label": "officials.federal_judges (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#federal_judges-table",
+     "askamerica": true,
+     "sql": "SELECT substr(confirmation_date_1,1,4) y, count(*) n, avg(CAST(TIMESTAMPDIFF(DAY, CAST(nomination_date_1 AS DATE), CAST(confirmation_date_1 AS DATE)) AS DOUBLE)) d FROM officials.federal_judges WHERE confirmation_date_1 >= '1977' AND nomination_date_1 <> '' GROUP BY substr(confirmation_date_1,1,4) ORDER BY 1"
+    },
+    {
+     "label": "Congressional Record, Senate, Dec 18, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6724.htm"
+    }
+   ],
+   "check_run": "q264/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9883,10 +10049,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Senate's executive calendar and confirmation records show over 740 nominee confirmations in the Congress by the end of that week. False if the count is lower. Cannot be determined if the count includes military promotions or depends on how nominations are counted.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse shows 636 non-military civilian confirmations in the 119th Congress through Dec 16, and the 103-nominee package confirmed Dec 20 would bring that to about 739, just under 740. Counting military promotions (1,209 more rows) would exceed 740, so the answer depends on how nominations are counted.",
+   "evidence": [
+    {
+     "label": "officials.nominations (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#nominations-table",
+     "askamerica": true,
+     "sql": "SELECT organization, count(*) n FROM officials.nominations WHERE congress=119 AND latest_action_text ILIKE 'Confirmed%' GROUP BY organization ORDER BY n DESC FETCH FIRST 25 ROWS ONLY"
+    },
+    {
+     "label": "officials.nominations (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#nominations-table",
+     "askamerica": true,
+     "sql": "SELECT count(*) n, max(latest_action_date) mx, sum(CASE WHEN latest_action_date >= '2026-12-01' THEN 1 ELSE 0 END) dec26 FROM officials.nominations WHERE congress=119 AND latest_action_text ILIKE 'Confirmed%' AND organization NOT IN ('Navy','Army','Air Force','Marine Corps','Coast Guard','Space Force')"
+    },
+    {
+     "label": "Congressional Record, Senate, Dec 18, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6724.htm"
+    },
+    {
+     "label": "Straits Times/AP, 103 Trump nominees confirmed",
+     "url": "https://www.straitstimes.com/world/united-states/us-senate-confirms-103-trump-nominees-in-one-of-republican-majoritys-final-acts"
+    }
+   ],
+   "check_run": "q264/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9915,10 +10102,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if House roll-call votes and the Congressional Record show the House tried three times that week to pass an NDAA and failed each time. False if the record shows a different number of attempts or that one succeeded. Cannot be determined if some of the attempts were procedural votes that cannot be classed as attempts.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Within Dec 14-18 the House failed twice on the FY2027 NDAA (H.R. 11244): the rule on Dec 15 (212-216) and a suspension passage vote on Dec 16 (205-216). A third failed rule vote came on Dec 10, the prior week, so \"three times\" holds only if Dec 10 counts as \"this week\" and rule votes count as attempts. Votes on Dec 18 are not loaded.",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT DISTINCT r.roll_number, r.bill_type, r.bill_number, substr(b.title,1,200) AS t FROM law.bill_recorded_votes r JOIN law.bills b ON b.congress=r.congress AND b.bill_type=r.bill_type AND b.bill_number=r.bill_number WHERE r.vote_congress=119 AND r.vote_chamber='House' AND r.roll_number IN (348,349,350,351,358,359,360,361,362,363,364,370,371,372,373,374) AND r.vote_date >= '2026-12-10' ORDER BY r.roll_number"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_date, action_time, text FROM law.bill_actions WHERE congress=119 AND bill_type='hres' AND bill_number IN (1691,1699) ORDER BY bill_number, action_seq"
+    },
+    {
+     "label": "Congressional Record Dec 18, 2026 (Lankford remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6724.htm"
+    }
+   ],
+   "check_run": "q265/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9947,10 +10151,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if congress.gov public law records show an NDAA enacted every year for 65 years. False if any year lacks an enacted NDAA. Cannot be determined if the start year is in dispute.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse shows an enacted NDAA for every fiscal year FY2010-FY2026 (P.L. 111-84 through 119-60). The CRS table shows laws from FY1962 (P.L. 87-53), and Wikipedia says FY2014 was the 53rd consecutive year, which makes FY2026 the 65th; the start year (FY1961 vs FY1962) is a counting convention that does not leave a gap year.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, law_number, latest_action_date FROM law.bills WHERE title ILIKE '%National Defense Authorization Act for Fiscal Year%' AND law_number IS NOT NULL AND bill_type IN ('hr','s') ORDER BY congress FETCH FIRST 60 ROWS ONLY"
+    },
+    {
+     "label": "CRS Defense Authorization and Appropriations Bills FY1961-FY2021",
+     "url": "https://www.everycrsreport.com/reports/98-756.html"
+    },
+    {
+     "label": "Wikipedia National Defense Authorization Act",
+     "url": "https://en.wikipedia.org/wiki/National_Defense_Authorization_Act"
+    },
+    {
+     "label": "Congressional Record Dec 18, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6724.htm"
+    }
+   ],
+   "check_run": "q265/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10011,10 +10234,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Social Security Trustees Report shows the combined trust funds or the OASI fund projected to be depleted about six years from 2026 (around 2032-2033). False if the report gives a materially different year. Cannot be determined if the record does not settle it, because the report gives different dates for the OASI fund and the combined funds.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The 2026 Trustees Report projects OASI depletion in 2032 (6 years from 2026, which fits the statement) and combined OASDI depletion in 2034 (8 years, which does not); the statement names no fund, so the record does not settle which applies. DI is not projected to be depleted, and about 78% of OASI benefits and 83% of OASDI benefits would be payable at depletion.",
+   "evidence": [
+    {
+     "label": "econ.social_security_trustees_projections (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#social_security_trustees_projections-table",
+     "askamerica": true,
+     "sql": "SELECT report_year, fund, depletion_year, payable_benefits_pct_at_depletion FROM econ.social_security_trustees_projections WHERE report_year >= 2024 ORDER BY report_year, fund"
+    },
+    {
+     "label": "Congressional Record 2026-12-18 (statement text confirmed)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6724.htm"
+    }
+   ],
+   "check_run": "q266/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
