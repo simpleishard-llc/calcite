@@ -7399,6 +7399,110 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  # --- WARN ACT LAYOFF AND CLOSURE NOTICES (STATE WORKFORCE AGENCIES) ---
+  - name: warn_notices
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=warn_notices/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+    comment: >
+      Worker Adjustment and Retraining Notification (WARN) Act notices of plant closings and mass
+      layoffs, one row per notice an employer filed with a state workforce agency: employer,
+      location, number of employees affected, notice date, and the date the layoffs take effect.
+      There is no federal aggregate, so each state is a separate source. Only Virginia (state VA,
+      Virginia Works, notices from 2010-07 to the present) is loaded so far; every other state is
+      absent, so a count or search here is Virginia-only and says nothing about other states. This
+      is the table for "which employers announced layoffs in Buchanan County, Virginia" or "how many
+      workers were affected by WARN notices filed in a month". Current snapshot of the agency's
+      published list, replaced on each change; a notice the agency withdraws from its list disappears.
+      employees_affected is the count on the notice, not confirmed separations. location is the
+      free-text place the agency prints (county or city plus state), not a geocoded field, and the
+      filing employer's headquarters can be in another state. Source:
+      https://www.virginiaworks.gov/im-an-employer/retain-and-grow/warn-notices/ (state agency
+      public record, no key). No employer contact person is stored.
+
+    dimensions:
+      type:
+        - warn_notices
+
+    columns:
+      - name: state
+        type: string
+        nullable: false
+        comment: >
+          Two-letter code of the state agency that published the notice (currently only VA); PK part.
+      - name: company
+        type: string
+        nullable: false
+        comment: >
+          Employer name as the agency prints it; PK part.
+      - name: notice_date
+        type: date
+        nullable: false
+        comment: >
+          Date the employer gave notice; PK part.
+      - name: impact_date
+        type: date
+        nullable: true
+        comment: >
+          Date the layoffs or closure take effect; PK part; null if the notice gives none.
+      - name: employees_affected
+        type: integer
+        nullable: true
+        comment: >
+          Number of employees the notice says are affected.
+      - name: location
+        type: string
+        nullable: false
+        comment: >
+          Place of the affected site as the agency prints it, for example Buchanan County VA or Herndon VA; free text; PK part.
+      - name: notice_type
+        type: string
+        nullable: true
+        comment: >
+          Semicolon-separated notice categories: Closure, Layoff, Permanent Reduction, Realignment; null on older notices that give none.
+      - name: collective_bargaining_unit
+        type: string
+        nullable: true
+        comment: >
+          Union or collective bargaining unit named on the notice; mostly null.
+
+    source:
+      type: http
+      url: "https://www.virginiaworks.gov/im-an-employer/retain-and-grow/warn-notices/?warn_csv=1"
+      method: GET
+      headers:
+        User-Agent: "calcite-govdata"
+      response:
+        format: TEXT
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.econ.WarnNoticesTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=warn_notices/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+        batchSize: 5000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        overwritePartitions: true
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
   # --- BIS COMMERCE CONTROL LIST (EAR SUPPLEMENT NO. 1 TO PART 774) ---
   - name: commerce_control_list
     dataset_type: snapshot
