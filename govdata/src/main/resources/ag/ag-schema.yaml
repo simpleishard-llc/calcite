@@ -318,6 +318,19 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 1
 
+  # Livestock inventory: the FIRST OF JAN head count for year Y is published in January of Y
+  # (the "Cattle" report), so there is no publish lag and effective_year equals year; the
+  # shared nass_year_range (dataLag 1) held the newest January back a full year. NASS holds the
+  # national January cattle series back to 1867 (confirmed live 2026-12-20: 1867 = 28,636,000
+  # head, 1951 = 82,083,000, 2026 = 86,155,300), so minYear is that floor. start stays 2010, so
+  # scheduled runs do not widen; only an explicit GOVDATA_START_YEAR backfill reaches earlier.
+  nass_livestock_year_range: &nass_livestock_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    minYear: 1867
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
   rma_year_range: &rma_year_range
     type: yearRange
     start: "${GOVDATA_START_YEAR:2010}"
@@ -963,8 +976,8 @@ partitionedTables:
       checkedAt: "2026-12-20T09:40:22Z"
     partitions: *nass_partitions
     comment: >
-      USDA NASS QuickStats livestock and poultry inventory head counts by county and
-      state, annual — cattle, hogs, sheep, chickens, turkeys, etc. Fetched with
+      USDA NASS QuickStats livestock and poultry inventory head counts by county,
+      state and national (agg_level_desc NATIONAL, state_alpha 'US'), annual — cattle, hogs, sheep, chickens, turkeys, etc. Fetched with
       statisticcat_desc=INVENTORY only, so production/marketings for animals &
       products are not in this table. Tall layout; use commodity_desc + class_desc
       for a specific animal class and unit_desc for the unit (HEAD). reference_period_desc
@@ -978,9 +991,9 @@ partitionedTables:
     dimensions:
       type:
         - nass_livestock_inventory
-      agg_level_desc: *nass_agg_levels
-      state_alpha: *nass_states
-      year: *nass_year_range
+      agg_level_desc: *nass_crop_agg_levels
+      state_alpha: *nass_crop_states
+      year: *nass_livestock_year_range
 
     columns: *nass_columns
 
