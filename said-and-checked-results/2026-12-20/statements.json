@@ -5862,12 +5862,6 @@
    "finding": "The statement was a prediction made before any vote. Senate roll call 340 (Dec 20, after the speech) was cloture on the motion to proceed to S. 4784. It was rejected 56-42 with 2 not voting (McConnell, Murphy), below 60 and far below 67. That is a procedural vote, not passage, and it does not measure the passage majority Wicker described. The House failed a suspension vote on H.R. 11244 on Dec 16, 205-216.",
    "evidence": [
     {
-     "label": "law.bill_recorded_votes (queried Dec. 20, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
-     "askamerica": true,
-     "sql": "SELECT vote_chamber, roll_number, vote_date, action_text FROM law.bill_recorded_votes WHERE vote_congress=119 AND vote_date >= '2026-12-01' FETCH FIRST 20 ROWS ONLY"
-    },
-    {
      "label": "Senate roll call 340",
      "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00340.xml"
     },
@@ -5975,10 +5969,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if intelligence assessments (DOD's China Military Power Report, SIPRI, or the Federal of American Scientists estimates) show China is expanding its nuclear arsenal. False if those assessments show it is not growing. Cannot be determined if figures are classified, though public estimates usually exist.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "SIPRI Yearbook 2026 estimates China has about 620 nuclear warheads and says it is expanding its arsenal faster than any other country. The FAS-linked Bulletin Nuclear Notebook (2026) also estimates about 620, \"with more in production\". Only my search snippet puts SIPRI's figure for a year earlier at about 600. The Congressional Record text matches the quoted sentence.",
+   "evidence": [
+    {
+     "label": "SIPRI Yearbook 2026 press release",
+     "url": "https://www.sipri.org/media/press-release/2026/increasing-focus-nuclear-weapons-amid-heightened-escalation-risks-new-sipri-yearbook-out-now"
+    },
+    {
+     "label": "Bulletin of the Atomic Scientists, Chinese nuclear weapons 2026",
+     "url": "https://thebulletin.org/premium/2026-07/chinese-nuclear-weapons-2026/"
+    },
+    {
+     "label": "Congressional Record 2026-12-18",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6710-3.htm"
+    }
+   ],
+   "check_run": "q236/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6007,10 +6014,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of the FY2027 NDAA (congress.gov) contains no appropriations and no specific funding for the Iran war, and an authorization bill does not itself appropriate funds. False if the text contains a line authorizing or funding Iran operations specifically. Cannot be determined if the record does not settle it, because 'specifically fund' depends on interpretation of authorization levels.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "In H.R. 11244 as introduced, appropriations language is authorization-only (\"Funds are hereby authorized to be appropriated\", Sec. 101 and others). My search found no Iran-specific funding line, and Sec. 1076 is a report on the cost of Iran operations. The warehouse lists three FY2027 NDAA vehicles, and I read only one of them.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bills WHERE title ILIKE '%National Defense Authorization Act for Fiscal Year 2027%' FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record S6710-S6712 (King statement)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6710-3.htm"
+    },
+    {
+     "label": "H.R. 11244 as introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
+    },
+    {
+     "label": "Roll Call 2026-12-15 (NDAA does not restrict Iran war funding)",
+     "url": "https://rollcall.com/2026/12/15/house-preps-for-redo-on-ndaa-fisa"
+    }
+   ],
+   "check_run": "q237/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -6039,10 +6065,37 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the House calendar and schedule announcements show the House returning to session the Monday after December 18, 2026 (December 21). False if the House schedule shows a different return date. Cannot be determined if no schedule is published.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The statement is in the Record, but none of the House schedule sources I could reach shows a House session on Monday, December 21. The Republican Cloakroom page showed December 18 as not in session and had no December 21 entry, and the majorityleader.gov schedule had no December 21 entry either. A December 15 report relayed by search said the House was scheduled in only through December 17, which is consistent with a return the next week but does not confirm Monday.",
+   "evidence": [
+    {
+     "label": "law.committee_meetings (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#committee_meetings-table",
+     "askamerica": true,
+     "sql": "SELECT meeting_date, title, meeting_status, chamber FROM law.committee_meetings WHERE meeting_date >= '2026-12-17' AND chamber ILIKE 'House%' ORDER BY meeting_date FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record S6712",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6710-3.htm"
+    },
+    {
+     "label": "Republican Cloakroom",
+     "url": "https://repcloakroom.house.gov/"
+    },
+    {
+     "label": "Majority Leader daily schedule",
+     "url": "https://www.majorityleader.gov/schedule/"
+    },
+    {
+     "label": "house.gov schedule",
+     "url": "https://www.house.gov/legislative-activity"
+    },
+    {
+     "label": "Roll Call 2026-12-20",
+     "url": "https://rollcall.com/2026/12/20/touchdown-senate-sends-college-sports-bill-to-presidents-desk"
+    }
+   ],
+   "check_run": "q237/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
