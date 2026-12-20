@@ -263,6 +263,15 @@ SELECT 'ag', 'nass_livestock_inventory', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL short_desc rows'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_livestock_inventory', allow_moved_paths := true) WHERE short_desc IS NULL);
 
+INSERT INTO dq_results
+SELECT 'ag', 'nass_livestock_inventory', 'T7_national_cattle_jan1',
+  CASE WHEN n = 1 AND v BETWEEN 80000000 AND 95000000 THEN 'pass' ELSE 'fail' END, n, 1,
+  'National Jan 1 cattle inventory incl calves, year 2024 (NASS: roughly 87M head); expect one row'
+FROM (SELECT COUNT(*) AS n, MAX(value) AS v
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_livestock_inventory', allow_moved_paths := true)
+  WHERE agg_level_desc = 'NATIONAL' AND state_alpha = 'US' AND year = 2024
+    AND short_desc = 'CATTLE, INCL CALVES - INVENTORY' AND reference_period_desc = 'FIRST OF JAN');
+
 -- ------------------------------------------------------------
 -- TABLE: nass_farm_operations (partition cols: type, year; PK id col: short_desc)
 -- ------------------------------------------------------------
