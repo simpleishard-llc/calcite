@@ -2510,6 +2510,16 @@ FROM (
   WHERE production_short_tons IS NOT NULL AND production_short_tons < 0
 ) t;
 
+-- T9: the year partition is the report year
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_coal_mines', 'T9_year_partition',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'rows whose year partition differs from report_year'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_coal_mines', allow_moved_paths := true)
+WHERE CAST(year AS INTEGER) <> report_year;
+
 -- ============================================================
 -- ev_charging_stations
 -- ============================================================
@@ -2969,7 +2979,7 @@ SELECT 'energy', 'eia_refinery_operations', 'T8_worker_coverage',
   printf('MIN=%d MAX=%d | historical: MIN<=2024, daily: MAX>=2024', MIN(report_year), MAX(report_year))
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_operations', allow_moved_paths := true);
 
--- eia_coal_mines (annual MSHA, lag=1 → MSHA ~12 months after year end → MAX >= 2023)
+-- eia_coal_mines (annual MSHA, includes the in-progress year → MAX >= 2023)
 INSERT INTO dq_results
 SELECT 'energy', 'eia_coal_mines', 'T8_worker_coverage',
   CASE WHEN MIN(report_year) <= 2024 AND MAX(report_year) >= 2023 THEN 'pass' ELSE 'fail' END,

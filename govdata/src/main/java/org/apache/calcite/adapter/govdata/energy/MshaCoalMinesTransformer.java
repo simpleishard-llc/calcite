@@ -37,6 +37,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -63,15 +64,9 @@ public class MshaCoalMinesTransformer implements ResponseTransformer {
     }
 
     Map<String, String> dims = context.getDimensionValues();
-    String yearStr = dims != null ? dims.get("year") : null;
-    int filterYear = 0;
-    if (yearStr != null && !yearStr.isEmpty()) {
-      try {
-        filterYear = Integer.parseInt(yearStr);
-      } catch (NumberFormatException e) {
-        LOGGER.warn("MSHA Coal Mines: invalid year dimension: {}", yearStr);
-      }
-    }
+    // The year partition is written from effective_year, so the row filter reads the same value.
+    String yearStr = Objects.requireNonNull(dims != null ? dims.get("effective_year") : null,
+        "MSHA Coal Mines: effective_year dimension is required");
 
     try {
       // The HTTP pipeline delivers a binary ZIP as a string (corrupted by TEXT mode).
@@ -111,12 +106,9 @@ public class MshaCoalMinesTransformer implements ResponseTransformer {
           continue;
         }
 
-        // Filter by year if specified
-        if (filterYear > 0) {
-          String calYr = row.get("CALENDAR_YR");
-          if (calYr == null || !yearStr.equals(calYr.trim())) {
-            continue;
-          }
+        String calYr = row.get("CALENDAR_YR");
+        if (calYr == null || !yearStr.equals(calYr.trim())) {
+          continue;
         }
 
         ObjectNode out = MAPPER.createObjectNode();
