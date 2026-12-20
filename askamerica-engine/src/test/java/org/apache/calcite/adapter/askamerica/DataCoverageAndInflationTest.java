@@ -112,6 +112,21 @@ class DataCoverageAndInflationTest {
             "unreadable rows are reported beside the total, not folded into it");
     }
 
+    @Test void congressNumbersAreReportedAsCongressesNotYears() {
+        Map<Integer, Long> counts = new LinkedHashMap<>();
+        counts.put(117, 100L);
+        counts.put(119, 50L);
+        ObjectNode detail = IngestedYears.detail(
+            new IngestedYears.Result(117, 119, null, counts, 0, IngestedYears.CONGRESS));
+        assertEquals(117, detail.path("first_congress").asInt());
+        assertEquals(119, detail.path("last_congress").asInt());
+        assertFalse(detail.has("first_year"), "a Congress number is not a year");
+        assertEquals(2, detail.path("congresses_present").size());
+        assertEquals(100, detail.path("rows_by_congress").path("117").asLong());
+        assertEquals(1, detail.path("interior_gaps").size());
+        assertEquals(118, detail.path("interior_gaps").get(0).asInt());
+    }
+
     @Test void aFailedProbeReportsItsStatusAndClaimsNoCoverage() {
         // The distinction that matters: "we could not measure" must never render as
         // "there is nothing here".
