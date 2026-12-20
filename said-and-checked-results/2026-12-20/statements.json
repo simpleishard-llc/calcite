@@ -1360,10 +1360,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of the Senate resolution honoring the WNBA champion team contains language promoting diversity, equity or inclusion. False if the text contains nothing that could be read that way. Cannot be determined if the record does not settle it, because whether particular wording 'advances DEI' is a matter of reading.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "CNN and Schiff's office confirm Cruz argued the measure included \"language advancing DEI\". The Legislative Counsel draft text includes a \"diverse and inclusive fan base\" clause and a \"first Asian-American head coach\" clause, but whether that wording advances DEI is a matter of reading, and the filed text was not available.",
+   "evidence": [
+    {
+     "label": "Guardian story",
+     "url": "https://www.theguardian.com/commentisfree/2026/dec/19/wnba-ted-cruz-dei"
+    },
+    {
+     "label": "CNN on Cruz block",
+     "url": "https://www.cnn.com/2026/12/17/politics/ted-cruz-blocks-golden-state-valkyries-resolution-adam-schiff"
+    },
+    {
+     "label": "Schiff press release",
+     "url": "https://www.schiff.senate.gov/news/press-releases/watch-passage-of-schiff-padilla-resolution-honoring-bay-areas-historic-wnba-title-blocked-on-senate-floor/"
+    },
+    {
+     "label": "Schiff-office PDF of the draft resolution",
+     "url": "https://www.schiff.senate.gov/wp-content/uploads/2026/12/Valks-Res-Cruz-Edits.pdf"
+    }
+   ],
+   "check_run": "q209/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1466,10 +1483,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of the Valkyries resolution (on congress.gov) contains a line praising the team's 'contributions to the advancement of women's professional sports', and Schiff is recorded as saying so. False if the text lacks that language. Cannot be determined if the resolution text cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Two outlets (CNN, NBC Bay Area) report that Cruz's requested edits struck a line praising the team's \"contributions to the advancement of women's professional sports\". NBC says this comes from a copy of the edits released by Schiff's office, so the line was in the resolution as Schiff described it. The resolution's own text was not found: it is not in law.bills, which has no entry for it, and I could not locate its S.Res. number or a govinfo copy. The Guardian's line, which attributes the description to Schiff, matches the CNN and NBC reports.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, title, introduced_date FROM law.bills WHERE congress=119 AND bill_type='sres' AND sponsor_full_name ILIKE '%Schiff%' ORDER BY introduced_date DESC FETCH FIRST 8 ROWS ONLY"
+    },
+    {
+     "label": "Guardian story",
+     "url": "https://www.theguardian.com/commentisfree/2026/dec/19/wnba-ted-cruz-dei"
+    },
+    {
+     "label": "CNN",
+     "url": "https://www.cnn.com/2026/12/17/politics/ted-cruz-blocks-golden-state-valkyries-resolution-adam-schiff"
+    },
+    {
+     "label": "NBC Bay Area",
+     "url": "https://www.nbcbayarea.com/wnba/sen-ted-cruz-blocks-wnba-championship-resolution-advancing-dei/4193009/"
+    },
+    {
+     "label": "Schiff Senate site search page (carries the Dec 17 release headline, not the text)",
+     "url": "https://www.schiff.senate.gov/?s=Valkyries"
+    }
+   ],
+   "check_run": "q210/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1500,10 +1540,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the 2022 Astros resolution introduced by Cruz (on congress.gov) names all 45 male players, and Schiff is recorded as citing it. False if the resolution lists a different number or does not name players, or if Cruz was not its introducer. Cannot be determined if the resolution text cannot be located.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "S.Res. 844 (117th Congress, 2022) congratulating the Astros lists exactly 45 players by name, numbered (1) to (45), and no other individuals are listed as players. The resolution was submitted by \"Mr. Cornyn (for himself and Mr. Cruz)\", so Cruz was a co-submitter and Cornyn is the sponsor of record in law.bills. \"Introduced by Cruz\" is therefore true only on the reading that co-submission counts as introducing. The Guardian's page attributes the Astros citation to Schiff but gives no direct quote. SF Standard says Schiff pointed to \"a 2022 resolution from Cruz and fellow Texas Republican Sen. John Cornyn\" that \"listed all 45 players by name\", which is closer to the record. I did not check that all 45 players are male.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT sponsor_full_name, cosponsor_count FROM law.bills WHERE congress=117 AND bill_type='sres' AND bill_number=844"
+    },
+    {
+     "label": "law.bills (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, sponsor_full_name, introduced_date, latest_action_text FROM law.bills WHERE (title ILIKE '%Valkyries%' OR title ILIKE '%Houston Astros%') FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "S.Res. 844 text (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-117sres844ats/html/BILLS-117sres844ats.htm"
+    },
+    {
+     "label": "SF Standard",
+     "url": "https://sfstandard.com/2026/12/17/ted-cruz-valkyrires-resolution-adam-schiff-blocked/"
+    },
+    {
+     "label": "Guardian story",
+     "url": "https://www.theguardian.com/commentisfree/2026/dec/19/wnba-ted-cruz-dei"
+    }
+   ],
+   "check_run": "q210/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
