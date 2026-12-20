@@ -1,27 +1,30 @@
-The Cardinal News article's claims about the United Coal closure, Wellmore layoffs and Buchanan County are balanced and accurate; 4 claims could not be confirmed.
+The Cardinal News article's claims about United Coal's closure, Buchanan County layoffs and met coal prices are accurate; 1 claim could not be confirmed.
 
-**Rating: 0 Pinocchios.**
+**Rating: 0 Pinocchios.** Framing is not misleading.
 
-Local report: /Volumes/main/Users/kennethstott/IdeaProjects/calcite/news-check-results/q7/askamerica/2026-12-19/report.html
+Article: https://cardinalnews.org/2026/12/18/buchanan-county-mines-impacted-as-united-coal-shutters-operations-in-virginia-tennessee-and-west-virginia/ (read in full through the connector's fetch).
 
-**Confirmed**
-- United Coal is permanently closing all operations in TN, VA and WV and laying off 309 people. WJHL and WhatJobs report this. I did not read the company release itself.
-- The Feb. 13 end date is consistent with the WARN notice filed Dec. 15 and a wind-down "by mid-February." I did not see the exact date.
-- Wellmore laid off 135 in 2023. The "190 in 2025" is the sum of 72 earlier plus 118 in December, per Cardinal's own 2025-10-29 story.
-- Buchanan County ACS 5-year poverty for 2024 is 25.2% (4,585 of 18,183). The article says "nearly 25%". That is within sampling error. Population fell from 24,459 in 2010 to 19,415 in 2024. Both figures come from the warehouse (census.acs_poverty, census.acs_population).
-- WJHL reports Metinvest acquired United Coal in 2009.
-- Mostly true: the founder bought a coal company at auction in 1970, per the Cardinal obituary. The article says "mine" and misspells the surname once ("McGlothin").
+## Verified
+- **309 layoffs by Feb. 13, all operations closing (central claim): true.** WV MetroNews (2026-12-19) reports the same 309, a WARN notice, and a 60-day wind-down.
+- **Quoted release sentence ("Taken together... no longer financially viable"): true.** WV MetroNews quotes the same sentence from the company release. It came from the company, not a state agency.
+- **Wellmore 23 layoffs near Grundy (Virginia Works notice): true.** Secondary copies confirm it. I did not open the Virginia Works listing itself.
+- **Wellmore cut 135 in 2023 and 190 in 2025: true.** Cardinal's Oct. 2025 story reports 72 (Aug.) and 118 (Oct.), which sum to 190. The 135 matches the WJHL report Cardinal cites.
+- **Jim McGlothlin bought a coal company at auction in 1970; United Coal is Metinvest's North American subsidiary: true.** Cardinal's Aug. 2025 obituary and Oct. 2025 story back both. The 2009 date comes from the company website, which I did not read.
+- **Brandon Stiltner: "nearly 25% poverty rate and declining population": mostly true.**
+  - ACS 5-year for Buchanan County (FIPS 51027), 2024: 25.2% (4,585 of 18,183). SAIPE 2024: 23.5%.
+  - The poverty universe fell from 19,747 (2021) to 18,183 (2024), down 7.9%. Source: census.acs_poverty and census.saipe_poverty.
 
-**Not confirmed (unsupported, not contradicted)**
-- Metallurgical coal down about 58% since 2022, to about $141/ton in Q2 2026. EIA returned 403, and the warehouse has no metallurgical coal price table. EIA's annual 2022 average was $262.72 and the 2025 average was $147.82. $141 against $262.72 is about -46%, so 58% would need a quarterly 2022 peak of roughly $336, which I could not find.
-- The 23-employee Virginia Works notice for Wellmore.
-- Metinvest's "fifth straight annual loss." I found losses for 2024, 2025 and H1 2026 only.
-- Metinvest's stated reasons for selling United Coal. Search results show it announced the sale, but the SteelOrbis page I read lacked the cited wording.
-- Beakes's input-cost figures (35-50%; roof bolts 80-90%) and his tariff-demand view. He represents the industry, and no published series was found. The article presents the tariff point as his opinion, and he adds that inflation predated tariffs.
+## Not confirmed (unsupported, not shown wrong)
+- **Met coal down about 58% since 2022, about $141 a ton in Q2 2026 (attributed to EIA quarterly reports).**
+  - Every EIA route returned 403 (landing page, PDF, Today in Energy, Wayback), as did S&P Global. The warehouse has no met coal price series.
+  - A prior harness reading of EIA Table 12 gives $141.82 for Q2 2026, which is consistent with $141. I did not read it myself, and I could not find the 2022 peak needed to test the 58%.
+- **Ben Beakes (Metallurgical Coal Producers Association): material costs up 35 to 50% since 2019, roof bolts up 80 to 90%.** This is an interview statement from a trade association. I found no independent cost series.
+- **Metinvest "fifth straight annual loss" (CEO Yuriy Ryzhenkov).**
+  - SteelOrbis, which I read, confirms an H1 2026 net loss of $202M against $58M a year earlier. It also confirms missile strikes on the Zaporizhstal and Kametstal plants in Aug. and Sept.
+  - No source I read supports a five-year streak.
 
-**Framing**
-No materially misleading framing found. The headline matches the body. The main weakness is that the price decline is stated more precisely than I could verify.
+## Framing
+- Causes are attributed to the company release and to the industry advocate, and are not stated as established fact.
+- WV MetroNews's headline copy says about 250 of the 309 are in West Virginia. The article says only 23 Virginia notices are posted and notes that contractors are not counted. That is fair, not misleading.
 
-**Limits**
-- The company release, Virginia Works notice and EIA tables were not read directly.
-- Quotes from Beakes and Rife come from private interviews.
+Report: /Volumes/main/Users/kennethstott/IdeaProjects/calcite/news-check-results/q7/askamerica/2026-12-19/report.html (report_id 20261220-140118-the-cardinal-news-article-s-claims-about).

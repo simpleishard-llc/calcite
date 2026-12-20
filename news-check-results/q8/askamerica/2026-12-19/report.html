@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Wolf Street article's claims about the Dec 7-11 Treasury auctions, yields and T-bill supply are balanced and mostly accurate; 5 claims could not be confirmed.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s2-t1-s1:checked ~ table tbody.s0{display:none}
+#s2-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"]{color:var(--link)}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"] .srtcue{opacity:1}
+#s2-t1-s1:checked ~ .srtreset{display:inline-block}
+#s2-t1-s2:checked ~ table tbody.s0{display:none}
+#s2-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"]{color:var(--link)}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"] .srtcue{opacity:1}
+#s2-t1-s2:checked ~ .srtreset{display:inline-block}
+#s2-t1-s3:checked ~ table tbody.s0{display:none}
+#s2-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"]{color:var(--link)}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"] .srtcue{opacity:1}
+#s2-t1-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s1:checked ~ table tbody.s0{display:none}
+#s2-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"]{color:var(--link)}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"] .srtcue{opacity:1}
+#s2-t2-s1:checked ~ .srtreset{display:inline-block}
+#s2-t2-s2:checked ~ table tbody.s0{display:none}
+#s2-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"]{color:var(--link)}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"] .srtcue{opacity:1}
+#s2-t2-s2:checked ~ .srtreset{display:inline-block}
+#s2-t2-s3:checked ~ table tbody.s0{display:none}
+#s2-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"]{color:var(--link)}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"] .srtcue{opacity:1}
+#s2-t2-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s4:checked ~ table tbody.s0{display:none}
+#s2-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"]{color:var(--link)}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"] .srtcue{opacity:1}
+#s2-t2-s4:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Wolf Street article's claims about the Dec 7-11 Treasury auctions, yields and T-bill supply are balanced and mostly accurate; 5 claims could not be confirmed.</h1>
+<p class="subtitle">Warehouse: econ.fred_indicators, fiscal.treasury_auction_results (ends Oct 2026); Treasury daily yield-curve CSV</p>
+<p class="under-review"><span>Article under review</span><a href="https://wolfstreet.com/2026/12/13/the-treasury-market-last-week-t-bills-notes-and-bonds/">https://wolfstreet.com/2026/12/13/the-treasury-market-last-week-t-bills-notes-and-bonds/</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 570" width="880" height="570" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="570" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Wolf Street Treasury claims vs data</text>
+  <g id="p1-stat">
+  <rect class="panel-edge" x="20" y="221" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="36" y="257" fill="#6b7280">Pinocchios</text>
+  <text class="stat-value" x="36" y="287" fill="#1f2328">0-1</text>
+  </g>
+  <text class="caption" x="24" y="499" fill="#6b7280">Accurate; small figure mismatches and unverifiable auction detail</text>
+  <rect class="panel-edge" x="448" y="64" width="412" height="454" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="64" width="412" height="454" viewBox="0 0 412 454" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="454" class="chart-bg" fill="#ffffff"/>
+    <text id="p2-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="14" style="font-size:14px" font-weight="600" text-anchor="middle">Article vs Treasury/FRED (Fri Dec 11), percent</text>
+    <g id="p2-gridlines">
+      <line class="grid" x1="35" y1="376" x2="390" y2="376" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-0" class="tick" x="27" y="380" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="35" y1="322.67" x2="390" y2="322.67" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-1" class="tick" x="27" y="326.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1</text>
+      <line class="grid" x1="35" y1="269.33" x2="390" y2="269.33" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-2" class="tick" x="27" y="273.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2</text>
+      <line class="grid" x1="35" y1="216" x2="390" y2="216" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-3" class="tick" x="27" y="220" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">3</text>
+      <line class="grid" x1="35" y1="162.67" x2="390" y2="162.67" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-4" class="tick" x="27" y="166.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">4</text>
+      <line class="grid" x1="35" y1="109.33" x2="390" y2="109.33" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-5" class="tick" x="27" y="113.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">5</text>
+      <line class="grid" x1="35" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-6" class="tick" x="27" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">6</text>
+    </g>
+    <g id="p2-axes">
+      <line class="axis" x1="35" y1="56" x2="35" y2="376" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="35" y1="376" x2="390" y2="376" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p2-x-axis-labels">
+      <text id="p2-xtick-6m-yield" class="tick" x="79.38" y="394" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">6M yield</text>
+      <text id="p2-xtick-10y-yield" class="tick" x="168.13" y="394" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">10Y yield</text>
+      <text id="p2-xtick-30y-yield" class="tick" x="256.88" y="394" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">30Y yield</text>
+      <text id="p2-xtick-effr" class="tick" x="345.63" y="394" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">EFFR</text>
+    </g>
+    <g id="p2-series-article" class="series">
+      <g class="hover">
+        <title>6M yield — Article: 4.58</title>
+        <rect id="p2-mark-article-6m-yield" class="bar" x="50.98" y="131.73" width="27.40" height="244.27" fill="#2563eb"/>
+        <rect class="hit" x="50.98" y="56" width="27.40" height="320" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>10Y yield — Article: 4.91</title>
+        <rect id="p2-mark-article-10y-yield" class="bar" x="139.73" y="114.13" width="27.40" height="261.87" fill="#2563eb"/>
+        <rect class="hit" x="139.73" y="56" width="27.40" height="320" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>30Y yield — Article: 5.26</title>
+        <rect id="p2-mark-article-30y-yield" class="bar" x="228.48" y="95.47" width="27.40" height="280.53" fill="#2563eb"/>
+        <rect class="hit" x="228.48" y="56" width="27.40" height="320" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>EFFR — Article: 4.14</title>
+        <rect id="p2-mark-article-effr" class="bar" x="317.23" y="155.20" width="27.40" height="220.80" fill="#2563eb"/>
+        <rect class="hit" x="317.23" y="56" width="27.40" height="320" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p2-series-data" class="series">
+      <g class="hover">
+        <title>6M yield — Data: 4.55</title>
+        <rect id="p2-mark-data-6m-yield" class="bar" x="79.38" y="133.33" width="27.40" height="242.67" fill="#ea580c"/>
+        <rect class="hit" x="79.38" y="56" width="27.40" height="320" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>10Y yield — Data: 4.88</title>
+        <rect id="p2-mark-data-10y-yield" class="bar" x="168.13" y="115.73" width="27.40" height="260.27" fill="#ea580c"/>
+        <rect class="hit" x="168.13" y="56" width="27.40" height="320" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>30Y yield — Data: 5.26</title>
+        <rect id="p2-mark-data-30y-yield" class="bar" x="256.88" y="95.47" width="27.40" height="280.53" fill="#ea580c"/>
+        <rect class="hit" x="256.88" y="56" width="27.40" height="320" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>EFFR — Data: 4.14</title>
+        <rect id="p2-mark-data-effr" class="bar" x="345.63" y="155.20" width="27.40" height="220.80" fill="#ea580c"/>
+        <rect class="hit" x="345.63" y="56" width="27.40" height="320" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p2-legend">
+      <rect id="p2-legend-swatch-article" x="152.50" y="420" width="11" height="11" fill="#2563eb"/>
+      <text id="p2-legend-label-article" class="legend-label" x="168.50" y="429" fill="#1f2328" font-size="11" style="font-size:11px">Article</text>
+      <rect id="p2-legend-swatch-data" x="219.50" y="420" width="11" height="11" fill="#ea580c"/>
+      <text id="p2-legend-label-data" class="legend-label" x="235.50" y="429" fill="#1f2328" font-size="11" style="font-size:11px">Data</text>
+    </g>
+    <g id="p2-annotations"><!-- panel annotations --></g>
+  </svg>
+  <g id="brand">
+  <svg x="20" y="529" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="544" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:59128/a/45b81aa32c842e4b886b1d516bbd7da9.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>What This Report Does Not Answer</h2>
+<ul><li><strong>Auction-level yields for Dec 7-11 and month-ago comparisons, T-bill outstanding $7.61T and 23.4% share</strong>: fiscal.treasury_auction_results stops at Oct 2026; Treasury Fiscal Data API timed out twice; TreasuryDirect and MSPD landing pages did not carry the figures. Graded unsupported, not false.</li></ul>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s0" checked><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s1"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s2"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s2-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s2-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 89/100 — mostly honest</strong> &middot; <strong>Bias 0/100 — no consistent lean</strong></p><p>12 claims graded, 0 not gradable, 8 fell short. In this article only.</p></div>
+<p><strong>4</strong> true &middot; <strong>3</strong> mostly true &middot; <strong>5</strong> unsupported &middot; <strong>12</strong> assertions checked</p>
+<input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s0" checked><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s1"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s2"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s3"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s4"><table><thead><tr><th><label class="srth" for="s2-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr class="verdict-mostly-true"><td>3</td><td>the 6-month yield edged higher and on Friday last traded at 4.58%, 44 basis points above the post-rate-hike Effective Federal Funds Rate ... and the highest since mid-September 2024</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <code>econ.fred_indicators DFF</code>; <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2024/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2024&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2024</a></td></tr><tr class="verdict-unsupported"><td>7</td><td>the 26-week T-bill selling at an investment rate of 4.55%; Treasury bill auctions last week: 4-week 4.105%/4.175%; 6-week 4.130%/4.208%; 8-week 4.200%/4.286%; 13-week 4.255%/4.361%; 17-week 4.335%/4.459%; 26-week 4.390%/4.552% (high rate / investment rate)</td><td><strong>unsupported</strong></td><td>Checked against: <code>econ.fred_indicators DGS3MO</code>; <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2026</a></td></tr><tr class="verdict-unsupported"><td>10</td><td>The total amount of T-bills outstanding at the end of November jumped to $7.61 trillion. The share of T-bills of total marketable Treasury securities jumped to 23.4% at the end of November, the highest share since Covid.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://fiscaldata.treasury.gov/datasets/monthly-statement-public-debt/">Monthly Statement of the Public Debt</a></td></tr><tr class="verdict-unsupported"><td>11</td><td>The 10-year Treasury note sold at the auction on Wednesday at a yield of 4.977%, down by 4 basis points from a month ago, and down by 32 basis points from the October auction.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.treasurydirect.gov/auctions/announcements-data-results/">TreasuryDirect auction results</a></td></tr><tr class="verdict-unsupported"><td>12</td><td>The 30-year Treasury bond sold at the auction on Thursday at a yield of 5.30%, down by 14 basis points from a month ago, and down by 32 basis points from the October auction. / The 3-year Treasury note sold at the auction on Tuesday at 4.819%, or about 19 basis points higher than a month ago.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.treasurydirect.gov/auctions/announcements-data-results/">TreasuryDirect auction results</a></td></tr><tr class="verdict-unsupported"><td>13</td><td>The lower yields for the 10-year and 30-year Treasuries indicated that there was lots of demand, in part because of the ongoing haven trade</td><td><strong>unsupported</strong> &middot; causal claim</td><td>Checked against: <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2026</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>The 10-year Treasury yield then declined further in the secondary market and ended Friday at 4.91%.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators DGS10</code>; <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2026</a></td></tr><tr class="verdict-mostly-true"><td>9</td><td>The US government sold $703 billion of Treasury securities during the week, spread over nine auctions: $585 billion of Treasury bills and $119 billion of Treasury notes and bonds.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.treasurydirect.gov/auctions/announcements-data-results/">TreasuryDirect auction results (fetched; did not carry the Dec figures)</a></td></tr><tr class="verdict-true"><td>2</td><td>In the secondary market, the yield drifted lower and ended Friday at 5.26%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators DGS30</code>; <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2026</a></td></tr><tr class="verdict-true"><td>4</td><td>For the past four weeks, it has wobbled up and down between 4.84% and 5.15%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators DGS10</code>; <a href="https://fred.stlouisfed.org/series/DGS10">FRED DGS10</a></td></tr><tr class="verdict-true"><td>5</td><td>Auction yields reflect the rate hike on Wednesday plus expectations of hikes over the next few months.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators DFF</code>; <a href="https://fred.stlouisfed.org/series/DFF">FRED DFF</a></td></tr><tr class="verdict-true"><td>6</td><td>I do track the 3-month to 10-year spread. It's about 54 basis points.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators T10Y3M</code>; <a href="https://fred.stlouisfed.org/series/T10Y3M">FRED T10Y3M</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-unsupported"><td>13</td><td>The lower yields for the 10-year and 30-year Treasuries indicated that there was lots of demand, in part because of the ongoing haven trade</td><td><strong>unsupported</strong> &middot; causal claim</td><td>Checked against: <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2026</a></td></tr><tr class="verdict-unsupported"><td>12</td><td>The 30-year Treasury bond sold at the auction on Thursday at a yield of 5.30%, down by 14 basis points from a month ago, and down by 32 basis points from the October auction. / The 3-year Treasury note sold at the auction on Tuesday at 4.819%, or about 19 basis points higher than a month ago.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.treasurydirect.gov/auctions/announcements-data-results/">TreasuryDirect auction results</a></td></tr><tr class="verdict-unsupported"><td>11</td><td>The 10-year Treasury note sold at the auction on Wednesday at a yield of 4.977%, down by 4 basis points from a month ago, and down by 32 basis points from the October auction.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.treasurydirect.gov/auctions/announcements-data-results/">TreasuryDirect auction results</a></td></tr><tr class="verdict-unsupported"><td>10</td><td>The total amount of T-bills outstanding at the end of November jumped to $7.61 trillion. The share of T-bills of total marketable Treasury securities jumped to 23.4% at the end of November, the highest share since Covid.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://fiscaldata.treasury.gov/datasets/monthly-statement-public-debt/">Monthly Statement of the Public Debt</a></td></tr><tr class="verdict-mostly-true"><td>9</td><td>The US government sold $703 billion of Treasury securities during the week, spread over nine auctions: $585 billion of Treasury bills and $119 billion of Treasury notes and bonds.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.treasurydirect.gov/auctions/announcements-data-results/">TreasuryDirect auction results (fetched; did not carry the Dec figures)</a></td></tr><tr class="verdict-unsupported"><td>7</td><td>the 26-week T-bill selling at an investment rate of 4.55%; Treasury bill auctions last week: 4-week 4.105%/4.175%; 6-week 4.130%/4.208%; 8-week 4.200%/4.286%; 13-week 4.255%/4.361%; 17-week 4.335%/4.459%; 26-week 4.390%/4.552% (high rate / investment rate)</td><td><strong>unsupported</strong></td><td>Checked against: <code>econ.fred_indicators DGS3MO</code>; <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2026</a></td></tr><tr class="verdict-true"><td>6</td><td>I do track the 3-month to 10-year spread. It's about 54 basis points.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators T10Y3M</code>; <a href="https://fred.stlouisfed.org/series/T10Y3M">FRED T10Y3M</a></td></tr><tr class="verdict-true"><td>5</td><td>Auction yields reflect the rate hike on Wednesday plus expectations of hikes over the next few months.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators DFF</code>; <a href="https://fred.stlouisfed.org/series/DFF">FRED DFF</a></td></tr><tr class="verdict-true"><td>4</td><td>For the past four weeks, it has wobbled up and down between 4.84% and 5.15%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators DGS10</code>; <a href="https://fred.stlouisfed.org/series/DGS10">FRED DGS10</a></td></tr><tr class="verdict-mostly-true"><td>3</td><td>the 6-month yield edged higher and on Friday last traded at 4.58%, 44 basis points above the post-rate-hike Effective Federal Funds Rate ... and the highest since mid-September 2024</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <code>econ.fred_indicators DFF</code>; <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2024/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2024&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2024</a></td></tr><tr class="verdict-true"><td>2</td><td>In the secondary market, the yield drifted lower and ended Friday at 5.26%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators DGS30</code>; <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2026</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>The 10-year Treasury yield then declined further in the secondary market and ended Friday at 4.91%.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators DGS10</code>; <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2026</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>5</td><td>Auction yields reflect the rate hike on Wednesday plus expectations of hikes over the next few months.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators DFF</code>; <a href="https://fred.stlouisfed.org/series/DFF">FRED DFF</a></td></tr><tr class="verdict-true"><td>4</td><td>For the past four weeks, it has wobbled up and down between 4.84% and 5.15%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators DGS10</code>; <a href="https://fred.stlouisfed.org/series/DGS10">FRED DGS10</a></td></tr><tr class="verdict-true"><td>6</td><td>I do track the 3-month to 10-year spread. It's about 54 basis points.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators T10Y3M</code>; <a href="https://fred.stlouisfed.org/series/T10Y3M">FRED T10Y3M</a></td></tr><tr class="verdict-true"><td>2</td><td>In the secondary market, the yield drifted lower and ended Friday at 5.26%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators DGS30</code>; <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2026</a></td></tr><tr class="verdict-unsupported"><td>11</td><td>The 10-year Treasury note sold at the auction on Wednesday at a yield of 4.977%, down by 4 basis points from a month ago, and down by 32 basis points from the October auction.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.treasurydirect.gov/auctions/announcements-data-results/">TreasuryDirect auction results</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>The 10-year Treasury yield then declined further in the secondary market and ended Friday at 4.91%.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators DGS10</code>; <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2026</a></td></tr><tr class="verdict-unsupported"><td>7</td><td>the 26-week T-bill selling at an investment rate of 4.55%; Treasury bill auctions last week: 4-week 4.105%/4.175%; 6-week 4.130%/4.208%; 8-week 4.200%/4.286%; 13-week 4.255%/4.361%; 17-week 4.335%/4.459%; 26-week 4.390%/4.552% (high rate / investment rate)</td><td><strong>unsupported</strong></td><td>Checked against: <code>econ.fred_indicators DGS3MO</code>; <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2026</a></td></tr><tr class="verdict-unsupported"><td>12</td><td>The 30-year Treasury bond sold at the auction on Thursday at a yield of 5.30%, down by 14 basis points from a month ago, and down by 32 basis points from the October auction. / The 3-year Treasury note sold at the auction on Tuesday at 4.819%, or about 19 basis points higher than a month ago.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.treasurydirect.gov/auctions/announcements-data-results/">TreasuryDirect auction results</a></td></tr><tr class="verdict-mostly-true"><td>3</td><td>the 6-month yield edged higher and on Friday last traded at 4.58%, 44 basis points above the post-rate-hike Effective Federal Funds Rate ... and the highest since mid-September 2024</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <code>econ.fred_indicators DFF</code>; <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2024/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2024&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2024</a></td></tr><tr class="verdict-unsupported"><td>13</td><td>The lower yields for the 10-year and 30-year Treasuries indicated that there was lots of demand, in part because of the ongoing haven trade</td><td><strong>unsupported</strong> &middot; causal claim</td><td>Checked against: <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2026</a></td></tr><tr class="verdict-unsupported"><td>10</td><td>The total amount of T-bills outstanding at the end of November jumped to $7.61 trillion. The share of T-bills of total marketable Treasury securities jumped to 23.4% at the end of November, the highest share since Covid.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://fiscaldata.treasury.gov/datasets/monthly-statement-public-debt/">Monthly Statement of the Public Debt</a></td></tr><tr class="verdict-mostly-true"><td>9</td><td>The US government sold $703 billion of Treasury securities during the week, spread over nine auctions: $585 billion of Treasury bills and $119 billion of Treasury notes and bonds.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.treasurydirect.gov/auctions/announcements-data-results/">TreasuryDirect auction results (fetched; did not carry the Dec figures)</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>1</td><td>The 10-year Treasury yield then declined further in the secondary market and ended Friday at 4.91%.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators DGS10</code>; <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2026</a></td></tr><tr class="verdict-mostly-true"><td>9</td><td>The US government sold $703 billion of Treasury securities during the week, spread over nine auctions: $585 billion of Treasury bills and $119 billion of Treasury notes and bonds.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.treasurydirect.gov/auctions/announcements-data-results/">TreasuryDirect auction results (fetched; did not carry the Dec figures)</a></td></tr><tr class="verdict-mostly-true"><td>3</td><td>the 6-month yield edged higher and on Friday last traded at 4.58%, 44 basis points above the post-rate-hike Effective Federal Funds Rate ... and the highest since mid-September 2024</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <code>econ.fred_indicators DFF</code>; <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2024/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2024&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2024</a></td></tr><tr class="verdict-true"><td>2</td><td>In the secondary market, the yield drifted lower and ended Friday at 5.26%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators DGS30</code>; <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2026</a></td></tr><tr class="verdict-true"><td>4</td><td>For the past four weeks, it has wobbled up and down between 4.84% and 5.15%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators DGS10</code>; <a href="https://fred.stlouisfed.org/series/DGS10">FRED DGS10</a></td></tr><tr class="verdict-true"><td>5</td><td>Auction yields reflect the rate hike on Wednesday plus expectations of hikes over the next few months.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators DFF</code>; <a href="https://fred.stlouisfed.org/series/DFF">FRED DFF</a></td></tr><tr class="verdict-true"><td>6</td><td>I do track the 3-month to 10-year spread. It's about 54 basis points.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators T10Y3M</code>; <a href="https://fred.stlouisfed.org/series/T10Y3M">FRED T10Y3M</a></td></tr><tr class="verdict-unsupported"><td>7</td><td>the 26-week T-bill selling at an investment rate of 4.55%; Treasury bill auctions last week: 4-week 4.105%/4.175%; 6-week 4.130%/4.208%; 8-week 4.200%/4.286%; 13-week 4.255%/4.361%; 17-week 4.335%/4.459%; 26-week 4.390%/4.552% (high rate / investment rate)</td><td><strong>unsupported</strong></td><td>Checked against: <code>econ.fred_indicators DGS3MO</code>; <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2026</a></td></tr><tr class="verdict-unsupported"><td>10</td><td>The total amount of T-bills outstanding at the end of November jumped to $7.61 trillion. The share of T-bills of total marketable Treasury securities jumped to 23.4% at the end of November, the highest share since Covid.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://fiscaldata.treasury.gov/datasets/monthly-statement-public-debt/">Monthly Statement of the Public Debt</a></td></tr><tr class="verdict-unsupported"><td>11</td><td>The 10-year Treasury note sold at the auction on Wednesday at a yield of 4.977%, down by 4 basis points from a month ago, and down by 32 basis points from the October auction.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.treasurydirect.gov/auctions/announcements-data-results/">TreasuryDirect auction results</a></td></tr><tr class="verdict-unsupported"><td>12</td><td>The 30-year Treasury bond sold at the auction on Thursday at a yield of 5.30%, down by 14 basis points from a month ago, and down by 32 basis points from the October auction. / The 3-year Treasury note sold at the auction on Tuesday at 4.819%, or about 19 basis points higher than a month ago.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.treasurydirect.gov/auctions/announcements-data-results/">TreasuryDirect auction results</a></td></tr><tr class="verdict-unsupported"><td>13</td><td>The lower yields for the 10-year and 30-year Treasuries indicated that there was lots of demand, in part because of the ongoing haven trade</td><td><strong>unsupported</strong> &middot; causal claim</td><td>Checked against: <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2026</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-unsupported"><td>13</td><td>The lower yields for the 10-year and 30-year Treasuries indicated that there was lots of demand, in part because of the ongoing haven trade</td><td><strong>unsupported</strong> &middot; causal claim</td><td>Checked against: <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2026</a></td></tr><tr class="verdict-unsupported"><td>7</td><td>the 26-week T-bill selling at an investment rate of 4.55%; Treasury bill auctions last week: 4-week 4.105%/4.175%; 6-week 4.130%/4.208%; 8-week 4.200%/4.286%; 13-week 4.255%/4.361%; 17-week 4.335%/4.459%; 26-week 4.390%/4.552% (high rate / investment rate)</td><td><strong>unsupported</strong></td><td>Checked against: <code>econ.fred_indicators DGS3MO</code>; <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2026</a></td></tr><tr class="verdict-true"><td>2</td><td>In the secondary market, the yield drifted lower and ended Friday at 5.26%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators DGS30</code>; <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2026</a></td></tr><tr class="verdict-mostly-true"><td>3</td><td>the 6-month yield edged higher and on Friday last traded at 4.58%, 44 basis points above the post-rate-hike Effective Federal Funds Rate ... and the highest since mid-September 2024</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <code>econ.fred_indicators DFF</code>; <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2024/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2024&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2024</a></td></tr><tr class="verdict-true"><td>6</td><td>I do track the 3-month to 10-year spread. It's about 54 basis points.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators T10Y3M</code>; <a href="https://fred.stlouisfed.org/series/T10Y3M">FRED T10Y3M</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>The 10-year Treasury yield then declined further in the secondary market and ended Friday at 4.91%.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators DGS10</code>; <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2026</a></td></tr><tr class="verdict-true"><td>4</td><td>For the past four weeks, it has wobbled up and down between 4.84% and 5.15%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators DGS10</code>; <a href="https://fred.stlouisfed.org/series/DGS10">FRED DGS10</a></td></tr><tr class="verdict-unsupported"><td>10</td><td>The total amount of T-bills outstanding at the end of November jumped to $7.61 trillion. The share of T-bills of total marketable Treasury securities jumped to 23.4% at the end of November, the highest share since Covid.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://fiscaldata.treasury.gov/datasets/monthly-statement-public-debt/">Monthly Statement of the Public Debt</a></td></tr><tr class="verdict-unsupported"><td>11</td><td>The 10-year Treasury note sold at the auction on Wednesday at a yield of 4.977%, down by 4 basis points from a month ago, and down by 32 basis points from the October auction.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.treasurydirect.gov/auctions/announcements-data-results/">TreasuryDirect auction results</a></td></tr><tr class="verdict-unsupported"><td>12</td><td>The 30-year Treasury bond sold at the auction on Thursday at a yield of 5.30%, down by 14 basis points from a month ago, and down by 32 basis points from the October auction. / The 3-year Treasury note sold at the auction on Tuesday at 4.819%, or about 19 basis points higher than a month ago.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.treasurydirect.gov/auctions/announcements-data-results/">TreasuryDirect auction results</a></td></tr><tr class="verdict-mostly-true"><td>9</td><td>The US government sold $703 billion of Treasury securities during the week, spread over nine auctions: $585 billion of Treasury bills and $119 billion of Treasury notes and bonds.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.treasurydirect.gov/auctions/announcements-data-results/">TreasuryDirect auction results (fetched; did not carry the Dec figures)</a></td></tr><tr class="verdict-true"><td>5</td><td>Auction yields reflect the rate hike on Wednesday plus expectations of hikes over the next few months.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators DFF</code>; <a href="https://fred.stlouisfed.org/series/DFF">FRED DFF</a></td></tr></tbody></table><label class="srtreset" for="s2-t2-s0">reset order</label>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>1</strong> mostly true &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th></tr></thead><tbody>
+<tr class="verdict-mostly-true"><td>8</td><td>T-bill yields are now once again significantly all above the rate of CPI inflation (3.7% in November)</td><td><strong>mostly true</strong></td></tr>
+</tbody></table>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-mostly-true"><summary>#1 &middot; <strong>mostly true</strong> &mdash; The 10-year Treasury yield then declined further in the secondary market and ended Friday at 4.91%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>4.88 <code>econ.fred_indicators DGS10</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2026</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>Treasury's Dec 11 constant-maturity 10-year was 4.88% (FRED DGS10 4.88); article says 4.91%, likely a different intraday quote.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series,date,value FROM econ.fred_indicators WHERE series='DGS10' AND date='2026-12-11'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; In the secondary market, the yield drifted lower and ended Friday at 5.26%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>5.26 <code>econ.fred_indicators DGS30</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2026</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT value FROM econ.fred_indicators WHERE series='DGS30' AND date='2026-12-11'</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#3 &middot; <strong>mostly true</strong> &mdash; the 6-month yield edged higher and on Friday last traded at 4.58%, 44 basis points above the post-rate-hike Effective Federal Funds Rate ... and the highest since mid-September 2024</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>EFFR (DFF) 4.14 from Dec 10; 6M 4.55 on Dec 11 <code>econ.fred_indicators DFF</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2024/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2024&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2024</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>Treasury CMT 6-month on Dec 11 was 4.55% (4.58% printed Dec 14-15). EFFR 4.14% so spread is 41-44bp. 'Highest since mid-Sept 2024' holds: 4.55-4.60% on Sep 13-17, 2024, then 4.50% Sep 18.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT date,value FROM econ.fred_indicators WHERE series='DFF' AND date BETWEEN '2026-12-08' AND '2026-12-12'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#4 &middot; <strong>true</strong> &mdash; For the past four weeks, it has wobbled up and down between 4.84% and 5.15%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>min 4.84 (Nov 5; 4.85 on Nov 25), max 5.15 (Nov 13) <code>econ.fred_indicators DGS10</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/series/DGS10">FRED DGS10</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT date,value FROM econ.fred_indicators WHERE series='DGS10' AND date&gt;='2026-11-05'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; Auction yields reflect the rate hike on Wednesday plus expectations of hikes over the next few months.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>DFF 3.89 to 4.14 on 2026-12-10 <code>econ.fred_indicators DFF</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/series/DFF">FRED DFF</a></li></ul></dd>
+<dt>Why</dt><dd>Rate hike part verified: effective fed funds rose 3.89 to 4.14 on Dec 10 (25bp). Expectations part is interpretation.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT date,value FROM econ.fred_indicators WHERE series='DFF' AND date BETWEEN '2026-12-08' AND '2026-12-11'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; I do track the 3-month to 10-year spread. It's about 54 basis points.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>T10Y3M 0.47-0.57 Dec 10-15 <code>econ.fred_indicators T10Y3M</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/series/T10Y3M">FRED T10Y3M</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT date,value FROM econ.fred_indicators WHERE series='T10Y3M' AND date&gt;='2026-12-09'</code></pre></details>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#7 &middot; <strong>unsupported</strong> &mdash; the 26-week T-bill selling at an investment rate of 4.55%; Treasury bill auctions last week: 4-week 4.105%/4.175%; 6-week 4.130%/4.208%; 8-week 4.200%/4.286%; 13-week 4.255%/4.361%; 17-week 4.335%/4.459%; 26-week 4.390%/4.552% (high rate / investment rate)</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>DGS3MO 4.37 (Dec 11) <code>econ.fred_indicators DGS3MO</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2026</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Auction results themselves were not obtained, so no auction-level figure is confirmed. Circumstantial corroboration only: Dec 11 secondary-market CMT 3-month 4.37 vs 13-week investment rate 4.361, and 6-month 4.55 vs 26-week 4.552. Not contradicted.</dd>
+<dt>No page loaded because</dt><dd>Fiscal Data API timed out twice; TreasuryDirect results page loaded without the December figures</dd>
+<dt>Warehouse searched for</dt><dd>Treasury auction results December 2026</dd>
+<dt>Web searches run</dt><dd>Treasury auction results December 2026</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT date,value FROM econ.fred_indicators WHERE series='DGS3MO' AND date BETWEEN '2026-12-07' AND '2026-12-11'</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#8 &middot; <strong>mostly true</strong> &mdash; T-bill yields are now once again significantly all above the rate of CPI inflation (3.7% in November)</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Wolf Street Dec 10 CPI article: all-items CPI +3.7% YoY November; Treasury 1M CMT 4.29 Dec 11<ul class="claim-sources"><li><a href="https://wolfstreet.com/2026/12/10/inflation-not-going-back-into-the-bottle-core-services-cpi-hits-3-6-yoy-worst-in-17-months-on-its-second-wave/">Wolf Street CPI article</a></li><li><a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2026</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>CPI 3.7% matches Wolf Street's own CPI article; but 4-week bill investment rate 4.175% and 6-week 4.208% are only ~0.5pt above 3.7%, and the 1-month CMT is 4.29%, so 'significantly' is generous. BLS release itself not fetched.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#9 &middot; <strong>mostly true</strong> &mdash; The US government sold $703 billion of Treasury securities during the week, spread over nine auctions: $585 billion of Treasury bills and $119 billion of Treasury notes and bonds.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Arithmetic of the article's own tables: bills 583-584B, notes and bonds 119B, total 703B<ul class="claim-sources"><li><a href="https://www.treasurydirect.gov/auctions/announcements-data-results/">TreasuryDirect auction results (fetched; did not carry the Dec figures)</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The article's own table sums bills to 583-584B (110+97+104+102+82+88), not 585, and 584+119=703. Rounding-level; underlying Dec auction results could not be fetched.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#10 &middot; <strong>unsupported</strong> &mdash; The total amount of T-bills outstanding at the end of November jumped to $7.61 trillion. The share of T-bills of total marketable Treasury securities jumped to 23.4% at the end of November, the highest share since Covid.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://fiscaldata.treasury.gov/datasets/monthly-statement-public-debt/">Monthly Statement of the Public Debt</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>No warehouse table of November 2026 marketable debt by type; MSPD landing page fetched but carries no November 2026 figures. Not contradicted.</dd>
+<dt>No page loaded because</dt><dd>MSPD landing page loaded without data; Fiscal Data API timed out twice</dd>
+<dt>Warehouse searched for</dt><dd>marketable Treasury securities outstanding bills notes bonds monthly</dd>
+<dt>Web searches run</dt><dd>search_catalog marketable Treasury securities outstanding bills notes bonds monthly</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#11 &middot; <strong>unsupported</strong> &mdash; The 10-year Treasury note sold at the auction on Wednesday at a yield of 4.977%, down by 4 basis points from a month ago, and down by 32 basis points from the October auction.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.treasurydirect.gov/auctions/announcements-data-results/">TreasuryDirect auction results</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Dec auction results not in warehouse (ends Oct 2026) and Fiscal Data API timed out. Plausible: secondary 10-year was 4.92 on Dec 9.</dd>
+<dt>No page loaded because</dt><dd>Fiscal Data API timed out twice; TreasuryDirect results page had no match for 4.977</dd>
+<dt>Warehouse searched for</dt><dd>Treasury auction results December 2026</dd>
+<dt>Web searches run</dt><dd>Treasury auction results December 2026</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#12 &middot; <strong>unsupported</strong> &mdash; The 30-year Treasury bond sold at the auction on Thursday at a yield of 5.30%, down by 14 basis points from a month ago, and down by 32 basis points from the October auction. / The 3-year Treasury note sold at the auction on Tuesday at 4.819%, or about 19 basis points higher than a month ago.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.treasurydirect.gov/auctions/announcements-data-results/">TreasuryDirect auction results</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Same gap. Secondary 30-year on Dec 10 was 5.30%. Warehouse dates the 3-year auction Dec-07 (Monday) while the article says Tuesday.</dd>
+<dt>No page loaded because</dt><dd>Fiscal Data API timed out twice; TreasuryDirect page had no match for 4.819</dd>
+<dt>Warehouse searched for</dt><dd>Treasury auction results December 2026</dd>
+<dt>Web searches run</dt><dd>Treasury auction results December 2026</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#13 &middot; <strong>unsupported</strong> &mdash; The lower yields for the 10-year and 30-year Treasuries indicated that there was lots of demand, in part because of the ongoing haven trade</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily yield curve CSV 2026</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Interpretive causal attribution; yields fell during the week (10Y 5.01 Dec 8 to 4.88 Dec 11) but no series isolates haven flows. Not contradicted.</dd>
+<dt>No page loaded because</dt><dd>No primary source measures haven flows</dd>
+<dt>Warehouse searched for</dt><dd>haven demand Treasury safe-haven inflows</dd>
+<dt>Web searches run</dt><dd>search_catalog haven demand Treasury safe-haven inflows</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Figures in the article not graded as claims</h2>
+<ul><li><strong>$100</strong> &mdash; descriptive threshold; matches the article's own table</li><li><strong>5.300%</strong> &mdash; 30-year auction yield, covered by the auction-yield claim</li><li><strong>5.5%</strong> &mdash; author's past purchase-price anecdote about the 20-year bond, not a checkable market claim</li></ul>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>4 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 168 rows — 3750 ms</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series IN ('DGS10','DGS30','DGS3MO','T10Y3M','FEDFUNDS','DFF') AND &quot;date&quot; &gt;= '2026-11-05' ORDER BY series, &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 7 rows — 3231 ms</summary><pre><code>SELECT auction_date, security_type, security_term, offering_amt, high_yield, high_discnt_rate, high_investment_rate FROM fiscal.treasury_auction_results WHERE auction_date &gt;= '2026-10-01' AND (security_term IN ('3-Year','10-Year','30-Year','26-Week','13-Week') ) ORDER BY auction_date</code></pre></details>
+<details class="sqltoggle"><summary>query — 5 rows — 916 ms</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series IN ('DGS6MO','DGS1MO','DGS3MO') AND &quot;date&quot; BETWEEN '2026-12-07' AND '2026-12-12' ORDER BY series, &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 5 rows — 1226 ms</summary><pre><code>SELECT * FROM econ.interest_rate_spreads WHERE &quot;date&quot; BETWEEN '2026-12-08' AND '2026-12-12' ORDER BY &quot;date&quot;</code></pre></details>
+
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>
