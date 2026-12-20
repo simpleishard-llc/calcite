@@ -8346,12 +8346,6 @@
    "finding": "Paul's bill is S. 1414, the Expedited Access to Biosimilars Act. It removes immunogenicity, pharmacodynamics and comparative-efficacy study requirements for biosimilar licensure. S. 4189 as reported has a different provision (Sec. 6, as introduced Sec. 302) that lets FDA expedite development and review of a designated \"competitive biosimilar therapy\"; it is not limited to insulin and has no study-waiver language. Both aim to speed biosimilar approval, but the S. 1414 mechanism is not in S. 4189, and whether that is \"part of our bill\" is a matter of reading. I could not verify \"he stole it\".",
    "evidence": [
     {
-     "label": "law.bill_text_versions (queried Dec. 20, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
-     "askamerica": true,
-     "sql": "SELECT version_type, version_date, url FROM law.bill_text_versions WHERE congress=119 AND bill_type='s' AND bill_number=4189"
-    },
-    {
      "label": "Congressional Record 2026-12-18",
      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6718-3.htm"
     },
@@ -8471,10 +8465,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if congress.gov's cosponsor list for S. 4189 shows 28 cosponsors, 14 Republicans and 14 Democrats. False if the numbers or party split differ. Cannot be determined if the list changed after the speech date.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse list for S. 4189 holds 28 cosponsors, none withdrawn, and the last was added on 2026-07-21, before the speech. By the party shown on the list, 14 are Republicans, 13 are Democrats and 1 is an independent (King, I-ME). So \"28\" and \"14 Republicans\" hold. \"14 Democrats\" holds only if King is counted as a Democrat, which the list does not do. On the same floor, Senator Shaheen said 14 Democratic and 13 Republican cosponsors.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT b.cosponsor_count, b.title, b.latest_action_text, b.latest_action_date FROM law.bills b WHERE congress=119 AND bill_type='s' AND bill_number=4189"
+    },
+    {
+     "label": "law.bill_cosponsors (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
+     "askamerica": true,
+     "sql": "SELECT sponsorship_date, full_name, withdrawn_date FROM law.bill_cosponsors WHERE congress=119 AND bill_type='s' AND bill_number=4189 ORDER BY sponsorship_date"
+    },
+    {
+     "label": "Congressional Record S6718",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6718-3.htm"
+    }
+   ],
+   "check_run": "q250/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8503,10 +8514,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if federal law (the Inflation Reduction Act, Medicare Part D and Part B provisions) caps monthly out-of-pocket insulin costs at $35 for Medicare beneficiaries. False if the law sets a different cap. Cannot be determined if later laws changed it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "KFF's summary of the Inflation Reduction Act says it limits insulin cost sharing to $35 a month under Part D (from 2023-01-01) and Part B (from 2023-07-01). I found no sign of a later change.",
+   "evidence": [
+    {
+     "label": "KFF, The Facts About the $35 Insulin Copay Cap in Medicare",
+     "url": "https://www.kff.org/medicare/the-facts-about-the-35-insulin-copay-cap-in-medicare"
+    }
+   ],
+   "check_run": "q250/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8535,10 +8551,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the American Diabetes Association survey shows nearly 40 percent of insulin users paying more than $150 a month. False if the survey shows a materially different share. Cannot be determined if the survey cannot be located.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "ADA's June 23, 2026 press release on its Focaldata poll says that, among respondents who rely on insulin, \"nearly 40% pay more than $150 monthly.\" The sample was 1,527 U.S. adults, with a margin of error of about 2.5 points.",
+   "evidence": [
+    {
+     "label": "ADA press release, June 23, 2026",
+     "url": "https://diabetes.org/newsroom/press-releases/new-survey-nearly-40-percent-insulin-users-polled-pay-more-150-month"
+    }
+   ],
+   "check_run": "q250/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8567,10 +8588,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the American Diabetes Association survey shows 41 percent of users rationed, delayed, or skipped doses due to cost. False if the survey reports a different share. Cannot be determined if the survey cannot be located.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "ADA's 2026 National Access and Affordability Survey (press release dated October 2, 2026) reports that, of surveyed households, 41% \"rationed, delayed, or skipped insulin or treatment due to cost during the last year.\" The 41% figure matches. The unit is households rather than \"users\", and the behavior covers insulin or treatment rather than \"doses\". The ADA's June insulin-user poll, which the \"nearly 40 percent\" figure comes from, does not give a 41% rationing figure in the press release I read.",
+   "evidence": [
+    {
+     "label": "ADA press release, October 2, 2026",
+     "url": "https://diabetes.org/newsroom/press-releases/american-diabetes-associations-2026-national-access-and-affordability"
+    },
+    {
+     "label": "ADA press release, June 23, 2026",
+     "url": "https://diabetes.org/newsroom/press-releases/new-survey-nearly-40-percent-insulin-users-polled-pay-more-150-month"
+    }
+   ],
+   "check_run": "q250/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8601,10 +8631,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a named constituent's emergency room visit after skipping insulin is documented, such as in public testimony or news reports about Bek Hoskins of Chelsea, Maine. False if such records contradict the account. Cannot be determined if the record does not settle it, because the account concerns private medical history that public records do not show.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The statement appears verbatim in the Congressional Record and in Collins's own press release, but I found no independent testimony or news report documenting Hoskins's emergency room visit. The account concerns private medical history, and the Press Herald page returned 403.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-18",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6718-3.htm"
+    },
+    {
+     "label": "Collins press release",
+     "url": "https://www.collins.senate.gov/newsroom/senator-collins-bipartisan-insulin-act-advances-out-of-committee"
+    }
+   ],
+   "check_run": "q251/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8633,10 +8672,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Senate Aging Committee's hearing records from Collins's chairmanship show eight hearings on prescription drug prices. False if the committee's records show a different count. Cannot be determined if the record does not settle it, because the count depends on which hearings are classified as on drug prices.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Transcripts in law.committee_hearings for Collins's chairmanship (2015-2020) show eight hearings with a clear drug-price subject. A ninth (2018-10-03, \"A Prescription to Reduce Health Care Costs\") is borderline, so the count is 8 or 9 depending on classification.",
+   "evidence": [
+    {
+     "label": "law.committee_hearings (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#committee_hearings-table",
+     "askamerica": true,
+     "sql": "SELECT congress, first_held_date, title FROM law.committee_hearings WHERE committee_id='SPAG' AND congress IN (114,115,116,117) ORDER BY first_held_date"
+    },
+    {
+     "label": "Congressional Record 2026-12-18",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6718-3.htm"
+    }
+   ],
+   "check_run": "q251/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
