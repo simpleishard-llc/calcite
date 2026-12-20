@@ -6698,10 +6698,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Senate Judiciary Committee's hearing records show no hearing was held on S. 4524. False if any hearing on the bill is on record. Cannot be determined if the record does not settle it, because 'I don't recall' is a statement about memory, but the committee record would settle whether a hearing took place.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The bill-status record for S. 4524 shows a single committee activity, referral to Senate Judiciary on 2026-05-13, with no hearing, markup or report. No Senate Judiciary meeting in the meetings table after that date has a title naming the bill or its lobbying subject.",
+   "evidence": [
+    {
+     "label": "law.bill_committee_activities (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_committee_activities-table",
+     "askamerica": true,
+     "sql": "SELECT committee_system_code, activity_name, activity_date FROM law.bill_committee_activities WHERE congress=119 AND bill_type='s' AND bill_number=4524"
+    },
+    {
+     "label": "Congressional Record, Dec 18, 2026, S6713 (Tillis remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6713.htm"
+    },
+    {
+     "label": "S. 4524 as introduced (first 1,500 characters read; shows referral to Judiciary)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4524is/html/BILLS-119s4524is.htm"
+    }
+   ],
+   "check_run": "q241/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
