@@ -147,7 +147,8 @@ run_ungrouped_edu_tables() {
     "scorecard|college_scorecard,college_scorecard_programs,college_scorecard_latest" \
     "fsa|fsa_pslf_discharge_summary,fsa_loan_portfolio_status,fsa_loan_delinquency" \
     "sevis|sevis_student_counts" \
-    "college-going|state_college_going_rates,immediate_college_enrollment")" || return 1
+    "college-going|state_college_going_rates,immediate_college_enrollment" \
+    "teacher-staffing|teacher_shortage_areas,spp_staffing_indicators")" || return 1
 
   [ -n "$unassigned" ] || return 0
   IFS=',' read -ra _un <<< "$unassigned"
@@ -213,6 +214,11 @@ run_historical_cadence() {
 
   run_edu_model "edu-initial-college-going" \
     '"state_college_going_rates", "immediate_college_enrollment"' "$START" "$END"
+
+  # teacher_shortage_areas is year-partitioned (TSA school years from 1990); spp_staffing_indicators
+  # is a snapshot (start/end unused for it).
+  run_edu_model "edu-initial-teacher-staffing" \
+    '"teacher_shortage_areas", "spp_staffing_indicators"' "$START" "$END"
 
   run_ungrouped_edu_tables "$START" "$END"
 }
@@ -282,6 +288,14 @@ run_annual_cadence() {
   if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "edfacts_chronic_absenteeism"; then
     run_edu_model "edu-annual-edfacts-ca" \
       '"edfacts_chronic_absenteeism"' "$START"
+  fi
+
+  # teacher_shortage_areas: states revise their designations through the year, so the daily
+  # cadence re-fetches INCREMENTAL_YEAR onward (overwritePartitions replaces each year).
+  # spp_staffing_indicators: snapshot + etag, a cheap no-op until NCES republishes.
+  if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "teacher_shortage_areas"; then
+    run_edu_model "edu-annual-teacher-staffing" \
+      '"teacher_shortage_areas", "spp_staffing_indicators"' "$START"
   fi
 
   # fsa_pslf_discharge_summary: no releaseWindow (freshness: etag skips the re-fetch itself

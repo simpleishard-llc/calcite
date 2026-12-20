@@ -60,6 +60,8 @@ INSERT INTO dq_existence_counts SELECT 'fsa_loan_delinquency', COUNT(*) FROM (SE
 INSERT INTO dq_existence_counts SELECT 'sevis_student_counts', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/sevis_student_counts', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'state_college_going_rates', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/state_college_going_rates', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'immediate_college_enrollment', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/immediate_college_enrollment', allow_moved_paths=true) LIMIT 1);
+INSERT INTO dq_existence_counts SELECT 'teacher_shortage_areas', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/teacher_shortage_areas', allow_moved_paths=true) LIMIT 1);
+INSERT INTO dq_existence_counts SELECT 'spp_staffing_indicators', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/spp_staffing_indicators', allow_moved_paths=true) LIMIT 1);
 
 INSERT INTO dq_results
 SELECT 'edu', tbl, 'existence',
@@ -116,12 +118,14 @@ INSERT INTO dq_row_count_counts SELECT 'fsa_loan_delinquency',                 C
 INSERT INTO dq_row_count_counts SELECT 'sevis_student_counts',                 COUNT(*), 500000       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/sevis_student_counts', allow_moved_paths=true);  -- ~72 months x ~229 countries x non-zero breakdown cells; ~844k rows verified 2026-11-16 (all non-zero cells of the feed)
 INSERT INTO dq_row_count_counts SELECT 'state_college_going_rates', COUNT(*), 51 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/state_college_going_rates', allow_moved_paths=true);  -- 51 per even fall year
 INSERT INTO dq_row_count_counts SELECT 'immediate_college_enrollment', COUNT(*), 190 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/immediate_college_enrollment', allow_moved_paths=true);  -- 3 sexes x 65 years (1960-2024)
+INSERT INTO dq_row_count_counts SELECT 'teacher_shortage_areas', COUNT(*), 5000 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/teacher_shortage_areas', allow_moved_paths=true);  -- ~235 rows 1990-91 to ~940 rows 2025-26 per school year, 36+ years (verified live 2026-12-20)
+INSERT INTO dq_row_count_counts SELECT 'spp_staffing_indicators', COUNT(*), 20000 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/spp_staffing_indicators', allow_moved_paths=true);  -- StaffVac+Staffing, 8 sheets x months (verified live 2026-12-20)
 
 INSERT INTO dq_results
 SELECT 'edu', tbl, 'row_count',
   CASE
     WHEN n >= thresh                     THEN 'pass'
-    WHEN tbl IN ('ccd_schools','ccd_school_enrollment_race','college_scorecard','college_scorecard_programs','college_scorecard_latest','ipeds_institutions','fsa_pslf_discharge_summary','fsa_loan_portfolio_status','fsa_loan_delinquency','sevis_student_counts','state_college_going_rates','immediate_college_enrollment') THEN 'fail'
+    WHEN tbl IN ('ccd_schools','ccd_school_enrollment_race','college_scorecard','college_scorecard_programs','college_scorecard_latest','ipeds_institutions','fsa_pslf_discharge_summary','fsa_loan_portfolio_status','fsa_loan_delinquency','sevis_student_counts','state_college_going_rates','immediate_college_enrollment','teacher_shortage_areas','spp_staffing_indicators') THEN 'fail'
     ELSE 'warn'
   END,
   CAST(n AS VARCHAR), CAST(thresh AS VARCHAR), NULL
@@ -336,6 +340,22 @@ FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_ps
 WHERE null_percentage = 100.0
   AND column_name NOT IN ('type');
 
+INSERT INTO dq_results
+SELECT 'edu', 'teacher_shortage_areas', 'all_null_cols',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', COALESCE(STRING_AGG(column_name, ', '), '')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/teacher_shortage_areas', allow_moved_paths=true))
+WHERE null_percentage = 100.0
+  AND column_name NOT IN ('year');
+
+INSERT INTO dq_results
+SELECT 'edu', 'spp_staffing_indicators', 'all_null_cols',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', COALESCE(STRING_AGG(column_name, ', '), '')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/spp_staffing_indicators', allow_moved_paths=true))
+WHERE null_percentage = 100.0
+  AND column_name NOT IN ('type');
+
 -- ============================================================
 -- T5: ALL-SAME-VALUE COLUMNS
 -- approx_unique <= 1 and not already 100% null = every non-null row has same value.
@@ -510,6 +530,36 @@ WHERE approx_unique <= 1 AND null_percentage < 100.0
   -- report_as_of_date is constant by design: every row in one snapshot shares the same
   -- covering-month date (see table comment in edu-schema.yaml)
   AND column_name NOT IN ('type', 'report_as_of_date');
+
+INSERT INTO dq_results
+SELECT 'edu', 'teacher_shortage_areas', 'all_same_value',
+  CASE WHEN COUNT(*) > 0 THEN 'warn' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', COALESCE(STRING_AGG(column_name, ', '), '')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/teacher_shortage_areas', allow_moved_paths=true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('year');
+
+INSERT INTO dq_results
+SELECT 'edu', 'spp_staffing_indicators', 'all_same_value',
+  CASE WHEN COUNT(*) > 0 THEN 'warn' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', COALESCE(STRING_AGG(column_name, ', '), '')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/spp_staffing_indicators', allow_moved_paths=true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('type');
+
+-- PK-duplication guard: teacher_shortage_areas grain (tsa_data_id)
+INSERT INTO dq_results
+SELECT 'edu', 'teacher_shortage_areas', 'pk_duplicates',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', ''
+FROM (SELECT tsa_data_id, COUNT(*) c FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/teacher_shortage_areas', allow_moved_paths=true) GROUP BY ALL HAVING c > 1);
+
+-- PK-duplication guard: spp_staffing_indicators grain (topic, survey_month, reporting_group, subgroup, var_name, category, respondents)
+INSERT INTO dq_results
+SELECT 'edu', 'spp_staffing_indicators', 'pk_duplicates',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', ''
+FROM (SELECT topic, survey_month, reporting_group, subgroup, var_name, category, respondents, COUNT(*) c FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/spp_staffing_indicators', allow_moved_paths=true) GROUP BY ALL HAVING c > 1);
 
 -- ============================================================
 -- T6: BUSINESS NON-NULLS

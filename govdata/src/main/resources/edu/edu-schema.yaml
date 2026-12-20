@@ -5479,6 +5479,256 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  # ==========================================================================
+  # TEACHER SHORTAGE AREAS — U.S. Department of Education TSA database (tsa.ed.gov)
+  # POST /api/ViewReportsAPI/Reports, one request per school year with States=All
+  # ==========================================================================
+  - name: teacher_shortage_areas
+    pattern: "year={year}"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+    comment: >
+      U.S. Department of Education Teacher Shortage Areas (TSA) — the subject and discipline areas
+      in which each state (or territory) reports a shortage of qualified teachers, from the
+      Department's own TSA database (tsa.ed.gov), school years 1990-91 onward. One row per
+      (state, school year, subject matter, discipline, grade/age band, and — where a state reports
+      them — district or geographic region) with the full-time-equivalent count of teachers
+      the state reports as needed, and that count as a percent of the state's FTE in the area.
+      This is the table for "which teaching subjects are in shortage in <state>" (Special
+      Education, Mathematics, Science, Bilingual/ESL and the rest of the TSA subject list). It
+      is a designation list reported by the states — it is NOT a vacancy count: for the number of
+      open positions use a state's own vacancy survey, and for national school-reported vacancy
+      rates use spp_staffing_indicators. year is the school year's STARTING calendar year (2024 =
+      school year 2024-25, school_year '2024_2025'), the same convention as ccd_districts.year.
+      Row counts per year vary with how finely each state reports (about 235 in 1990-91, 665 in
+      2024-25, 942 in 2025-26). The source is an anonymous JSON API behind the TSA web app; the
+      www2.ed.gov mirror pages are behind a captcha and are not used.
+    columns:
+      - name: tsa_data_id
+        type: long
+        nullable: false
+        comment: TSA database record id for this designation row
+      - name: school_year
+        type: string
+        nullable: false
+        comment: School year as the TSA database labels it, e.g. '2024_2025'
+      - name: state
+        type: string
+        nullable: false
+        comment: Two-letter state/territory code (50 states, DC, AS, PR, VI)
+      - name: state_name
+        type: string
+        nullable: false
+        comment: State or territory name
+      - name: county_name
+        type: string
+        nullable: true
+        comment: County, where the state reports the shortage at county level; null when statewide
+      - name: school_district
+        type: string
+        nullable: true
+        comment: School district, where the state reports at district level; null when not reported
+      - name: geographic_region
+        type: string
+        nullable: true
+        comment: State-defined region or 'Statewide' where the state reports that way; null when not reported
+      - name: subject_matter_id
+        type: int
+        nullable: false
+        comment: TSA subject matter id (0 = all subjects)
+      - name: subject_matter_name
+        type: string
+        nullable: false
+        comment: Subject matter of the shortage, e.g. Special Education, Mathematics, Science, Bilingual Education
+      - name: discipline_id
+        type: int
+        nullable: false
+        comment: TSA discipline id within the subject matter (0 = not broken out)
+      - name: discipline_name
+        type: string
+        nullable: true
+        comment: Discipline within the subject matter (e.g. Cross Categorical under Special Education); null when not broken out
+      - name: grades
+        type: string
+        nullable: true
+        comment: Grade levels the designation covers, as the TSA database lists them (e.g. 'Pre-K, K, 1, 2, ... 12')
+      - name: age_group
+        type: string
+        nullable: true
+        comment: "'Age below 5' or 'Age above 5' for early-childhood and special-education designations; null for grade-based designations"
+      - name: fte_count
+        type: double
+        nullable: true
+        comment: Full-time-equivalent teachers the state reports as the shortage in this area; null when the state gave no count
+      - name: fte_percent
+        type: double
+        nullable: true
+        comment: The FTE count as a fraction (0.78 = 78%) as the TSA database publishes it; null when not reported
+      - name: critical_shortage
+        type: boolean
+        nullable: false
+        comment: True when the TSA database marks the designation as a critical shortage
+    source:
+      type: http
+      # Nominal request: TeacherShortageAreasTransformer POSTs the year's report itself.
+      url: "https://tsa.ed.gov/api/ViewReportsAPI/BindReportValues"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 0.5
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.edu.TeacherShortageAreasTransformer"
+    dimensions:
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:1990}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 1990
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [year]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  # ==========================================================================
+  # SCHOOL PULSE PANEL STAFFING — NCES SPP StaffVac.xlsx and Staffing.xlsx
+  # ==========================================================================
+  - name: spp_staffing_indicators
+    dataset_type: snapshot
+    freshness:
+      type: etag
+    pattern: "type=spp_staffing_indicators/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+    comment: >
+      NCES School Pulse Panel (SPP) staffing results — the nationally representative monthly
+      survey of public-school principals, from nces.ed.gov/surveys/spp. Carries two of the SPP's
+      workbooks in one long table: topic 'staff_vacancies' (StaffVac.xlsx — whether schools have
+      vacancies by position type: teachers by subject area, counselors, nurses, aides, bus
+      drivers and others, plus how many positions are open) and topic 'hiring_difficulty'
+      (Staffing.xlsx — how easy or hard schools find filling each position). Survey months run
+      from the panel's start through the latest release (about 2022 to 2025 for these topics;
+      survey_month is the first of the month). Grain: one row per (topic, reporting_group,
+      subgroup, var_name, category, survey_month). reporting_group is the workbook sheet: 'all_schools',
+      'poverty', 'percent_students_of_color', 'school_level', 'region', 'locale', 'school_size', or
+      'averages' (mean position counts). value is a percent of schools (value_type 'percent') or an
+      average count (value_type 'average'), std_error its standard error, flag NCES's own mark
+      ('!' interpret with caution, '‡' reporting standards not met, '†' not applicable) — read
+      value together with flag. Months in which a question was not asked have no row.
+      Estimates are national and by school characteristic only: SPP does not publish state
+      estimates, so a state's own vacancy count (e.g. a state education department release) is
+      not here; the state designations are in teacher_shortage_areas. A month's questions can
+      change (the workbook flags questionnaire changes with '¹'); compare across months with care.
+    columns:
+      - name: topic
+        type: string
+        nullable: false
+        comment: "'staff_vacancies' (StaffVac.xlsx) or 'hiring_difficulty' (Staffing.xlsx)"
+      - name: survey_month
+        type: date
+        nullable: false
+        comment: First day of the survey month the estimate describes
+      - name: reporting_group
+        type: string
+        nullable: false
+        comment: Workbook sheet — all_schools, poverty, percent_students_of_color, school_level, region, locale, school_size, or averages
+      - name: subgroup
+        type: string
+        nullable: true
+        comment: School characteristic value within the reporting group (e.g. Northeast, City, High poverty); 'All public schools' for the all_schools group
+      - name: var_name
+        type: string
+        nullable: false
+        comment: NCES survey variable name (e.g. HP1_1)
+      - name: description
+        type: string
+        nullable: true
+        comment: The survey question or measure as NCES words it
+      - name: category
+        type: string
+        nullable: true
+        comment: Response category the estimate describes (e.g. Yes, No, '1 vacancy', 'Very easy', Average)
+      - name: respondents
+        type: string
+        nullable: true
+        comment: NCES's description of which schools answered (the skip-pattern universe)
+      - name: value_type
+        type: string
+        nullable: false
+        comment: "'percent' (percent of schools giving this response) or 'average' (mean count)"
+      - name: value
+        type: double
+        nullable: true
+        comment: The estimate. Null when NCES suppressed it (see flag)
+      - name: std_error
+        type: double
+        nullable: true
+        comment: Standard error of the estimate; null where the workbook gives none
+      - name: flag
+        type: string
+        nullable: true
+        comment: NCES's mark for the estimate ('!' caution, '‡' standards not met, '†' not applicable, '#' rounds to zero); null when unflagged
+    source:
+      type: http
+      # Nominal request (freshness etag); SppStaffingTransformer downloads StaffVac.xlsx and
+      # Staffing.xlsx itself. NCES releases the two workbooks together.
+      url: "https://nces.ed.gov/surveys/spp/docs/release/StaffVac.xlsx"
+      method: GET
+      headers:
+        User-Agent: "Mozilla/5.0 (X11; Linux x86_64)"
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.edu.SppStaffingTransformer"
+    dimensions:
+      type:
+        - spp_staffing_indicators
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=spp_staffing_indicators/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/edu"
+        tableName: spp_staffing_indicators
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
 # ============================================================================
 # Views
 # ============================================================================
