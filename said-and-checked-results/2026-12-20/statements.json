@@ -1955,10 +1955,19 @@
    "kind": "factual",
    "test": "True if the Congressional Record shows Cassidy stating that Section 603 is not intended to discourage good-faith petitions, limit judicial review, or prevent safety concerns including those on abortion drugs. False if the Record shows different words. Cannot be determined if the record does not settle it, because the quoted fragment is partial and legislative intent is a matter of interpretation.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Record (Vol. 172, No. 194, p. S6730, Dec. 18, 2026) has Cassidy saying section 603 \"is not intended to discourage good-faith petitions, limit meaningful judicial review of FDA decisions, or prevent individuals and organizations from raising legitimate safety concerns, including those related to abortion drugs.\" The quoted fragment matches the Record's wording apart from a comma. Fox's quote omits the comma after \"FDA decisions\", and the Record's \"limit meaningful judicial review\" is the same words. The Record also states the section's purpose as preventing abuse of the petition process to delay generics and biosimilars.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6730, Dec 18 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6730-2.htm"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/hawley-secures-fda-concession-abortion-pill-challenges-backs-year-end-health-bill"
+    }
+   ],
+   "check_run": "q213/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1987,10 +1996,29 @@
    "kind": "factual",
    "test": "True if the text of the health package's citizen-petition section, or FDA's written confirmation, shows the changes apply only to petitions filed after enactment, do not restrict legitimate safety or state petitions, and leave the 150-day response expectation in place. False if the text applies the changes to pending petitions or restricts those challenges. Cannot be determined if the record does not settle it, because the scope turns on how the provision is interpreted.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Record confirms Cassidy said all three things: the amendments apply only to petitions submitted and civil actions filed after enactment; the section is not meant to restrict REMS, brand-name or state challenges; and FDA should keep responding within 150 or 180 days. The introduced bill text of section 603 has no applicability clause. Section 603(b) strikes \"within 150 days\" and the 150-day period reference from section 505(q)(2), so the statute removes the deadline and the 150-day expectation exists only as stated intent. No written FDA confirmation was found. The text neither limits the changes to new petitions nor applies them to pending ones, so the test's branches are not settled.",
+   "evidence": [
+    {
+     "label": "law.bill_text_versions (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_text_versions WHERE congress=119 AND bill_type='hr' AND bill_number=11321"
+    },
+    {
+     "label": "Congressional Record S6730",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6730-2.htm"
+    },
+    {
+     "label": "H.R. 11321 introduced text, sec. 603",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11321ih/html/BILLS-119hr11321ih.htm"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/hawley-secures-fda-concession-abortion-pill-challenges-backs-year-end-health-bill"
+    }
+   ],
+   "check_run": "q213/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2141,10 +2169,29 @@
    "kind": "factual",
    "test": "True if a court has held the Epstein files measure unconstitutional. False if a court has upheld it against a constitutional challenge. Cannot be determined if no court has ruled, because the claim then turns on legal interpretation of the separation of powers.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "No court has held the act unconstitutional or upheld it. The only court activity I found is a new D.C. suit by Epstein survivors, which asks for enforcement and not a constitutional ruling. The introduced text of H.R. 9694, which I read in full only through the victim-access provisions, does the following:",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE title ILIKE '%Epstein%' ORDER BY introduced_date DESC FETCH FIRST 15 ROWS ONLY"
+    },
+    {
+     "label": "H.R. 9694 as introduced, govinfo",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr9694ih/html/BILLS-119hr9694ih.htm"
+    },
+    {
+     "label": "Fox News story cited",
+     "url": "https://www.foxnews.com/politics/melania-demands-apology-massie-suggests-something-really-embarrassing-epstein-files"
+    },
+    {
+     "label": "Fox News House override story",
+     "url": "https://www.foxnews.com/politics/house-votes-override-trump-veto-epstein-files-bill-sends-measure-senate"
+    }
+   ],
+   "check_run": "q214/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9203,10 +9250,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a written FDA statement or letter shows the FDA confirmed it will read the section 505(q)(2) amendments as applying only to lawsuits filed after enactment. False if no such confirmation exists. Cannot be determined if the record does not settle it, because the confirmation may have been oral or private.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Record has Cassidy saying: \"FDA has confirmed that it will interpret the amendments to section 505(q)(2) as applying only to lawsuits filed after enactment, not to pending litigation.\" Searches turned up no written FDA letter or statement of that confirmation, and the floor speech does not say whether it was written or oral. Fox's source for the \"concession\" is unnamed, and the story does not name any written FDA statement.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6730",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6730-2.htm"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/hawley-secures-fda-concession-abortion-pill-challenges-backs-year-end-health-bill"
+    },
+    {
+     "label": "FDA Law Blog, Dec 18 2026",
+     "url": "https://thefdalawblog.com/2026/12/a-cure-for-red-tape-a-new-case-of-washington-gridlock-section-603-of-the-health-care-extenders-and-improvement-act/"
+    }
+   ],
+   "check_run": "q213/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9235,10 +9295,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of section 603 and its committee report or statement of purpose show the section's purpose is to prevent abuse of the citizen petition process to delay generic and biosimilar entry. False if the text and legislative history state another purpose. Cannot be determined if the record does not settle it, because purpose is a matter of legislative intent and interpretation.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Record has Cassidy saying: \"The purpose of section 603 is to prevent pharmaceutical companies from abusing the citizen petition process to delay market entry of lower cost generic drugs and biosimilars.\" The bill text amends section 505(q), whose subject is petitions that delay approval of generic and biosimilar applications, and section 603's heading is \"Denial of petitions whose primary purpose is to delay approval of certain applications.\" The FDA Law Blog describes the provision the same way. No committee report was found, but the heading and the Record statement fit the claimed purpose.",
+   "evidence": [
+    {
+     "label": "law.bill_text_versions (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_text_versions WHERE congress=119 AND bill_type='hr' AND bill_number=11321"
+    },
+    {
+     "label": "Congressional Record S6730",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6730-2.htm"
+    },
+    {
+     "label": "H.R. 11321 introduced text, sec. 603",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11321ih/html/BILLS-119hr11321ih.htm"
+    },
+    {
+     "label": "FDA Law Blog",
+     "url": "https://thefdalawblog.com/2026/12/a-cure-for-red-tape-a-new-case-of-washington-gridlock-section-603-of-the-health-care-extenders-and-improvement-act/"
+    }
+   ],
+   "check_run": "q213/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
