@@ -11763,10 +11763,27 @@
    "kind": "factual",
    "test": "True if public Congressional trading disclosures (Senate and House financial disclosure filings, or an analysis of them) show more than 13,000 trades worth over $600 million in 2025. False if the totals are materially lower. Cannot be determined if the record does not settle it, because disclosure values are reported in ranges, so a precise dollar total is an estimate.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse shows 12,357 disclosed trade rows dated 2025 (7,803 House plus 4,554 Senate), which is below 13,000. Their disclosed brackets sum to about $364M minimum and $1.30B maximum, with the House midpoint alone near $508M, so a $600M-plus total is plausible. The warehouse omits paper-filed House reports, so it cannot confirm or rule out the 13,000 figure or the $600M figure.",
+   "evidence": [
+    {
+     "label": "law.member_stock_transactions (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_stock_transactions-table",
+     "askamerica": true,
+     "sql": "SELECT 'house' AS ch, COUNT(*) n, SUM(amount_min) mn, SUM(amount_max) mx, SUM((COALESCE(amount_min,0)+COALESCE(amount_max,amount_min,0))/2.0) mid FROM law.member_stock_transactions WHERE transaction_date >= DATE '2025-01-01' AND transaction_date < DATE '2026-01-01'"
+    },
+    {
+     "label": "law.fd_transactions (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#fd_transactions-table",
+     "askamerica": true,
+     "sql": "SELECT COUNT(*) n, SUM(amount_min) mn, SUM(amount_max) mx FROM law.fd_transactions WHERE transaction_date >= DATE '2025-01-01' AND transaction_date < DATE '2026-01-01'"
+    },
+    {
+     "label": "Congressional Record Dec 18, 2026 (S6747)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6747-2.htm"
+    }
+   ],
+   "check_run": "q276/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11795,10 +11812,25 @@
    "kind": "factual",
    "test": "True if the STOCK Act (Public Law 112-105, 2012) bars members of Congress from trading on nonpublic information, and congress.gov shows Gillibrand led its Senate passage. False if the law or sponsor records differ. Cannot be determined if the record does not settle it, because 'led the passage' is a characterization.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The STOCK Act (S. 2038, enacted as Public Law 112-105) directs ethics guidance that Members may not use nonpublic information for private profit. It also affirms that Members owe a duty of trust and confidence, so the statutory half holds. Congress.gov data in the warehouse lists Sen. Lieberman as S. 2038's sponsor. Gillibrand's own press release says she led Senate passage, so \"led the passage\" cannot be settled from sponsor records.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, title, sponsor_full_name, latest_action_text, law_number FROM law.bills WHERE congress=112 AND ((bill_type='s' AND bill_number=2038) OR (bill_type='hr' AND bill_number=3639))"
+    },
+    {
+     "label": "STOCK Act enrolled text, S. 2038",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-112s2038enr/html/BILLS-112s2038enr.htm"
+    },
+    {
+     "label": "Gillibrand press release, Nov 19, 2025",
+     "url": "https://www.gillibrand.senate.gov/news/press/release/gillibrand-urges-passage-of-her-bill-to-ban-stock-trading-by-members-of-congress-and-other-senior-government-officials/"
+    }
+   ],
+   "check_run": "q276/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11827,10 +11859,19 @@
    "kind": "factual",
    "test": "True if the text of S. 6069 (STOP Stock Trading Act) on congress.gov prohibits Members of Congress, the President, Vice President, the Supreme Court, senior executive officials and the Federal Reserve from holding or trading covered financial assets. False if the text omits any named group. Cannot be determined if the text is unavailable.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The S. 6069 text could not be loaded. Gillibrand's own press release on her earlier No Stock Act says that bill covers Members, Supreme Court justices, the president, the vice president and families. It does not mention the Federal Reserve or senior executive officials, and it concerns a different bill, so it does not speak to S. 6069.",
+   "evidence": [
+    {
+     "label": "Congressional Record Dec 18, 2026 (S6747)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6747-2.htm"
+    },
+    {
+     "label": "Gillibrand press release, Nov 19, 2025",
+     "url": "https://www.gillibrand.senate.gov/news/press/release/gillibrand-urges-passage-of-her-bill-to-ban-stock-trading-by-members-of-congress-and-other-senior-government-officials/"
+    }
+   ],
+   "check_run": "q276/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11859,10 +11900,23 @@
    "kind": "factual",
    "test": "True if the text of S. 6069 defines covered assets to include securities, futures, commodities and digital assets such as cryptocurrency, meme coins, tokens and NFTs. False if the definition omits any. Cannot be determined if the text is unavailable.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The S. 6069 text could not be loaded, so the definition of covered assets could not be checked. The Moody press release on the earlier Restore Trust in Congress Act lists securities, commodities and futures only. Gillibrand's July 2026 release on barring officials from issuing digital assets is a separate proposal. Neither source covers S. 6069.",
+   "evidence": [
+    {
+     "label": "Congressional Record Dec 18, 2026 (S6747)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6747-2.htm"
+    },
+    {
+     "label": "Moody press release, Jan 15, 2026",
+     "url": "https://www.moody.senate.gov/?p=7616"
+    },
+    {
+     "label": "Gillibrand press release, Jul 3, 2026",
+     "url": "https://www.gillibrand.senate.gov/?p=39611"
+    }
+   ],
+   "check_run": "q276/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11891,10 +11945,19 @@
    "kind": "factual",
    "test": "True if the text of S. 6069 imposes a penalty of at least 10 percent of the investment's value on knowing violators, plus disgorgement of profits. False if the text sets a different penalty. Cannot be determined if the text is unavailable.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The Congressional Record page shows the statement was made on the floor and that S. 6069 was referred to the Committee on Finance. The bill text could not be read: the govinfo page for S. 6069 as introduced returned \"Page Not Found\", and the warehouse has no S. 6069 rows. So neither the 10 percent minimum penalty nor the disgorgement of profits could be checked against the bill.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Senate, Dec 18, 2026 (S. 6069 introduction and Gillibrand remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6747-2.htm"
+    },
+    {
+     "label": "govinfo BILLS-119s6069is (Page Not Found)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6069is/html/BILLS-119s6069is.htm"
+    }
+   ],
+   "check_run": "q277/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
