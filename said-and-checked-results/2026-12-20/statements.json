@@ -11951,10 +11951,6 @@
     {
      "label": "Congressional Record, Senate, Dec 18, 2026 (S. 6069 introduction and Gillibrand remarks)",
      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6747-2.htm"
-    },
-    {
-     "label": "govinfo BILLS-119s6069is (Page Not Found)",
-     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6069is/html/BILLS-119s6069is.htm"
     }
    ],
    "check_run": "q277/askamerica/2026-12-20",
@@ -12029,10 +12025,19 @@
    "kind": "factual",
    "test": "True if a poll shows upwards of 86 percent of Americans support banning stock trading by Members of Congress, with support in both parties. False if polls show a materially lower share. Cannot be determined if the poll cited cannot be identified, since polls vary.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The 86% figure matches a May 2023 University of Maryland Program for Public Consultation survey. Its abstract reports 86% support for banning individual-stock trading by Members of Congress, with Republicans at 87%, Democrats at 88% and independents at 81%. Moody cited no poll, and other polls show lower figures (a Data for Progress poll at 67%, from search results only), so the claim is not settled.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Moody remarks",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6747-2.htm"
+    },
+    {
+     "label": "UMD DRUM survey record",
+     "url": "https://drum.lib.umd.edu/items/6dbca567-f940-4897-bde1-02610cfb5ef6"
+    }
+   ],
+   "check_run": "q278/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12061,10 +12066,31 @@
    "kind": "factual",
    "test": "True if congress.gov shows Moody had introduced exactly one earlier bill on congressional stock trading in the 119th Congress. False if she introduced no such bill or more than one. Cannot be determined if the record does not settle it, because 'we' could mean the Senate or the pair and the count depends on who is included.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "In the 119th Congress, the only earlier bill on congressional stock trading with Moody as sponsor is S. 3649, the Restore Trust in Congress Act. She introduced it on 2026-01-15 \"for herself and Mrs. Gillibrand\", and it bans Members of Congress and their families from owning or trading stocks. The only other stock-trading bills in the 119th Congress that the title search found are S. 1879, S. 6024 and S. 6058, plus House bills. The warehouse shows no Moody sponsorship of any of them (the search covers the first-listed sponsor only), and no cosponsor rows for her on any stock bill. Read \"we\" as Moody and Gillibrand, so the count is one.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, title, introduced_date, latest_action_text, law_number FROM law.bills WHERE congress=119 AND sponsor_full_name ILIKE '%Moody%' ORDER BY introduced_date"
+    },
+    {
+     "label": "law.bills (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, title, sponsor_full_name, introduced_date, latest_action_text FROM law.bills WHERE congress=119 AND bill_number=3649 AND bill_type='s'"
+    },
+    {
+     "label": "S. 3649 as introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s3649is/html/BILLS-119s3649is.htm"
+    },
+    {
+     "label": "Congressional Record, Moody remarks",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6747-2.htm"
+    }
+   ],
+   "check_run": "q278/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12093,10 +12119,21 @@
    "kind": "factual",
    "test": "True if congress.gov shows no bill on congressional stock trading was enacted in the 119th Congress through December 18, 2026. False if any such bill became law. Cannot be determined if the record does not settle it, because 'nothing has passed' may refer to either chamber or only enactment.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "In the 119th Congress through about 2026-12-17 (the latest loaded date), no bill on congressional stock trading became law. The title-matched stock-trading bills have no law number, and a separate query for enacted bills with stock, ethics, disclosure or Members-of-Congress titles returned nothing. H.R. 11236, the Banning Congressional, Presidential and Judicial Stock Trading Act, failed under suspension of the rules on 2026-12-04 (242-177, with 2/3 required). The Senate bills are in committee.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, title, introduced_date, latest_action_text, law_number FROM law.bills WHERE congress=119 AND (title ILIKE '%stock trading%' OR title ILIKE '%ban stock%' OR title ILIKE '%trading stocks%' OR title ILIKE '%Trust in Congress%' OR title ILIKE '%stock%Members of Congress%' OR title ILIKE '%congressional stock%') ORDER BY introduced_date"
+    },
+    {
+     "label": "Congressional Record, Moody remarks",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6747-2.htm"
+    }
+   ],
+   "check_run": "q278/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12125,10 +12162,19 @@
    "kind": "factual",
    "test": "True if historical records of the Declaration of Independence show it had 56 signers who pledged to each other their lives, their fortunes and their sacred honor. False if the signer count or pledge wording differs. Cannot be determined if the quoted wording is read as paraphrase.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The National Archives reports that 56 delegates eventually signed the Declaration. Its transcript ends with \"we mutually pledge to each other our Lives, our Fortunes and our sacred Honor.\" Moody's wording matches this as a paraphrase of the pledge, with the signers as the pledging party.",
+   "evidence": [
+    {
+     "label": "National Archives, Declaration transcript",
+     "url": "https://www.archives.gov/founding-docs/declaration-transcript"
+    },
+    {
+     "label": "National Archives, Declaration milestone document",
+     "url": "https://www.archives.gov/milestone-documents/declaration-of-Independence"
+    }
+   ],
+   "check_run": "q278/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
