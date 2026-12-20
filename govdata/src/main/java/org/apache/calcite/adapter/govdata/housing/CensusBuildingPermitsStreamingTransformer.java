@@ -45,7 +45,7 @@ public class CensusBuildingPermitsStreamingTransformer implements ResponseTransf
   private static final Logger LOGGER =
       LoggerFactory.getLogger(CensusBuildingPermitsStreamingTransformer.class);
 
-  private static final ObjectMapper MAPPER = new ObjectMapper();
+  protected static final ObjectMapper MAPPER = new ObjectMapper();
 
   @Override public String transform(String response, RequestContext context) {
     if (response == null || response.isEmpty()) {
@@ -98,11 +98,11 @@ public class CensusBuildingPermitsStreamingTransformer implements ResponseTransf
     }
   }
 
-  private static String get(List<String> cols, int i) {
+  protected static String get(List<String> cols, int i) {
     return i < cols.size() ? cols.get(i) : null;
   }
 
-  private static void putText(ObjectNode row, String col, String v) {
+  protected static void putText(ObjectNode row, String col, String v) {
     if (v == null || v.trim().isEmpty()) {
       row.putNull(col);
     } else {
@@ -110,7 +110,7 @@ public class CensusBuildingPermitsStreamingTransformer implements ResponseTransf
     }
   }
 
-  private static void putInt(ObjectNode row, String col, String v) {
+  protected static void putInt(ObjectNode row, String col, String v) {
     Integer n = intg(v);
     if (n == null) {
       row.putNull(col);
@@ -119,7 +119,7 @@ public class CensusBuildingPermitsStreamingTransformer implements ResponseTransf
     }
   }
 
-  private static void putLong(ObjectNode row, String col, String v) {
+  protected static void putLong(ObjectNode row, String col, String v) {
     if (v == null) {
       row.putNull(col);
       return;
@@ -136,7 +136,7 @@ public class CensusBuildingPermitsStreamingTransformer implements ResponseTransf
     }
   }
 
-  private static Integer intg(String v) {
+  protected static Integer intg(String v) {
     if (v == null) {
       return null;
     }
@@ -152,7 +152,7 @@ public class CensusBuildingPermitsStreamingTransformer implements ResponseTransf
     }
   }
 
-  private static String pad(String v, int width) {
+  protected static String pad(String v, int width) {
     if (v == null) {
       return null;
     }

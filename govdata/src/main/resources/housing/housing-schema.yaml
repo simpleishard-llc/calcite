@@ -456,6 +456,162 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # CENSUS BPS — COUNTY MONTHLY AND YEAR-TO-DATE (co{YYMM}c.txt / co{YYMM}y.txt)
+  # ---------------------------------------------------------------------------
+  - name: building_permits_monthly
+    timeColumn: survey_year
+    # Freshness gate: each monthly file is posted once and revised rarely; a Last-Modified probe
+    # skips unchanged files.
+    freshness:
+      type: last_modified
+    pattern: "type=building_permits_monthly/period_code=*/basis_code=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+        - name: period_code
+          type: VARCHAR
+        - name: basis_code
+          type: VARCHAR
+    comment: >
+      Census Building Permits Survey — county permits by MONTH, the within-year counterpart of the
+      annual building_permits table. One row per county per survey month per basis: basis 'month'
+      is that single month's permits (coYYMMc.txt) and basis 'ytd' is the year-to-date cumulative
+      through that month (coYYMMy.txt); the 'ytd' row for December equals the annual total. Use
+      basis = 'ytd' for "January through October versus the same period last year" and basis =
+      'month' for a single month; never sum 'ytd' rows across months. Buildings, units and
+      construction valuation (USD) for 1-unit, 2-unit, 3-4-unit and 5-plus-unit structures
+      (imputed totals). Coverage runs from the first month of the start year to the newest month
+      Census has posted, which is about two months behind the calendar (October 2026 was posted
+      2026-11-25). survey_year and survey_month are the data period; period_code is the YYMM URL
+      code (2610 = October 2026), not a year. Joins to geo.counties via county_fips.
+      Source: www2.census.gov/econ/bps/County/co{YYMM}c.txt and co{YYMM}y.txt.
+
+    dimensions:
+      type:
+        - building_permits_monthly
+      # Custom resolver emits every YYMM from January of the start year to the newest posted month.
+      period_code:
+        type: custom
+        start: "${GOVDATA_START_YEAR:2010}"
+        dataMonthLag: 2
+      basis_code:
+        type: list
+        values: [c, y]
+
+    columns:
+      - name: survey_year
+        type: integer
+        nullable: true
+        comment: Data year parsed from the file's YYYYMM date column
+      - name: survey_month
+        type: integer
+        nullable: true
+        comment: Data month (1-12) parsed from the file's YYYYMM date column
+      - name: basis
+        type: string
+        nullable: true
+        comment: "'month' = that single month's permits; 'ytd' = year-to-date cumulative through survey_month"
+      - <<: *state_fips_column
+      - <<: *county_fips_column
+      - name: county_name
+        type: string
+        nullable: true
+        comment: County name (as published by Census)
+      - name: region_code
+        type: integer
+        nullable: true
+        comment: Census region code
+      - name: division_code
+        type: integer
+        nullable: true
+        comment: Census division code
+      - name: units_1unit_bldgs
+        type: integer
+        nullable: true
+        comment: Number of 1-unit buildings permitted
+      - name: units_1unit_units
+        type: integer
+        nullable: true
+        comment: Number of 1-unit housing units permitted
+      - name: units_1unit_value
+        type: long
+        nullable: true
+        comment: Construction valuation of 1-unit permits (USD)
+      - name: units_2unit_bldgs
+        type: integer
+        nullable: true
+        comment: Number of 2-unit buildings permitted
+      - name: units_2unit_units
+        type: integer
+        nullable: true
+        comment: Number of 2-unit housing units permitted
+      - name: units_2unit_value
+        type: long
+        nullable: true
+        comment: Construction valuation of 2-unit permits (USD)
+      - name: units_34unit_bldgs
+        type: integer
+        nullable: true
+        comment: Number of 3-4-unit buildings permitted
+      - name: units_34unit_units
+        type: integer
+        nullable: true
+        comment: Number of 3-4-unit housing units permitted
+      - name: units_34unit_value
+        type: long
+        nullable: true
+        comment: Construction valuation of 3-4-unit permits (USD)
+      - name: units_5plus_bldgs
+        type: integer
+        nullable: true
+        comment: Number of 5-plus-unit buildings permitted
+      - name: units_5plus_units
+        type: integer
+        nullable: true
+        comment: Number of 5-plus-unit housing units permitted
+      - name: units_5plus_value
+        type: long
+        nullable: true
+        comment: Construction valuation of 5-plus-unit permits (USD)
+
+    source:
+      type: http
+      url: "https://www2.census.gov/econ/bps/County/co{period_code}{basis_code}.txt"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      dimensionResolver: "org.apache.calcite.adapter.govdata.census.BuildingPermitsMonthlyDimensionResolver"
+      responseTransformer: "org.apache.calcite.adapter.govdata.housing.CensusBuildingPermitsMonthlyTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=building_permits_monthly/period_code=*/basis_code=*/"
+      partition:
+        columns: [type, period_code, basis_code]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/housing"
+        tableName: building_permits_monthly
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [period_code]
+        incrementalKeys: [period_code, basis_code]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # CENSUS BPS — PLACE GRAIN (Place/<Region>/<prefix><year>a.txt, 4 regional files per year)
   # ---------------------------------------------------------------------------
   - name: building_permits_place
@@ -3305,6 +3461,18 @@ constraints:
         targetTable: census_divisions
         targetColumns: [division_code]
         comment: Census division (1-9) — conformed geographic dimension
+
+  building_permits_monthly:
+    primaryKey: [survey_year, survey_month, basis, county_fips]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+      - columns: [county_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: counties
+        targetColumns: [county_fips]
 
   fair_market_rents:
     primaryKey: [year, hud_area_code]

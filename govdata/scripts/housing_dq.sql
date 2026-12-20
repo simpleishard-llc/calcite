@@ -1090,3 +1090,57 @@ SELECT 'housing', 'soc_new_single_family_houses', 'T8_pk_duplication',
 FROM (SELECT COUNT(*) AS n FROM (
   SELECT year, record_number FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_new_single_family_houses', allow_moved_paths := true)
   GROUP BY year, record_number HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: building_permits_monthly (Census BPS county monthly + year-to-date; partition cols: type, period_code, basis_code)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'housing', 'building_permits_monthly', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/building_permits_monthly', allow_moved_paths := true));
+
+-- ~3,100 counties per file; one month x two bases clears 6,000
+INSERT INTO dq_results
+SELECT 'housing', 'building_permits_monthly', 'T2_row_count',
+  CASE WHEN n >= 6000 THEN 'pass' ELSE 'fail' END, n, 6000, 'Expected >=6000 county-month-basis rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/building_permits_monthly', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/building_permits_monthly', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'housing', 'building_permits_monthly', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/building_permits_monthly', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+
+INSERT INTO dq_results
+SELECT 'housing', 'building_permits_monthly', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL key columns'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/building_permits_monthly', allow_moved_paths := true)
+  WHERE county_fips IS NULL OR survey_year IS NULL OR survey_month IS NULL OR basis IS NULL);
+
+-- A year-to-date row can never be below the same county's single-month row for that month,
+-- and basis must be one of the two published series.
+INSERT INTO dq_results
+SELECT 'housing', 'building_permits_monthly', 'T7_ytd_ge_month',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'County-months where ytd units < month units, or basis not month/ytd'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT m.county_fips FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/building_permits_monthly', allow_moved_paths := true) m
+  JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/building_permits_monthly', allow_moved_paths := true) y
+    ON y.county_fips = m.county_fips AND y.survey_year = m.survey_year AND y.survey_month = m.survey_month
+   AND y.basis = 'ytd'
+  WHERE m.basis = 'month'
+    AND (y.units_1unit_units + y.units_2unit_units + y.units_34unit_units + y.units_5plus_units)
+      < (m.units_1unit_units + m.units_2unit_units + m.units_34unit_units + m.units_5plus_units)
+  UNION ALL
+  SELECT county_fips FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/building_permits_monthly', allow_moved_paths := true) WHERE basis NOT IN ('month', 'ytd')));
+
+INSERT INTO dq_results
+SELECT 'housing', 'building_permits_monthly', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (survey_year, survey_month, basis, county_fips) keys'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT survey_year, survey_month, basis, county_fips FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/building_permits_monthly', allow_moved_paths := true)
+  GROUP BY survey_year, survey_month, basis, county_fips HAVING COUNT(*) > 1));
