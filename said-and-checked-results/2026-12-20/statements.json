@@ -8747,10 +8747,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if FDA approval records (Purple Book or FDA announcements) show six new biosimilar or generic insulin products approved recently. False if the count is different. Cannot be determined if the record does not settle it, because 'recently' is undefined and 'generic biosimilar' is a loose term.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "FDA's biosimilar list shows six insulin biosimilars in total from 2021 to 2026: Semglee and Rezvoglar (2021), Merilog (Feb 2025), Kirsty (Jul 2025), Langlara (Apr 2026) and Garzulys (Jul 2026). Six is the count since 2021, four are from 2025 onward, and two are from 2026, so whether \"six new... recently\" fits depends on the undefined window. FDA does not use the label \"generic biosimilar\".",
+   "evidence": [
+    {
+     "label": "FDA Biosimilar Product Information",
+     "url": "https://www.fda.gov/drugs/biosimilars/biosimilar-product-information"
+    },
+    {
+     "label": "Congressional Record S6718",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6718-3.htm"
+    }
+   ],
+   "check_run": "q252/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8779,10 +8788,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records of brand-name insulin price cuts (manufacturer announcements, price data) show reductions occurring around the time of generic and biosimilar approvals, and analyses attribute the cuts to that competition. False if the price cuts preceded the approvals or were attributed to other causes such as the Medicare cap or Medicaid rebate rules. Cannot be determined if the record does not settle it, because causation is disputed.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "The ASPE July 2026 issue brief says the Lilly, Novo Nordisk and Sanofi list-price cuts were announced in March 2023 and implemented late 2023 or January 2024. That is before Merilog (Feb 2025), Kirsty (Jul 2025), Langlara (Apr 2026) and Garzulys (Jul 2026), though after Semglee and Rezvoglar (2021). ASPE attributes the timing to a confluence of forces, \"especially\" the removal of the Medicaid rebate cap effective January 1, 2024. It lists biosimilar competition as one factor, not the main one. What remains open is that ASPE does not rule biosimilar competition out as a contributor.",
+   "evidence": [
+    {
+     "label": "ASPE Insulin Affordability issue brief, July 2026 (p. 10)",
+     "url": "https://aspe.hhs.gov/sites/default/files/documents/755e2d35906b9914df90eae64ab5cb0c/Insulin_Affordability_ASPE_Report_Final-Corrected.pdf"
+    },
+    {
+     "label": "FDA Biosimilar Product Information",
+     "url": "https://www.fda.gov/drugs/biosimilars/biosimilar-product-information"
+    }
+   ],
+   "check_run": "q252/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8811,10 +8829,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a survey or dataset shows a majority of insured insulin users paying about $35 a month through programs such as TrumpRx and Eli Lilly's direct-to-consumer program. False if such data show a minority paying that amount. Cannot be determined if no data track what insured users pay.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The ADA/Herald Group June 2026 poll (1,527 adults) found 72% of respondents who rely on insulin pay more than $35 a month. That is not limited to insured users and is self-reported, so it points against a majority paying $35. ASPE's IQVIA claims data show average commercial out-of-pocket of $18.26 a month in 2025, an average that does not say how many pay exactly $35, and ASPE says many commercially insured people already pay under $35. No dataset isolates insured users paying $35 specifically through TrumpRx or Lilly's program. ASPE describes TrumpRx as mainly a channel for cash-paying and uninsured users.",
+   "evidence": [
+    {
+     "label": "ADA polling release, June 2026",
+     "url": "https://diabetes.org/sites/default/files/2026-06/26.06.18_insulin%20affordability%20polling%20release_FINAL.pdf"
+    },
+    {
+     "label": "ASPE Insulin Affordability issue brief",
+     "url": "https://aspe.hhs.gov/sites/default/files/documents/755e2d35906b9914df90eae64ab5cb0c/Insulin_Affordability_ASPE_Report_Final-Corrected.pdf"
+    },
+    {
+     "label": "Congressional Record S6718",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6718-3.htm"
+    }
+   ],
+   "check_run": "q252/askamerica/2026-12-20",
    "counter_statements": [
     186
    ],
@@ -8845,10 +8876,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if economic histories and reports on Venezuela and the Soviet Union document shortages that followed price controls. False if those records attribute the shortages to other causes. Cannot be determined if the record does not settle it, because the cause of shortages in those countries is a matter of interpretation, not a settled measurement.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Economists commonly cite price controls as a cause of shortages in the Soviet and Venezuelan cases, and the Shortage economy page describes government-enforced low prices as one cause of shortage economies. Soviet shortages are also attributed to broader central planning (Kornai, per that page), and Venezuela's also involved currency controls and government mismanagement, so \"because of price controls\" being the sole cause is an interpretation. The Shortage economy page is the only source on this point that I read directly in this session.",
+   "evidence": [
+    {
+     "label": "Wikipedia, Shortage economy",
+     "url": "https://en.wikipedia.org/wiki/Shortage_economy"
+    }
+   ],
+   "check_run": "q252/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
