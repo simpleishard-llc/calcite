@@ -493,6 +493,146 @@ partitionedTables:
         runCompaction: true
 
   # ==========================================================================
+  # CCD SCHOOL ENROLLMENT BY RACE — NCES CCD school membership file
+  # Urban Institute API: schools/ccd/enrollment/{year}/grade-99/race/?race={race}
+  # One request series per race code (the API returns only the all-races total, race 99, unless
+  # race is given); ~100,000 schools per race per year.
+  # ==========================================================================
+  - name: ccd_school_enrollment_race
+    releaseWindow:
+      months: [7, 8]        # NCES posts CCD preliminary July, revised August
+    pattern: "year={year}/race={race}"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+        - name: race
+          type: INTEGER
+
+    comment: >
+      NCES Common Core of Data school membership (enrollment) by race/ethnicity, all grades and
+      both sexes combined, one row per school per race category per school year. year is the school
+      year's STARTING calendar year (2022 = school year 2022-23), same convention as ccd_schools.
+      Built to compute school segregation measures (dissimilarity, exposure/isolation, Theil H),
+      share of Black/Hispanic students in majority-minority schools, and enrollment-by-race trends:
+      group enrollment by race to a district or state, and divide by the race=99 total row of the
+      same school. race codes (NCES): 1 White, 2 Black, 3 Hispanic, 4 Asian, 5 American Indian or
+      Alaska Native, 6 Native Hawaiian or Other Pacific Islander, 7 Two or more races, 9 Unknown /
+      not reported, 99 Total (all races). race_label spells the code out. Race categories 1-7 sum to
+      the school total only where the school reports race; some schools and years report race 9 or
+      none. Joins to ccd_schools on (ncessch, year) and to ccd_districts on (leaid, year).
+      Source: Urban Institute Education Data Portal serving the NCES CCD file; covers 2010 onward
+      here (the portal holds 1986-87 onward, so earlier years can be added by lowering the year
+      floor). enrollment carries NCES sentinel codes on some rows instead of a count: -1 = Missing,
+      -2 = Not Applicable, -3 = suppressed/unknown (same codes as ccd_schools). Any SUM or ratio
+      MUST exclude negative values first (enrollment < 0).
+
+    columns:
+      - name: ncessch
+        type: string
+        nullable: false
+        comment: NCES school ID (12-digit string) — PK component. FK to ccd_schools.ncessch.
+      - name: leaid
+        type: string
+        nullable: false
+        comment: Parent LEA ID (7-digit string) — FK to ccd_districts.leaid
+      - name: year
+        type: int
+        nullable: false
+        comment: School year's starting calendar year (2022 = school year 2022-23) — PK component. Same convention as ccd_schools.year.
+      - name: race
+        type: int
+        nullable: false
+        comment: "NCES race/ethnicity code — PK component. 1 White, 2 Black, 3 Hispanic, 4 Asian, 5 American Indian or Alaska Native, 6 Native Hawaiian or Other Pacific Islander, 7 Two or more races, 9 Unknown, 99 Total (all races)."
+      - name: race_label
+        type: string
+        nullable: true
+        comment: Text label for the race code (set by the transformer from the NCES code list)
+      - name: fips
+        type: int
+        nullable: true
+        comment: State FIPS (integer) — FK to geo.state_ref.state_fips
+      - name: grade
+        type: int
+        nullable: true
+        comment: NCES grade code of the enrollment count. Always 99 (all grades combined) in this table.
+      - name: sex
+        type: int
+        nullable: true
+        comment: NCES sex code of the enrollment count. Always 99 (both sexes combined) in this table.
+      - name: enrollment
+        type: int
+        nullable: true
+        comment: >
+          Students enrolled (membership) in this school of this race, all grades. May carry a
+          negative NCES sentinel code (-1 Missing, -2 Not Applicable, -3) instead of a count;
+          exclude value < 0 before summing.
+
+    source:
+      type: http
+      url: "https://educationdata.urban.org/api/v1/schools/ccd/enrollment/{effective_year}/grade-99/race/?race={race}"
+      method: GET
+      response:
+        format: json
+        dataPath: "results"
+        pagination:
+          type: PAGE
+          pageSize: 10000
+          pageParam: "page"
+      rateLimit:
+        requestsPerSecond: 2.0
+        maxRetries: 2
+        retryOn: [429, 500, 503]
+      rawCache:
+        enabled: true
+      incremental:
+        yearParam: "year"
+        yearRange:
+          start: "${GOVDATA_START_YEAR:2010}"
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.edu.CcdSchoolEnrollmentRaceResponseTransformer"
+
+    dimensions:
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2012  # publish year; the data floor is year 2010 (minYear - dataLag), matching ccd_schools
+        dataLag: 2
+      race:
+        - "1"
+        - "2"
+        - "3"
+        - "4"
+        - "5"
+        - "6"
+        - "7"
+        - "9"
+        - "99"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [year, race]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        overwritePartitions: true  # one fetch per (year, race) partition: a rewrite replaces it
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  # ==========================================================================
   # NAEP SCORES — Nation's Report Card state-level assessment results
   # Source: api.nationsreportcard.gov — unauthenticated; biennial
   # Note: hostname may not resolve from all networks; ETL should handle gracefully

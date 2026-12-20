@@ -33,6 +33,7 @@ SELECT '=== T1: EXISTENCE ===' AS section;
 CREATE TEMP TABLE dq_existence_counts (tbl VARCHAR, n BIGINT);
 INSERT INTO dq_existence_counts SELECT 'ccd_districts'            AS tbl, COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/ccd_districts',           allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'ccd_schools',            COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/ccd_schools',            allow_moved_paths=true) LIMIT 1);
+INSERT INTO dq_existence_counts SELECT 'ccd_school_enrollment_race', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/ccd_school_enrollment_race', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'naep_scores',            COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/naep_scores',            allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'crdc_schools',           COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/crdc_schools',           allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'ipeds_institutions',     COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/ipeds_institutions',     allow_moved_paths=true) LIMIT 1);
@@ -88,6 +89,7 @@ SELECT '=== T2: ROW COUNTS ===' AS section;
 CREATE TEMP TABLE dq_row_count_counts (tbl VARCHAR, n BIGINT, thresh BIGINT);
 INSERT INTO dq_row_count_counts SELECT 'ccd_districts'            AS tbl, COUNT(*) AS n, 100 AS thresh FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/ccd_districts',           allow_moved_paths=true);
 INSERT INTO dq_row_count_counts SELECT 'ccd_schools',                          COUNT(*),   100       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/ccd_schools',            allow_moved_paths=true);
+INSERT INTO dq_row_count_counts SELECT 'ccd_school_enrollment_race',       COUNT(*),   100000    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/ccd_school_enrollment_race', allow_moved_paths=true);  -- ~100,000 schools x 9 race codes per year
 INSERT INTO dq_row_count_counts SELECT 'naep_scores',                          COUNT(*),    10       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/naep_scores',            allow_moved_paths=true);
 INSERT INTO dq_row_count_counts SELECT 'crdc_schools',                         COUNT(*),   500       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/crdc_schools',           allow_moved_paths=true);  -- dqRowLimit=5000/yr×topic
 INSERT INTO dq_row_count_counts SELECT 'ipeds_institutions',                   COUNT(*),   100       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/ipeds_institutions',     allow_moved_paths=true);
@@ -119,7 +121,7 @@ INSERT INTO dq_results
 SELECT 'edu', tbl, 'row_count',
   CASE
     WHEN n >= thresh                     THEN 'pass'
-    WHEN tbl IN ('ccd_schools','college_scorecard','college_scorecard_programs','college_scorecard_latest','ipeds_institutions','fsa_pslf_discharge_summary','fsa_loan_portfolio_status','fsa_loan_delinquency','sevis_student_counts','state_college_going_rates','immediate_college_enrollment') THEN 'fail'
+    WHEN tbl IN ('ccd_schools','ccd_school_enrollment_race','college_scorecard','college_scorecard_programs','college_scorecard_latest','ipeds_institutions','fsa_pslf_discharge_summary','fsa_loan_portfolio_status','fsa_loan_delinquency','sevis_student_counts','state_college_going_rates','immediate_college_enrollment') THEN 'fail'
     ELSE 'warn'
   END,
   CAST(n AS VARCHAR), CAST(thresh AS VARCHAR), NULL
@@ -132,6 +134,7 @@ SELECT '=== T3: SAMPLE ROWS ===' AS section;
 
 SELECT 'ccd_districts'            AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/ccd_districts',           allow_moved_paths=true) LIMIT 1;
 SELECT 'ccd_schools'              AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/ccd_schools',            allow_moved_paths=true) LIMIT 1;
+SELECT 'ccd_school_enrollment_race' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/ccd_school_enrollment_race', allow_moved_paths=true) LIMIT 1;
 SELECT 'naep_scores'              AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/naep_scores',            allow_moved_paths=true) LIMIT 1;
 SELECT 'crdc_schools'             AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/crdc_schools',           allow_moved_paths=true) LIMIT 1;
 SELECT 'ipeds_institutions'       AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/ipeds_institutions',     allow_moved_paths=true) LIMIT 1;
@@ -1883,6 +1886,45 @@ SELECT 'edu', 'state_college_going_rates', 'states_per_year',
 FROM (SELECT year, COUNT(DISTINCT state_fips) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/state_college_going_rates', allow_moved_paths=true) GROUP BY year)
 WHERE n <> 51;
 
+-- ccd_school_enrollment_race PK: ncessch, year, race
+INSERT INTO dq_results
+SELECT 'edu', 'ccd_school_enrollment_race', 'all_null_cols',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', COALESCE(STRING_AGG(column_name, ', '), '')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/ccd_school_enrollment_race', allow_moved_paths=true))
+WHERE null_percentage = 100.0;
+
+-- grade and sex are constants by construction (99 = all grades / both sexes combined)
+INSERT INTO dq_results
+SELECT 'edu', 'ccd_school_enrollment_race', 'all_same_value',
+  CASE WHEN COUNT(*) > 0 THEN 'warn' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', COALESCE(STRING_AGG(column_name, ', '), '')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/ccd_school_enrollment_race', allow_moved_paths=true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('grade', 'sex');
+
+INSERT INTO dq_results
+SELECT 'edu', 'ccd_school_enrollment_race', 'pk_nulls',
+  CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(n AS VARCHAR), '0', NULL
+FROM (
+  SELECT SUM(CASE WHEN ncessch IS NULL OR year IS NULL OR race IS NULL OR length(ncessch) <> 12
+                    OR length(leaid) <> 7 OR race NOT IN (1,2,3,4,5,6,7,9,99)
+             THEN 1 ELSE 0 END) AS n
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/ccd_school_enrollment_race', allow_moved_paths=true)
+);
+
+INSERT INTO dq_results
+SELECT 'edu', 'ccd_school_enrollment_race', 'pk_duplicates',
+  CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(n AS VARCHAR), '0', NULL
+FROM (
+  SELECT COUNT(*) AS n FROM (
+    SELECT ncessch, year, race FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/ccd_school_enrollment_race', allow_moved_paths=true)
+    GROUP BY ncessch, year, race HAVING COUNT(*) > 1
+  )
+);
+
 -- ============================================================
 -- ALL RESULTS
 -- ============================================================
@@ -1925,3 +1967,4 @@ SELECT
   END AS schema_result
 FROM dq_results
 GROUP BY schema;
+

@@ -136,7 +136,7 @@ ENDJSON
 run_ungrouped_edu_tables() {
   local start="$1" end="$2" unassigned _t quoted=""
   unassigned="$(unassigned_schema_tables edu all \
-    "k12|ccd_districts,ccd_schools" \
+    "k12|ccd_districts,ccd_schools,ccd_school_enrollment_race" \
     "assessments|naep_scores,naep_achievement_levels,crdc_schools,district_assessments" \
     "ipeds|ipeds_institutions,ipeds_completions,ipeds_financials,ipeds_financial_aid,ipeds_tuition,ipeds_fall_enrollment,ipeds_retention,ipeds_admissions" \
     "libraries|library_outlets" \
@@ -174,7 +174,7 @@ run_historical_cadence() {
   # No release-window checks — initial always runs the full historical load.
 
   run_edu_model "edu-initial-k12" \
-    '"ccd_districts", "ccd_schools"' "$START" "$END"
+    '"ccd_districts", "ccd_schools", "ccd_school_enrollment_race"' "$START" "$END"
 
   run_edu_model "edu-initial-assessments" \
     '"naep_scores", "naep_achievement_levels", "crdc_schools", "district_assessments"' "$START" "$END"
@@ -224,7 +224,7 @@ run_annual_cadence() {
 
   if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "ccd_districts"; then
     run_edu_model "edu-annual-k12" \
-      '"ccd_districts", "ccd_schools"' "$START"
+      '"ccd_districts", "ccd_schools", "ccd_school_enrollment_race"' "$START"
   fi
 
   if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "college_scorecard"; then
