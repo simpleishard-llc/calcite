@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Paragon Health Institute Paragon Pic's claims about inflation-adjusted Medicaid and hospital spending since 2019 are accurate, with misleading framing.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s3-t1-s1:checked ~ table tbody.s0{display:none}
+#s3-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"]{color:var(--link)}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"] .srtcue{opacity:1}
+#s3-t1-s1:checked ~ .srtreset{display:inline-block}
+#s3-t1-s2:checked ~ table tbody.s0{display:none}
+#s3-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"]{color:var(--link)}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"] .srtcue{opacity:1}
+#s3-t1-s2:checked ~ .srtreset{display:inline-block}
+#s3-t1-s3:checked ~ table tbody.s0{display:none}
+#s3-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"]{color:var(--link)}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"] .srtcue{opacity:1}
+#s3-t1-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s1:checked ~ table tbody.s0{display:none}
+#s3-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"]{color:var(--link)}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"] .srtcue{opacity:1}
+#s3-t2-s1:checked ~ .srtreset{display:inline-block}
+#s3-t2-s2:checked ~ table tbody.s0{display:none}
+#s3-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"]{color:var(--link)}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"] .srtcue{opacity:1}
+#s3-t2-s2:checked ~ .srtreset{display:inline-block}
+#s3-t2-s3:checked ~ table tbody.s0{display:none}
+#s3-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"]{color:var(--link)}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"] .srtcue{opacity:1}
+#s3-t2-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s4:checked ~ table tbody.s0{display:none}
+#s3-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"]{color:var(--link)}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"] .srtcue{opacity:1}
+#s3-t2-s4:checked ~ .srtreset{display:inline-block}
+#s3-t3-s1:checked ~ table tbody.s0{display:none}
+#s3-t3-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t3-s1:checked ~ table label[for="s3-t3-s1"]{color:var(--link)}
+#s3-t3-s1:checked ~ table label[for="s3-t3-s1"] .srtcue{opacity:1}
+#s3-t3-s1:checked ~ .srtreset{display:inline-block}
+#s3-t3-s2:checked ~ table tbody.s0{display:none}
+#s3-t3-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t3-s2:checked ~ table label[for="s3-t3-s2"]{color:var(--link)}
+#s3-t3-s2:checked ~ table label[for="s3-t3-s2"] .srtcue{opacity:1}
+#s3-t3-s2:checked ~ .srtreset{display:inline-block}
+#s3-t3-s3:checked ~ table tbody.s0{display:none}
+#s3-t3-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t3-s3:checked ~ table label[for="s3-t3-s3"]{color:var(--link)}
+#s3-t3-s3:checked ~ table label[for="s3-t3-s3"] .srtcue{opacity:1}
+#s3-t3-s3:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Paragon Health Institute Paragon Pic's claims about inflation-adjusted Medicaid and hospital spending since 2019 are accurate, with misleading framing.</h1>
+<p class="under-review"><span>Article under review</span><a href="https://paragoninstitute.org/paragon-pic/inflation-adjusted-medicaid-spending-is-up-33-percent-since-2019-with-medicaid-spending-on-hospitals-up-45-percent/">https://paragoninstitute.org/paragon-pic/inflation-adjusted-medicaid-spending-is-up-33-percent-since-2019-with-medicaid-spending-on-hospitals-up-45-percent/</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 570" width="880" height="570" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="570" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Medicaid spending 2019 vs 2025, real 2025 dollars (CPI-U)</text>
+  <rect class="panel-edge" x="20" y="64" width="412" height="330" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="64" width="412" height="330" viewBox="0 0 412 330" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="330" class="chart-bg" fill="#ffffff"/>
+    <text id="p1-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Real Medicaid spending, $ billions</text>
+    <g id="p1-gridlines">
+      <line class="grid" x1="59" y1="276" x2="390" y2="276" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-0" class="tick" x="51" y="280" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="59" y1="239.33" x2="390" y2="239.33" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-1" class="tick" x="51" y="243.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">200</text>
+      <line class="grid" x1="59" y1="202.67" x2="390" y2="202.67" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-2" class="tick" x="51" y="206.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">400</text>
+      <line class="grid" x1="59" y1="166" x2="390" y2="166" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-3" class="tick" x="51" y="170" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">600</text>
+      <line class="grid" x1="59" y1="129.33" x2="390" y2="129.33" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-4" class="tick" x="51" y="133.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">800</text>
+      <line class="grid" x1="59" y1="92.67" x2="390" y2="92.67" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-5" class="tick" x="51" y="96.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1,000</text>
+      <line class="grid" x1="59" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-6" class="tick" x="51" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1,200</text>
+    </g>
+    <g id="p1-axes">
+      <line class="axis" x1="59" y1="56" x2="59" y2="276" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="59" y1="276" x2="390" y2="276" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p1-x-axis-labels">
+      <text id="p1-xtick-total-2019" class="tick" x="100.38" y="294" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Total 2019</text>
+      <text id="p1-xtick-total-2025" class="tick" x="183.13" y="294" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Total 2025</text>
+      <text id="p1-xtick-hospital-2019" class="tick" x="265.88" y="294" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Hospital 2019</text>
+      <text id="p1-xtick-hospital-2025" class="tick" x="348.63" y="294" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Hospital 2025</text>
+    </g>
+    <g id="p1-series-b" class="series">
+      <g class="hover">
+        <title>Total 2019 — $B: 775</title>
+        <rect id="p1-mark-b-total-2019" class="bar" x="73.90" y="133.92" width="51.96" height="142.08" fill="#2563eb"/>
+        <rect class="hit" x="73.90" y="56" width="51.96" height="220" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Total 2025 — $B: 1,030</title>
+        <rect id="p1-mark-b-total-2025" class="bar" x="156.65" y="87.17" width="51.96" height="188.83" fill="#2563eb"/>
+        <rect class="hit" x="156.65" y="56" width="51.96" height="220" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Hospital 2019 — $B: 255</title>
+        <rect id="p1-mark-b-hospital-2019" class="bar" x="239.40" y="229.25" width="51.96" height="46.75" fill="#2563eb"/>
+        <rect class="hit" x="239.40" y="56" width="51.96" height="220" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Hospital 2025 — $B: 370</title>
+        <rect id="p1-mark-b-hospital-2025" class="bar" x="322.15" y="208.17" width="51.96" height="67.83" fill="#2563eb"/>
+        <rect class="hit" x="322.15" y="56" width="51.96" height="220" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p1-annotations"><!-- panel annotations --></g>
+  </svg>
+  <g id="p2-stat">
+  <rect class="panel-edge" x="448" y="175" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="464" y="211" fill="#6b7280">Total real growth</text>
+  <text class="stat-value" x="464" y="241" fill="#1f2328">+32.9%</text>
+  <text class="stat-delta" x="464" y="261" fill="#059669">claim 33%</text>
+  </g>
+  <g id="p3-stat">
+  <rect class="panel-edge" x="20" y="410" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="36" y="446" fill="#6b7280">Hospital real growth</text>
+  <text class="stat-value" x="36" y="476" fill="#1f2328">+45.2%</text>
+  <text class="stat-delta" x="36" y="496" fill="#059669">claim 45%</text>
+  </g>
+  <g id="brand">
+  <svg x="20" y="529" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="544" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:65287/a/4457ea8d2fbf312babb77092c1fcaaaf.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p>The core numbers reproduce. Using CMS NHE Medicaid spending deflated by CPI-U, total Medicaid rose from $775B (2019) to $1,030B (2025), +$255B or +32.9%; hospital spending rose from $255B to $370B, +45.2%, a $115B share. Enrollment growth (11% claimed) is +8.7% in the CMS monthly file. The SDP $147B and under-3% figures could not be confirmed because Health Affairs blocked access. Rating: 1 Pinocchio (framing and unquantified causal inference, not the figures).</p>
+</section>
+<section>
+<h2>Misleading framing</h2>
+<p>Figures reproduce, but the piece implies state-directed payments and hospitals explain the growth without quantifying that share or separating prices, enrollment and other drivers, and the 84% hospital share is a KFF projection of federal SDP dollars, not a measured share.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s0" checked><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s1"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s2"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s3-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s3-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 90/100 — honest</strong> &middot; <strong>Bias +50/100 — too few errors to characterize</strong></p><p>5 claims graded, 0 not gradable, 2 fell short. In this article only.</p></div>
+<p><strong>3</strong> true &middot; <strong>2</strong> mostly true &middot; <strong>5</strong> assertions checked</p>
+<input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s0" checked><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s1"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s2"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s3"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s4"><table><thead><tr><th><label class="srth" for="s3-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>2</td><td>After inflation, that is $255 billion, or 33 percent, more than in 2019.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>health.nhe_national + econ.inflation_metrics</code></td></tr><tr class="verdict-mostly-true"><td>3</td><td>Enrollment grew only 11 percent over the same period.</td><td><strong>mostly true</strong></td><td>Checked against: <code>health.medicaid_chip_enrollment_monthly</code></td></tr><tr class="verdict-mostly-true"><td>8</td><td>State-directed payments are a major reason.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.kff.org/medicaid/spending-on-medicaid-state-directed-payments-before-new-limits-take-effect/">KFF SDP analysis</a></td></tr><tr class="verdict-true"><td>4</td><td>Medicaid spending on hospitals grew even faster, rising 45 percent to $370 billion.</td><td><strong>true</strong></td><td>Checked against: <code>health.nhe_national</code></td></tr><tr class="verdict-true"><td>5</td><td>Hospitals accounted for $115 billion of the $255 billion increase.</td><td><strong>true</strong></td><td>Checked against: <code>health.nhe_national</code></td></tr></tbody><tbody class="srt s1"><tr class="verdict-mostly-true"><td>8</td><td>State-directed payments are a major reason.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.kff.org/medicaid/spending-on-medicaid-state-directed-payments-before-new-limits-take-effect/">KFF SDP analysis</a></td></tr><tr class="verdict-true"><td>5</td><td>Hospitals accounted for $115 billion of the $255 billion increase.</td><td><strong>true</strong></td><td>Checked against: <code>health.nhe_national</code></td></tr><tr class="verdict-true"><td>4</td><td>Medicaid spending on hospitals grew even faster, rising 45 percent to $370 billion.</td><td><strong>true</strong></td><td>Checked against: <code>health.nhe_national</code></td></tr><tr class="verdict-mostly-true"><td>3</td><td>Enrollment grew only 11 percent over the same period.</td><td><strong>mostly true</strong></td><td>Checked against: <code>health.medicaid_chip_enrollment_monthly</code></td></tr><tr class="verdict-true"><td>2</td><td>After inflation, that is $255 billion, or 33 percent, more than in 2019.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>health.nhe_national + econ.inflation_metrics</code></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>2</td><td>After inflation, that is $255 billion, or 33 percent, more than in 2019.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>health.nhe_national + econ.inflation_metrics</code></td></tr><tr class="verdict-true"><td>5</td><td>Hospitals accounted for $115 billion of the $255 billion increase.</td><td><strong>true</strong></td><td>Checked against: <code>health.nhe_national</code></td></tr><tr class="verdict-true"><td>4</td><td>Medicaid spending on hospitals grew even faster, rising 45 percent to $370 billion.</td><td><strong>true</strong></td><td>Checked against: <code>health.nhe_national</code></td></tr><tr class="verdict-mostly-true"><td>3</td><td>Enrollment grew only 11 percent over the same period.</td><td><strong>mostly true</strong></td><td>Checked against: <code>health.medicaid_chip_enrollment_monthly</code></td></tr><tr class="verdict-mostly-true"><td>8</td><td>State-directed payments are a major reason.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.kff.org/medicaid/spending-on-medicaid-state-directed-payments-before-new-limits-take-effect/">KFF SDP analysis</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>3</td><td>Enrollment grew only 11 percent over the same period.</td><td><strong>mostly true</strong></td><td>Checked against: <code>health.medicaid_chip_enrollment_monthly</code></td></tr><tr class="verdict-mostly-true"><td>8</td><td>State-directed payments are a major reason.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.kff.org/medicaid/spending-on-medicaid-state-directed-payments-before-new-limits-take-effect/">KFF SDP analysis</a></td></tr><tr class="verdict-true"><td>4</td><td>Medicaid spending on hospitals grew even faster, rising 45 percent to $370 billion.</td><td><strong>true</strong></td><td>Checked against: <code>health.nhe_national</code></td></tr><tr class="verdict-true"><td>5</td><td>Hospitals accounted for $115 billion of the $255 billion increase.</td><td><strong>true</strong></td><td>Checked against: <code>health.nhe_national</code></td></tr><tr class="verdict-true"><td>2</td><td>After inflation, that is $255 billion, or 33 percent, more than in 2019.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>health.nhe_national + econ.inflation_metrics</code></td></tr></tbody><tbody class="srt s4"><tr class="verdict-mostly-true"><td>3</td><td>Enrollment grew only 11 percent over the same period.</td><td><strong>mostly true</strong></td><td>Checked against: <code>health.medicaid_chip_enrollment_monthly</code></td></tr><tr class="verdict-true"><td>4</td><td>Medicaid spending on hospitals grew even faster, rising 45 percent to $370 billion.</td><td><strong>true</strong></td><td>Checked against: <code>health.nhe_national</code></td></tr><tr class="verdict-true"><td>5</td><td>Hospitals accounted for $115 billion of the $255 billion increase.</td><td><strong>true</strong></td><td>Checked against: <code>health.nhe_national</code></td></tr><tr class="verdict-true"><td>2</td><td>After inflation, that is $255 billion, or 33 percent, more than in 2019.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>health.nhe_national + econ.inflation_metrics</code></td></tr><tr class="verdict-mostly-true"><td>8</td><td>State-directed payments are a major reason.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.kff.org/medicaid/spending-on-medicaid-state-directed-payments-before-new-limits-take-effect/">KFF SDP analysis</a></td></tr></tbody></table><label class="srtreset" for="s3-t2-s0">reset order</label>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>3</strong> true &middot; <strong>1</strong> unsupported &middot; <strong>4</strong> assertions checked</p>
+<input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s0" checked><input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s1"><input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s2"><input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s3"><table><thead><tr><th><label class="srth" for="s3-t3-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t3-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t3-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>1</td><td>Medicaid spending crossed $1 trillion for the first time in 2025, according to new CMS data.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>6</td><td>About 84 percent of the money goes to hospitals.</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>7</td><td>These payments grew from less than 3 percent of Medicaid spending in 2020 to more than 14 percent in 2025, reaching $147 billion.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-true"><td>9</td><td>The One Big Beautiful Bill limits these payments and begins phasing down existing arrangements in 2028.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>9</td><td>The One Big Beautiful Bill limits these payments and begins phasing down existing arrangements in 2028.</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>7</td><td>These payments grew from less than 3 percent of Medicaid spending in 2020 to more than 14 percent in 2025, reaching $147 billion.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-true"><td>6</td><td>About 84 percent of the money goes to hospitals.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>1</td><td>Medicaid spending crossed $1 trillion for the first time in 2025, according to new CMS data.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s2"><tr class="verdict-unsupported"><td>7</td><td>These payments grew from less than 3 percent of Medicaid spending in 2020 to more than 14 percent in 2025, reaching $147 billion.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-true"><td>1</td><td>Medicaid spending crossed $1 trillion for the first time in 2025, according to new CMS data.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>9</td><td>The One Big Beautiful Bill limits these payments and begins phasing down existing arrangements in 2028.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>6</td><td>About 84 percent of the money goes to hospitals.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s3"><tr class="verdict-true"><td>1</td><td>Medicaid spending crossed $1 trillion for the first time in 2025, according to new CMS data.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>6</td><td>About 84 percent of the money goes to hospitals.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>9</td><td>The One Big Beautiful Bill limits these payments and begins phasing down existing arrangements in 2028.</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>7</td><td>These payments grew from less than 3 percent of Medicaid spending in 2020 to more than 14 percent in 2025, reaching $147 billion.</td><td><strong>unsupported</strong></td></tr></tbody></table><label class="srtreset" for="s3-t3-s0">reset order</label>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; Medicaid spending crossed $1 trillion for the first time in 2025, according to new CMS data.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Warehouse says</dt><dd>$1,030,156M in 2025 vs $939,763M in 2024 <code>health.nhe_national</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.cms.gov/data-research/statistics-trends-and-reports/national-health-expenditure-data/historical">CMS NHE historical</a></li></ul></dd>
+<dt>Why</dt><dd>CMS NHE Medicaid line; CMS page (read) confirms 2025 NHE release.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT year, amount_millions FROM health.nhe_national WHERE service_category='Total National Health Expenditures' AND payer_path='Health Insurance &gt; Medicaid (Title XIX)' AND year IN (2024,2025)</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; After inflation, that is $255 billion, or 33 percent, more than in 2019.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>CPI-U real 2025$: 2019 $774.9B to $1,030.2B = +$255.2B, +32.9% <code>health.nhe_national + econ.inflation_metrics</code></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>Reproduced exactly with CPI-U (2025 CPI is an 11-month average). Basis is stated by the piece.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT year, amount_millions FROM health.nhe_national WHERE service_category='Total National Health Expenditures' AND payer_path='Health Insurance &gt; Medicaid (Title XIX)' AND year IN (2019,2025)</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#3 &middot; <strong>mostly true</strong> &mdash; Enrollment grew only 11 percent over the same period.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>+8.7% <code>health.medicaid_chip_enrollment_monthly</code></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The piece says 11 percent; the CMS Performance Indicator file shows Medicaid+CHIP enrollment averaging 71.8M in 2019 and 78.1M in 2025, +8.7 percent.</dd>
+<dt>Why</dt><dd>Same direction and magnitude; does not change the conclusion.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>avg monthly sum of total_medicaid_chip_enrollment 2019 vs 2025 (U over P)</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#4 &middot; <strong>true</strong> &mdash; Medicaid spending on hospitals grew even faster, rising 45 percent to $370 billion.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Real 2019 $254.8B to $370.0B = +45.2% <code>health.nhe_national</code></dd>
+<dt>Why</dt><dd>Exact match.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT year, amount_millions FROM health.nhe_national WHERE service_category='Total Hospital Expenditures' AND payer_path='Health Insurance &gt; Medicaid (Title XIX)' AND year IN (2019,2025)</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; Hospitals accounted for $115 billion of the $255 billion increase.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>370.0-254.8 = $115.3B <code>health.nhe_national</code></dd>
+<dt>Why</dt><dd>Component arithmetic confirmed.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>same as above</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; About 84 percent of the money goes to hospitals.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>KFF: $78.0B of $93B federal SDP spending = 84%<ul class="claim-sources"><li><a href="https://www.kff.org/medicaid/spending-on-medicaid-state-directed-payments-before-new-limits-take-effect/">KFF SDP analysis</a></li></ul></dd>
+<dt>Why</dt><dd>Matches KFF; note it is a KFF estimate of federal SDP dollars in CMS-approved preprints.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#7 &middot; <strong>unsupported</strong> &mdash; These payments grew from less than 3 percent of Medicaid spending in 2020 to more than 14 percent in 2025, reaching $147 billion.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.healthaffairs.org/doi/10.1377/hlthaff.2026.01637">Health Affairs (403)</a></li><li><a href="https://www.kff.org/medicaid/spending-on-medicaid-state-directed-payments-before-new-limits-take-effect/">KFF SDP analysis</a></li></ul></dd>
+<dt>Why</dt><dd>Health Affairs article 403; search_catalog found no SDP table. $147B/$1,030B = 14.3% (consistent). KFF puts federal SDP at $93B, about 68% of the total, implying roughly $137B all-funds, near but not $147B. Under-3% in 2020 not found.</dd>
+<dt>No page loaded because</dt><dd>healthaffairs.org returned 403; search surfaced KFF and other Health Affairs pieces without the figure.</dd>
+<dt>Warehouse searched for</dt><dd>Medicaid state directed payments total spending</dd>
+<dt>Web searches run</dt><dd>Health Affairs state directed payments $147 billion 2025 share of Medicaid spending</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#8 &middot; <strong>mostly true</strong> &mdash; State-directed payments are a major reason.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>KFF: $93B federal SDP spending annually, about 68% federal share<ul class="claim-sources"><li><a href="https://www.kff.org/medicaid/spending-on-medicaid-state-directed-payments-before-new-limits-take-effect/">KFF SDP analysis</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The piece says SDPs are a major reason for the rise; the evidence shows SDPs of roughly $137-147B but no source decomposes the $255B real increase into SDPs, prices, enrollment or other drivers.</dd>
+<dt>Why</dt><dd>Magnitude is consistent with a major role; causal share is unquantified.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; The One Big Beautiful Bill limits these payments and begins phasing down existing arrangements in 2028.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Paragon companion piece: grandfathered arrangements must begin phasing down in 2028; KFF confirms new SDP limits<ul class="claim-sources"><li><a href="https://paragoninstitute.org/paragon-pic/higher-sdp-savings-from-obbb-reforms-reflect-a-higher-spending-baseline/">Paragon SDP savings piece</a></li><li><a href="https://www.kff.org/medicaid/spending-on-medicaid-state-directed-payments-before-new-limits-take-effect/">KFF SDP analysis</a></li></ul></dd>
+<dt>Why</dt><dd>Paragon's own companion piece is the only source stating 2028; KFF confirms the restriction.</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Method and caveats</h2>
+<p>Warehouse: health.nhe_national and econ.inflation_metrics (CPI-U, 2025 average is 11 months). Deflator choice shifts results slightly. KFF, CMS and Paragon pages read directly; Health Affairs 403.</p>
+</section>
+<section>
+<h2>What This Report Does Not Answer</h2>
+<ul><li><strong>Health Affairs $147B / under-3% SDP figures from primary source</strong>: Health Affairs returned HTTP 403 and the warehouse has no SDP table; those two figures stay unsupported.</li></ul>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>6 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 9 rows — 576 ms</summary><pre><code>SELECT n.year, n.service_category, n.payer_path, n.amount_millions FROM health.nhe_national n WHERE n.year IN (2019,2024,2025) AND n.payer_path IN ('Health Insurance &gt; Medicaid (Title XIX)') AND n.service_category IN ('Total National Health Expenditures','Total Hospital Expenditures','Personal Health Care') ORDER BY 2,1</code></pre></details>
+<details class="sqltoggle"><summary>query — 4 rows — 400 ms</summary><pre><code>SELECT DISTINCT payer_path FROM health.nhe_national WHERE payer_path ILIKE '%Medicaid%' AND service_category='Total Hospital Expenditures'</code></pre></details>
+<details class="sqltoggle"><summary>query — 268 ms</summary><pre><code>SELECT * FROM econ.inflation_metrics WHERE 1=0</code></pre></details>
+<details class="sqltoggle"><summary>adjust_inflation — 2219 ms</summary><pre><code>SELECT year, amount_millions FROM health.nhe_national WHERE service_category IN ('Total National Health Expenditures') AND payer_path='Health Insurance &gt; Medicaid (Title XIX)' AND year IN (2019,2025)</code></pre></details>
+<details class="sqltoggle"><summary>adjust_inflation — 1174 ms</summary><pre><code>SELECT year, amount_millions FROM health.nhe_national WHERE service_category IN ('Total Hospital Expenditures') AND payer_path='Health Insurance &gt; Medicaid (Title XIX)' AND year IN (2019,2025)</code></pre></details>
+<details class="sqltoggle"><summary>query — 2 rows — 443 ms</summary><pre><code>WITH x AS (SELECT state_abbr, reporting_period, report_year, total_medicaid_chip_enrollment AS e, row_number() OVER (PARTITION BY state_abbr, reporting_period ORDER BY CASE report_status WHEN 'U' THEN 0 ELSE 1 END) rn FROM health.medicaid_chip_enrollment_monthly WHERE report_year IN (2019,2025)), m AS (SELECT report_year, reporting_period, sum(e) t, count(*) n FROM x WHERE rn=1 GROUP BY report_year, reporting_period) SELECT report_year, avg(t) avg_enroll, count(*) months, min(n) minstates FROM m GROUP BY report_year ORDER BY 1</code></pre></details>
+
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>

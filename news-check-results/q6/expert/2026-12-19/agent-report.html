@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Fact-check: Nextgov on Wyden and .gov DMARC</title></head><body style="font-family:sans-serif;max-width:900px;margin:auto">
+<h1>Nextgov's Wyden/DMARC story: every checkable fact held up; 1 Pinocchio for unverifiable counts</h1>
+<img src="agent-dashboard.png" style="width:100%" alt="board">
+<h2>Summary of findings: mostly accurate (0 Pinocchios on checkable facts; overall 1 Pinocchio for unverifiable headline numbers)</h2>
+<p><strong>All four named-domain claims check out in live DNS on 2026-12-19, and the supporting background facts are right.</strong> The headline figure (102 domains, 28 agencies, 90 domains not reporting) comes only from Wyden's letter, which I could not retrieve, so those numbers are not checkable here.</p>
+<ul>
+<li>passport.gov and whistleblower.gov: no <code>_dmarc</code> TXT record. Confirmed. (passport.gov has no MX record, so it may not send mail; the lack of DMARC still lets it be spoofed.)</li>
+<li>dc3on.gov: three different DMARC TXT records at one name (all p=reject, different rua). Multiple records invalidate DMARC, which fits "setup error". Confirmed.</li>
+<li>jira.protectivedns.cisa.gov: <code>p=none</code>, monitor-only. Confirmed. Its parent protectivedns.cisa.gov and cisa.gov are p=reject.</li>
+<li>BOD 18-01 (16 Oct 2017) required p=reject by 16 Oct 2018 for civilian agencies. Confirmed. "Similar mandate for the Pentagon" is not verified: the directive excludes certain DoD systems.</li>
+<li>Nominations: LoSapio (Palantir CISO) nominated for CISA, and Andersen acting since early 2026: confirmed. Davies is Pentagon CIO; the White House said it will nominate her national cyber director, and she was named acting, so "nominated" is slightly loose.</li>
+<li>Possibly misleading: counts of "domains lacking full protection" include p=none and subdomains, and the article cannot show how many actually send mail. A missing record on a non-mailing domain is lower risk. The letter's method was not seen.</li>
+<li>What would change this: the letter text showing a different count or method.</li>
+</ul>
+<h2>Claim table</h2>
+<table border="1" cellpadding="4"><tr><th>#</th><th>Claim</th><th>Verdict</th></tr>
+<tr><td>1</td><td>Byline Edward Graham, 18 Dec 2026</td><td>Confirmed (page)</td></tr>
+<tr><td>2</td><td>Wyden wrote to Andersen and Davies</td><td>Not checkable (letter not found)</td></tr>
+<tr><td>3</td><td>At least 102 addresses, 28 agencies</td><td>Not checkable</td></tr>
+<tr><td>4</td><td>Sites "fail to block fake emails outright"</td><td>Consistent with DNS; quote not seen in source</td></tr>
+<tr><td>5</td><td>2017 DHS directive required DMARC</td><td>Confirmed</td></tr>
+<tr><td>6</td><td>Similar Pentagon mandate</td><td>Not verified; BOD excludes some DoD systems</td></tr>
+<tr><td>7-10</td><td>passport.gov, whistleblower.gov, dc3on.gov, jira.protectivedns.cisa.gov</td><td>Confirmed (DNS)</td></tr>
+<tr><td>11</td><td>90 civilian domains send no reports to CISA</td><td>Not checkable</td></tr>
+<tr><td>12-13</td><td>Andersen acting; no permanent director under Trump</td><td>Confirmed</td></tr>
+<tr><td>14</td><td>CISA lost staff</td><td>Confirmed (hearing coverage, FNN)</td></tr>
+<tr><td>15</td><td>LoSapio nominated, Palantir security chief</td><td>Confirmed</td></tr>
+<tr><td>16</td><td>Davies nominated national cyber director</td><td>Partly: announced intent, named acting</td></tr></table>
+<h2>Method and confidence</h2>
+<p><strong>Answer:</strong> as above. <strong>Key values:</strong> DNS TXT queries via <code>dig @8.8.8.8</code>, 2026-12-19. <strong>Confidence:</strong> high on DNS and nominations; low on counts. Nextgov page was read via a summarizing fetch, not verbatim, so direct quotes were not independently matched. Searches found no copy of the letter.</p>
+<h2>Sources</h2><ul>
+<li>Nextgov article: https://www.nextgov.com/cybersecurity/2026/12/over-100-gov-domains-lack-full-anti-spoofing-protections-wyden-says/417902/</li>
+<li>CISA BOD 18-01: https://www.cisa.gov/news-events/directives/bod-18-01-enhance-email-and-web-security</li>
+<li>Nextgov on LoSapio: https://www.nextgov.com/cybersecurity/2026/11/trump-nominates-palantir-security-chief-michael-losapio-lead-cisa/417141/</li>
+<li>White House on Davies: https://www.whitehouse.gov/releases/2026/11/president-trump-taps-pentagon-cyber-chief-kirsten-davies-as-national-cyber-director/</li>
+<li>Federal News Network: https://federalnewsnetwork.com/cybersecurity/2026/11/lawmakers-press-cisa-nominee-on-staffing-resources/</li>
+<li>Live DNS (Google public resolver 8.8.8.8)</li></ul></body></html>

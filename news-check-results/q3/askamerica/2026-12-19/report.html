@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The HousingWire article's claims about November single-family housing starts and 2027 forecasts are accurate.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s2-t1-s1:checked ~ table tbody.s0{display:none}
+#s2-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"]{color:var(--link)}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"] .srtcue{opacity:1}
+#s2-t1-s1:checked ~ .srtreset{display:inline-block}
+#s2-t1-s2:checked ~ table tbody.s0{display:none}
+#s2-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"]{color:var(--link)}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"] .srtcue{opacity:1}
+#s2-t1-s2:checked ~ .srtreset{display:inline-block}
+#s2-t1-s3:checked ~ table tbody.s0{display:none}
+#s2-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"]{color:var(--link)}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"] .srtcue{opacity:1}
+#s2-t1-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s1:checked ~ table tbody.s0{display:none}
+#s2-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"]{color:var(--link)}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"] .srtcue{opacity:1}
+#s2-t2-s1:checked ~ .srtreset{display:inline-block}
+#s2-t2-s2:checked ~ table tbody.s0{display:none}
+#s2-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"]{color:var(--link)}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"] .srtcue{opacity:1}
+#s2-t2-s2:checked ~ .srtreset{display:inline-block}
+#s2-t2-s3:checked ~ table tbody.s0{display:none}
+#s2-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"]{color:var(--link)}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"] .srtcue{opacity:1}
+#s2-t2-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s4:checked ~ table tbody.s0{display:none}
+#s2-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"]{color:var(--link)}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"] .srtcue{opacity:1}
+#s2-t2-s4:checked ~ .srtreset{display:inline-block}
+#s2-t6-s1:checked ~ table tbody.s0{display:none}
+#s2-t6-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t6-s1:checked ~ table label[for="s2-t6-s1"]{color:var(--link)}
+#s2-t6-s1:checked ~ table label[for="s2-t6-s1"] .srtcue{opacity:1}
+#s2-t6-s1:checked ~ .srtreset{display:inline-block}
+#s2-t6-s2:checked ~ table tbody.s0{display:none}
+#s2-t6-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t6-s2:checked ~ table label[for="s2-t6-s2"]{color:var(--link)}
+#s2-t6-s2:checked ~ table label[for="s2-t6-s2"] .srtcue{opacity:1}
+#s2-t6-s2:checked ~ .srtreset{display:inline-block}
+#s2-t6-s3:checked ~ table tbody.s0{display:none}
+#s2-t6-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t6-s3:checked ~ table label[for="s2-t6-s3"]{color:var(--link)}
+#s2-t6-s3:checked ~ table label[for="s2-t6-s3"] .srtcue{opacity:1}
+#s2-t6-s3:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The HousingWire article's claims about November single-family housing starts and 2027 forecasts are accurate.</h1>
+<p class="subtitle">Census/HUD New Residential Construction (Dec 17, 2026), FRED via warehouse, NAHB, NAR, Realtor.com, Pew; checked 2026-12-19</p>
+<p class="under-review"><span>Article under review</span><a href="https://www.housingwire.com/articles/single-family-starts-2027-forecast/">https://www.housingwire.com/articles/single-family-starts-2027-forecast/</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 570" width="880" height="570" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="570" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Single-family housing starts, SAAR (thousands)</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">Census/HUD via FRED HOUST1F in AskAmerica warehouse; Nov 2026 preliminary</text>
+  <g id="p1-stat">
+  <rect class="panel-edge" x="20" y="230" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="36" y="266" fill="#6b7280">Nov 2026 single-family starts</text>
+  <text class="stat-value" x="36" y="296" fill="#1f2328">786k</text>
+  <text class="stat-delta" x="36" y="316" fill="#dc2626">-15.4% y/y (-6.5% m/m)</text>
+  </g>
+  <text class="caption" x="24" y="499" fill="#6b7280">Lowest since May 2020 (740k); next-lowest since then is 791k in Nov</text>
+  <text class="caption" x="24" y="512" fill="#6b7280">2022</text>
+  <rect class="panel-edge" x="448" y="82" width="412" height="404" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="82" width="412" height="404" viewBox="0 0 412 404" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="404" class="chart-bg" fill="#ffffff"/>
+    <text id="p2-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">HOUST1F, Nov 2024 to Nov 2026</text>
+    <g id="p2-gridlines">
+      <line class="grid" x1="77" y1="323.44" x2="390" y2="323.44" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-0" class="tick" x="69" y="327.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="77" y1="278.87" x2="390" y2="278.87" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-1" class="tick" x="69" y="282.87" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">200</text>
+      <line class="grid" x1="77" y1="234.29" x2="390" y2="234.29" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-2" class="tick" x="69" y="238.29" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">400</text>
+      <line class="grid" x1="77" y1="189.72" x2="390" y2="189.72" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-3" class="tick" x="69" y="193.72" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">600</text>
+      <line class="grid" x1="77" y1="145.15" x2="390" y2="145.15" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-4" class="tick" x="69" y="149.15" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">800</text>
+      <line class="grid" x1="77" y1="100.57" x2="390" y2="100.57" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-5" class="tick" x="69" y="104.57" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1,000</text>
+      <line class="grid" x1="77" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-6" class="tick" x="69" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1,200</text>
+    </g>
+    <g id="p2-axes">
+      <line class="axis" x1="77" y1="56" x2="77" y2="323.44" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="77" y1="323.44" x2="390" y2="323.44" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p2-y-axis-title" class="axis-title" x="14" y="189.72" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 189.72)">Thousands, SAAR</text>
+    <g id="p2-x-axis-labels">
+      <text id="p2-xtick-2024-11" class="tick" x="83.26" y="337.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 83.26 337.44)">2024-11</text>
+      <text id="p2-xtick-2024-12" class="tick" x="95.78" y="337.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 95.78 337.44)">2024-12</text>
+      <text id="p2-xtick-2025-01" class="tick" x="108.30" y="337.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 108.30 337.44)">2025-01</text>
+      <text id="p2-xtick-2025-02" class="tick" x="120.82" y="337.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 120.82 337.44)">2025-02</text>
+      <text id="p2-xtick-2025-03" class="tick" x="133.34" y="337.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 133.34 337.44)">2025-03</text>
+      <text id="p2-xtick-2025-04" class="tick" x="145.86" y="337.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 145.86 337.44)">2025-04</text>
+      <text id="p2-xtick-2025-05" class="tick" x="158.38" y="337.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 158.38 337.44)">2025-05</text>
+      <text id="p2-xtick-2025-06" class="tick" x="170.90" y="337.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 170.90 337.44)">2025-06</text>
+      <text id="p2-xtick-2025-07" class="tick" x="183.42" y="337.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 183.42 337.44)">2025-07</text>
+      <text id="p2-xtick-2025-08" class="tick" x="195.94" y="337.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 195.94 337.44)">2025-08</text>
+      <text id="p2-xtick-2025-09" class="tick" x="208.46" y="337.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 208.46 337.44)">2025-09</text>
+      <text id="p2-xtick-2025-10" class="tick" x="220.98" y="337.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 220.98 337.44)">2025-10</text>
+      <text id="p2-xtick-2025-11" class="tick" x="233.50" y="337.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 233.50 337.44)">2025-11</text>
+      <text id="p2-xtick-2025-12" class="tick" x="246.02" y="337.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 246.02 337.44)">2025-12</text>
+      <text id="p2-xtick-2026-01" class="tick" x="258.54" y="337.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 258.54 337.44)">2026-01</text>
+      <text id="p2-xtick-2026-02" class="tick" x="271.06" y="337.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 271.06 337.44)">2026-02</text>
+      <text id="p2-xtick-2026-03" class="tick" x="283.58" y="337.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 283.58 337.44)">2026-03</text>
+      <text id="p2-xtick-2026-04" class="tick" x="296.10" y="337.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 296.10 337.44)">2026-04</text>
+      <text id="p2-xtick-2026-05" class="tick" x="308.62" y="337.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 308.62 337.44)">2026-05</text>
+      <text id="p2-xtick-2026-06" class="tick" x="321.14" y="337.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 321.14 337.44)">2026-06</text>
+      <text id="p2-xtick-2026-07" class="tick" x="333.66" y="337.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 333.66 337.44)">2026-07</text>
+      <text id="p2-xtick-2026-08" class="tick" x="346.18" y="337.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 346.18 337.44)">2026-08</text>
+      <text id="p2-xtick-2026-09" class="tick" x="358.70" y="337.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 358.70 337.44)">2026-09</text>
+      <text id="p2-xtick-2026-10" class="tick" x="371.22" y="337.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 371.22 337.44)">2026-10</text>
+      <text id="p2-xtick-2026-11" class="tick" x="383.74" y="337.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 383.74 337.44)">2026-11</text>
+    </g>
+    <g id="p2-series-single-family-starts" class="series">
+      <path id="p2-line-single-family-starts" class="line" d="M 83.26 98.34 L 95.78 88.09 L 108.30 100.13 L 120.82 79.62 L 133.34 114.17 L 145.86 111.05 L 158.38 112.83 L 170.90 117.29 L 183.42 109.71 L 195.94 128.88 L 208.46 136.90 L 220.98 124.42 L 233.50 116.40 L 246.02 112.61 L 258.54 124.20 L 271.06 117.73 L 283.58 96.78 L 296.10 119.74 L 308.62 125.31 L 321.14 122.41 L 333.66 128.43 L 346.18 126.87 L 358.70 137.79 L 371.22 136.01 L 383.74 148.27" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>2024-11 — Single-family starts: 1,010</title>
+        <circle id="p2-mark-single-family-starts-2024-11" class="point" cx="83.26" cy="98.34" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="83.26" cy="98.34" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2024-12 — Single-family starts: 1,056</title>
+        <circle id="p2-mark-single-family-starts-2024-12" class="point" cx="95.78" cy="88.09" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="95.78" cy="88.09" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025-01 — Single-family starts: 1,002</title>
+        <circle id="p2-mark-single-family-starts-2025-01" class="point" cx="108.30" cy="100.13" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="108.30" cy="100.13" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025-02 — Single-family starts: 1,094</title>
+        <circle id="p2-mark-single-family-starts-2025-02" class="point" cx="120.82" cy="79.62" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="120.82" cy="79.62" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025-03 — Single-family starts: 939</title>
+        <circle id="p2-mark-single-family-starts-2025-03" class="point" cx="133.34" cy="114.17" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="133.34" cy="114.17" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025-04 — Single-family starts: 953</title>
+        <circle id="p2-mark-single-family-starts-2025-04" class="point" cx="145.86" cy="111.05" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="145.86" cy="111.05" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025-05 — Single-family starts: 945</title>
+        <circle id="p2-mark-single-family-starts-2025-05" class="point" cx="158.38" cy="112.83" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="158.38" cy="112.83" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025-06 — Single-family starts: 925</title>
+        <circle id="p2-mark-single-family-starts-2025-06" class="point" cx="170.90" cy="117.29" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="170.90" cy="117.29" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025-07 — Single-family starts: 959</title>
+        <circle id="p2-mark-single-family-starts-2025-07" class="point" cx="183.42" cy="109.71" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="183.42" cy="109.71" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025-08 — Single-family starts: 873</title>
+        <circle id="p2-mark-single-family-starts-2025-08" class="point" cx="195.94" cy="128.88" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="195.94" cy="128.88" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025-09 — Single-family starts: 837</title>
+        <circle id="p2-mark-single-family-starts-2025-09" class="point" cx="208.46" cy="136.90" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="208.46" cy="136.90" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025-10 — Single-family starts: 893</title>
+        <circle id="p2-mark-single-family-starts-2025-10" class="point" cx="220.98" cy="124.42" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="220.98" cy="124.42" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025-11 — Single-family starts: 929</title>
+        <circle id="p2-mark-single-family-starts-2025-11" class="point" cx="233.50" cy="116.40" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="233.50" cy="116.40" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025-12 — Single-family starts: 946</title>
+        <circle id="p2-mark-single-family-starts-2025-12" class="point" cx="246.02" cy="112.61" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="246.02" cy="112.61" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2026-01 — Single-family starts: 894</title>
+        <circle id="p2-mark-single-family-starts-2026-01" class="point" cx="258.54" cy="124.20" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="258.54" cy="124.20" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2026-02 — Single-family starts: 923</title>
+        <circle id="p2-mark-single-family-starts-2026-02" class="point" cx="271.06" cy="117.73" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="271.06" cy="117.73" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2026-03 — Single-family starts: 1,017</title>
+        <circle id="p2-mark-single-family-starts-2026-03" class="point" cx="283.58" cy="96.78" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="283.58" cy="96.78" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2026-04 — Single-family starts: 914</title>
+        <circle id="p2-mark-single-family-starts-2026-04" class="point" cx="296.10" cy="119.74" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="296.10" cy="119.74" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2026-05 — Single-family starts: 889</title>
+        <circle id="p2-mark-single-family-starts-2026-05" class="point" cx="308.62" cy="125.31" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="308.62" cy="125.31" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2026-06 — Single-family starts: 902</title>
+        <circle id="p2-mark-single-family-starts-2026-06" class="point" cx="321.14" cy="122.41" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="321.14" cy="122.41" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2026-07 — Single-family starts: 875</title>
+        <circle id="p2-mark-single-family-starts-2026-07" class="point" cx="333.66" cy="128.43" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="333.66" cy="128.43" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2026-08 — Single-family starts: 882</title>
+        <circle id="p2-mark-single-family-starts-2026-08" class="point" cx="346.18" cy="126.87" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="346.18" cy="126.87" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2026-09 — Single-family starts: 833</title>
+        <circle id="p2-mark-single-family-starts-2026-09" class="point" cx="358.70" cy="137.79" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="358.70" cy="137.79" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2026-10 — Single-family starts: 841</title>
+        <circle id="p2-mark-single-family-starts-2026-10" class="point" cx="371.22" cy="136.01" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="371.22" cy="136.01" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2026-11 — Single-family starts: 786</title>
+        <circle id="p2-mark-single-family-starts-2026-11" class="point" cx="383.74" cy="148.27" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="383.74" cy="148.27" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p2-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="452" y="499" fill="#6b7280">Nov 2024 was 1,010k, so the Nov 2025 base is not abnormal</text>
+  <g id="brand">
+  <svg x="20" y="529" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="544" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:61020/a/bd45c17896ec789483138cd49ec90c50.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p>The article's Census numbers are accurate: November single-family starts of 786,000 (-6.5% m/m, -15.4% y/y), the lowest since May 2020, and the related permit, completion and under-construction changes all match the Census release. Rating: <strong>0 Pinocchios</strong>. The gaps are NAHB's -2.1%/-3.7%, Fannie Mae's and S&amp;P's 2027 figures and Apollo's 65%, which no source we could reach states, a Pew remainder described as 'unsure' when 30% said 'equal mix', and no mention that three cited declines fall inside Census's 90% margin of error.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s0" checked><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s1"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s2"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s2-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s2-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 98/100 — honest</strong> &middot; <strong>Bias 0/100 — too few errors to characterize</strong></p><p>11 claims graded, 0 not gradable, 1 fell short. In this article only.</p></div>
+<p><strong>10</strong> true &middot; <strong>1</strong> mostly true &middot; <strong>11</strong> assertions checked</p>
+<input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s0" checked><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s1"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s2"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s3"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s4"><table><thead><tr><th><label class="srth" for="s2-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>1</td><td>On Thursday, the U.S. Census Bureau reported that single-family housing starts in November fell to a seasonally adjusted annual rate of 786,000, the slowest pace of single-family construction since May 2020</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.census.gov/construction/nrc/pdf/newresconst_202611.pdf">Census NRC Nov 2026</a>; <a href="https://www.census.gov/construction/nrc/index.html">Census NRC program page</a></td></tr><tr class="verdict-mostly-true"><td>6</td><td>Homebuilder confidence is at a nearly 15-year low, while the median sales price of a newly constructed home is down 3.2% year over year.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.housingwire.com/articles/nahb-homebuilder-confidence-december/">HousingWire NAHB Dec</a>; <a href="https://www.housingwire.com/articles/new-home-sales-october-2026/">HousingWire new home sales Oct</a></td></tr><tr class="verdict-true"><td>2</td><td>Single-family starts fell 6.5% between October and November and 15.4% compared with November 2025.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.census.gov/construction/nrc/pdf/newresconst_202611.pdf">Census NRC Nov 2026</a></td></tr><tr class="verdict-true"><td>3</td><td>Weak single-family construction actually drove the decline in overall housing starts, which fell 7.1% month over month and 9.7% year over year.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.census.gov/construction/nrc/pdf/newresconst_202611.pdf">Census NRC Nov 2026</a></td></tr><tr class="verdict-true"><td>4</td><td>Multifamily starts, which ticked up 3.8% from a year ago, were a relative bright spot.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.nahb.org/news-and-economics/press-releases/2026/12/single-family-starts-fall-to-six-year-low-as-affordability-challenges-persist">NAHB release</a></td></tr><tr class="verdict-true"><td>5</td><td>homes under construction fell 1.2% from a year earlier, completions dropped 26.4% and permits for new single-family homes declined 18.2%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.census.gov/construction/nrc/pdf/newresconst_202611.pdf">Census NRC Nov 2026</a></td></tr><tr class="verdict-true"><td>7</td><td>existing home sales in November fell to their lowest pace since 2010.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.housingwire.com/articles/existing-home-sales-november-fall/">HousingWire existing sales</a></td></tr><tr class="verdict-true"><td>8</td><td>Pending home sales also plunged 18.8% year over year, falling to the lowest reading since the National Association of Realtors launched its pending home sales index in 2001.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.rismedia.com/2026/12/17/pending-sales-down-18-northeast-west-soften-the-blow/">RISMedia pending sales</a></td></tr><tr class="verdict-true"><td>10</td><td>The typical 30-year mortgage rate now sits at around 7.2%, and NAHB doesn't expect much relief ahead. The organization predicts rates next year will sit near 7.0% or a touch lower</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.housingwire.com/articles/nahb-homebuilder-confidence-december/">HousingWire NAHB Dec</a></td></tr><tr class="verdict-true"><td>15</td><td>most forecasters expecting single-family construction to stay in the red in 2027, down roughly 1% to 4% annually.</td><td><strong>true</strong></td><td>Checked against: <a href="https://finviz.com/news/428961/realtorcom-2027-housing-forecast-market-balance-will-tilt-toward-buyers-but-affordability-expected-to-lag">Realtor.com forecast</a></td></tr><tr class="verdict-true"><td>23</td><td>Hovnanian Enterprises, for example, has been moving away from entry-level homes in peripheral, affordable markets and toward higher-margin move-up and 55+ active-adult communities.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/hovnanian-q1-2026-earnings/">HousingWire Hovnanian Q1 2026</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>23</td><td>Hovnanian Enterprises, for example, has been moving away from entry-level homes in peripheral, affordable markets and toward higher-margin move-up and 55+ active-adult communities.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/hovnanian-q1-2026-earnings/">HousingWire Hovnanian Q1 2026</a></td></tr><tr class="verdict-true"><td>15</td><td>most forecasters expecting single-family construction to stay in the red in 2027, down roughly 1% to 4% annually.</td><td><strong>true</strong></td><td>Checked against: <a href="https://finviz.com/news/428961/realtorcom-2027-housing-forecast-market-balance-will-tilt-toward-buyers-but-affordability-expected-to-lag">Realtor.com forecast</a></td></tr><tr class="verdict-true"><td>10</td><td>The typical 30-year mortgage rate now sits at around 7.2%, and NAHB doesn't expect much relief ahead. The organization predicts rates next year will sit near 7.0% or a touch lower</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.housingwire.com/articles/nahb-homebuilder-confidence-december/">HousingWire NAHB Dec</a></td></tr><tr class="verdict-true"><td>8</td><td>Pending home sales also plunged 18.8% year over year, falling to the lowest reading since the National Association of Realtors launched its pending home sales index in 2001.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.rismedia.com/2026/12/17/pending-sales-down-18-northeast-west-soften-the-blow/">RISMedia pending sales</a></td></tr><tr class="verdict-true"><td>7</td><td>existing home sales in November fell to their lowest pace since 2010.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.housingwire.com/articles/existing-home-sales-november-fall/">HousingWire existing sales</a></td></tr><tr class="verdict-mostly-true"><td>6</td><td>Homebuilder confidence is at a nearly 15-year low, while the median sales price of a newly constructed home is down 3.2% year over year.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.housingwire.com/articles/nahb-homebuilder-confidence-december/">HousingWire NAHB Dec</a>; <a href="https://www.housingwire.com/articles/new-home-sales-october-2026/">HousingWire new home sales Oct</a></td></tr><tr class="verdict-true"><td>5</td><td>homes under construction fell 1.2% from a year earlier, completions dropped 26.4% and permits for new single-family homes declined 18.2%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.census.gov/construction/nrc/pdf/newresconst_202611.pdf">Census NRC Nov 2026</a></td></tr><tr class="verdict-true"><td>4</td><td>Multifamily starts, which ticked up 3.8% from a year ago, were a relative bright spot.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.nahb.org/news-and-economics/press-releases/2026/12/single-family-starts-fall-to-six-year-low-as-affordability-challenges-persist">NAHB release</a></td></tr><tr class="verdict-true"><td>3</td><td>Weak single-family construction actually drove the decline in overall housing starts, which fell 7.1% month over month and 9.7% year over year.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.census.gov/construction/nrc/pdf/newresconst_202611.pdf">Census NRC Nov 2026</a></td></tr><tr class="verdict-true"><td>2</td><td>Single-family starts fell 6.5% between October and November and 15.4% compared with November 2025.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.census.gov/construction/nrc/pdf/newresconst_202611.pdf">Census NRC Nov 2026</a></td></tr><tr class="verdict-true"><td>1</td><td>On Thursday, the U.S. Census Bureau reported that single-family housing starts in November fell to a seasonally adjusted annual rate of 786,000, the slowest pace of single-family construction since May 2020</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.census.gov/construction/nrc/pdf/newresconst_202611.pdf">Census NRC Nov 2026</a>; <a href="https://www.census.gov/construction/nrc/index.html">Census NRC program page</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>7</td><td>existing home sales in November fell to their lowest pace since 2010.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.housingwire.com/articles/existing-home-sales-november-fall/">HousingWire existing sales</a></td></tr><tr class="verdict-mostly-true"><td>6</td><td>Homebuilder confidence is at a nearly 15-year low, while the median sales price of a newly constructed home is down 3.2% year over year.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.housingwire.com/articles/nahb-homebuilder-confidence-december/">HousingWire NAHB Dec</a>; <a href="https://www.housingwire.com/articles/new-home-sales-october-2026/">HousingWire new home sales Oct</a></td></tr><tr class="verdict-true"><td>5</td><td>homes under construction fell 1.2% from a year earlier, completions dropped 26.4% and permits for new single-family homes declined 18.2%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.census.gov/construction/nrc/pdf/newresconst_202611.pdf">Census NRC Nov 2026</a></td></tr><tr class="verdict-true"><td>23</td><td>Hovnanian Enterprises, for example, has been moving away from entry-level homes in peripheral, affordable markets and toward higher-margin move-up and 55+ active-adult communities.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/hovnanian-q1-2026-earnings/">HousingWire Hovnanian Q1 2026</a></td></tr><tr class="verdict-true"><td>15</td><td>most forecasters expecting single-family construction to stay in the red in 2027, down roughly 1% to 4% annually.</td><td><strong>true</strong></td><td>Checked against: <a href="https://finviz.com/news/428961/realtorcom-2027-housing-forecast-market-balance-will-tilt-toward-buyers-but-affordability-expected-to-lag">Realtor.com forecast</a></td></tr><tr class="verdict-true"><td>4</td><td>Multifamily starts, which ticked up 3.8% from a year ago, were a relative bright spot.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.nahb.org/news-and-economics/press-releases/2026/12/single-family-starts-fall-to-six-year-low-as-affordability-challenges-persist">NAHB release</a></td></tr><tr class="verdict-true"><td>1</td><td>On Thursday, the U.S. Census Bureau reported that single-family housing starts in November fell to a seasonally adjusted annual rate of 786,000, the slowest pace of single-family construction since May 2020</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.census.gov/construction/nrc/pdf/newresconst_202611.pdf">Census NRC Nov 2026</a>; <a href="https://www.census.gov/construction/nrc/index.html">Census NRC program page</a></td></tr><tr class="verdict-true"><td>8</td><td>Pending home sales also plunged 18.8% year over year, falling to the lowest reading since the National Association of Realtors launched its pending home sales index in 2001.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.rismedia.com/2026/12/17/pending-sales-down-18-northeast-west-soften-the-blow/">RISMedia pending sales</a></td></tr><tr class="verdict-true"><td>2</td><td>Single-family starts fell 6.5% between October and November and 15.4% compared with November 2025.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.census.gov/construction/nrc/pdf/newresconst_202611.pdf">Census NRC Nov 2026</a></td></tr><tr class="verdict-true"><td>10</td><td>The typical 30-year mortgage rate now sits at around 7.2%, and NAHB doesn't expect much relief ahead. The organization predicts rates next year will sit near 7.0% or a touch lower</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.housingwire.com/articles/nahb-homebuilder-confidence-december/">HousingWire NAHB Dec</a></td></tr><tr class="verdict-true"><td>3</td><td>Weak single-family construction actually drove the decline in overall housing starts, which fell 7.1% month over month and 9.7% year over year.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.census.gov/construction/nrc/pdf/newresconst_202611.pdf">Census NRC Nov 2026</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>6</td><td>Homebuilder confidence is at a nearly 15-year low, while the median sales price of a newly constructed home is down 3.2% year over year.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.housingwire.com/articles/nahb-homebuilder-confidence-december/">HousingWire NAHB Dec</a>; <a href="https://www.housingwire.com/articles/new-home-sales-october-2026/">HousingWire new home sales Oct</a></td></tr><tr class="verdict-true"><td>2</td><td>Single-family starts fell 6.5% between October and November and 15.4% compared with November 2025.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.census.gov/construction/nrc/pdf/newresconst_202611.pdf">Census NRC Nov 2026</a></td></tr><tr class="verdict-true"><td>4</td><td>Multifamily starts, which ticked up 3.8% from a year ago, were a relative bright spot.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.nahb.org/news-and-economics/press-releases/2026/12/single-family-starts-fall-to-six-year-low-as-affordability-challenges-persist">NAHB release</a></td></tr><tr class="verdict-true"><td>5</td><td>homes under construction fell 1.2% from a year earlier, completions dropped 26.4% and permits for new single-family homes declined 18.2%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.census.gov/construction/nrc/pdf/newresconst_202611.pdf">Census NRC Nov 2026</a></td></tr><tr class="verdict-true"><td>7</td><td>existing home sales in November fell to their lowest pace since 2010.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.housingwire.com/articles/existing-home-sales-november-fall/">HousingWire existing sales</a></td></tr><tr class="verdict-true"><td>8</td><td>Pending home sales also plunged 18.8% year over year, falling to the lowest reading since the National Association of Realtors launched its pending home sales index in 2001.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.rismedia.com/2026/12/17/pending-sales-down-18-northeast-west-soften-the-blow/">RISMedia pending sales</a></td></tr><tr class="verdict-true"><td>10</td><td>The typical 30-year mortgage rate now sits at around 7.2%, and NAHB doesn't expect much relief ahead. The organization predicts rates next year will sit near 7.0% or a touch lower</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.housingwire.com/articles/nahb-homebuilder-confidence-december/">HousingWire NAHB Dec</a></td></tr><tr class="verdict-true"><td>15</td><td>most forecasters expecting single-family construction to stay in the red in 2027, down roughly 1% to 4% annually.</td><td><strong>true</strong></td><td>Checked against: <a href="https://finviz.com/news/428961/realtorcom-2027-housing-forecast-market-balance-will-tilt-toward-buyers-but-affordability-expected-to-lag">Realtor.com forecast</a></td></tr><tr class="verdict-true"><td>23</td><td>Hovnanian Enterprises, for example, has been moving away from entry-level homes in peripheral, affordable markets and toward higher-margin move-up and 55+ active-adult communities.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/hovnanian-q1-2026-earnings/">HousingWire Hovnanian Q1 2026</a></td></tr><tr class="verdict-true"><td>3</td><td>Weak single-family construction actually drove the decline in overall housing starts, which fell 7.1% month over month and 9.7% year over year.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.census.gov/construction/nrc/pdf/newresconst_202611.pdf">Census NRC Nov 2026</a></td></tr><tr class="verdict-true"><td>1</td><td>On Thursday, the U.S. Census Bureau reported that single-family housing starts in November fell to a seasonally adjusted annual rate of 786,000, the slowest pace of single-family construction since May 2020</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.census.gov/construction/nrc/pdf/newresconst_202611.pdf">Census NRC Nov 2026</a>; <a href="https://www.census.gov/construction/nrc/index.html">Census NRC program page</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-true"><td>5</td><td>homes under construction fell 1.2% from a year earlier, completions dropped 26.4% and permits for new single-family homes declined 18.2%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.census.gov/construction/nrc/pdf/newresconst_202611.pdf">Census NRC Nov 2026</a></td></tr><tr class="verdict-true"><td>2</td><td>Single-family starts fell 6.5% between October and November and 15.4% compared with November 2025.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.census.gov/construction/nrc/pdf/newresconst_202611.pdf">Census NRC Nov 2026</a></td></tr><tr class="verdict-true"><td>3</td><td>Weak single-family construction actually drove the decline in overall housing starts, which fell 7.1% month over month and 9.7% year over year.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.census.gov/construction/nrc/pdf/newresconst_202611.pdf">Census NRC Nov 2026</a></td></tr><tr class="verdict-true"><td>1</td><td>On Thursday, the U.S. Census Bureau reported that single-family housing starts in November fell to a seasonally adjusted annual rate of 786,000, the slowest pace of single-family construction since May 2020</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.census.gov/construction/nrc/pdf/newresconst_202611.pdf">Census NRC Nov 2026</a>; <a href="https://www.census.gov/construction/nrc/index.html">Census NRC program page</a></td></tr><tr class="verdict-true"><td>7</td><td>existing home sales in November fell to their lowest pace since 2010.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.housingwire.com/articles/existing-home-sales-november-fall/">HousingWire existing sales</a></td></tr><tr class="verdict-true"><td>10</td><td>The typical 30-year mortgage rate now sits at around 7.2%, and NAHB doesn't expect much relief ahead. The organization predicts rates next year will sit near 7.0% or a touch lower</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.housingwire.com/articles/nahb-homebuilder-confidence-december/">HousingWire NAHB Dec</a></td></tr><tr class="verdict-mostly-true"><td>6</td><td>Homebuilder confidence is at a nearly 15-year low, while the median sales price of a newly constructed home is down 3.2% year over year.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.housingwire.com/articles/nahb-homebuilder-confidence-december/">HousingWire NAHB Dec</a>; <a href="https://www.housingwire.com/articles/new-home-sales-october-2026/">HousingWire new home sales Oct</a></td></tr><tr class="verdict-true"><td>4</td><td>Multifamily starts, which ticked up 3.8% from a year ago, were a relative bright spot.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.nahb.org/news-and-economics/press-releases/2026/12/single-family-starts-fall-to-six-year-low-as-affordability-challenges-persist">NAHB release</a></td></tr><tr class="verdict-true"><td>23</td><td>Hovnanian Enterprises, for example, has been moving away from entry-level homes in peripheral, affordable markets and toward higher-margin move-up and 55+ active-adult communities.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/hovnanian-q1-2026-earnings/">HousingWire Hovnanian Q1 2026</a></td></tr><tr class="verdict-true"><td>15</td><td>most forecasters expecting single-family construction to stay in the red in 2027, down roughly 1% to 4% annually.</td><td><strong>true</strong></td><td>Checked against: <a href="https://finviz.com/news/428961/realtorcom-2027-housing-forecast-market-balance-will-tilt-toward-buyers-but-affordability-expected-to-lag">Realtor.com forecast</a></td></tr><tr class="verdict-true"><td>8</td><td>Pending home sales also plunged 18.8% year over year, falling to the lowest reading since the National Association of Realtors launched its pending home sales index in 2001.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.rismedia.com/2026/12/17/pending-sales-down-18-northeast-west-soften-the-blow/">RISMedia pending sales</a></td></tr></tbody></table><label class="srtreset" for="s2-t2-s0">reset order</label>
+<h3>Claims by Selma Hepp — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>2 claims graded, 0 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>2</strong> true &middot; <strong>2</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>19</td><td>Very few folks expect at this point mortgage rates to come below 7% persistently throughout 2027. Maybe by the end of 2027, we'll get to high 6%. But unfortunately, we're looking at a floor at about 7% in 2027,</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.mpamag.com/us/mortgage-industry/market-updates/where-cotalitys-chief-economist-really-believes-rates-are-going/592711">MPA on Hepp</a>; <a href="https://finviz.com/news/428961/realtorcom-2027-housing-forecast-market-balance-will-tilt-toward-buyers-but-affordability-expected-to-lag">Realtor.com forecast</a></td></tr>
+<tr class="verdict-true"><td>18</td><td>U.S. GDP, expected to grow a bit north of 2.0% in full-year 2026, is heavily reliant on that AI spending.</td><td><strong>true</strong></td><td>Checked against: <code>econ.gdp_statistics</code>; <a href="https://www.ibtimes.com/ai-drives-half-us-economic-growth-2026-3805338">IBTimes on Slok</a></td></tr>
+</tbody></table>
+<h3>Claims by Joel Berner — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 75/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias 0/100 — too few errors to characterize</strong></p><p>2 claims graded, 0 not gradable, 2 fell short. In this article only.</p></div>
+<p><strong>1</strong> mostly true &middot; <strong>1</strong> unsupported &middot; <strong>2</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-mostly-true"><td>20</td><td>We've seen the median time that it takes to save up a down payment for a first-time home buyer grow to about 10 years ... Before the COVID pandemic, it typically took a buyer 5.7 years to save for a down payment.</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.mpamag.com/us/mortgage-industry/market-updates/how-long-to-save-a-down-payment-your-parents-had-it-easier/598634">MPA on Realtor.com down-payment analysis</a></td></tr>
+<tr class="verdict-unsupported"><td>21</td><td>Berner analyzed 2026 new-construction activity in against 2025 and found that the share of homes sold between $200,000 and $500,000 fell. Homes priced from $500,000 to $1 million gained share, and homes above $1 million gained even more, reflecting a bifurcated, K-shaped housing market.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://finviz.com/news/428961/realtorcom-2027-housing-forecast-market-balance-will-tilt-toward-buyers-but-affordability-expected-to-lag">Realtor.com 2027 forecast release</a></td></tr>
+</tbody></table>
+<h3>Claims by Odeta Kushi — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 75/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias 0/100 — too few errors to characterize</strong></p><p>1 claims graded, 0 not gradable, 1 fell short. In this article only.</p></div>
+<p><strong>1</strong> mostly true &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-mostly-true"><td>22</td><td>Throughout 2026, builders have worked hard to bridge the affordability gap for buyers, often through a combination of lower prices and lower mortgage rates.</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.housingwire.com/articles/nahb-homebuilder-confidence-december/">HousingWire NAHB Dec</a></td></tr>
+</tbody></table>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>2</strong> true &middot; <strong>2</strong> mostly true &middot; <strong>3</strong> unsupported &middot; <strong>7</strong> assertions checked</p>
+<input type="radio" name="s2-t6" class="srtbox" id="s2-t6-s0" checked><input type="radio" name="s2-t6" class="srtbox" id="s2-t6-s1"><input type="radio" name="s2-t6" class="srtbox" id="s2-t6-s2"><input type="radio" name="s2-t6" class="srtbox" id="s2-t6-s3"><table><thead><tr><th><label class="srth" for="s2-t6-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t6-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t6-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-mostly-true"><td>9</td><td>A year ago, the National Association of Home Builders (NAHB) forecasted that housing starts would tick up by 1% in 2026. At the center of this forecast was the belief that mortgage rates would inch down in 2026 and fall consistently below 6.0% by 2027. At the time, NAHB predicted that this dashed hope for lower mortgage rates would release pent-up buyer demand and push single-family housing starts up 5% in 2027.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-unsupported"><td>11</td><td>NAHB now forecasts a roughly 2.1% decline in single-family housing starts for 2027. Total housing starts, including multifamily, could decline 3.7%, NAHB warns.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-true"><td>12</td><td>Realtor.com, for example, forecasts a 2.5% decline in single-family starts</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>13</td><td>Goldman Sachs predicts a 3.33% decline in single-family construction activity</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>14</td><td>Fannie Mae expects single-family starts to decline 0.9% and total housing starts to fall 3.8%. ... S&amp;P Global anticipates that total housing starts will fall by roughly 4.0%.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-mostly-true"><td>16</td><td>A recent Pew Research Center survey from October found Americans' attitudes toward the technology are increasingly negative, with 45% saying AI will have a negative impact, compared with 16% who say it will be positive. The rest are unsure.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-unsupported"><td>17</td><td>Apollo Global Management estimated that AI spending powered 65% of GDP growth during the first three quarters of 2026.</td><td><strong>unsupported</strong></td></tr></tbody><tbody class="srt s1"><tr class="verdict-unsupported"><td>17</td><td>Apollo Global Management estimated that AI spending powered 65% of GDP growth during the first three quarters of 2026.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-mostly-true"><td>16</td><td>A recent Pew Research Center survey from October found Americans' attitudes toward the technology are increasingly negative, with 45% saying AI will have a negative impact, compared with 16% who say it will be positive. The rest are unsure.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-unsupported"><td>14</td><td>Fannie Mae expects single-family starts to decline 0.9% and total housing starts to fall 3.8%. ... S&amp;P Global anticipates that total housing starts will fall by roughly 4.0%.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-true"><td>13</td><td>Goldman Sachs predicts a 3.33% decline in single-family construction activity</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>12</td><td>Realtor.com, for example, forecasts a 2.5% decline in single-family starts</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>11</td><td>NAHB now forecasts a roughly 2.1% decline in single-family housing starts for 2027. Total housing starts, including multifamily, could decline 3.7%, NAHB warns.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-mostly-true"><td>9</td><td>A year ago, the National Association of Home Builders (NAHB) forecasted that housing starts would tick up by 1% in 2026. At the center of this forecast was the belief that mortgage rates would inch down in 2026 and fall consistently below 6.0% by 2027. At the time, NAHB predicted that this dashed hope for lower mortgage rates would release pent-up buyer demand and push single-family housing starts up 5% in 2027.</td><td><strong>mostly true</strong></td></tr></tbody><tbody class="srt s2"><tr class="verdict-mostly-true"><td>16</td><td>A recent Pew Research Center survey from October found Americans' attitudes toward the technology are increasingly negative, with 45% saying AI will have a negative impact, compared with 16% who say it will be positive. The rest are unsure.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-mostly-true"><td>9</td><td>A year ago, the National Association of Home Builders (NAHB) forecasted that housing starts would tick up by 1% in 2026. At the center of this forecast was the belief that mortgage rates would inch down in 2026 and fall consistently below 6.0% by 2027. At the time, NAHB predicted that this dashed hope for lower mortgage rates would release pent-up buyer demand and push single-family housing starts up 5% in 2027.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-unsupported"><td>17</td><td>Apollo Global Management estimated that AI spending powered 65% of GDP growth during the first three quarters of 2026.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-unsupported"><td>14</td><td>Fannie Mae expects single-family starts to decline 0.9% and total housing starts to fall 3.8%. ... S&amp;P Global anticipates that total housing starts will fall by roughly 4.0%.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-true"><td>13</td><td>Goldman Sachs predicts a 3.33% decline in single-family construction activity</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>11</td><td>NAHB now forecasts a roughly 2.1% decline in single-family housing starts for 2027. Total housing starts, including multifamily, could decline 3.7%, NAHB warns.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-true"><td>12</td><td>Realtor.com, for example, forecasts a 2.5% decline in single-family starts</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>9</td><td>A year ago, the National Association of Home Builders (NAHB) forecasted that housing starts would tick up by 1% in 2026. At the center of this forecast was the belief that mortgage rates would inch down in 2026 and fall consistently below 6.0% by 2027. At the time, NAHB predicted that this dashed hope for lower mortgage rates would release pent-up buyer demand and push single-family housing starts up 5% in 2027.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-mostly-true"><td>16</td><td>A recent Pew Research Center survey from October found Americans' attitudes toward the technology are increasingly negative, with 45% saying AI will have a negative impact, compared with 16% who say it will be positive. The rest are unsure.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>12</td><td>Realtor.com, for example, forecasts a 2.5% decline in single-family starts</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>13</td><td>Goldman Sachs predicts a 3.33% decline in single-family construction activity</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>11</td><td>NAHB now forecasts a roughly 2.1% decline in single-family housing starts for 2027. Total housing starts, including multifamily, could decline 3.7%, NAHB warns.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-unsupported"><td>14</td><td>Fannie Mae expects single-family starts to decline 0.9% and total housing starts to fall 3.8%. ... S&amp;P Global anticipates that total housing starts will fall by roughly 4.0%.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-unsupported"><td>17</td><td>Apollo Global Management estimated that AI spending powered 65% of GDP growth during the first three quarters of 2026.</td><td><strong>unsupported</strong></td></tr></tbody></table><label class="srtreset" for="s2-t6-s0">reset order</label>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; On Thursday, the U.S. Census Bureau reported that single-family housing starts in November fell to a seasonally adjusted annual rate of 786,000, the slowest pace of single-family construction since May 2020</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>HOUST1F Nov 2026 = 786; May 2020 = 740; minimum since June 2020 = 791 (Nov 2022) <code>econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd>Census release CB26-201: 786,000, Dec 17, 2026 (Thursday)<ul class="claim-sources"><li><a href="https://www.census.gov/construction/nrc/pdf/newresconst_202611.pdf">Census NRC Nov 2026</a></li><li><a href="https://www.census.gov/construction/nrc/index.html">Census NRC program page</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>Preliminary estimate; matches the agency release. Margin over the next-lowest month (791k) is thin and revisions could erase it.</dd>
+<dt>Warehouse searched for</dt><dd>housing starts single-family seasonally adjusted annual rate</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series = 'HOUST1F' AND &quot;date&quot; &gt;= '2019-12-01' ORDER BY &quot;date&quot; DESC</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; Single-family starts fell 6.5% between October and November and 15.4% compared with November 2025.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>841 to 786 = -6.5%; 929 to 786 = -15.4% <code>econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd>Census: -6.5% (+/-10.2), -15.4% (+/-11.1)<ul class="claim-sources"><li><a href="https://www.census.gov/construction/nrc/pdf/newresconst_202611.pdf">Census NRC Nov 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Matches. Census flags the monthly change as not statistically significant; the y/y change is significant.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series='HOUST1F' AND &quot;date&quot; IN ('2025-11-01','2026-10-01','2026-11-01')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; Weak single-family construction actually drove the decline in overall housing starts, which fell 7.1% month over month and 9.7% year over year.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>HOUST total Nov 2026 1,191k vs Oct 1,282k (-91k); HOUST1F 841k to 786k (-55k), about 60% of the drop <code>econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd>Census total starts -7.1% (+/-12.6), -9.7% (+/-11.9)<ul class="claim-sources"><li><a href="https://www.census.gov/construction/nrc/pdf/newresconst_202611.pdf">Census NRC Nov 2026</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Why</dt><dd>Percentages match Census; single-family accounts for most of the fall. Both total-starts changes are inside the 90% interval, unstated in the article.</dd>
+<dt>Warehouse searched for</dt><dd>housing starts single-family seasonally adjusted annual rate</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#4 &middot; <strong>true</strong> &mdash; Multifamily starts, which ticked up 3.8% from a year ago, were a relative bright spot.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>2+ unit starts Nov 2025 = 1,319-929 = 390k; Nov 2026 = 1,191-786 = 405k, +3.8% <code>econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd>NAHB: multifamily 405,000, up 3.8% y/y<ul class="claim-sources"><li><a href="https://www.nahb.org/news-and-economics/press-releases/2026/12/single-family-starts-fall-to-six-year-low-as-affordability-challenges-persist">NAHB release</a></li></ul></dd>
+<dt>Why</dt><dd>Computed from Census totals; omits that multifamily fell 8.2% m/m.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; homes under construction fell 1.2% from a year earlier, completions dropped 26.4% and permits for new single-family homes declined 18.2%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Census tables 4a, 5a, 1a: single-family under construction -1.2% y/y; single-family completions -26.4% y/y; single-family permits 743k vs 908k = -18.2% y/y (-4.4% m/m)<ul class="claim-sources"><li><a href="https://www.census.gov/construction/nrc/pdf/newresconst_202611.pdf">Census NRC Nov 2026</a></li></ul></dd>
+<dt>Why</dt><dd>All three are single-family figures, as the sentence says; total completions were -23.1%.</dd>
+<dt>Warehouse searched for</dt><dd>housing starts single-family seasonally adjusted annual rate</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#6 &middot; <strong>mostly true</strong> &mdash; Homebuilder confidence is at a nearly 15-year low, while the median sales price of a newly constructed home is down 3.2% year over year.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>MSPNHSUS Oct 2026 = $391,300 vs Oct 2025 $404,200 = -3.2% <code>econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd>NAHB HMI 24 in Dec 2026, lowest since April 2012; Census median price -3.2% (+/-9.2)<ul class="claim-sources"><li><a href="https://www.housingwire.com/articles/nahb-homebuilder-confidence-december/">HousingWire NAHB Dec</a></li><li><a href="https://www.housingwire.com/articles/new-home-sales-october-2026/">HousingWire new home sales Oct</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The article presents -3.2% as a decline; Census's 90% interval is +/-9.2 points, so it is not statistically distinguishable from zero.</dd>
+<dt>Why</dt><dd>Both figures match their releases.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series = 'MSPNHSUS' AND &quot;date&quot; &gt;= '2025-09-01' ORDER BY &quot;date&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#7 &middot; <strong>true</strong> &mdash; existing home sales in November fell to their lowest pace since 2010.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>EXHOSLUSM495S Nov 2026 = 3.49M (series holds only about 13 months, so the 'since 2010' part is read from NAR) <code>econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd>NAR (via HousingWire): 3.49M, lowest since July 2010 (3.45M)<ul class="claim-sources"><li><a href="https://www.housingwire.com/articles/existing-home-sales-november-fall/">HousingWire existing sales</a></li></ul></dd>
+<dt>Why</dt><dd>Matches NAR's release as quoted.</dd>
+<dt>Warehouse searched for</dt><dd>housing starts single-family seasonally adjusted annual rate</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#8 &middot; <strong>true</strong> &mdash; Pending home sales also plunged 18.8% year over year, falling to the lowest reading since the National Association of Realtors launched its pending home sales index in 2001.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>RISMedia: pending -18.8% y/y, Oct was -16.7%; October index 63.0 was a record low and November 62.7 is lower (-0.6% m/m)<ul class="claim-sources"><li><a href="https://www.rismedia.com/2026/12/17/pending-sales-down-18-northeast-west-soften-the-blow/">RISMedia pending sales</a></li></ul></dd>
+<dt>Why</dt><dd>-18.8% confirmed; record low follows from October being a record low and November being 0.6% lower. NAR's own page returned a redirect, so the index values come from search summaries.</dd>
+<dt>Warehouse searched for</dt><dd>housing starts single-family seasonally adjusted annual rate</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#9 &middot; <strong>mostly true</strong> &mdash; A year ago, the National Association of Home Builders (NAHB) forecasted that housing starts would tick up by 1% in 2026. At the center of this forecast was the belief that mortgage rates would inch down in 2026 and fall consistently below 6.0% by 2027. At the time, NAHB predicted that this dashed hope for lower mortgage rates would release pent-up buyer demand and push single-family housing starts up 5% in 2027.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>NAHB Feb 2026 outlook: single-family starts +1.0% in 2026 to 940k, +5% in 2027 to 984k; HousingWire's Feb article: rates 'continuously below 6.0% in 2027'<ul class="claim-sources"><li><a href="https://www.housingwire.com/articles/homebuilding-and-economic-outlook/">HousingWire NAHB outlook</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The article says the forecast was made 'a year ago'; it was issued in February 2026, about ten months earlier.</dd>
+<dt>Why</dt><dd>Projection matches what NAHB published.</dd>
+<dt>Warehouse searched for</dt><dd>NAHB forecast 2027 housing starts Fannie Mae S&amp;P Global forecast</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; The typical 30-year mortgage rate now sits at around 7.2%, and NAHB doesn't expect much relief ahead. The organization predicts rates next year will sit near 7.0% or a touch lower</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>MORTGAGE30US 2026-12-17 = 7.15; 2026-12-10 = 7.23 <code>econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd>NAHB CEO Tobin: 'right around seven, if not a little bit lower'<ul class="claim-sources"><li><a href="https://www.housingwire.com/articles/nahb-homebuilder-confidence-december/">HousingWire NAHB Dec</a></li></ul></dd>
+<dt>Why</dt><dd>Rate within rounding of Freddie Mac weekly series; NAHB expectation matches Tobin's statement.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;,&quot;value&quot; FROM econ.fred_indicators WHERE series='MORTGAGE30US' ORDER BY &quot;date&quot; DESC FETCH FIRST 3 ROWS ONLY</code></pre></details>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#11 &middot; <strong>unsupported</strong> &mdash; NAHB now forecasts a roughly 2.1% decline in single-family housing starts for 2027. Total housing starts, including multifamily, could decline 3.7%, NAHB warns.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>NAHB confirms 'further drops in 2026 and 2027' and a third straight annual decline; Dietz said about 3% in October<ul class="claim-sources"><li><a href="https://www.nahb.org/news-and-economics/press-releases/2026/12/single-family-starts-fall-to-six-year-low-as-affordability-challenges-persist">NAHB release</a></li><li><a href="https://www.scotsmanguide.com/news/home-building-slump-expected-to-continue-through-2027-says-nahb-chief-economist/">Scotsman Guide</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Direction confirmed; the specific figures are in NAHB's subscriber/.xls forecast the tool cannot parse. Forecast vintage may differ from October.</dd>
+<dt>Evidence found and set aside because</dt><dd>The only '2.1%' in the NAHB release is 'combined starts 2.1% lower in the South' year to date, not a 2027 forecast.</dd>
+<dt>Warehouse searched for</dt><dd>NAHB forecast 2027 housing starts Fannie Mae S&amp;P Global forecast</dd>
+<dt>Web searches run</dt><dd>NAHB forecast 2027 single-family starts decline 2.1% total starts 3.7%; Dietz NAHB 2027 single-family starts forecast decline housing starts December 2026 &quot;2027&quot;</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#12 &middot; <strong>true</strong> &mdash; Realtor.com, for example, forecasts a 2.5% decline in single-family starts</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Realtor.com 2027 Housing Forecast (Dec 2, 2026): single-family starts -2.5% to about 877,000 from 899,000<ul class="claim-sources"><li><a href="https://finviz.com/news/428961/realtorcom-2027-housing-forecast-market-balance-will-tilt-toward-buyers-but-affordability-expected-to-lag">Realtor.com forecast via PR Newswire/Finviz</a></li></ul></dd>
+<dt>Why</dt><dd>Projection; matches the published forecast.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#13 &middot; <strong>true</strong> &mdash; Goldman Sachs predicts a 3.33% decline in single-family construction activity</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Goldman Sachs Research: single-family starts from about 900,000 in 2026 to 870,000 in 2027, which is -3.33%<ul class="claim-sources"><li><a href="https://finviz.com/news/428961/realtorcom-2027-housing-forecast-market-balance-will-tilt-toward-buyers-but-affordability-expected-to-lag">Realtor.com forecast context page</a></li></ul></dd>
+<dt>Why</dt><dd>Projection; arithmetic of the 900k/870k figures matches 3.33%. Goldman's own page was not opened; figures came from search summaries.</dd>
+<dt>Web searches run</dt><dd>Fannie Mae ESR December 2026 forecast 2027 single-family starts total housing starts; Dietz NAHB 2027 single-family starts forecast decline housing starts December 2026</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#14 &middot; <strong>unsupported</strong> &mdash; Fannie Mae expects single-family starts to decline 0.9% and total housing starts to fall 3.8%. ... S&amp;P Global anticipates that total housing starts will fall by roughly 4.0%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Secondary summary: Fannie Mae December forecast has 2027 total starts at 1.285M (up from 1.277M in November); no single-family figure and no S&amp;P figure found<ul class="claim-sources"><li><a href="https://www.noradarealestate.com/blog/fannie-mae-cuts-2027-home-sales-forecast-mortgage-rates-stay-near-7-2-percent/">Norada on Fannie Mae December forecast</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Primary Fannie Mae PDF refused (HTTP 403); no source for the S&amp;P figure.</dd>
+<dt>Evidence found and set aside because</dt><dd>The only '3.8%' in the NAHB release is multifamily starts up 3.8% y/y, unrelated to Fannie Mae's forecast.</dd>
+<dt>Warehouse searched for</dt><dd>NAHB forecast 2027 housing starts Fannie Mae S&amp;P Global forecast</dd>
+<dt>Web searches run</dt><dd>Fannie Mae ESR December 2026 forecast 2027 single-family starts total housing starts; S&amp;P Global housing starts 2027 forecast</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#15 &middot; <strong>true</strong> &mdash; most forecasters expecting single-family construction to stay in the red in 2027, down roughly 1% to 4% annually.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Verified: NAHB (further decline), Realtor.com -2.5%, Goldman -3.33%; all inside the stated 1-4% band<ul class="claim-sources"><li><a href="https://finviz.com/news/428961/realtorcom-2027-housing-forecast-market-balance-will-tilt-toward-buyers-but-affordability-expected-to-lag">Realtor.com forecast</a></li></ul></dd>
+<dt>Why</dt><dd>Projection summary consistent with every forecast verified; Fannie Mae and S&amp;P figures not verified.</dd>
+<dt>Warehouse searched for</dt><dd>NAHB forecast 2027 housing starts Fannie Mae S&amp;P Global forecast</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#16 &middot; <strong>mostly true</strong> &mdash; A recent Pew Research Center survey from October found Americans' attitudes toward the technology are increasingly negative, with 45% saying AI will have a negative impact, compared with 16% who say it will be positive. The rest are unsure.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Pew (Oct 12-18, 2026): society impact 45% negative, 16% positive, 30% equally both, 9% not sure<ul class="claim-sources"><li><a href="https://www.pewresearch.org/internet/2026/12/09/americans-views-of-ai-turned-more-negative-in-2026/">Pew</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The article says the rest are unsure; Pew shows only 9% not sure and 30% saying AI will be equally positive and negative.</dd>
+<dt>Why</dt><dd>45 and 16 match; characterization of the remainder is wrong.</dd>
+<dt>Warehouse searched for</dt><dd>AI investment share of GDP growth 2026</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#17 &middot; <strong>unsupported</strong> &mdash; Apollo Global Management estimated that AI spending powered 65% of GDP growth during the first three quarters of 2026.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>IBTimes (read): Slok says AI-related activity is roughly half of 2026 US growth, about 1 point of ~2%; no 65% found<ul class="claim-sources"><li><a href="https://www.ibtimes.com/ai-drives-half-us-economic-growth-2026-3805338">IBTimes on Slok</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>No source stating 65% found; the window differs from IBTimes' full-year framing so this is not contrary evidence.</dd>
+<dt>Evidence found and set aside because</dt><dd>The '65%' in the MPA down-payment article is a payment-to-income share in San Diego, unrelated to Apollo.</dd>
+<dt>Warehouse searched for</dt><dd>AI investment share of GDP growth 2026</dd>
+<dt>Web searches run</dt><dd>Apollo Torsten Slok AI spending 65% of GDP growth first three quarters 2026</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#18 &middot; <strong>true</strong> &mdash; U.S. GDP, expected to grow a bit north of 2.0% in full-year 2026, is heavily reliant on that AI spending.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Selma Hepp — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>BEA real GDP growth, annualized: 2026 Q1 2.5%, Q2 2.2%, Q3 4.3%; Q4 not yet published; 2025 annual 2.3%. Annual-average growth works out near 2.4% <code>econ.gdp_statistics</code></dd>
+<dt>Independent evidence</dt><dd>IBTimes: Slok puts AI at about half of 2026 growth<ul class="claim-sources"><li><a href="https://www.ibtimes.com/ai-drives-half-us-economic-growth-2026-3805338">IBTimes on Slok</a></li></ul></dd>
+<dt>Why</dt><dd>A forecast, consistent with BEA's first three quarters; the dependence on AI is an analytic judgement supported by the IBTimes/Apollo reporting.</dd>
+<dt>Warehouse searched for</dt><dd>AI investment share of GDP growth 2026</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, quarter, frequency, metric, &quot;value&quot; FROM econ.gdp_statistics WHERE metric = 'Gross domestic product' AND &quot;year&quot; &gt;= 2025 ORDER BY &quot;year&quot;, frequency, quarter</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#19 &middot; <strong>true</strong> &mdash; Very few folks expect at this point mortgage rates to come below 7% persistently throughout 2027. Maybe by the end of 2027, we'll get to high 6%. But unfortunately, we're looking at a floor at about 7% in 2027,</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Selma Hepp — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>MORTGAGE30US 7.15% on 2026-12-17; 6.0% in Jan-Mar 2026 <code>econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd>Hepp (MPA, Oct 7, 2026): forecasters at 'like 7% at the beginning of next year' and 6.8% by end-2027; Realtor.com forecasts 6.9% average, 6.8% year-end; Fannie Mae 7.2% average<ul class="claim-sources"><li><a href="https://www.mpamag.com/us/mortgage-industry/market-updates/where-cotalitys-chief-economist-really-believes-rates-are-going/592711">MPA on Hepp</a></li><li><a href="https://finviz.com/news/428961/realtorcom-2027-housing-forecast-market-balance-will-tilt-toward-buyers-but-affordability-expected-to-lag">Realtor.com forecast</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>Substance matches her published view and other forecasters ('high 6s' by end-2027, about 7% through most of the year). The National Housing Conference wording itself was not found in any published source, so the exact words are unconfirmed.</dd>
+<dt>Warehouse searched for</dt><dd>30-year mortgage rate</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#20 &middot; <strong>mostly true</strong> &mdash; We've seen the median time that it takes to save up a down payment for a first-time home buyer grow to about 10 years ... Before the COVID pandemic, it typically took a buyer 5.7 years to save for a down payment.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Joel Berner — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Realtor.com analysis (Nov 2026, via MPA): typical household needs 10.5 years to save 10% down on a median-priced home; 5.7 years in 2019<ul class="claim-sources"><li><a href="https://www.mpamag.com/us/mortgage-industry/market-updates/how-long-to-save-a-down-payment-your-parents-had-it-easier/598634">MPA on Realtor.com down-payment analysis</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>Berner describes first-time buyers; Realtor.com's 10.5-year and 5.7-year figures are for the typical household saving a 10% down payment. The '*TBD*' in the attribution is an editing artifact.</dd>
+<dt>Why</dt><dd>Both numbers match Realtor.com's own analysis; population label differs.</dd>
+<dt>Warehouse searched for</dt><dd>median years to save down payment first-time buyer</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#21 &middot; <strong>unsupported</strong> &mdash; Berner analyzed 2026 new-construction activity in against 2025 and found that the share of homes sold between $200,000 and $500,000 fell. Homes priced from $500,000 to $1 million gained share, and homes above $1 million gained even more, reflecting a bifurcated, K-shaped housing market.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Joel Berner — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Realtor.com's 2027 forecast release (read) does not contain a price-band analysis<ul class="claim-sources"><li><a href="https://finviz.com/news/428961/realtorcom-2027-housing-forecast-market-balance-will-tilt-toward-buyers-but-affordability-expected-to-lag">Realtor.com 2027 forecast release</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Not graded false; direction is consistent with HousingWire builder reporting that the luxury segment held up best.</dd>
+<dt>Evidence found and set aside because</dt><dd>The only '$1' figures in the Norada page are Fannie Mae loan-volume totals, unrelated to home-price bands.</dd>
+<dt>No page loaded because</dt><dd>Berner's own analysis is unpublished; the Realtor.com release read has none; the warehouse SOC table ends in 2025.</dd>
+<dt>Warehouse searched for</dt><dd>new home sales price distribution share by price band 2026</dd>
+<dt>Web searches run</dt><dd>Realtor.com Berner new construction price band share 2026 vs 2025; new home sales price distribution share by price band 2026</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#22 &middot; <strong>mostly true</strong> &mdash; Throughout 2026, builders have worked hard to bridge the affordability gap for buyers, often through a combination of lower prices and lower mortgage rates.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Odeta Kushi — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>Median new-home price fell from $404,200 (Oct 2025) to $391,300 (Oct 2026); MORTGAGE30US rose from 6.0% (Mar) to 7.15% (Dec) <code>econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd>NAHB December HMI (HousingWire): 65% of builders using incentives, average price cut 7%, 42% cutting prices<ul class="claim-sources"><li><a href="https://www.housingwire.com/articles/nahb-homebuilder-confidence-december/">HousingWire NAHB Dec</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The quote says builders bridged the gap with 'lower mortgage rates'; market rates rose over 2026, so this can only mean builder-funded rate buydowns. The exact quote was found in no published source.</dd>
+<dt>Why</dt><dd>Substance supported by NAHB survey data.</dd>
+<dt>Warehouse searched for</dt><dd>30-year mortgage rate</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#23 &middot; <strong>true</strong> &mdash; Hovnanian Enterprises, for example, has been moving away from entry-level homes in peripheral, affordable markets and toward higher-margin move-up and 55+ active-adult communities.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Hovnanian CEO: shifting land acquisition 'away from lower-margin, entry-level homes on the periphery to more move-up homes ... and active adult communities'<ul class="claim-sources"><li><a href="https://www.housingwire.com/articles/hovnanian-q1-2026-earnings/">HousingWire Hovnanian Q1 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the company's earnings-call statement.</dd>
+<dt>Warehouse searched for</dt><dd>new home sales price distribution share by price band 2026</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Figures in the article not graded as claims</h2>
+<ul><li><strong>835,583 / 11,803 / 7.39% / 0.07%</strong> &mdash; site ticker widgets, not article claims</li><li><strong>$1 trillion AI investment in 2027</strong> &mdash; forward-looking projection with no cited source; not graded as a claim</li></ul>
+</section>
+<section>
+<h2>Headline and framing</h2>
+<p>Displayed headline: 'Single-family starts plunge to COVID-level low, with no relief in sight' (the URL slug differs and was not graded). 'COVID-level' is shorthand for the lowest since May 2020 (740k); 786k is still above the April 2020 trough of 688k. The 'plunge' rests on the y/y fall (-15.4% +/-11.1, significant). The monthly -6.5% (+/-10.2), total starts -7.1% (+/-12.6) and -9.7% y/y (+/-11.9), and the new-home median price -3.2% (+/-9.2) are not statistically significant per Census, which the piece does not say. The record margin is thin: the next-lowest month since June 2020 is 791k, and Census says preliminary estimates are revised by up to 3.8% on average. Two-year check: Nov 2024 was 1,010k, so the Nov 2025 base was normal and the y/y drop is not a base artifact.</p>
+</section>
+<section>
+<h2>Items not verified</h2>
+<ul><li>NAHB's -2.1% single-family / -3.7% total 2027 forecast: NAHB confirms a further drop but states no figure we could read; Dietz said 'about 3%' in October (a different vintage, not contrary evidence).</li><li>Fannie Mae -0.9% / -3.8% and S&amp;P Global -4.0%: primary documents unreachable (Fannie 403) or not found.</li><li>Apollo '65% of GDP growth': IBTimes reports Slok at roughly half for full-year 2026; no source for 65% found.</li><li>Berner's price-band shares of new-home sales: no published source found.</li><li>Interview and conference quotes (Berner, Hepp, Kushi) have no published transcript; wording is unconfirmed, substance checked where possible. A stray '*TBD*' appears in the Berner attribution (editing artifact).</li><li>Warehouse 2026 real GDP: Q1-Q3 annualized growth 2.5, 2.2, 4.3 percent; Q4 not yet published, so the full-year 'a bit north of 2.0%' is an expectation (annual-average growth works out near 2.4%).</li></ul>
+</section>
+<section>
+<h2>What This Report Does Not Answer</h2>
+<ul><li><strong>Fannie Mae December forecast primary document read</strong>: fanniemae.com returned HTTP 403; only a secondary summary (Norada) was read; Fannie -0.9% / -3.8% graded unsupported</li><li><strong>NAHB December 2027 forecast table (-2.1% / -3.7%)</strong>: Free forecast is a legacy .xls the fetch tool cannot parse; no NAHB page states the figures; graded unsupported</li><li><strong>NAR's own pending-home-sales release</strong>: nar.realtor returned a redirect; RISMedia's report of the release was read instead</li></ul>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>5 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 84 rows — 3022 ms</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series IN ('HOUST1F','HOUST','PERMIT1','COMPUTSA','UNDCONTSA','HOUST5F','MORTGAGE30US') AND &quot;date&quot; &gt;= '2019-12-01' AND &quot;date&quot; &lt;= '2026-12-31' AND series IN ('HOUST1F') ORDER BY &quot;date&quot; DESC FETCH FIRST 90 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 80 rows — 925 ms</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series IN ('MORTGAGE30US','MSPNHSUS','EXHOSLUSM495S') AND &quot;date&quot; &gt;= '2025-09-01' ORDER BY series, &quot;date&quot; DESC FETCH FIRST 80 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 2479 ms</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series = 'A191RL1Q225SBEA' AND &quot;date&quot; &gt;= '2025-01-01' ORDER BY &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 14 rows — 1683 ms</summary><pre><code>SELECT &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series = 'MSPNHSUS' AND &quot;date&quot; &gt;= '2025-09-01' ORDER BY &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 8 rows — 5036 ms</summary><pre><code>SELECT &quot;year&quot;, quarter, frequency, metric, &quot;value&quot; FROM econ.gdp_statistics WHERE metric = 'Gross domestic product' AND &quot;year&quot; &gt;= 2025 ORDER BY &quot;year&quot;, frequency, quarter</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li><a href="https://www.census.gov/construction/nrc/pdf/newresconst_202611.pdf">Census/HUD New Residential Construction, Nov 2026 (Dec 17, 2026)</a> <span class="note">— Read tables 1-5 directly</span></li>
+<li><a href="https://www.census.gov/construction/nrc/index.html">Census New Residential Construction program page</a></li>
+<li><a href="https://fred.stlouisfed.org/series/HOUST1F">AskAmerica econ.fred_indicators HOUST1F</a><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series IN ('HOUST1F') AND &quot;date&quot; &gt;= '2019-12-01' ORDER BY &quot;date&quot; DESC</code></pre></details></li>
+<li><a href="https://www.nahb.org/news-and-economics/press-releases/2026/12/single-family-starts-fall-to-six-year-low-as-affordability-challenges-persist">NAHB press release, single-family starts six-year low</a></li>
+<li><a href="https://www.housingwire.com/articles/nahb-homebuilder-confidence-december/">HousingWire, NAHB builder confidence December</a></li>
+<li><a href="https://www.housingwire.com/articles/new-home-sales-october-2026/">HousingWire, New home sales October 2026</a></li>
+<li><a href="https://www.housingwire.com/articles/existing-home-sales-november-fall/">HousingWire, Existing home sales November</a></li>
+<li><a href="https://www.rismedia.com/2026/12/17/pending-sales-down-18-northeast-west-soften-the-blow/">RISMedia on NAR pending home sales November 2026</a></li>
+<li><a href="https://www.pewresearch.org/internet/2026/12/09/americans-views-of-ai-turned-more-negative-in-2026/">Pew Research Center, Americans' Views of AI Turned More Negative in 2026</a></li>
+<li><a href="https://www.scotsmanguide.com/news/home-building-slump-expected-to-continue-through-2027-says-nahb-chief-economist/">Scotsman Guide, Dietz on 2027 (Oct 12, 2026)</a></li>
+<li><a href="https://www.housingwire.com/articles/homebuilding-and-economic-outlook/">HousingWire, NAHB Feb 2026 outlook article</a></li>
+<li><a href="https://www.noradarealestate.com/blog/fannie-mae-cuts-2027-home-sales-forecast-mortgage-rates-stay-near-7-2-percent/">Norada summary of Fannie Mae December 2026 forecast</a></li>
+<li><a href="https://finviz.com/news/428961/realtorcom-2027-housing-forecast-market-balance-will-tilt-toward-buyers-but-affordability-expected-to-lag">Realtor.com 2027 Housing Forecast (PR Newswire via Finviz)</a></li>
+<li><a href="https://www.mpamag.com/us/mortgage-industry/market-updates/how-long-to-save-a-down-payment-your-parents-had-it-easier/598634">MPA, Realtor.com down-payment analysis</a></li>
+<li><a href="https://www.mpamag.com/us/mortgage-industry/market-updates/where-cotalitys-chief-economist-really-believes-rates-are-going/592711">MPA, Hepp interview Oct 7 2026</a></li>
+<li><a href="https://www.ibtimes.com/ai-drives-half-us-economic-growth-2026-3805338">IBTimes on Apollo's Slok</a></li>
+<li><a href="https://www.housingwire.com/articles/hovnanian-q1-2026-earnings/">HousingWire, Hovnanian Q1 2026</a></li>
+<li><a href="https://www.housingwire.com/articles/builders-2026-shapes-spring-planning/">HousingWire, builders 2026 lessons</a></li>
+<li><a href="https://www.bea.gov/data/gdp/gross-domestic-product">AskAmerica econ.gdp_statistics</a><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, quarter, frequency, metric, &quot;value&quot; FROM econ.gdp_statistics WHERE metric = 'Gross domestic product' AND &quot;year&quot; &gt;= 2025 ORDER BY &quot;year&quot;, frequency, quarter</code></pre></details></li>
+</ol>
+</section>
+<footer>
+<p class="footnote">Rating: 0 Pinocchios. Every Census figure checks; the weaknesses are four unverified forecast or attribution figures, one mischaracterized survey remainder, and no mention that several headline changes are inside Census's margin of error.</p>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a><span class="byline">Prepared 2026-12-19</span></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>

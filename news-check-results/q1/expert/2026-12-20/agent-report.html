@@ -1,0 +1,43 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Fact-check: Paragon "Inflation-Adjusted Medicaid Spending Is Up 33 Percent Since 2019"</title>
+<style>body{font-family:Georgia,serif;max-width:900px;margin:2em auto;padding:0 1em;line-height:1.5}img{max-width:100%}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px 8px;text-align:left}</style></head><body>
+<h1>Paragon's Medicaid numbers check out: 0 Pinocchios, with a deflator caveat</h1>
+<p>Piece checked: Paragon Health Institute "Paragon Pic" by Mark Howell and Brian Blase, dated Dec. 18, 2026. Checked Dec. 20, 2026.</p>
+<img src="agent-dashboard.png" alt="Dashboard board">
+<h2>Summary: every headline figure reproduces from CMS data</h2>
+<p><strong>Rating: 0 Pinocchios (accurate), with framing caveats.</strong> Using CMS National Health Expenditure (NHE) 2025 tables, Medicaid (Title XIX) spending was <strong>$1,030.2B in 2025</strong>, up from $615.4B in 2019. That is the first year above $1 trillion. After inflation, spending is <strong>+33.0% (+$256B)</strong> over 2019. Medicaid hospital spending is <strong>$370.0B, +45.3% real (+$115B)</strong>. Enrollment rose <strong>11.2%</strong> (72.9M to 81.1M). All match the piece.</p>
+<ul>
+<li><strong>The real-dollar figures depend on the deflator, which the piece does not name.</strong> A CPI-U ratio of about 1.259 reproduces both figures exactly. I could not retrieve the 2025 CPI annual average directly. It is a reconstruction: the 2.6% annual change from a FRED snippet applied to the 2024 average, which I recalled from memory and did not retrieve. BLS also lacks October and November 2025 CPI because of the funding lapse. Using CMS's own price indexes, real growth is larger: +40% (hospital price index) to +44% (NHE price index) for total, and +52% to +57% for hospitals. CPI is the most conservative choice, so the headline is not inflated by it.</li>
+<li><strong>Per-enrollee spending rose about 19.5% in real terms.</strong> The piece reports enrollment (+11%) but not this figure. Enrollment peaked at 92.4M in 2023 and has fallen to 81.1M; the piece does not mention that. Medicaid spending still rose 9.6% in 2025 while enrollment fell 3.7%.</li>
+<li><strong>State-directed payments (SDPs) are only partly confirmed.</strong> KFF says the 84% hospital share applies to federal SDP spending (about $78B of $93B federal). KFF's total is about $137B a year, from preprints approved Jan 2024 to May 2026. Paragon's $147B and "over 14%" of Medicaid in 2025 come from Health Affairs/CMS. I could only confirm them through Becker's summary; Health Affairs returned 403 to me. The two sources measure differently, so $147B vs $137B is not a contradiction.</li>
+<li><strong>Not checkable here:</strong> the claim that SDPs are "a major driver". CMS shows the aggregate rise, not an attribution by cause. This is also an Institute-authored piece. Correlation with the growth in SDPs is not proof they caused the hospital increase.</li>
+<li><strong>What would change the rating:</strong> nothing in the facts. A reader might call a 33% figure alarmist if the deflator were chosen to flatter the claim; here it is the conservative choice.</li>
+</ul>
+<h2>Claim table</h2>
+<table><tr><th>Claim</th><th>Evidence</th><th>Verdict</th></tr>
+<tr><td>Medicaid spending crossed $1T for the first time in 2025</td><td>NHE Table 21: $1,030.2B (2024: $939.8B)</td><td>True</td></tr>
+<tr><td>Real spending +$255B, +33% vs 2019</td><td>CPI-adjusted: +$255.6B, +33.0%</td><td>True (deflator inferred)</td></tr>
+<tr><td>Enrollment +11%</td><td>NHE Table 21: 72.9M to 81.1M, +11.2%</td><td>True</td></tr>
+<tr><td>Hospital spending +45% to $370B</td><td>NHE hospital Medicaid: $202.3B to $370.0B nominal; +45.3% real</td><td>True (deflator inferred)</td></tr>
+<tr><td>Hospitals account for $115B of the increase</td><td>$115.4B</td><td>True</td></tr>
+<tr><td>About 84% of SDP money goes to hospitals (KFF)</td><td>KFF: 84% of federal SDP spending, $78.0B</td><td>True, with a nuance: federal share only</td></tr>
+<tr><td>SDPs under 3% of Medicaid (2020), over 14% and $147B (2025), per Health Affairs</td><td>Becker's summary of the report; KFF total $137B/yr on a different basis</td><td>Largely supported; primary text not read</td></tr>
+<tr><td>OBBB limits SDPs and phases down existing arrangements from 2028</td><td>Reported by Becker's/KFF context</td><td>Supported</td></tr>
+<tr><td>Chart covers 1965-2025 in 2025 dollars</td><td>NHE series 1960-2025 exists</td><td>Consistent</td></tr>
+<tr><td>Authors' bios (Blase at White House NEC 2017-2019)</td><td>Not independently checked; archived link cited by the piece</td><td>Not checked</td></tr>
+</table>
+<p>The piece contains no attributed quotes.</p>
+<h2>Method and gaps</h2>
+<p>I downloaded the CMS NHE 2025 file (CY 1960-2025) and Tables 07, 21 and 23. n = 1 national series, no gaps in 2019-2025. NHE Medicaid is Title XIX only (CHIP excluded) and includes administration; the hospital line is Medicaid payments for hospital care. FRED was unreachable from the shell, so no inflation series was downloaded. Real figures use a ratio of 1.2587, the value that reproduces the piece, and the sensitivity table below uses CMS price indexes.</p>
+<table><tr><th>Deflator</th><th>Ratio</th><th>Total real growth</th><th>Hospital real growth</th></tr>
+<tr><td>CPI-U (reconstructed)</td><td>1.259</td><td>+33.0%</td><td>+45.3%</td></tr>
+<tr><td>NHE hospital price index</td><td>1.199</td><td>+39.6%</td><td>+52.5%</td></tr>
+<tr><td>NHE overall price index</td><td>1.162</td><td>+44.1%</td><td>+57.4%</td></tr></table>
+<p>Confidence: high on the nominal figures and enrollment; medium on the real-dollar framing because the deflator was inferred; medium on SDP figures.</p>
+<h2>Sources</h2>
+<ul>
+<li>Paragon article: https://paragoninstitute.org/paragon-pic/inflation-adjusted-medicaid-spending-is-up-33-percent-since-2019-with-medicaid-spending-on-hospitals-up-45-percent/</li>
+<li>CMS NHE historical data: https://www.cms.gov/data-research/statistics-trends-and-reports/national-health-expenditure-data/historical (files nhe-tables.zip and national-health-expenditures-type-service-source-funds-cy-1960-2025.zip)</li>
+<li>KFF, SDP brief: https://www.kff.org/medicaid/spending-on-medicaid-state-directed-payments-before-new-limits-take-effect/</li>
+<li>Health Affairs, doi 10.1377/hlthaff.2026.01637 (403 to my fetch; read via Becker's summary: https://www.beckershospitalreview.com/finance/us-spent-5-7-trillion-on-healthcare-in-2025-cms/)</li>
+<li>BLS CPI release, Jan 13, 2026: https://www.bls.gov/news.release/archives/cpi_01132026.htm (Dec 2025 CPI-U 324.054)</li>
+</ul></body></html>
