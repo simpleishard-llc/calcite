@@ -257,11 +257,23 @@ SELECT 'ag', 'nass_livestock_inventory', 'T5_all_same_value',
 FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
   FROM (SELECT column_name, approx_unique
     FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_livestock_inventory', allow_moved_paths := true))
-    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')));
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'sector_desc', 'statisticcat_desc', 'util_practice_desc')));
+-- sector_desc / statisticcat_desc are fixed by the request (ANIMALS & PRODUCTS, INVENTORY) and
+-- util_practice_desc is ALL UTILIZATION PRACTICES for every inventory row: expected constants.
 INSERT INTO dq_results
 SELECT 'ag', 'nass_livestock_inventory', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL short_desc rows'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_livestock_inventory', allow_moved_paths := true) WHERE short_desc IS NULL);
+
+INSERT INTO dq_results
+SELECT 'ag', 'nass_livestock_inventory', 'T7_national_cattle_jan1',
+  CASE WHEN n >= 1 AND v BETWEEN 60e6 AND 140e6 THEN 'pass' ELSE 'fail' END, v, 60e6,
+  'National Jan 1 cattle inventory incl calves in the newest year (' || y || '), expected 60M-140M head'
+FROM (SELECT MAX(year) AS y, COUNT(*) AS n, MAX(value) AS v
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_livestock_inventory', allow_moved_paths := true)
+  WHERE agg_level_desc = 'NATIONAL' AND short_desc = 'CATTLE, INCL CALVES - INVENTORY'
+    AND reference_period_desc = 'FIRST OF JAN'
+    AND year = (SELECT MAX(year) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_livestock_inventory', allow_moved_paths := true)));
 
 -- ------------------------------------------------------------
 -- TABLE: nass_farm_operations (partition cols: type, year; PK id col: short_desc)
