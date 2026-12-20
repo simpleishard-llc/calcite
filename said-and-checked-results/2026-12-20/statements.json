@@ -2173,12 +2173,6 @@
    "finding": "No court has held the act unconstitutional or upheld it. The only court activity I found is a new D.C. suit by Epstein survivors, which asks for enforcement and not a constitutional ruling. The introduced text of H.R. 9694, which I read in full only through the victim-access provisions, does the following:",
    "evidence": [
     {
-     "label": "law.bills (queried Dec. 20, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
-     "askamerica": true,
-     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE title ILIKE '%Epstein%' ORDER BY introduced_date DESC FETCH FIRST 15 ROWS ONLY"
-    },
-    {
      "label": "H.R. 9694 as introduced, govinfo",
      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr9694ih/html/BILLS-119hr9694ih.htm"
     },
@@ -2429,12 +2423,25 @@
     "note": ""
    },
    "kind": "factual",
-   "test": "True if the AmericaFest speech video or transcript shows Vance saying that some Republicans argue the private sector should drive economic decisions and so the government should not act against a large company that censors citizens. False if the record shows he said otherwise. Cannot be determined if the record does not settle it, because who 'these Republicans' are is not specified and the claim is a characterization of unnamed people.",
+   "test": "True if a public record (statement, vote explanation, op-ed or hearing remark) shows Republican officeholders arguing that government should not act against large companies over censorship or content moderation because the private sector should drive economic decisions. False if no Republican officeholder is on record making that argument. Cannot be determined if the record does not settle it, because 'these Republicans' are not named.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "CBS confirms Vance said the line on Dec. 19, 2026 and named no Republicans. Sen. Mike Lee's 2019 hearing remark (\"I don't view you as a public utility\") and Sen. Ted Cruz's 2026 Section 230 arguments touch the theme but do not state that private-sector economic decision-making is why government should not act against large companies over censorship, so neither branch of the test is met.",
+   "evidence": [
+    {
+     "label": "CBS News, Vance at AmericaFest",
+     "url": "https://www.cbsnews.com/news/jd-vance-turning-point-usa-americafest/"
+    },
+    {
+     "label": "Reason, Senate Republicans and social media (Lee quote)",
+     "url": "https://reason.com/2019/04/11/senate-republicans-reinvigorate-calls-to"
+    },
+    {
+     "label": "Roll Call, Section 230 hearing (Cruz, Schmitt)",
+     "url": "https://rollcall.com/2026/03/18/online-liability-shield-still-a-lightning-rod-after-30-years/"
+    }
+   ],
+   "check_run": "q215/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2797,10 +2804,41 @@
    "kind": "factual",
    "test": "True if the chart Van Hollen displayed, and the Federal Register Entity List rules for the year, show only seven companies added before that Friday. False if the Federal Register shows a different number of additions in that period. Cannot be determined if the chart is unavailable or counting rules (companies versus entries) differ.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Federal Register shows one 2026 BIS Entity List additions rule before Dec. 18 (2026-23999, Nov. 25), adding 7 entities. This matches the \"just seven\" figure CBS attributes to Van Hollen's chart. The Dec. 18 rule adds 47. The chart itself was not viewed.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, title, publication_date, effective_on, agency_names FROM fedregister.fr_documents WHERE year=2026 AND title ILIKE '%Entity List%' ORDER BY publication_date"
+    },
+    {
+     "label": "econ.export_control_restricted_parties (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+     "askamerica": true,
+     "sql": "SELECT name, country, start_date, federal_register_notice FROM econ.export_control_restricted_parties WHERE source_list='EL' AND (federal_register_notice LIKE '91 FR%' OR start_date >= '2026-01-01')"
+    },
+    {
+     "label": "fedregister.fr_documents (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, title, publication_date FROM fedregister.fr_documents WHERE year=2026 AND cfr_references LIKE '%744%' AND doc_type='RULE' ORDER BY publication_date"
+    },
+    {
+     "label": "CBS News story",
+     "url": "https://www.cbsnews.com/news/long-wins-ltd-commerce-state-department-chip-smuggling-blacklist/"
+    },
+    {
+     "label": "FR rule 2026-23999 (adds 7 entities)",
+     "url": "https://www.federalregister.gov/documents/full_text/html/2026/11/25/2026-23999.html"
+    },
+    {
+     "label": "FR rule 2026-26009 (adds 47 entities, effective Dec. 18, 2026)",
+     "url": "https://public-inspection.federalregister.gov/2026-26009.pdf"
+    }
+   ],
+   "check_run": "q216/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2828,7 +2866,7 @@
    },
    "kind": "factual",
    "premise": null,
-   "test": "True if the video or transcript of Vance's AmericaFest speech shows him saying that some GOP establishment figures call him a communist for believing everyone should be able to afford a good life. False if the record shows he did not say this. Cannot be determined if the record does not settle it, because who the unnamed critics are cannot be verified from the record.",
+   "test": "True if a public record shows Republican officeholders or party figures calling Vance a communist (or communist-like) over his economic positions. False if no such public characterization by a Republican figure is on record. Cannot be determined if the record does not settle it, because 'dinosaurs in the GOP establishment' are not named.",
    "result": "not_checked",
    "finding": null,
    "evidence": [],
@@ -2860,7 +2898,7 @@
    },
    "kind": "factual",
    "premise": null,
-   "test": "True if the speech record shows Vance saying friends dropped him after he became Trump's running mate, and named or documented friends or interviews bear that out. False if those sources show the friends stayed in contact. Cannot be determined if the record does not settle it, because the claim concerns private relationships that public records do not show.",
+   "test": "True if public accounts by or about the people Vance refers to show they cut ties with him after he became Trump's running mate in July 2024. False if those accounts show they kept the relationship. Cannot be determined if the record does not settle it, because the claim concerns private relationships that public records rarely show.",
    "result": "not_checked",
    "finding": null,
    "evidence": [],
