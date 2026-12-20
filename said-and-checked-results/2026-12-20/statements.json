@@ -11574,10 +11574,31 @@
    "kind": "factual",
    "test": "True if North Dakota Department of Trust Lands records show more than 103,000 mineral acres and 31,000 surface acres within Tribal reservations. False if the acreage differs. Cannot be determined if the figures are not published.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Department of Trust Lands' own testimony says the state holds \"approximately 31,000 surface acres and 130,000 mineral acres\" within the reservations. Hoeven's office says \"over 130,000\" mineral acres, and I found no source giving 103,000. The surface figure matches. The mineral figure is literally \"more than 103,000\" but is 27,000 acres higher than the published number, so I treated the quantifier as loose and the test's wording as underspecified.",
+   "evidence": [
+    {
+     "label": "ND Dept of Trust Lands Commissioner Heringer testimony (House Natural Resources, 7/24/24)",
+     "url": "https://naturalresources.house.gov/UploadedFiles/Testimony_Heringer72424.pdf"
+    },
+    {
+     "label": "ND Trust Lands Completion Act summary (Dept of Trust Lands)",
+     "url": "https://www.land.nd.gov/sites/default/files/documents/Press%20Releases/North-Dakota-Trust-Lands-Completion-Act.pdf"
+    },
+    {
+     "label": "Hoeven press release 12/20/2024",
+     "url": "https://www.hoeven.senate.gov/news/news-releases/senate-passes-hoeven-sponsored-bill-to-allow-equal-value-land-and-mineral-exchanges-between-north-dakota_tribes"
+    },
+    {
+     "label": "Hoeven bill summary",
+     "url": "https://www.hoeven.senate.gov/download/trust-lands-summary"
+    },
+    {
+     "label": "Congressional Record 12/18/2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6734.htm"
+    }
+   ],
+   "check_run": "q275/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11608,10 +11629,19 @@
    "kind": "factual",
    "test": "True if the text of H.R. 2252 on congress.gov authorizes the State to relinquish state-owned land and mineral rights within Tribal reservations to the federal government in exchange for equal-value minerals in North Dakota. False if the text lacks that exchange or sets a different arrangement. Cannot be determined if the text is unavailable.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "In the House-engrossed text, Sec. 3(a) lets the State relinquish a state land grant parcel in a reservation, and the Secretary then authorizes it to select unappropriated federal BLM land of \"substantially equivalent value\", including land that is mineral in character. Sec. 3(b) has the State convey the relinquished parcel to the Secretary, and Sec. 3(d) puts it into trust for the Tribe on request. The text says \"substantially equivalent value\", not \"equal-value minerals\". It also allows equalization payments or a ledger account of up to 25 percent. The Senate substitute (No. 7140) was not read.",
+   "evidence": [
+    {
+     "label": "H.R. 2252 engrossed in House (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr2252eh/html/BILLS-119hr2252eh.htm"
+    },
+    {
+     "label": "Congressional Record 12/18/2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6734.htm"
+    }
+   ],
+   "check_run": "q275/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11642,10 +11672,29 @@
    "kind": "factual",
    "test": "True if the roll-call records of both chambers show H.R. 2252 approved unanimously, with the Senate passing it by unanimous consent that day. False if either chamber's vote was not unanimous. Cannot be determined if the chambers acted by voice vote with no recorded tally.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The House passed H.R. 2252 on 2026-05-19 on a motion to suspend the rules \"Agreed to by voice vote\", so no roll-call tally exists and unanimity cannot be shown from a recorded vote. That falls in the test's \"cannot be determined\" branch. Hoeven's release says the Senate passed the prior-Congress version (Dec. 2024) by unanimous consent. The Senate also amended the bill on Dec. 18, so the House has not yet approved the final text.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_seq, action_date, text, source_system FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=2252 ORDER BY action_seq"
+    },
+    {
+     "label": "Congressional Record 12/18/2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6734.htm"
+    },
+    {
+     "label": "Hoeven press release 12/20/2024",
+     "url": "https://www.hoeven.senate.gov/news/news-releases/senate-passes-hoeven-sponsored-bill-to-allow-equal-value-land-and-mineral-exchanges-between-north-dakota_tribes"
+    },
+    {
+     "label": "H.R. 2252 engrossed (shows \"Passed the House of Representatives May 19, 2026\")",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr2252eh/html/BILLS-119hr2252eh.htm"
+    }
+   ],
+   "check_run": "q275/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
