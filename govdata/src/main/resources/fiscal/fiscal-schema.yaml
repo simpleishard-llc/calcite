@@ -10085,6 +10085,10 @@ partitionedTables:
         snapshotRetentionDays: 7
 
   - name: treasury_auction_results
+    # Treasury publishes each auction's results the day it settles, so the current year is
+    # refetched on every run: refresh_date re-keys the raw cache daily and lookbackPeriods
+    # reopens only the newest year.
+    lookbackPeriods: 1
     freshness:
       type: hash
     pattern: "type=treasury_auction_results/year=*/*.parquet"
@@ -10306,6 +10310,9 @@ partitionedTables:
         type: yearRange
         start: "${GOVDATA_START_YEAR:1979}"
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+      # Deliberately a single value: a multi-value dimension with no partition column would
+      # multiply rows.
+      refresh_date: ["${GOVDATA_CURRENT_DATE}"]
 
     materialize:
       enabled: true
