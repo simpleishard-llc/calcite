@@ -3824,10 +3824,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Congressional Record and congress.gov show the Senate passed H.R. 11270 as a farm bill with a five-year authorization, and that the roll-call vote was bipartisan. False if the text covers a different period or the vote was along party lines. Cannot be determined if the record does not settle it, because 'full' and 'bipartisan' have no fixed definition and may turn on interpretation.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Senate passed H.R. 11270 on Dec 18, 2026 (Roll Call 317, 88-9). The nine Nay votes were all Republicans (Barrasso, Johnson, Kennedy, Lee, Lummis, Moody, Paul, Schmitt, R. Scott of FL). Democrats and independents who voted all voted Yea (Alsobrooks and Murphy did not vote). The enrolled bill continues programs through fiscal year 2031 (FY2027–2031), so it is a five-year bill with votes from both parties.",
+   "evidence": [
+    {
+     "label": "Senate roll call 119-2-317",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00317.xml"
+    },
+    {
+     "label": "H.R. 11270 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    },
+    {
+     "label": "Congressional Record Dec 18, 2026 S6702-3",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6702-3.htm"
+    }
+   ],
+   "check_run": "q222/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3856,10 +3869,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of H.R. 11270 on congress.gov contains a provision allowing year-round E15 sales with no expiration date. False if the text lacks the provision or sets a sunset or temporary limit. Cannot be determined if the passed text is not yet published.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Section 12808 of the enrolled H.R. 11270 amends Clean Air Act 211(f)(4) and 211(h) to apply the Reid Vapor Pressure limit to \"10 to 15 percent denatured anhydrous ethanol\" blends. I searched the page for \"expire\" and \"sunset\"; no hit is in that section, and the sunsets found elsewhere are in other sections. The speech text carries Thune's statement, and the House-engrossed text has the same language.",
+   "evidence": [
+    {
+     "label": "Enrolled H.R. 11270",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    },
+    {
+     "label": "House-engrossed H.R. 11270",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270eh/html/BILLS-119hr11270eh.htm"
+    },
+    {
+     "label": "Congressional Record, Dec 18 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6702-3.htm"
+    },
+    {
+     "label": "NPR via JPR, Dec 19 2026",
+     "url": "https://www.ijpr.org/npr-news/2026-12-18/is-cheaper-gasoline-on-the-way-congress-votes-to-make-e15-legal-year-round"
+    }
+   ],
+   "check_run": "q223/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3888,10 +3918,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if studies or agency analyses (EPA, EIA, USDA, or academic work) show year-round E15 raises fuel supply and lowers pump prices. False if they find no effect or higher prices. Cannot be determined if the findings conflict or depend on assumptions about regional markets, since this is a causal and economic claim.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "I read no EIA or EPA analysis of year-round E15's effect on supply or pump prices. NPR reports that E15 has been allowed year-round by waiver for four years, so permanence would not \"put a notable dent in current prices\", and that the industry-quoted E15 discount does not mean year-round sale cuts costs. Web search (snippets only, not read in full) turned up conflicting estimates from industry and academic sources, from roughly +12 cents to -20 cents per gallon, depending on region and assumptions. The USDA ERS page I read covers how E10 pump prices respond to crude and wholesale price shocks and has no E15 supply or price estimate.",
+   "evidence": [
+    {
+     "label": "NPR via JPR, Dec 19 2026",
+     "url": "https://www.ijpr.org/npr-news/2026-12-18/is-cheaper-gasoline-on-the-way-congress-votes-to-make-e15-legal-year-round"
+    },
+    {
+     "label": "USDA ERS, ethanol blend pricing",
+     "url": "https://ers.usda.gov/amber-waves/2024/december/pricing-of-ethanol-blends-at-the-pump-differs-in-the-short-term-compared-with-the-long-term"
+    },
+    {
+     "label": "Congressional Record, Dec 18 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6702-3.htm"
+    }
+   ],
+   "check_run": "q223/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3920,10 +3963,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Congressional Record and congress.gov show Thune had a hand in crafting four earlier farm bills, making this the fifth, as determined by his sponsorship, committee, or conference roles on the 2002, 2008, 2014, 2018 and later farm bills. False if records show a different count. Cannot be determined if the record does not settle it, because 'had a hand in crafting' is vague.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Thune's 2018 press release says he \"has written three farm bills during his time in Congress, and the 2018 farm bill is his fourth.\" His 2024 floor remarks say \"I've had a role in crafting four farm bills – this will be my fifth.\" That is consistent with a count of five, but both sources are Thune's own statements, and the roles on the earlier bills (2002, 2008, 2014) were not confirmed independently. \"Had a hand in crafting\" is also vague.",
+   "evidence": [
+    {
+     "label": "Thune press release, June 13, 2018",
+     "url": "https://www.thune.senate.gov/?p=12060"
+    },
+    {
+     "label": "Thune floor remarks, \"Agriculture is the lifeblood of our country\"",
+     "url": "https://www.republicanleader.senate.gov/newsroom/remarks/thune-agriculture-is-the-lifeblood-of-our-country"
+    },
+    {
+     "label": "Congressional Record Dec 18, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6702-3.htm"
+    }
+   ],
+   "check_run": "q222/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3952,10 +4008,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of H.R. 11270 on congress.gov contains a country-of-origin labeling provision for beef. False if the text lacks one or limits it to other products. Cannot be determined if the passed text is not available.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The enrolled H.R. 11270 contains Sec. 12625, \"Country of origin labeling for beef.\" It defines \"beef\" and \"covered beef\" and requires retailers to give country-of-origin notices for beef and ground beef. It also directs the Secretary to issue regulations to reinstate mandatory country-of-origin labeling for foreign beef.",
+   "evidence": [
+    {
+     "label": "H.R. 11270 enrolled text, Sec. 12625",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    },
+    {
+     "label": "Congressional Record Dec 18, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6702-3.htm"
+    }
+   ],
+   "check_run": "q222/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3986,10 +4051,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Congressional Record and congress.gov show the Senate passed a South Dakota water development bill on Wednesday, December 16, 2026. False if the Senate did not pass it on that day or it is a different bill. Cannot be determined if the bill is not identifiable from the record.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Congressional Record text of December 18 contains the statement. Warehouse bill-action data shows H.R. 9785, the South Dakota Water Feasibility Studies Act, passed the Senate without amendment by voice vote on 2026-12-16, a Wednesday, which is the only such bill that day.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND (title ILIKE '%South Dakota%' OR title ILIKE '%Mni Wiconi%' OR title ILIKE '%Lewis and Clark%') ORDER BY latest_action_date DESC"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_seq, action_date, text, action_type FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=9785 ORDER BY action_seq"
+    },
+    {
+     "label": "law.bills (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT sponsor_full_name, introduced_date, title FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=9785"
+    },
+    {
+     "label": "Congressional Record, Senate, Dec 18 2026, pp. S6702-S6703 (Thune, Farm Bill)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6702-3.htm"
+    }
+   ],
+   "check_run": "q224/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4018,10 +4106,31 @@
    "kind": "premised_prediction",
    "premise": "The Working Families Tax Cuts law included new federal funding for rural health care.",
    "test": "True if the text of the Working Families Tax Cuts law (Public Law 119-21, the 2025 reconciliation act) contains appropriations or programs funding rural health care, such as a rural health transformation fund. False if the text has no such funding. Cannot be determined if the dollar amounts or how the law is characterized as 'generational' is a matter of opinion.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Public Law 119-21, section 71401, adds subsection (h) to Social Security Act section 2105. It appropriates $10,000,000,000 for each of fiscal years 2026 through 2030 for state allotments under the Rural Health Transformation Program. The warehouse's state award rows for that program (CMS, fiscal year 2026) are consistent with the funding having been made available.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, law_number, latest_action_text, title FROM law.bills WHERE law_number = '119-21'"
+    },
+    {
+     "label": "health.rhtp_state_awards (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/health/#rhtp_state_awards-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM health.rhtp_state_awards FETCH FIRST 5 ROWS ONLY"
+    },
+    {
+     "label": "Public Law 119-21 enacted text (govinfo PLAW-119publ21)",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm"
+    },
+    {
+     "label": "Congressional Record 2026-12-18 Thune floor remarks",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6702-3.htm"
+    }
+   ],
+   "check_run": "q225/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
