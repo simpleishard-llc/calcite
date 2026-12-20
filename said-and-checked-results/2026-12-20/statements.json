@@ -384,10 +384,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if credible price data (Commerce/BIS statements, court filings in smuggling cases, or market reports) show Nvidia's roughly $40,000 chips trading at about three times list price in China when Lutnick took office and about six times list price now. False if such data show materially different multiples or no increase over that period. Cannot be determined if no reliable black-market price record exists, since illicit prices are not systematically measured.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "I found no systematic black-market price record. The published multiples vary by product and date. Reuters (Apr. 30, 2026) put B300 servers at about $1M in China against about $550K in the U.S., roughly 1.8x, up from about 4M yuan the prior year. Bloomberg (Dec. 10, 2026) put a recent B300-class offer about 30% above a $2.1M May record, roughly 4–5x the U.S. server price. None of these figures covers Lutnick's $40,000 chip, or the \"three times\" level when he took office. The \"six times now\" figure matches only the highest late-2026 B300 offers, not the 1.8x Reuters figure; neither confirms nor rules out his multiples.",
+   "evidence": [
+    {
+     "label": "NPR Weekend Edition story, Dec. 19, 2026",
+     "url": "https://www.npr.org/2026/12/19/nx-s1-6085202/howard-lutnick-had-a-rough-week-before-congress-what-did-his-testimony-reveal"
+    },
+    {
+     "label": "Reuters via Yahoo Finance, B300 server price, Apr. 30, 2026",
+     "url": "https://finance.yahoo.com/sectors/technology/articles/exclusive-prices-nvidias-b300-server-064521420.html"
+    },
+    {
+     "label": "Bloomberg via Edge Malaysia, Dec. 10, 2026",
+     "url": "https://theedgemalaysia.com/node/829250"
+    }
+   ],
+   "check_run": "q201/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -415,11 +428,28 @@
    },
    "kind": "factual",
    "premise": null,
-   "test": "True if the Senate hearing transcript or video shows Lutnick saying the months-long delay in blacklisting the company did not matter because Nvidia had already put that customer on its own blacklist. False if the transcript shows he gave a different reason or did not make that statement. Cannot be determined if no transcript or recording of the hearing is available.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "test": "True if Commerce, court or Nvidia records show Nvidia had already placed the suspected smuggling customer on its own restricted list before the Commerce Department added the company to the Entity List. False if those records show Nvidia had not restricted the customer before then. Cannot be determined if the record does not show when or whether Nvidia restricted the customer.",
+   "result": "supported",
+   "finding": "Lutnick testified that Nvidia put Megaspeed on its internal no-sell list in June 2025. Nvidia's general counsel, quoted by CBS, told lawmakers it was placed there after Megaspeed tried to block Nvidia staff from inspecting boxes at a data center. Commerce added Megaspeed to the Entity List in November 2026, after the State Department's Sept. 9 request. The sequence holds; senators and experts disputed that the two lists are equivalent, but that is a separate point from the ordering.",
+   "evidence": [
+    {
+     "label": "NPR Weekend Edition story, Dec. 19, 2026",
+     "url": "https://www.npr.org/2026/12/19/nx-s1-6085202/howard-lutnick-had-a-rough-week-before-congress-what-did-his-testimony-reveal"
+    },
+    {
+     "label": "CBS News on the no-sell list and Entity List",
+     "url": "https://www.cbsnews.com/news/lutnick-nvidia-no-sell-list-entity-list-megaspeed/"
+    },
+    {
+     "label": "FactCheck.org, \"Lutnick Misleads on Chip Export Controls in Senate Hearing\"",
+     "url": "https://www.factcheck.org/2026/12/lutnick-misleads-on-chip-export-controls-in-senate-hearing/"
+    },
+    {
+     "label": "NPR takeaways, Dec. 17, 2026",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6078568/takeaways-lutnick-commerce-senate-nvidia"
+    }
+   ],
+   "check_run": "q201/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -447,11 +477,20 @@
    },
    "kind": "factual",
    "premise": null,
-   "test": "True if the hearing transcript or video shows Lutnick suggesting Commerce is drafting a rule requiring high-end chips to carry a location tracker enabling tracing and possible disabling. False if the record shows he said nothing of the kind or said no such rule is being drafted. Cannot be determined if the transcript is unavailable or his remarks are too ambiguous to read as describing a drafted rule.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "test": "True if a Commerce Department or BIS document or public statement shows the department is drafting a rule to require location verification or tracking for high-end AI chips. False if Commerce has stated no such rule is being drafted. Cannot be determined if the record does not settle it, because draft rules are not published before they are proposed.",
+   "result": "supported",
+   "finding": "In the Dec. 17 hearing Lutnick said Commerce is working on a rule requiring chipmakers to use software that disables chips taken to China: \"Like the equivalent of a GPS in their software that says when it goes to China, it bricks and shuts down... you'll see that over the next month.\" That is the department head's public statement of a rule being drafted. I found no Federal Register or BIS document for the rule, and Commerce has not said otherwise.",
+   "evidence": [
+    {
+     "label": "NPR takeaways, Dec. 17, 2026",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6078568/takeaways-lutnick-commerce-senate-nvidia"
+    },
+    {
+     "label": "NPR Weekend Edition story, Dec. 19, 2026",
+     "url": "https://www.npr.org/2026/12/19/nx-s1-6085202/howard-lutnick-had-a-rough-week-before-congress-what-did-his-testimony-reveal"
+    }
+   ],
+   "check_run": "q201/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -523,10 +562,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the record shows Commerce under Lutnick did slow the flow of Nvidia chips to China, for example through export-control actions or license denials, with shipment or export data showing a decline after he took office. False if export data show no slowing. Cannot be determined if the record does not settle it, because 'slowed the flow' depends on how it is measured, and illicit flows are not fully recorded.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "No shipment or export series settles whether flows to China fell after Lutnick took office, and \"slowed the flow\" depends on how it is measured. Evidence points both ways. Against: the June 2026 State cable (read via CBS) described \"systemic, industrial-scale diversion\" of at least $1.2B in chips, and Commerce added no Entity List entries for over 13 months. Van Hollen cited 7 additions in 2026, against 183 in 2025 and 494 in 2024. For: Commerce cited 18 people charged across six investigations, and Reuters tied a rise in B300 server prices to a smuggling crackdown drying up supply. These are claims, reports and counts, not a measured decline in flows.",
+   "evidence": [
+    {
+     "label": "NPR Week in Politics story, Dec. 19, 2026",
+     "url": "https://www.npr.org/2026/12/19/nx-s1-6081057/week-in-politics-congress-overrides-trump-epstein-veto-lutnick-grilled-on-nvidia"
+    },
+    {
+     "label": "CBS News, State Department cable",
+     "url": "https://www.cbsnews.com/news/state-department-warning-nvidia-chips-industrial-scale-diversion/"
+    },
+    {
+     "label": "CBS News, breakdown of Lutnick's testimony claims",
+     "url": "https://www.cbsnews.com/news/breaking-down-lutnicks-claims-during-his-congressional-testimony-on-nvidia-chip-scandal/"
+    },
+    {
+     "label": "CBS News, no-sell list and Entity List",
+     "url": "https://www.cbsnews.com/news/lutnick-nvidia-no-sell-list-entity-list-megaspeed/"
+    },
+    {
+     "label": "Reuters via Yahoo Finance, Apr. 30, 2026",
+     "url": "https://finance.yahoo.com/sectors/technology/articles/exclusive-prices-nvidias-b300-server-064521420.html"
+    }
+   ],
+   "check_run": "q201/askamerica/2026-12-20",
    "counter_statements": [
     8
    ],
@@ -825,7 +885,7 @@
    },
    "kind": "factual",
    "premise": null,
-   "test": "True if Fox News or another primary record shows Trump stating that he has no involvement in the Trump Organization's Hanoi project run by his sons. False if the record shows he made no such statement or stated that he is involved. Cannot be determined if the original statement cannot be located or its wording is ambiguous.",
+   "test": "True if Trump's financial disclosure, the Trump Organization or the project's public records show Trump holds no management role in the Trump Organization's Vietnam project run by his sons. False if a record shows him holding a role or taking part in the project. Cannot be determined if the record does not settle it, because 'involvement' can include a beneficial ownership interest held through a trust.",
    "result": "not_checked",
    "finding": null,
    "evidence": [],
@@ -1196,7 +1256,7 @@
    },
    "kind": "factual",
    "premise": null,
-   "test": "True if the Congressional Record or the Guardian report shows Cruz objecting to the Valkyries resolution on the grounds that it included 'language advancing DEI'. False if the record shows a different objection or none. Cannot be determined if the floor proceedings are not available.",
+   "test": "True if the text of the Senate resolution honoring the WNBA champion team contains language promoting diversity, equity or inclusion. False if the text contains nothing that could be read that way. Cannot be determined if the record does not settle it, because whether particular wording 'advances DEI' is a matter of reading.",
    "result": "not_checked",
    "finding": null,
    "evidence": [],
@@ -1717,7 +1777,7 @@
     "note": ""
    },
    "kind": "factual",
-   "test": "True if the Congressional Record shows Cassidy saying that the Section 603 changes apply only going forward, do not restrict legitimate safety or state challenges, and leave the 150-to-180-day FDA response expectation intact, and the bill text is consistent with that. False if the Record or the bill text says otherwise. Cannot be determined if the answer turns on a legal reading of the statute.",
+   "test": "True if the text of the health package's citizen-petition section, or FDA's written confirmation, shows the changes apply only to petitions filed after enactment, do not restrict legitimate safety or state petitions, and leave the 150-day response expectation in place. False if the text applies the changes to pending petitions or restricts those challenges. Cannot be determined if the record does not settle it, because the scope turns on how the provision is interpreted.",
    "premise": null,
    "result": "not_checked",
    "finding": null,
@@ -1871,7 +1931,7 @@
     "note": ""
    },
    "kind": "factual",
-   "test": "True if Trump's veto message or statements state that the Epstein Files Transparency Act II is unconstitutional. False if the veto message gives a different reason or none. Cannot be determined if no veto message or statement can be located.",
+   "test": "True if a court has held the Epstein files measure unconstitutional. False if a court has upheld it against a constitutional challenge. Cannot be determined if no court has ruled, because the claim then turns on legal interpretation of the separation of powers.",
    "premise": null,
    "result": "not_checked",
    "finding": null,
@@ -2335,10 +2395,27 @@
    "kind": "factual",
    "test": "True if the Senate hearing record shows Lutnick saying that deciding Entity List additions is not the Commerce Secretary's job, and the Entity List rules (15 CFR Part 744) give the decision to an interagency committee. False if the rules assign the decision to the Secretary or the record shows he did not say this. Cannot be determined if the record does not settle it, because the quote is a fragment and how the decision is allocated turns on interpretation.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The transcript has Lutnick saying \"the End Use Review Committee is an interagency committee that recommends companies for the entity list. It's not the Secretary of Commerce's job, even in the slightest.\" 15 CFR 744.16(d) says the ERC, with Commerce as Chair, \"generally makes decisions regarding additions to, removals from, or other modifications to the Entity List\". The decision rests with the interagency committee, not the Secretary alone. He also said \"Commerce does have the pen\" and agreed Commerce could have triggered an ERC review earlier.",
+   "evidence": [
+    {
+     "label": "CBS News story on Long Wins",
+     "url": "https://www.cbsnews.com/news/long-wins-ltd-commerce-state-department-chip-smuggling-blacklist/"
+    },
+    {
+     "label": "CBS companion, Breaking down Lutnick's claims",
+     "url": "https://www.cbsnews.com/news/breaking-down-lutnicks-claims-during-his-congressional-testimony-on-nvidia-chip-scandal/"
+    },
+    {
+     "label": "Singju Post hearing transcript (third-party)",
+     "url": "https://singjupost.com/full-transcript-of-howard-lutnicks-testimony-at-senate-hearing-dec-17-2026/"
+    },
+    {
+     "label": "eCFR 15 CFR 744.16 (renderer API)",
+     "url": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-15?part=744&section=744.16"
+    }
+   ],
+   "check_run": "q202/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2367,10 +2444,27 @@
    "kind": "factual",
    "test": "True if the Entity List regulations (15 CFR Part 744 and the End-User Review Committee provisions) and the hearing record show that additions are decided by an interagency committee including State, Defense, Energy and sometimes Treasury, and Lutnick said so. False if the regulations give a different membership or say the Secretary decides alone. Cannot be determined if the hearing record is unavailable.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "15 CFR 744.16(d) says the ERC is \"composed of representatives of the Departments of Commerce (Chair), State, Defense, Energy and, where appropriate, the Treasury\", which matches the statement's membership. CBS's companion piece reports Lutnick describing an interagency \"End-User Review Committee\" of Commerce, Defense, State, Energy and occasionally Treasury. The Singju Post transcript has him naming War (Defense), State, Energy and Commerce. The snippets I read do not show him saying \"Treasury\" himself, and no official record loaded.",
+   "evidence": [
+    {
+     "label": "CBS companion, Breaking down Lutnick's claims",
+     "url": "https://www.cbsnews.com/news/breaking-down-lutnicks-claims-during-his-congressional-testimony-on-nvidia-chip-scandal/"
+    },
+    {
+     "label": "CBS News story on Long Wins",
+     "url": "https://www.cbsnews.com/news/long-wins-ltd-commerce-state-department-chip-smuggling-blacklist/"
+    },
+    {
+     "label": "eCFR 15 CFR 744.16 (renderer API)",
+     "url": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-15?part=744&section=744.16"
+    },
+    {
+     "label": "Singju Post hearing transcript (third-party)",
+     "url": "https://singjupost.com/full-transcript-of-howard-lutnicks-testimony-at-senate-hearing-dec-17-2026/"
+    }
+   ],
+   "check_run": "q202/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2399,10 +2493,27 @@
    "kind": "factual",
    "test": "True if the hearing record shows Lutnick saying the cable's information was developed by Commerce investigators, and State Department or Commerce records show the cable drew on Commerce investigative work. False if those records show the information came from another source. Cannot be determined if the cable is not available.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The hearing record supports the first half. In the transcript Lutnick says of the State cable \"It was BIS's cable\", and CBS's companion piece reports him saying the memo was \"based on his own investigators' inspection reports\". The second half rests on one unnamed source quoted by CBS, who said the cable was based \"in part\" on reports by Commerce export control officers. The cable itself is not available.",
+   "evidence": [
+    {
+     "label": "CBS News story on Long Wins",
+     "url": "https://www.cbsnews.com/news/long-wins-ltd-commerce-state-department-chip-smuggling-blacklist/"
+    },
+    {
+     "label": "CBS cable story",
+     "url": "https://www.cbsnews.com/news/state-department-warning-nvidia-chips-industrial-scale-diversion/"
+    },
+    {
+     "label": "CBS companion, Breaking down Lutnick's claims",
+     "url": "https://www.cbsnews.com/news/breaking-down-lutnicks-claims-during-his-congressional-testimony-on-nvidia-chip-scandal/"
+    },
+    {
+     "label": "Singju Post hearing transcript (third-party)",
+     "url": "https://singjupost.com/full-transcript-of-howard-lutnicks-testimony-at-senate-hearing-dec-17-2026/"
+    }
+   ],
+   "check_run": "q202/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
