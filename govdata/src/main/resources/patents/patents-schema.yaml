@@ -1640,7 +1640,14 @@ partitionedTables:
       sheet "Historical Data"). Long format: one row per month + measure + tech_center, value in
       the unit named by the unit column (count, months, ratio, actions_per_disposal). Backlog:
       upr_unexamined_inventory (utility, plant and reissue applications awaiting a first action),
-      rce_unexamined_inventory and design_unexamined_inventory. Pendency in months:
+      rce_unexamined_inventory and design_unexamined_inventory.
+      upr_total_pending_applications is the total UPR inventory, every application pending at any
+      stage (unexamined plus examined and awaiting applicant response, appeal or issue), from the
+      dashboard's patents-main.csv row "Total UPR Applications" (not in the workbook); the source
+      is sparse: one September value per fiscal year FY2015-FY2024, then every month from
+      October 2024 (FY1974-FY2014 history is only in PDF Performance and Accountability Report
+      workload tables and is not loaded). The source repeats the June 2025 value for June 2026
+      (1,242,664), so treat that one month as unreliable. Pendency in months:
       traditional_first_action_pendency, traditional_total_pendency, total_pendency_including_rces,
       forward_looking_first_action_pendency, rce_pendency, continuation_pendency,
       divisional_pendency, rce_filing_to_next_action_pendency. Workforce: examiner_staff,

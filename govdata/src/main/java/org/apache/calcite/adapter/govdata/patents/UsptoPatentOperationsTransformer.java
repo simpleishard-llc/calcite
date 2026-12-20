@@ -34,10 +34,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -63,6 +66,8 @@ public class UsptoPatentOperationsTransformer implements ResponseTransformer {
   private static final String HOST = "https://www.uspto.gov";
   private static final Pattern WORKBOOK_LINK =
       Pattern.compile("href=\"(/dashboard/data/patents/dashboardspreadsheet\\.xlsx)\"");
+  private static final String MAIN_CSV = "/dashboard/data/patents/patents-main.csv";
+  private static final String TOTAL_LABEL = "Total UPR Applications";
   private static final String SHEET = "Historical Data";
   private static final int DATE_ROW = 3;
   private static final String ALL = "all";
@@ -138,7 +143,11 @@ public class UsptoPatentOperationsTransformer implements ResponseTransformer {
       LOGGER.info("USPTO patent dashboard workbook: {}", workbookUrl);
       XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(download(workbookUrl)));
       try {
-        return parse(workbook).toString();
+        ArrayNode rows = parse(workbook);
+        String csvUrl = HOST + MAIN_CSV;
+        LOGGER.info("USPTO patent dashboard total-inventory series: {}", csvUrl);
+        parseTotalPending(new String(download(csvUrl), StandardCharsets.UTF_8), rows);
+        return rows.toString();
       } finally {
         workbook.close();
       }
@@ -225,6 +234,73 @@ public class UsptoPatentOperationsTransformer implements ResponseTransformer {
       throw new IllegalStateException(SHEET + ": no measure values parsed");
     }
     return out;
+  }
+
+  /**
+   * Appends the {@code upr_total_pending_applications} series from the dashboard's
+   * {@code patents-main.csv} (row "Total UPR Applications": every utility, plant and reissue
+   * application pending at any stage, examined or not). The row is sparse in the source: one
+   * September value per fiscal year from FY2015, then every month from October 2024. Package-visible
+   * for tests.
+   */
+  static void parseTotalPending(String csv, ArrayNode out) {
+    List<String> header = null;
+    List<String> total = null;
+    for (String line : csv.split("\\r?\\n")) {
+      List<String> cells = splitCsv(line);
+      if (header == null) {
+        header = cells;
+      } else if (!cells.isEmpty() && TOTAL_LABEL.equals(cells.get(0).trim())) {
+        total = cells;
+      }
+    }
+    if (header == null || total == null) {
+      throw new IllegalStateException("patents-main.csv: no '" + TOTAL_LABEL + "' row");
+    }
+    int added = 0;
+    for (int c = 1; c < header.size() && c < total.size(); c++) {
+      String v = total.get(c).trim().replace(",", "");
+      if (v.isEmpty()) {
+        continue;
+      }
+      LocalDate month = LocalDate.parse("01-" + header.get(c).trim(),
+          DateTimeFormatter.ofPattern("dd-MMM-yy", Locale.ENGLISH));
+      ObjectNode node = MAPPER.createObjectNode();
+      node.put("month", month.toString());
+      node.put("fiscal_year", month.getMonthValue() >= 10 ? month.getYear() + 1 : month.getYear());
+      node.put("measure", "upr_total_pending_applications");
+      node.put("tech_center", ALL);
+      node.put("unit", COUNT);
+      node.put("value", Double.parseDouble(v));
+      out.add(node);
+      added++;
+    }
+    if (added == 0) {
+      throw new IllegalStateException("patents-main.csv: '" + TOTAL_LABEL + "' row has no values");
+    }
+  }
+
+  /** Splits one CSV line, honouring double-quoted fields that contain commas. */
+  private static List<String> splitCsv(String line) {
+    List<String> cells = new ArrayList<>();
+    StringBuilder cur = new StringBuilder();
+    boolean quoted = false;
+    for (int i = 0; i < line.length(); i++) {
+      char ch = line.charAt(i);
+      if (ch == '"') {
+        quoted = !quoted;
+      } else if (ch == ',' && !quoted) {
+        cells.add(cur.toString());
+        cur.setLength(0);
+      } else {
+        cur.append(ch);
+      }
+    }
+    cells.add(cur.toString());
+    if (!cells.isEmpty() && cells.get(0).startsWith("\uFEFF")) {
+      cells.set(0, cells.get(0).substring(1));
+    }
+    return cells;
   }
 
   private static boolean hasNumbers(Row row, int cols) {
