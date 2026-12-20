@@ -2938,6 +2938,40 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/t
   WHERE cusip = '912797LA3' AND auction_date = DATE '2024-05-01'
     AND ABS(bid_to_cover_ratio - 3.02) < 0.001 AND offering_amt = 60000000000);
 
+-- state_ui_title_xii_advances
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_ui_title_xii_advances', 'T1_row_count',
+  CASE WHEN n >= 2500 THEN 'pass' ELSE 'fail' END, n, 2500,
+  'DQ scope is the current and previous two years: about 3,200 rows (856 in 2026, 2,354 in 2024-25)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_ui_title_xii_advances', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_ui_title_xii_advances', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Null record_date, state_nm or outstanding_advance_bal'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_ui_title_xii_advances', allow_moved_paths := true)
+  WHERE record_date IS NULL OR state_nm IS NULL OR outstanding_advance_bal IS NULL);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_ui_title_xii_advances', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (record_date, state_nm) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT record_date, state_nm FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_ui_title_xii_advances', allow_moved_paths := true)
+  GROUP BY record_date, state_nm HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_ui_title_xii_advances', 'T7_balance_range',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Negative balances or balances above $100 billion'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_ui_title_xii_advances', allow_moved_paths := true)
+  WHERE outstanding_advance_bal < 0 OR outstanding_advance_bal > 100000000000);
+
+-- Known value: California's balance on 2026-12-16 was $20,037,996,468.16 (Fiscal Data).
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_ui_title_xii_advances', 'T7_known_california_balance',
+  CASE WHEN n = 1 THEN 'pass' ELSE 'fail' END, n, 1, 'California 2026-12-16 outstanding_advance_bal 20,037,996,468.16'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_ui_title_xii_advances', allow_moved_paths := true)
+  WHERE state_nm = 'California' AND record_date = DATE '2026-12-16'
+    AND ABS(outstanding_advance_bal - 20037996468.16) < 1);
+
 -- ─────────────────────────────────────────────────────────────
 -- Final results
 -- ─────────────────────────────────────────────────────────────

@@ -10329,6 +10329,110 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  - name: state_ui_title_xii_advances
+    freshness:
+      type: hash
+    pattern: "type=state_ui_title_xii_advances/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Federal Title XII loans to state unemployment insurance trust funds (Social Security Act
+      Title XII advances), one row per state and business day since October 2016, from Treasury
+      Fiscal Data "Advances to State Unemployment Funds". Only jurisdictions with an advance
+      authorization or balance in the period appear (a dozen or so, e.g. California, New York,
+      Texas, Virgin Islands). outstanding_advance_bal is the federal loan still owed that day, in
+      dollars: this is the figure behind statements such as "California owes about $20 billion
+      to the federal unemployment loan fund". Also carries the month's advance authorization and
+      gross draws, the interest rate, and interest accrued fiscal-year-to-date and paid. The year
+      partition is the record_date calendar year; the current year is re-read in full every run.
+      A balance still outstanding on two consecutive January 1s triggers a FUTA credit
+      reduction for that state's employers. Source:
+      https://fiscaldata.treasury.gov/datasets/ssa-title-xii-advance-activities/ (public domain,
+      no key). Not unemployment claims or benefit payments (see econ and the DOL tables).
+    columns:
+      - name: record_date
+        type: date
+        nullable: false
+        comment: Business day the balances are reported for; part of the PK
+      - name: state_nm
+        type: string
+        nullable: false
+        comment: State or territory name as Treasury reports it (e.g. California, Virgin Islands); part of the PK
+      - name: interest_rate_pct
+        type: double
+        nullable: true
+        comment: Interest rate on advances outstanding past the fiscal year end, percent
+      - name: outstanding_advance_bal
+        type: double
+        nullable: true
+        comment: Federal Title XII advance balance outstanding that day, in dollars; 0 when the state has repaid or not borrowed
+      - name: advance_auth_month_amt
+        type: double
+        nullable: true
+        comment: Amount the state is authorized to borrow in the current month, in dollars
+      - name: gross_advance_draws_month_amt
+        type: double
+        nullable: true
+        comment: Advance draws so far in the current month, in dollars
+      - name: interest_accrued_fytd_amt
+        type: double
+        nullable: true
+        comment: Interest accrued on advances in the current federal fiscal year to date, in dollars
+      - name: interest_paid_amt
+        type: double
+        nullable: true
+        comment: Interest the state has paid, in dollars
+
+    source:
+      type: http
+      url: "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/title_xii"
+      method: GET
+      parameters:
+        filter: "record_date:gte:{year}-01-01,record_date:lte:{year}-12-31"
+        sort: "record_date"
+        page[size]: "10000"
+      response:
+        format: json
+        dataPath: "data"
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.fiscal.TitleXiiAdvancesTransformer"
+
+    dimensions:
+      type:
+        - state_ui_title_xii_advances
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2016}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=state_ui_title_xii_advances/year=*/"
+      partition:
+        columns: [type, year]
+      options:
+        compression: snappy
+        batchSize: 5000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
+        tableName: state_ui_title_xii_advances
+        catalogType: hadoop
+        overwritePartitions: true
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -10341,6 +10445,9 @@ constraints:
 
   treasury_auction_results:
     primaryKey: [auction_date, cusip]
+
+  state_ui_title_xii_advances:
+    primaryKey: [record_date, state_nm]
 
   soi_income_by_zip:
     # state_fips is REQUIRED in the key: zipcode=00000 is a per-state total row, so
