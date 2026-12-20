@@ -318,6 +318,19 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 1
 
+  # nass_livestock_inventory: the January 1 inventories carry the same calendar year in
+  # QuickStats (the 2026 Cattle report, released late January 2026, is year=2026), so there is
+  # no data lag. National series answer back to 1867 (CATTLE, INCL CALVES, FIRST OF JAN, checked
+  # live 2026-12-20), state series to 1866 and county series from 1929; minYear is the earliest
+  # of these. Scheduled runs still start at GOVDATA_START_YEAR (2010); only an explicit backfill
+  # reaches further, so the request volume against NASS's throttling gateway is unchanged.
+  nass_livestock_year_range: &nass_livestock_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    minYear: 1866
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
   rma_year_range: &rma_year_range
     type: yearRange
     start: "${GOVDATA_START_YEAR:2010}"
@@ -964,7 +977,7 @@ partitionedTables:
     partitions: *nass_partitions
     comment: >
       USDA NASS QuickStats livestock and poultry inventory head counts by county and
-      state, annual — cattle, hogs, sheep, chickens, turkeys, etc. Fetched with
+      state, annual, plus the national (agg_level_desc NATIONAL, state_alpha US) series — cattle, hogs, sheep, chickens, turkeys, etc. Fetched with
       statisticcat_desc=INVENTORY only, so production/marketings for animals &
       products are not in this table. Tall layout; use commodity_desc + class_desc
       for a specific animal class and unit_desc for the unit (HEAD). reference_period_desc
@@ -978,9 +991,9 @@ partitionedTables:
     dimensions:
       type:
         - nass_livestock_inventory
-      agg_level_desc: *nass_agg_levels
-      state_alpha: *nass_states
-      year: *nass_year_range
+      agg_level_desc: *nass_crop_agg_levels
+      state_alpha: *nass_crop_states
+      year: *nass_livestock_year_range
 
     columns: *nass_columns
 
