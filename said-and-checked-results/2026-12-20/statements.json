@@ -5279,10 +5279,37 @@
    "kind": "factual",
    "premise": null,
    "test": "True if public statements from the ACLU and the Knight First Amendment Institute show endorsement of the JAWBONE Act and opposition to the COLLUDE Act. False if either organization took a different position on either bill. Cannot be determined if one of the organizations has no recorded position.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Knight's own releases show it endorsed the JAWBONE Act and opposed the COLLUDE Act, and the ACLU's statement in the Senate Commerce Committee's JAWBONE support document shows it backs JAWBONE. I found no ACLU statement on the COLLUDE Act in any source I could read, so that half of the sentence is not decided.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_text FROM law.bills WHERE title ILIKE '%JAWBONE%' OR title ILIKE '%COLLUDE%' FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record S6707",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6707.htm"
+    },
+    {
+     "label": "Knight release endorsing JAWBONE",
+     "url": "https://knightcolumbia.org/news/senate-committee-passes-bi-partisan-bill-to-protect-against-government-jawboning"
+    },
+    {
+     "label": "Knight release on COLLUDE",
+     "url": "https://knightcolumbia.org/news/collude-act-would-chill-not-protect-free-speech-knight-institute-says"
+    },
+    {
+     "label": "Senate Commerce Statements of Support for JAWBONE (ACLU, Knight)",
+     "url": "https://www.commerce.senate.gov/wp-content/uploads/2026/06/Statements-of-Support-JAWBONE.pdf"
+    },
+    {
+     "label": "Public Knowledge on COLLUDE",
+     "url": "https://publicknowledge.org/public-knowledge-urges-senate-commerce-committee-to-reject-collude-act/"
+    }
+   ],
+   "check_run": "q232/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5311,10 +5338,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if FCC records show eight ABC-owned stations were ordered to apply for early license renewals, one day after Trump publicly demanded that ABC fire Jimmy Kimmel (shown by dated public posts or statements). False if the order and the demand were more than one day apart or the number of stations differs. Cannot be determined if the dates cannot be established.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Variety reports that the FCC Media Bureau order, released Tuesday April 28, 2026, directed Disney's eight owned ABC stations to file early renewals within 30 days, by May 28. Trump's Truth Social post calling for Kimmel's firing was on Monday April 27, so the order came one day after the demand. The FCC order text itself was not read.",
+   "evidence": [
+    {
+     "label": "Variety (AU) on FCC order and Trump post",
+     "url": "https://au.variety.com/2026/tv/news/trump-fcc-review-abc-broadcast-licenses-jimmy-kimmel-melania-joke-36003/"
+    },
+    {
+     "label": "NPR, April 29, 2026",
+     "url": "https://www.npr.org/2026/04/29/nx-s1-5803567/fcc-orders-early-license-renewals-for-abc-stations-after-criticism-from-trump"
+    },
+    {
+     "label": "Congressional Record, S6707",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6707.htm"
+    }
+   ],
+   "check_run": "q233/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5343,10 +5383,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a federal court docket shows a judge blocked the FCC proceedings regarding ABC stations on First Amendment grounds in a recent ruling. False if no such ruling exists or it rested on other grounds. Cannot be determined if the record does not settle it, because 'recently' is vague and the ruling is not identified.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Free Speech Center reports that U.S. District Judge Loren AliKhan in D.C. granted ABC a temporary restraining order and preliminary injunction on First Amendment grounds. She wrote \"This is not a close case\", and the injunction covers the early license-renewal proceedings. The ruling came in late November 2026, about three weeks before the speech, and is preliminary.",
+   "evidence": [
+    {
+     "label": "Free Speech Center (MTSU) on the ABC v. FCC ruling",
+     "url": "https://firstamendment.mtsu.edu/post/judge-blocks-fcc-from-early-license-review-for-abc-which-network-says-has-had-chilling-effect/"
+    },
+    {
+     "label": "Congressional Record, S6707",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6707.htm"
+    }
+   ],
+   "check_run": "q233/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5375,10 +5424,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the FTC's records or filings (such as a civil investigative demand, or court records in Media Matters litigation) show the FTC launched an investigation of Media Matters after its reporting on Elon Musk's platform. False if no investigation exists or it predates the reporting. Cannot be determined if the FTC does not publish the investigation and its timing relative to the reporting is disputed.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Judge Sooknanan's August 15, 2025 opinion in Media Matters v. FTC says Media Matters published its article on advertising next to pro-Nazi content on X on November 16, 2023. The FTC issued a civil investigative demand to Media Matters by May 2025. She held the demand likely retaliated against that reporting in violation of the First Amendment and granted a preliminary injunction. The investigation therefore began after the reporting, and the court did block it.",
+   "evidence": [
+    {
+     "label": "Media Matters v. FTC opinion, D.D.C. No. 25-cv-1959, Aug. 15, 2025",
+     "url": "https://storage.courtlistener.com/recap/gov.uscourts.dcd.281859/gov.uscourts.dcd.281859.34.0.pdf"
+    },
+    {
+     "label": "Congressional Record, S6707",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6707.htm"
+    }
+   ],
+   "check_run": "q233/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
