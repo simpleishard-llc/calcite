@@ -23,8 +23,8 @@ import java.util.List;
  * {@code submission_status_date} is an application's approval date when
  * {@code submission_status} is {@code AP} — openFDA does not expose a separate
  * filing/received date anywhere in this record, confirmed live (NDA020702/Lipitor's ORIG entry
- * carries only {@code submission_status_date}), so review-time (submission-to-approval duration)
- * is not computable from this source at all, only the approval date and cohort year.
+ * carries only {@code submission_status_date}), so review time is not computable from this table;
+ * {@link FdaApprovalReviewTimesTransformer} reads the receipt date from the ORIG approval letter.
  */
 public class FdaDrugSubmissionsResponseTransformer extends AbstractOpenFdaResponseTransformer {
 

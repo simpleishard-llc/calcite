@@ -202,7 +202,7 @@ YEAR_MODE_GROUPS=(
 )
 
 ONCE_MODE_GROUPS=(
-  "health-fda|fda_ndc_products,fda_drug_approvals,fda_drug_submissions,fda_drug_recalls,fda_adverse_events,fda_device_recalls,fda_drug_shortages"
+  "health-fda|fda_ndc_products,fda_drug_approvals,fda_drug_submissions,fda_approval_review_times,fda_drug_recalls,fda_adverse_events,fda_device_recalls,fda_drug_shortages"
   "health-trials|clinical_trials,clinical_trial_conditions,clinical_trial_interventions"
   "health-cdc-once|cdc_covid_vaccinations"
   "health-cms-medicaid|cms_hospital_quality,cms_open_payments,cms_pos_facilities,cms_nursing_home,cms_nursing_home_deficiencies,cms_pos_termination_history,hospital_cost_report_financials"

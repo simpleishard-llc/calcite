@@ -312,9 +312,9 @@ partitionedTables:
           cohort (D-251). NULL when the ORIG submission's own status isn't AP in this feed (e.g.
           tentative approval only) or wasn't found. openFDA's drugsfda endpoint carries no
           separate filing/received date anywhere in the record (confirmed live against
-          NDA020702/Lipitor's own ORIG entry), so review time (submission-to-approval duration)
-          is not computable from this source — only the approval date itself. See
-          fda_drug_submissions for the full per-submission history this is derived from.
+          NDA020702/Lipitor's own ORIG entry); the receipt date is read from the ORIG approval
+          letter into fda_approval_review_times.received_date, which also carries review_days.
+          See fda_drug_submissions for the full per-submission history this is derived from.
 
     source:
       type: http
@@ -391,8 +391,8 @@ partitionedTables:
       submission_status_date where submission_status = AP (also surfaced directly as
       fda_drug_approvals.original_approval_date). openFDA exposes no separate filing/received
       date anywhere in this record — only this status date — so review time
-      (submission-to-approval duration) cannot be computed from this table or any other
-      openFDA source; it is available only from FDA's own PDUFA performance reports. FK to
+      (submission-to-approval duration) is not computable from this table; the receipt date
+      read from each ORIG approval letter is in fda_approval_review_times. FK to
       fda_drug_approvals.application_number.
 
     columns:
@@ -452,6 +452,143 @@ partitionedTables:
     dimensions:
       type:
         - fda_drug_submissions
+      partition_file:
+        type: custom
+        resolver: "org.apache.calcite.adapter.govdata.health.OpenFdaPartitionResolver"
+        properties:
+          endpoint: "results.drug.drugsfda"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  # ==========================================================================
+  # FDA APPROVAL REVIEW TIMES — receipt date read from each ORIG approval letter
+  # openFDA's drugsfda record has no receipt date, but the ORIG approval letter linked from
+  # application_docs (type Letter) states it in its opening paragraph. One row per approved
+  # original NDA/BLA; the transformer downloads each letter and parses the receipt dates.
+  # ==========================================================================
+  - name: fda_approval_review_times
+    pattern: "type=fda_approval_review_times"
+    freshness:
+      type: version
+      probe_url: "https://api.fda.gov/download.json"
+      version_field: "results.drug.drugsfda.export_date"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+
+    comment: >
+      Review time of each FDA-approved original NDA (new drug) and BLA (biologic) application:
+      the date FDA received the application, read from the opening paragraph of its ORIG
+      approval letter ("...New Drug Application (NDA) dated and received August 7, 2020"), and
+      the days from that receipt to approval. One row per application_number whose ORIG
+      submission has status AP; ANDA generics and supplements are not included. review_days
+      counts from the first receipt named in the letter (the original submission), so for an
+      application approved after a complete response it includes the time the sponsor spent
+      resubmitting; final_cycle_review_days counts from the last receipt (the resubmission that
+      was approved) and equals review_days when receipt_count is 1. review_priority is the ORIG
+      submission's STANDARD or PRIORITY designation, null on many older submissions. Letters
+      before about 2001 are often scans with no text layer, and a few letters are gone or name
+      no receipt date: those rows stay with a null received_date and letter_status saying why,
+      so coverage by approval year is measurable. Only CDER letters hosted on accessdata.fda.gov
+      are read; a BLA whose letter is not linked there has letter_status NO_LETTER_LINKED.
+      FK to fda_drug_approvals.application_number.
+
+    columns:
+      - name: application_number
+        type: string
+        nullable: false
+        comment: FK to fda_drug_approvals.application_number — PK part 1
+      - name: submission_number
+        type: string
+        nullable: false
+        comment: PK part 2 — the ORIG submission, almost always "1"
+      - name: approval_date
+        type: date
+        nullable: true
+        comment: Date the ORIG submission reached status AP (approved)
+      - name: received_date
+        type: date
+        nullable: true
+        comment: >
+          Date FDA first received the application, as named in the ORIG approval letter. NULL
+          unless letter_status is OK.
+      - name: last_received_date
+        type: date
+        nullable: true
+        comment: >
+          Receipt date of the last submission the letter names, the resubmission that was
+          approved when there was one; equals received_date when receipt_count is 1.
+      - name: receipt_count
+        type: integer
+        nullable: true
+        comment: Number of receipt dates the letter names; more than 1 means resubmission after a complete response
+      - name: review_days
+        type: integer
+        nullable: true
+        comment: Days from received_date to approval_date
+      - name: final_cycle_review_days
+        type: integer
+        nullable: true
+        comment: Days from last_received_date to approval_date, the FDA clock of the approved cycle
+      - name: review_priority
+        type: string
+        nullable: true
+        comment: STANDARD or PRIORITY for the ORIG submission; NULL on many older submissions
+      - name: submission_class_code
+        type: string
+        nullable: true
+        comment: e.g. TYPE 1 (New Molecular Entity), TYPE 3, BLA
+      - name: letter_status
+        type: string
+        nullable: false
+        comment: >
+          OK (receipt date read), NO_LETTER_LINKED, LETTER_NOT_FOUND (link returns 404/410),
+          NO_TEXT_LAYER (scanned letter), NO_RECEIVED_DATE_IN_TEXT (text read, no receipt
+          sentence matched), RECEIPT_DATE_INCONSISTENT (the letter names a receipt after the
+          approval date, a last receipt before the first, or a review over 12000 days, so it
+          does not describe this approval) or UNREADABLE_PDF
+      - name: letter_url
+        type: string
+        nullable: true
+        comment: The ORIG approval letter the date was read from
+
+    source:
+      type: http
+      url: "{partition_file}"
+      method: GET
+      response:
+        format: TEXT
+      skipResponseBody: true
+      rateLimit:
+        requestsPerSecond: 5.0
+        maxRetries: 3
+        retryOn: [429, 503]
+      rawCache:
+        enabled: false
+
+    hooks:
+      dimensionResolver: "org.apache.calcite.adapter.govdata.health.OpenFdaPartitionResolver"
+      responseTransformer: "org.apache.calcite.adapter.govdata.health.FdaApprovalReviewTimesTransformer"
+
+    dimensions:
+      type:
+        - fda_approval_review_times
       partition_file:
         type: custom
         resolver: "org.apache.calcite.adapter.govdata.health.OpenFdaPartitionResolver"
