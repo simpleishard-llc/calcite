@@ -7210,10 +7210,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if congress.gov public law records show an NDAA enacted each year for 65 consecutive years through the most recent year. False if any year in that span lacks one. Cannot be determined if the starting year is disputed.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse shows an NDAA became law in each of FY2010 through FY2026 (17 consecutive years, P.L. 111-84 through P.L. 119-60, the latter on 2025-12-18). The warehouse has no rows before 2010, so the 65-year start (FY1962) is not checked there. Holland & Knight says the FY2026 NDAA was the \"65th consecutive\" annual authorization.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_number, title, law_number, latest_action_date, latest_action_text FROM law.bills WHERE bill_type IN ('hr','s') AND (title ILIKE '%National Defense Authorization Act for Fiscal Year%') AND law_number IS NOT NULL ORDER BY congress, latest_action_date"
+    },
+    {
+     "label": "Holland & Knight FY2026 NDAA alert",
+     "url": "https://hklaw.com/en/insights/publications/2025/12/fy-2026-national-defense-authorization-act"
+    },
+    {
+     "label": "Congressional Record Dec 18 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6716.htm"
+    }
+   ],
+   "check_run": "q244/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7242,10 +7257,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records of veto overrides over the preceding ten years show the FY2021 NDAA was the only one before the previous day's override. False if any other override of a presidential veto occurred in that decade. Cannot be determined if the period 'last decade' is not defined.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Searches returned no override of any presidential veto in the Dec 2016 to Dec 2026 window other than the FY2021 NDAA and a Dec 17, 2026 override of the Epstein files bill. All of that is from search summaries, with no primary document read. The warehouse query for veto and override actions returned no rows, so it cannot settle the point.",
+   "evidence": [
+    {
+     "label": "Congressional Record Dec 18 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6716.htm"
+    }
+   ],
+   "check_run": "q244/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7274,10 +7294,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the record shows Trump rejected bipartisan Iran war funding language for the FY2027 NDAA and Senate leaders did not plan a vote on the bill, as shown by statements or the Senate schedule. False if the record shows he accepted the language or a vote was scheduled. Cannot be determined if the record does not settle it, because Trump's private position and leaders' intentions may not be documented.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The warehouse shows the House suspension vote on the FY2027 NDAA conference text (H.R. 11244) failed 205-216 on Dec 16, 2026. Nothing I read says Trump rejected bipartisan Iran war funding language or what Senate leaders intend. Searches returned only the July 2026 Senate cloture failure and no December reporting on a Trump rejection.",
+   "evidence": [
+    {
+     "label": "Congressional Record Dec 18 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6716.htm"
+    }
+   ],
+   "check_run": "q244/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7349,10 +7374,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of the FY2027 NDAA extends prohibitions on the President withdrawing troops from NATO without consulting Congress. False if the text lacks that provision. Cannot be determined if the text is unavailable.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "H.R. 11244 Sec. 1222 bars funds to cut US posture in Europe below 76,000 troops, or to withdraw equipment from the European Command area, until the Secretary of Defense submits certifications and assessments to Congress. The certification requires \"appropriate coordination with all NATO allies\". The House-passed H.R. 8800 Sec. 1232 is titled \"Extension and modification of oversight of United States military posture in Europe\". The text speaks of Europe force posture rather than \"withdrawal from NATO\", so the wording is a paraphrase. It also does not contain the speaker's exact phrase about consulting Congress.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND title ILIKE '%National Defense Authorization Act for Fiscal Year 2027%'"
+    },
+    {
+     "label": "H.R. 11244 introduced text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
+    },
+    {
+     "label": "H.R. 8800 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr8800eh/html/BILLS-119hr8800eh.htm"
+    }
+   ],
+   "check_run": "q244/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7381,10 +7421,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Ukrainian official reports (the Ukrainian Air Force, regional authorities, or the UN Human Rights Monitoring Mission) show Russian drone and artillery attacks killed 12 Ukrainians and injured at least 73 in the 24 hours before the speech. False if the reported casualty counts differ. Cannot be determined if no 24-hour tally exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Kyiv Independent's December 17 tally says Russian attacks killed 12 people and injured at least 73 across Ukraine over the past day. It credits regional governors and the Air Force. The regional breakdown sums to 12 killed. Its listed injury counts sum to 72, one short of 73, and the 73rd may be the carbon-monoxide case. The figures match exactly, but this is a news compilation of official reports, not a UN or Air Force tally. The speech is dated December 18 and the tally December 17, so the 24-hour window is not confirmed to the hour.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Shaheen, Dec 18 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6716.htm"
+    },
+    {
+     "label": "Kyiv Independent, Russian attacks kill 12, injure 73",
+     "url": "https://kyivindependent.com/russian-attacks-kill-12-injure-73-across-ukraine-over-past-day-as-moscow-continues-targeting-energy-sector/"
+    }
+   ],
+   "check_run": "q245/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7413,10 +7462,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Pentagon legislative requests or testimony for the FY2027 NDAA list the matter Shaheen refers to as the Pentagon's top request. False if the Pentagon's submitted priorities rank another item first. Cannot be determined if the record does not settle it, because 'No. 1 demand' may not be ranked in any published document.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "I found no Pentagon document that ranks requests and puts renaming first. Shaheen's sentence is about changing the Pentagon's name to the Department of War. The White House statement of administration policy on H.R. 8800 calls that renaming one item among many, and it names three Defense Strategy priorities that do not include it. Breaking Defense reports the House's December NDAA text rolled back the renaming effort. Nothing I read shows another item ranked first, so the test lands on \"cannot be determined\" and \"No. 1 demand\" is not settled either way.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Shaheen, Dec 18 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6716.htm"
+    },
+    {
+     "label": "White House statement of administration policy on H.R. 8800",
+     "url": "https://www.whitehouse.gov/wp-content/uploads/2026/07/SAP-HR8800.pdf"
+    },
+    {
+     "label": "Breaking Defense on the House and Senate FY27 NDAAs",
+     "url": "https://breakingdefense.com/2026/12/in-1-1t-defense-policy-bill-no-defense-department-renaming-or-iran-restrictions/"
+    }
+   ],
+   "check_run": "q245/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7445,10 +7507,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if appropriations law in force shows the Pentagon funded through a continuing resolution running through March 2027. False if the continuing resolution ends on a different date or defense has full-year appropriations. Cannot be determined if the continuing resolution's text cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The enrolled H.R. 1520 (Further Continuing Appropriations Act, 2027, enacted December 12, 2026) strikes the date in section 106(3) of P.L. 119-103 and inserts March 19, 2027. Its full-year appropriations divisions are legislative branch and military construction/VA, not the main defense bill. The Yahoo news copy of the White House statement says most government operations are funded until March 19. The warehouse lists P.L. 119-163 with enactment date 2026-12-12 but a null expiration date.",
+   "evidence": [
+    {
+     "label": "fiscal.continuing_resolutions (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#continuing_resolutions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM fiscal.continuing_resolutions WHERE fiscal_year >= 2026 ORDER BY enactment_date"
+    },
+    {
+     "label": "Enrolled H.R. 1520, govinfo",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm"
+    },
+    {
+     "label": "Trump signs stopgap bill (Yahoo copy of the govconwire story)",
+     "url": "https://www.yahoo.com/news/politics/articles/trump-signs-stopgap-funding-bill-211820632.html"
+    },
+    {
+     "label": "Congressional Record, Shaheen, Dec 18 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6716.htm"
+    }
+   ],
+   "check_run": "q245/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7511,10 +7592,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Hawaii Department of Land and Natural Resources or USDA Forest Service surveys show Rapid Ohia Death killed millions of ohia trees in Hawaii. False if the surveys show far fewer. Cannot be determined if the record does not settle it, because surveys estimate affected acreage more than a tree count.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "USFS says the disease \"has killed over 1 million ōhiʻa trees, mostly on Hawaiʻi Island\", and USGS says \"more than one million trees have been estimated as killed\". Both give about one million, not an explicit multi-million total, and the 2016 DLNR survey reports acreage (about 34,000 acres), not a tree count. Whether \"millions\" fits \"over 1 million\" turns on how loosely the plural is read.",
+   "evidence": [
+    {
+     "label": "USFS feature on invasive fungi and Hawaiian trees",
+     "url": "https://www.fs.usda.gov/about-agency/features/battling-invasive-fungi-save-native-hawaiian-trees"
+    },
+    {
+     "label": "USGS, Rapid ohia death in Hawaii",
+     "url": "https://www.usgs.gov/publications/rapid-ohia-death-hawaii"
+    },
+    {
+     "label": "DLNR 2016 aerial survey release",
+     "url": "https://dlnr.hawaii.gov/dofaw/fw-announcements/aerial-survey-of-big-island-forests-shows-rapid-ohia-death-spread/"
+    },
+    {
+     "label": "Congressional Record, 2026-12-18",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6718-2.htm"
+    }
+   ],
+   "check_run": "q246/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7545,10 +7643,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Hawaii forest surveys (USFS or DLNR) show ohia lehua make up about 80 percent of native forest. False if the surveys give a materially different share. Cannot be determined if the record does not settle it, because published estimates vary by definition of native forest.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The DLNR ōhiʻa lehua page states the species is \"the most common native Hawaiian tree, comprising 80% of Hawaiʻi's native forests.\" That matches the claimed share, and the page does not hedge the figure.",
+   "evidence": [
+    {
+     "label": "DLNR, Ōhiʻa lehua species page",
+     "url": "https://dlnr.hawaii.gov/forestry/plants/ohia-lehua/"
+    },
+    {
+     "label": "Congressional Record, 2026-12-18",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6718-2.htm"
+    }
+   ],
+   "check_run": "q246/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7579,10 +7686,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of H.R. 375 on congress.gov directs Interior to partner with USDA and the State of Hawaii on research and control of Rapid Ohia Death. False if the text names different agencies or lacks that directive. Cannot be determined if the passed text is unavailable.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Section 3 of H.R. 375 (Senate-referred text) reads \"The Secretary of the Interior shall partner and collaborate with the Secretary of Agriculture and the State to address Rapid Ohia Death\", and the Act defines \"State\" as Hawaii. Section 4 adds research and control-area directives to USGS, FWS and the Forest Service, so the statement's summary of the directive holds. The passed text was not separately read, only the Senate-referred version.",
+   "evidence": [
+    {
+     "label": "H.R. 375 as referred in Senate (RFS), govinfo",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr375rfs/html/BILLS-119hr375rfs.htm"
+    },
+    {
+     "label": "Congressional Record, 2026-12-18",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6718-2.htm"
+    }
+   ],
+   "check_run": "q246/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7681,10 +7797,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if federal land data (BLM or the Congressional Research Service on federal land ownership) show about 85 percent of Nevada is federal land. False if the data show a materially different share. Cannot be determined if sources round the figure differently.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "CRS report R42346 (2026 edition) lists Nevada at 79.8% federal land (56,081,005 of 70,264,320 acres), and the warehouse table gives the same figure. That is about five points below the 85% stated. CRS counts only BLM, Forest Service, Fish and Wildlife Service, National Park Service and DOD land, and publishes no state breakdown for other federal agencies, so a figure a little above 79.8% is possible but the report does not show 85%.",
+   "evidence": [
+    {
+     "label": "lands.federal_land_acreage_by_state (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/lands/#federal_land_acreage_by_state-table",
+     "askamerica": true,
+     "sql": "SELECT f.state_total_acres, f.federal_acres, f.blm_acres, ROUND(100.0*f.federal_acres/f.state_total_acres,2) AS pct FROM lands.federal_land_acreage_by_state f JOIN geo.state_ref s ON s.state_fips=f.state_fips WHERE s.state_abbr='NV'"
+    },
+    {
+     "label": "CRS R42346 Federal Land Ownership (everycrsreport copy, 2026-09-14)",
+     "url": "https://www.everycrsreport.com/files/2026-09-14_R42346_336f754f9a0a5c5e48b254e0f7164c6e30465cf2.html"
+    },
+    {
+     "label": "Congressional Record 2026-12-18",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6720-2.htm"
+    }
+   ],
+   "check_run": "q247/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7715,10 +7846,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Congressional Record and congress.gov show the Senate concurred in the House amendment to H.R. 2317, clearing it for the President. False if the bill still requires further House or Senate action. Cannot be determined if the final status is unclear.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Congressional Record for Dec. 18, 2026 shows the Senate agreed to the motion to concur in the House amendment to the Senate amendment to H.R. 2317, and Rosen states only the President's signature remains. A bill tracker (not a primary source) gives the sequence Senate Dec. 3, House Dec. 16 (struck sec. 915), Senate concurred Dec. 18, and says both chambers passed the same text. I did not fetch congress.gov, which refuses automated fetches.",
+   "evidence": [
+    {
+     "label": "Congressional Record 2026-12-18",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6720-2.htm"
+    },
+    {
+     "label": "More Than Just Parks H.R. 2317 tracker (secondary)",
+     "url": "https://morethanjustparks.com/bill-tracker/hr-2317"
+    }
+   ],
+   "check_run": "q247/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7749,10 +7889,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of the Northern Nevada lands package (H.R. 2317) designates or conserves more than 600,000 acres in total, as shown by its acreage provisions or CBO. False if the acreage in the text is lower. Cannot be determined if the record does not settle it, because 'conserve' may be read differently for wilderness, conservation areas, or other designations.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Senate text of H.R. 2317 designates about 259,500 acres of wilderness (Washoe wilderness areas 25,217 + 49,483 + 6,343 + 30,000 = 111,043 acres, plus Burbank Canyons 12,392 and the Pershing wilderness areas) and establishes five national conservation areas totaling about 485,287 acres (111,606 + 118,892 + 214,544 + 10,245 + 30,000). The two sum to about 744,800 acres. Even if all the Washoe wilderness lies inside the conservation areas, the union is about 633,700 acres, above 600,000. The bill also puts about 22,900 acres into trust for tribes, per the tracker. \"Conserve\" is read here as wilderness plus national conservation area designations.",
+   "evidence": [
+    {
+     "label": "H.R. 2317 Engrossed Amendment Senate (Dec. 3, 2026)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr2317eas/html/BILLS-119hr2317eas.htm"
+    },
+    {
+     "label": "H.R. 2317 as passed House (eh)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr2317eh/html/BILLS-119hr2317eh.htm"
+    },
+    {
+     "label": "More Than Just Parks tracker (secondary, for the wilderness total)",
+     "url": "https://morethanjustparks.com/bill-tracker/hr-2317"
+    },
+    {
+     "label": "Congressional Record 2026-12-18",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6720-2.htm"
+    }
+   ],
+   "check_run": "q247/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7783,10 +7940,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of the Truckee Meadows Public Lands Management Act (as part of H.R. 2317) protects more than 500,000 acres. False if the acreage protected is lower. Cannot be determined if the text and maps do not give a single total.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Title VIII (Truckee Meadows) of the Senate text gives per-area acreages but no total. It establishes five national conservation areas of about 485,287 acres (under 500,000) and designates 111,043 acres of wilderness in Washoe County. These sum to about 596,330 acres, but the maps pair each wilderness with a conservation area and Granite-Banjo is 30,000 acres in both. If the wilderness lies inside the conservation areas, the total is about 485,000 acres, below 500,000; if the two are additive, it is about 596,000, above 500,000. The text does not state which.",
+   "evidence": [
+    {
+     "label": "H.R. 2317 Engrossed Amendment Senate (Dec. 3, 2026), Title VIII secs. 831 and 841",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr2317eas/html/BILLS-119hr2317eas.htm"
+    },
+    {
+     "label": "Congressional Record 2026-12-18",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6720-2.htm"
+    },
+    {
+     "label": "More Than Just Parks tracker (secondary)",
+     "url": "https://morethanjustparks.com/bill-tracker/hr-2317"
+    }
+   ],
+   "check_run": "q247/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
