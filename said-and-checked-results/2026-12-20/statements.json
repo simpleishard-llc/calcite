@@ -11286,10 +11286,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of S. 6085 (NDO Fairness Act) on congress.gov requires all nondisclosure orders nationwide to be evaluated by an independent judge. False if the text covers fewer orders or lacks judicial review. Cannot be determined if the text is unavailable.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "S. 6085 as printed in the Record rewrites only 18 U.S.C. 2705(b), the preclusion-of-notice orders served on electronic communications and remote computing providers. For those orders it requires a court's written determination, based on specific facts, that no less restrictive alternative exists, and the court must have reviewed the underlying warrant, order or subpoena. It does not reach other nondisclosure orders, so \"all nondisclosure orders nationwide\" is confirmed only for 2705(b) orders. Whether \"all\" means all 2705(b) orders or all NDOs is a reading of the quantifier, and I did not survey the other federal nondisclosure authorities. The test's False branch (\"covers fewer orders\") literally fits, but it is a loose-quantifier question, so I did not grade it contradicted.",
+   "evidence": [
+    {
+     "label": "Congressional Record, Dec 18 2026, S6732-S6734 (S. 6085 text)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6732-4.htm"
+    }
+   ],
+   "check_run": "q273/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11318,10 +11323,49 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of the House and Senate versions of the FY2027 NDAA both contain the NDO Fairness Act language. False if either version lacks it. Cannot be determined if either version's text cannot be located.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "I read the House-passed NDAA (H.R. 8800, engrossed) and the Senate-reported NDAA (S. 4784) directly. Neither contains section 2705(b) or \"preclusion of notice\" language; their only \"nondisclosure\" hits concern privatized military housing and other unrelated provisions. The December House vehicle, H.R. 11244 (introduced Dec 8; failed on suspension Dec 16, 205-216), does contain it as Sec. 10041, \"Preclusion of notice\", rewriting 2705(b). Still open: whether a Senate-side December text also carries the language. I found none, and the SA 6017 Grassley-Durbin amendment text was not available (the SA 6017 row in law.bill_amendments is empty).",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, title, latest_action_text, latest_action_date FROM law.bills WHERE congress=119 AND ((bill_type='s' AND bill_number=6085) OR title ILIKE '%National Defense Authorization Act for Fiscal Year 2027%') FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "law.bill_text_versions (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, version_type, version_date, url FROM law.bill_text_versions WHERE congress=119 AND ((bill_type='s' AND bill_number IN (4784,6085)) OR (bill_type='hr' AND bill_number IN (8800,11244))) ORDER BY bill_type, bill_number, version_date"
+    },
+    {
+     "label": "law.bill_amendments (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_amendments-table",
+     "askamerica": true,
+     "sql": "SELECT amendment_type, amendment_number, sponsor_name, purpose, description, latest_action_text, latest_action_date FROM law.bill_amendments WHERE congress=119 AND bill_type='s' AND bill_number=4784 AND amendment_number IN (6017) FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "H.R. 8800 engrossed in House (search of full text)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr8800eh/xml/BILLS-119hr8800eh.xml"
+    },
+    {
+     "label": "S. 4784 reported to Senate (search of full text)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4784rs/xml/BILLS-119s4784rs.xml"
+    },
+    {
+     "label": "H.R. 11244 as introduced (search of full text)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/xml/BILLS-119hr11244ih.xml"
+    },
+    {
+     "label": "Senate Judiciary press release, June 24 2026",
+     "url": "https://www.judiciary.senate.gov/press/rep/releases/grassley-durbin-advance-bipartisan-packages-in-national-defense-authorization-act-to-crack-down-on-crime-and-protect-kids-online"
+    },
+    {
+     "label": "Congressional Record, Dec 18 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6732-4.htm"
+    }
+   ],
+   "check_run": "q273/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
