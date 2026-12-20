@@ -13047,6 +13047,152 @@ partitionedTables:
         catalogType: hadoop
         overwritePartitions: true
 
+  - name: medicaid_sdp_preprints
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=medicaid_sdp_preprints/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+    comment: >
+      Medicaid state directed payment (SDP) preprints approved by CMS under 42 CFR 438.6(c), one
+      row per approved preprint (about 1,200 from 2020 on, new, renewal and amendment): the state,
+      SDP identifier, approval and effective dates, the state rating period the payment covers,
+      payment type (fee schedule, value-based payment, uniform increase), provider class
+      (inpatient/outpatient hospital, nursing facility, professional services at an academic
+      medical center, behavioral health, ...) and the CMS description. This is the table behind
+      claims about how large state directed payments are, which states use them most and what
+      share goes to hospitals. stated_amount_usd is the dollar cap read from the description
+      ("... separate payment term amount up to $8,183,729") and covers the whole rating period
+      or periods of the preprint; it is the approved ceiling, not paid spending. amount_basis
+      says whether it was read: stated, not_stated (a fee schedule or percentage with no dollar
+      figure, about 29 percent of rows) or ambiguous (several figures in one paragraph, not
+      summed). A state's yearly SDP total is therefore a partial figure: renewals and amendments
+      of the same arrangement are separate rows with overlapping rating periods, so a plain sum
+      over approval years double counts, and approved preprints in the listing since 2020 total
+      roughly 140 billion dollars of stated caps with rating periods starting in 2025. Filter to
+      the latest preprint per arrangement before totalling. state_abbr comes from CMS's own state
+      field (state_basis = listing), the identifier prefix when CMS lists no state, and one
+      preprint lists a state that differs from its prefix (listing_conflicts_identifier). The
+      medicaid.gov listing answers HTTP 403 to non-browser clients, so it is read through a headed
+      browser session. Source:
+      https://www.medicaid.gov/medicaid/managed-care/guidance/state-directed-payments/approved-state-directed-payment-preprints
+      (public domain).
+
+    dimensions:
+      type:
+        - medicaid_sdp_preprints
+
+    columns:
+      - name: node_id
+        type: long
+        nullable: false
+        comment: medicaid.gov content node id of the listing entry; PK (sdp_identifier is not unique, CMS reuses truncated identifiers such as OR_Fee_)
+      - name: sdp_identifier
+        type: string
+        nullable: false
+        comment: CMS SDP identifier as printed, e.g. SC_Fee_Oth3_New_20240701-20250630 (state, payment type, provider class, review type, rating period)
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: 2-letter state, DC or PR code (FK to geo.state_ref); see state_basis for where it came from
+      - name: state_basis
+        type: string
+        nullable: false
+        comment: listing (CMS state field), identifier_prefix (CMS lists "No state") or listing_conflicts_identifier (CMS state field differs from the identifier prefix; the state field is used)
+      - name: state_name
+        type: string
+        nullable: true
+        comment: State name as CMS lists it; null where CMS lists "No state"
+      - name: description
+        type: string
+        nullable: false
+        comment: CMS description of the arrangement, paragraphs joined with " | "
+      - name: approval_date
+        type: date
+        nullable: true
+        comment: Date CMS approved the preprint; null where CMS prints "No Approval Date"
+      - name: effective_date
+        type: date
+        nullable: true
+        comment: Date the arrangement takes effect; null where CMS prints "No Effective Date"
+      - name: rating_period_start
+        type: date
+        nullable: true
+        comment: First day of the state rating period (for a multi-period approval, of the first period); null where CMS gives none
+      - name: rating_period_end
+        type: date
+        nullable: true
+        comment: Last day of the state rating period (for a multi-period approval, of the last period); null where CMS gives none
+      - name: payment_types
+        type: string
+        nullable: true
+        comment: Payment types, "; " separated (Fee schedule, Value-based payment, ...)
+      - name: review_type
+        type: string
+        nullable: true
+        comment: New, Renewal, Amendment or Proposal
+      - name: approval_period
+        type: string
+        nullable: true
+        comment: Single Rating Period or Multiple Rating Period
+      - name: provider_classes
+        type: string
+        nullable: true
+        comment: Provider classes, "; " separated (Inpatient hospital service, Outpatient hospital service, Nursing facility service, Other, ...)
+      - name: approval_package_url
+        type: string
+        nullable: true
+        comment: medicaid.gov URL of the approval package PDF; null where CMS lists none
+      - name: stated_amount_usd
+        type: long
+        nullable: true
+        comment: Dollar cap stated in the description, summed over its paragraphs, for the whole rating period(s); null unless amount_basis is stated
+      - name: amount_basis
+        type: string
+        nullable: false
+        comment: stated, not_stated (no dollar figure in the description) or ambiguous (several or malformed figures in one paragraph)
+      - name: type
+        type: string
+        nullable: false
+        comment: 'Always "medicaid_sdp_preprints"'
+
+    source:
+      type: http
+      # The URL is never fetched by the ETL: the streaming transformer reads the listing pages
+      # through a headed browser session (medicaid.gov answers HTTP 403 to non-browser clients).
+      # Headed Chrome needs a display (DISPLAY or WAYLAND_DISPLAY).
+      url: "https://www.medicaid.gov/medicaid/managed-care/guidance/state-directed-payments/approved-state-directed-payment-preprints"
+      method: GET
+      parameters:
+        browserScript: "${SSA_BROWSER_SCRIPT:}"
+        browserNodeCommand: "${SSA_NODE_COMMAND:node}"
+        browserChromeExecutable: "${SSA_CHROME_EXECUTABLE:}"
+        browserRequestDelayMs: "${SSA_REQUEST_DELAY_MS:4000}"
+        browserEntryPageUrl: "https://www.medicaid.gov/medicaid/managed-care/guidance/state-directed-payments/approved-state-directed-payment-preprints"
+      response:
+        format: TEXT
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.health.MedicaidSdpPreprintsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=medicaid_sdp_preprints/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/health"
+        tableName: medicaid_sdp_preprints
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        overwritePartitions: true
+
 # ============================================================================
 # Views
 # ============================================================================
@@ -13807,6 +13953,15 @@ constraints:
 
   nhe_summary:
     primaryKey: [year, measure, item]
+
+  medicaid_sdp_preprints:
+    primaryKey: [node_id]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_abbr]
+        comment: Links the preprint's state to geographic data
 
   rxnorm_drugs:
     primaryKey: [type, rxcui]

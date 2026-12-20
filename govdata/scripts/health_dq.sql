@@ -5454,3 +5454,56 @@ SELECT 'health', 'food_insecurity_state', 'T7_one_national_row',
   CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Periods without exactly one national row'
 FROM (SELECT COUNT(*) AS bad FROM (SELECT period_start_year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/food_insecurity_state', allow_moved_paths := true) GROUP BY period_start_year HAVING SUM(CASE WHEN geo_level = 'national' THEN 1 ELSE 0 END) <> 1));
 
+
+-- ============================================================================
+-- TABLE: medicaid_sdp_preprints (new Dec 2026) — issue #2270
+-- One row per CMS-approved SDP preprint (1,216 at build time). Excluded from T4/T5: type.
+-- ============================================================================
+INSERT INTO dq_results
+SELECT 'health', 'medicaid_sdp_preprints', 'T1_existence', CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/medicaid_sdp_preprints', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'medicaid_sdp_preprints', 'T2_row_count', CASE WHEN n >= 1200 THEN 'pass' ELSE 'fail' END, n, 1216, 'Listing held 1216 preprints at build time'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/medicaid_sdp_preprints', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/medicaid_sdp_preprints', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'health', 'medicaid_sdp_preprints', 'T4_all_null_cols', CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/medicaid_sdp_preprints', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+
+INSERT INTO dq_results
+SELECT 'health', 'medicaid_sdp_preprints', 'T5_all_same_value', CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/medicaid_sdp_preprints', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type')));
+
+INSERT INTO dq_results
+SELECT 'health', 'medicaid_sdp_preprints', 'T6_pk_nulls', CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL node_id/state_abbr/amount_basis rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/medicaid_sdp_preprints', allow_moved_paths := true) WHERE node_id IS NULL OR state_abbr IS NULL OR amount_basis IS NULL);
+
+INSERT INTO dq_results
+SELECT 'health', 'medicaid_sdp_preprints', 'T8_pk_duplicates', CASE WHEN d = 0 THEN 'pass' ELSE 'fail' END, d, 0, 'Duplicate node_id keys'
+FROM (SELECT COUNT(*) AS d FROM (SELECT node_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/medicaid_sdp_preprints', allow_moved_paths := true) GROUP BY ALL HAVING COUNT(*) > 1));
+
+-- T7 regression guard: stated caps for rating periods starting in 2025 sum to about 144 billion
+-- dollars across all preprints (new, renewal, amendment) at build time; amounts must not be negative.
+INSERT INTO dq_results
+SELECT 'health', 'medicaid_sdp_preprints', 'T7_amounts_plausible',
+  CASE WHEN neg = 0 AND bil BETWEEN 100 AND 200 AND stated > 700 THEN 'pass' ELSE 'fail' END, bil, 144,
+  'No negative amounts (CMS states $0 on a few preprints); 2025 rating-period stated caps 100-200 billion; >700 rows with a stated amount'
+FROM (SELECT
+  COUNT(*) FILTER (WHERE stated_amount_usd < 0) AS neg,
+  SUM(stated_amount_usd) FILTER (WHERE year(rating_period_start) = 2025) / 1e9 AS bil,
+  COUNT(*) FILTER (WHERE amount_basis = 'stated') AS stated
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/medicaid_sdp_preprints', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'medicaid_sdp_preprints', 'T7_stated_has_amount', CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'amount_basis = stated iff stated_amount_usd is not null'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/medicaid_sdp_preprints', allow_moved_paths := true) WHERE (amount_basis = 'stated') <> (stated_amount_usd IS NOT NULL));
