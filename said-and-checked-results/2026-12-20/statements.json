@@ -4161,10 +4161,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if SBA records or reports show a 66-day funding shortfall in the Disaster Loan Program in 2024 after Hurricane Helene, affecting 97 percent of North Carolina applicants. False if SBA data show a different duration or share. Cannot be determined if SBA does not publish applicant-level data by state.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The SBA Inspector General's report 25-19 gives the funding lapse as October 14 to December 21, 2024, and says applicants waited an average of 66 days for disbursement; the \"66 days\" matches the average wait, not the lapse length (about 68 days). The 97 percent figure appears only in Budd's own hearing remarks, and I found no SBA or Inspector General figure for it.",
+   "evidence": [
+    {
+     "label": "Congressional Record S6706",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6706.htm"
+    },
+    {
+     "label": "SBA OIG Report 25-19",
+     "url": "https://www.oversight.gov/sites/default/files/documents/reports/2025-06/SBA%20OIG%20Report%2025-19.pdf"
+    },
+    {
+     "label": "Senate Hearing 119-331",
+     "url": "https://www.govinfo.gov/content/pkg/CHRG-119shrg63079/html/CHRG-119shrg63079.htm"
+    },
+    {
+     "label": "SBA release 25-04",
+     "url": "https://www.sba.gov/article/2024/10/15/sba-exhausts-funds-new-disaster-loans"
+    }
+   ],
+   "check_run": "q226/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4193,10 +4210,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if SBA disaster loan data for the two years before December 2026 show over $2.8 billion in loans for storms under disaster declarations. False if the total is materially lower. Cannot be determined if SBA data do not isolate storm loans under declarations for that window.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "SBA physical-disaster loans (program 59.008) from December 20, 2024 through September 30, 2026 total about $5.36 billion in face value on a row basis ($6.27 billion with one row per award), which exceeds $2.8 billion. The table does not separate storm loans from other declared disasters, so the \"storms\" subset cannot be isolated.",
+   "evidence": [
+    {
+     "label": "fiscal.usaspending_assistance (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#usaspending_assistance-table",
+     "askamerica": true,
+     "sql": "SELECT cfda_number, SUM(face_value_of_loan) face, COUNT(*) n, COUNT(DISTINCT assistance_award_unique_key) awards, MIN(action_date) mn, MAX(action_date) mx FROM fiscal.usaspending_assistance WHERE cfda_number IN ('59.008','59.012') AND action_date >= DATE '2024-12-20' AND action_date <= DATE '2026-12-20' GROUP BY cfda_number"
+    },
+    {
+     "label": "fiscal.usaspending_assistance (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#usaspending_assistance-table",
+     "askamerica": true,
+     "sql": "SELECT cfda_number, SUM(face_value_of_loan) face, COUNT(*) n, COUNT(DISTINCT assistance_award_unique_key) awards, MIN(action_date) mn, MAX(action_date) mx FROM fiscal.usaspending_assistance WHERE cfda_number IN ('59.008','59.012') AND action_date >= DATE '2024-12-20' AND action_date <= DATE '2026-12-20' GROUP BY cfda_number"
+    },
+    {
+     "label": "fiscal.usaspending_assistance (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#usaspending_assistance-table",
+     "askamerica": true,
+     "sql": "SELECT SUM(f) face_per_award, COUNT(*) n FROM (SELECT assistance_award_unique_key, MAX(face_value_of_loan) f FROM fiscal.usaspending_assistance WHERE cfda_number='59.008' AND action_date >= DATE '2024-12-20' GROUP BY assistance_award_unique_key) t"
+    },
+    {
+     "label": "Congressional Record S6706",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6706.htm"
+    }
+   ],
+   "check_run": "q226/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4225,10 +4265,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of H.R. 4238 (Disaster Loan Accountability and Reform Act) on congress.gov requires annual appropriations for the SBA Disaster Loan Program. False if the text lacks that requirement or makes it optional. Cannot be determined if the bill text is unavailable.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "The introduced, reported and Senate-placed (Calendar No. 448) texts of H.R. 4238 contain no requirement for annual appropriations to the SBA Disaster Loan Program. They require separate budget-request statements, a notice to Congress when the unobligated balance is low, and GAO and Inspector General reports. The Senate bill S. 300 was not read.",
+   "evidence": [
+    {
+     "label": "H.R. 4238 introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr4238ih/html/BILLS-119hr4238ih.htm"
+    },
+    {
+     "label": "H.R. 4238 reported",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr4238rh/xml/BILLS-119hr4238rh.xml"
+    },
+    {
+     "label": "H.R. 4238 placed on Senate calendar",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr4238pcs/html/BILLS-119hr4238pcs.htm"
+    },
+    {
+     "label": "Congressional Record S6706",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6706.htm"
+    }
+   ],
+   "check_run": "q226/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4257,10 +4314,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the statute governing the SBA Disaster Loan Program (Small Business Act section 7(b)) and SBA procedures show FEMA has no role in the process, including in referral of applicants or declarations. False if the law or procedures show FEMA plays any part, such as through disaster declarations or applicant referrals. Cannot be determined if the record does not settle it, because 'play a part' is open to interpretation.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Federal rules (13 CFR 123.3) list a presidential major disaster declaration, which FEMA administers, as one route to SBA disaster loans, and the SBA Inspector General describes FEMA and SBA running recovery centers together. In the same remarks Budd says his bill 'only deals with the Small Business Administration', so on the reading that 'this process' means the bill's funding safeguards, FEMA has no part; the record does not settle which process was meant.",
+   "evidence": [
+    {
+     "label": "13 CFR 123.3",
+     "url": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-13?part=123&section=123.3"
+    },
+    {
+     "label": "SBA OIG Report 25-19",
+     "url": "https://www.oversight.gov/sites/default/files/documents/reports/2025-06/SBA%20OIG%20Report%2025-19.pdf"
+    },
+    {
+     "label": "SBA release 25-310",
+     "url": "https://www.sba.gov/article/2025/03/01/sba-reopens-deadlines-physical-damage-loans-disaster-affected-areas-impacted-2024-federal-funding-0"
+    },
+    {
+     "label": "Congressional Record S6706",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6706.htm"
+    }
+   ],
+   "check_run": "q226/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4291,10 +4365,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show a Hurricane Helene supplemental appropriations bill stalled by Senate Democrats and that the funds withheld from Western North Carolina total billions of dollars. False if the record shows the supplemental was blocked by others or the amount is under a billion. Cannot be determined if the record does not settle it, because causation and the amount blocked are matters of dispute.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "I found no Helene or disaster supplemental bill in the warehouse and no Senate vote on one, so neither a Democratic stall nor a \"billions\" total for Western North Carolina is recorded. WUNC confirms Helene funding was left out of the stopgap and cites a $10 billion state request, which is not a bill amount, and who blocked it is the disputed point.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, title, origin_chamber, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND (title ILIKE '%supplemental%' OR title ILIKE '%Helene%' OR title ILIKE '%disaster supplemental%') ORDER BY latest_action_date DESC"
+    },
+    {
+     "label": "Congressional Record S6706, Dec 18 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6706.htm"
+    },
+    {
+     "label": "WUNC, Dec 13 2026",
+     "url": "https://www.wunc.org/2026-12-13/despite-bipartisan-support-helene-funding-left-out-of-bill-to-avoid-government-shutdown"
+    },
+    {
+     "label": "Senate roll call 300",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00300.xml"
+    }
+   ],
+   "check_run": "q227/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4323,10 +4416,39 @@
    "kind": "premised_prediction",
    "premise": "Senate Democrats have kept a bipartisan supplemental appropriations bill for disaster aid from moving forward.",
    "test": "True if Senate roll-call votes or cloture records show Senate Democrats blocking a bipartisan supplemental appropriations bill for disaster aid. False if the record shows the bill was not blocked by Democratic votes or no such bill was before the Senate. Cannot be determined if the blocking occurred through unrecorded procedural means such as holds.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "No bipartisan disaster supplemental was before the Senate in the warehouse's bills table, and no recorded cloture or other roll call on one appears between Dec 7 and Dec 16. Where the bill stands and any informal blocking are unrecorded, so the roll-call test cannot show Democrats blocking it. A Dec 17-18 vote is unchecked.",
+   "evidence": [
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT roll_number, vote_date, vote_question, legis_num, vote_result FROM law.member_roll_call_votes WHERE chamber='Senate' AND vote_date >= '2026-12-09' AND lis_member_id='S417' ORDER BY roll_number"
+    },
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 20, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT DISTINCT roll_number, vote_date, vote_question, legis_num, vote_result FROM law.member_roll_call_votes WHERE chamber='Senate' AND year=2026 AND roll_number > 306 AND lis_member_id='S417' ORDER BY roll_number"
+    },
+    {
+     "label": "Congressional Record S6706, Dec 18 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6706.htm"
+    },
+    {
+     "label": "Senate roll call 300",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00300.xml"
+    },
+    {
+     "label": "Senate roll-call menu 119-2",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_lists/vote_menu_119_2.xml"
+    },
+    {
+     "label": "WUNC, Dec 13 2026",
+     "url": "https://www.wunc.org/2026-12-13/despite-bipartisan-support-helene-funding-left-out-of-bill-to-avoid-government-shutdown"
+    }
+   ],
+   "check_run": "q227/askamerica/2026-12-20",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
