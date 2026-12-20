@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Tests pre-daily-release.sh's rerun-once-on-setup-failure CI gate in a scratch repository with a
-# stubbed gh. A run whose failed jobs died resolving a plugin, or never got a runner, is rerun
+# Tests pre-daily-release.sh's rerun-once CI gate in a scratch repository with a
+# stubbed gh. A run whose failed jobs died resolving a plugin, never got a runner, or timed out, is rerun
 # exactly once and waited for; any other failure, a second red, a failing rerun or log read, and --dry-run refuse without a rerun
 # (or without a second one). A rerun that GitHub still reports as the old failed attempt is waited
 # for, within a bound.
@@ -22,6 +22,9 @@ SKIP_JOB='{"name":"skip","conclusion":"skipped","steps":[]}'
 FAILED_JOB='{"name":"win","conclusion":"failure","steps":[{"name":"s"}]}'
 NEVER_JOB='{"name":"mac","conclusion":"cancelled","steps":[]}'
 STARTED_JOB='{"name":"mac","conclusion":"cancelled","steps":[{"name":"s"}]}'
+# hung <minutes> [name]: an ErrorProne job cancelled after running that long
+hung() { echo "{\"name\":\"${2:-ErrorProne (JDK 11, latest Guava)}\",\"conclusion\":\"cancelled\",\"steps\":[{\"name\":\"s\"}],\"startedAt\":\"2026-12-18T21:00:00Z\",\"completedAt\":\"$(date -u -d "2026-12-18T21:00:00Z + $1 minutes" +%Y-%m-%dT%H:%M:%SZ)\"}"; }
+CANCELLED='{"status":"completed","conclusion":"cancelled","url":"http://ci/runs/101","createdAt":"2026-11-18T00:00:00Z"}'
 jobs() { local IFS=,; echo "{\"jobs\":[$*]}" > "$tmp/jobs.json"; }
 
 setup() { # fresh scratch repo + bare origin; gh answers run list from a queue of JSON files
@@ -184,5 +187,25 @@ setup; touch "$tmp/log-fail"; jobs "$NEVER_JOB"
 queue "$RUNNING" "$RUNNING" "$RUNNING" "$RUNNING" "$FAILED" "$RUNNING" "$RUNNING" "$RUNNING" "$RUNNING" "$GREEN"; WAIT=7 run --build-only
 [ "$(cat "$tmp/rc")" -eq 0 ] && [ "$(reruns)" -eq 1 ] && staged \
   && ok "rerun has its own wait budget" || bad "rerun wait budget: rc=$(cat "$tmp/rc") reruns=$(reruns) $(tail -4 "$tmp/out.log")"
+
+# 23. a job stopped at its timeout beside a never-acquired job: rerun once, green, staged, for a
+# run GitHub reports as failed or as cancelled
+for first in "$FAILED" "$CANCELLED"; do
+  setup; touch "$tmp/log-fail"; jobs "$OK_JOB" "$NEVER_JOB" "$(hung 31)"; queue "$first" "$RUNNING" "$GREEN"; run --build-only
+  [ "$(cat "$tmp/rc")" -eq 0 ] && [ "$(reruns)" -eq 1 ] && staged && grep -q "stopped at their timeout: ErrorProne" "$tmp/out.log" \
+    && ok "timed-out job: rerun once, green, staged" || bad "timed-out job: rc=$(cat "$tmp/rc") reruns=$(reruns) $(tail -4 "$tmp/out.log")"
+done
+
+# 24. cancelled sooner than the timeout, or an unknown job name: not rerun
+for job in "$(hung 12)" "$(hung 400 "no such job")"; do
+  setup; touch "$tmp/log-fail"; jobs "$OK_JOB" "$job"; queue "$CANCELLED"; run --build-only
+  [ "$(cat "$tmp/rc")" -eq 3 ] && [ "$(reruns)" -eq 0 ] && ! staged \
+    && ok "cancelled within timeout: no rerun, refused" || bad "cancelled within timeout: rc=$(cat "$tmp/rc") reruns=$(reruns)"
+done
+
+# 25. a cancelled run whose jobs only never started (cancelled by hand or by a newer push): not rerun
+setup; touch "$tmp/log-fail"; jobs "$OK_JOB" "$NEVER_JOB"; queue "$CANCELLED"; run --build-only
+[ "$(cat "$tmp/rc")" -eq 3 ] && [ "$(reruns)" -eq 0 ] && ! staged \
+  && ok "cancelled run, nothing timed out: no rerun" || bad "cancelled never-ran: rc=$(cat "$tmp/rc") reruns=$(reruns)"
 
 exit $fail
