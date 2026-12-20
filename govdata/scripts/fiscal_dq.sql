@@ -2966,12 +2966,12 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/t
 
 INSERT INTO dq_results
 SELECT 'fiscal', 'treasury_debt_by_security_class', 'T7_marketable_sums_to_total',
-  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Months where the marketable classes differ from the Total Marketable line by more than 1 million'
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Months where the marketable classes differ from the Total Marketable line by more than 2 million (Treasury publishes 2009-09-30 with a 1 million rounding gap)'
 FROM (SELECT COUNT(*) AS n FROM (
   SELECT record_date,
     SUM(CASE WHEN security_type = 'Marketable' THEN total_mil_amt END) AS parts,
     MAX(CASE WHEN security_type = 'Total Marketable' THEN total_mil_amt END) AS tot
-  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/treasury_debt_by_security_class', allow_moved_paths := true) GROUP BY record_date) WHERE ABS(parts - tot) > 1);
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/treasury_debt_by_security_class', allow_moved_paths := true) GROUP BY record_date) WHERE ABS(parts - tot) > 2);
 
 -- ─────────────────────────────────────────────────────────────
 -- Final results
