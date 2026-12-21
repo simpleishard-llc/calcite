@@ -73,6 +73,8 @@ INSERT INTO dq_existence_counts SELECT 'poverty_history_national', (SELECT COUNT
 INSERT INTO dq_existence_counts SELECT 'household_income_history_national', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_history_national', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'first_name_frequency', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/first_name_frequency', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'last_name_frequency', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/last_name_frequency', allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_existence_counts SELECT 'household_income_gini_history_national', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_gini_history_national', allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_existence_counts SELECT 'household_income_shares_history_national', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_shares_history_national', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'btos_estimates', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/btos_estimates', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'acs_nativity',            (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_nativity',            allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'acs_marital_status',      (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_marital_status',      allow_moved_paths := true) LIMIT 1) t);
@@ -165,6 +167,8 @@ INSERT INTO dq_row_count_counts SELECT 'poverty_history_national', (SELECT COUNT
 INSERT INTO dq_row_count_counts SELECT 'household_income_history_national', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_history_national', allow_moved_paths := true)), 55;
 INSERT INTO dq_row_count_counts SELECT 'first_name_frequency', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/first_name_frequency', allow_moved_paths := true)), 50000;
 INSERT INTO dq_row_count_counts SELECT 'last_name_frequency', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/last_name_frequency', allow_moved_paths := true)), 150000;
+INSERT INTO dq_row_count_counts SELECT 'household_income_gini_history_national', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_gini_history_national', allow_moved_paths := true)), 55;
+INSERT INTO dq_row_count_counts SELECT 'household_income_shares_history_national', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_shares_history_national', allow_moved_paths := true)), 55;
 INSERT INTO dq_row_count_counts SELECT 'btos_estimates', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/btos_estimates', allow_moved_paths := true)), 100000;
 INSERT INTO dq_row_count_counts SELECT 'acs_nativity',            (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_nativity',            allow_moved_paths := true)), 10000;
 INSERT INTO dq_row_count_counts SELECT 'acs_marital_status',      (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_marital_status',      allow_moved_paths := true)), 10000;
@@ -260,6 +264,8 @@ SELECT 'poverty_history_national' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ
 SELECT 'household_income_history_national' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_history_national', allow_moved_paths := true) LIMIT 1;
 SELECT 'first_name_frequency' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/first_name_frequency', allow_moved_paths := true) LIMIT 1;
 SELECT 'last_name_frequency' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/last_name_frequency', allow_moved_paths := true) LIMIT 1;
+SELECT 'household_income_gini_history_national' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_gini_history_national', allow_moved_paths := true) LIMIT 1;
+SELECT 'household_income_shares_history_national' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_shares_history_national', allow_moved_paths := true) LIMIT 1;
 SELECT 'btos_estimates' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/btos_estimates', allow_moved_paths := true) LIMIT 1;
 SELECT 'acs_nativity'           AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_nativity',           allow_moved_paths := true) LIMIT 1;
 SELECT 'acs_marital_status'     AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_marital_status',     allow_moved_paths := true) LIMIT 1;
@@ -335,6 +341,8 @@ INSERT INTO dq_results SELECT 'census', 'poverty_history_national', 'all_null_co
 INSERT INTO dq_results SELECT 'census', 'household_income_history_national', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_history_national', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'first_name_frequency', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/first_name_frequency', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'last_name_frequency', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/last_name_frequency', allow_moved_paths := true)) WHERE null_percentage = 100.0;
+INSERT INTO dq_results SELECT 'census', 'household_income_gini_history_national', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_gini_history_national', allow_moved_paths := true)) WHERE null_percentage = 100.0;
+INSERT INTO dq_results SELECT 'census', 'household_income_shares_history_national', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_shares_history_national', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'btos_estimates', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/btos_estimates', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'acs_nativity', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_nativity', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'acs_marital_status', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_marital_status', allow_moved_paths := true)) WHERE null_percentage = 100.0;
@@ -430,6 +438,8 @@ INSERT INTO dq_results SELECT 'census', 'household_income_history_national', 'al
 INSERT INTO dq_results SELECT 'census', 'first_name_frequency', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/first_name_frequency', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name NOT IN ('type', 'census_year');
 -- census_year is the constant 2020 of this one-snapshot release
 INSERT INTO dq_results SELECT 'census', 'last_name_frequency', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/last_name_frequency', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name NOT IN ('type', 'census_year');
+INSERT INTO dq_results SELECT 'census', 'household_income_gini_history_national', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_gini_history_national', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type' ;
+INSERT INTO dq_results SELECT 'census', 'household_income_shares_history_national', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_shares_history_national', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type' ;
 INSERT INTO dq_results SELECT 'census', 'btos_estimates', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/btos_estimates', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
 INSERT INTO dq_results SELECT 'census', 'acs_nativity', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_nativity', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
 INSERT INTO dq_results SELECT 'census', 'acs_marital_status', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_marital_status', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
@@ -1449,6 +1459,46 @@ INSERT INTO dq_results
 SELECT 'census', 'household_income_history_national', 'pk_duplication',
   CASE WHEN dups = 0 THEN 'pass' ELSE 'fail' END, CAST(dups AS VARCHAR), '0', 'duplicate (year, vintage) keys'
 FROM (SELECT COUNT(*) AS dups FROM (SELECT year, vintage FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_history_national', allow_moved_paths := true) GROUP BY 1, 2 HAVING COUNT(*) > 1));
+
+-- household_income_gini_history_national: all-races Gini reproduces the published anchors
+-- (1967 0.397 and 2023 0.485); every Gini is a fraction between 0 and 1
+INSERT INTO dq_results
+SELECT 'census', 'household_income_gini_history_national', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, CAST(bad AS VARCHAR), '0',
+  'rows with a bad vintage, an out-of-range Gini, or an anchor mismatch'
+FROM (
+  SELECT (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_gini_history_national', allow_moved_paths := true)
+          WHERE vintage NOT IN ('primary', 'alternate') OR gini_all_races <= 0 OR gini_all_races >= 1)
+       + (SELECT 2 - COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_gini_history_national', allow_moved_paths := true)
+          WHERE vintage = 'primary' AND ((year = 1967 AND gini_all_races = 0.397)
+             OR (year = 2023 AND gini_all_races = 0.485))) AS bad
+);
+
+INSERT INTO dq_results
+SELECT 'census', 'household_income_gini_history_national', 'pk_duplication',
+  CASE WHEN dups = 0 THEN 'pass' ELSE 'fail' END, CAST(dups AS VARCHAR), '0', 'duplicate (year, vintage) keys'
+FROM (SELECT COUNT(*) AS dups FROM (SELECT year, vintage FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_gini_history_national', allow_moved_paths := true) GROUP BY 1, 2 HAVING COUNT(*) > 1));
+
+-- household_income_shares_history_national: 1967 highest quintile 43.6 and lowest 4.0 reproduce
+-- the published figures; the five quintile shares sum to 100 within rounding
+INSERT INTO dq_results
+SELECT 'census', 'household_income_shares_history_national', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, CAST(bad AS VARCHAR), '0',
+  'rows with a bad vintage, quintile shares not summing to 100, or an anchor mismatch'
+FROM (
+  SELECT (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_shares_history_national', allow_moved_paths := true)
+          WHERE vintage NOT IN ('primary', 'alternate')
+             OR ABS(share_lowest_quintile + share_second_quintile + share_third_quintile
+                    + share_fourth_quintile + share_highest_quintile - 100) > 0.5)
+       + (SELECT 1 - COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_shares_history_national', allow_moved_paths := true)
+          WHERE vintage = 'primary' AND year = 1967 AND share_highest_quintile = 43.6
+            AND share_lowest_quintile = 4.0) AS bad
+);
+
+INSERT INTO dq_results
+SELECT 'census', 'household_income_shares_history_national', 'pk_duplication',
+  CASE WHEN dups = 0 THEN 'pass' ELSE 'fail' END, CAST(dups AS VARCHAR), '0', 'duplicate (year, vintage) keys'
+FROM (SELECT COUNT(*) AS dups FROM (SELECT year, vintage FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_shares_history_national', allow_moved_paths := true) GROUP BY 1, 2 HAVING COUNT(*) > 1));
 
 -- btos_estimates: Q7 (business used AI in the last two weeks), national, period 202624 is
 -- published as 24.6% Yes; every estimate is a percentage; the three geography levels are present.

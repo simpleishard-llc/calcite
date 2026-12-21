@@ -40,7 +40,7 @@ import java.util.regex.Pattern;
 
 /**
  * Base for national time-series tables built from the Census Bureau's CPS ASEC historical
- * workbooks (poverty Table 2, income Table H-5).
+ * workbooks (poverty Table 2, income Tables H-2, H-4 and H-5).
  *
  * <p>The configured source URL is the Census page that links the workbook; this class reads the
  * link from the page and downloads the workbook itself, because the response body is
@@ -123,6 +123,44 @@ public abstract class CpsHistoricalXlsxTransformer implements ResponseTransforme
       out.add(node);
     }
     return out;
+  }
+
+  /**
+   * Walks every row of a single-block sheet whose first cell is a year (optionally followed by
+   * footnote markers), handing each to {@code visitor}. A year listed twice yields a
+   * {@code primary} then an {@code alternate} row, as in {@link #allRacesRows}.
+   */
+  protected static ArrayNode yearRows(Sheet sheet, RowVisitor visitor) {
+    ArrayNode out = MAPPER.createArrayNode();
+    Set<Integer> seen = new HashSet<>();
+    for (int r = 0; r <= sheet.getLastRowNum(); r++) {
+      Row row = sheet.getRow(r);
+      String a = row == null ? null : text(row.getCell(0));
+      Matcher m = a == null ? null : YEAR_CELL.matcher(a);
+      if (m == null || !m.matches()) {
+        continue;
+      }
+      int year = Integer.parseInt(m.group(1));
+      ObjectNode node = MAPPER.createObjectNode();
+      node.put("year", year);
+      node.put("vintage", seen.add(year) ? "primary" : "alternate");
+      visitor.visit(row, node);
+      out.add(node);
+    }
+    return out;
+  }
+
+  /**
+   * Fails the run when a header cell no longer starts with the expected text, so a column
+   * reshuffle in the workbook is an error and not silently mislabelled data.
+   */
+  protected static void requireHeader(Sheet sheet, int rowIndex, int col, String expected) {
+    Row row = sheet.getRow(rowIndex);
+    String h = row == null ? null : text(row.getCell(col));
+    if (h == null || !h.replaceAll("\\s+", " ").startsWith(expected)) {
+      throw new IllegalStateException("column " + col + " header in row " + (rowIndex + 1)
+          + " is '" + h + "', expected '" + expected + "...'");
+    }
   }
 
   /** Fills one year row. */
