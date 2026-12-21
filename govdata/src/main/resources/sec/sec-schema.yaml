@@ -2498,6 +2498,7 @@ views:
       FROM financial_line_items li
       LEFT JOIN filing_contexts fc
         ON li.cik = fc.cik
+        AND li.year = fc.year
         AND li.accession_number = fc.accession_number
         AND li.context_ref = fc.context_id
       JOIN (VALUES
