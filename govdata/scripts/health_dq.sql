@@ -3987,8 +3987,8 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/o
 
 INSERT INTO dq_results
 SELECT 'health', 'oecd_health_expenditure', 'T7_pct_gdp_plausible',
-  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END, n, 0, 'PT_B1GQ rows outside (0, 40] percent of GDP'
-FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/oecd_health_expenditure', allow_moved_paths := true) WHERE unit_measure = 'PT_B1GQ' AND value IS NOT NULL AND (value <= 0 OR value > 40));
+  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END, n, 0, 'PT_B1GQ rows outside [0, 40] percent of GDP (zero is a real value: a scheme with no spending)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/oecd_health_expenditure', allow_moved_paths := true) WHERE unit_measure = 'PT_B1GQ' AND value IS NOT NULL AND (value < 0 OR value > 40));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: aca_qhp_county_premiums (new 7 Nov 2026)
