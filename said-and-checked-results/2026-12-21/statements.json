@@ -4354,10 +4354,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Senate passed the export control legislation shortly before adjourning late on Saturday, Dec. 19-20, 2026, as one of its last actions. False if the Senate record shows the bill passed at a materially different time or after other major business. Cannot be determined if the order of floor actions cannot be read from the record.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "PBS/AP reports the Senate passed the export control bills without objection early Sunday Dec 20 during an overnight session as senators wrapped up, which fits Banks's statement, and the Senate's last roll call (No. 340, a rejected defense authorization cloture vote) ran 3:17-3:45 AM Dec 20. The loaded record shows no time or order for the unanimous-consent passage, so whether it came after or before roll 340 and the final adjournment cannot be read.",
+   "evidence": [
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 21, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT vote_date, roll_number, count(*) n FROM law.member_roll_call_votes WHERE chamber='Senate' AND vote_date >= '2026-12-14' GROUP BY vote_date, roll_number ORDER BY vote_date, roll_number"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 21, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, action_date, action_time, \"text\" FROM law.bill_actions WHERE congress=119 AND action_date >= '2026-12-18' AND source_system ILIKE '%Senate%' ORDER BY action_date, action_time FETCH FIRST 80 ROWS ONLY"
+    },
+    {
+     "label": "PBS NewsHour/AP story",
+     "url": "https://www.pbs.org/newshour/politics/congress-rushes-to-tighten-ai-export-controls-in-aftermath-of-nvidia-investigations"
+    },
+    {
+     "label": "Senate roll call 119-2 No. 340 XML",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00340.xml"
+    }
+   ],
+   "check_run": "q228/askamerica/2026-12-21",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
