@@ -761,10 +761,23 @@
    "kind": "factual",
    "test": "True if, as of Dec. 2026, no Senate rule or standing order prohibits or restricts a senator from dating or having a relationship with staff, interns or other Senate employees. False if any current Senate rule, standing order or ethics rule already bars or restricts such relationships. Cannot be determined if the rules' application to consensual relationships is contested. The claim about what most Americans would think is not tested.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Sen. Schiff said in the same Dec. 19 debate that \"no such provision exists now\" in the Senate, and NPR reports the Senate unanimously approved a new ban. I could not read the Standing Rules or Ethics Manual text. Rule XLII bars sexual harassment (non-consensual conduct), and some offices have their own policies, so whether any current rule restricts consensual relationships is not shown by a primary rule text.",
+   "evidence": [
+    {
+     "label": "NPR story 2026-12-20",
+     "url": "https://www.npr.org/2026/12/20/nx-s1-6086783/senate-burns-the-midnight-oil-in-last-gasp-of-119th-congress"
+    },
+    {
+     "label": "Congressional Record Dec. 19, 2026, p. S6832",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-19/html/CREC-2026-12-19-pt1-PgS6832.htm"
+    },
+    {
+     "label": "Roll Call 2009 ethics column",
+     "url": "https://rollcall.com/2009/07/13/may-a-senate-aide-date-the-offices-senior-staffer/"
+    }
+   ],
+   "check_run": "q202/askamerica/2026-12-21",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -857,10 +870,25 @@
    "kind": "factual",
    "test": "True if Trump publicly stated that he vetoed the Epstein files bill because it was a breach of the Constitution, and has maintained that reason. False if his veto message or statements gave a different, exclusive reason or he did not cite the Constitution. Cannot be determined if no veto message or statement of his stated reason can be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The veto message calls H.R. 185 \"patently UNCONSTITUTIONAL\" and says he cannot approve it given his oath to defend the Constitution. NPR's Thursday clip has him saying \"what I do have to do is protect the Constitution\". The message also gives non-constitutional reasons (victim privacy, no added transparency, DOJ resources), so the Constitution is not the only reason. The statement does not claim it was.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 21, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text, law_number FROM law.bills WHERE congress=119 AND (title ILIKE '%Epstein%' OR latest_action_text ILIKE '%veto%') ORDER BY latest_action_date DESC FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "White House veto message H.R. 185",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-185-vetoed/"
+    },
+    {
+     "label": "NPR politics chat",
+     "url": "https://www.npr.org/2026/12/20/nx-s1-6085578/politics-chat-republicans-break-with-trump-on-the-epstein-files"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-21",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -893,12 +921,21 @@
     "note": ""
    },
    "kind": "factual",
-   "test": "True if Trump said that, since he took office in January 2025, the Epstein files have been all-consuming for the Justice Department. False if no such statement by him is on record. Cannot be determined if the statement exists but its wording or scope cannot be confirmed from an original.",
+   "test": "True if Justice Department records or official statements show the Epstein files review has taken up a large share of the department's staff and resources since January 2025. False if records show it took only a minor share. Cannot be determined if 'all-consuming' cannot be measured against any record.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The veto message says hundreds of DOJ public servants spent \"massive time and resources\" reviewing millions of pages and that further work would divert resources. That is Trump's own account, and the phrase \"all-consuming\" does not appear in it. I found no DOJ record or official statement measuring the share of staff and resources devoted to the Epstein review since January 2025, so the \"large share\" test cannot be settled either way.",
+   "evidence": [
+    {
+     "label": "White House veto message H.R. 185",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-185-vetoed/"
+    },
+    {
+     "label": "NPR politics chat",
+     "url": "https://www.npr.org/2026/12/20/nx-s1-6085578/politics-chat-republicans-break-with-trump-on-the-epstein-files"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-21",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -927,10 +964,15 @@
    "kind": "factual",
    "test": "True if members of Congress called Trump to apologize for their vote to override his veto, as he said Friday to reporters. False if the members named or the record show no such calls occurred. Cannot be determined if no independent record of such calls exists, since calls are private and rest on his account alone.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "NPR's Deepa Shivaram reports he said Friday that some members called to apologize, and that he named no one. No independent record of such calls exists. The calls are private and rest on his account alone, so the test's \"cannot be determined\" branch applies.",
+   "evidence": [
+    {
+     "label": "NPR politics chat",
+     "url": "https://www.npr.org/2026/12/20/nx-s1-6085578/politics-chat-republicans-break-with-trump-on-the-epstein-files"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-21",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1023,10 +1065,39 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Protect College Sports Act, as filed in the week of Dec. 15, 2026, caps the revenue schools may share with athletes and contains no cap on coaches' salaries. False if the bill text has no revenue-sharing cap or does include a limit on coach pay. Cannot be determined if the bill text version cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The House-amended S. 4668 (engrossed amendment, Dec. 15, 2026) keeps a revenue share cap on compensation to athletes (Sec. 114-115). My keyword search found no cap on coach salaries. The only coach-pay provision is a limit on contract buyouts, a termination payment, not salary.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 21, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND (title ILIKE '%college sports%' OR title ILIKE '%student athlete%' OR title ILIKE '%SCORE Act%') ORDER BY latest_action_date DESC FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "law.bill_text_versions (queried Dec. 21, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_text_versions WHERE congress=119 AND bill_type='s' AND bill_number=4668"
+    },
+    {
+     "label": "S. 4668 House amendment text (eah), govinfo",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4668eah/html/BILLS-119s4668eah.htm"
+    },
+    {
+     "label": "S. 4668 as introduced (is), govinfo",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4668is/html/BILLS-119s4668is.htm"
+    },
+    {
+     "label": "S. 4668 as engrossed in Senate (es), govinfo",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4668es/html/BILLS-119s4668es.htm"
+    },
+    {
+     "label": "PBS NewsHour/AP, Dec. 20, 2026",
+     "url": "https://www.pbs.org/newshour/politics/congress-approves-sweeping-overhaul-of-college-sports-sending-it-to-trump"
+    }
+   ],
+   "check_run": "q205/askamerica/2026-12-21",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9703,10 +9774,29 @@
    "kind": "factual",
    "test": "True if the Epstein files law lets local prosecutors bring cases against members of Congress, and no earlier federal law did so. False if the law contains no such provision or earlier laws allowed it. Cannot be determined if the text of the law is open to competing readings on who may sue and whom.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The enrolled text of H.R. 185 (Public Law 119-164) creates no new power for local prosecutors to charge members of Congress; it lets state attorneys general, district attorneys and victims sue the U.S. Attorney General over withheld records (Sec. 4(a)). But Sec. 4(c)(2) lets those officers use the unredacted records for any investigation or prosecution, without limit on whom, so whether the law 'allows local prosecutors to go after' members turns on how that provision is read.",
+   "evidence": [
+    {
+     "label": "law.bill_text_versions (queried Dec. 21, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+     "askamerica": true,
+     "sql": "SELECT version_type, version_date, url FROM law.bill_text_versions WHERE congress=119 AND bill_type='hr' AND bill_number=185"
+    },
+    {
+     "label": "Enrolled bill text H.R. 185 (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185enr/xml/BILLS-119hr185enr.xml"
+    },
+    {
+     "label": "White House veto message H.R. 185",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-185-vetoed/"
+    },
+    {
+     "label": "NBC Meet the Press transcript",
+     "url": "https://www.nbcnews.com/meet-the-press/transcripts/meet-press-december-20-2026-rcna615410"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-21",
    "counter_statements": [
     267
    ],
@@ -9737,10 +9827,29 @@
    "kind": "factual",
    "test": "True if a court of competent jurisdiction has held the Epstein files law unconstitutional. False if a court has upheld it. Cannot be determined if no court has ruled as of December 20, 2026, since constitutionality is a contested legal reading.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The new Epstein files law (H.R. 185, Public Law 119-164) became law on 2026-12-17, and no court had held it constitutional or unconstitutional by December 20, 2026. The only pending litigation found was suits to compel disclosure, so constitutionality remains a legal reading.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 21, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress = 119 AND (title ILIKE '%Epstein%') ORDER BY latest_action_date DESC"
+    },
+    {
+     "label": "NBC Meet the Press transcript Dec 20, 2026",
+     "url": "https://www.nbcnews.com/meet-the-press/transcripts/meet-press-december-20-2026-rcna615410"
+    },
+    {
+     "label": "CBS News on Epstein law lawsuits",
+     "url": "https://www.cbsnews.com/news/epstein-files-law-trump-veto-lawsuits/"
+    },
+    {
+     "label": "Bangor Daily News (AP) on administration legal fight",
+     "url": "https://www.bangordailynews.com/2026/12/18/nation/trump-administration-gears-up-for-a-legal-fight-over-new-epstein-files-law"
+    }
+   ],
+   "check_run": "q204/askamerica/2026-12-21",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -32623,10 +32732,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if several House Members were credibly accused of or admitted to sexual relationships with staff, as shown by public reports, ethics committee records or the members' own statements. False if no House Member was accused or made such an admission. Cannot be determined if the number of members or whether accusations were credible is a matter of judgment.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The House Ethics Committee's chart lists Rep. Tony Gonzales (2026, \"Sexual relationship with staffer\") and Rep. Eric Swalwell (2026, \"Sexual misconduct including with staffer\"). Gonzales publicly admitted on Mar. 4, 2026 to an affair with a staffer. That is more than two members accused or admitting within the past year.",
+   "evidence": [
+    {
+     "label": "House Ethics Committee chart of sexual misconduct matters",
+     "url": "https://ethics.house.gov/wp-content/uploads/2026/04/Historical-Chart-of-Sexual-Misconduct-Matters.pdf"
+    },
+    {
+     "label": "Texas Tribune, Gonzales admits affair",
+     "url": "https://www.texastribune.org/2026/03/04/tony-gonzales-admits-affair-staffer-suicide-texas-23rd-district-congress/"
+    },
+    {
+     "label": "Congressional Record Dec. 19, 2026, p. S6832",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-19/html/CREC-2026-12-19-pt1-PgS6832.htm"
+    }
+   ],
+   "check_run": "q202/askamerica/2026-12-21",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
