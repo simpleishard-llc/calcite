@@ -3533,11 +3533,34 @@
    },
    "kind": "factual",
    "premise": null,
-   "test": "True if, at the Senate Banking Committee hearing the week of Dec. 14, 2026, Lutnick repeatedly pointed to Trump administration trade officials who manage the China relationship and said it was not fair to blame him for the chip scandal. False if the hearing transcript shows he did not. Cannot be determined if the transcript cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "test": "True if trade officials outside the Commerce Department (the Treasury secretary and the trade representative) manage the U.S. relationship with China, including decisions on which Chinese chip buyers go on the export blacklist. False if records show the Commerce Department's Bureau of Industry and Security holds and exercises that responsibility. Cannot be determined if authority is shared or the record does not show who decided.",
+   "result": "unsettled",
+   "finding": "CBS did report that Lutnick pointed to Bessent and Greer as managing the China relationship and said blaming him is \"just not fair\". But the record on who actually decides listings is mixed. Lutnick also said an interagency End-User Review Committee adds companies. Bessent said on CNBC that Commerce \"has the pen\". Sen. Scott said BIS has the pen. The test's \"true\" and \"false\" branches don't fit shared authority, and no primary rule or record settles who decided.",
+   "evidence": [
+    {
+     "label": "econ.export_control_restricted_parties (queried Dec. 21, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+     "askamerica": true,
+     "sql": "SELECT name, source_list, country, start_date, federal_register_notice FROM econ.export_control_restricted_parties WHERE name ILIKE '%megaspeed%' FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "CBS News, Kennedy/Lutnick story",
+     "url": "https://www.cbsnews.com/news/john-kennedy-nividia-howard-lutnick-testimony-senate/"
+    },
+    {
+     "label": "CBS, breaking down Lutnick's claims",
+     "url": "https://www.cbsnews.com/news/breaking-down-lutnicks-claims-during-his-congressional-testimony-on-nvidia-chip-scandal/"
+    },
+    {
+     "label": "CBS live updates",
+     "url": "https://www.cbsnews.com/live-updates/howard-lutnick-senate-hearing-nvidia-chips-jensen-huang/"
+    },
+    {
+     "label": "NBC Meet the Press transcript",
+     "url": "https://www.nbcnews.com/meet-the-press/transcripts/meet-press-december-20-2026-rcna615410"
+    }
+   ],
+   "check_run": "q220/askamerica/2026-12-21",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4266,11 +4289,28 @@
    },
    "kind": "factual",
    "premise": null,
-   "test": "True if Lutnick testified on Thursday, Dec. 17, 2026 that Commerce was putting in place a requirement for a GPS-like tracker on certain exported chips. False if the transcript shows he did not say so. Cannot be determined if the transcript cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "test": "True if the Commerce Department has adopted or formally proposed a requirement for location-tracking (GPS-like) technology on certain exported chips, as of Dec. 2026. False if no such requirement exists or is in preparation in any Commerce record. Cannot be determined if the only evidence is testimony with no rule or notice published.",
+   "result": "unsettled",
+   "finding": "PBS/AP does report that Lutnick testified Commerce \"was putting in place\" a GPS-like tracker requirement on certain exported chips. A Federal Register search of BIS documents for \"location verification\" turned up no such rule. A second search for \"location verification\" chips since 2026-10-01 returned 0 documents. No Commerce notice or proposal was found, so the only evidence is testimony. The test says this case cannot be determined. Sen. Scott's remark that location beacons \"only happened after the hearing\" is consistent with a measure underway but does not show a published rule. The Chip Security Act in the Senate package would mandate tracking by statute, but it is a bill and not a Commerce requirement.",
+   "evidence": [
+    {
+     "label": "PBS NewsHour/AP",
+     "url": "https://www.pbs.org/newshour/politics/congress-rushes-to-tighten-ai-export-controls-in-aftermath-of-nvidia-investigations"
+    },
+    {
+     "label": "Federal Register API, BIS \"location verification\" search (2025-01-01 onward)",
+     "url": "https://www.federalregister.gov/api/v1/documents.json?conditions[agencies][]=industry-and-security-bureau&conditions[term]=location+verification&conditions[publication_date][gte]=2025-01-01&per_page=20"
+    },
+    {
+     "label": "Federal Register API, \"location verification\" chips (since 2026-10-01)",
+     "url": "https://www.federalregister.gov/api/v1/documents.json?conditions[term]=%22location+verification%22+chips&conditions[publication_date][gte]=2026-10-01&per_page=20&fields[]=title&fields[]=type&fields[]=publication_date&fields[]=html_url"
+    },
+    {
+     "label": "NBC Meet the Press transcript",
+     "url": "https://www.nbcnews.com/meet-the-press/transcripts/meet-press-december-20-2026-rcna615410"
+    }
+   ],
+   "check_run": "q220/askamerica/2026-12-21",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10122,10 +10162,37 @@
    "kind": "factual",
    "test": "True if Secretary Lutnick's description is accurate that the administration's trade team, not the Commerce Department, decided not to place the Nvidia chip-buying companies on the restricted list, as of the December 2026 Senate Banking Committee hearing. False if the record shows Commerce made the decision or the companies were listed. Cannot be determined if the decision-makers are not documented.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Megaspeed was added to the Entity List by a Commerce Department (BIS) rule published Nov. 25, 2026 (91 FR 76149, also in AskAmerica's export-control data), after a State Department request; Treasury Secretary Bessent and Sen. Tim Scott have said Commerce 'has the pen.' No document read records who decided to hold the listing back before then, so whether the trade team made that decision is not shown either way.",
+   "evidence": [
+    {
+     "label": "econ.export_control_restricted_parties (queried Dec. 21, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+     "askamerica": true,
+     "sql": "SELECT name, source_list, country, start_date, federal_register_notice FROM econ.export_control_restricted_parties WHERE name ILIKE '%megaspeed%' FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "CBS, Lutnick no-sell list and Entity List",
+     "url": "https://www.cbsnews.com/news/lutnick-nvidia-no-sell-list-entity-list-megaspeed/"
+    },
+    {
+     "label": "CBS, breaking down Lutnick's claims",
+     "url": "https://www.cbsnews.com/news/breaking-down-lutnicks-claims-during-his-congressional-testimony-on-nvidia-chip-scandal/"
+    },
+    {
+     "label": "NBC Meet the Press transcript",
+     "url": "https://www.nbcnews.com/meet-the-press/transcripts/meet-press-december-20-2026-rcna615410"
+    },
+    {
+     "label": "Federal Register API, Megaspeed rule (agencies Commerce/BIS)",
+     "url": "https://www.federalregister.gov/api/v1/documents.json?conditions[term]=Megaspeed&conditions[publication_date][gte]=2026-11-01&per_page=5&fields[]=title&fields[]=type&fields[]=publication_date&fields[]=html_url&fields[]=agency_names"
+    },
+    {
+     "label": "Federal Register, Additions to the Entity List",
+     "url": "https://www.federalregister.gov/documents/2026/11/25/2026-23999/additions-to-the-entity-list"
+    }
+   ],
+   "check_run": "q220/askamerica/2026-12-21",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10160,10 +10227,23 @@
    "kind": "factual",
    "test": "True if, as of December 2026, export-list decisions on China chips are made by the President and the trade team (Treasury Secretary Bessent and trade representative Greer) rather than by the Commerce Department. False if the record shows Commerce's Bureau of Industry and Security makes the listing decisions. Cannot be determined if the law assigns authority to Commerce while practice differs, which is a contested reading.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The quote is confirmed word for word in the CBS live blog and the NBC tape: \"The president runs it, and the trade team makes decisions.\" The same sources give Lutnick describing himself as a \"coordinator and implementer\". Against that, Sen. Scott said BIS \"has the pen to add to our entity list\", and Bessent said Commerce \"has the pen\". Lutnick also described an interagency End-User Review Committee. Per the test, this is the contested legal-authority-versus-practice case, and the data rules out neither reading.",
+   "evidence": [
+    {
+     "label": "CBS live updates",
+     "url": "https://www.cbsnews.com/live-updates/howard-lutnick-senate-hearing-nvidia-chips-jensen-huang/"
+    },
+    {
+     "label": "NBC Meet the Press transcript",
+     "url": "https://www.nbcnews.com/meet-the-press/transcripts/meet-press-december-20-2026-rcna615410"
+    },
+    {
+     "label": "CBS, breaking down Lutnick's claims",
+     "url": "https://www.cbsnews.com/news/breaking-down-lutnicks-claims-during-his-congressional-testimony-on-nvidia-chip-scandal/"
+    }
+   ],
+   "check_run": "q220/askamerica/2026-12-21",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10192,10 +10272,23 @@
    "kind": "factual",
    "test": "True if Treasury Secretary Bessent claimed Lutnick delayed action on Nvidia chips and the record shows Lutnick was not the cause of any delay in that action. False if the record shows Lutnick held up the action. Cannot be determined if the documents on the timing and the cause of any delay are not available.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The premise holds. CBS quotes Bessent saying \"Commerce has the pen\" and that Treasury, War, USTR and State favored listing Megaspeed for months, and NBC's transcript has Warnock asking about \"Secretary Bessent's claim that you were the hold up.\" Whether Lutnick caused the delay is not decided by anything I read. The Axios report that he held up action three times is not a record I read, and Commerce disputes it.",
+   "evidence": [
+    {
+     "label": "NBC Meet the Press transcript 2026-12-20",
+     "url": "https://www.nbcnews.com/meet-the-press/transcripts/meet-press-december-20-2026-rcna615410"
+    },
+    {
+     "label": "CBS News on Lutnick and Bessent testimony",
+     "url": "https://cbsnews.com/news/howard-lutnick-scott-bessent-nvidia-megaspeed-testimony"
+    },
+    {
+     "label": "OPB hearing takeaways",
+     "url": "https://www.opb.org/article/2026/12/17/5-takeaways-from-commerce-secretary-lutnicks-senate-testimony/"
+    }
+   ],
+   "check_run": "q221/askamerica/2026-12-21",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11123,10 +11216,19 @@
    "kind": "factual",
    "test": "True if smuggling of advanced Nvidia AI chips into China occurred, as Lutnick says, as shown by Justice Department cases or Commerce records. False if there is no record of any such smuggling. Cannot be determined if the records are sealed or incomplete.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The DOJ release describes an indictment (Middle District of Florida) alleging 400 NVIDIA A100 GPUs were exported to the PRC between October 2024 and January 2025, with attempted H100 and H200 exports disrupted. The charges include smuggling counts, and BIS was among the investigating agencies. These are allegations in an indictment, not convictions. I did not read a plea or conviction record.",
+   "evidence": [
+    {
+     "label": "DOJ press release, US citizens and Chinese nationals arrested for exporting AI technology",
+     "url": "https://www.justice.gov/opa/pr/us-citizens-and-chinese-nationals-arrested-exporting-artificial-intelligence-technology"
+    },
+    {
+     "label": "ABC This Week transcript 2026-12-20",
+     "url": "https://abcnews.com/Politics/week-transcript-12-20-26-sen-jack-reed/story?id=139067287"
+    }
+   ],
+   "check_run": "q221/askamerica/2026-12-21",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11155,10 +11257,29 @@
    "kind": "factual",
    "test": "True if Secretary Lutnick has no role in deciding which companies are on the chip export list, as of the December 2026 hearing. False if Commerce records or law show the Commerce Department, which he heads, makes or approves those listings. Cannot be determined if the law gives Commerce authority while practice differs, which is a contested reading.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Under 15 CFR 744.11, Commerce's Bureau of Industry and Security adds companies to the Entity List, carrying out decisions of the interagency End-User Review Committee or of the higher body a case is escalated to. Commerce added the Megaspeed entities on Nov. 25, 2026. Whether Lutnick personally takes part in those decisions is not shown by the regulation or by the listing records.",
+   "evidence": [
+    {
+     "label": "econ.export_control_restricted_parties (queried Dec. 21, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+     "askamerica": true,
+     "sql": "SELECT name, source_list, start_date, federal_register_notice FROM econ.export_control_restricted_parties WHERE name ILIKE '%megaspeed%'"
+    },
+    {
+     "label": "eCFR 15 CFR 744.11",
+     "url": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-15?part=744&section=744.11"
+    },
+    {
+     "label": "OPB hearing takeaways",
+     "url": "https://www.opb.org/article/2026/12/17/5-takeaways-from-commerce-secretary-lutnicks-senate-testimony/"
+    },
+    {
+     "label": "ABC This Week transcript",
+     "url": "https://abcnews.com/Politics/week-transcript-12-20-26-sen-jack-reed/story?id=139067287"
+    }
+   ],
+   "check_run": "q221/askamerica/2026-12-21",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11187,10 +11308,33 @@
    "kind": "factual",
    "test": "True if Treasury Secretary Bessent and trade representative Greer deal with China and made many decisions on which companies were on or off the chip export list. False if the record shows those decisions were made by Commerce or others. Cannot be determined if the decisions are not documented.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Under 15 CFR 744.11, Entity List additions are decided by the interagency End-User Review Committee, or by the higher body a case is escalated to, and are carried out by Commerce's Bureau of Industry and Security. The regulation does not say which officials made the decisions on particular companies. Bessent was quoted by CBS as saying Commerce 'has the pen', but that is a news report, not a record of who decided.",
+   "evidence": [
+    {
+     "label": "econ.export_control_restricted_parties (queried Dec. 21, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+     "askamerica": true,
+     "sql": "SELECT name, source_list, start_date, federal_register_notice FROM econ.export_control_restricted_parties WHERE name ILIKE '%megaspeed%'"
+    },
+    {
+     "label": "eCFR 15 CFR 744.11",
+     "url": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-15?part=744&section=744.11"
+    },
+    {
+     "label": "CBS News on Lutnick and Bessent testimony",
+     "url": "https://cbsnews.com/news/howard-lutnick-scott-bessent-nvidia-megaspeed-testimony"
+    },
+    {
+     "label": "OPB hearing takeaways",
+     "url": "https://www.opb.org/article/2026/12/17/5-takeaways-from-commerce-secretary-lutnicks-senate-testimony/"
+    },
+    {
+     "label": "ABC This Week transcript",
+     "url": "https://abcnews.com/Politics/week-transcript-12-20-26-sen-jack-reed/story?id=139067287"
+    }
+   ],
+   "check_run": "q221/askamerica/2026-12-21",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11219,10 +11363,23 @@
    "kind": "factual",
    "test": "True if Howard Lutnick sold or placed in a trust his financial holdings (divested) when he became Commerce Secretary, per his ethics agreement and filings. False if filings show he kept the holdings. Cannot be determined if \"divested\" is read differently, such as transfer to family members, which is a contested reading.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "His OGE ethics agreement committed him to divest his Cantor, BGC and Newmark holdings, so he did not simply keep them. Per a Senate letter, he did it largely by transferring the Cantor stake to his adult sons, and completed it on October 6, 2025, not on arrival. That is the contested family-transfer reading, so the evidence does not decide the claim.",
+   "evidence": [
+    {
+     "label": "ABC This Week transcript 2026-12-20",
+     "url": "https://abcnews.com/Politics/week-transcript-12-20-26-sen-jack-reed/story?id=139067287"
+    },
+    {
+     "label": "Lutnick OGE final ethics agreement",
+     "url": "https://extapps2.oge.gov/201/Presiden.nsf/PAS+Index/436440318CFB67BE85258C1C003219C1/$FILE/Lutnick%2C%20Howard%20%20finalEA.pdf"
+    },
+    {
+     "label": "Warren/Dean letter to Commerce IG",
+     "url": "https://www.warren.senate.gov/imo/media/doc/warren_dean_letter_to_commerce_ig.pdf"
+    }
+   ],
+   "check_run": "q222/askamerica/2026-12-21",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
