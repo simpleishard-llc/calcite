@@ -2468,10 +2468,37 @@
    "kind": "factual",
    "premise": null,
    "test": "True if, through November 2026, no Senate confirmation vote on any of Kennedy's appointees drew a single Democratic vote in favor. False if any roll-call record shows at least one Democratic senator voting yes on any appointee of Kennedy's at HHS. Cannot be determined if the set of his appointees is not defined or some votes were by voice without a recorded tally.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "false",
+   "finding": "Senate roll-call XML for Roll 143 (Makary, FDA Commissioner, confirmed 56-44) records Democrats Durbin, Hassan and Shaheen voting Yea. The warehouse also shows Democratic Yeas on Roll 316 (Andres, 5 Democrats) and Roll 220 (Schwartz, CDC, Kaine), all before December 2026.",
+   "evidence": [
+    {
+     "label": "officials.nominations (queried Dec. 21, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#nominations-table",
+     "askamerica": true,
+     "sql": "SELECT congress, number, description, organization, latest_action_date, latest_action_text FROM officials.nominations WHERE organization ILIKE '%Health and Human%' AND description IS NOT NULL AND description <> '' AND congress=119 ORDER BY received_date FETCH FIRST 60 ROWS ONLY"
+    },
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 21, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", roll_number, vote_date, legis_num, party, vote_cast, COUNT(*) n, MIN(member_last_name) a, MAX(member_last_name) b FROM law.member_roll_call_votes WHERE chamber='Senate' AND ((\"year\"=2025 AND roll_number IN (52,141,143,167,293,316,445,547,655)) OR (\"year\"=2026 AND roll_number IN (220,225))) AND party IN ('D','ID','I') AND vote_cast='Yea' GROUP BY \"year\", roll_number, vote_date, legis_num, party, vote_cast ORDER BY \"year\", roll_number"
+    },
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 21, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT member_last_name, state, party, vote_cast, source_url FROM law.member_roll_call_votes WHERE chamber='Senate' AND \"year\"=2025 AND roll_number=143 AND vote_cast='Yea' AND party<>'R'"
+    },
+    {
+     "label": "CBS Face the Nation transcript 12-20-2026",
+     "url": "https://www.cbsnews.com/news/bernie-sanders-face-the-nation-transcript-12-20-2026/"
+    },
+    {
+     "label": "Senate roll call 119-1-143 XML",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00143.xml"
+    }
+   ],
+   "check_run": "q212/askamerica/2026-12-21",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4161,10 +4188,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if many of the communities where U.S. measles outbreaks occurred in 2025-26 were religious communities with low vaccination rates. False if outbreak records show most outbreaks occurred in communities that were not religious or not unvaccinated. Cannot be determined if outbreaks are not tabulated by community type and many is read differently.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The CRS report (Sept. 29, 2026) says affected areas had comparatively low vaccination rates (West Texas counties as low as 77.3% two-dose coverage) and that kindergarten exemptions are mostly nonmedical religious or philosophical ones. No source I read tabulates outbreaks by community type, so \"many ... religious communities\" cannot be measured.",
+   "evidence": [
+    {
+     "label": "health.cdc_nndss_weekly (queried Dec. 21, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/health/#cdc_nndss_weekly-table",
+     "askamerica": true,
+     "sql": "SELECT mmwr_year, disease, reporting_area, MAX(cumulative_ytd_current_year) m FROM health.cdc_nndss_weekly WHERE disease ILIKE 'Measles%' AND reporting_area ILIKE 'U.S. Residents' AND mmwr_year IN (2025,2026) GROUP BY mmwr_year, disease, reporting_area"
+    },
+    {
+     "label": "CBS Face the Nation full transcript 12-20-2026",
+     "url": "https://www.cbsnews.com/news/face-the-nation-full-transcript-12-20-2026/"
+    },
+    {
+     "label": "CRS IF13322 U.S. Measles Outbreaks 2025-2026",
+     "url": "https://www.everycrsreport.com/files/2026-09-29_IF13322_3eb26029d898073ca7606f969d75c98eddbf0ec7.html"
+    }
+   ],
+   "check_run": "q212/askamerica/2026-12-21",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7945,12 +7987,21 @@
     "note": "Matched in the 60 Minutes transcript, which quotes a written statement; the statement itself was not located."
    },
    "kind": "factual",
-   "test": "True if Kennedy said the FDA uses gold-standard science to guide health policy, and the FDA's vape decisions were grounded in that standard. False if records show vape policy decisions departed from the science. Cannot be determined if gold-standard science is not defined.",
+   "test": "True if the FDA's flavored vape decisions in 2026 followed what its own scientific reviews and the evidence they cite recommended. False if FDA records show its scientific staff recommended a different decision than the one adopted. Cannot be determined if 'gold-standard science' is not defined or the FDA's scientific reviews are not public.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The FDA Director's Summary for Glas says the flavored products showed no significant added switching benefit. It says the Center for Tobacco Products concluded the device's age-verification technology sufficiently mitigated youth risk, and it recommended authorization. The FDA's staff review memos are not public, and \"gold-standard science\" is undefined. Makary says he opposed the authorization and the enforcement-discretion policy was not his decision, but that does not show what scientific staff recommended.",
+   "evidence": [
+    {
+     "label": "CBS 60 Minutes transcript 12-20-2026",
+     "url": "https://www.cbsnews.com/news/investigating-fdas-sharp-reversal-on-flavored-vape-restrictions-60-minutes-transcript/"
+    },
+    {
+     "label": "FDA Glas Director Summary (redacted)",
+     "url": "https://www.accessdata.fda.gov/static/searchtobacco/glas/Glas%20Director%20Summary-Final_formatted_Redacted.pdf"
+    }
+   ],
+   "check_run": "q212/askamerica/2026-12-21",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
