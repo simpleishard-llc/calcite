@@ -613,7 +613,7 @@ partitionedTables:
       - name: comment_id
         type: string
         nullable: false
-        comment: Regulations.gov comment id (e.g., EPA-HQ-OAR-2025-0124-2999); unique
+        comment: Regulations.gov comment id (e.g., EPA-HQ-OAR-2025-0124-2999). Agencies occasionally assign the same id to two different comments (different object_id, posted_date and title), so it is not a key; use object_id to identify one comment
       - name: docket_id
         type: string
         nullable: false
@@ -625,7 +625,7 @@ partitionedTables:
       - name: object_id
         type: string
         nullable: true
-        comment: Regulations.gov internal object id of the comment
+        comment: Regulations.gov internal object id of the comment; unique per row, the table's key
       - name: document_type
         type: string
         nullable: true

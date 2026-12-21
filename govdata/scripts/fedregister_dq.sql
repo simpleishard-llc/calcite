@@ -594,15 +594,15 @@ FROM (
 INSERT INTO dq_results
 SELECT 'fedregister', 'regulations_comment_headers', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
-  n, 0, 'NULL comment_id'
-FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/regulations_comment_headers', allow_moved_paths := true) WHERE comment_id IS NULL OR docket_id IS NULL);
+  n, 0, 'NULL comment_id, docket_id or object_id'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/regulations_comment_headers', allow_moved_paths := true) WHERE comment_id IS NULL OR docket_id IS NULL OR object_id IS NULL);
 
 -- T8_pk_unique
 INSERT INTO dq_results
 SELECT 'fedregister', 'regulations_comment_headers', 'T8_pk_unique',
   CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
-  bad, 0, 'Duplicated comment_id'
-FROM (SELECT COUNT(*) - COUNT(DISTINCT comment_id) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/regulations_comment_headers', allow_moved_paths := true));
+  bad, 0, 'Duplicated object_id (comment_id is reused by agencies for distinct comments)'
+FROM (SELECT COUNT(*) - COUNT(DISTINCT object_id) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/regulations_comment_headers', allow_moved_paths := true));
 
 -- T7_docket_prefix
 INSERT INTO dq_results
