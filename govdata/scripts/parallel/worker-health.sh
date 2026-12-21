@@ -297,6 +297,8 @@ DAILY_ONLY_GROUPS=(
   # County Health Rankings' 13MB annual CSV, isolated so its one long download cannot stall the
   # Socrata group above.
   "health-chr|chr_premature_death,chr_premature_death_trends"
+  # OECD SDMX API (sdmx.oecd.org) — one keyless CSV snapshot of all countries; own group, distinct provider.
+  "health-oecd|oecd_health_expenditure"
   # CDC WONDER XML API tables — isolated from health-cdc-geo because WONDER enforces a strict
   # 15-second minimum between requests (HTTP 429 otherwise), unlike data.cdc.gov Socrata.
   "health-wonder|cdc_wonder_cancer_incidence,cdc_wonder_cancer_incidence_by_site,cdc_wonder_std_morbidity,cdc_wonder_tb,cdc_wonder_natality,cdc_wonder_cause_of_death,cdc_wonder_cause_of_death_2018_2024,cdc_wonder_multiple_cause_of_death,cdc_wonder_multiple_cause_of_death_2018_2024,cdc_wonder_vaers,cdc_wonder_deaths_by_icd10_code,cdc_wonder_deaths_by_113_cause,cdc_wonder_deaths_by_pregnancy_category,cdc_wonder_deaths_by_race_sex,cdc_wonder_drug_overdose_deaths_by_drug_class,cdc_wonder_deaths_by_113_cause_age"
