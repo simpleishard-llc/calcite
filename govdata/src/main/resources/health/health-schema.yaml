@@ -1433,6 +1433,111 @@ partitionedTables:
         runCompaction: true
 
   # ==========================================================================
+  # OECD HEALTH EXPENDITURE — System of Health Accounts, by country and year
+  # ==========================================================================
+  - name: oecd_health_expenditure
+    timeColumn: year  # observation year (SDMX TIME_PERIOD)
+    # Annual series revised every release (OECD restates back years), so gate on content hash.
+    freshness:
+      type: hash
+    pattern: "type=oecd_health_expenditure"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+
+    comment: >
+      Current health expenditure by country and year from the OECD System of Health Accounts
+      (SHA), dataflow OECD.ELS.HD DSD_SHA@DF_SHA on the keyless OECD Data Explorer SDMX API.
+      Long format, annual, 1970 onward where a country reports (about 60 reference areas: OECD
+      members, partners and aggregates such as OECD and EU27). Use it for cross-country
+      comparisons that the domestic NHE/CMS tables cannot answer, e.g. "does the U.S. spend more
+      per person than other wealthy countries". Total expenditure is financing_scheme = '_T';
+      the other rows split it by financing scheme (HF1 government and compulsory schemes, HF2
+      voluntary, HF3 household out-of-pocket, with HF11/HF12/HF121/HF21/HF22/HF23/HF31
+      sub-schemes). Each row carries one unit_measure: PT_B1GQ (percent of GDP), USD_PPP_PS (US
+      dollars per person, purchasing-power-parity adjusted) or PT_EXP_HLTH (percent of total
+      current expenditure). USD_PPP_PS is published on two price bases: 'V' current prices and
+      'Q' constant prices (price-base year set by OECD); other units have price_base '_Z'
+      (not applicable). Filter to one unit_measure and price_base before comparing or summing;
+      never add values across units, schemes or price bases. ref_area is the ISO 3166-1 alpha-3
+      country code (aggregates use OECD codes). Scoped to the all-function, all-provider total
+      (function, provider, mode of provision all '_T'); the spending breakdown by health function
+      and provider in the same dataflow is a documented follow-on, not ingested here.
+
+    columns:
+      - name: ref_area
+        type: string
+        nullable: false
+        expression: 'src."REF_AREA"'
+        comment: ISO 3166-1 alpha-3 country code (OECD codes for aggregates such as OECD, EU27)
+      - name: year
+        type: integer
+        nullable: false
+        expression: 'TRY_CAST(src."TIME_PERIOD" AS INTEGER)'
+        comment: Calendar year of the observation
+      - name: financing_scheme
+        type: string
+        nullable: false
+        expression: 'src."FINANCING_SCHEME"'
+        comment: "SHA financing scheme code; '_T' is total current health expenditure, HF1 government/compulsory, HF2 voluntary, HF3 household out-of-pocket"
+      - name: unit_measure
+        type: string
+        nullable: false
+        expression: 'src."UNIT_MEASURE"'
+        comment: "PT_B1GQ percent of GDP, USD_PPP_PS US dollars per person (PPP), PT_EXP_HLTH percent of total current expenditure"
+      - name: price_base
+        type: string
+        nullable: false
+        expression: 'src."PRICE_BASE"'
+        comment: "'V' current prices, 'Q' constant prices, '_Z' not applicable (ratio units)"
+      - name: value
+        type: double
+        nullable: true
+        expression: 'TRY_CAST(src."OBS_VALUE" AS DOUBLE)'
+        comment: Observed value in unit_measure
+      - name: obs_status
+        type: string
+        nullable: true
+        expression: 'NULLIF(src."OBS_STATUS", '')'
+        comment: OECD observation status flag (e.g. E estimated, P provisional, B break in series); null when none
+
+    source:
+      type: http
+      url: "https://sdmx.oecd.org/public/rest/data/OECD.ELS.HD,DSD_SHA@DF_SHA,/.A.EXP_HEALTH.PT_B1GQ+USD_PPP_PS+PT_EXP_HLTH.._Z._T._T._T._Z._Z.?startPeriod=1970"
+      method: GET
+      headers:
+        Accept: "application/vnd.sdmx.data+csv;version=2.0.0"
+      response:
+        format: csv
+      rateLimit:
+        requestsPerSecond: 0.5
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    dimensions:
+      type:
+        - oecd_health_expenditure
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  # ==========================================================================
   # FDA ADVERSE EVENTS — FAERS reports, bulk partition ZIPs (download.open.fda.gov)
   # Full snapshot: each reload loads every partition in download.json from 2010 onward
   # ==========================================================================
