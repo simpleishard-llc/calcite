@@ -6004,7 +6004,8 @@ SELECT 'econ', 'pce_price_indexes', 'core_services_line', 'fail', 'IA001260', 'p
 FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_price_indexes', allow_moved_paths := true) WHERE series_code = 'IA001260' AND table_id = 'T20804' AND year = 2017 AND value > 0)
 HAVING COUNT(*) <> 12;
 
--- =====================================================================-- iip_positions (BEA IIP): frequencies, period format, grain, annual/quarterly agreement
+-- ============================================================================
+-- iip_positions (BEA IIP): frequencies, period format, grain, annual/quarterly agreement
 -- ============================================================================
 -- QNSA is published from 2006Q1 and QSA from 2022Q4.
 INSERT INTO dq_results
@@ -6232,7 +6233,8 @@ FROM (
   SELECT period, industry_code, line_code FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_loans_by_industry', allow_moved_paths := true)
   GROUP BY period, industry_code, line_code HAVING COUNT(*) > 1
 )
-=======
+HAVING COUNT(*) > 0;
+
 -- occupation_projections
 INSERT INTO dq_results
 SELECT 'econ', 'occupation_projections', 'all_null_cols', 'fail',
@@ -6403,3 +6405,17 @@ SELECT 'econ', 'metro_unemployment', 'recency', CASE WHEN MAX(year) >= YEAR(CURR
   CAST(MIN(year) AS VARCHAR) || '-' || CAST(MAX(year) AS VARCHAR), 'latest year >= current year - 1',
   'monthly release, about one month behind'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/metro_unemployment', allow_moved_paths := true);
+
+-- regional_employment ratio measures: both new LAUS measures present for all 51 jurisdictions, percents in 0-100
+INSERT INTO dq_results
+SELECT 'econ', 'regional_employment', 'measure_coverage', 'fail', 'employment_population_ratio/labor_force_participation_rate', '51 states each', m || ': ' || n || ' states'
+FROM (SELECT m, COUNT(DISTINCT s) AS n FROM (VALUES ('employment_population_ratio'), ('labor_force_participation_rate')) v(m)
+      LEFT JOIN (SELECT measure, state_fips AS s FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/regional_employment', allow_moved_paths := true) WHERE value IS NOT NULL) r ON r.measure = v.m
+      GROUP BY m)
+WHERE n <> 51;
+
+INSERT INTO dq_results
+SELECT 'econ', 'regional_employment', 'value_range', 'fail', 'value (ratio measures)', '0 < value <= 100', COUNT(*) || ' bad rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/regional_employment', allow_moved_paths := true)
+WHERE measure IN ('employment_population_ratio', 'labor_force_participation_rate') AND value IS NOT NULL AND (value <= 0 OR value > 100)
+HAVING COUNT(*) > 0;
