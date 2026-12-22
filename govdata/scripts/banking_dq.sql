@@ -536,6 +536,21 @@ FROM (
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/financials', allow_moved_paths := true)
 );
 
+-- T10: auto-loan items are populated from 2011 and net charge-offs equal charge-offs less
+-- recoveries (NTAUTO = DRAUTO - CRAUTO) on the bulk of rows.
+INSERT INTO dq_results
+SELECT 'banking', 'financials', 'auto_loan_fields',
+  CASE WHEN n_auto = 0 OR n_pre > 0 OR n_bad > n_auto * 0.01 THEN 'fail' ELSE 'pass' END,
+  n_bad, 0, 'rows where net charge-offs != charge-offs - recoveries, of ' || n_auto || ' with auto loans; pre-2011 rows with auto data: ' || n_pre
+FROM (
+  SELECT COUNT(*) FILTER (WHERE auto_loans_thousands > 0) AS n_auto,
+    COUNT(*) FILTER (WHERE repdte < DATE '2011-01-01' AND auto_loans_thousands IS NOT NULL) AS n_pre,
+    COUNT(*) FILTER (WHERE auto_net_charge_offs_ytd_thousands IS NOT NULL
+                       AND auto_net_charge_offs_ytd_thousands
+                           <> auto_charge_offs_ytd_thousands - auto_recoveries_ytd_thousands) AS n_bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/financials', allow_moved_paths := true)
+);
+
 -- ============================================================================
 -- summary (industry-wide rollup, ~8,107 rows; grain year x state, state_abbr nullable for
 -- nationwide row; partitions: type, year)

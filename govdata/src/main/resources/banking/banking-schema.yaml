@@ -1022,7 +1022,10 @@ partitionedTables:
       loan balances by property type (nonfarm-nonresidential, construction/land
       development, multifamily), total risk-based capital, total deposits, and the loan
       book (net and total loans and leases, plus real estate, commercial and industrial,
-      consumer and agricultural loans), per institution per report date. Supports
+      consumer and agricultural loans), auto-loan balance, 30-89 and 90+ day past-due, nonaccrual,
+      charge-offs, recoveries and net charge-offs (from 2011; the charge-off, recovery and net
+      columns are year-to-date, so difference consecutive report dates within a year for a
+      quarterly figure), per institution per report date. Supports
       loan-to-deposit ratios and loans by bank size: group on total_assets_thousands,
       filter to one repdte (balances are point-in-time, so never sum across report dates),
       and compute SUM(net_loans_and_leases_thousands) / SUM(total_deposits_thousands). One row per (cert, repdte). VERY LARGE (millions of rows
@@ -1165,6 +1168,49 @@ partitionedTables:
           secured loans are in real_estate_loans_thousands, not here. Null where the
           institution does not report the item (more common in 2010-2011).
 
+      - name: auto_loans_thousands
+        type: long
+        nullable: true
+        comment: >
+          Loans to individuals for automobile purchase, outstanding balance (a subset of consumer_loans_thousands) — Call Report item LNAUTO (USD thousands). Null before 2011, when auto loans
+          were split out of other consumer loans.
+      - name: auto_past_due_30_89_thousands
+        type: long
+        nullable: true
+        comment: >
+          Auto loans 30-89 days past due and still accruing — Call Report item P3AUTO (USD thousands). Null before 2011, when auto loans
+          were split out of other consumer loans.
+      - name: auto_past_due_90_plus_thousands
+        type: long
+        nullable: true
+        comment: >
+          Auto loans 90 or more days past due and still accruing — Call Report item P9AUTO (USD thousands). Null before 2011, when auto loans
+          were split out of other consumer loans.
+      - name: auto_nonaccrual_thousands
+        type: long
+        nullable: true
+        comment: >
+          Auto loans in nonaccrual status — Call Report item NAAUTO (USD thousands). Null before 2011, when auto loans
+          were split out of other consumer loans.
+      - name: auto_charge_offs_ytd_thousands
+        type: long
+        nullable: true
+        comment: >
+          Auto loan charge-offs, year-to-date through the report date — Call Report item DRAUTO (USD thousands). Null before 2011, when auto loans
+          were split out of other consumer loans.
+      - name: auto_recoveries_ytd_thousands
+        type: long
+        nullable: true
+        comment: >
+          Auto loan recoveries, year-to-date through the report date — Call Report item CRAUTO (USD thousands). Null before 2011, when auto loans
+          were split out of other consumer loans.
+      - name: auto_net_charge_offs_ytd_thousands
+        type: long
+        nullable: true
+        comment: >
+          Auto loan net charge-offs (charge-offs less recoveries), year-to-date through the report date — Call Report item NTAUTO (USD thousands). Null before 2011, when auto loans
+          were split out of other consumer loans.
+
     backfill_period: annual
 
     source:
@@ -1181,7 +1227,7 @@ partitionedTables:
       method: GET
       parameters:
         filters: "REPDTE:[{year}0101 TO {year}1231]"
-        fields: "CERT,REPDTE,ASSET,DEPDOM,NETINC,LIAB,NUMEMP,EQV,NIMY,EINTEXP,LNRENRES,LNRECONS,LNREMULT,RBC,RBCT1,DEP,LNLSNET,LNLSGR,LNRE,LNCI,LNCON,LNAG"
+        fields: "CERT,REPDTE,ASSET,DEPDOM,NETINC,LIAB,NUMEMP,EQV,NIMY,EINTEXP,LNRENRES,LNRECONS,LNREMULT,RBC,RBCT1,DEP,LNLSNET,LNLSGR,LNRE,LNCI,LNCON,LNAG,LNAUTO,P3AUTO,P9AUTO,NAAUTO,DRAUTO,CRAUTO,NTAUTO"
         format: "json"
       response:
         format: json
