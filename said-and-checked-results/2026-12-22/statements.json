@@ -3648,10 +3648,91 @@
    "kind": "factual",
    "premise": null,
    "test": "True if news coverage from most weeks the House was in session during Johnson's speakership (from October 2023) said he might fail or be removed. False if coverage across those weeks shows such reports only at isolated times. Cannot be determined if such reports are documented but their frequency 'almost every week' has not been measured.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Dated reports of removal risk or doubts about Johnson's leadership were found for at least 10 of the 20 weeks with House roll-call votes from Oct. 25, 2023 to May 8, 2024, while reporting for two other weeks said his job was not then under threat. No source read measures how often such coverage appeared, so \"almost every week\" is neither confirmed nor ruled out.",
+   "evidence": [
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT FLOOR(TIMESTAMPDIFF(DAY, DATE '2023-10-23', CAST(vote_date AS DATE)) / 7) AS week_no, MIN(vote_date) AS first_vote, MAX(vote_date) AS last_vote, COUNT(DISTINCT roll_number) AS roll_calls FROM law.member_roll_call_votes WHERE chamber = 'House' AND \"year\" IN (2023, 2024) AND vote_date >= '2023-10-25' AND vote_date <= '2024-05-08' GROUP BY FLOOR(TIMESTAMPDIFF(DAY, DATE '2023-10-23', CAST(vote_date AS DATE)) / 7) ORDER BY week_no"
+    },
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT vote_date, roll_number, vote_question, vote_result, legis_num, party, vote_cast, COUNT(*) AS n FROM law.member_roll_call_votes WHERE chamber = 'House' AND \"year\" = 2024 AND vote_date = '2024-05-08' AND vote_question LIKE '%Table%' GROUP BY vote_date, roll_number, vote_question, vote_result, legis_num, party, vote_cast ORDER BY roll_number, party, vote_cast"
+    },
+    {
+     "label": "PBS NewsHour interview transcript",
+     "url": "https://www.pbs.org/newshour/politics/mike-johnson-reflects-on-legacy-as-house-speaker-and-gops-midterm-losses"
+    },
+    {
+     "label": "Clerk roll 188, 2024",
+     "url": "https://clerk.house.gov/evs/2024/roll188.xml"
+    },
+    {
+     "label": "NPR via KGOU, Nov 10 2023",
+     "url": "https://www.kgou.org/politics-and-government/2023-11-10/speaker-johnson-navigates-mission-impossible-to-avoid-shutdown-without-clear-plan"
+    },
+    {
+     "label": "New Republic",
+     "url": "https://newrepublic.com/article/177235/mike-johnson-repeats-kevin-mccarthys-mistake-trying-govern"
+    },
+    {
+     "label": "TIME, Dec 5 2023",
+     "url": "https://time.com/6342955/mike-johnson-house-speaker-republicans/"
+    },
+    {
+     "label": "Newsweek",
+     "url": "https://www.newsweek.com/republicans-talk-ousting-speaker-johnson-amid-spending-deal-fervor-1859302"
+    },
+    {
+     "label": "CNN, Jan 10 2024",
+     "url": "https://www.cnn.com/2024/01/10/politics/speaker-johnson-funding-fight-right-flank/index.html"
+    },
+    {
+     "label": "Washington Examiner",
+     "url": "https://www.washingtonexaminer.com/news/2802341/mtg-threatens-vacate-johnson-over-democrats-ukraine-funding-deal/"
+    },
+    {
+     "label": "Reuters via Yahoo Canada",
+     "url": "https://ca.news.yahoo.com/twin-failures-johnson-confronts-doubts-202837014.html"
+    },
+    {
+     "label": "NBC News on the Senate aid bill",
+     "url": "https://www.nbcnews.com/politics/congress/us-aid-ukraine-israel-taiwan-pass-senate-house-options-rcna138672"
+    },
+    {
+     "label": "NBC News, Mar 11 2024",
+     "url": "https://www.nbcnews.com/news/amp/rcna142489"
+    },
+    {
+     "label": "AP via PBS, Mar 22 2024",
+     "url": "https://www.pbs.org/newshour/amp/politics/republican-marjorie-taylor-greene-files-motion-to-oust-speaker-johnson-over-budget-vote"
+    },
+    {
+     "label": "ABC, Apr 9 2024",
+     "url": "https://abcnews.com/Politics/house-returns-johnsons-speakership-threat/story?id=109006455"
+    },
+    {
+     "label": "CBS News",
+     "url": "https://www.cbsnews.com/news/speaker-mike-johnson-says-hes-not-resigning/"
+    },
+    {
+     "label": "ABC, Apr 30 2024",
+     "url": "https://abcnews.com/Politics/house-democratic-leaders-announce-save-johnson-motion-vacate/story?id=109786534"
+    },
+    {
+     "label": "ABC timeline, May 8 2024",
+     "url": "https://abcnews.com/Politics/timeline-marjorie-taylor-greene-threatened-oust-house-speaker-mike-johnson/story?id=110006523"
+    },
+    {
+     "label": "NPR via Houston Public Media, May 8 2024",
+     "url": "https://www.houstonpublicmedia.org/npr/2024/05/08/1249484871/bid-to-oust-speaker-johnson-fails/"
+    }
+   ],
+   "check_run": "q221/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3777,10 +3858,43 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the congressional record shows the House passed more than 1,000 bills in the 119th Congress (January 2025 to December 2026). False if the count of House-passed bills is 1,000 or fewer, including when resolutions are counted. Cannot be determined if the count depends on whether resolutions are included or the record does not reach December 2026.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The House passed 930 bills (815 House and 115 Senate bills) through December 21, or 965 with joint resolutions; the total passes 1,000 only if concurrent and simple resolutions are counted, which brings it to 1,171. The answer therefore depends on whether resolutions count as \"bills\".",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, action_code, COUNT(*) AS n_rows, COUNT(DISTINCT bill_number) AS n_measures, MIN(action_date) AS first_date, MAX(action_date) AS last_date FROM law.bill_actions WHERE congress = 119 AND action_code IN ('8000','17000') GROUP BY bill_type, action_code ORDER BY action_code, bill_type"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "WITH h AS (SELECT bill_type, bill_number, MIN(action_date) AS hd FROM law.bill_actions WHERE congress = 119 AND action_code = '8000' GROUP BY bill_type, bill_number), s AS (SELECT bill_type, bill_number, MIN(action_date) AS sd FROM law.bill_actions WHERE congress = 119 AND action_code = '17000' GROUP BY bill_type, bill_number) SELECT h.bill_type, SUM(CASE WHEN h.hd <= '2026-11-30' THEN 1 ELSE 0 END) AS house_passed_by_1130, SUM(CASE WHEN h.hd <= '2026-11-30' AND (s.sd IS NULL OR s.sd > '2026-11-30') THEN 1 ELSE 0 END) AS not_senate_by_1130, SUM(CASE WHEN h.hd <= '2026-12-18' AND (s.sd IS NULL OR s.sd > '2026-12-18') THEN 1 ELSE 0 END) AS not_senate_by_1218 FROM h LEFT JOIN s ON h.bill_type = s.bill_type AND h.bill_number = s.bill_number GROUP BY h.bill_type ORDER BY h.bill_type"
+    },
+    {
+     "label": "PBS NewsHour interview",
+     "url": "https://www.pbs.org/newshour/show/mike-johnson-reflects-on-legacy-as-house-speaker-and-gops-midterm-losses"
+    },
+    {
+     "label": "Résumé of Congressional Activity, 1st session",
+     "url": "https://www.senate.gov/reference/resources/pdf/Resumes/119_1.pdf"
+    },
+    {
+     "label": "Résumé, 2nd session through November 30",
+     "url": "https://www.senate.gov/reference/resources/pdf/Resumes/current.pdf"
+    },
+    {
+     "label": "House Clerk floor record, December 21",
+     "url": "https://clerk.house.gov/floor/20261221.xml"
+    },
+    {
+     "label": "House Clerk floor record, December 17",
+     "url": "https://clerk.house.gov/floor/20261217.xml"
+    }
+   ],
+   "check_run": "q222/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3809,10 +3923,41 @@
    "kind": "factual",
    "premise": null,
    "test": "True if about 700 bills passed by the House in the 119th Congress had not been passed by the Senate as of mid-December 2026. False if the count is far from 700 (below 600 or above 800) on every ordinary way of counting. Cannot be determined if the record does not reach mid-December 2026 or the count depends on what is included.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "House-passed HR bills, joint resolutions and concurrent resolutions not yet passed by the Senate numbered about 674 on December 4, 675 on December 10, 663 on December 11 and 661 on December 14 (HR alone 651 to 665), inside the test's 600 to 800 range; simple resolutions are left out because they never go to the Senate. Late Senate passages cut the figure to 611 (595 HR) by December 18, and the Résumés independently give 666 House bills not passed by the Senate as of November 30, matching the table.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "WITH h AS (SELECT bill_type, bill_number, MIN(action_date) AS hd FROM law.bill_actions WHERE congress = 119 AND action_code = '8000' GROUP BY bill_type, bill_number), s AS (SELECT bill_type, bill_number, MIN(action_date) AS sd FROM law.bill_actions WHERE congress = 119 AND action_code = '17000' GROUP BY bill_type, bill_number) SELECT h.bill_type, COUNT(*) AS house_passed, SUM(CASE WHEN h.hd <= '2026-12-14' THEN 1 ELSE 0 END) AS house_passed_by_1214, SUM(CASE WHEN h.hd <= '2026-12-14' AND (s.sd IS NULL OR s.sd > '2026-12-14') THEN 1 ELSE 0 END) AS not_senate_by_1214, SUM(CASE WHEN h.hd <= '2026-12-11' AND (s.sd IS NULL OR s.sd > '2026-12-11') THEN 1 ELSE 0 END) AS not_senate_by_1211, SUM(CASE WHEN s.sd IS NULL THEN 1 ELSE 0 END) AS not_senate_latest FROM h LEFT JOIN s ON h.bill_type = s.bill_type AND h.bill_number = s.bill_number GROUP BY h.bill_type ORDER BY h.bill_type"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "WITH h AS (SELECT bill_type, bill_number, MIN(action_date) AS hd FROM law.bill_actions WHERE congress = 119 AND action_code = '8000' GROUP BY bill_type, bill_number), s AS (SELECT bill_type, bill_number, MIN(action_date) AS sd FROM law.bill_actions WHERE congress = 119 AND action_code = '17000' GROUP BY bill_type, bill_number) SELECT h.bill_type, SUM(CASE WHEN h.hd <= '2026-12-04' AND (s.sd IS NULL OR s.sd > '2026-12-04') THEN 1 ELSE 0 END) AS not_senate_by_1204, SUM(CASE WHEN h.hd <= '2026-12-07' AND (s.sd IS NULL OR s.sd > '2026-12-07') THEN 1 ELSE 0 END) AS not_senate_by_1207, SUM(CASE WHEN h.hd <= '2026-12-10' AND (s.sd IS NULL OR s.sd > '2026-12-10') THEN 1 ELSE 0 END) AS not_senate_by_1210 FROM h LEFT JOIN s ON h.bill_type = s.bill_type AND h.bill_number = s.bill_number GROUP BY h.bill_type ORDER BY h.bill_type"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "WITH h AS (SELECT bill_type, bill_number, MIN(action_date) AS hd FROM law.bill_actions WHERE congress = 119 AND action_code = '8000' GROUP BY bill_type, bill_number), s AS (SELECT bill_type, bill_number, MIN(action_date) AS sd FROM law.bill_actions WHERE congress = 119 AND action_code = '17000' GROUP BY bill_type, bill_number) SELECT h.bill_type, SUM(CASE WHEN h.hd <= '2026-11-30' THEN 1 ELSE 0 END) AS house_passed_by_1130, SUM(CASE WHEN h.hd <= '2026-11-30' AND (s.sd IS NULL OR s.sd > '2026-11-30') THEN 1 ELSE 0 END) AS not_senate_by_1130, SUM(CASE WHEN h.hd <= '2026-12-18' AND (s.sd IS NULL OR s.sd > '2026-12-18') THEN 1 ELSE 0 END) AS not_senate_by_1218 FROM h LEFT JOIN s ON h.bill_type = s.bill_type AND h.bill_number = s.bill_number GROUP BY h.bill_type ORDER BY h.bill_type"
+    },
+    {
+     "label": "Résumé of Congressional Activity, 1st session",
+     "url": "https://www.senate.gov/reference/resources/pdf/Resumes/119_1.pdf"
+    },
+    {
+     "label": "Résumé, 2nd session through November 30",
+     "url": "https://www.senate.gov/reference/resources/pdf/Resumes/current.pdf"
+    },
+    {
+     "label": "PBS NewsHour interview",
+     "url": "https://www.pbs.org/newshour/show/mike-johnson-reflects-on-legacy-as-house-speaker-and-gops-midterm-losses"
+    }
+   ],
+   "check_run": "q222/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3841,10 +3986,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Senate passed a group of bills by unanimous consent or voice vote in December 2026 and sent them to the House or the president. False if the Senate record for December 2026 shows no such group of bills. Cannot be determined if the record for those days cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "From December 1 to 18 the Senate passed 124 House bills (123 by unanimous consent or voice vote), 86 Senate bills and 1 Senate joint resolution (all by unanimous consent or voice vote), and the Clerk's record shows the House receiving a long list of them. The passage method is consistent with \"not controversial\" but does not itself establish it, and the batch also included the farm bill (H.R. 11270), passed 88 to 9.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT a.bill_type, COUNT(*) AS n, SUM(CASE WHEN a.text LIKE '%Unanimous Consent%' THEN 1 ELSE 0 END) AS by_uc, SUM(CASE WHEN a.text LIKE '%Voice Vote%' THEN 1 ELSE 0 END) AS by_voice, SUM(CASE WHEN a.text LIKE '%Record Vote%' OR a.text LIKE '%Yea-Nay%' THEN 1 ELSE 0 END) AS by_rollcall FROM law.bill_actions a WHERE a.congress = 119 AND a.action_code = '17000' AND a.action_date >= '2026-12-01' AND a.bill_type IN ('hr','s','hjres','sjres') GROUP BY a.bill_type ORDER BY a.bill_type"
+    },
+    {
+     "label": "Congressional Record Daily Digest, December 18",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/pdf/CREC-2026-12-18-dailydigest.pdf"
+    },
+    {
+     "label": "Congressional Record Daily Digest, December 8 (excerpts)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-08/pdf/CREC-2026-12-08-dailydigest.pdf"
+    },
+    {
+     "label": "House Clerk floor record, December 21",
+     "url": "https://clerk.house.gov/floor/20261221.xml"
+    }
+   ],
+   "check_run": "q222/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3873,10 +4037,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if call logs, schedules or statements by both men show Johnson and President Trump spoke two or three times on some days. False if such records show they never spoke that often. Cannot be determined if no public record shows how often they spoke.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Johnson said in June 2025 that he talks to the president \"multiple times a day\", and Trump's January 6, 2026 remarks describe the Speaker calling at 3 in the morning. No record found shows two or three contacts on a given day apart from Johnson's own account.",
+   "evidence": [
+    {
+     "label": "fedregister.presidential_documents (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#presidential_documents-table",
+     "askamerica": true,
+     "sql": "SELECT date_issued, title, package_id, SUBSTRING(body_text, POSITION('Speaker' IN body_text) - 200, 500) AS snip FROM fedregister.presidential_documents WHERE \"year\" IN (2025, 2026) AND (body_text LIKE '%Mike calls me%' OR body_text LIKE '%I talk to Mike%' OR body_text LIKE '%calls me%times%' AND body_text LIKE '%Speaker%' OR body_text LIKE '%Speaker Johnson%times a day%') ORDER BY date_issued FETCH FIRST 15 ROWS ONLY"
+    },
+    {
+     "label": "PBS NewsHour interview transcript",
+     "url": "https://www.pbs.org/newshour/show/mike-johnson-reflects-on-legacy-as-house-speaker-and-gops-midterm-losses"
+    },
+    {
+     "label": "Spectrum News, June 4, 2025",
+     "url": "https://spectrumlocalnews.com/us/snplus/news/2025/06/04/speaker-mike-johnson-says-president-trump-not-delighted-with-elon-musk-over-obbb-criticism"
+    },
+    {
+     "label": "Presidential remarks, January 6, 2026 (GovInfo)",
+     "url": "https://www.govinfo.gov/content/pkg/DCPD-202600006/html/DCPD-202600006.htm"
+    },
+    {
+     "label": "Atlanta Black Star, November 2, 2026 (Johnson on late-night calls)",
+     "url": "https://atlantablackstar.com/2026/11/02/mike-johnson-goes-overboard-impersonating-trumps-bizarre-late-night-calls-then-awkwardly-backpedals-when-he-sees-him/"
+    }
+   ],
+   "check_run": "q223/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3948,10 +4135,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a public record other than Johnson's own account shows he discussed the Epstein bill veto with President Trump and raised how it would be perceived. False if such a record, or Trump, says the conversation did not happen. Cannot be determined if only Johnson's account exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "No record read, other than Johnson's own account, shows that he discussed the veto with President Trump or raised how it would be perceived, and none shows the conversation denied. The veto message does not mention it, and ABC's report that Johnson spoke with the president on the morning of December 17 is also Johnson's account and says nothing about perception.",
+   "evidence": [
+    {
+     "label": "PBS NewsHour interview transcript",
+     "url": "https://www.pbs.org/newshour/show/mike-johnson-reflects-on-legacy-as-house-speaker-and-gops-midterm-losses"
+    },
+    {
+     "label": "White House veto message, H.R. 185",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-185-vetoed/"
+    },
+    {
+     "label": "ABC News on the override",
+     "url": "https://abcnews.com/Politics/trump-vetoes-2nd-epstein-files-transparency-act/story?id=138991561"
+    },
+    {
+     "label": "Chicago Tribune (AP) on the override",
+     "url": "https://www.chicagotribune.com/2026/12/17/house-override-trump-epstein-transparency-bill/"
+    }
+   ],
+   "check_run": "q224/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4033,10 +4237,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if dated records from before Epstein's first arrest in 2006 show Trump identifying Epstein as a bad character ahead of most others. False if the record shows others did so earlier and Trump did not, or shows Trump praising him with no such warning. Cannot be determined if accounts conflict or are undated.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "A 2002 New York Magazine article quotes Trump calling Epstein a \"Terrific guy,\" and a 1996 FBI complaint shows someone else had reported Epstein earlier. An FBI interview account says Trump was \"one of the very first people to call\" once the police investigation became known, but ABC7's source places that call around July 2006, so the records do not settle who was \"one of the first.\"",
+   "evidence": [
+    {
+     "label": "fedregister.presidential_documents (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#presidential_documents-table",
+     "askamerica": true,
+     "sql": "SELECT package_id, date_issued, category, title, SUBSTRING(body_text, POSITION('Epstein' IN body_text) - 900, 2200) AS snip FROM fedregister.presidential_documents WHERE body_text LIKE '%Epstein%' AND \"year\" IN (2025, 2026) AND (body_text LIKE '%creep%' OR body_text LIKE '%Mar-a-Lago%' OR body_text LIKE '%Speaker Johnson%') ORDER BY date_issued"
+    },
+    {
+     "label": "New York Magazine, 2002",
+     "url": "https://nymag.com/nymetro/news/people/n_7912/"
+    },
+    {
+     "label": "House Oversight Democrats letter quoting the 1996 FBI complaint",
+     "url": "https://oversightdemocrats.house.gov/imo/media/doc/garcia_et_al_to_doj_oig_re_maria_farmer.pdf"
+    },
+    {
+     "label": "ABC7 on the former police chief's FBI interview",
+     "url": "https://abc7.com/post/ex-police-chief-says-trump-told-thank-goodness-youre-stopping-epstein-2000s/18578769/"
+    },
+    {
+     "label": "PBS/PolitiFact timeline",
+     "url": "https://www.pbs.org/newshour/politics/the-facts-and-timeline-of-trump-and-epsteins-falling-out"
+    }
+   ],
+   "check_run": "q224/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4067,10 +4294,51 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records or testimony show Epstein tried to hire Mar-a-Lago employees and Trump barred him from the club for it. False if a record shows he was not barred, or was barred for a different reason. Cannot be determined if the accounts on record give conflicting reasons.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Several accounts say Trump put Epstein out of Mar-a-Lago, but they conflict on why: Epstein taking employees (Trump, July 2025), Trump thinking he was \"a sick pervert\" (Trump, November 2025), or harassment of a member's daughter (a 2020 book). Other accounts trace the falling out to a 2004 property contest, and a 2019 Epstein email says \"Trump said he asked me to resign, never a member ever.\"",
+   "evidence": [
+    {
+     "label": "fedregister.presidential_documents (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#presidential_documents-table",
+     "askamerica": true,
+     "sql": "SELECT package_id, date_issued, category, title, SUBSTRING(body_text, POSITION('Epstein' IN body_text) - 900, 2200) AS snip FROM fedregister.presidential_documents WHERE body_text LIKE '%Epstein%' AND \"year\" IN (2025, 2026) AND (body_text LIKE '%creep%' OR body_text LIKE '%Mar-a-Lago%' OR body_text LIKE '%Speaker Johnson%') ORDER BY date_issued"
+    },
+    {
+     "label": "fedregister.presidential_documents (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#presidential_documents-table",
+     "askamerica": true,
+     "sql": "SELECT package_id, date_issued, SUBSTRING(body_text, POSITION('stole people' IN body_text) - 500, 900) AS snip FROM fedregister.presidential_documents WHERE \"year\" = 2025 AND package_id = 'DCPD-202500802'"
+    },
+    {
+     "label": "fedregister.presidential_documents (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#presidential_documents-table",
+     "askamerica": true,
+     "sql": "SELECT package_id, date_issued, SUBSTRING(body_text, POSITION('I actually threw h' IN body_text) - 200, 700) AS snip FROM fedregister.presidential_documents WHERE \"year\" = 2025 AND package_id = 'DCPD-202501217'"
+    },
+    {
+     "label": "fedregister.presidential_documents (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#presidential_documents-table",
+     "askamerica": true,
+     "sql": "SELECT package_id, date_issued, title, SUBSTRING(body_text, POSITION('Epstein' IN body_text) - 200, 1400) AS snip FROM fedregister.presidential_documents WHERE \"year\" = 2019 AND body_text LIKE '%Epstein%' AND (body_text LIKE '%not a fan%' OR body_text LIKE '%falling out%') ORDER BY date_issued"
+    },
+    {
+     "label": "PBS/PolitiFact timeline",
+     "url": "https://www.pbs.org/newshour/politics/the-facts-and-timeline-of-trump-and-epsteins-falling-out"
+    },
+    {
+     "label": "CNBC on the 2020 book",
+     "url": "https://www.cnbc.com/2020/08/04/trump-banned-jeffrey-epstein-from-mar-a-lago-for-hitting-on-girl.html"
+    },
+    {
+     "label": "ABC7 on the FBI interview account",
+     "url": "https://abc7.com/post/ex-police-chief-says-trump-told-thank-goodness-youre-stopping-epstein-2000s/18578769/"
+    },
+    {
+     "label": "House Oversight Democrats email release",
+     "url": "https://oversightdemocrats.house.gov/news/press-releases/house-oversight-committee-releases-jeffrey-epstein-email-correspondence-raising"
+    }
+   ],
+   "check_run": "q224/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4099,10 +4367,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Justice Department made the complete, unredacted Epstein files available to every member of Congress from about late January or February 2026. False if official records show access began at a clearly different time, was limited to some members, or left out part of the files. Cannot be determined if access is documented but its completeness is disputed.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Members of Congress have been able to inspect unredacted versions at the Justice Department since about February 9, 2026, about ten and a half months. Whether what they can see is complete is disputed: the department says about 200,000 pages were redacted or withheld for privilege and does not say members may see the withheld records, and three Democratic members wrote in March that thousands of pages stayed redacted in the viewing system.",
+   "evidence": [
+    {
+     "label": "DOJ letter to Congress, January 30, 2026",
+     "url": "https://www.justice.gov/letter-to-congress.pdf"
+    },
+    {
+     "label": "DOJ press release, January 30, 2026",
+     "url": "https://www.justice.gov/opa/pr/department-justice-publishes-35-million-responsive-pages-compliance-epstein-files"
+    },
+    {
+     "label": "DOJ Section 3 report, February 14, 2026",
+     "url": "https://www.justice.gov/opa/media/1434856/dl?inline="
+    },
+    {
+     "label": "Raskin, Garcia and Jayapal letter, March 19, 2026",
+     "url": "https://democrats-judiciary.house.gov/sites/evo-subsites/democrats-judiciary.house.gov/files/evo-media-document/2026-03-19-raskin-rgarcia-jayapal-to-bondi-doj-re-epstein-files-review-final.pdf"
+    },
+    {
+     "label": "Rep. Friedman release on remaining redactions",
+     "url": "https://friedman.house.gov/media/press-releases/release-rep-friedman-demands-answers-after-finding-hundreds-unredacted-epstein"
+    },
+    {
+     "label": "NBC News on the start of access",
+     "url": "https://www.nbcnews.com/politics/congress/members-congress-view-unredacted-epstein-files-monday-rcna257836"
+    }
+   ],
+   "check_run": "q224/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4131,10 +4424,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official records put the Epstein files open to review by members of Congress at about four million pages. False if official records give a clearly different page count (below 3 million or above 5 million). Cannot be determined if official counts differ by what is counted.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "DOJ reports nearly 3.5 million pages released (the veto message says more than 3.5 million) and more than 6 million identified as potentially responsive; its Section 3 report says members of Congress can inspect unredacted versions of these materials at the Department. No official record read gives four million, and none read places the files in a Capitol SCIF; the 3.5 million figure falls inside the test's 3-to-5-million band, and \"about four million\" is a loose figure.",
+   "evidence": [
+    {
+     "label": "DOJ letter to Congress, Jan. 30, 2026",
+     "url": "https://www.justice.gov/letter-to-congress.pdf"
+    },
+    {
+     "label": "DOJ press release",
+     "url": "https://www.justice.gov/opa/pr/department-justice-publishes-35-million-responsive-pages-compliance-epstein-files"
+    },
+    {
+     "label": "DOJ Section 3 report",
+     "url": "https://www.justice.gov/opa/media/1434856/dl?inline="
+    },
+    {
+     "label": "Veto message",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-185-vetoed/"
+    },
+    {
+     "label": "NBC News on congressional review, Feb. 6, 2026",
+     "url": "https://nbcnews.com/politics/congress/members-congress-view-unredacted-epstein-files-monday-rcna257836"
+    }
+   ],
+   "check_run": "q225/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4163,10 +4477,75 @@
    "kind": "factual",
    "premise": null,
    "test": "True if President Trump and House Republican leaders supported full release of the Epstein files throughout, with no action against it. False if official records show Trump or Republican leaders opposing or blocking release at any time. Cannot be determined if the actions on record turn on what 'full transparency' or 'day one' means.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "Asked about releasing the files, Trump called the matter a \"Democrat hoax\" on Sept. 3 and Nov. 14, 2025, saying on the second date that Republicans who had gone along with it were \"weak and ineffective\", and on Dec. 16, 2026 he vetoed H.R. 185. He also signed the first release law in November 2025 after reversing course, and Johnson voted for both bills and to override the veto; what remains open is how \"full transparency\" and \"day one\" are read.",
+   "evidence": [
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT chamber, \"year\", roll_number, vote_date, legis_num, party, vote_cast, COUNT(*) AS n, SUM(CASE WHEN member_last_name LIKE 'Johnson (LA)%' THEN 1 ELSE 0 END) AS mj FROM law.member_roll_call_votes WHERE congress=119 AND chamber='House' AND legis_num IN ('H R 185','H R 4405','H RES 581','H RES 578') GROUP BY chamber, \"year\", roll_number, vote_date, legis_num, party, vote_cast ORDER BY \"year\", roll_number, party"
+    },
+    {
+     "label": "fedregister.presidential_documents (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#presidential_documents-table",
+     "askamerica": true,
+     "sql": "SELECT date_issued, package_id, title, SUBSTRING(body_text FROM POSITION('Epstein' IN body_text) - 700 FOR 2000) AS passage FROM fedregister.presidential_documents WHERE package_id IN ('DCPD-202500765','DCPD-202500770','DCPD-202500772','DCPD-202500771','DCPD-202500784','DCPD-202501124','DCPD-202501125') ORDER BY date_issued, package_id"
+    },
+    {
+     "label": "fedregister.presidential_documents (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#presidential_documents-table",
+     "askamerica": true,
+     "sql": "SELECT date_issued, package_id, title, body_text FROM fedregister.presidential_documents WHERE package_id IN ('DCPD-202501133') ORDER BY package_id"
+    },
+    {
+     "label": "fedregister.presidential_documents (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#presidential_documents-table",
+     "askamerica": true,
+     "sql": "SELECT date_issued, package_id, title, SUBSTRING(body_text FROM POSITION('Q. ' IN body_text) FOR 200) AS head, CASE WHEN POSITION('hoax' IN body_text) > 0 THEN SUBSTRING(body_text FROM POSITION('hoax' IN body_text) - 700 FOR 1400) END AS hoax_passage FROM fedregister.presidential_documents WHERE package_id IN ('DCPD-202501124','DCPD-202500795','DCPD-202500799','DCPD-202500805','DCPD-202500892','DCPD-202501126','DCPD-202501130') ORDER BY date_issued, package_id"
+    },
+    {
+     "label": "fedregister.presidential_documents (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#presidential_documents-table",
+     "askamerica": true,
+     "sql": "SELECT date_issued, package_id, title, SUBSTRING(body_text FROM POSITION('Jeffrey Epstein' IN body_text) - 200 FOR 2200) AS passage FROM fedregister.presidential_documents WHERE package_id IN ('DCPD-202501124','DCPD-202501130','DCPD-202500892') ORDER BY date_issued, package_id"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_number, action_seq, action_date, \"text\" FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number IN (185,4405) ORDER BY bill_number, action_seq"
+    },
+    {
+     "label": "DOJ/FBI memo (copy hosted by Fox News)",
+     "url": "https://static.foxnews.com/foxnews.com/content/uploads/2025/07/doj-memo.pdf"
+    },
+    {
+     "label": "AP on Trump's July 16, 2025 post",
+     "url": "https://www.pbs.org/newshour/politics/trump-slams-supporters-who-are-angered-over-epstein-case-as-weaklings"
+    },
+    {
+     "label": "Clerk Discharge Petition No. 9",
+     "url": "https://clerk.house.gov/DischargePetition/2025090209"
+    },
+    {
+     "label": "CNN, Nov. 12, 2025, on leadership opposition",
+     "url": "https://www.cnn.com/2025/11/12/politics/epstein-files-house-vote"
+    },
+    {
+     "label": "CNBC on Trump's Nov. 16, 2025 reversal",
+     "url": "https://www.cnbc.com/2025/11/17/trump-reverses-stance-on-epstein-records-presses-republicans-to-support-release.html"
+    },
+    {
+     "label": "Veto message",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-185-vetoed/"
+    },
+    {
+     "label": "Clerk roll 379",
+     "url": "https://clerk.house.gov/evs/2026/roll379.xml"
+    }
+   ],
+   "check_run": "q225/askamerica/2026-12-22",
    "counter_statements": [
     25
    ],
@@ -4197,10 +4576,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a public record other than Johnson's own account shows he told President Trump before the vote that an override was likely. False if such a record, or Trump, says otherwise. Cannot be determined if only Johnson's account exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "No record independent of Johnson's own account was found showing what he told Trump about the likelihood of an override, and none was found in which Trump or anyone else disputes it. Johnson's own accounts say the two discussed the bill; the test's \"cannot be determined\" branch applies.",
+   "evidence": [
+    {
+     "label": "PBS NewsHour interview",
+     "url": "https://www.pbs.org/newshour/show/mike-johnson-reflects-on-legacy-as-house-speaker-and-gops-midterm-losses"
+    },
+    {
+     "label": "CNN story on Johnson's override vote (KEYT copy)",
+     "url": "https://keyt.com/news/2026/12/18/we-have-to-have-justice-johnson-defends-decision-to-override-trump-veto-on-epstein-files/"
+    },
+    {
+     "label": "AP on the House override",
+     "url": "https://www.pbs.org/newshour/politics/house-votes-overwhelmingly-to-override-trumps-epstein-transparency-bill-veto-senate-comes-next"
+    },
+    {
+     "label": "NPR on the override (text search)",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6083878/donald-trump-jeffrey-epstein-transparency"
+    },
+    {
+     "label": "NBC News on the override (text search)",
+     "url": "https://www.nbcnews.com/politics/congress/house-votes-override-trumps-veto-epstein-files-bill-rcna615136"
+    }
+   ],
+   "check_run": "q225/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4229,10 +4629,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if President Trump's veto message on H.R. 185 calls the bill unconstitutional on the ground that it lets state officials act against federal agencies on federal law. False if the message gives no such ground. Cannot be determined if the message cannot be read or its wording leaves the ground unclear.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The veto message calls H.R. 185 \"patently UNCONSTITUTIONAL\" and states that it \"wrongly allows State officials to supervise Federal Officials in carrying out Federal Law,\" which it says violates the Constitution, including the Supremacy Clause. The message also gives other constitutional grounds: control of executive branch information, classified material and standing to sue.",
+   "evidence": [
+    {
+     "label": "Veto message",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-185-vetoed/"
+    }
+   ],
+   "check_run": "q225/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4261,10 +4666,51 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the public record shows no open disagreement between Speaker Johnson and President Trump. False if the record shows Johnson publicly disputing or opposing a Trump position. Cannot be determined if public differences exist but whether they are 'open disputes' is a matter of reading.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Johnson has differed with Trump in public: he voted to override the Epstein files veto on December 17, 2026 (415-5), said on March 10, 2026 that he did not support nation-building in Iran, and said on December 20 that Trump \"made decisions that I don't agree with\". He also voted with Trump to sustain two January 2026 vetoes and said disputes belong behind closed doors, so whether these differences are \"open disputes\" is a matter of reading.",
+   "evidence": [
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", congress, session_number, roll_number, vote_date, vote_question, vote_result, vote_cast FROM law.member_roll_call_votes WHERE chamber = 'House' AND \"year\" IN (2025, 2026) AND bioguide_id = 'J000299' AND (LOWER(vote_question) LIKE '%veto%' OR LOWER(vote_question) LIKE '%objections%') ORDER BY \"year\", roll_number"
+    },
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", roll_number, vote_date, legis_num, vote_question, vote_result, party, vote_cast, COUNT(*) AS n, MAX(source_url) AS source_url, SUM(CASE WHEN bioguide_id = 'J000299' THEN 1 ELSE 0 END) AS johnson FROM law.member_roll_call_votes WHERE chamber = 'House' AND \"year\" = 2026 AND roll_number IN (8, 9, 379) GROUP BY \"year\", roll_number, vote_date, legis_num, vote_question, vote_result, party, vote_cast ORDER BY roll_number, party, vote_cast"
+    },
+    {
+     "label": "House Clerk roll call 379 of 2026",
+     "url": "https://clerk.house.gov/evs/2026/roll379.xml"
+    },
+    {
+     "label": "CNN State of the Union transcript, December 20, 2026",
+     "url": "https://transcripts.cnn.com/show/sotu/date/2026-12-20/segment/01"
+    },
+    {
+     "label": "Chicago Tribune on the override",
+     "url": "https://www.chicagotribune.com/2026/12/17/house-override-trump-epstein-transparency-bill/"
+    },
+    {
+     "label": "USA Today via AOL, March 11, 2026 (Iran nation-building)",
+     "url": "https://www.aol.com/articles/mike-johnson-split-trump-says-195633716.html"
+    },
+    {
+     "label": "Raw Story, April 3, 2025 (Trump sided against Johnson on proxy voting)",
+     "url": "https://www.rawstory.com/proxy-voting-2671671470"
+    },
+    {
+     "label": "Raw Story, October 9, 2025, relaying Axios (furloughed workers' back pay)",
+     "url": "https://www.rawstory.com/mike-johnson-2674171293"
+    },
+    {
+     "label": "Daily Beast, undated on the page read (Epstein files \"not a hoax\")",
+     "url": "https://www.thedailybeast.com/house-speaker-mike-johnson-contradicts-donald-trump-on-jeffrey-epstein-hoax-claim"
+    }
+   ],
+   "check_run": "q223/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
