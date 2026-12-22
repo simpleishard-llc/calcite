@@ -590,8 +590,14 @@ partitionedTables:
           pageParam: "page"
       rateLimit:
         requestsPerSecond: 2.0
-        maxRetries: 2
         retryOn: [429, 500, 503]
+        # Each page is a ~1.3 MB per-race payload that the API serves in 30-40 s when idle and
+        # takes longer than the 120 s default to start answering while several year workers page
+        # it at once. A longer header wait and a backoff that outlasts a busy spell keep a slow
+        # page from failing the whole race series.
+        readTimeoutMs: 300000
+        maxRetries: 4
+        retryBackoffMs: 15000
       rawCache:
         enabled: true
       incremental:
