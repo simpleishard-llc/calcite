@@ -206,6 +206,11 @@ public class QfrBankDebtTransformer implements ResponseTransformer {
       }
       String label = text(fmt, row.getCell(0)).replaceAll("[….]{3,}", "").trim();
       String lower = label.toLowerCase(Locale.ROOT);
+      if (lower.startsWith("selected balance sheet ratios")) {
+        // Below this row the sheet repeats "Total liabilities" and "Stockholders' equity" as
+        // percent-of-assets ratios; they are not dollar amounts.
+        break;
+      }
       if (lower.startsWith("short-term debt")) {
         section = "short_term";
       } else if (lower.startsWith("current portion of long-term")
