@@ -219,6 +219,13 @@ class SharedHttpClientTest {
     assertSame(SharedHttpClient.client(true), SharedHttpClient.client(true));
   }
 
+  @Test void http11ClientIsSeparateAndSticky() {
+    assertEquals(HttpClient.Version.HTTP_1_1, SharedHttpClient.client(true, false).version());
+    assertEquals(HttpClient.Redirect.NEVER, SharedHttpClient.client(false, false).followRedirects());
+    assertSame(SharedHttpClient.client(true, false), SharedHttpClient.client(true, false));
+    assertNotSame(SharedHttpClient.client(true, true), SharedHttpClient.client(true, false));
+  }
+
   // (b) HTTP/1.1-only server works through the same client; wrapper contract
 
   @Test void http11OnlyServerWorksAndWrapperExposesHeaders() throws Exception {

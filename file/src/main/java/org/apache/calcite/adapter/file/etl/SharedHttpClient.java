@@ -99,8 +99,8 @@ public final class SharedHttpClient {
   /** Body bytes received between two progress log lines. */
   static final long PROGRESS_LOG_BYTES = 16L * 1024 * 1024;
 
-  private static HttpClient followingClient;
-  private static HttpClient nonFollowingClient;
+  /** Indexed by {@code (followRedirects ? 0 : 1) + (http2 ? 0 : 2)}; built lazily. */
+  private static final HttpClient[] CLIENTS = new HttpClient[4];
 
   private static final ScheduledExecutorService WATCHDOG = newWatchdog();
 
@@ -125,17 +125,22 @@ public final class SharedHttpClient {
    * @param followRedirects {@code NORMAL} redirect policy when true (https to http is not
    *                        followed), {@code NEVER} otherwise
    */
-  public static synchronized HttpClient client(boolean followRedirects) {
-    if (followRedirects) {
-      if (followingClient == null) {
-        followingClient = build(HttpClient.Redirect.NORMAL);
-      }
-      return followingClient;
+  public static HttpClient client(boolean followRedirects) {
+    return client(followRedirects, true);
+  }
+
+  /**
+   * As {@link #client(boolean)}, choosing the protocol. HTTP/1.1 gives each exchange its own
+   * connection; bulk downloads that run in parallel against one origin use it because the JDK's
+   * HTTP/2 stream multiplexing cuts them off (see {@link Request#setHttp11}).
+   */
+  public static synchronized HttpClient client(boolean followRedirects, boolean http2) {
+    int slot = (followRedirects ? 0 : 1) + (http2 ? 0 : 2);
+    if (CLIENTS[slot] == null) {
+      CLIENTS[slot] = build(followRedirects ? HttpClient.Redirect.NORMAL : HttpClient.Redirect.NEVER,
+          http2 ? HttpClient.Version.HTTP_2 : HttpClient.Version.HTTP_1_1);
     }
-    if (nonFollowingClient == null) {
-      nonFollowingClient = build(HttpClient.Redirect.NEVER);
-    }
-    return nonFollowingClient;
+    return CLIENTS[slot];
   }
 
   /**
@@ -146,16 +151,16 @@ public final class SharedHttpClient {
    * the retired client are left to finish.
    */
   private static synchronized void retire(HttpClient client) {
-    if (client == followingClient) {
-      followingClient = null;
-    } else if (client == nonFollowingClient) {
-      nonFollowingClient = null;
+    for (int i = 0; i < CLIENTS.length; i++) {
+      if (CLIENTS[i] == client) {
+        CLIENTS[i] = null;
+      }
     }
   }
 
-  private static HttpClient build(HttpClient.Redirect redirect) {
+  private static HttpClient build(HttpClient.Redirect redirect, HttpClient.Version version) {
     HttpClient.Builder builder = HttpClient.newBuilder()
-        .version(HttpClient.Version.HTTP_2)
+        .version(version)
         .followRedirects(redirect)
         .connectTimeout(CONNECT_TIMEOUT)
         .proxy(ProxySelector.getDefault());
@@ -196,7 +201,7 @@ public final class SharedHttpClient {
         : HttpRequest.BodyPublishers.ofByteArray(request.body));
 
     long deadlineMs = request.readTimeoutMs + DNS_DEADLINE_BUFFER_MS;
-    HttpClient client = client(request.followRedirects);
+    HttpClient client = client(request.followRedirects, !request.http11);
     CompletableFuture<HttpResponse<InputStream>> future =
         client.sendAsync(builder.build(), HttpResponse.BodyHandlers.ofInputStream());
     try {
@@ -236,6 +241,7 @@ public final class SharedHttpClient {
     private byte[] body;
     private long readTimeoutMs = 120_000L;
     private boolean followRedirects = true;
+    private boolean http11;
 
     public Request(String method, String url) {
       this.method = method;
@@ -269,6 +275,16 @@ public final class SharedHttpClient {
     /** Bounds time to response headers and each stalled body read; see class doc. */
     public Request setReadTimeoutMs(long ms) {
       this.readTimeoutMs = ms;
+      return this;
+    }
+
+    /**
+     * Forces HTTP/1.1. Two multi-GB bodies read in parallel from one origin over a shared HTTP/2
+     * connection are closed by the JDK client mid-download ({@code BUFFER_UNDERFLOW with EOF} /
+     * {@code closed}) while the same transfers over HTTP/1.1 complete.
+     */
+    public Request setHttp11(boolean http11) {
+      this.http11 = http11;
       return this;
     }
 
