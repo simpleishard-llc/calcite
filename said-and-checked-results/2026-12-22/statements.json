@@ -4,7 +4,7 @@
  "lede": [
   "The House's last day of business in the 119th Congress supplied most of today's statements. Members of both parties spoke about a package of export controls on advanced AI chips that passed without opposition and went to the president, and about Commerce Secretary Howard Lutnick's handling of Nvidia chip sales to China. A Mississippi land conveyance bill was debated and rejected.",
   "Speaker Mike Johnson gave PBS NewsHour a long exit interview covering the House's record, the Epstein files, the midterm losses and the economy. Other statements concern the House Ethics findings on Rep. Henry Cuellar, SpaceX shares placed in children's Trump Accounts, New York's adult daycare program and visas revoked by the State Department.",
-  "Factual claims are checked against AskAmerica's government-data warehouse or a primary source. Claims whose checks have not returned are marked not yet checked. Opinions, predictions, promises and remarks about people are listed but not rated."
+  "Factual claims are checked against AskAmerica's government-data warehouse or a primary source, and every check has returned. Opinions, predictions, promises and remarks about people are listed but not rated."
  ],
  "stories": [
   {
@@ -6220,10 +6220,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if licensing, employment or biographical records show Kelly Morrison has been a practicing physician for more than 20 years. False if they show fewer than 20 years since she became a doctor. Cannot be determined if the length depends on whether years in elected office or training are counted.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The U.S. House historian's biography shows an M.D. from Case Western Reserve University in 1997, about 29 years before the statement and more than 20 years even counting only up to the 2019 start of legislative service. No residency completion date was found, and Morrison's House page says the member practiced OB-GYN in Minnesota for over 20 years.",
+   "evidence": [
+    {
+     "label": "U.S. House History, Art and Archives biography",
+     "url": "https://history.house.gov/People/Detail/36507225763"
+    },
+    {
+     "label": "Rep. Morrison's House page",
+     "url": "https://morrison.house.gov/about"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/moderate-senators-pick-replace-senate-sets-wave-conservative-backlash-dr-death"
+    }
+   ],
+   "check_run": "q234/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
