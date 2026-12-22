@@ -2541,6 +2541,130 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # CENSUS CHARACTERISTICS OF NEW HOUSING — type of parking facility (snapshot, xls)
+  # ---------------------------------------------------------------------------
+  - name: soc_parking_type
+    timeColumn: data_year  # observation year; this table has no column named 'year'
+    # Freshness gate: census.gov serves the static workbook without a usable validator for a
+    # conditional GET; a Content-Length probe skips the re-fetch when unchanged (a new year
+    # adds a row to every block, so a refresh changes the length). Table-level.
+    freshness:
+      type: size
+    pattern: "type=soc_parking_type/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      Census Survey of Construction published table "Characteristics of New Housing", type of
+      parking facility of new single-family houses completed, 1971 to the latest year
+      (parking_cust.xls). One row per (data_year, house_category, region): houses completed
+      in thousands and the percent distribution across 1-car garage, 2-car garage, 3-car-or-more
+      garage (from 1992), carport and no garage or carport. house_category is all,
+      built_for_sale, contractor_built or owner_built; region is united_states, northeast,
+      midwest, south or west. This is the published split that soc_new_single_family_houses
+      cannot give (its garage field lumps carports with no garage) and the history before
+      1999. 2025: 9% of houses completed had no garage or carport and 2% a carport.
+      Percents are whole numbers as printed, and Census prints (Z), under 0.5 percent, for
+      small cells, stored here as null; use the thousands columns and houses_total_thousands for
+      finer shares. Single-family estimates before 1999 include a 3.3 percent upward
+      adjustment for structures built without a permit. Standard errors in the workbook are not
+      kept. Snapshot table: the whole workbook is re-fetched and overwritten each run.
+      Source: census.gov/construction/chars/xls/parking_cust.xls.
+
+    dimensions:
+      type:
+        - soc_parking_type
+
+    columns:
+      - name: data_year
+        type: integer
+        nullable: false
+        comment: "Year the houses were completed; part of the primary key"
+      - name: house_category
+        type: string
+        nullable: false
+        comment: "all (every single-family house, includes built-for-rent), built_for_sale, contractor_built or owner_built; part of the primary key. Categories do not sum to all because built-for-rent is only in all"
+      - name: region
+        type: string
+        nullable: false
+        comment: "united_states, northeast, midwest, south or west; part of the primary key. The four regions sum to united_states within rounding"
+      - name: houses_total_thousands
+        type: double
+        nullable: true
+        comment: "Single-family houses completed, thousands, rounded to the thousand by Census"
+      - name: garage_1_car_thousands
+        type: double
+        nullable: true
+        comment: "Houses with a 1-car garage, thousands. Null where Census withholds the estimate (S)"
+      - name: garage_2_car_thousands
+        type: double
+        nullable: true
+        comment: "Houses with a 2-car garage, thousands; before 1992 Census counts 3-car-or-more garages here"
+      - name: garage_3_car_or_more_thousands
+        type: double
+        nullable: true
+        comment: "Houses with a garage for 3 or more cars, thousands; null before 1992 (not separately published)"
+      - name: carport_thousands
+        type: double
+        nullable: true
+        comment: "Houses with a carport and no garage, thousands; null where withheld. Census prints (Z) for under 500 houses, also stored as null"
+      - name: no_garage_or_carport_thousands
+        type: double
+        nullable: true
+        comment: "Houses with neither garage nor carport, thousands; null where withheld"
+      - name: pct_garage_1_car
+        type: double
+        nullable: true
+        comment: "Percent of houses with a 1-car garage, as published (whole percent, computed by Census from unrounded figures)"
+      - name: pct_garage_2_car
+        type: double
+        nullable: true
+        comment: "Percent with a 2-car garage; before 1992 includes 3-car-or-more"
+      - name: pct_garage_3_car_or_more
+        type: double
+        nullable: true
+        comment: "Percent with a garage for 3 or more cars; null before 1992"
+      - name: pct_carport
+        type: double
+        nullable: true
+        comment: "Percent with a carport and no garage, whole percent; null where Census prints (Z) for under 0.5 percent, so a null in recent years means below half a percent"
+      - name: pct_no_garage_or_carport
+        type: double
+        nullable: true
+        comment: "Percent with neither garage nor carport, whole percent"
+
+    source:
+      type: http
+      url: "https://www.census.gov/construction/chars/xls/parking_cust.xls"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.housing.SocParkingTypeDataProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=soc_parking_type/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/housing"
+        tableName: soc_parking_type
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 3
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # CFPB MORTGAGE PERFORMANCE TRENDS — state / metro / county delinquency (snapshot, CSV)
   # ---------------------------------------------------------------------------
   - name: cfpb_mortgage_performance

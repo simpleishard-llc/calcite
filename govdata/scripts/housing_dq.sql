@@ -861,6 +861,74 @@ FROM (SELECT COUNT(*) AS n FROM (
   GROUP BY data_year, age_group HAVING COUNT(*) > 1));
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: soc_parking_type (Census Characteristics of New Housing, parking_cust.xls; partition col: type)
+-- 4 categories x 5 regions x 1971-2025 (55 years) = 1,100 rows expected.
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'housing', 'soc_parking_type', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_parking_type', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'housing', 'soc_parking_type', 'T2_row_count',
+  CASE WHEN n >= 1100 THEN 'pass' ELSE 'fail' END, n, 1100, 'Expected >=1,100 category x region x year rows (1971 onward)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_parking_type', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_parking_type', allow_moved_paths := true) WHERE house_category = 'all' AND region = 'united_states' ORDER BY data_year DESC LIMIT 5;
+
+INSERT INTO dq_results
+SELECT 'housing', 'soc_parking_type', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_parking_type', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+
+INSERT INTO dq_results
+SELECT 'housing', 'soc_parking_type', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_parking_type', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')));
+
+INSERT INTO dq_results
+SELECT 'housing', 'soc_parking_type', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL data_year, house_category, region or houses_total_thousands rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_parking_type', allow_moved_paths := true)
+  WHERE data_year IS NULL OR house_category IS NULL OR region IS NULL OR houses_total_thousands IS NULL);
+
+-- T7: national all-category 2025 must be ~1,005 thousand houses with 9% no garage or carport
+-- (the published figure); percents in [0,100]; the four regions must sum to the national
+-- total within rounding (4 x 0.5 thousand), which catches a shifted column or block.
+INSERT INTO dq_results
+SELECT 'housing', 'soc_parking_type', 'T7_value_ranges',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Rows with percent outside [0,100], year outside 1971-2100, 2025 national all-category not 1005k / 9% no garage, or regions not summing to the US total'
+FROM (SELECT (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_parking_type', allow_moved_paths := true)
+    WHERE data_year < 1971 OR data_year > 2100
+      OR pct_garage_1_car NOT BETWEEN 0 AND 100 OR pct_garage_2_car NOT BETWEEN 0 AND 100
+      OR pct_carport NOT BETWEEN 0 AND 100 OR pct_no_garage_or_carport NOT BETWEEN 0 AND 100)
+  + (SELECT CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_parking_type', allow_moved_paths := true) WHERE house_category = 'all' AND region = 'united_states'
+        AND data_year = 2025 AND houses_total_thousands = 1005 AND pct_no_garage_or_carport = 9)
+  + (SELECT COUNT(*) FROM (
+      SELECT u.data_year, u.house_category FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_parking_type', allow_moved_paths := true) u
+      JOIN (SELECT data_year, house_category, SUM(houses_total_thousands) AS s FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_parking_type', allow_moved_paths := true)
+            WHERE region <> 'united_states' GROUP BY data_year, house_category) r
+        ON u.data_year = r.data_year AND u.house_category = r.house_category
+      WHERE u.region = 'united_states' AND ABS(u.houses_total_thousands - r.s) > 3)) AS n);
+
+-- T8: (data_year, house_category, region) must be unique.
+INSERT INTO dq_results
+SELECT 'housing', 'soc_parking_type', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (data_year, house_category, region) keys'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT data_year, house_category, region FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_parking_type', allow_moved_paths := true)
+  GROUP BY data_year, house_category, region HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
 -- TABLE: homeowners_insurance_zip (Treasury FIO 2018-2022 snapshot; partition col: type)
 -- One-time release: 25,593 ZIP Codes x 5 years = 127,965 rows.
 -- ─────────────────────────────────────────────────────────────
