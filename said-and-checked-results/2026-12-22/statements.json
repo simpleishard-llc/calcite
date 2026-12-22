@@ -5713,10 +5713,69 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the record shows Secretary Lutnick was warned that Nvidia chips were reaching China and took no action. False if official records show Commerce action on such diversion after the warnings. Cannot be determined if some action is on record but whether it answered the warnings is a matter of reading.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "An October 2025 letter from Senator Cotton warned Lutnick of chip diversion through Megaspeed, and on Nov. 25, 2026 a Commerce rule put Megaspeed entities on the Entity List over the risk of diverting advanced computing chips, so department action is on record about 13 months later. Whether that answers the claim is a matter of reading: the listing was an interagency decision, Lutnick testified that he left the matter to law enforcement, and responsibility for the delay is disputed.",
+   "evidence": [
+    {
+     "label": "econ.export_control_restricted_parties (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+     "askamerica": true,
+     "sql": "SELECT name, source_list, country, start_date, federal_register_notice FROM econ.export_control_restricted_parties WHERE LOWER(name) LIKE '%megaspeed%' OR LOWER(name) LIKE '%speedmatrix%' ORDER BY name"
+    },
+    {
+     "label": "fedregister.fr_documents (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, publication_date, title FROM fedregister.fr_documents WHERE \"year\" = 2026 AND (LOWER(title) LIKE '%advanced computing%' OR LOWER(title) LIKE '%remote access%' OR LOWER(title) LIKE '%advanced semiconductors%' OR LOWER(title) LIKE '%entity list%') ORDER BY publication_date"
+    },
+    {
+     "label": "fedregister.fr_document_text (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_document_text-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, summary, strpos(body_text, 'Megaspeed') AS pos, substr(body_text, strpos(body_text, 'Megaspeed') - 300, 1800) AS excerpt FROM fedregister.fr_document_text WHERE \"year\" = 2026 AND document_number IN ('2026-23999','2026-23529','2026-00789')"
+    },
+    {
+     "label": "Cotton letter to Lutnick, Oct 13, 2025",
+     "url": "https://www.cotton.senate.gov/imo/media/doc/101325lutnickletter.pdf"
+    },
+    {
+     "label": "Federal Register 2026-23999, Additions to the Entity List",
+     "url": "https://www.federalregister.gov/documents/full_text/text/2026/11/25/2026-23999.txt"
+    },
+    {
+     "label": "BIS remote access rule release",
+     "url": "https://www.bis.gov/press-release/bis-issues-rule-addressing-remote-access-american-super-intelligence-technology"
+    },
+    {
+     "label": "Commerce-Justice joint statement on Megaspeed",
+     "url": "https://www.justice.gov/opa/media/1472536/dl"
+    },
+    {
+     "label": "DOJ indictment release, March 19, 2026",
+     "url": "https://www.justice.gov/opa/pr/three-charged-conspiring-unlawfully-divert-cutting-edge-us-artificial-intelligence"
+    },
+    {
+     "label": "DOJ superseding indictment release, Dec 8, 2026",
+     "url": "https://justice.gov/opa/pr/three-defendants-charged-superseding-indictment-conspiring-divert-us-technology-china"
+    },
+    {
+     "label": "Cantwell letter, Nov 2026",
+     "url": "https://www.commerce.senate.gov/press/dem/release/cantwell-tells-lutnick-you-failed-to-protect-national-security-americas-tech-edge/"
+    },
+    {
+     "label": "CBS hearing updates",
+     "url": "https://www.cbsnews.com/live-updates/howard-lutnick-senate-hearing-nvidia-chips-jensen-huang/"
+    },
+    {
+     "label": "CBS State Department cable report",
+     "url": "https://www.cbsnews.com/news/state-department-warning-nvidia-chips-industrial-scale-diversion/"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/trump-official-splits-lawmakers-whether-scandal-should-send-him-packing"
+    }
+   ],
+   "check_run": "q231/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
