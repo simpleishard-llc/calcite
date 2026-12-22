@@ -2041,10 +2041,47 @@
    "kind": "factual",
    "premise": null,
    "test": "True if an official record (hearing transcript, Federal Register, regulatory agenda or Commerce statement) shows Commerce is preparing a rule on Chinese access to computing power in U.S. data centers. False if Commerce is on record as having no such rule in preparation. Cannot be determined if nothing beyond the secretary's own testimony shows whether a rule exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "reginfo.gov lists a Commerce/BIS interim final rule, \"Restricting Foreign Country of Concern Access to U.S. Data Centers\" (RIN 0694-AK63), received 12/16/2026 and pending review; its text is not public, the title says \"foreign country of concern\" rather than China, and CBS calls it a proposed rule. The Nov. 19 rule (2026-23529) does not already cover remote access to chips in U.S. data centers: despite phrases such as \"wherever located\", its controls are triggered by exports, reexports and in-country transfers, its summary describes overseas data centers, and the House China committee chairman wrote that U.S. facilities can still serve Chinese users.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT d.document_number, d.doc_type, d.title, d.publication_date, d.effective_on, d.action, d.rin, d.docket_ids, t.summary, CHAR_LENGTH(t.body_text) AS body_len FROM fedregister.fr_documents d JOIN fedregister.fr_document_text t ON d.document_number = t.document_number WHERE d.document_number = '2026-23529'"
+    },
+    {
+     "label": "fedregister.fr_document_text (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_document_text-table",
+     "askamerica": true,
+     "sql": "SELECT SUBSTRING(body_text FROM POSITION('data center' IN LOWER(body_text)) - 200 FOR 1500) AS a, POSITION('located outside' IN LOWER(body_text)) AS p_outside, SUBSTRING(body_text FROM POSITION('744.24' IN body_text) - 500 FOR 2500) AS b, SUBSTRING(body_text FROM POSITION('outside the united states' IN LOWER(body_text)) - 700 FOR 1200) AS c, POSITION('location verification' IN LOWER(body_text)) AS p_locv FROM fedregister.fr_document_text WHERE document_number = '2026-23529'"
+    },
+    {
+     "label": "reginfo.gov pending review, RIN 0694-AK63",
+     "url": "https://www.reginfo.gov/public/do/eoDetails?rrid=1635914"
+    },
+    {
+     "label": "reginfo.gov rules under review XML",
+     "url": "https://www.reginfo.gov/public/do/XMLViewFileAction?f=EO_RULES_UNDER_REVIEW.xml"
+    },
+    {
+     "label": "Federal Register 2026-23529 full text",
+     "url": "https://www.federalregister.gov/documents/full_text/text/2026/11/19/2026-23529.txt"
+    },
+    {
+     "label": "BIS news release of Nov. 16, 2026",
+     "url": "https://www.bis.gov/news-updates"
+    },
+    {
+     "label": "Chairman Moolenaar letter of Dec. 13, 2026",
+     "url": "https://chinaselectcommittee.house.gov/sites/evo-subsites/selectcommitteeontheccp.house.gov/files/evo-media-document/letter-to-secretary-lutnick-on-follow-ups-to-november-rule.pdf"
+    },
+    {
+     "label": "CBS News story",
+     "url": "https://www.cbsnews.com/news/ai-chips-us-data-center-loophole-china/"
+    }
+   ],
+   "check_run": "q212/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2820,10 +2857,43 @@
    "kind": "factual",
    "premise": null,
    "test": "True if an official record (hearing transcript, Federal Register, regulatory agenda or Commerce statement) shows Commerce is preparing a rule on tracking or location verification of exported chips. False if Commerce is on record as having no such rule in preparation. Cannot be determined if nothing beyond the secretary's own testimony shows whether a rule exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Press reports confirm the secretary testified that a location verification rule for chips was coming, but nothing else found shows such a rule in preparation: the OIRA under-review list has no tracking rule, and no published Commerce document from 2025-2026 matched the location verification or chip security search. The July 2025 AI Action Plan directs Commerce and others only to \"explore\" location verification, and no Commerce record denying a rule was found.",
+   "evidence": [
+    {
+     "label": "Roll Call, Dec. 17 hearing report quoting the testimony",
+     "url": "https://rollcall.com/2026/12/17/senators-drill-in-on-lutnick-over-nvidia-chip-smuggling/"
+    },
+    {
+     "label": "Roll Call, Dec. 21",
+     "url": "https://rollcall.com/2026/12/21/chips-export-package-cleared-for-trumps-signature"
+    },
+    {
+     "label": "PBS/AP, Dec. 21",
+     "url": "https://www.pbs.org/newshour/politics/watch-house-passes-bill-to-limit-ai-chip-exports-in-wake-of-nvidia-hearings-following-the-senate"
+    },
+    {
+     "label": "White House AI Action Plan",
+     "url": "https://www.whitehouse.gov/wp-content/uploads/2025/07/Americas-AI-Action-Plan.pdf"
+    },
+    {
+     "label": "reginfo.gov rules under review XML",
+     "url": "https://www.reginfo.gov/public/do/XMLViewFileAction?f=EO_RULES_UNDER_REVIEW.xml"
+    },
+    {
+     "label": "Federal Register API search, BIS \"location verification\" (0 results)",
+     "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=%22location+verification%22&conditions%5Bagencies%5D%5B%5D=industry-and-security-bureau&order=newest&per_page=20"
+    },
+    {
+     "label": "Under Secretary Kessler written testimony, July 14, 2026 (no mention of location verification or tracking)",
+     "url": "https://docs.house.gov/meetings/FA/FA00/20260714/119444/HHRG-119-FA00-Wstate-KesslerJ-20260714.pdf"
+    },
+    {
+     "label": "Chairman Moolenaar letter urging Commerce to prepare to require it",
+     "url": "https://chinaselectcommittee.house.gov/sites/evo-subsites/selectcommitteeontheccp.house.gov/files/evo-media-document/letter-to-secretary-lutnick-on-follow-ups-to-november-rule.pdf"
+    }
+   ],
+   "check_run": "q212/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
