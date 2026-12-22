@@ -2174,10 +2174,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records from SpaceX, Elon Musk, Treasury or a securities filing show SpaceX shares worth at least $2 billion were given to Trump Accounts for U.S. children. False if they show no such gift or a total value below that. Cannot be determined if the number of shares or accounts, or the share value, is not documented.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Dec. 21 Trump Accounts release says two SpaceX shares, donated by Musk and SpaceX, were deposited into more than 9 million children's accounts, which is more than 18 million shares. That is worth more than $2.5 billion at the Dec. 10 close of $139.22 and more than $2.7 billion at the Dec. 21 close of $151.77 reported by CBS, above the $2 billion test line.",
+   "evidence": [
+    {
+     "label": "sec.stock_prices (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/sec/#stock_prices-table",
+     "askamerica": true,
+     "sql": "SELECT ticker, \"date\", \"close\", cik FROM sec.stock_prices WHERE \"year\" = 2026 AND ticker IN ('SPCX','SPCX.US') AND \"date\" >= '2026-12-01' ORDER BY \"date\""
+    },
+    {
+     "label": "sec.stock_prices (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/sec/#stock_prices-table",
+     "askamerica": true,
+     "sql": "SELECT ticker, MAX(\"date\") AS last_date FROM sec.stock_prices WHERE \"year\" = 2026 AND ticker = 'SPCX.US' GROUP BY ticker"
+    },
+    {
+     "label": "Trump Accounts release, Dec. 21",
+     "url": "https://trumpaccounts.gov/news/trump-accounts-receive-spacex-shares-from-elon-musk/"
+    },
+    {
+     "label": "CBS News, Dec. 21",
+     "url": "https://www.cbsnews.com/news/spacex-elon-musk-shares-hit-trump-accounts/"
+    }
+   ],
+   "check_run": "q213/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4335,10 +4356,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if statements or filings by Fannie Mae, Freddie Mac, Uber and Robinhood confirm contributions to employees' or employees' children's Trump Accounts, and Tom Brown's post confirms his pledge. False if one of those named is on record as making no such commitment. Cannot be determined if some of the companies have made no public statement; say which are confirmed.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Fannie Mae and Freddie Mac (through their chairman, Bill Pulte), Uber and Robinhood are on record committing to Trump Account contributions for employees or their children, and Tom Brown's post pledges an Anthropic share to nearly 20 million children born 2022-2026. Uber's new Dec. 21 match is for drivers' and couriers' children, who are contractors, while its chief executive referred to the employee commitment as already in place; no Fannie Mae or Freddie Mac release or filing was read.",
+   "evidence": [
+    {
+     "label": "CBS News, Dec. 21",
+     "url": "https://www.cbsnews.com/news/spacex-elon-musk-shares-hit-trump-accounts/"
+    },
+    {
+     "label": "Roundtable transcript (third party)",
+     "url": "https://singjupost.com/full-transcript-of-trump-accounts-roundtable-at-mar-a-lago-in-palm-beach/"
+    },
+    {
+     "label": "Robinhood newsroom, Apr. 6, 2026",
+     "url": "https://robinhood.com/newsroom/robinhood-tapped-as-brokerage-for-trump-accounts-together-with-bny/"
+    },
+    {
+     "label": "Robinhood post, Dec. 19, 2025",
+     "url": "https://publish.twitter.com/oembed?url=https://twitter.com/RobinhoodApp/status/2002113949010104369"
+    },
+    {
+     "label": "Tom Brown post, Dec. 11, 2026",
+     "url": "https://publish.twitter.com/oembed?url=https://twitter.com/nottombrown/status/2131402783832056235"
+    },
+    {
+     "label": "Yahoo Finance on Uber",
+     "url": "https://finance.yahoo.com/economy/policy/article/uber-will-match-governments-1000-trump-account-contributions-for-drivers-children-202026441.html"
+    }
+   ],
+   "check_run": "q213/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4399,10 +4445,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if statements by SpaceX, Treasury or account providers show two SpaceX shares were credited to Trump Accounts of at least one million children on Dec. 21, 2026. False if they show a different number of shares, a different date or far fewer accounts. Cannot be determined if only the president's announcement supports it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Dec. 21 Trump Accounts release, issued with statements from the Treasury Secretary and the IRS chief executive, says two SpaceX shares have been deposited into more than 9 million claimed accounts, and the IRS chief executive said at the roundtable that they were deposited that day. The deposits cover claimed accounts only, not all of the roughly 70 million accounts opened.",
+   "evidence": [
+    {
+     "label": "Trump Accounts release, Dec. 21",
+     "url": "https://trumpaccounts.gov/news/trump-accounts-receive-spacex-shares-from-elon-musk/"
+    },
+    {
+     "label": "Roundtable transcript (third party)",
+     "url": "https://singjupost.com/full-transcript-of-trump-accounts-roundtable-at-mar-a-lago-in-palm-beach/"
+    },
+    {
+     "label": "NPR (AP), Dec. 22",
+     "url": "https://www.npr.org/2026/12/22/nx-s1-6088651/spacex-shares-children"
+    }
+   ],
+   "check_run": "q213/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
