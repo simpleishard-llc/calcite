@@ -510,6 +510,16 @@ class QuestionDiagnosticsTest {
         "CA and DE are also state codes, but FR and JP make this a country list");
   }
 
+  @Test void allOtherCropsIsAResidualLeafNotARollup() {
+    ArrayNode arr = rows("[{\"commodity_name\":\"CORN\",\"p\":5},"
+        + "{\"commodity_name\":\"SOYBEANS\",\"p\":4},"
+        + "{\"commodity_name\":\"All Other Crops\",\"p\":2}]");
+    ObjectNode env = QuestionDiagnostics.forQuery(null,
+        "SELECT commodity_name, SUM(total_premium_amount) AS p FROM ag.rma_crop_insurance GROUP BY 1",
+        arr, 500);
+    assertFalse(hasType(env, "rollup_contamination"), "All Other Crops is a leaf bucket");
+  }
+
   @Test void unitedStatesBesideItsStatesIsStillARollup() {
     ArrayNode arr = rows("[{\"geo\":\"United States\",\"n\":100},"
         + "{\"geo\":\"Ohio\",\"n\":4},{\"geo\":\"Texas\",\"n\":9}]");
