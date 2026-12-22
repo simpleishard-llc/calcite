@@ -4490,6 +4490,225 @@ partitionedTables:
         compactionMinFiles: 3
         overwritePartitions: true
 
+  # ---------------------------------------------------------------------------
+  # BOR RESERVOIR STATIONS - Reclamation reservoirs in the NRCS AWDB network (no auth)
+  # ---------------------------------------------------------------------------
+  - name: bor_reservoir_stations
+    freshness:
+      type: hash
+    pattern: "type=bor_reservoir_station/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      Bureau of Reclamation reservoirs that report storage to the NRCS National Water and
+      Climate Center AWDB (wcc.sc.egov.usda.gov/awdbRestApi, keyless, public domain): one row
+      per reservoir station, active and discontinued, about 380 across 12 western states (AZ,
+      CA, CO, ID, MT, NM, NV, OR, SD, UT, WA, WY). Colorado has about 85, including Blue Mesa
+      (09009010:CO:BOR), Lake Granby (09009060:CO:BOR), Dillon (09009020:CO:BOR), Green
+      Mountain, Ruedi, Vallecito, Pueblo and Horsetooth. station_id is the NRCS triplet
+      '<code>:<state>:BOR'. Carries elevation in feet, coordinates, county and the 12-digit HUC
+      with its HUC8 and HUC6 prefixes. end_date is null for a station still reporting.
+      bor_reservoir_storage joins on station_id. Lake Mead and Lake Powell are not in this
+      network: see usbr_reservoir_conditions.
+
+    dimensions:
+      type:
+        - bor_reservoir_station
+
+    columns:
+      - name: station_id
+        type: string
+        nullable: false
+        comment: "NRCS station triplet '<code>:<state>:BOR' (e.g., '09009010:CO:BOR'); PK"
+      - name: station_code
+        type: string
+        nullable: false
+        comment: "NRCS station code (e.g., '09009010')"
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: "2-letter state abbreviation (joins geo.state_ref)"
+      - name: station_name
+        type: string
+        nullable: false
+        comment: "Reservoir name (e.g., 'Blue Mesa Reservoir')"
+      - name: county_name
+        type: string
+        nullable: true
+        comment: "County name as published by NRCS"
+      - name: huc12
+        type: string
+        nullable: true
+        comment: "12-digit hydrologic unit (HUC12) containing the reservoir"
+      - name: huc8
+        type: string
+        nullable: true
+        comment: "HUC8 sub-basin: first 8 digits of huc12"
+      - name: huc6
+        type: string
+        nullable: true
+        comment: "HUC6 basin: first 6 digits of huc12"
+      - name: elevation_ft
+        type: double
+        nullable: true
+        comment: "Station elevation, feet"
+      - name: latitude
+        type: double
+        nullable: false
+        comment: "Latitude, decimal degrees"
+      - name: longitude
+        type: double
+        nullable: false
+        comment: "Longitude, decimal degrees (negative west)"
+      - name: begin_date
+        type: string
+        nullable: true
+        comment: "First date of record (YYYY-MM-DD)"
+      - name: end_date
+        type: string
+        nullable: true
+        comment: "Last date of record (YYYY-MM-DD); null while the station is still reporting"
+
+    source:
+      type: http
+      url: "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/stations?stationTriplets=*:*:BOR&elements=RESC&activeOnly=false"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.environment.BorReservoirTransformer"
+
+    materialize:
+      format: iceberg
+      options:
+        stagingMode: local
+      output:
+        pattern: "type=bor_reservoir_station/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/environment"
+        tableName: bor_reservoir_stations
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # BOR RESERVOIR STORAGE - daily storage, Reclamation reservoirs via NRCS AWDB (no auth)
+  # ---------------------------------------------------------------------------
+  - name: bor_reservoir_storage
+    # Provisional values are revised for a few days and the current year accrues daily.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=bor_reservoir_storage/year=*/state_abbr=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+        - *partition_year
+        - name: state_abbr
+          type: VARCHAR
+    comment: >
+      Daily reservoir storage (acre-feet, NRCS element RESC) for Bureau of Reclamation
+      reservoirs in the NRCS National Water and Climate Center AWDB (keyless, public domain),
+      one row per reservoir per day, across 12 western states. Includes Colorado reservoirs
+      absent from usbr_reservoir_conditions: Blue Mesa, Lake Granby, Dillon, Green Mountain,
+      Ruedi, Vallecito, Pueblo, Horsetooth and about 75 more. The record starts at each
+      station's begin_date (Blue Mesa 1965, Dillon 1963, Lake Granby 1952). Storage is the
+      volume in the reservoir that day, not percent of capacity; capacity is not in this
+      table. Values are provisional until reviewed and can be revised. Join
+      bor_reservoir_stations on station_id for name, county, HUC and coordinates; join
+      geo.state_ref on state_abbr. Lake Mead and Lake Powell are in usbr_reservoir_conditions.
+
+    dimensions:
+      type:
+        - bor_reservoir_storage
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:1980}"
+        minYear: 1940
+        end: "${GOVDATA_END_YEAR:current}"
+      state_abbr:
+        - 'AZ'
+        - 'CA'
+        - 'CO'
+        - 'ID'
+        - 'MT'
+        - 'NM'
+        - 'NV'
+        - 'OR'
+        - 'SD'
+        - 'UT'
+        - 'WA'
+        - 'WY'
+
+    columns:
+      - name: station_id
+        type: string
+        nullable: false
+        comment: "NRCS station triplet (joins bor_reservoir_stations.station_id); PK component"
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: "2-letter state abbreviation of the reservoir"
+      - name: date
+        type: string
+        nullable: false
+        comment: "Observation date (YYYY-MM-DD); PK component"
+      - <<: *year_column
+      - name: storage_af
+        type: double
+        nullable: false
+        comment: "Reservoir storage at the day's observation, acre-feet"
+
+    source:
+      type: http
+      url: "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets=*:{state_abbr}:BOR&elements=RESC&duration=DAILY&beginDate={year}-01-01&endDate={year}-12-31"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.environment.BorReservoirTransformer"
+
+    materialize:
+      format: iceberg
+      options:
+        stagingMode: local
+      output:
+        pattern: "type=bor_reservoir_storage/year=*/state_abbr=*/"
+      partition:
+        columns: [type, year, state_abbr]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/environment"
+        tableName: bor_reservoir_storage
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+
 
 # ============================================================================
 # CONSTRAINTS
@@ -4605,6 +4824,12 @@ constraints:
 
   colorado_river_consumptive_use:
     primaryKey: [year, state, source, use_category]
+
+  bor_reservoir_stations:
+    primaryKey: [station_id]
+
+  bor_reservoir_storage:
+    primaryKey: [station_id, date]
 
   epa_emissions_trends:
     primaryKey: [year, pollutant, row_kind, source_category]
