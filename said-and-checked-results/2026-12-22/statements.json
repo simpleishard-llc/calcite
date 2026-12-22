@@ -595,10 +595,45 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of the Mississippi land conveyance bill returns the land to the Forest Service (Secretary of Agriculture) when it is transferred to a nonpublic entity or used for a purpose other than recreation. False if the text has no such reversion or sets materially different triggers. Cannot be determined if the text cannot be read or its triggers are open to more than one reading.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Section 1(e)(5) of S. 2440 as passed by the Senate reserves to the Secretary of Agriculture a right to retake possession and title if the land is later conveyed to a nonpublic entity or used for purposes other than \"public recreation and fish and wildlife habitat\". The statement omits fish and wildlife habitat as a second permitted use, which does not materially change the triggers, and the right of re-entry is exercisable by the Secretary rather than automatic.",
+   "evidence": [
+    {
+     "label": "law.bill_text_versions (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_text_versions WHERE congress = 119 AND bill_type = 's' AND bill_number = 2440"
+    },
+    {
+     "label": "law.bills (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress = 119 AND bill_type = 's' AND bill_number = 2440"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_actions WHERE congress = 119 AND bill_type = 's' AND bill_number = 2440 ORDER BY action_seq"
+    },
+    {
+     "label": "S. 2440 Engrossed in Senate",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s2440es/html/BILLS-119s2440es.htm"
+    },
+    {
+     "label": "S. 2440 Reported to Senate, same clause (term search)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s2440rs/html/BILLS-119s2440rs.htm"
+    },
+    {
+     "label": "House Clerk floor log for Dec. 21, motion to suspend the rules and pass the bill (term search)",
+     "url": "https://clerk.house.gov/floor/20261221.xml"
+    },
+    {
+     "label": "Roll Call story",
+     "url": "https://rollcall.com/2026/12/21/mississippi-lands-bill-rejected-amid-united-democratic-opposition"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
