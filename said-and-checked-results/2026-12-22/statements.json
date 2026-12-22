@@ -2951,10 +2951,55 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the bills in the export control package, or their predecessors, were introduced about a year and a half before December 2026 (around spring or summer 2025). False if all of the component bills were introduced much later than that. Cannot be determined if the component bills cannot be identified; if only some date from then, say which.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Chip Security Act, one component, was introduced in May 2025, about a year and a half before December 2026. The AI OVERWATCH, MATCH and distillation bills date from December 2025 to August 2026, so the description holds for part of the package and not for all of it.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, introduced_date, title, sponsor_full_name, latest_action_date, latest_action_text FROM law.bills WHERE congress = 119 AND (bill_type = 's' OR bill_type = 'hr') AND (LOWER(title) LIKE '%chip security%' OR LOWER(title) LIKE '%gain ai%' OR LOWER(title) LIKE '%overwatch%' OR LOWER(title) LIKE '%distill%' OR LOWER(title) LIKE '%export control%' OR LOWER(title) LIKE '%model extraction%' OR LOWER(title) LIKE '%semiconductor manufacturing equipment%' OR LOWER(title) LIKE '%integrated circuit%' OR LOWER(title) LIKE '%remote access%' OR LOWER(title) LIKE '%advanced chip%' OR LOWER(title) LIKE '%artificial intelligence chip%' OR LOWER(title) LIKE '%countries of concern%') ORDER BY introduced_date, bill_type, bill_number"
+    },
+    {
+     "label": "law.bill_titles (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_titles-table",
+     "askamerica": true,
+     "sql": "SELECT DISTINCT b.bill_type, b.bill_number, b.introduced_date, t.title, b.latest_action_date, b.latest_action_text FROM law.bill_titles t JOIN law.bills b ON t.congress = b.congress AND t.bill_type = b.bill_type AND t.bill_number = b.bill_number WHERE t.congress = 119 AND b.congress = 119 AND (LOWER(t.title) LIKE '%chip security act%' OR LOWER(t.title) LIKE '%gain ai act%' OR LOWER(t.title) LIKE '%overwatch act%' OR LOWER(t.title) LIKE '%match act%' OR LOWER(t.title) LIKE '%remote access security%' OR LOWER(t.title) LIKE '%model theft%' OR LOWER(t.title) LIKE '%distillation%' OR LOWER(t.title) LIKE '%safe chips%' OR LOWER(t.title) LIKE '%export controls modernization%' OR LOWER(t.title) LIKE '%export controls enforcement%' OR LOWER(t.title) LIKE '%stop stealing our chips%') ORDER BY b.introduced_date, b.bill_type, b.bill_number"
+    },
+    {
+     "label": "law.bill_related_bills (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_related_bills-table",
+     "askamerica": true,
+     "sql": "SELECT r.bill_type, r.bill_number, r.relationship_type, r.related_congress, r.related_bill_type, r.related_bill_number, b.introduced_date, b.title FROM law.bill_related_bills r JOIN law.bills b ON b.congress = r.related_congress AND b.bill_type = r.related_bill_type AND b.bill_number = r.related_bill_number WHERE r.congress = 119 AND ((r.bill_type = 'hr' AND r.bill_number IN (6875, 8170, 3447, 4505)) OR (r.bill_type = 's' AND r.bill_number IN (4456, 1705, 5252, 6088))) AND b.introduced_date < '2025-10-01' ORDER BY r.bill_type, r.bill_number, b.introduced_date"
+    },
+    {
+     "label": "law.bills (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, introduced_date, title, sponsor_full_name FROM law.bills WHERE congress = 119 AND bill_type = 's' AND (sponsor_full_name LIKE '%Ricketts%' OR sponsor_full_name LIKE '%Kim, Andy%') AND (LOWER(title) LIKE '%match%' OR LOWER(title) LIKE '%semiconductor%' OR LOWER(title) LIKE '%export%' OR LOWER(title) LIKE '%multilateral%' OR LOWER(title) LIKE '%chokepoint%') ORDER BY introduced_date"
+    },
+    {
+     "label": "NPR story",
+     "url": "https://www.npr.org/2026/12/21/nx-s1-6087207/congress-nvidia-china-export-control-bill"
+    },
+    {
+     "label": "S. 6088 enrolled",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088enr/html/BILLS-119s6088enr.htm"
+    },
+    {
+     "label": "Warren statement naming the component bills",
+     "url": "https://www.banking.senate.gov/newsroom/minority/warren-statement-on-passage-of-export-control-bills"
+    },
+    {
+     "label": "S. 1705 as introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1705is/html/BILLS-119s1705is.htm"
+    },
+    {
+     "label": "H.R. 8170 as introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr8170ih/html/BILLS-119hr8170ih.htm"
+    }
+   ],
+   "check_run": "q217/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2983,10 +3028,57 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the export control bills were close to approval and were dropped because of Nvidia's lobbying. False if the record shows Nvidia did not lobby on them or they did not stall. Cannot be determined if lobbying against the bills and their stalling are both documented but nothing establishes that one caused the other.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Nvidia's lobbying and a stall are both documented: the GAIN AI Act was in the Senate-passed FY2026 defense bill, its title does not appear in the enacted law, and filings show Nvidia-retained lobbying on it. Nothing read establishes that the lobbying caused the removal; the House version also lacked the provision, the Semiconductor Industry Association opposed it too, and the claims that Nvidia killed it are allegations by senators and unnamed sources.",
+   "evidence": [
+    {
+     "label": "law.lobbying_activity_bills (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#lobbying_activity_bills-table",
+     "askamerica": true,
+     "sql": "SELECT lb.bill_type, lb.bill_number, lb.congress, lb.\"year\", lb.\"quarter\", f.registrant_name, f.client_name, COUNT(*) AS n FROM law.lobbying_activity_bills lb JOIN law.lobbying_filings f ON f.filing_uuid = lb.filing_uuid AND f.\"year\" = lb.\"year\" AND f.\"quarter\" = lb.\"quarter\" WHERE lb.\"year\" IN (2025, 2026) AND lb.congress = 119 AND UPPER(f.client_name) LIKE '%NVIDIA%' GROUP BY lb.bill_type, lb.bill_number, lb.congress, lb.\"year\", lb.\"quarter\", f.registrant_name, f.client_name ORDER BY lb.\"year\", lb.\"quarter\", lb.bill_type, lb.bill_number"
+    },
+    {
+     "label": "law.lobbying_filings (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#lobbying_filings-table",
+     "askamerica": true,
+     "sql": "SELECT f.\"year\", f.\"quarter\", f.registrant_name, f.filing_type, a.general_issue_code, SUBSTRING(a.description, 1, 600) AS description, f.income, f.expenses FROM law.lobbying_filings f JOIN law.lobbying_activities a ON a.filing_uuid = f.filing_uuid AND a.\"year\" = f.\"year\" AND a.\"quarter\" = f.\"quarter\" WHERE f.\"year\" IN (2025, 2026) AND UPPER(f.client_name) LIKE '%NVIDIA%' AND (UPPER(a.description) LIKE '%GAIN%' OR UPPER(a.description) LIKE '%OVERWATCH%' OR UPPER(a.description) LIKE '%CHIP SECURITY%') ORDER BY f.\"year\", f.\"quarter\", f.registrant_name, a.activity_seq"
+    },
+    {
+     "label": "law.bills (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, introduced_date, title, law_number, latest_action_date FROM law.bills WHERE congress = 119 AND law_number = '119-60'"
+    },
+    {
+     "label": "NPR story",
+     "url": "https://www.npr.org/2026/12/21/nx-s1-6087207/congress-nvidia-china-export-control-bill"
+    },
+    {
+     "label": "NPR on Nvidia lobbying",
+     "url": "https://www.npr.org/2026/12/10/nx-s1-6071580/nvidia-lobbying-congressional-regulation"
+    },
+    {
+     "label": "Nextgov on GAIN AI and the NDAA",
+     "url": "https://www.nextgov.com/policy/2025/12/bill-prioritizing-american-customers-ai-chips-not-expected-make-it-final-ndaa-sources-say/409920/"
+    },
+    {
+     "label": "S. 2296 Senate-passed",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s2296es/html/BILLS-119s2296es.htm"
+    },
+    {
+     "label": "S. 1071 enrolled",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1071enr/html/BILLS-119s1071enr.htm"
+    },
+    {
+     "label": "Warren on Senate passage of GAIN AI",
+     "url": "https://www.banking.senate.gov/newsroom/minority/statement-by-senator-elizabeth-warren-on-senate-passage-of-landmark-bipartisan-gain-ai-act"
+    },
+    {
+     "label": "Warren on Huang's closed-door meeting",
+     "url": "https://www.banking.senate.gov/newsroom/minority/warren-criticizes-nvidia-ceos-closed-door-meeting-on-capitol-hill-presses-administration-not-to-greenlight-sale-of-h200-ai-chips-to-china/"
+    }
+   ],
+   "check_run": "q217/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5063,10 +5155,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Senate Banking Committee's record shows its Nvidia chip investigation was still open in late December 2026. False if the committee had closed it or issued a final report. Cannot be determined if no committee record shows its status.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "On December 17, 2026 the committee's chairman and ranking member jointly called further witnesses in what the release calls the committee's \"investigation and oversight\" of export controls, and record preservation letters to federal agencies were announced on December 18. No closure or final report was found.",
+   "evidence": [
+    {
+     "label": "law.committee_meetings (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#committee_meetings-table",
+     "askamerica": true,
+     "sql": "SELECT DISTINCT m.meeting_date, m.meeting_type, m.meeting_status, m.title FROM law.committee_meetings m JOIN law.committee_meeting_committees c ON c.congress = m.congress AND c.chamber = m.chamber AND c.event_id = m.event_id WHERE m.congress = 119 AND m.chamber = 'Senate' AND m.meeting_date >= '2026-12-01' AND c.committee_system_code LIKE 'ssbk%' ORDER BY m.meeting_date"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/trump-official-splits-lawmakers-whether-scandal-should-send-him-packing"
+    },
+    {
+     "label": "Committee witness release, December 17",
+     "url": "https://www.banking.senate.gov/newsroom/majority/senate-banking-committee-calls-next-set-of-witnesses-in-u-s-export-controls-oversight-hearing-series/"
+    },
+    {
+     "label": "Preservation letters release, December 18",
+     "url": "https://www.banking.senate.gov/newsroom/majority/chairman-tim-scott-issues-record-preservation-letters-to-federal-agencies-relating-to-nvidia-and-megaspeed/"
+    },
+    {
+     "label": "Committee home page",
+     "url": "https://www.banking.senate.gov/"
+    }
+   ],
+   "check_run": "q217/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5101,10 +5216,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Senate Banking Committee has announced or sent requests to hear from Nvidia's general counsel, its board and other administration officials. False if the committee has announced different next steps. Cannot be determined if nothing beyond the senator's own statement shows the plan.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The committee announced on December 17, 2026 invitations to Nvidia's general counsel, its board chair and three other directors to testify, six more directors for transcribed interviews, and Commerce Under Secretary Jeffrey Kessler. Kessler is the only administration official named, while the statement refers to officials in the plural.",
+   "evidence": [
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/trump-official-splits-lawmakers-whether-scandal-should-send-him-packing"
+    },
+    {
+     "label": "Committee witness release",
+     "url": "https://www.banking.senate.gov/newsroom/majority/senate-banking-committee-calls-next-set-of-witnesses-in-u-s-export-controls-oversight-hearing-series/"
+    },
+    {
+     "label": "Chairman Scott's copy of the release",
+     "url": "https://www.scott.senate.gov/media-center/press-releases/sen-tim-scott-calls-next-set-of-witnesses-in-u-s-export-controls-oversight-hearing-series/"
+    }
+   ],
+   "check_run": "q217/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
