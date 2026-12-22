@@ -184,6 +184,14 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 0
 
+  # FR Y-9C holding company data (FFIEC NIC BHCF files) are downloadable from 2000.
+  bhc_financials_year_range: &bhc_financials_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2000}"
+    minYear: 2000  # earliest year the source has data (observed); GOVDATA_START_YEAR cannot reach below it
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
   # FFIEC CRA aggregate/disclosure flat files begin with activity year 1996 and are
   # released the following calendar year (2024 activity data was published Oct 2025);
   # dataLag: 1 keeps the last-year window aligned with what's actually on FFIEC.
@@ -1826,6 +1834,163 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # BANK HOLDING COMPANY FINANCIALS — Federal Reserve FR Y-9C via FFIEC NIC bulk file
+  # ---------------------------------------------------------------------------
+  - name: bhc_financials
+    pattern: "type=bhc_financials/year=*/quarter=*/*.parquet"
+    partitions: *quarterly_partitions
+    comment: >
+      Consolidated holding company financials from the Federal Reserve's FR Y-9C report, one
+      row per bank holding company that files the FR Y-9C per quarter since 2000 (about 380
+      to 390 a quarter now; smaller companies that file only the semiannual FR Y-9SP are
+      not in the table): full-time-equivalent employees (headcount),
+      total assets, liabilities, equity capital, loans and leases, loan loss allowance, and
+      the income statement (interest income and expense, noninterest income, noninterest
+      expense, salaries and benefits, premises expense, provision, net income). Use it for
+      company-level claims such as "Wells Fargo cut headcount" or "Citi's noninterest
+      expense", which banking.financials (FDIC call reports of the subsidiary banks, keyed by
+      cert) cannot answer because a holding company owns several banks and non-bank
+      subsidiaries. Dollar columns are USD thousands; income and expense columns are
+      year to date within the calendar year (the December quarter is the full year), so
+      subtract the prior quarter for a single quarter. Employees and balances are
+      point-in-time at the quarter end. One row per (rssd_id, report_date); legal_name is the
+      name at that date, so follow a company by rssd_id. banking.institutions has no RSSD
+      column, so match a holding company's subsidiary banks by name. Source:
+      FFIEC National Information Center, Financial Data Download (BHCF files),
+      https://www.ffiec.gov/npw/FinancialReport/FinancialDataDownload.
+
+    dimensions:
+      type:
+        - bhc_financials
+      year: *bhc_financials_year_range
+      quarter:
+        type: quarter
+
+    columns:
+      - name: rssd_id
+        type: long
+        nullable: false
+        comment: "Federal Reserve RSSD identifier of the holding company (RSSD9001); the NIC and FR Y-9C key"
+      - name: report_date
+        type: date
+        nullable: false
+        comment: "Quarter-end date of the report (RSSD9999)"
+      - name: legal_name
+        type: string
+        nullable: true
+        comment: "Holding company legal name (RSSD9017)"
+      - name: city
+        type: string
+        nullable: true
+        comment: "Holding company headquarters city (RSSD9130)"
+      - name: state_abbr
+        type: string
+        nullable: true
+        comment: "Headquarters state, 2-char abbreviation as filed (RSSD9200)"
+      - name: zip
+        type: string
+        nullable: true
+        comment: "Headquarters ZIP code as filed (RSSD9220)"
+      - name: full_time_equivalent_employees
+        type: long
+        nullable: true
+        comment: "Full-time equivalent employees of the consolidated holding company (BHCK4150), a count"
+      - name: total_assets_thousands
+        type: long
+        nullable: true
+        comment: "Total consolidated assets, USD thousands (BHCK2170)"
+      - name: total_liabilities_thousands
+        type: long
+        nullable: true
+        comment: "Total consolidated liabilities, USD thousands (BHCK2948)"
+      - name: total_equity_capital_thousands
+        type: long
+        nullable: true
+        comment: "Total equity capital, USD thousands (BHCK3210)"
+      - name: loans_and_leases_thousands
+        type: long
+        nullable: true
+        comment: "Loans and leases, net of unearned income, USD thousands (BHCK2122)"
+      - name: allowance_for_loan_losses_thousands
+        type: long
+        nullable: true
+        comment: "Allowance for loan and lease losses, USD thousands (BHCK3123)"
+      - name: interest_income_ytd_thousands
+        type: long
+        nullable: true
+        comment: "Total interest income, year to date, USD thousands (BHCK4107)"
+      - name: interest_expense_ytd_thousands
+        type: long
+        nullable: true
+        comment: "Total interest expense, year to date, USD thousands (BHCK4073)"
+      - name: net_interest_income_ytd_thousands
+        type: long
+        nullable: true
+        comment: "Net interest income, year to date, USD thousands (BHCK4074)"
+      - name: provision_for_credit_losses_ytd_thousands
+        type: long
+        nullable: true
+        comment: "Provision for loan and lease losses (credit losses from 2020), year to date, USD thousands (BHCK4230)"
+      - name: noninterest_income_ytd_thousands
+        type: long
+        nullable: true
+        comment: "Total noninterest income, year to date, USD thousands (BHCK4079)"
+      - name: noninterest_expense_ytd_thousands
+        type: long
+        nullable: true
+        comment: "Total noninterest expense, year to date, USD thousands (BHCK4093)"
+      - name: salaries_and_benefits_ytd_thousands
+        type: long
+        nullable: true
+        comment: "Salaries and employee benefits, year to date, USD thousands (BHCK4135)"
+      - name: premises_and_equipment_expense_ytd_thousands
+        type: long
+        nullable: true
+        comment: "Expenses of premises and fixed assets, year to date, USD thousands (BHCK4217)"
+      - name: net_income_ytd_thousands
+        type: long
+        nullable: true
+        comment: "Net income attributable to the holding company and noncontrolling interests, year to date, USD thousands (BHCK4340)"
+
+    source:
+      type: http
+      # The URL is never fetched by the ETL: the streaming transformer reads the year's listing
+      # and the BHCF zip through a headed browser session (www.ffiec.gov answers a Cloudflare
+      # challenge to non-browser clients). Headed Chrome needs a display (DISPLAY or WAYLAND_DISPLAY).
+      url: "https://www.ffiec.gov/npw/FinancialReport/FinancialDataDownload"
+      method: GET
+      parameters:
+        browserScript: "${SSA_BROWSER_SCRIPT:}"
+        browserNodeCommand: "${SSA_NODE_COMMAND:node}"
+        browserChromeExecutable: "${SSA_CHROME_EXECUTABLE:}"
+        browserRequestDelayMs: "${SSA_REQUEST_DELAY_MS:4000}"
+        browserEntryPageUrl: "https://www.ffiec.gov/npw/FinancialReport/FinancialDataDownload"
+      response:
+        format: TEXT
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.banking.BhcFinancialsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=bhc_financials/year=*/quarter=*/"
+      partition:
+        columns: [type, year, quarter]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/banking"
+        tableName: bhc_financials
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [year, quarter]
+        incrementalKeys: [year, quarter]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # CRA SMALL BUSINESS LENDING — FFIEC CRA Aggregate flat file A1-1
   # (Small Business Loans by County -- Originations)
   # ---------------------------------------------------------------------------
@@ -2079,6 +2244,9 @@ constraints:
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
         targetTable: state_ref
         targetColumns: [state_abbr]
+
+  bhc_financials:
+    primaryKey: [rssd_id, report_date]
 
   ncua_financials:
     primaryKey: [cycle, cu_number]

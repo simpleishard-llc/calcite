@@ -943,6 +943,77 @@ SELECT 'banking', 'ncua_financials', 'core_nulls',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/ncua_financials', allow_moved_paths := true) WHERE total_assets IS NULL OR members IS NULL OR total_loans IS NULL OR total_shares_and_deposits IS NULL);
 
 -- ============================================================================
+-- bhc_financials (Federal Reserve FR Y-9C via FFIEC NIC BHCF file; one row per bank holding company per quarter, 2000+)
+-- ============================================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'banking', 'bhc_financials', 'existence',
+  CASE WHEN n = 0 THEN 'fail' ELSE 'pass' END,
+  n, 1, 'row count'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/bhc_financials', allow_moved_paths := true));
+
+-- T2: row_count (one quarter holds 350 or more FR Y-9C filers)
+INSERT INTO dq_results
+SELECT 'banking', 'bhc_financials', 'row_count',
+  CASE WHEN n < 350 THEN 'fail' ELSE 'pass' END,
+  n, 350, 'Expected at least one full quarter of holding companies'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/bhc_financials', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/bhc_financials', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT 'banking', 'bhc_financials', 'all_null_cols',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/bhc_financials', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+);
+
+-- T5: all_same_value (report_date is constant when the run covers a single quarter)
+INSERT INTO dq_results
+SELECT 'banking', 'bhc_financials', 'all_same_value',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/bhc_financials', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'quarter', 'report_date')
+);
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT 'banking', 'bhc_financials', 'pk_nulls',
+  CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END,
+  n, 0, 'NULL rssd_id or report_date rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/bhc_financials', allow_moved_paths := true) WHERE rssd_id IS NULL OR report_date IS NULL);
+
+-- T6b: pk_dupes
+INSERT INTO dq_results
+SELECT 'banking', 'bhc_financials', 'pk_dupes',
+  CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END,
+  n, 0, 'Duplicate (rssd_id, report_date) rows'
+FROM (SELECT COUNT(*) AS n FROM (SELECT rssd_id, report_date FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/bhc_financials', allow_moved_paths := true) GROUP BY rssd_id, report_date HAVING COUNT(*) > 1));
+
+-- T7: Wells Fargo & Company is present with a plausible headcount and balance sheet in every loaded quarter
+INSERT INTO dq_results
+SELECT 'banking', 'bhc_financials', 'wells_fargo_values',
+  CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END,
+  n, 0, 'Quarters where Wells Fargo & Company (RSSD 1120754) is missing, has FTE outside 150k-300k, or assets outside 1T-3T USD'
+FROM (SELECT COUNT(*) AS n FROM (SELECT quarter, year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/bhc_financials', allow_moved_paths := true) GROUP BY year, quarter HAVING COUNT(*) FILTER (WHERE rssd_id = 1120754 AND full_time_equivalent_employees BETWEEN 150000 AND 300000 AND total_assets_thousands BETWEEN 1000000000 AND 3000000000) = 0));
+
+-- T7b: income items accumulate within the year: December noninterest expense never trails the September figure
+INSERT INTO dq_results
+SELECT 'banking', 'bhc_financials', 'ytd_monotonic',
+  CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END,
+  n, 0, 'Holding companies whose year-to-date noninterest expense falls from September to December'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/bhc_financials', allow_moved_paths := true) d JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/bhc_financials', allow_moved_paths := true) s ON s.rssd_id = d.rssd_id AND s.year = d.year AND s.quarter = 3 WHERE d.quarter = 4 AND d.noninterest_expense_ytd_thousands < s.noninterest_expense_ytd_thousands * 0.95 AND s.noninterest_expense_ytd_thousands > 0);
+
+-- ============================================================================
 -- Final results
 -- ============================================================================
 SELECT schema, tbl AS table_name, test, status, value, threshold, detail
