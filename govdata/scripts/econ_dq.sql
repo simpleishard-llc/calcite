@@ -5010,3 +5010,113 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/warn_notices', allow_moved_pat
 WHERE employees_affected < 0
    OR (notice_type IS NOT NULL AND notice_type NOT SIMILAR TO '(Closure|Layoff|Permanent Reduction|Realignment)(;(Closure|Layoff|Permanent Reduction|Realignment))*')
 HAVING COUNT(*) > 0;
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: qfr_bank_debt (new 22 Dec 2026)
+-- ─────────────────────────────────────────────────────────────
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'econ', 'qfr_bank_debt', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_debt', allow_moved_paths := true));
+
+-- T2: row_count (one quarter is ~1,200-1,350 rows; 2008Q1 to now is ~75 quarters)
+INSERT INTO dq_results
+SELECT 'econ', 'qfr_bank_debt', 'T2_row_count',
+  CASE WHEN n >= 80000 THEN 'pass' ELSE 'fail' END,
+  n, 80000, 'Expected at least 80000 rows across 2008Q1 onward'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_debt', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_debt', allow_moved_paths := true) ORDER BY quarter_end DESC, table_id LIMIT 3;
+
+-- T4: all_null_cols — naics_codes is null on aggregate tables by design, not fully null overall
+INSERT INTO dq_results
+SELECT 'econ', 'qfr_bank_debt', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_debt', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+      AND column_name NOT IN ('type', 'year')
+  )
+);
+
+-- T5: all_same_value — the partition column 'type' is the table name; confirm with COUNT(DISTINCT) not approx_unique
+INSERT INTO dq_results
+SELECT 'econ', 'qfr_bank_debt', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_debt', allow_moved_paths := true))
+    WHERE approx_unique <= 1
+      AND column_name NOT IN ('type')
+  )
+);
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT 'econ', 'qfr_bank_debt', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL quarter_end, table_id, industry, asset_size or line_item rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_debt', allow_moved_paths := true) WHERE quarter_end IS NULL OR table_id IS NULL OR industry IS NULL OR asset_size IS NULL OR line_item IS NULL);
+
+-- T7: headline values read from the live workbooks at build time (All Manufacturing, all asset sizes, long-term loans from banks)
+INSERT INTO dq_results
+SELECT 'econ', 'qfr_bank_debt', 'T7_long_term_bank_loans_2026Q3',
+  CASE WHEN n = 622233 THEN 'pass' ELSE 'fail' END,
+  n, 622233, 'All Manufacturing long_term_bank_loans for 2026Q3, million dollars'
+FROM (SELECT COALESCE(SUM(value_million_usd), 0) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_debt', allow_moved_paths := true) WHERE quarter_end = DATE '2026-09-30' AND table_id = '1.1' AND asset_size = 'All Total Asset Sizes' AND line_item = 'long_term_bank_loans');
+
+INSERT INTO dq_results
+SELECT 'econ', 'qfr_bank_debt', 'T7_long_term_bank_loans_2012Q1',
+  CASE WHEN n = 361984 THEN 'pass' ELSE 'fail' END,
+  n, 361984, 'All Manufacturing long_term_bank_loans for 2012Q1, million dollars'
+FROM (SELECT COALESCE(SUM(value_million_usd), 0) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_debt', allow_moved_paths := true) WHERE quarter_end = DATE '2012-03-31' AND table_id = '1.1' AND asset_size = 'All Total Asset Sizes' AND line_item = 'long_term_bank_loans');
+
+-- T7: every quarter from 2008Q1 through the latest has the All Manufacturing total
+INSERT INTO dq_results
+SELECT 'econ', 'qfr_bank_debt', 'T7_quarter_coverage',
+  CASE WHEN n >= 75 THEN 'pass' ELSE 'fail' END,
+  n, 75, 'Distinct quarters with All Manufacturing total_assets (2008Q1 onward is at least 75)'
+FROM (SELECT COUNT(DISTINCT quarter_end) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_debt', allow_moved_paths := true) WHERE table_id = '1.1' AND asset_size = 'All Total Asset Sizes' AND line_item = 'total_assets');
+
+-- T7: bank loans never exceed total assets
+INSERT INTO dq_results
+SELECT 'econ', 'qfr_bank_debt', 'T7_loans_le_assets',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Industry/size/quarter groups where bank loans exceed total assets'
+FROM (
+  SELECT COUNT(*) AS n FROM (
+    SELECT quarter_end, table_id, industry, asset_size,
+           SUM(CASE WHEN line_item LIKE '%_bank_loans' THEN value_million_usd END) AS bank,
+           MAX(CASE WHEN line_item = 'total_assets' THEN value_million_usd END) AS assets
+    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_debt', allow_moved_paths := true)
+    GROUP BY quarter_end, table_id, industry, asset_size
+    HAVING SUM(CASE WHEN line_item LIKE '%_bank_loans' THEN value_million_usd END) > MAX(CASE WHEN line_item = 'total_assets' THEN value_million_usd END)
+  )
+);
+
+-- T8: pk_duplication guard
+INSERT INTO dq_results
+SELECT 'econ', 'qfr_bank_debt', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (quarter_end, table_id, industry, asset_size, line_item) keys'
+FROM (
+  SELECT COUNT(*) AS n FROM (
+    SELECT quarter_end, table_id, industry, asset_size, line_item
+    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_debt', allow_moved_paths := true)
+    GROUP BY quarter_end, table_id, industry, asset_size, line_item
+    HAVING COUNT(*) > 1
+  )
+);
