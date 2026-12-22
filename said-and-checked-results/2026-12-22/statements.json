@@ -999,10 +999,39 @@
    "kind": "factual",
    "premise": null,
    "test": "True if public records show Hochul and Ocasio-Cortez both took part in the same actions in New York to slow data center construction and to help with food insecurity. False if the record shows one of them took no part in, or opposed, either effort. Cannot be determined if each acted but no record shows they worked together.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Hochul and Ocasio-Cortez both took part in an October 6, 2026 roundtable promoting New York's data center permit pause, which Hochul had ordered in July. Both also attended the June 17, 2025 completion event for a state-backed Bronx food hub, for which Ocasio-Cortez's office reports securing $1,000,000.",
+   "evidence": [
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/hochul-proud-endorse-aoc-new-york-senate-race"
+    },
+    {
+     "label": "Governor's release on the data center roundtable",
+     "url": "https://www.governor.ny.gov/news/governor-hochul-and-representatives-ocasio-cortez-and-ryan-highlight-new-yorks-nation-leading"
+    },
+    {
+     "label": "Governor's roundtable transcript",
+     "url": "https://www.governor.ny.gov/news/b-roll-video-audio-photos-rush-transcript-governor-hochul-and-representatives-ocasio-cortez"
+    },
+    {
+     "label": "Governor's food hub release",
+     "url": "https://www.governor.ny.gov/news/governor-hochul-celebrates-completion-45-million-new-york-state-regional-food-hub-bronx"
+    },
+    {
+     "label": "Governor's food hub transcript",
+     "url": "https://www.governor.ny.gov/news/video-audio-photos-rush-transcript-governor-hochul-celebrates-completion-45-million-new-york"
+    },
+    {
+     "label": "Ocasio-Cortez food hub release",
+     "url": "https://ocasio-cortez.house.gov/media/press-releases/ocasio-cortez-joins-state-and-city-elected-officials-celebrate-opening"
+    },
+    {
+     "label": "WAMC on the roundtable",
+     "url": "https://www.wamc.org/news/2026-10-07/gov-hochul-with-aoc-and-pat-ryan-says-not-a-single-tax-break-for-data-centers"
+    }
+   ],
+   "check_run": "q206/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1339,10 +1368,67 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a court has held, or settled precedent establishes, that parts of the second Epstein transparency law (H.R. 185, 119th Congress) are unconstitutional. False if a court has upheld those parts. Cannot be determined if no court has ruled and the question is a contested legal reading.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The main reported objection is to the bar on invoking common-law privileges (bill Sec. 2(b), new Sec. 2(b)(2) of the first Act), on the ground that privilege is for courts to decide (Blanche) and that Article II protects confidential executive information (veto message), and no court ruling on that or any other part of the second law was found as of 2026-12-22. The text does bar those privileges, and precedent treats executive privilege as constitutionally based but not absolute and has upheld one disclosure statute on its face, so the constitutional question remains a contested legal reading.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text, law_type, law_number FROM law.bills WHERE congress = 119 AND bill_type = 'hr' AND bill_number IN (185, 9694)"
+    },
+    {
+     "label": "law.scotus_cases (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#scotus_cases-view",
+     "askamerica": true,
+     "sql": "SELECT case_name, SUBSTRING(opinion_text FROM POSITION('simply enact an injury' IN opinion_text) - 900 FOR 1800) AS passage FROM law.scotus_cases WHERE case_name = 'TransUnion LLC v. Ramirez'"
+    },
+    {
+     "label": "NPR, 2026-12-21",
+     "url": "https://www.npr.org/2026/12/21/nx-s1-6088017/epstein-trump-doj-files"
+    },
+    {
+     "label": "H.R. 185 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185enr/html/BILLS-119hr185enr.htm"
+    },
+    {
+     "label": "Veto message",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-185-vetoed/"
+    },
+    {
+     "label": "Spokesman-Review (USA Today) on Blanche's remarks",
+     "url": "https://www.spokesman.com/stories/2026/dec/17/blanche-says-doj-will-fight-parts-of-epstein-trans/"
+    },
+    {
+     "label": "MS NOW on Blanche's remarks",
+     "url": "https://www.ms.now/news/justice-department-intends-to-fight-epstein-law-in-court-if-congress-overrides-veto"
+    },
+    {
+     "label": "New Republic",
+     "url": "https://newrepublic.com/post/219183/justice-department-declares-new-epstein-files-transparency-act-unconstitutional"
+    },
+    {
+     "label": "Phang v. Blanche case summary (first Act only)",
+     "url": "https://clearinghouse.net/case/48180/"
+    },
+    {
+     "label": "United States v. Nixon",
+     "url": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep418/usrep418683/usrep418683.pdf"
+    },
+    {
+     "label": "Nixon v. Administrator of General Services",
+     "url": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep433/usrep433425/usrep433425.pdf"
+    },
+    {
+     "label": "Department of the Navy v. Egan",
+     "url": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep484/usrep484518/usrep484518.pdf"
+    },
+    {
+     "label": "Raines v. Byrd",
+     "url": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep521/usrep521811/usrep521811.pdf"
+    }
+   ],
+   "check_run": "q207/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
