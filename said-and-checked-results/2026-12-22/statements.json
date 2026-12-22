@@ -5977,10 +5977,49 @@
    "kind": "premised_prediction",
    "premise": "China's Communist Party has a large number of advanced Nvidia chips.",
    "test": "True if official records or admissions show a large number (thousands or more) of advanced Nvidia chips covered by U.S. export controls are held by entities in China. False if official evidence shows only a handful or none. Cannot be determined if the estimates conflict or do not separate restricted chips from permitted ones.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Commerce Secretary testified that about 127,000 export-controlled Nvidia H200 chips were sold to China under license, and Nvidia reported $2.4 billion in Hopper data center revenue to China in one quarter; smuggling is also confirmed by guilty pleas, without a unit count. This supports a large number held in China, but no official count shows that the Communist Party itself or the military holds them.",
+   "evidence": [
+    {
+     "label": "sec.mda_sections (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/sec/#mda_sections-table",
+     "askamerica": true,
+     "sql": "SELECT section, paragraph_number, paragraph_text FROM sec.mda_sections WHERE cik = '0001045810' AND \"year\" = 2026 AND accession_number = '0001045810-26-000101' AND (paragraph_text LIKE '%H200%' OR paragraph_text LIKE '%H20 %' OR paragraph_text LIKE '%China%') ORDER BY section, paragraph_number"
+    },
+    {
+     "label": "Fox News article",
+     "url": "https://www.foxnews.com/politics/trump-official-splits-lawmakers-whether-scandal-should-send-him-packing"
+    },
+    {
+     "label": "Lutnick Senate Banking testimony transcript (Tech Policy Press)",
+     "url": "https://www.techpolicy.press/transcript-of-commerce-secretary-howard-lutnicks-testimony-to-the-senate-banking-committee/"
+    },
+    {
+     "label": "DOJ Operation Gatekeeper release",
+     "url": "https://www.justice.gov/opa/pr/us-authorities-shut-down-major-china-linked-ai-tech-smuggling-network"
+    },
+    {
+     "label": "DOJ superseding indictment release",
+     "url": "https://www.justice.gov/opa/pr/three-defendants-charged-superseding-indictment-conspiring-divert-us-technology-china"
+    },
+    {
+     "label": "DOJ California indictment release",
+     "url": "https://www.justice.gov/opa/pr/california-man-arrested-smuggling-more-300-million-export-controlled-computer-servers-china"
+    },
+    {
+     "label": "DOJ and Commerce Megaspeed statement",
+     "url": "https://www.justice.gov/opa/pr/joint-statement-department-commerce-and-department-justice-megaspeed-investigation"
+    },
+    {
+     "label": "BIS license review policy release",
+     "url": "https://www.bis.gov/press-release/department-commerce-revises-license-review-policy-semiconductors-exported-china"
+    },
+    {
+     "label": "House Select Committee press release",
+     "url": "https://chinaselectcommittee.house.gov/media/press-releases/select-committee-investigation-reveals-china-s-history-of-ai-chip-smuggling-and-model-distillation"
+    }
+   ],
+   "check_run": "q233/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
