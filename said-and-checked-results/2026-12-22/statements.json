@@ -868,10 +868,39 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a U.S. ally's government or officials have publicly or officially objected to the MATCH Act's semiconductor-equipment provisions on grounds of consultation or their own laws. False if the allies concerned are on record as raising no such objection. Cannot be determined if no statement from an allied government can be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Dutch trade minister told parliament on Nov. 26 that the Netherlands \"will not simply be told what to do\" and objected to the MATCH Act's reach beyond US borders. The European Commission's Dec. 21 statement objected to extraterritorial controls, cited the EU Dual-Use Regulation and member states' own decisions, and asked for engagement before the act takes effect.",
+   "evidence": [
+    {
+     "label": "European Commission STATEMENT/26/2902",
+     "url": "https://ec.europa.eu/commission/presscorner/api/documents?reference=STATEMENT/26/2902&language=en"
+    },
+    {
+     "label": "Reuters via Euronext, Dutch minister on MATCH Act",
+     "url": "https://live.euronext.com/en/financial-news/netherlands-will-ask-washington-not-enforce-match-act-minister-says"
+    },
+    {
+     "label": "NL Times, Nov. 26",
+     "url": "https://nltimes.nl/2026/11/26/netherlands-draws-line-us-plan-restrict-asml-exports-china"
+    },
+    {
+     "label": "Dutch House motion 37 020 XVII nr. 70 (as tabled)",
+     "url": "https://www.tweedekamer.nl/downloads/document?id=2026D61206"
+    },
+    {
+     "label": "Eunews, Dec. 22",
+     "url": "https://www.eunews.it/en/2026/12/22/eu-warns-washington-over-the-match-act-not-an-appropriate-approach-between-close-partners/"
+    },
+    {
+     "label": "S. 6088 enrolled",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088enr/html/BILLS-119s6088enr.htm"
+    },
+    {
+     "label": "Roll Call",
+     "url": "https://rollcall.com/2026/12/21/chips-export-package-cleared-for-trumps-signature"
+    }
+   ],
+   "check_run": "q205/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2046,10 +2075,51 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the record shows both Trump administration officials and technology executives arguing that AI development should not be regulated because of competition with China. False if the record shows either group made no such argument. Cannot be determined if their statements oppose only some regulation, so that 'cannot regulate' is a matter of reading.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Trump tied US guardrails to China's (\"if they're not going to do guardrails, we can't\"), but Executive Order 14365 calls for a \"minimally burdensome national standard\" and AP reports he acknowledged the need for some regulation. Huang said no new regulations are needed, while Musk and Altman backed a slowdown, so the record shows opposition to some regulation and a split among executives.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT d.document_number, d.publication_date, d.title, t.body_text FROM fedregister.fr_documents d JOIN fedregister.fr_document_text t ON d.document_number = t.document_number WHERE d.document_number IN ('2025-23092','2025-02172') ORDER BY d.publication_date"
+    },
+    {
+     "label": "fedregister.fr_documents (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT d.document_number, d.publication_date, d.title, SUBSTRING(t.body_text, 1, 9000) AS body_start FROM fedregister.fr_documents d JOIN fedregister.fr_document_text t ON d.document_number = t.document_number WHERE d.document_number IN ('2026-01052','2026-11415') ORDER BY d.publication_date"
+    },
+    {
+     "label": "Guardian, G20 remarks",
+     "url": "https://www.theguardian.com/world/2026/dec/16/trump-xi-g20-miami-ai-safety-guardrails-china"
+    },
+    {
+     "label": "AP via Gulf News",
+     "url": "https://gulfnews.com/world/americas/trump-open-to-ai-safety-talks-with-china-but-rejects-global-regulation-1.500785471"
+    },
+    {
+     "label": "AP via PBS, Sept. 13",
+     "url": "https://www.pbs.org/newshour/politics/trump-downplays-the-need-to-check-ai-development-and-says-he-doesnt-want-to-cede-edge-to-china"
+    },
+    {
+     "label": "TechCrunch, Trump call with Huang",
+     "url": "https://techcrunch.com/2026/09/14/nvidia-ceo-jensen-huang-tells-trump-were-not-going-to-let-an-ai-slowdown-happen/"
+    },
+    {
+     "label": "TechCrunch via Yahoo, Huang remarks",
+     "url": "https://finance.yahoo.com/technology/ai/articles/don-t-ai-regulation-leave-002039845.html"
+    },
+    {
+     "label": "CNBC, Musk",
+     "url": "https://www.cnbc.com/2026/09/15/elon-musk-ai-safety-testing.html"
+    },
+    {
+     "label": "Guardian article reporting the statement",
+     "url": "https://www.theguardian.com/us-news/2026/dec/21/congress-china-exports-ai-chips"
+    }
+   ],
+   "check_run": "q205/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2078,10 +2148,43 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official records show the Trump administration left existing chip export controls unenforced, or loosened them, in a way that profited officials or companies. False if the record shows controls were neither loosened nor under-enforced. Cannot be determined if changes to the controls are documented but their effectiveness or a profit motive is a matter of judgment.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Loosening is confirmed: a January 2026 rule moved H200-class exports to China from presumption of denial to case-by-case review and the affiliates rule was suspended, although the Congressional Research Service says controls were both tightened and loosened. No official finding read establishes that controls were \"corrupted\" for profit; Nvidia reports only small H200 shipments, a 25% import tariff and a halt in November, so effectiveness and motive remain matters of judgment.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT d.document_number, d.publication_date, d.title, t.summary, SUBSTRING(t.body_text, 1, 7000) AS body_start FROM fedregister.fr_documents d JOIN fedregister.fr_document_text t ON d.document_number = t.document_number WHERE d.document_number = '2026-00789'"
+    },
+    {
+     "label": "fedregister.fr_documents (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT d.document_number, d.publication_date, d.title, t.summary, SUBSTRING(t.body_text, 1, 3500) AS body_start FROM fedregister.fr_documents d JOIN fedregister.fr_document_text t ON d.document_number = t.document_number WHERE d.document_number IN ('2026-22793','2025-19846','2026-23529') ORDER BY d.publication_date"
+    },
+    {
+     "label": "sec.mda_sections (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/sec/#mda_sections-table",
+     "askamerica": true,
+     "sql": "SELECT accession_number, filing_date, paragraph_text FROM sec.mda_sections WHERE \"year\" = 2026 AND cik = '0001045810' AND filing_date >= '2026-11-01' AND (paragraph_text LIKE '%H200%') FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "fedregister.fr_documents (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT d.document_number, d.publication_date, d.title, SUBSTRING(t.body_text, POSITION('25 percent' IN t.body_text), 100) AS ctx, POSITION('H200' IN t.body_text) AS h200_pos, POSITION('China' IN t.body_text) AS china_pos FROM fedregister.fr_documents d JOIN fedregister.fr_document_text t ON d.document_number = t.document_number WHERE d.document_number = '2026-01052'"
+    },
+    {
+     "label": "CRS R48642, Dec. 2, 2026",
+     "url": "https://www.everycrsreport.com/files/2026-12-02_R48642_4669e0b3dfc3d3e41628409ea90b59e7fd8138e3.html"
+    },
+    {
+     "label": "AP via PBS",
+     "url": "https://www.pbs.org/newshour/politics/watch-house-passes-bill-to-limit-ai-chip-exports-in-wake-of-nvidia-hearings-following-the-senate"
+    }
+   ],
+   "check_run": "q205/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2110,10 +2213,41 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of the export control package passed Dec. 21, 2026 requires notice to Congress before certain chip sales to China are approved and bars sale of Nvidia's Blackwell-class chips to China. False if the text lacks either provision. Cannot be determined if the text cannot be read or its technical thresholds do not show whether Blackwell chips are covered.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The bill requires Commerce to send Congress the application and proposed license at least 15 days before approving covered-chip licenses for China-linked entities, and to deny all licenses for restricted chips to entities located in a country of concern. Nvidia's B200 and B300 data-center specifications exceed the restricted-chip thresholds, although the text does not name Blackwell.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT d.document_number, d.publication_date, d.title, t.summary, SUBSTRING(t.body_text, 1, 7000) AS body_start FROM fedregister.fr_documents d JOIN fedregister.fr_document_text t ON d.document_number = t.document_number WHERE d.document_number = '2026-00789'"
+    },
+    {
+     "label": "S. 6088 enrolled",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088enr/html/BILLS-119s6088enr.htm"
+    },
+    {
+     "label": "Nvidia HGX specifications",
+     "url": "https://www.nvidia.com/en-us/data-center/hgx/"
+    },
+    {
+     "label": "Nvidia DGX B200 specifications",
+     "url": "https://www.nvidia.com/en-us/data-center/dgx-b200/"
+    },
+    {
+     "label": "CRS R48642 (China in Country Group D:5)",
+     "url": "https://www.everycrsreport.com/files/2026-12-02_R48642_4669e0b3dfc3d3e41628409ea90b59e7fd8138e3.html"
+    },
+    {
+     "label": "AP via PBS",
+     "url": "https://www.pbs.org/newshour/politics/watch-house-passes-bill-to-limit-ai-chip-exports-in-wake-of-nvidia-hearings-following-the-senate"
+    },
+    {
+     "label": "Roll Call",
+     "url": "https://rollcall.com/2026/12/21/chips-export-package-cleared-for-trumps-signature"
+    }
+   ],
+   "check_run": "q205/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
